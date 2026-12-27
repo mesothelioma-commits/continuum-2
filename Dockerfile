@@ -2,7 +2,7 @@
 # only, running as the unprivileged node user with data in /data. Node runs the TypeScript directly.
 FROM node:24.24.0-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+COPY package.json package-lock.json .npmrc tsconfig.base.json ./
 COPY packages ./packages
 COPY apps ./apps
 RUN npm ci --ignore-scripts && npm run -w @cn2/web build

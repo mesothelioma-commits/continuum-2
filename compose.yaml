@@ -8,6 +8,7 @@ services:
     image: continuum2:dev
     environment:
       CN2_LOG_LEVEL: info
+      CN2_MOCK_PROVIDER: "true"   # no real AI connection exists yet (P08)
     ports: ["127.0.0.1:5280:5280"]
     volumes: ["cn2-data:/data"]
     read_only: true
