@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { PROTOCOL, ErrorBody, Me, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
+import { PROTOCOL, ErrorBody, Me, ModuleCatalog, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
 import type { z } from 'zod';
 
 export class ApiError extends Error {
@@ -34,4 +34,5 @@ export const me = () => call('GET', '/me', Me);
 export const signIn = async (input: SignIn) => { const m = await call('POST', '/sessions', Me, input); setCsrf(m.csrf); return m; };
 export const signOut = () => call('DELETE', '/sessions/current', null);
 export const listStories = () => call('GET', '/stories', StoryList);
-export const createStory = (title: string, template: 'blank' | 'mug' = 'blank') => call('POST', '/stories', StorySummary, { title, template });
+export const moduleCatalog = () => call('GET', '/modules', ModuleCatalog);
+export const createStory = (title: string, template: 'blank' | 'mug' | 'bare' = 'blank') => call('POST', '/stories', StorySummary, { title, template });

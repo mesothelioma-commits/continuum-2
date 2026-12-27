@@ -1,5 +1,5 @@
 // Boundary checks that dependency-cruiser cannot express (part of npm run lint:imports):
-//  1. packages/core is pure: no ambient clock, randomness, environment, timers, network or global state. Time and
+//  1. packages/core and packages/modules are pure: no ambient clock, randomness, environment, timers, network or global state. Time and
 //     ids come in through the Context.
 //  2. Every workspace package imported (@cn2/...) is declared in the importing package's package.json.
 // Run: node tools/check-boundaries.mjs
@@ -21,11 +21,22 @@ const BANNED = [
     [/\bperformance\.now\s*\(/, 'performance.now()'], [/\brandomUUID\b/, 'randomUUID'], [/\bprocess\./, 'process'],
     [/\bglobalThis\b/, 'globalThis'], [/\bsetTimeout\b|\bsetInterval\b/, 'timers'], [/\bfetch\s*\(/, 'fetch()'],
 ];
-for (const f of files(join(ROOT, 'packages/core/src'))) {
+for (const f of ['packages/core/src', 'packages/modules/src'].flatMap(d => files(join(ROOT, d)))) {
     readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         const code = line.replace(/\/\/.*$/, '');
         for (const [re, what] of BANNED) if (re.test(code)) problems.push(`impure: ${rel(f)}:${i + 1} ${what}`);
     });
+}
+
+// 3. A module never imports another module's file: it reads other modules only through the engine (Reader), and only
+//    those it declares. shared.ts and the catalog files (index.ts, reference.ts) are not modules.
+const NOT_MODULES = new Set(['shared.ts', 'index.ts', 'reference.ts']);
+for (const f of files(join(ROOT, 'packages/modules/src'))) {
+    const name = f.split(/[\\/]/).pop();
+    if (NOT_MODULES.has(name)) continue;
+    for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"]\.\/([\w-]+)\.ts['"]/g)) {
+        if (!NOT_MODULES.has(`${m[1]}.ts`)) problems.push(`cross-module import: ${rel(f)} imports ./${m[1]}.ts`);
+    }
 }
 
 const workspaces = ['packages', 'apps'].flatMap(top => readdirSync(join(ROOT, top)).map(n => join(ROOT, top, n))).filter(d => existsSync(join(d, 'package.json')));

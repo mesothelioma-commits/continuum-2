@@ -122,4 +122,14 @@ DROP INDEX attempts_one_running;
 CREATE UNIQUE INDEX attempts_one_running ON attempts(branch_id) WHERE status = 'planned';`);
         },
     },
+    {
+        // P05.2: a preview is planned once, stored, and applied at most once, only while the branch is still at the
+        // head it was planned against.
+        id: 5, name: 'command previews', sql: `
+CREATE TABLE previews (
+  token TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id), branch_id TEXT NOT NULL REFERENCES branches(id),
+  principal_id TEXT NOT NULL, head INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL,
+  consumed_at TEXT) STRICT;
+CREATE INDEX previews_story ON previews(story_id);
+` },
 ];

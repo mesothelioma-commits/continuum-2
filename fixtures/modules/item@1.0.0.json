@@ -1,0 +1,773 @@
+{
+  "module": "item",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a mug in Robin's hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "mug",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.created",
+            "data": {
+              "id": "item-2",
+              "name": "mug",
+              "holder": {
+                "kind": "actor",
+                "id": "item-1"
+              },
+              "owner": "item-1"
+            }
+          }
+        ],
+        "affected": [
+          "item-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "item-1": {
+                "id": "item-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {
+              "item-2": {
+                "id": "item-2",
+                "name": "mug",
+                "holder": {
+                  "kind": "actor",
+                  "id": "item-1"
+                },
+                "owner": "item-1"
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "golden handoff: Robin gives Sam the mug in the kitchen; Robin still owns it",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Kitchen"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Kitchen"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Kitchen"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "mug",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.give",
+          "schema": 1,
+          "payload": {
+            "item": "mug",
+            "to": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.moved",
+            "data": {
+              "item": "item-4",
+              "to": {
+                "kind": "actor",
+                "id": "item-2"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "item-2",
+          "item-4"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "item-1": {
+                "id": "item-1",
+                "name": "Robin"
+              },
+              "item-2": {
+                "id": "item-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {
+              "item-4": {
+                "id": "item-4",
+                "name": "mug",
+                "holder": {
+                  "kind": "actor",
+                  "id": "item-2"
+                },
+                "owner": "item-1"
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "item-3": {
+                "id": "item-3",
+                "name": "Kitchen"
+              }
+            },
+            "at": {
+              "item-1": "item-3",
+              "item-2": "item-3"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "no handoff through a wall",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Kitchen"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Garden"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Kitchen"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Garden"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "mug",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.give",
+          "schema": 1,
+          "payload": {
+            "item": "mug",
+            "to": "Sam"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.to"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ambiguous item: two mugs, refused with both as candidates",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "mug",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            }
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "Mug",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.give",
+          "schema": 1,
+          "payload": {
+            "item": "mug",
+            "to": "Sam"
+          }
+        }
+      ],
+      "expect": "ambiguous",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "ambiguous",
+            "index": 0,
+            "field": "payload.item",
+            "candidates": [
+              {
+                "id": "item-3",
+                "name": "mug"
+              },
+              {
+                "id": "item-4",
+                "name": "Mug"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a box goes in a bag; the bag cannot then go in the box",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "bag",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            }
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "box",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            }
+          }
+        },
+        {
+          "kind": "item.put",
+          "schema": 1,
+          "payload": {
+            "item": "box",
+            "into": "bag"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.put",
+          "schema": 1,
+          "payload": {
+            "item": "bag",
+            "into": "box"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.into"
+          }
+        ]
+      }
+    },
+    {
+      "name": "put a box in a bag",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "bag",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            }
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "box"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.put",
+          "schema": 1,
+          "payload": {
+            "item": "box",
+            "into": "bag"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.moved",
+            "data": {
+              "item": "item-3",
+              "to": {
+                "kind": "item",
+                "id": "item-2"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "item-2",
+          "item-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "item-1": {
+                "id": "item-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {
+              "item-2": {
+                "id": "item-2",
+                "name": "bag",
+                "holder": {
+                  "kind": "actor",
+                  "id": "item-1"
+                },
+                "owner": null
+              },
+              "item-3": {
+                "id": "item-3",
+                "name": "box",
+                "holder": {
+                  "kind": "item",
+                  "id": "item-2"
+                },
+                "owner": null
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "drop the keys in the hall, then pick them up",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Hall"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Hall"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "keys",
+            "holder": {
+              "kind": "actor",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.drop",
+          "schema": 1,
+          "payload": {
+            "item": "keys"
+          }
+        },
+        {
+          "kind": "item.take",
+          "schema": 1,
+          "payload": {
+            "item": "keys",
+            "actor": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.moved",
+            "data": {
+              "item": "item-3",
+              "to": {
+                "kind": "place",
+                "id": "item-2"
+              }
+            }
+          },
+          {
+            "type": "item.moved",
+            "data": {
+              "item": "item-3",
+              "to": {
+                "kind": "actor",
+                "id": "item-1"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "item-1",
+          "item-2",
+          "item-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "item-1": {
+                "id": "item-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {
+              "item-3": {
+                "id": "item-3",
+                "name": "keys",
+                "holder": {
+                  "kind": "actor",
+                  "id": "item-1"
+                },
+                "owner": null
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "item-2": {
+                "id": "item-2",
+                "name": "Hall"
+              }
+            },
+            "at": {
+              "item-1": "item-2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "no pickup from another room",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Hall"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Attic"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Attic"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "keys",
+            "holder": {
+              "kind": "place",
+              "ref": "Hall"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.take",
+          "schema": 1,
+          "payload": {
+            "item": "keys",
+            "actor": "Robin"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.actor"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unknown field is refused",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.create",
+          "schema": 1,
+          "payload": {
+            "name": "mug",
+            "colour": "blue"
+          }
+        }
+      ],
+      "expect": "unknown_field",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "unknown_field",
+            "index": 0,
+            "field": "payload.colour"
+          }
+        ]
+      }
+    }
+  ]
+}

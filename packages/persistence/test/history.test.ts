@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import {
     createStory, deleteLine, editLine, forkStory, importLines, restoreRevision, sendTurn, stateAt, undoEvent, correctEvent,
-    viewStory, worldCommand, workOnce, turnJobs, headText, LeaseLost, type Ports, type Handler,
+    viewStory, worldCommand, workOnce, turnJobs, headText, LeaseLost, worldView, type Ports, type Handler,
 } from '@cn2/application';
 import { REDUCER_VERSION, canonical } from '@cn2/core';
 import { openStore, portsOf, MIGRATIONS, type Store } from '@cn2/persistence';
@@ -156,7 +156,7 @@ INSERT INTO story_heads VALUES ('${story}', 4, 9);`);
     const backup = join(mkdtempSync(join(tmpdir(), 'cn2-bak-')), 'pre.sqlite');
     s.backup(backup);
     assert.equal(count(backup, 'SELECT COUNT(*) AS n FROM messages'), 4, 'the backup is the old schema, whole');
-    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4]);
+    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4, 5], 'schema 3 to 4 (history), then 5 (previews)');
     const clock = fakeClock('2026-06-01T09:00:00.000Z');
     const p = portsOf(s, seqIds(), clock);
     const ctx = testContext(ALEX, clock);
@@ -196,7 +196,7 @@ test('P04.2 two connections racing on one head: exactly one commits, the other i
     const p2 = portsOf(other, { next: () => crypto.randomUUID() }, e.clock);
     const results = [e.p, p2].map(p => worldCommand(e.ctx(), p, s.id, { commandId: crypto.randomUUID(), expectedHead: 's1', op: 'advance', minutes: 5 }, publish));
     assert.deepEqual(results.map(r => r.kind).sort(), ['committed', 'stale']);
-    assert.equal(stateAt(e.p, e.p.history.currentBranch(s.id).id).minute, 5);
+    assert.equal(worldView(stateAt(e.p, e.p.history.currentBranch(s.id).id)).minute, 5);
     other.close(); e.store.close();
 });
 
@@ -236,8 +236,9 @@ function randomHistory(e: Env, storyId: string, n: number, seed: number) {
         const st = stateAt(e.p, b.id, undefined, 'cold');
         const h = headText(b.head);
         const c = () => ({ commandId: crypto.randomUUID(), expectedHead: h });
-        const actors = Object.values(st.entities).filter(x => x.kind === 'actor').map(x => x.id);
-        const items = Object.values(st.entities).filter(x => x.kind === 'item').map(x => x.id);
+        const ents = worldView(st).entities;
+        const actors = ents.filter(x => x.kind === 'actor').map(x => x.id);
+        const items = ents.filter(x => x.kind === 'item').map(x => x.id);
         const x = r();
         let res;
         if (x < 0.25 && items.length) res = worldCommand(e.ctx(), e.p, storyId, { ...c(), op: 'transfer', item: pick(items), to: r() < 0.2 ? null : pick(actors) }, publish);
@@ -247,9 +248,9 @@ function randomHistory(e: Env, storyId: string, n: number, seed: number) {
         else if (x < 0.72 && st.lines.length) res = deleteLine(e.ctx(), e.p, storyId, pick(st.lines).occurrence, c(), publish);
         else if (x < 0.88 && b.head > 1) res = undoEvent(e.ctx(), e.p, storyId, { ...c(), seq: 1 + Math.floor(r() * b.head) }, publish);
         else if (b.head > 1) {
-            const worlds = e.p.history.events(b.id).filter(ev => ev.body.type === 'world');
+            const worlds = e.p.history.events(b.id).filter(ev => ev.body.type === 'world' || ev.body.type === 'module');
             if (!worlds.length) continue;
-            res = correctEvent(e.ctx(), e.p, storyId, { ...c(), seq: pick(worlds).seq, ops: [{ op: 'clock.advance', minutes: 1 + Math.floor(r() * 30) }] }, publish);
+            res = correctEvent(e.ctx(), e.p, storyId, { ...c(), seq: pick(worlds).seq, ops: [{ kind: 'clock.advance', schema: 1, payload: { minutes: 1 + Math.floor(r() * 30) } }] }, publish);
         } else continue;
         if (res.kind === 'refused') refused++;
         else assert.equal(res.kind, 'committed', JSON.stringify(res));
@@ -312,10 +313,10 @@ test('P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a c
     const db = new DatabaseSync(e.file);
     db.exec(`UPDATE snapshots SET payload = replace(payload, '"minute":50', '"minute":999')`);
     db.close();
-    assert.equal(stateAt(e.p, b.id).minute, 50, 'the tampered checkpoint failed its digest and was skipped');
+    assert.equal(worldView(stateAt(e.p, b.id)).minute, 50, 'the tampered checkpoint failed its digest and was skipped');
     // Undo the second advance (seq 3), which is before the checkpoint at 6.
     undoEvent(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), seq: 3 }, publish);
-    assert.equal(stateAt(e.p, b.id).minute, 40);
+    assert.equal(worldView(stateAt(e.p, b.id)).minute, 40);
     assert.equal(digest(stateAt(e.p, b.id)), digest(stateAt(e.p, b.id, undefined, 'cold')));
     e.store.close();
 });
@@ -441,7 +442,7 @@ test('P04.4 a crash at any write of a world command leaves no trace, and its ret
         undo();
         assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, cmd, publish), { kind: 'committed', head: 2, duplicate: false });
         assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, cmd, publish), { kind: 'committed', head: 2, duplicate: true });
-        assert.equal(stateAt(e.p, e.p.history.currentBranch(s.id).id).minute, 15);
+        assert.equal(worldView(stateAt(e.p, e.p.history.currentBranch(s.id).id)).minute, 15);
         e.store.close();
     }
 });
@@ -481,7 +482,7 @@ test('P04.4 a writer killed at random points never loses an acknowledged command
     const keys = new Set((new DatabaseSync(e.file, { readOnly: true }).prepare('SELECT key FROM commands').all() as Array<{ key: string }>).map(x => x.key));
     for (const k of acked) assert.ok(keys.has(k), `acknowledged command ${k} was lost`);
     assert.ok(acked.size >= 6);
-    assert.equal(stateAt(after.p, b.id, undefined, 'cold').minute, b.head - 1, 'each committed command advanced the clock once');
+    assert.equal(worldView(stateAt(after.p, b.id, undefined, 'cold')).minute, b.head - 1, 'each committed command advanced the clock once');
     assert.equal((await after.store.check()).ok, true);
     after.store.close();
 });

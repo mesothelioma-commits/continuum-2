@@ -2,7 +2,11 @@
 // only to its members, and to anyone else it does not exist. Every change to history goes through commitChange:
 // validate against the branch's history with the pure reducer, then commit with the expected head and the command's
 // receipt in one transaction (docs/STATE-MANAGEMENT.md, "Transaction recipe").
-import { REDUCER_VERSION, canContinue, canonical, mugTemplate, replay, validate, InvalidEvent, type Context, type EventBody, type State } from '@cn2/core';
+import {
+    REDUCER_VERSION, canContinue, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
+    type BundleAction, type BundleEntry, type Context, type EventBody, type Operation, type Problem, type Role, type State,
+} from '@cn2/core';
+import { CATALOG, MUG_TEMPLATE, worldView } from '@cn2/modules';
 import type { Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { CommandKey, Commit, JobSpec, Ports, Provider, StoredEvent } from './ports.ts';
 
@@ -25,13 +29,17 @@ const summary = (s: { id: string; title: string; createdAt: string }, role: Stor
 export const headText = (seq: number) => `s${seq}`;
 export const headSeq = (head: string) => Number(head.slice(1));
 
-export function createStory(ctx: Context, p: Ports, input: { title: string; createKey: string | null; template: 'blank' | 'mug' }): StorySummary {
+/** Templates: blank (the base modules, nothing in them), mug (the test world) and bare (only the clock; install the rest). */
+export function createStory(ctx: Context, p: Ports, input: { title: string; createKey: string | null; template: 'blank' | 'mug' | 'bare' }): StorySummary {
     const s = p.stories.create({ id: p.ids.next(), ownerId: ctx.accountId, title: input.title, createdAt: ctx.now.toISOString() }, input.createKey, p.ids.next());
     const branch = p.history.currentBranch(s.id);
+    const first = (body: EventBody) => p.history.commit({ branchId: branch.id, expectedHead: 0, eventId: p.ids.next(), actorId: ctx.accountId, now: ctx.now.toISOString(), command: null, body });
     if (input.template === 'mug' && branch.head === 0) {
-        p.history.commit({ branchId: branch.id, expectedHead: 0, eventId: p.ids.next(), actorId: ctx.accountId, now: ctx.now.toISOString(), command: null,
-            body: { type: 'world', ops: mugTemplate({ robin: p.ids.next(), sam: p.ids.next(), mug: p.ids.next() }) } });
+        const r = plan(CATALOG, CATALOG.base, stateAt(p, branch.id).world, { ops: MUG_TEMPLATE, role: 'system', actorId: null, newId: () => p.ids.next() });
+        if (!r.ok) throw new Error(`the test world does not plan: ${r.errors.map(e => e.message).join('; ')}`);
+        first({ type: 'module', ops: [...r.ops], events: [...r.events] });
     }
+    if (input.template === 'bare' && branch.head === 0) first({ type: 'modules.changed', action: 'set', bundle: [{ id: 'clock', version: '1.0.0' }] });
     const role = p.stories.role(s.id, ctx.accountId);
     if (!role) throw new Error('a created story has no owner membership');
     return summary(s, role);
@@ -59,15 +67,25 @@ export function stateAt(p: Ports, branchId: string, seq?: number, mode: 'auto' |
     if (!b) throw new Error('unknown branch');
     const target = seq ?? b.head;
     const events = p.history.events(branchId, target);
-    if (mode === 'cold') return replay(events);
+    if (mode === 'cold') return replay(CATALOG, events);
     let at = target;
     for (;;) {
         const cp = p.history.snapshotAtOrBefore(branchId, at, REDUCER_VERSION);
-        if (!cp) return replay(events);
-        if (canContinue(cp.seq, events.filter(e => e.seq > cp.seq))) return replay(events, cp);
-        if (cp.seq === 0) return replay(events);
+        if (!cp) return replay(CATALOG, events);
+        if (canContinue(cp.seq, events.filter(e => e.seq > cp.seq))) return replay(CATALOG, events, cp);
+        if (cp.seq === 0) return replay(CATALOG, events);
         at = cp.seq - 1;
     }
+}
+
+export { worldView, CATALOG };
+
+/** The bundle in force before the newest bundle change that still counts (not undone), or null if there is none. */
+function previousBundle(p: Ports, branchId: string): readonly BundleEntry[] | null {
+    const events = p.history.events(branchId);
+    const { undone } = effective(events);
+    const last = [...events].reverse().find(e => e.body.type === 'modules.changed' && !undone.has(e.seq));
+    return last ? stateAt(p, branchId, last.seq - 1).bundle : null;
 }
 
 export function viewStory(ctx: Context, p: Ports, storyId: string): StoryView | null {
@@ -83,34 +101,63 @@ export function viewStory(ctx: Context, p: Ports, storyId: string): StoryView | 
     return {
         story, head: headText(b.head), messages, lastEventId: p.turns.lastEventId(storyId),
         branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headText(b.head) },
-        world: { minute: state.minute, entities: Object.values(state.entities).map(e => ({ ...e })) },
+        world: worldView(state),
+        modules: {
+            installed: state.bundle.map(e => ({ id: e.id, version: e.version })),
+            dormant: Object.entries(state.dormant).map(([id, d]) => ({ id, version: d.version })).sort((x, y) => x.id.localeCompare(y.id)),
+            canRollBack: previousBundle(p, b.id) !== null,
+        },
         attempt: a && { attemptId: a.attemptId, commandId: a.commandId, playerText: a.playerText, text: a.text },
+    };
+}
+
+/** Every module version this build can run, for the module panel and GET /api/v2/modules. */
+export function moduleCatalog() {
+    return {
+        base: CATALOG.base.map(e => ({ id: e.id, version: e.version })),
+        modules: CATALOG.modules.map(m => ({ id: m.id, version: m.version, summary: m.summary, requires: { ...m.requires }, conflicts: { ...m.conflicts }, operations: Object.keys(m.commands) })),
     };
 }
 
 // ---- changes to history ----------------------------------------------------------------------------------------
 
+export type WireProblem = { code: string; index: number; field?: string; message: string; candidates?: Array<{ id: string; name: string }> };
 export type ChangeResult =
-    | { kind: 'not-found' } | { kind: 'refused'; reason: string } | { kind: 'busy' }
+    | { kind: 'not-found' } | { kind: 'refused'; reason: string; problems?: WireProblem[] } | { kind: 'busy' }
     | { kind: 'stale'; head: number } | { kind: 'conflict' }
     | { kind: 'committed'; head: number; duplicate: boolean };
 
-type ChangeInput = { commandId: string; expectedHead: string; body: EventBody; extra?: Partial<Pick<Commit, 'occurrences' | 'revisions' | 'identities' | 'jobs'>>; digestOf?: unknown };
+type Built = { body: EventBody; extra?: Partial<Pick<Commit, 'occurrences' | 'revisions' | 'identities' | 'jobs' | 'preview'>> };
+type ChangeInput = { commandId: string; expectedHead: string; digestOf: unknown; gate?: () => string | null; build: (role: Role) => Built | { refused: string; problems?: WireProblem[] } | { stale: true } };
 
-/** Validates and commits one event on the story's current branch, with the command's receipt. */
+const wire = (ps: readonly Problem[]): WireProblem[] => ps.map(x => ({ code: x.code, index: x.index, ...(x.field ? { field: x.field } : {}), message: x.message, ...(x.candidates ? { candidates: x.candidates.map(c => ({ id: c.id, name: c.name })) } : {}) }));
+const refusedBy = (ps: readonly Problem[]) => ({ refused: ps.map(x => x.message).join('; '), problems: wire(ps) });
+
+/**
+ * The one recipe for every change to a branch (docs/STATE-MANAGEMENT.md, "Transaction recipe"): membership, the
+ * command's receipt (a retry gets the first result, another body with the same key is a conflict), a running
+ * reply, the expected head, then build the event, validate it against the branch with the reducer, and commit it
+ * with its receipt in one transaction. Stale and malformed requests write nothing.
+ */
 function commitChange(ctx: Context, p: Ports, storyId: string, input: ChangeInput, publish: Publish): ChangeResult {
     const role = p.stories.role(storyId, ctx.accountId);
     if (!role) return { kind: 'not-found' };
     if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot change the story.' };
     const b = p.history.currentBranch(storyId);
-    const command: CommandKey = { principal: ctx.accountId, key: input.commandId, digest: canonical(input.digestOf ?? input.body) };
+    const command: CommandKey = { principal: ctx.accountId, key: input.commandId, digest: canonical(input.digestOf) };
+    const known = p.history.receipt(command.principal, b.id, command.key, command.digest);
+    if (known) return known.kind === 'conflict' ? known : { kind: 'committed', head: known.seq, duplicate: true };
+    const closed = input.gate?.() ?? null;
+    if (closed !== null) return { kind: 'refused', reason: closed };
     if (p.turns.running(storyId)) return { kind: 'busy' };
-    const expected = headSeq(input.expectedHead);
-    if (expected === b.head) {
-        try { validate(p.history.events(b.id), input.body); }
-        catch (e) { if (e instanceof InvalidEvent) return { kind: 'refused', reason: e.message }; throw e; }
-    }
-    const r = p.history.commit({ branchId: b.id, expectedHead: expected, eventId: p.ids.next(), body: input.body, actorId: ctx.accountId, now: ctx.now.toISOString(), command, announce: true, ...input.extra });
+    const expected = /^s\d+$/.test(input.expectedHead) ? headSeq(input.expectedHead) : -1;
+    if (expected !== b.head) return { kind: 'stale', head: b.head };
+    const built = input.build(role);
+    if ('stale' in built) return { kind: 'stale', head: b.head };
+    if ('refused' in built) return { kind: 'refused', reason: built.refused, ...(built.problems ? { problems: built.problems } : {}) };
+    try { validate(CATALOG, p.history.events(b.id), built.body); }
+    catch (e) { if (e instanceof InvalidEvent) return { kind: 'refused', reason: e.message }; throw e; }
+    const r = p.history.commit({ branchId: b.id, expectedHead: expected, eventId: p.ids.next(), body: built.body, actorId: ctx.accountId, now: ctx.now.toISOString(), command, announce: true, ...built.extra });
     switch (r.kind) {
         case 'committed':
             maybeCheckpoint(p, b.id, r.seq);
@@ -120,6 +167,7 @@ function commitChange(ctx: Context, p: Ports, storyId: string, input: ChangeInpu
         default: return r;
     }
 }
+const fixed = (body: EventBody, extra?: Built['extra']) => (): Built => ({ body, ...(extra ? { extra } : {}) });
 
 export type Publish = (storyId: string) => (e: StoredEvent) => void;
 
@@ -127,11 +175,122 @@ function maybeCheckpoint(p: Ports, branchId: string, seq: number) {
     if (seq % CHECKPOINT_EVERY === 0) p.history.saveSnapshot(branchId, stateAt(p, branchId, seq), REDUCER_VERSION);
 }
 
+/** Plan a batch of module operations at the branch's head, as the given role (P05.2). */
+function planAtHead(p: Ports, branchId: string, ops: unknown, role: Role) {
+    const s = stateAt(p, branchId);
+    return plan(CATALOG, s.bundle, s.world, { ops, role, actorId: null, newId: () => p.ids.next() });
+}
+
+/** Run a batch of module operations: planned at the head, validated and committed as one event, or refused whole. */
+export function runCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; ops: unknown }, publish: Publish): ChangeResult {
+    return commitChange(ctx, p, storyId, {
+        commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { ops: c.ops },
+        build: role => {
+            const r = planAtHead(p, p.history.currentBranch(storyId).id, c.ops, role);
+            return r.ok ? { body: { type: 'module', ops: [...r.ops], events: [...r.events] } } : refusedBy(r.errors);
+        },
+    }, publish);
+}
+
+export const PREVIEW_MINUTES = 10;
+export type PreviewResult =
+    | { kind: 'not-found' } | { kind: 'refused'; reason: string; problems?: WireProblem[] } | { kind: 'busy' } | { kind: 'stale'; head: number }
+    | { kind: 'preview'; token: string; head: number; events: Array<{ type: string; data: unknown }>; affected: string[]; expiresAt: string };
+
+/**
+ * Plan without committing: the same pipeline as runCommand, on a disposable copy. The plan is kept under a single-use
+ * token for this account and head; applying it commits exactly this plan or asks for a new preview. A refused or
+ * stale preview stores nothing.
+ */
+export function previewCommand(ctx: Context, p: Ports, storyId: string, c: { expectedHead: string; ops: unknown }): PreviewResult {
+    const role = p.stories.role(storyId, ctx.accountId);
+    if (!role) return { kind: 'not-found' };
+    if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot change the story.' };
+    if (p.turns.running(storyId)) return { kind: 'busy' };
+    const b = p.history.currentBranch(storyId);
+    if (!/^s\d+$/.test(c.expectedHead) || headSeq(c.expectedHead) !== b.head) return { kind: 'stale', head: b.head };
+    const r = planAtHead(p, b.id, c.ops, role);
+    if (!r.ok) { const x = refusedBy(r.errors); return { kind: 'refused', reason: x.refused, problems: x.problems }; }
+    const body: EventBody = { type: 'module', ops: [...r.ops], events: [...r.events] };
+    try { validate(CATALOG, p.history.events(b.id), body); }
+    catch (e) { if (e instanceof InvalidEvent) return { kind: 'refused', reason: e.message }; throw e; }
+    const token = p.ids.next();
+    const expiresAt = new Date(ctx.now.getTime() + PREVIEW_MINUTES * 60_000).toISOString();
+    p.history.savePreview({ token, storyId, branchId: b.id, principal: ctx.accountId, head: b.head, body, createdAt: ctx.now.toISOString(), expiresAt, consumedAt: null });
+    return { kind: 'preview', token, head: b.head, events: r.events.map(e => ({ type: e.type, data: e.data })), affected: [...r.affected], expiresAt };
+}
+
+/** Commit a stored preview, once, only while the branch is still at the head it was planned against. */
+export function applyPreview(ctx: Context, p: Ports, storyId: string, c: { commandId: string; token: string }, publish: Publish): ChangeResult {
+    const pr = p.history.preview(c.token);
+    if (!pr || pr.storyId !== storyId || pr.principal !== ctx.accountId) return p.stories.role(storyId, ctx.accountId) ? { kind: 'refused', reason: 'No such preview. Preview again.' } : { kind: 'not-found' };
+    return commitChange(ctx, p, storyId, {
+        commandId: c.commandId, expectedHead: headText(pr.head), digestOf: { apply: c.token },
+        gate: () => pr.consumedAt !== null ? 'That preview was already applied. Preview again.'
+            : Date.parse(pr.expiresAt) <= ctx.now.getTime() ? 'That preview has expired. Preview again.' : null,
+        build: () => {
+            if (pr.branchId !== p.history.currentBranch(storyId).id) return { stale: true };
+            return { body: pr.body, extra: { preview: pr.token } };
+        },
+    }, publish);
+}
+
+/**
+ * Install, update or disable modules, or roll back to the bundle before the last change: the whole new bundle is
+ * resolved (dependencies, versions, conflicts, cycles) and committed as one event, or nothing changes. Disabling
+ * keeps the module's records (dormant) so enabling it again restores them. Owners only.
+ */
+export function changeModules(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; action: Exclude<BundleAction, 'set'>; modules: Array<{ id: string; version?: string | undefined }> }, publish: Publish): ChangeResult {
+    return commitChange(ctx, p, storyId, {
+        commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { modules: c.action, list: c.modules },
+        build: role => {
+            if (role !== 'owner') return { refused: 'Only the story\'s owner can change its modules.' };
+            const b = p.history.currentBranch(storyId);
+            const s = stateAt(p, b.id);
+            const current = new Map(s.bundle.map(e => [e.id, e]));
+            const latest = (id: string) => CATALOG.versions(id).at(-1);
+            let next: BundleEntry[];
+            const ids = c.modules.map(m => m.id);
+            if (new Set(ids).size !== ids.length) return { refused: 'A module is listed twice.' };
+            switch (c.action) {
+                case 'install':
+                    if (!c.modules.length) return { refused: 'Name the modules to install.' };
+                    for (const m of c.modules) if (current.has(m.id)) return { refused: `${m.id} is already installed.` };
+                    next = [...s.bundle, ...c.modules.map(m => ({ id: m.id, version: m.version ?? s.dormant[m.id]?.version ?? latest(m.id) ?? '0.0.0' }))];
+                    break;
+                case 'update':
+                    if (!c.modules.length) return { refused: 'Name the modules to update.' };
+                    for (const m of c.modules) if (!current.has(m.id)) return { refused: `${m.id} is not installed.` };
+                    next = s.bundle.map(e => { const m = c.modules.find(x => x.id === e.id); return m ? { ...e, version: m.version ?? latest(e.id) ?? e.version } : e; });
+                    if (next.every((e, i) => e.version === s.bundle[i]!.version)) return { refused: 'Those modules are already at that version.' };
+                    break;
+                case 'disable':
+                    if (!c.modules.length) return { refused: 'Name the modules to disable.' };
+                    for (const m of c.modules) if (!current.has(m.id)) return { refused: `${m.id} is not installed.` };
+                    next = s.bundle.filter(e => !ids.includes(e.id));
+                    break;
+                case 'rollback': {
+                    if (c.modules.length) return { refused: 'A rollback restores the whole previous bundle; list no modules.' };
+                    const prev = previousBundle(p, b.id);
+                    if (!prev) return { refused: 'There is no earlier module change to roll back.' };
+                    next = prev.map(e => ({ ...e }));
+                    break;
+                }
+            }
+            next.sort((x, y) => x.id.localeCompare(y.id));
+            const r = resolve(CATALOG, next);
+            if (!r.ok) return { refused: r.problems.map(x => x.message).join('; '), problems: r.problems.map(x => ({ code: x.code, index: -1, field: x.module, message: x.message })) };
+            return { body: { type: 'modules.changed', action: c.action, bundle: next.map(e => ({ id: e.id, version: e.version, ...(e.settings !== undefined ? { settings: e.settings } : {}) })) } };
+        },
+    }, publish);
+}
+
+/** The app's world buttons (P04), now module operations: give an item to an actor (or put it down), or move the clock. */
 export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'advance'; minutes: number }), publish: Publish): ChangeResult {
-    const body: EventBody = c.op === 'transfer'
-        ? { type: 'world', ops: [{ op: 'item.transfer', item: c.item, to: c.to }] }
-        : { type: 'world', ops: [{ op: 'clock.advance', minutes: c.minutes }] };
-    return commitChange(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, body }, publish);
+    const ops: Operation[] = c.op === 'transfer'
+        ? [c.to === null ? { kind: 'item.drop', schema: 1, payload: { item: c.item } } : { kind: 'item.give', schema: 1, payload: { item: c.item, to: c.to } }]
+        : [{ kind: 'clock.advance', schema: 1, payload: { minutes: c.minutes } }];
+    return runCommand(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, ops }, publish);
 }
 
 /** A new revision of a line: the old text stays, and is restorable. Equal text is still a new revision. */
@@ -141,8 +300,7 @@ export function editLine(ctx: Context, p: Ports, storyId: string, occurrence: st
     const revision = p.ids.next();
     return commitChange(ctx, p, storyId, {
         commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { occurrence, text: c.text, source },
-        body: { type: 'revision.added', occurrence, revision },
-        extra: { revisions: [{ id: revision, occurrence, text: c.text, source, parentId: current.revision }] },
+        build: fixed({ type: 'revision.added', occurrence, revision }, { revisions: [{ id: revision, occurrence, text: c.text, source, parentId: current.revision }] }),
     }, publish);
 }
 
@@ -153,17 +311,31 @@ export function restoreRevision(ctx: Context, p: Ports, storyId: string, occurre
 }
 
 export function deleteLine(ctx: Context, p: Ports, storyId: string, occurrence: string, c: { commandId: string; expectedHead: string }, publish: Publish): ChangeResult {
-    return commitChange(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, body: { type: 'occurrence.deleted', occurrence } }, publish);
+    const body: EventBody = { type: 'occurrence.deleted', occurrence };
+    return commitChange(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, digestOf: body, build: fixed(body) }, publish);
 }
 
 /** Undo (or, aimed at an undo, redo) an earlier event: a new event; the old one stays in history. */
 export function undoEvent(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; seq: number }, publish: Publish): ChangeResult {
-    return commitChange(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, body: { type: 'event.undone', seq: c.seq } }, publish);
+    const body: EventBody = { type: 'event.undone', seq: c.seq };
+    return commitChange(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, digestOf: body, build: fixed(body) }, publish);
 }
 
-/** Correct an earlier world event in place, without rewriting it. */
-export function correctEvent(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; seq: number; ops: Extract<EventBody, { type: 'world' }>['ops'] }, publish: Publish): ChangeResult {
-    return commitChange(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, body: { type: 'event.corrected', seq: c.seq, ops: c.ops } }, publish);
+/**
+ * Correct an earlier world event without rewriting it: the new operations are planned against the state just
+ * before that event, with the modules then in force, and the whole history must still replay after the change.
+ */
+export function correctEvent(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; seq: number; ops: Operation[] }, publish: Publish): ChangeResult {
+    return commitChange(ctx, p, storyId, {
+        commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { correct: c.seq, ops: c.ops },
+        build: role => {
+            const b = p.history.currentBranch(storyId);
+            if (!Number.isInteger(c.seq) || c.seq < 1 || c.seq > b.head) return { refused: `no event ${c.seq}` };
+            const before = stateAt(p, b.id, c.seq - 1);
+            const r = plan(CATALOG, before.bundle, before.world, { ops: c.ops, role, actorId: null, newId: () => p.ids.next() });
+            return r.ok ? { body: { type: 'event.corrected', seq: c.seq, operations: [...r.ops], events: [...r.events] } } : refusedBy(r.errors);
+        },
+    }, publish);
 }
 
 /** A new branch from the current one at `atSeq`; the parent never changes. */
@@ -186,12 +358,11 @@ export function importLines(ctx: Context, p: Ports, storyId: string, c: { comman
     const rows = fresh.map(l => ({ ...l, occurrence: p.ids.next(), revision: p.ids.next() }));
     const r = commitChange(ctx, p, storyId, {
         commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { namespace: c.namespace, lines: c.lines },
-        body: { type: 'lines.imported', lines: rows.map(r => ({ occurrence: r.occurrence, revision: r.revision, role: r.role })) },
-        extra: {
+        build: fixed({ type: 'lines.imported', lines: rows.map(r => ({ occurrence: r.occurrence, revision: r.revision, role: r.role })) }, {
             occurrences: rows.map(r => ({ id: r.occurrence, role: r.role, authorId: null })),
             revisions: rows.map(r => ({ id: r.revision, occurrence: r.occurrence, text: r.text, source: 'imported' as const, parentId: null })),
             identities: rows.map(r => ({ namespace: c.namespace, sourceId: r.sourceId, targetId: r.occurrence })),
-        },
+        }),
     }, publish);
     return r.kind === 'committed' ? { ...r, imported: rows.length } : r;
 }

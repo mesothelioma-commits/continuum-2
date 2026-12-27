@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type {
     Accounts, AccountRecord, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
-    RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns,
+    PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns,
 } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
 import type { Message, StoryEvent, StoryRole } from '@cn2/contracts';
@@ -130,17 +130,26 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
     const revisionOf = (r: Row | undefined): RevisionRecord | null => r ? { id: String(r['id']), occurrence: String(r['occurrence_id']), text: String(r['text']), source: r['source'] as RevisionRecord['source'], parentId: r['parent_id'] === null ? null : String(r['parent_id']), createdAt: String(r['created_at']) } : null;
 
+    const receiptOf = (principal: string, branchId: string, key: string, digest: string): { kind: 'duplicate'; seq: number } | { kind: 'conflict' } | null => {
+        const known = one('SELECT digest, result FROM commands WHERE principal_id = ? AND branch_id = ? AND key = ?', principal, branchId, key);
+        if (!known) return null;
+        if (known['digest'] !== 'legacy' && known['digest'] !== sha256(digest)) return { kind: 'conflict' };
+        return { kind: 'duplicate', seq: Number((JSON.parse(String(known['result'])) as { seq?: number }).seq ?? 0) };
+    };
+    const previewOf = (r: Row | undefined): PreviewRecord | null => r ? {
+        token: String(r['token']), storyId: String(r['story_id']), branchId: String(r['branch_id']), principal: String(r['principal_id']), head: Number(r['head']),
+        body: JSON.parse(String(r['body'])) as EventBody, createdAt: String(r['created_at']), expiresAt: String(r['expires_at']), consumedAt: r['consumed_at'] === null ? null : String(r['consumed_at']),
+    } : null;
+
     const commitIn = (c: Commit): CommitResult => {
         const b = getBranch(c.branchId);
         if (!b) throw new Error('unknown branch');
         if (c.command) {
-            const known = one('SELECT digest, result FROM commands WHERE principal_id = ? AND branch_id = ? AND key = ?', c.command.principal, c.branchId, c.command.key);
-            if (known) {
-                if (known['digest'] !== 'legacy' && known['digest'] !== sha256(c.command.digest)) return { kind: 'conflict' };
-                return { kind: 'duplicate', seq: Number((JSON.parse(String(known['result'])) as { seq?: number }).seq ?? 0) };
-            }
+            const known = receiptOf(c.command.principal, c.branchId, c.command.key, c.command.digest);
+            if (known) return known;
         }
         if (b.head !== c.expectedHead) return { kind: 'stale', head: b.head };
+        if (c.preview !== undefined && Number(run('UPDATE previews SET consumed_at = ? WHERE token = ? AND branch_id = ? AND head = ? AND consumed_at IS NULL', c.now, c.preview, b.id, b.head).changes) !== 1) return { kind: 'conflict' };
         const seq = b.head + 1;
         for (const o of c.occurrences ?? []) run('INSERT INTO occurrences (id, story_id, branch_id, role, author_id, created_seq, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', o.id, b.storyId, b.id, o.role, o.authorId, seq, c.now);
         for (const r of c.revisions ?? []) {
@@ -166,6 +175,9 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         branch: getBranch,
         branches: storyId => all('SELECT * FROM branches WHERE story_id = ? ORDER BY created_at, id', storyId).map(r => branchOf(r)!),
         events: eventsOf,
+        receipt: receiptOf,
+        savePreview: r => { run('INSERT INTO previews (token, story_id, branch_id, principal_id, head, body, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', r.token, r.storyId, r.branchId, r.principal, r.head, JSON.stringify(r.body), r.createdAt, r.expiresAt); },
+        preview: token => previewOf(one('SELECT * FROM previews WHERE token = ?', token)),
         commit: c => tx(() => commitIn(c)),
         fork: (sourceId, atSeq, newId, now) => tx(() => {
             const src = getBranch(sourceId);

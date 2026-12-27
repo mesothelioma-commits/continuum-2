@@ -175,3 +175,37 @@ test('P04: two tabs of one browser pass the mug and move the clock, and both sho
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await tab2.close();
 });
+
+test('P05: two tabs update, disable and roll back the story\'s modules; a refused change is explained and changes nothing', async ({ page }) => {
+    await signIn(page, 'Alex');
+    await page.getByLabel('New story title').fill('Module test');
+    await page.getByLabel('Start with the test world (Robin, Sam and a mug)').check();
+    await page.getByRole('button', { name: 'Start story' }).click();
+    await expect(page.getByTestId('places')).toHaveText('Robin: Kitchen · Sam: Kitchen');
+    const tab2 = await page.context().newPage();
+    await tab2.goto(page.url());
+    for (const p of [page, tab2]) await p.getByText('Modules').click();
+    await expect(tab2.getByTestId('module-place')).toContainText('place 1.0.0');
+
+    await page.getByRole('button', { name: 'Update place to 1.1.0' }).click();
+    for (const p of [page, tab2]) await expect(p.getByTestId('module-place')).toContainText('place 1.1.0');
+    // Place cannot go while item needs it: refused with the reason, and nothing changes.
+    await tab2.getByRole('button', { name: 'Disable place' }).click();
+    await expect(tab2.getByRole('alert')).toContainText('item requires place');
+    await expect(page.getByTestId('module-place')).toContainText('place 1.1.0');
+    await tab2.getByRole('button', { name: 'Roll back the last module change' }).click();
+    for (const p of [page, tab2]) await expect(p.getByTestId('module-place')).toContainText('place 1.0.0');
+
+    await page.getByRole('button', { name: 'Disable item' }).click();
+    for (const p of [page, tab2]) {
+        await expect(p.getByTestId('module-item')).toHaveCount(0);
+        await expect(p.getByTestId('holder-mug')).toHaveCount(0);
+    }
+    await tab2.getByRole('button', { name: 'Install item (restores its records)' }).click();
+    for (const p of [page, tab2]) await expect(p.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+    await page.reload();
+    await expect(page.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+    await page.getByText('Modules').click();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await tab2.close();
+});

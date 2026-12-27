@@ -1,0 +1,240 @@
+{
+  "module": "place",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "add a place",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Kitchen"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.created",
+            "data": {
+              "id": "place-1",
+              "name": "Kitchen"
+            }
+          }
+        ],
+        "affected": [
+          "place-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "place-1": {
+                "id": "place-1",
+                "name": "Kitchen"
+              }
+            },
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "walk into the kitchen",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Kitchen"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Kitchen"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.entered",
+            "data": {
+              "actor": "place-1",
+              "place": "place-2"
+            }
+          }
+        ],
+        "affected": [
+          "place-1",
+          "place-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "place-1": {
+                "id": "place-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "place-2": {
+                "id": "place-2",
+                "name": "Kitchen"
+              }
+            },
+            "at": {
+              "place-1": "place-2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "no such place",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Attic"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.to"
+          }
+        ]
+      }
+    },
+    {
+      "name": "two kitchens: refused with both as candidates",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Kitchen"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 1,
+          "payload": {
+            "name": "Kitchen"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Kitchen"
+          }
+        }
+      ],
+      "expect": "ambiguous",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "ambiguous",
+            "index": 0,
+            "field": "payload.to",
+            "candidates": [
+              {
+                "id": "place-2",
+                "name": "Kitchen"
+              },
+              {
+                "id": "place-3",
+                "name": "Kitchen"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

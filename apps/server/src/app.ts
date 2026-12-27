@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { PROTOCOL, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, type ChangeReceipt, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt } from '@cn2/contracts';
-import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, type ChangeResult, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { PROTOCOL, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt } from '@cn2/contracts';
+import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type ChangeResult, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
@@ -232,12 +232,15 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         req.raw.on('close', () => { clearInterval(beat); set.delete(send); if (!set.size) subscribers.delete(storyId); });
     });
 
+    const refuse = (reply: FastifyReply, reason: string, problems?: WireProblem[]) =>
+        reply.code(422).send({ ...errorBody('refused', reason, String(reply.request.id)), ...(problems ? { problems } : {}) });
+
     // Changes to history (P04): world commands, line edits, restores, deletions, undo and forks. Each names the head it
     // expects and carries a command id; see packages/application commitChange.
     const answer = (reply: FastifyReply, r: ChangeResult) => {
         switch (r.kind) {
             case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
-            case 'refused': return fail(reply, 'refused', r.reason);
+            case 'refused': return refuse(reply, r.reason, r.problems);
             case 'busy': return fail(reply, 'busy', 'A reply is being written. Try again when it is saved.', true);
             case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
             case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(reply.request.id)), head: headText(r.head) });
@@ -259,6 +262,30 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     route('/api/v2/stories/:id/lines/:occ/restore', RestoreRevision, (ctx, id, b, occ) => restoreRevision(ctx, p, id, occ!, b, publish));
     route('/api/v2/stories/:id/lines/:occ/delete', DeleteLine, (ctx, id, b, occ) => deleteLine(ctx, p, id, occ!, b, publish));
     route('/api/v2/stories/:id/undo', UndoEvent, (ctx, id, b) => undoEvent(ctx, p, id, b, publish));
+    // Module operations (P05): run a batch, preview it, apply a preview, change the story's modules.
+    route('/api/v2/stories/:id/commands', RunCommand, (ctx, id, b) => runCommand(ctx, p, id, b, publish));
+    route('/api/v2/stories/:id/commands/apply', ApplyPreview, (ctx, id, b) => applyPreview(ctx, p, id, b, publish));
+    route('/api/v2/stories/:id/modules', ChangeModules, (ctx, id, b) => changeModules(ctx, p, id, b, publish));
+    app.post<P>('/api/v2/stories/:id/commands/preview', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
+        const body = PreviewCommand.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = previewCommand(ctx, p, req.params.id, body.data);
+        switch (r.kind) {
+            case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
+            case 'refused': return refuse(reply, r.reason, r.problems);
+            case 'busy': return fail(reply, 'busy', 'A reply is being written. Try again when it is saved.', true);
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head) });
+            case 'preview': { const out: PreviewReceipt = { token: r.token, head: headText(r.head), events: r.events, affected: r.affected, expiresAt: r.expiresAt }; return out; }
+        }
+    });
+    app.get('/api/v2/modules', async (req, reply) => {
+        if (!contextFor(req, reply)) return reply;
+        const out: ModuleCatalog = moduleCatalog();
+        return out;
+    });
     app.get<P>('/api/v2/stories/:id/lines/:occ/revisions', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;

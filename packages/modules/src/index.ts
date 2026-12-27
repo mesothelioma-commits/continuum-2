@@ -1,0 +1,56 @@
+// The module catalog: every module version this build can run (P05). A version, once released, never changes its
+// behaviour: histories recorded with it are replayed with it, and the generated fixtures (fixtures/modules) catch
+// any drift. A change of behaviour is a new version with a migration.
+import { defineCatalog, runtime, type Bundle, type LegacyWorldOp, type ModuleEvent, type Operation, type State } from '@cn2/core';
+import { actor } from './actor.ts';
+import { clock } from './clock.ts';
+import { item } from './item.ts';
+import { place100, place110 } from './place.ts';
+import { op } from './shared.ts';
+
+export { actor, clock, item, place100, place110, op };
+export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
+
+/** What every history ran before modules could be chosen, and what new stories start with. */
+export const BASE_BUNDLE: Bundle = Object.freeze([
+    { id: 'actor', version: '1.0.0' }, { id: 'clock', version: '1.0.0' }, { id: 'item', version: '1.0.0' }, { id: 'place', version: '1.0.0' },
+].map(e => Object.freeze(e)));
+
+/** Schema-4 world operations, read as the module events they meant (docs/ENGINE-CONTRACTS.md: legacy adapters stay separate). */
+export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
+    return ops.map((o): ModuleEvent => {
+        switch (o.op) {
+            case 'entity.create': return o.kind === 'actor'
+                ? { type: 'actor.created', data: { id: o.id, name: o.name } }
+                : { type: 'item.created', data: { id: o.id, name: o.name, holder: o.holder ? { kind: 'actor', id: o.holder } : null, owner: null } };
+            case 'item.transfer': return { type: 'item.moved', data: { item: o.item, to: o.to === null ? null : { kind: 'actor', id: o.to } } };
+            case 'clock.advance': return { type: 'clock.advanced', data: { minutes: o.minutes } };
+        }
+    });
+}
+
+export const CATALOG = defineCatalog({ modules: [clock, actor, place100, place110, item], base: BASE_BUNDLE, legacy: legacyEvents });
+
+/** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
+export const MUG_TEMPLATE: Operation[] = [
+    op('actor.create', { name: 'Robin' }), op('actor.create', { name: 'Sam' }),
+    op('place.create', { name: 'Kitchen' }), op('place.create', { name: 'Garden' }),
+    op('place.move', { actor: 'Robin', to: 'Kitchen' }), op('place.move', { actor: 'Sam', to: 'Kitchen' }),
+    op('item.create', { name: 'mug', holder: { kind: 'actor', ref: 'Robin' }, owner: 'Robin' }),
+];
+
+export type WorldEntity = { id: string; kind: 'actor' | 'item'; name: string; holder: string | null; place: string | null };
+export type WorldView = { minute: number | null; entities: WorldEntity[]; places: Array<{ id: string; name: string; kind?: string }> };
+
+/** The world as the app shows it, read through each installed module's selectors. A module that is not installed shows nothing. */
+export function worldView(state: State): WorldView {
+    const rt = runtime(CATALOG, state.bundle);
+    const sel = <T>(m: string, s: string, ...a: unknown[]): T | null => {
+        const x = rt.active.get(m);
+        return x ? x.def.selectors[s]!(state.world[m], ...a) as T : null;
+    };
+    const placeOf = (id: string) => sel<string | null>('place', 'placeOf', id) ?? null;
+    const actors = (sel<Array<{ id: string; name: string }>>('actor', 'all') ?? []).map((a): WorldEntity => ({ id: a.id, kind: 'actor', name: a.name, holder: null, place: placeOf(a.id) }));
+    const items = (sel<Array<{ id: string; name: string; holder: { id: string } | null }>>('item', 'all') ?? []).map((i): WorldEntity => ({ id: i.id, kind: 'item', name: i.name, holder: i.holder?.id ?? null, place: null }));
+    return { minute: sel<number>('clock', 'now'), entities: [...actors, ...items], places: sel<Array<{ id: string; name: string; kind?: string }>>('place', 'all') ?? [] };
+}

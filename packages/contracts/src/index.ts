@@ -21,6 +21,8 @@ export const ErrorBody = z.object({
     traceId: z.string(),
     retryable: z.boolean(),
     details: z.array(z.object({ path: z.string(), problem: z.string() })).optional(),
+    /** For refused module operations: each problem, its input index and, for ambiguous references, the candidates. */
+    problems: z.array(z.lazy(() => Problem)).optional(),
 });
 export type ErrorBody = z.infer<typeof ErrorBody>;
 
@@ -45,7 +47,8 @@ export type Me = z.infer<typeof Me>;
 // Stories. Only members see a story; to anyone else it does not exist (404, never 403).
 export const StoryRole = z.enum(['owner', 'player', 'viewer']);
 export type StoryRole = z.infer<typeof StoryRole>;
-export const StoryTemplate = z.enum(['blank', 'mug']);
+/** blank: the base modules, empty; mug: the test world; bare: only the clock, for installing modules (P05). */
+export const StoryTemplate = z.enum(['blank', 'mug', 'bare']);
 export const CreateStory = z.object({ title: z.string().trim().min(1).max(120), template: StoryTemplate.default('blank') });
 export type CreateStory = z.infer<typeof CreateStory>;
 export const StorySummary = z.object({ id: Id, title: z.string(), role: StoryRole, createdAt: z.iso.datetime() });
@@ -61,10 +64,13 @@ export type Message = z.infer<typeof Message>;
 export const Attempt = z.object({ attemptId: Id, commandId: Id, playerText: z.string(), text: z.string() });
 export type Attempt = z.infer<typeof Attempt>;
 export const Head = z.string().regex(/^s\d+$/);
-export const Entity = z.object({ id: z.string(), kind: z.enum(['actor', 'item']), name: z.string(), holder: z.string().nullable() });
-export const World = z.object({ minute: z.number().int(), entities: z.array(Entity) });
+export const Entity = z.object({ id: z.string(), kind: z.enum(['actor', 'item']), name: z.string(), holder: z.string().nullable(), place: z.string().nullable() });
+/** The world as installed modules show it; minute is null without the clock module. */
+export const World = z.object({ minute: z.number().int().nullable(), entities: z.array(Entity), places: z.array(z.object({ id: z.string(), name: z.string(), kind: z.string().optional() })) });
+export const ModuleRef = z.object({ id: z.string(), version: z.string() });
+export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head });
-export const StoryView = z.object({ story: StorySummary, branch: Branch, head: Head, world: World, messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
+export const StoryView = z.object({ story: StorySummary, branch: Branch, head: Head, world: World, modules: StoryModules, messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
 export type StoryView = z.infer<typeof StoryView>;
 export const SendTurn = z.object({ commandId: Id, expectedHead: Head, text: z.string().trim().min(1).max(8000) });
 
@@ -82,6 +88,22 @@ export const DeleteLine = z.object({ ...change });
 export const UndoEvent = z.object({ ...change, seq: z.number().int().min(1) });
 export const ForkBranch = z.object({ atSeq: z.number().int().min(0), makeCurrent: z.boolean().default(true) });
 export const ChangeReceipt = z.object({ head: Head, duplicate: z.boolean() });
+
+// Module operations (P05). A batch is checked as a whole by the engine, which reports every failing index with a
+// stable code (docs/modules/OPERATIONS.md); the wire schema only requires a list.
+export const RunCommand = z.object({ ...change, ops: z.array(z.unknown()).max(50) });
+export const PreviewCommand = z.object({ expectedHead: Head, ops: z.array(z.unknown()).max(50) });
+export const ApplyPreview = z.object({ commandId: Id, token: Id });
+export const Problem = z.object({ code: z.string(), index: z.number().int(), field: z.string().optional(), message: z.string(), candidates: z.array(z.object({ id: z.string(), name: z.string() })).optional() });
+export const PreviewReceipt = z.object({ token: Id, head: Head, events: z.array(z.object({ type: z.string(), data: z.unknown() })), affected: z.array(z.string()), expiresAt: z.iso.datetime() });
+export type PreviewReceipt = z.infer<typeof PreviewReceipt>;
+export const ChangeModules = z.object({ ...change, action: z.enum(['install', 'update', 'disable', 'rollback']), modules: z.array(z.object({ id: z.string().min(1).max(40), version: z.string().max(20).optional() })).max(20).default([]) });
+export type ChangeModules = z.infer<typeof ChangeModules>;
+export const ModuleCatalog = z.object({
+    base: z.array(ModuleRef),
+    modules: z.array(z.object({ id: z.string(), version: z.string(), summary: z.string(), requires: z.record(z.string(), z.string()), conflicts: z.record(z.string(), z.string()), operations: z.array(z.string()) })),
+});
+export type ModuleCatalog = z.infer<typeof ModuleCatalog>;
 export type ChangeReceipt = z.infer<typeof ChangeReceipt>;
 export type SendTurn = z.infer<typeof SendTurn>;
 export const TurnReceipt = z.object({ attemptId: Id, duplicate: z.boolean() });

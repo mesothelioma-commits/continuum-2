@@ -1,0 +1,165 @@
+{
+  "module": "clock",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "half an hour passes",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 30
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 30
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 30
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "time cannot stand still",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 0
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.minutes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "time cannot run backwards",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": -5
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.minutes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an explicit null is refused",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": null
+          }
+        }
+      ],
+      "expect": "null",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "null",
+            "index": 0,
+            "field": "payload.minutes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "viewers cannot move time",
+      "role": "viewer",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 5
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ step() { echo "== $1"; shift; "$@"; }
 step "install (lockfile only)"    npm ci --no-audit --no-fund
 step "type check"                 npm run typecheck
 step "dependency boundaries"      npm run lint:imports
+step "generated module reference" npm run gen:modules
 step "unit and server tests"      npm test
 step "browser (chromium)"         npx --workspace @cn2/web playwright install chromium
 step "browser tests: fake turns"  npm run --workspace @cn2/web test:e2e

@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { stateAt } from '@cn2/application';
+import { stateAt, worldView } from '@cn2/application';
 import { openStore, portsOf } from '@cn2/persistence';
 
 /** Sorted-key JSON, so two states compare equal exactly when their contents do. */
@@ -167,8 +167,8 @@ test('P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill
     const branch = p.history.currentBranch(story.id);
     const cold = stateAt(p, branch.id, undefined, 'cold');
     assert.equal(canonical(cold), canonical(stateAt(p, branch.id)));
-    assert.equal(cold.minute, before.world.minute);
-    assert.equal(cold.entities[mug]!.holder, sam);
+    assert.equal(worldView(cold).minute, before.world.minute);
+    assert.equal(worldView(cold).entities.find(x => x.id === mug)!.holder, sam);
     const notes = p.jobs.derivations(branch.id);
     assert.equal(notes.length, 1, 'one note for the one committed turn');
     store.close();

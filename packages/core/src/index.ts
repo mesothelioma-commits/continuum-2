@@ -22,3 +22,5 @@ export function narrow(ctx: Context, scope: Partial<Pick<Context, 'worldId' | 'c
     return Object.freeze({ ...ctx, ...scope });
 }
 export * from './history.ts';
+export * from './modules.ts';
+export * from './semver.ts';

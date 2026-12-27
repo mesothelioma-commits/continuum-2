@@ -1,6 +1,8 @@
 // The story panel (the P02.2 prototype on the real API). Streamed text is marked as not saved until it commits.
-import { useEffect, useMemo, useSyncExternalStore, type FormEvent, type KeyboardEvent } from 'react';
-import { createStoryClient, type StoryClient, type World } from './protocol/story.ts';
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from 'react';
+import type { ModuleCatalog } from '@cn2/contracts';
+import { createStoryClient, type Modules, type StoryClient, type World } from './protocol/story.ts';
+import { moduleCatalog } from './protocol/api.ts';
 
 const clock = (minute: number) => `Day ${Math.floor(minute / 1440) + 1}, ${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
@@ -9,11 +11,16 @@ function WorldPanel({ world, client, disabled }: { world: World; client: StoryCl
     const actors = world.entities.filter(e => e.kind === 'actor');
     const items = world.entities.filter(e => e.kind === 'item');
     if (!world.entities.length) return null;
-    const name = (id: string | null) => actors.find(a => a.id === id)?.name ?? 'nobody';
+    const holders = [...actors, ...world.places, ...items];
+    const name = (id: string | null) => holders.find(a => a.id === id)?.name ?? 'nobody';
+    const place = (id: string | null) => world.places.find(p => p.id === id)?.name;
     return (
         <section className="world" aria-label="World">
-            <p data-testid="clock">{clock(world.minute)}</p>
-            <button type="button" disabled={disabled} onClick={() => void client.world({ op: 'advance', minutes: 10 })}>Advance 10 minutes</button>
+            {world.minute !== null && <>
+                <p data-testid="clock">{clock(world.minute)}</p>
+                <button type="button" disabled={disabled} onClick={() => void client.world({ op: 'advance', minutes: 10 })}>Advance 10 minutes</button>
+            </>}
+            {actors.some(a => a.place) && <p data-testid="places">{actors.map(a => `${a.name}: ${place(a.place) ?? 'nowhere'}`).join(' · ')}</p>}
             {items.map(i => (
                 <div key={i.id} className="item">
                     <p data-testid={`holder-${i.name}`}>{i.name}: held by {name(i.holder)}</p>
@@ -23,6 +30,35 @@ function WorldPanel({ world, client, disabled }: { world: World; client: StoryCl
                 </div>
             ))}
         </section>
+    );
+}
+
+const newest = (cat: ModuleCatalog | null, id: string) => cat?.modules.filter(m => m.id === id).map(m => m.version).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).at(-1);
+
+/** The story's modules (P05): what is installed, what can be updated, enabled again or rolled back. Owners only; the server checks the whole set. */
+function ModulesPanel({ modules, client, disabled }: { modules: Modules; client: StoryClient; disabled: boolean }) {
+    const [cat, setCat] = useState<ModuleCatalog | null>(null);
+    useEffect(() => { moduleCatalog().then(setCat, () => setCat(null)); }, []);
+    const installed = new Set(modules.installed.map(m => m.id));
+    const available = [...new Set(cat?.modules.map(m => m.id) ?? [])].filter(id => !installed.has(id)).sort();
+    return (
+        <details className="modules">
+            <summary>Modules</summary>
+            <ul aria-label="Installed modules">
+                {modules.installed.map(m => {
+                    const latest = newest(cat, m.id);
+                    return (
+                        <li key={m.id} data-testid={`module-${m.id}`}>
+                            {m.id} {m.version}{' '}
+                            {latest && latest !== m.version && <button type="button" disabled={disabled} onClick={() => void client.modules('update', [{ id: m.id, version: latest }])}>Update {m.id} to {latest}</button>}{' '}
+                            <button type="button" disabled={disabled} onClick={() => void client.modules('disable', [{ id: m.id }])}>Disable {m.id}</button>
+                        </li>
+                    );
+                })}
+            </ul>
+            {available.length > 0 && <p>{available.map(id => <button key={id} type="button" disabled={disabled} onClick={() => void client.modules('install', [{ id }])}>Install {id}{modules.dormant.some(d => d.id === id) ? ' (restores its records)' : ''}</button>)}</p>}
+            {modules.canRollBack && <button type="button" disabled={disabled} onClick={() => void client.modules('rollback')}>Roll back the last module change</button>}
+        </details>
     );
 }
 
@@ -39,6 +75,7 @@ export function StoryPanel({ storyId, onBack }: { storyId: string; onBack: () =>
         <main>
             <h1>{s.story?.title ?? 'Story'}</h1>
             <WorldPanel world={s.world} client={client} disabled={blocked} />
+            <ModulesPanel modules={s.modules} client={client} disabled={blocked} />
             <p className="status" role="status">{s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : ''}</p>
             <section className="log" role="log" aria-label="Story" aria-live="polite">
                 {s.messages.map(m => (

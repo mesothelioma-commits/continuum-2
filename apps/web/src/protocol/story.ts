@@ -5,6 +5,7 @@
 import { ChangeReceipt, StoryView, TurnReceipt, type Message, type StorySummary, type WorldCommand } from '@cn2/contracts';
 
 export type World = StoryView['world'];
+export type Modules = StoryView['modules'];
 type WorldOp = WorldCommand extends infer W ? W extends unknown ? Omit<W, 'commandId' | 'expectedHead'> : never : never;
 import { ApiError, call } from './api.ts';
 
@@ -13,6 +14,7 @@ export type StoryState = {
     story: StorySummary | null;
     head: string;
     world: World;
+    modules: Modules;
     messages: Message[];
     pending: { attemptId: string; playerText: string; text: string } | null;
     draft: string;
@@ -22,7 +24,7 @@ export type StoryState = {
 
 export function createStoryClient(storyId: string) {
     const draftKey = `cn2:draft:${storyId}`, cmdKey = `cn2:command:${storyId}`;
-    let state: StoryState = { status: 'loading', story: null, head: '', world: { minute: 0, entities: [] }, messages: [], pending: null, draft: localStorage.getItem(draftKey) ?? '', notice: null, sending: false };
+    let state: StoryState = { status: 'loading', story: null, head: '', world: { minute: null, entities: [], places: [] }, modules: { installed: [], dormant: [], canRollBack: false }, messages: [], pending: null, draft: localStorage.getItem(draftKey) ?? '', notice: null, sending: false };
     let lastId = 0;
     let es: EventSource | null = null;
     let closed = false;
@@ -39,7 +41,7 @@ export function createStoryClient(storyId: string) {
             const v = await call('GET', `/stories/${storyId}/view`, StoryView);
             lastId = v.lastEventId;
             if (v.attempt && myCommand(v.attempt.commandId)) { settleCommand(); set({ draft: '' }); }
-            set({ status: 'live', story: v.story, head: v.head, world: v.world, messages: v.messages, pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text } });
+            set({ status: 'live', story: v.story, head: v.head, world: v.world, modules: v.modules, messages: v.messages, pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text } });
             connect();
         } catch (e) {
             if (e instanceof ApiError && (e.status === 404 || e.status === 401)) return set({ status: 'missing' });
@@ -75,6 +77,27 @@ export function createStoryClient(storyId: string) {
         on('changed', d => { if (d.head !== state.head) { es?.close(); void load(); } });
     }
 
+    /** Post one change with a fresh command id and the head this page shows; a lost answer is retried with the same id. */
+    async function change(path: string, body: Record<string, unknown>) {
+        if (state.status !== 'live' || state.pending) return;
+        const commandId = crypto.randomUUID();
+        for (let i = 0; i < 3; i++) {
+            try {
+                const r = await call('POST', `/stories/${storyId}${path}`, ChangeReceipt, { ...body, commandId, expectedHead: state.head });
+                set({ notice: null });
+                if (r.head !== state.head) { es?.close(); await load(); }
+                return;
+            } catch (e) {
+                if (e instanceof ApiError) {
+                    if (e.status === 412) { es?.close(); await load(); set({ notice: 'The story changed since this page was drawn. Look again, then retry.' }); }
+                    else set({ notice: e.body?.message ?? 'That change was not made.' });
+                    return;
+                }
+            }
+        }
+        set({ notice: 'No answer from the server. Reload to see whether the change was made.' });
+    }
+
     return {
         subscribe(f: (s: StoryState) => void) { subs.add(f); f(state); return () => { subs.delete(f); }; },
         get: () => state,
@@ -82,24 +105,9 @@ export function createStoryClient(storyId: string) {
         close() { closed = true; clearTimeout(retry); es?.close(); subs.clear(); },
         setDraft(text: string) { localStorage.setItem(draftKey, text); set({ draft: text }); },
         /** A change to the world. One command id per change: a retry after a lost answer is applied once. */
-        async world(op: WorldOp) {
-            if (state.status !== 'live' || state.pending) return;
-            const commandId = crypto.randomUUID();
-            for (let i = 0; i < 3; i++) {
-                try {
-                    const r = await call('POST', `/stories/${storyId}/world`, ChangeReceipt, { ...op, commandId, expectedHead: state.head });
-                    if (r.head !== state.head) { es?.close(); await load(); }
-                    return;
-                } catch (e) {
-                    if (e instanceof ApiError) {
-                        if (e.status === 412) { es?.close(); await load(); set({ notice: 'The story changed since this page was drawn. Look again, then retry.' }); }
-                        else set({ notice: e.body?.message ?? 'That change was not made.' });
-                        return;
-                    }
-                }
-            }
-            set({ notice: 'No answer from the server. Reload to see whether the change was made.' });
-        },
+        world(op: WorldOp) { return change('/world', op); },
+        /** Install, update, disable or roll back modules (owners only); the whole new set is checked by the server. */
+        modules(action: 'install' | 'update' | 'disable' | 'rollback', modules: Array<{ id: string; version?: string }> = []) { return change('/modules', { action, modules }); },
         async send() {
             const text = state.draft.trim();
             if (!text || state.status !== 'live' || state.pending || state.sending) return;

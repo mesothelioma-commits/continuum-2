@@ -1,44 +1,59 @@
 // Branch history and its pure reduction (P04, docs/STATE-MANAGEMENT.md). A branch is an ordered list of immutable
-// events; its state is a function of that list and nothing else. Undo and correction are events too: history is
-// never rewritten, so a fork made before an undo still sees the original, and replaying from the start, from a
-// checkpoint or through a fork gives the same state.
+// events; its state is a function of that list and the module catalog, and nothing else. Undo and correction are
+// events too: history is never rewritten, so a fork made before an undo still sees the original, and replaying
+// from the start, from a checkpoint or through a fork gives the same state.
+//
+// Since P05 the world is made of module slices (modules.ts). Each history runs a bundle of module versions, starting
+// with the catalog's base bundle and changing only through 'modules.changed' events; every event is reduced by the
+// versions in force at its own position, so old histories replay as they were recorded.
+import {
+    InvalidEvent, changeBundle, invariants, reduceEvent, resolve, runtime,
+    type Bundle, type Catalog, type Dormant, type LegacyWorldOp, type ModuleEvent, type Operation, type World,
+} from './modules.ts';
 
-export const REDUCER_VERSION = 1;
+/** Bump when the shape of State or the meaning of an event body changes: older checkpoints are then ignored. */
+export const REDUCER_VERSION = 2;
 
-/** World operations: the only things that change canonical facts. */
-export type WorldOp =
-    | { op: 'entity.create'; id: string; kind: 'actor' | 'item'; name: string; holder?: string | null }
-    | { op: 'item.transfer'; item: string; to: string | null }
-    | { op: 'clock.advance'; minutes: number };
+/** Schema-4 world operations (before modules). Still read, through the catalog's legacy adapter. */
+export type WorldOp = LegacyWorldOp;
+export type BundleAction = 'install' | 'update' | 'disable' | 'rollback' | 'set';
 
 export type EventBody =
     | { type: 'world'; ops: WorldOp[] }
+    | { type: 'module'; ops: Operation[]; events: ModuleEvent[] }
+    | { type: 'modules.changed'; action: BundleAction; bundle: Array<{ id: string; version: string; settings?: unknown }> }
     | { type: 'turn.committed'; attemptId: string; player: { occurrence: string; revision: string }; reply: { occurrence: string; revision: string } }
     | { type: 'revision.added'; occurrence: string; revision: string }
     | { type: 'occurrence.deleted'; occurrence: string }
     | { type: 'event.undone'; seq: number }
-    | { type: 'event.corrected'; seq: number; ops: WorldOp[] }
+    /** A replacement for an earlier world or module event: `events` (P05) or, in older histories, legacy `ops`. */
+    | { type: 'event.corrected'; seq: number; ops?: WorldOp[]; operations?: Operation[]; events?: ModuleEvent[] }
     | { type: 'lines.imported'; lines: Array<{ occurrence: string; revision: string; role: 'player' | 'reply' }> };
 
 export type HistoryEvent = Readonly<{ seq: number; id: string; body: EventBody }>;
 
-export type Entity = Readonly<{ id: string; kind: 'actor' | 'item'; name: string; holder: string | null }>;
 export type Line = Readonly<{ occurrence: string; role: 'player' | 'reply'; revision: string; seq: number }>;
 export type State = Readonly<{
     seq: number;
-    minute: number;
-    entities: Readonly<Record<string, Entity>>;
+    /** The module versions in force after this event. */
+    bundle: Bundle;
+    /** One slice per installed module. */
+    world: World;
+    /** Slices of disabled modules, kept so that enabling them again restores their records. */
+    dormant: Dormant;
     lines: readonly Line[];
 }>;
 
-export const EMPTY: State = Object.freeze({ seq: 0, minute: 0, entities: Object.freeze({}), lines: Object.freeze([]) });
+export const emptyState = (cat: Catalog): State => deepFreeze({ seq: 0, bundle: cat.base, world: changeBundle(cat, {}, {}, [], cat.base).world, dormant: {}, lines: [] });
 
-export class InvalidEvent extends Error {}
+export { InvalidEvent };
 
-/** Which events count, and with which ops, after every undo, redo and correction up to the end of the list. */
-export function effective(events: readonly HistoryEvent[]): { undone: Set<number>; corrected: Map<number, WorldOp[]> } {
+type Correction = Extract<EventBody, { type: 'event.corrected' }>;
+
+/** Which events count, and with what replacement, after every undo, redo and correction up to the end of the list. */
+export function effective(events: readonly HistoryEvent[]): { undone: Set<number>; corrected: Map<number, Correction> } {
     const undone = new Set<number>();
-    const corrected = new Map<number, WorldOp[]>();
+    const corrected = new Map<number, Correction>();
     const bySeq = new Map(events.map(e => [e.seq, e]));
     // Process undos newest first: an undone undo has no effect, so undoing an undo redoes its target.
     const cancelled = new Set<number>();
@@ -49,30 +64,8 @@ export function effective(events: readonly HistoryEvent[]): { undone: Set<number
         cancelled.add(e.body.seq);
     }
     for (const s of cancelled) if (bySeq.get(s)?.body.type !== 'event.undone') undone.add(s);
-    for (const e of events) if (e.body.type === 'event.corrected' && !cancelled.has(e.seq)) corrected.set(e.body.seq, e.body.ops);
+    for (const e of events) if (e.body.type === 'event.corrected' && !cancelled.has(e.seq)) corrected.set(e.body.seq, e.body);
     return { undone, corrected };
-}
-
-function applyOps(s: { minute: number; entities: Record<string, Entity> }, ops: readonly WorldOp[]) {
-    for (const o of ops) {
-        switch (o.op) {
-            case 'entity.create':
-                if (s.entities[o.id]) throw new InvalidEvent(`entity ${o.id} exists`);
-                s.entities[o.id] = { id: o.id, kind: o.kind, name: o.name, holder: o.holder ?? null };
-                break;
-            case 'item.transfer': {
-                const item = s.entities[o.item];
-                if (!item || item.kind !== 'item') throw new InvalidEvent(`no item ${o.item}`);
-                if (o.to !== null && s.entities[o.to]?.kind !== 'actor') throw new InvalidEvent(`no actor ${o.to}`);
-                s.entities[o.item] = { ...item, holder: o.to };
-                break;
-            }
-            case 'clock.advance':
-                if (!Number.isInteger(o.minutes) || o.minutes <= 0) throw new InvalidEvent('time only moves forward');
-                s.minute += o.minutes;
-                break;
-        }
-    }
 }
 
 /**
@@ -80,9 +73,12 @@ function applyOps(s: { minute: number; entities: Record<string, Entity> }, ops: 
  * `from.seq`. A continuation is valid only if no later undo or correction reaches back to or before the
  * checkpoint; `canContinue` says whether it is.
  */
-export function replay(events: readonly HistoryEvent[], from: State = EMPTY): State {
+export function replay(cat: Catalog, events: readonly HistoryEvent[], from: State = emptyState(cat)): State {
     const { undone, corrected } = effective(events);
-    const s = { minute: from.minute, entities: { ...from.entities } as Record<string, Entity>, lines: [...from.lines] as Line[] };
+    let bundle = from.bundle;
+    let world: Record<string, unknown> = { ...from.world };
+    let dormant: Record<string, { version: string; slice: unknown }> = { ...from.dormant };
+    const lines = [...from.lines] as Line[];
     let seq = from.seq;
     for (const e of events) {
         if (e.seq <= from.seq) continue;
@@ -91,28 +87,40 @@ export function replay(events: readonly HistoryEvent[], from: State = EMPTY): St
         if (undone.has(e.seq)) continue;
         const b = e.body;
         switch (b.type) {
-            case 'world': applyOps(s, corrected.get(e.seq) ?? b.ops); break;
+            case 'world': case 'module': {
+                const fix = corrected.get(e.seq);
+                const evs = fix ? (fix.events ?? cat.legacy(fix.ops ?? [])) : b.type === 'world' ? cat.legacy(b.ops) : b.events;
+                const rt = runtime(cat, bundle);
+                for (const ev of evs) reduceEvent(rt, world, ev);
+                break;
+            }
+            case 'modules.changed': {
+                const next: Bundle = b.bundle.map(x => ({ ...x }));
+                ({ world, dormant } = changeBundle(cat, world, dormant, bundle, next));
+                bundle = next;
+                break;
+            }
             case 'turn.committed':
-                s.lines.push({ occurrence: b.player.occurrence, role: 'player', revision: b.player.revision, seq: e.seq });
-                s.lines.push({ occurrence: b.reply.occurrence, role: 'reply', revision: b.reply.revision, seq: e.seq });
+                lines.push({ occurrence: b.player.occurrence, role: 'player', revision: b.player.revision, seq: e.seq });
+                lines.push({ occurrence: b.reply.occurrence, role: 'reply', revision: b.reply.revision, seq: e.seq });
                 break;
             case 'revision.added': {
-                const i = s.lines.findIndex(l => l.occurrence === b.occurrence);
+                const i = lines.findIndex(l => l.occurrence === b.occurrence);
                 if (i < 0) throw new InvalidEvent(`no line ${b.occurrence}`);
-                s.lines[i] = { ...s.lines[i]!, revision: b.revision };
+                lines[i] = { ...lines[i]!, revision: b.revision };
                 break;
             }
             case 'occurrence.deleted': {
-                const i = s.lines.findIndex(l => l.occurrence === b.occurrence);
+                const i = lines.findIndex(l => l.occurrence === b.occurrence);
                 if (i < 0) throw new InvalidEvent(`no line ${b.occurrence}`);
-                s.lines.splice(i, 1);
+                lines.splice(i, 1);
                 break;
             }
-            case 'lines.imported': for (const l of b.lines) s.lines.push({ occurrence: l.occurrence, role: l.role, revision: l.revision, seq: e.seq }); break;
+            case 'lines.imported': for (const l of b.lines) lines.push({ occurrence: l.occurrence, role: l.role, revision: l.revision, seq: e.seq }); break;
             case 'event.undone': case 'event.corrected': break; // read by effective()
         }
     }
-    return deepFreeze({ seq, minute: s.minute, entities: s.entities, lines: s.lines });
+    return deepFreeze({ seq, bundle, world, dormant, lines });
 }
 
 /** Whether replay(tail, checkpoint) equals a full replay: no undo or correction in the tail reaches the checkpoint. */
@@ -120,15 +128,22 @@ export function canContinue(checkpointSeq: number, tail: readonly HistoryEvent[]
     return tail.every(e => !((e.body.type === 'event.undone' || e.body.type === 'event.corrected') && e.body.seq <= checkpointSeq));
 }
 
-/** Checks an event against the history it would follow. Throws InvalidEvent when it cannot apply. */
-export function validate(history: readonly HistoryEvent[], body: EventBody): void {
+/** Checks an event against the history it would follow: it must replay, and every module's invariants must hold after it. Throws InvalidEvent. */
+export function validate(cat: Catalog, history: readonly HistoryEvent[], body: EventBody): State {
     const next = { seq: (history.at(-1)?.seq ?? 0) + 1, id: 'check', body };
-    if ((body.type === 'event.undone' || body.type === 'event.corrected')) {
+    if (body.type === 'event.undone' || body.type === 'event.corrected') {
         const target = history.find(e => e.seq === body.seq);
         if (!target) throw new InvalidEvent(`no event ${body.seq}`);
-        if (body.type === 'event.corrected' && target.body.type !== 'world') throw new InvalidEvent('only world events can be corrected');
+        if (body.type === 'event.corrected' && target.body.type !== 'world' && target.body.type !== 'module') throw new InvalidEvent('only world events can be corrected');
     }
-    replay([...history, next]);
+    if (body.type === 'modules.changed') {
+        const r = resolve(cat, body.bundle);
+        if (!r.ok) throw new InvalidEvent(r.problems.map(p => p.message).join('; '));
+    }
+    const s = replay(cat, [...history, next]);
+    const broken = invariants(runtime(cat, s.bundle), s.world);
+    if (broken.length) throw new InvalidEvent(broken.join('; '));
+    return s;
 }
 
 /** JSON with sorted keys: the same state always gives the same text, for digests and comparisons. */
@@ -141,13 +156,4 @@ export function canonical(value: unknown): string {
 function deepFreeze<T>(o: T): T {
     if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o)) deepFreeze(v); }
     return o;
-}
-
-/** The demo template: two actors and one mug (docs/ARCHITECTURE.md, "First slice"). Ids come from the caller. */
-export function mugTemplate(ids: { robin: string; sam: string; mug: string }): WorldOp[] {
-    return [
-        { op: 'entity.create', id: ids.robin, kind: 'actor', name: 'Robin' },
-        { op: 'entity.create', id: ids.sam, kind: 'actor', name: 'Sam' },
-        { op: 'entity.create', id: ids.mug, kind: 'item', name: 'mug', holder: ids.robin },
-    ];
 }

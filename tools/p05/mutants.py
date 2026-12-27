@@ -1,0 +1,85 @@
+"""P05 planted bugs: apply each to a source file, run the whole node test suite, record which tests failed, restore.
+
+A mutant that no test catches is a hole in the tests. Usage (Node 24 first on PATH):
+    python -I tools/p05/mutants.py > evidence/P05/mutants.txt
+The working tree must be clean; every file is restored after each run, even on failure.
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CORE = 'packages/core/src/modules.ts'
+APP = 'packages/application/src/index.ts'
+STORE = 'packages/persistence/src/index.ts'
+ITEM = 'packages/modules/src/item.ts'
+SHARED = 'packages/modules/src/shared.ts'
+MODS = 'packages/modules/src/index.ts'
+
+MUTANTS = [
+    ('a module may write another module\'s state', CORE, "if (moduleOf(ev.type) !== id || !a.def.events[ev.type])", "if (!rt.active.get(moduleOf(ev.type))?.def.events[ev.type])"),
+    ('reads of undeclared modules allowed', CORE, "if (!allowed.has(m)) throw new ModuleFault('undeclared_read'", "if (false) throw new ModuleFault('undeclared_read'"),
+    ('proposals to undeclared modules allowed', CORE, "if (target !== from && !(target in (d.requires ?? {})) && !(target in (d.optional ?? {})))", "if (false)"),
+    ('no cycle or depth limit for proposals', CORE, "if (depth > MAX_DEPTH || chain.includes(key))", "if (depth > 10_000)"),
+    ('extra top-level operation fields accepted', CORE, "const OpShape = z.strictObject(", "const OpShape = z.object("),
+    ('explicit nulls not singled out', CORE, "if (nulls.length) return", "if (false) return"),
+    ('only the first failing index reported', CORE, "else problems.push(...n.problems); });", "else if (!problems.length) problems.push(...n.problems); });"),
+    ('invariants not checked when planning', CORE, "const broken = invariants(rt, w);", "const broken: string[] = [];"),
+    ('dependency cycles not detected', CORE, "if (left.size) problems.push(", "if (false) problems.push("),
+    ('conflicts ignored', CORE, "if (t && satisfies(t.version, range)) problems.push({ code: 'conflict'", "if (false) problems.push({ code: 'conflict'"),
+    ('dependency versions not checked', CORE, "else if (!satisfies(t.version, range)) problems.push({ code: 'version_mismatch'", "else if (false) problems.push({ code: 'version_mismatch'"),
+    ('disabling deletes records', CORE, "for (const e of from) if (!next.has(e.id)) d[e.id] = { version: e.version, slice: world[e.id] };", ""),
+    ('rollback skips down-migrations', CORE, ".reverse()) s = cat.get(id, v)!.migration!.down(s);", ".reverse()) s = s;"),
+    ('a stale preview is stored', APP, "if (!/^s\\d+$/.test(c.expectedHead) || headSeq(c.expectedHead) !== b.head) return { kind: 'stale', head: b.head };", ""),
+    ('a used preview can be applied again', APP, "gate: () => pr.consumedAt !== null ? 'That preview was already applied. Preview again.'", "gate: () => false ? ''"),
+    ('the in-transaction preview guard is missing', STORE, "if (c.preview !== undefined && Number(", "if (false && Number("),
+    ('anyone can apply a preview', APP, "if (!pr || pr.storyId !== storyId || pr.principal !== ctx.accountId)", "if (!pr || pr.storyId !== storyId)"),
+    ('a duplicate label picks the first match', SHARED, "if (hits.length === 1) return { id: hits[0]!.id };", "if (hits.length >= 1) return { id: hits[0]!.id };"),
+    ('a handoff passes through a wall', ITEM, "if (a !== null && b !== null && a !== b) {", "if (false) {"),
+    ('a handoff changes the owner (reducer drift)', ITEM, "reduce: (s, d: { item: string; to: Holder | null }) => ({ items: { ...s.items, [d.item]: { ...s.items[d.item]!, holder: d.to } } }),", "reduce: (s, d: { item: string; to: Holder | null }) => ({ items: { ...s.items, [d.item]: { ...s.items[d.item]!, holder: d.to, owner: d.to?.kind === 'actor' ? d.to.id : null } } }),"),
+    ('an operation is documented differently (doc drift)', ITEM, "summary: 'The actor holding an item hands it to another actor in the same place. The owner does not change.',", "summary: 'Hand an item to someone.',"),
+    ('the legacy adapter drops the receiver', MODS, "case 'item.transfer': return { type: 'item.moved', data: { item: o.item, to: o.to === null ? null : { kind: 'actor', id: o.to } } };", "case 'item.transfer': return { type: 'item.moved', data: { item: o.item, to: null } };"),
+]
+
+TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']
+
+
+def run_tests():
+    p = subprocess.run(['node', '--test', '--test-timeout=120000', '--test-reporter=tap', *TESTS], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace', shell=False)
+    failed = sorted({m.group(1).strip() for m in re.finditer(r'^\s*not ok \d+ - (.+)$', p.stdout, re.M)})
+    return p.returncode, failed
+
+
+def main():
+    dirty = subprocess.run(['git', 'status', '--porcelain', '--', 'packages', 'apps'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if dirty:
+        sys.exit(f'mutants: commit or stash first:\n{dirty}')
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    node = subprocess.run(['node', '-v'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    print(f'commit {head} · node {node}\n')
+    caught = 0
+    for name, rel, old, new in MUTANTS:
+        path = ROOT / rel
+        text = path.read_text(encoding='utf-8', newline='')
+        if text.count(old) != 1:
+            print(f'BROKEN  {name}: the planted text is not found exactly once in {rel}')
+            continue
+        try:
+            path.write_text(text.replace(old, new), encoding='utf-8', newline='')
+            code, failed = run_tests()
+        finally:
+            path.write_text(text, encoding='utf-8', newline='')
+        if code != 0:
+            caught += 1
+            print(f'CAUGHT  {name}')
+            for t in failed:
+                print(f'    by: {t}')
+        else:
+            print(f'MISSED  {name}')
+        sys.stdout.flush()
+    print(f'\n{caught}/{len(MUTANTS)} caught')
+
+
+if __name__ == '__main__':
+    main()

@@ -63,6 +63,8 @@ export type Commit = Readonly<{
     jobs?: readonly JobSpec[];
     /** Also record a 'changed' delivery for open pages, in the same transaction. */
     announce?: boolean;
+    /** Consume this preview in the same transaction; a preview already used makes the commit a conflict (P05.2). */
+    preview?: string;
 }>;
 export type CommitResult =
     | { kind: 'committed'; seq: number; delivery: StoredEvent | null }
@@ -70,12 +72,19 @@ export type CommitResult =
     | { kind: 'conflict' }
     | { kind: 'stale'; head: number };
 
+/** A planned batch kept for a later apply (P05.2). Single use, bound to its principal, branch and head. */
+export type PreviewRecord = Readonly<{ token: string; storyId: string; branchId: string; principal: string; head: number; body: EventBody; createdAt: string; expiresAt: string; consumedAt: string | null }>;
+
 export interface History {
     currentBranch(storyId: string): BranchRecord;
     branch(id: string): BranchRecord | null;
     branches(storyId: string): BranchRecord[];
     /** The branch's whole history in order, inherited events included, up to `upTo` (default: the head). */
     events(branchId: string, upTo?: number): HistoryEvent[];
+    /** What a command key already produced on this branch: the first result for the same body, a conflict for another. */
+    receipt(principal: string, branchId: string, key: string, digest: string): { kind: 'duplicate'; seq: number } | { kind: 'conflict' } | null;
+    savePreview(r: PreviewRecord): void;
+    preview(token: string): PreviewRecord | null;
     /** One transaction: the receipt check, the expected head, the rows, the event, the new head, the receipt and the jobs. */
     commit(c: Commit): CommitResult;
     /** A new branch whose history is the source's up to `atSeq`. */

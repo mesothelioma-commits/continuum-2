@@ -30,3 +30,6 @@ button.quiet { background: transparent; color: var(--fg); border: 1px solid var(
 .world p { margin: 0; }
 .world .item { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .check { display: flex; gap: 0.5rem; align-items: center; }
+.modules { border: 1px solid var(--line, #8884); border-radius: 6px; padding: 0.5rem 0.75rem; margin-block: 0.75rem; }
+.modules ul { margin: 0.5rem 0; padding-left: 1.25rem; }
+.modules li, .modules p { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.25rem 0; }
