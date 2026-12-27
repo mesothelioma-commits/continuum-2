@@ -1,0 +1,25 @@
+# P03.1 clean checkout e0c9e06d7bbb22c592266011399395abe3c6f732 on node v24.24.0, npm 11.21.3
+  run `npm fund` for details
+
+found 0 vulnerabilities
+✔ no dependency violations found (14 modules, 12 dependencies cruised)
+boundaries: 0 problems
+✔ narrow fixes a branch and revision, keeps the principal and trace, and returns a frozen copy
+✔ the fake clock only moves when told
+✔ sequential ids are valid uuids and distinct
+✔ the workspace as it is passes
+✔ core cannot import persistence
+✔ core cannot use node built-ins
+✔ core cannot read the clock
+✔ intelligence cannot import persistence
+✔ persistence cannot import intelligence
+✔ web cannot import application
+✔ production code cannot import testkit
+✔ no relative imports across packages
+✔ packages cannot import apps
+✔ workspace imports must be declared
+✔ no import cycles
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+exit 0

@@ -267,10 +267,15 @@
           "id": "P03.1",
           "action": "Create strict TypeScript workspace, dependency boundaries and lockfile",
           "accept": "clean install, type check and import lint pass",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P03/P03.1.md",
+            "evidence/P03/P03.1-clean-checkout.txt",
+            "evidence/P03/db-compare-node24.json",
+            "tools/test/boundaries.test.ts"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "e0c9e06d7bbb22c592266011399395abe3c6f732"
         },
         {
           "id": "P03.2",
