@@ -1,0 +1,17 @@
+ok   built, started and healthy (Docker health check = /health/ready)
+ok   ready: {"status":"ok","checks":{"storage":{"ok":true,"detail":"schema version 3"}}}
+ok   capabilities: mock provider only, no secrets configured
+ok   the web app is served at /
+ok   runs as a non-root user (node)
+ok   the root filesystem is read-only
+ok   only /data (the volume) is writable
+ok   published on 127.0.0.1 only
+ok   account created with the admin tool inside the container
+ok   a fake turn streamed through the container and was saved (23 word events)
+ok   view: head m2, the player line and the reply
+ok   a stop is clean (exit 0)
+ok   the server logged its orderly shutdown
+ok   after a restart the session and the saved turn are still there (data in the volume)
+ok   the password never appears in the container's logs
+compose check: PASS
+commit 83dfaf427fcf38182f240fd52ce2556e498f1e61, Docker 28.4.0, image node:24.24.0-alpine

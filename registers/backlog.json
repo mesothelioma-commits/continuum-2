@@ -281,12 +281,14 @@
           "id": "P03.2",
           "action": "Add environment validation, local Compose and isolated database",
           "accept": "fresh boot and readiness check pass without AI secrets",
-          "status": "blocked",
-          "evidence": [],
-          "blockers": [
-            "the Compose stack has not been run: Docker Desktop is installed but not running; owner to approve starting it"
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P03/P03.2.md",
+            "evidence/P03/P03.2-compose.txt",
+            "evidence/P03/P03.2-tests.txt"
           ],
-          "commit": null
+          "blockers": [],
+          "commit": "83dfaf427fcf38182f240fd52ce2556e498f1e61"
         },
         {
           "id": "P03.3",
@@ -318,14 +320,12 @@
           "id": "P03.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "CI launches from a clean checkout and exercises a complete fake turn",
-          "status": "blocked",
+          "status": "active",
           "evidence": [
             "evidence/P03/P03.5.md",
             "evidence/P03/P03.5-ci.txt"
           ],
-          "blockers": [
-            "P03.2: the Compose stack has not been run (Docker is not running on this PC)"
-          ],
+          "blockers": [],
           "commit": null
         }
       ],

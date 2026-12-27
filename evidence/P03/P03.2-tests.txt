@@ -1,0 +1,15 @@
+✔ configuration: a missing data folder, a bad port and an unknown setting are all reported at once
+✔ configuration: a relative data folder is refused; defaults fill the rest
+✔ a bad configuration stops the server before it opens anything (exit 2)
+✔ fresh boot: an empty data folder, no AI secrets, no SillyTavern: ready, migrated, capabilities without secrets
+✔ a second boot on the same data folder applies nothing again and is ready
+✔ a database from a newer build is refused at startup (exit 3) and left unchanged
+✔ two installations keep separate databases
+✔ readiness reports storage trouble as 503, and an old page is told to reload (426)
+✔ the owner creates an account with the admin tool, then signs in to the running server
+✔ migrations apply once, in order
+✔ a failing migration rolls back entirely: no partial tables, version unchanged, not ready
+✔ the database file is left in WAL mode
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
