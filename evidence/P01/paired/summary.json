@@ -1,0 +1,35 @@
+[
+  {
+    "fixture": "branched",
+    "agree": true,
+    "extErr": null,
+    "appErr": null,
+    "version1Restores": true,
+    "version2Restores": true
+  },
+  {
+    "fixture": "duplicate",
+    "agree": true,
+    "extErr": null,
+    "appErr": null
+  },
+  {
+    "fixture": "empty",
+    "agree": true,
+    "extErr": null,
+    "appErr": null
+  },
+  {
+    "fixture": "group",
+    "agree": true,
+    "extErr": null,
+    "appErr": null
+  },
+  {
+    "fixture": "legacy-no-ids",
+    "sameWorldAsWithIds": true,
+    "chaptersKept": 1,
+    "messagesGivenIdsOnOpen": 5,
+    "messages": 5
+  }
+]

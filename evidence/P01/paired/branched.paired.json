@@ -1,0 +1,212 @@
+{
+  "fixture": "branched.json",
+  "extension": {
+    "clock": "2026-10-05T09:10:00",
+    "people": {
+      "robin-hale": {
+        "name": "Robin Hale",
+        "location": "harbor-cafe"
+      },
+      "sam-carter": {
+        "name": "Sam Carter",
+        "location": "harbor-cafe"
+      }
+    },
+    "items": {
+      "mug": {
+        "name": "Mug",
+        "holder": {
+          "type": "carried",
+          "ref": "sam-carter"
+        },
+        "owner": null
+      },
+      "phone": {
+        "name": "Phone",
+        "holder": {
+          "type": "carried",
+          "ref": "robin-hale"
+        },
+        "owner": "sam-carter"
+      }
+    },
+    "review": [],
+    "lastSeen": {},
+    "prompt": []
+  },
+  "app": {
+    "clock": "2026-10-05T09:15:00",
+    "people": {
+      "robin-hale": {
+        "name": "Robin Hale",
+        "location": "harbor-cafe"
+      },
+      "sam-carter": {
+        "name": "Sam Carter",
+        "location": "harbor-cafe"
+      }
+    },
+    "items": {
+      "mug": {
+        "name": "Mug",
+        "holder": {
+          "type": "carried",
+          "ref": "sam-carter"
+        },
+        "owner": null
+      },
+      "phone": {
+        "name": "Phone",
+        "holder": {
+          "type": "place",
+          "ref": "counter"
+        },
+        "owner": "sam-carter"
+      }
+    },
+    "review": [],
+    "lastSeen": {},
+    "prompt": []
+  },
+  "agree": true,
+  "branch": {
+    "beforeRegenerate": {
+      "clock": "2026-10-05T09:10:00",
+      "people": {
+        "robin-hale": {
+          "name": "Robin Hale",
+          "location": "harbor-cafe"
+        },
+        "sam-carter": {
+          "name": "Sam Carter",
+          "location": "harbor-cafe"
+        }
+      },
+      "items": {
+        "mug": {
+          "name": "Mug",
+          "holder": {
+            "type": "carried",
+            "ref": "sam-carter"
+          },
+          "owner": null
+        },
+        "phone": {
+          "name": "Phone",
+          "holder": {
+            "type": "carried",
+            "ref": "robin-hale"
+          },
+          "owner": "sam-carter"
+        }
+      },
+      "review": [],
+      "lastSeen": {},
+      "prompt": []
+    },
+    "afterRegenerate": {
+      "clock": "2026-10-05T09:15:00",
+      "people": {
+        "robin-hale": {
+          "name": "Robin Hale",
+          "location": "harbor-cafe"
+        },
+        "sam-carter": {
+          "name": "Sam Carter",
+          "location": "harbor-cafe"
+        }
+      },
+      "items": {
+        "mug": {
+          "name": "Mug",
+          "holder": {
+            "type": "carried",
+            "ref": "sam-carter"
+          },
+          "owner": null
+        },
+        "phone": {
+          "name": "Phone",
+          "holder": {
+            "type": "place",
+            "ref": "counter"
+          },
+          "owner": "sam-carter"
+        }
+      },
+      "review": [],
+      "lastSeen": {},
+      "prompt": []
+    },
+    "backToVersion1": {
+      "clock": "2026-10-05T09:10:00",
+      "people": {
+        "robin-hale": {
+          "name": "Robin Hale",
+          "location": "harbor-cafe"
+        },
+        "sam-carter": {
+          "name": "Sam Carter",
+          "location": "harbor-cafe"
+        }
+      },
+      "items": {
+        "mug": {
+          "name": "Mug",
+          "holder": {
+            "type": "carried",
+            "ref": "sam-carter"
+          },
+          "owner": null
+        },
+        "phone": {
+          "name": "Phone",
+          "holder": {
+            "type": "carried",
+            "ref": "robin-hale"
+          },
+          "owner": "sam-carter"
+        }
+      },
+      "review": [],
+      "lastSeen": {},
+      "prompt": []
+    },
+    "againVersion2": {
+      "clock": "2026-10-05T09:15:00",
+      "people": {
+        "robin-hale": {
+          "name": "Robin Hale",
+          "location": "harbor-cafe"
+        },
+        "sam-carter": {
+          "name": "Sam Carter",
+          "location": "harbor-cafe"
+        }
+      },
+      "items": {
+        "mug": {
+          "name": "Mug",
+          "holder": {
+            "type": "carried",
+            "ref": "sam-carter"
+          },
+          "owner": null
+        },
+        "phone": {
+          "name": "Phone",
+          "holder": {
+            "type": "place",
+            "ref": "counter"
+          },
+          "owner": "sam-carter"
+        }
+      },
+      "review": [],
+      "lastSeen": {},
+      "prompt": []
+    },
+    "version1Restores": true,
+    "version2Restores": true
+  }
+}

@@ -4,3 +4,4 @@ node_modules/
 *.sqlite-*
 scratch/
 guard.local.json
+__pycache__/

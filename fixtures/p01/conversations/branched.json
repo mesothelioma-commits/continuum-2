@@ -1,0 +1,102 @@
+{
+  "about": "P01.4 (continuum-2): synthetic conversation for paired host capture. Made-up people and places; no real story text. Branched: two turns, then the second reply is regenerated with a different outcome and the versions are switched.",
+  "campaign": {
+    "format": "continuum-next/campaign@1",
+    "id": "p01-branched",
+    "title": "P01: branched",
+    "version": "1.0.0",
+    "start": {
+      "time": "2026-10-05T09:00",
+      "ops": [
+        {
+          "op": "place.add",
+          "name": "Harbor Cafe"
+        },
+        {
+          "op": "place.add",
+          "name": "Counter",
+          "parent": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Sam Carter",
+          "player": true,
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Robin Hale",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "scene.set",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "item.add",
+          "name": "Phone",
+          "carriedBy": "Sam Carter",
+          "owner": "Sam Carter"
+        },
+        {
+          "op": "item.add",
+          "name": "Mug",
+          "at": "Counter"
+        }
+      ]
+    }
+  },
+  "opening": "Morning. *Robin sets a mug on the counter.*",
+  "turns": [
+    {
+      "player": "*I take the mug.*",
+      "reply": "*Robin smiles.*",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Mug",
+            "carriedBy": "Sam Carter"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 5
+          }
+        ]
+      }
+    },
+    {
+      "player": "*I give Robin the phone.*",
+      "reply": "*Robin takes the phone.*",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Phone",
+            "carriedBy": "Robin Hale"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 5
+          }
+        ]
+      }
+    }
+  ],
+  "regenerate": {
+    "reply": "*Robin shakes her head and leaves the phone on the counter.*",
+    "tracker": {
+      "ops": [
+        {
+          "op": "item.move",
+          "item": "Phone",
+          "at": "Counter"
+        },
+        {
+          "op": "clock.advance",
+          "minutes": 10
+        }
+      ]
+    }
+  }
+}

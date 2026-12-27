@@ -1,0 +1,112 @@
+{
+  "fixture": "group.json",
+  "extension": {
+    "clock": "2026-10-05T09:10:00",
+    "people": {
+      "jo-park": {
+        "name": "Jo Park",
+        "location": "harbor-cafe"
+      },
+      "lee-moss": {
+        "name": "Lee Moss",
+        "location": "counter"
+      },
+      "robin-hale": {
+        "name": "Robin Hale",
+        "location": "harbor-cafe"
+      },
+      "sam-carter": {
+        "name": "Sam Carter",
+        "location": "harbor-cafe"
+      }
+    },
+    "items": {
+      "mug": {
+        "name": "Mug",
+        "holder": {
+          "type": "place",
+          "ref": "counter"
+        },
+        "owner": null
+      },
+      "notebook": {
+        "name": "Notebook",
+        "holder": {
+          "type": "carried",
+          "ref": "jo-park"
+        },
+        "owner": "jo-park"
+      },
+      "phone": {
+        "name": "Phone",
+        "holder": {
+          "type": "carried",
+          "ref": "robin-hale"
+        },
+        "owner": "sam-carter"
+      }
+    },
+    "review": [],
+    "lastSeen": {
+      "lee-moss": {
+        "mug": "counter"
+      }
+    },
+    "prompt": []
+  },
+  "app": {
+    "clock": "2026-10-05T09:10:00",
+    "people": {
+      "jo-park": {
+        "name": "Jo Park",
+        "location": "harbor-cafe"
+      },
+      "lee-moss": {
+        "name": "Lee Moss",
+        "location": "counter"
+      },
+      "robin-hale": {
+        "name": "Robin Hale",
+        "location": "harbor-cafe"
+      },
+      "sam-carter": {
+        "name": "Sam Carter",
+        "location": "harbor-cafe"
+      }
+    },
+    "items": {
+      "mug": {
+        "name": "Mug",
+        "holder": {
+          "type": "place",
+          "ref": "counter"
+        },
+        "owner": null
+      },
+      "notebook": {
+        "name": "Notebook",
+        "holder": {
+          "type": "carried",
+          "ref": "jo-park"
+        },
+        "owner": "jo-park"
+      },
+      "phone": {
+        "name": "Phone",
+        "holder": {
+          "type": "carried",
+          "ref": "robin-hale"
+        },
+        "owner": "sam-carter"
+      }
+    },
+    "review": [],
+    "lastSeen": {
+      "lee-moss": {
+        "mug": "counter"
+      }
+    },
+    "prompt": []
+  },
+  "agree": true
+}

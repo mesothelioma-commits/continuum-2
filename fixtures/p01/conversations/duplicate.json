@@ -1,0 +1,86 @@
+{
+  "about": "P01.4 (continuum-2): synthetic conversation for paired host capture. Made-up people and places; no real story text. Duplicate: the same player line and the same reply twice; the second tracker answer repeats the first.",
+  "campaign": {
+    "format": "continuum-next/campaign@1",
+    "id": "p01-duplicate",
+    "title": "P01: duplicate",
+    "version": "1.0.0",
+    "start": {
+      "time": "2026-10-05T09:00",
+      "ops": [
+        {
+          "op": "place.add",
+          "name": "Harbor Cafe"
+        },
+        {
+          "op": "place.add",
+          "name": "Counter",
+          "parent": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Sam Carter",
+          "player": true,
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Robin Hale",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "scene.set",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "item.add",
+          "name": "Phone",
+          "carriedBy": "Sam Carter",
+          "owner": "Sam Carter"
+        },
+        {
+          "op": "item.add",
+          "name": "Mug",
+          "at": "Counter"
+        }
+      ]
+    }
+  },
+  "opening": "Morning. *Robin sets a mug on the counter.*",
+  "turns": [
+    {
+      "player": "*I take the mug.*",
+      "reply": "*Robin nods.* \"It's yours.\"",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Mug",
+            "carriedBy": "Sam Carter"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 5
+          }
+        ]
+      }
+    },
+    {
+      "player": "*I take the mug.*",
+      "reply": "*Robin nods.* \"It's yours.\"",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Mug",
+            "carriedBy": "Sam Carter"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 5
+          }
+        ]
+      }
+    }
+  ]
+}

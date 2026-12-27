@@ -1,0 +1,13 @@
+path,change,gitBlob,releases,disposition,mappedTo,owner,evidence
+CHANGELOG.md,modified,7739b21589d1e3e28e2b05d5e0498583c4a147fe,0.99.161 0.99.162 0.99.163,preserved,reference history (read-only; source of historical scenarios),P01 QA,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+docs/ARCHITECTURE.md,modified,27316aa31ae8aa1ed028edbfb19ceae96e5aa672,0.99.161 0.99.162 0.99.163,redesigned,docs (v2): ARCHITECTURE.md,P18 Release,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+docs/OPS-REFERENCE.md,modified,f6ba6ab996e1c726519d80a9c402cd6e3459326e,0.99.161 0.99.162 0.99.163,superseded,generated command reference (v2) (DT-004),P05 Core,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+docs/PLAYER-GUIDE.md,modified,18324d7bd83107d6c71e46ee151464fccb21c231,0.99.161 0.99.162 0.99.163,redesigned,docs (v2): PLAYER-GUIDE.md,P18 Release,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+manifest.json,modified,1bb4bb84cb04d33d7a32b19317a1cdf05390564e,0.99.161 0.99.162 0.99.163,redesigned,adapters/sillytavern (manifest),P13 Adapters,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+src/agency.js,modified,632d18ce535d7b4ca68448bf6b82e03268782cb5,0.99.161 0.99.162 0.99.163,preserved,packages/intelligence (player agency),P08 AI,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+src/foreign.js,added,8ee841285f9ab37b93c9553bdc6a2e7e54707fe4,0.99.161 0.99.162 0.99.163,preserved,"packages/intelligence (words in another script, put back by repair)",P08 AI,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+src/repair.js,modified,8e5297bcd773c9207adecb679d678d5817dc6c9c,0.99.161 0.99.162 0.99.163,preserved,packages/intelligence (reply repair),P08 AI,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+src/state/physical.js,modified,48e5711e99aa62cb427f85fc730b065646b7862b,0.99.161 0.99.162 0.99.163,preserved,"packages/modules/physiology + spatial (presence, clothing, washing)",P06 Simulation,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+src/state/version.js,modified,e8059a9b140def62017cdc19185fe083d0671217,0.99.161 0.99.162 0.99.163,superseded,build metadata (DT-004),P03 Platform,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+src/tracker.js,modified,1c2dd2edd5e181eb38a9f8c39fd52158e004ff14,0.99.161 0.99.162 0.99.163,redesigned,packages/application (proposal pipeline) + apps/worker,P08 AI,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)
+tests/replyfixes.test.js,added,6f3207410ab76517f58a647b3fe054e2673522dc,0.99.161 0.99.162 0.99.163,preserved,port intent: tests of reply repair and clothes fixes (0.99.161-0.99.163),P08 AI,tools/p01/triage_delta.py (continuum-next 0c19450; DT-005)

@@ -1,0 +1,112 @@
+{
+  "about": "P01.4 (continuum-2): synthetic conversation for paired host capture. Made-up people and places; no real story text. Group: three people besides the player, several speakers in one reply, items passed between them.",
+  "campaign": {
+    "format": "continuum-next/campaign@1",
+    "id": "p01-group",
+    "title": "P01: group",
+    "version": "1.0.0",
+    "start": {
+      "time": "2026-10-05T09:00",
+      "ops": [
+        {
+          "op": "place.add",
+          "name": "Harbor Cafe"
+        },
+        {
+          "op": "place.add",
+          "name": "Counter",
+          "parent": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Sam Carter",
+          "player": true,
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Robin Hale",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "scene.set",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "item.add",
+          "name": "Phone",
+          "carriedBy": "Sam Carter",
+          "owner": "Sam Carter"
+        },
+        {
+          "op": "item.add",
+          "name": "Mug",
+          "at": "Counter"
+        },
+        {
+          "op": "char.add",
+          "name": "Jo Park",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Lee Moss",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "item.add",
+          "name": "Notebook",
+          "carriedBy": "Jo Park",
+          "owner": "Jo Park"
+        }
+      ]
+    }
+  },
+  "opening": "*Robin, Jo and Lee share the corner table.*",
+  "turns": [
+    {
+      "player": "\"Jo, can Lee see your notebook?\"",
+      "reply": "Jo: \"Sure.\" *She slides the notebook to Lee.* Lee: \"Thanks.\" Robin: \"More coffee?\"",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Notebook",
+            "carriedBy": "Lee Moss"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 5
+          }
+        ]
+      }
+    },
+    {
+      "player": "*I hand Robin my phone.*",
+      "reply": "Robin: \"Got it.\" *Lee hands the notebook back to Jo and heads for the door.*",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Phone",
+            "carriedBy": "Robin Hale"
+          },
+          {
+            "op": "item.move",
+            "item": "Notebook",
+            "carriedBy": "Jo Park"
+          },
+          {
+            "op": "char.move",
+            "to": "Counter",
+            "char": "Lee Moss"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 5
+          }
+        ]
+      }
+    }
+  ]
+}

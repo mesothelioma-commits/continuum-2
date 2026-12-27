@@ -1,0 +1,51 @@
+{
+  "about": "P01.4 (continuum-2): synthetic conversation for paired host capture. Made-up people and places; no real story text. Empty: the opening message and no turns.",
+  "campaign": {
+    "format": "continuum-next/campaign@1",
+    "id": "p01-empty",
+    "title": "P01: empty",
+    "version": "1.0.0",
+    "start": {
+      "time": "2026-10-05T09:00",
+      "ops": [
+        {
+          "op": "place.add",
+          "name": "Harbor Cafe"
+        },
+        {
+          "op": "place.add",
+          "name": "Counter",
+          "parent": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Sam Carter",
+          "player": true,
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "char.add",
+          "name": "Robin Hale",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "scene.set",
+          "location": "Harbor Cafe"
+        },
+        {
+          "op": "item.add",
+          "name": "Phone",
+          "carriedBy": "Sam Carter",
+          "owner": "Sam Carter"
+        },
+        {
+          "op": "item.add",
+          "name": "Mug",
+          "at": "Counter"
+        }
+      ]
+    }
+  },
+  "opening": "Morning. *Robin wipes the counter.*",
+  "turns": []
+}

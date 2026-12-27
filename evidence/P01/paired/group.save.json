@@ -1,0 +1,690 @@
+{
+  "header": {
+    "chat_metadata": {
+      "continuumNext": {
+        "v": 1,
+        "enabled": true,
+        "base": {
+          "v": 1,
+          "campaign": {
+            "id": "p01-group",
+            "title": "P01: group",
+            "version": "1.0.0"
+          },
+          "clock": {
+            "now": "2026-10-05T09:00:00",
+            "weather": "",
+            "paused": false
+          },
+          "scene": {
+            "location": "harbor-cafe",
+            "summary": "",
+            "setN": 1
+          },
+          "places": {
+            "harbor-cafe": {
+              "id": "harbor-cafe",
+              "name": "Harbor Cafe",
+              "parent": null,
+              "kind": "",
+              "detail": ""
+            },
+            "counter": {
+              "id": "counter",
+              "name": "Counter",
+              "parent": "harbor-cafe",
+              "kind": "",
+              "detail": ""
+            }
+          },
+          "characters": {
+            "sam-carter": {
+              "id": "sam-carter",
+              "name": "Sam Carter",
+              "player": true,
+              "location": "harbor-cafe",
+              "posture": "",
+              "appearance": "",
+              "mood": "",
+              "activity": "",
+              "notes": "",
+              "description": ""
+            },
+            "robin-hale": {
+              "id": "robin-hale",
+              "name": "Robin Hale",
+              "player": false,
+              "location": "harbor-cafe",
+              "posture": "",
+              "appearance": "",
+              "mood": "",
+              "activity": "",
+              "notes": "",
+              "description": "",
+              "origin": "harbor-cafe"
+            },
+            "jo-park": {
+              "id": "jo-park",
+              "name": "Jo Park",
+              "player": false,
+              "location": "harbor-cafe",
+              "posture": "",
+              "appearance": "",
+              "mood": "",
+              "activity": "",
+              "notes": "",
+              "description": "",
+              "origin": "harbor-cafe"
+            },
+            "lee-moss": {
+              "id": "lee-moss",
+              "name": "Lee Moss",
+              "player": false,
+              "location": "harbor-cafe",
+              "posture": "",
+              "appearance": "",
+              "mood": "",
+              "activity": "",
+              "notes": "",
+              "description": "",
+              "origin": "harbor-cafe"
+            }
+          },
+          "items": {
+            "phone": {
+              "id": "phone",
+              "name": "Phone",
+              "kind": "",
+              "detail": "",
+              "owner": "sam-carter",
+              "condition": "",
+              "qty": 1,
+              "holder": {
+                "type": "carried",
+                "ref": "sam-carter"
+              }
+            },
+            "mug": {
+              "id": "mug",
+              "name": "Mug",
+              "kind": "",
+              "detail": "",
+              "owner": null,
+              "condition": "",
+              "qty": 1,
+              "holder": {
+                "type": "place",
+                "ref": "counter"
+              }
+            },
+            "notebook": {
+              "id": "notebook",
+              "name": "Notebook",
+              "kind": "",
+              "detail": "",
+              "owner": "jo-park",
+              "condition": "",
+              "qty": 1,
+              "holder": {
+                "type": "carried",
+                "ref": "jo-park"
+              }
+            }
+          },
+          "meterDefs": {},
+          "meters": {},
+          "accounts": {},
+          "debts": {},
+          "ledger": [],
+          "relationships": {},
+          "facts": {},
+          "threads": {},
+          "schedule": {},
+          "memories": [],
+          "notes": "",
+          "deals": {},
+          "outlets": {},
+          "marks": {},
+          "cycles": {},
+          "traits": {},
+          "macroDefs": [],
+          "bodies": {},
+          "contacts": {},
+          "noticed": [],
+          "physical": {},
+          "bills": {},
+          "orders": {},
+          "texts": [],
+          "awaits": {},
+          "media": {},
+          "habits": {},
+          "habitLog": {},
+          "beliefs": {},
+          "bonds": {},
+          "bondConfig": {
+            "track": [],
+            "watch": []
+          },
+          "drives": {},
+          "cameras": {},
+          "privacy": {},
+          "lastSeen": {
+            "sam-carter": {
+              "items": {},
+              "people": {
+                "robin-hale": "harbor-cafe",
+                "jo-park": "harbor-cafe",
+                "lee-moss": "harbor-cafe"
+              }
+            },
+            "robin-hale": {
+              "items": {},
+              "people": {
+                "sam-carter": "harbor-cafe",
+                "jo-park": "harbor-cafe",
+                "lee-moss": "harbor-cafe"
+              }
+            },
+            "jo-park": {
+              "items": {},
+              "people": {
+                "sam-carter": "harbor-cafe",
+                "robin-hale": "harbor-cafe",
+                "lee-moss": "harbor-cafe"
+              }
+            },
+            "lee-moss": {
+              "items": {},
+              "people": {
+                "sam-carter": "harbor-cafe",
+                "robin-hale": "harbor-cafe",
+                "jo-park": "harbor-cafe"
+              }
+            }
+          },
+          "projects": {},
+          "limits": {},
+          "capacityWhen": null,
+          "ruleDefs": [],
+          "ruleState": {},
+          "ruleLog": [],
+          "moveN": 1,
+          "lastSeenAt": "2026-10-05T09:00:00"
+        },
+        "campaign": {
+          "format": "continuum-next/campaign@1",
+          "id": "p01-group",
+          "title": "P01: group",
+          "version": "1.0.0",
+          "start": {
+            "time": "2026-10-05T09:00",
+            "ops": [
+              {
+                "op": "place.add",
+                "name": "Harbor Cafe"
+              },
+              {
+                "op": "place.add",
+                "name": "Counter",
+                "parent": "Harbor Cafe"
+              },
+              {
+                "op": "char.add",
+                "name": "Sam Carter",
+                "player": true,
+                "location": "Harbor Cafe"
+              },
+              {
+                "op": "char.add",
+                "name": "Robin Hale",
+                "location": "Harbor Cafe"
+              },
+              {
+                "op": "scene.set",
+                "location": "Harbor Cafe"
+              },
+              {
+                "op": "item.add",
+                "name": "Phone",
+                "carriedBy": "Sam Carter",
+                "owner": "Sam Carter"
+              },
+              {
+                "op": "item.add",
+                "name": "Mug",
+                "at": "<time>"
+              },
+              {
+                "op": "char.add",
+                "name": "Jo Park",
+                "location": "Harbor Cafe"
+              },
+              {
+                "op": "char.add",
+                "name": "Lee Moss",
+                "location": "Harbor Cafe"
+              },
+              {
+                "op": "item.add",
+                "name": "Notebook",
+                "carriedBy": "Jo Park",
+                "owner": "Jo Park"
+              }
+            ]
+          }
+        },
+        "turns": {
+          "81kqik4xfv": {
+            "ops": [],
+            "at": "<time>",
+            "idx": 1,
+            "skipChecked": true,
+            "occ": "id-1"
+          },
+          "2enlsg5cw4z": {
+            "tracked": true,
+            "ops": [
+              {
+                "op": "item.move",
+                "item": "Notebook",
+                "carriedBy": "Lee Moss",
+                "src": "model"
+              },
+              {
+                "op": "clock.advance",
+                "minutes": 5,
+                "src": "model"
+              }
+            ],
+            "rejectedCount": 0,
+            "actions": [
+              {
+                "status": "done",
+                "n": 0
+              },
+              {
+                "status": "done",
+                "n": 1
+              }
+            ],
+            "at": "<time>",
+            "idx": 2,
+            "occ": "id-2"
+          },
+          "5kcj54dg4t": {
+            "ops": [],
+            "at": "<time>",
+            "idx": 3,
+            "skipChecked": true,
+            "occ": "id-3"
+          },
+          "183oci6mg6r": {
+            "tracked": true,
+            "ops": [
+              {
+                "op": "item.move",
+                "item": "Phone",
+                "carriedBy": "Robin Hale",
+                "src": "model"
+              },
+              {
+                "op": "item.move",
+                "item": "Notebook",
+                "carriedBy": "Jo Park",
+                "src": "model"
+              },
+              {
+                "op": "char.move",
+                "to": "Counter",
+                "char": "Lee Moss",
+                "src": "model"
+              },
+              {
+                "op": "clock.advance",
+                "minutes": 5,
+                "src": "model"
+              }
+            ],
+            "rejectedCount": 0,
+            "actions": [
+              {
+                "status": "done",
+                "n": 0
+              },
+              {
+                "status": "done",
+                "n": 1
+              },
+              {
+                "status": "done",
+                "n": 2
+              },
+              {
+                "status": "done",
+                "n": 3
+              }
+            ],
+            "at": "<time>",
+            "idx": 4,
+            "occ": "id-4"
+          }
+        },
+        "review": [],
+        "trackGaveUp": [],
+        "trackPending": [],
+        "injected": {
+          "tokens": 736,
+          "cost": 0,
+          "at": "<time>"
+        },
+        "usage": {
+          "track": {
+            "calls": 2,
+            "ms": "<ms>",
+            "in": 19361,
+            "out": 76,
+            "cost": 0
+          },
+          "last": {
+            "purpose": "check",
+            "at": "<time>",
+            "ms": "<ms>",
+            "in": 996,
+            "out": 1,
+            "cost": 0,
+            "via": "the story model",
+            "model": "main",
+            "estimated": true,
+            "note": ""
+          },
+          "check": {
+            "calls": 2,
+            "ms": "<ms>",
+            "in": 1963,
+            "out": 2,
+            "cost": 0
+          }
+        },
+        "spend": {
+          "day": "2026-12-27",
+          "calls": 4,
+          "cents": 0,
+          "nano": 0
+        },
+        "lastExtraction": {
+          "at": "<time>",
+          "key": "183oci6mg6r",
+          "raw": "{\"ops\":[{\"op\":\"item.move\",\"item\":\"Phone\",\"carriedBy\":\"Robin Hale\"},{\"op\":\"item.move\",\"item\":\"Notebook\",\"carriedBy\":\"Jo Park\"},{\"op\":\"char.move\",\"to\":\"Counter\",\"char\":\"Lee Moss\"},{\"op\":\"clock.advance\",\"minutes\":5}]}",
+          "parseError": null,
+          "accepted": 4,
+          "review": 0,
+          "call": {
+            "purpose": "check",
+            "at": "<time>",
+            "ms": "<ms>",
+            "in": 996,
+            "out": 1,
+            "cost": 0,
+            "via": "the story model",
+            "model": "main",
+            "estimated": true,
+            "note": ""
+          }
+        },
+        "fanText": {
+          "items": {},
+          "releases": {}
+        }
+      },
+      "lastInContextMessageId": 0
+    },
+    "user_name": "unused",
+    "character_name": "unused"
+  },
+  "messages": [
+    {
+      "name": "Robin Hale",
+      "is_user": false,
+      "mes": "*Robin, Jo and Lee share the corner table.*",
+      "swipes": [
+        "*Robin, Jo and Lee share the corner table.*"
+      ],
+      "swipe_id": 0,
+      "cn_id": "id-5"
+    },
+    {
+      "name": "Sam Carter",
+      "is_user": true,
+      "is_system": false,
+      "send_date": "<time>",
+      "mes": "\"Jo, can Lee see your notebook?\"",
+      "extra": {
+        "isSmallSys": false,
+        "reasoning": ""
+      },
+      "cn_id": "id-1"
+    },
+    {
+      "extra": {
+        "api": "custom",
+        "model": "story-1",
+        "cnCost": {
+          "reply": {
+            "in": 785,
+            "out": 21,
+            "cost": 0,
+            "estimated": true
+          },
+          "background": {
+            "calls": 2,
+            "in": 10649,
+            "out": 26,
+            "cost": 0,
+            "by": {
+              "track": 1,
+              "check": 1
+            }
+          }
+        },
+        "reasoning": "",
+        "reasoning_duration": null,
+        "reasoning_signature": null,
+        "time_to_first_token": "<ms>",
+        "cnContext": {
+          "notes": {
+            "chars": 1257,
+            "budget": 4200,
+            "fixed": false,
+            "cuts": [],
+            "clipped": 0,
+            "chapters": 0
+          },
+          "history": {
+            "total": 2,
+            "first": 0
+          },
+          "tokens": 785,
+          "maxContext": 8000
+        }
+      },
+      "name": "Robin Hale",
+      "is_user": false,
+      "send_date": "<time>",
+      "mes": "Jo: \"Sure.\" *She slides the notebook to Lee.* Lee: \"Thanks.\" Robin: \"More coffee?\"",
+      "title": "",
+      "gen_started": "<time>",
+      "gen_finished": "<time>",
+      "swipes": [
+        "Jo: \"Sure.\" *She slides the notebook to Lee.* Lee: \"Thanks.\" Robin: \"More coffee?\""
+      ],
+      "swipe_id": 0,
+      "swipe_info": [
+        {
+          "send_date": "<time>",
+          "gen_started": "<time>",
+          "gen_finished": "<time>",
+          "extra": {
+            "api": "custom",
+            "model": "story-1",
+            "cnCost": {
+              "reply": {
+                "in": 785,
+                "out": 21,
+                "cost": 0,
+                "estimated": true
+              },
+              "background": {
+                "calls": 2,
+                "in": 10649,
+                "out": 26,
+                "cost": 0,
+                "by": {
+                  "track": 1,
+                  "check": 1
+                }
+              }
+            },
+            "reasoning": "",
+            "reasoning_duration": null,
+            "reasoning_signature": null,
+            "time_to_first_token": "<ms>",
+            "cnContext": {
+              "notes": {
+                "chars": 1257,
+                "budget": 4200,
+                "fixed": false,
+                "cuts": [],
+                "clipped": 0,
+                "chapters": 0
+              },
+              "history": {
+                "total": 2,
+                "first": 0
+              },
+              "tokens": 785,
+              "maxContext": 8000
+            }
+          }
+        }
+      ],
+      "cn_id": "id-2"
+    },
+    {
+      "name": "Sam Carter",
+      "is_user": true,
+      "is_system": false,
+      "send_date": "<time>",
+      "mes": "*I hand Robin my phone.*",
+      "extra": {
+        "isSmallSys": false,
+        "reasoning": ""
+      },
+      "cn_id": "id-3"
+    },
+    {
+      "extra": {
+        "api": "custom",
+        "model": "story-1",
+        "cnCost": {
+          "reply": {
+            "in": 815,
+            "out": 19,
+            "cost": 0,
+            "estimated": true
+          },
+          "background": {
+            "calls": 2,
+            "in": 10675,
+            "out": 52,
+            "cost": 0,
+            "by": {
+              "track": 1,
+              "check": 1
+            }
+          }
+        },
+        "reasoning": "",
+        "reasoning_duration": null,
+        "reasoning_signature": null,
+        "time_to_first_token": "<ms>",
+        "cnContext": {
+          "notes": {
+            "chars": 1257,
+            "budget": 4200,
+            "fixed": false,
+            "cuts": [],
+            "clipped": 0,
+            "chapters": 0
+          },
+          "history": {
+            "total": 4,
+            "first": 0
+          },
+          "tokens": 815,
+          "maxContext": 8000
+        }
+      },
+      "name": "Robin Hale",
+      "is_user": false,
+      "send_date": "<time>",
+      "mes": "Robin: \"Got it.\" *Lee hands the notebook back to Jo and heads for the door.*",
+      "title": "",
+      "gen_started": "<time>",
+      "gen_finished": "<time>",
+      "swipes": [
+        "Robin: \"Got it.\" *Lee hands the notebook back to Jo and heads for the door.*"
+      ],
+      "swipe_id": 0,
+      "swipe_info": [
+        {
+          "send_date": "<time>",
+          "gen_started": "<time>",
+          "gen_finished": "<time>",
+          "extra": {
+            "api": "custom",
+            "model": "story-1",
+            "cnCost": {
+              "reply": {
+                "in": 815,
+                "out": 19,
+                "cost": 0,
+                "estimated": true
+              },
+              "background": {
+                "calls": 2,
+                "in": 10675,
+                "out": 52,
+                "cost": 0,
+                "by": {
+                  "track": 1,
+                  "check": 1
+                }
+              }
+            },
+            "reasoning": "",
+            "reasoning_duration": null,
+            "reasoning_signature": null,
+            "time_to_first_token": "<ms>",
+            "cnContext": {
+              "notes": {
+                "chars": 1257,
+                "budget": 4200,
+                "fixed": false,
+                "cuts": [],
+                "clipped": 0,
+                "chapters": 0
+              },
+              "history": {
+                "total": 4,
+                "first": 0
+              },
+              "tokens": 815,
+              "maxContext": 8000
+            }
+          }
+        }
+      ],
+      "cn_id": "id-4"
+    }
+  ]
+}

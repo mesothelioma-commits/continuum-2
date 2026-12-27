@@ -1,481 +1,481 @@
-path,gitBlob,size,disposition,mappedTo,evidence
-.dockerignore,ec0df830632be604a0754a460e7fd6838bccdc60,106,inventory,,
-.gitattributes,46526f6accedfe14ec426977a774ab9c5e0e442c,45,inventory,,
-.github/workflows/test.yml,bade308fb802fb6196eaeceeac298a1ee7b955e5,398,inventory,,
-.gitignore,0aa37ac371bf8bcac2b68444345572245169573f,78,inventory,,
-AGENTS.md,48fb050d27b4b1e46a01d662d9011770c6898ba5,3992,inventory,,
-CHANGELOG.md,7cfdc39e8423885c8ea0d71fd49fa05ef2acc4aa,286737,inventory,,
-CLAUDE.md,1c898e497a6f7a3354ab8c26bb8b25fdc9aefda7,103,inventory,,
-CONTRIBUTING.md,e4c9efe89be05e892d640b2a23efc100991ea029,3048,inventory,,
-LICENSE,2a122c60b9e3845403fc47f5c7b818dc32c80ebc,1084,inventory,,
-README.md,420e671e4924afa99e338c7230ad70b8fb6aa9c0,21863,inventory,,
-app/Dockerfile,81007790b1b79ca8e7ace35fcf1a69f1b5c654f9,478,inventory,,
-app/Dockerfile.dockerignore,ec0df830632be604a0754a460e7fd6838bccdc60,106,inventory,,
-app/README.md,2d189e001c2a5cc5b62823f4985716bb9e76c127,13400,inventory,,
-app/auth.mjs,91547f30e21e91b80f3b0ca75d597c352f43b4e6,3910,inventory,,
-app/avatars.mjs,3c41e3d6900490ca286816eafdfb084a757d5880,3004,inventory,,
-app/backup.mjs,d76b86446aff8032a5c5118af183a86b068181d4,7053,inventory,,
-app/campaigns.mjs,c05b9982b6d8f10c558ffb1d23e2499d041af82f,4896,inventory,,
-app/chats.mjs,b0abeffd8e28934cc734a8930041f53b211b1d84,11724,inventory,,
-app/checkpoints.mjs,8697b54f46f5cd4b00406c7cf45c2d015b12b28c,9759,inventory,,
-app/db.mjs,d7809d658cead8bcd75a1e42e1391c5e9f9a3534,7211,inventory,,
-app/engine.mjs,e5314fcf941934d97699e62cf735b3e0fb5e6d94,13225,inventory,,
-app/fans.mjs,fad3a20e0eeee72bb8e959541a476fb48483c605,15615,inventory,,
-app/health.mjs,018cfa10c52324dc9b34e13ab780b40de46338b6,6103,inventory,,
-app/images.mjs,a520a5e4f574954830a9d0ebb5452d5386efb54d,16788,inventory,,
-app/jobs.mjs,0d8e89a18e9d097a7d9dbb1c637e79dd5f663cd0,9197,inventory,,
-app/library.mjs,f9025c9dba23eb31e6bea7178ffe86fbff262bac,6874,inventory,,
-app/llm.mjs,2ceaa979a2152aff821682442f5d272d7008137e,7632,inventory,,
-app/metrics.mjs,ab1ba1cfaa160a3981c01139c4fe02fcf86af76f,4703,inventory,,
-app/parties.mjs,ebe8d87afa42d8cb5e015e7e84e7d443e0db84a5,10713,inventory,,
-app/play.mjs,cb88f9fe4fc5184c4bdee6678fe7a5f7d1044a56,124924,inventory,,
-app/prompt.mjs,2f391eb1c991012e904f34f4b05dc04d3e757679,14688,inventory,,
-app/public/app.css,4368e55d759b5eb8628a3e331da0de029cc85071,37609,inventory,,
-app/public/app.js,912b590baf5c7107a730ea1779b9bf47b1870e63,249598,inventory,,
-app/public/fonts/opendyslexic/OFL.txt,bb867823f2408fb8d2b3af5cb118b4bc0cd61972,4453,inventory,,
-app/public/fonts/opendyslexic/OpenDyslexic-Bold.woff2,b5fd5e4f4b0977495d39bb3220096aef50120e31,108068,inventory,,
-app/public/fonts/opendyslexic/OpenDyslexic-Italic.woff2,9b78966bb5d2b8dbd89a875e16f4900e53160bb6,107968,inventory,,
-app/public/fonts/opendyslexic/OpenDyslexic-Regular.woff2,4ee220be7e9b551ad100468bd08ba35f6f9fe2f8,103336,inventory,,
-app/public/icons/icon-180.png,83ccf74c6109f2bb931e23c0b19041b4766f185f,24653,inventory,,
-app/public/icons/icon-192.png,acf87fd55503d0ef4dfd9223c94a387df7f8de20,26529,inventory,,
-app/public/icons/icon-512.png,1104b179f13a22558524f64bc7b27e9a4956689b,98922,inventory,,
-app/public/icons/icon.svg,e3458badce50686eac98a0f8aee8a6b379dbf982,797,inventory,,
-app/public/index.html,de28a12a572183ca5fa34d73ca9fa3678988f654,1039,inventory,,
-app/public/manifest.webmanifest,55fa0059757da67e834199de15617217106949f1,586,inventory,,
-app/public/paging.js,27facd7b3ca15615baf03cd6d4da4e0e02dd1187,2135,inventory,,
-app/public/planedit.js,74dc5edea6e802b52d7cdcf95bda50b7579432b0,5741,inventory,,
-app/public/speech.js,622d6406c6f5012224d9a10b18f850e231cbf1d9,3302,inventory,,
-app/server.mjs,3b753b4c8b902fd4e18036c6206e16aa40ea310b,35128,inventory,,
-app/settings.mjs,728dc6028f6e4b4476d569d63d527566cf2f8724,13254,inventory,,
-app/setup.mjs,9f01c6f59fd6339428c49d73ec797b0d0609adbf,12030,inventory,,
-app/skip.mjs,695b1aacce05f751ca0158dce5f0c57aa5f00a63,14252,inventory,,
-app/stimport.mjs,73fed12d5010398ed0c9a3b9fa0ae4c16d9eee60,8620,inventory,,
-app/studio.mjs,37e47a6b647fdb98aadd5b288f070b95eb8f18a1,9983,inventory,,
-docs/AI-AUTHORING.md,ca3971908c06b412665358a6fd688a1827ef7ce4,11550,inventory,,
-docs/ARCHITECTURE.md,3107c027b673aac8c219b1af5400869890e519f9,40887,inventory,,
-docs/CAMPAIGN-AUTHORING.md,2131a2166bf564e44c35d0e6e23a9e1ec26ecdce,88432,inventory,,
-docs/EXTENDING-THE-ENGINE.md,9c29cbcc4e1b08a072a309fca24486ca9a817db0,9497,inventory,,
-docs/HOST.md,14e30d65281bfb2325972257b265db34d89c48e4,5137,inventory,,
-docs/OPS-REFERENCE.md,38885b2ac68433634c828bc50cf4be553a9fca88,46410,inventory,,
-docs/PACK-AUTHORING.md,eea95da9c78d0e71308544bc08328dbbedc9d73c,32574,inventory,,
-docs/PLAYER-GUIDE.md,94de0fe0b2a72d76a9fa9029a57219ae61aed083,55031,inventory,,
-docs/USER-GUIDE.md,595ad86caae0550a7be6cdfcfc350d67e88df01f,11895,inventory,,
-docs/development/F09.5-WORKERS.md,d23c217126f0e700d4ed1afaee2cc2b8d367ee13,3546,inventory,,
-docs/development/FEATURE-INVENTORY.md,36c396012263c85db54bfc60e832f540181b6b6a,16460,inventory,,
-docs/development/FEATURE-PROGRESS.md,2235b822392a20553f91eec4940daa689ad0b3aa,53203,inventory,,
-docs/development/features.json,189e240487ed7d3cea02b6aabc6e4611b0fef1d4,54708,inventory,,
-docs/development/features.schema.json,8505d320ff6d129749092e38e164a73d38b49473,2167,inventory,,
-examples/tavern-night.continuum.json,6c04d1b58b99a6fa147822b2271dce9a9d2e0513,3853,inventory,,
-extras/comfyui/cn_load_image_base64.py,72a145e555e702e751dfed2c425ee7cf84701778,625,inventory,,
-index.js,6578390906b4e1a2bcc91bdd22bf2ac002599206,7326,inventory,,
-manifest.json,393a6f0bd644afce8ff2050e93988f926530e5c2,418,inventory,,
-package.json,aad2f823f6b00587ccc735292b78365d344069ab,174,inventory,,
-packs/adult-narration-catalog.mjs,e70e1ea9561b7c429237b2bf24a44ef811475c52,33506,inventory,,
-packs/adult-narration.pack.json,539e365937968c018f49587206d1c05585efba78,67575,inventory,,
-packs/adult-studio-chat.pack.json,0080fc123529fcf299521632badfb74cfec38a78,103056,inventory,,
-packs/adult-studio.pack.json,0ecf1411e16563258bad8998af26110950afdf6e,102817,inventory,,
-packs/build-adult-narration.mjs,a5fb32ab7b9ae2cbe4ea4cefee29b60a5f619c7f,13342,inventory,,
-packs/build-adult-studio.mjs,381cb155d961909f151494257dc505cd70aaf6c2,52282,inventory,,
-packs/build-car-workshop.mjs,191c81107c875ebd93d00f9c66cb7fb7b6638ee6,5697,inventory,,
-packs/build-chat-copies.mjs,c13df5916af246e890dda15542a702c2a9cd0dc8,1311,inventory,,
-packs/build-computers-electronics.mjs,9de963fd9e9a630b4f4644e86aa18051094fe470,14032,inventory,,
-packs/build-creator-platforms.mjs,51fb275f6e0229084b8b04e883a7f202ca521af9,14326,inventory,,
-packs/build-fitness-outdoors.mjs,ea9793fccd1e2614d47c112a53b3e25c874c28e4,7761,inventory,,
-packs/build-in-bed.mjs,09c571debd668dc5e89cbd5b9b484bc2f2c0a92c,3153,inventory,,
-packs/build-kitchen-garden.mjs,c92e447450be72852181666dac5277599dae3a18,11181,inventory,,
-packs/build-lore-adult.mjs,9339f35fc73df740ef525790c60eeb07f07ac7d7,35187,inventory,,
-packs/build-lore-cannabis.mjs,7e426ed176ee2969a8b65568331a58bd698f4487,22042,inventory,,
-packs/build-lore-lingerie.mjs,94c8c429d6ab0e3e36ac5daaf8903ba197c4ccdf,48209,inventory,,
-packs/build-love.mjs,e36a46ba2d3bb88a7ed1a0fbfb6b1d917bb3643e,7863,inventory,,
-packs/build-npcs.mjs,8db3caa737e36836e8082683849630cd61631770,1881,inventory,,
-packs/build-outfits.mjs,2b4264f962ff329167595038977a06637185e9c6,1932,inventory,,
-packs/build-own-choices.mjs,9527708adc628010a164f5d97691d8a1b1c8b52f,4576,inventory,,
-packs/build-people.mjs,b8568115d4e5bbc4dfbd1a8a194ce899b1ec3158,1988,inventory,,
-packs/build-personalities.mjs,d2c7bde8c3e9362958f87617c8c618c2cf2b5977,3038,inventory,,
-packs/build-photo-video.mjs,d879d2c2e80d4381e14a14c01ec1d46ddbf90c46,10537,inventory,,
-packs/build-vices.mjs,6b3db8cea4168b70ab02ad0f1e1ca4c4d7e358ef,15093,inventory,,
-packs/car-workshop-chat.pack.json,e6bac6b7ff6d042932ca838611d5209485fa8a92,8955,inventory,,
-packs/car-workshop.pack.json,a8ebb849e7a253dce347134f47b0a5047f74538c,8733,inventory,,
-packs/complete-people.pack.json,0156e03978986597aba29c11fa8115b6c8957a5b,1457,inventory,,
-packs/computers-electronics-chat.pack.json,0b023d56e79ade95eda2bfd6efa57bf5ec053c2c,23076,inventory,,
-packs/computers-electronics.pack.json,85b84eb4bcb94fc49437351286c21c6181e1cea2,22854,inventory,,
-packs/creator-platforms.pack.json,4887b800253435742c6194449f6d1873936eb8a2,26059,inventory,,
-packs/fitness-outdoors-chat.pack.json,4e890c64d859f15da712d4454778c11a400e63c1,11764,inventory,,
-packs/fitness-outdoors.pack.json,52d87aeb26ab8e908695575e091708a42e72b0c9,11542,inventory,,
-packs/in-bed.pack.json,6751b76394193bc5c5ebe94be91bb7484b02a2e0,2864,inventory,,
-packs/kitchen-garden-chat.pack.json,075e677afe4e1a0cb8326a238f382ad0433d9991,17331,inventory,,
-packs/kitchen-garden.pack.json,ae7851950690a087d876ca8a070103ec6947ef3d,17109,inventory,,
-packs/lore-adult.pack.json,2ee5323e98c5bb835ea247ed5d3488e198ffe197,39677,inventory,,
-packs/lore-cannabis.pack.json,06dca10dbaa43501b0ecd22fda430eec3a1cbe4a,24573,inventory,,
-packs/lore-lingerie.pack.json,e97fdfbb1dda2b7fb94a35eec8dfecb06136fd82,55446,inventory,,
-packs/love-languages.pack.json,3ce49e676e8950eee474a784074be809ae1ed524,7708,inventory,,
-packs/npcs.pack.json,989b7cae808360ca91d15a9f3028642942050299,1423,inventory,,
-packs/outfits.pack.json,86dac59798a37edc0669f739909a59f99afbf35a,1482,inventory,,
-packs/own-choices.pack.json,f202a03c793fae4c48d6bf440d88be3dff666052,4530,inventory,,
-packs/personalities.pack.json,3f45aa5b811888092954c36f76c182da2739a6c1,2484,inventory,,
-packs/photo-video-chat.pack.json,c30245e44075be47c519746fc71fcf90b8c2b911,16386,inventory,,
-packs/photo-video.pack.json,44518ee1115f8926119200009ad2b19fdae56f83,16164,inventory,,
-packs/vices.pack.json,254deb6fb97d8ac393130271c80c6e61d884af0f,30527,inventory,,
-schema/campaign.schema.json,08901f1bd11183a0ebe28afb7d2190c6c3970816,2531,inventory,,
-src/actionlog.js,6760738c32b911774ee3b40e1634ed8cb5c7e143,4373,inventory,,
-src/actions.js,c7467e5867f02b115f966a622b854198854a6333,2732,inventory,,
-src/agency.js,010b2dfd1cdd000f82288e5a1d8eec890f319b7a,7338,inventory,,
-src/attempts.js,503c8f98981ac0377e3325987f6d707735acff7f,16508,inventory,,
-src/author.js,0273edde6893b4170de57627881dee47aac9bf03,15686,inventory,,
-src/authoring.js,ee5bb20c627ac600d579937aab8f176d606e33a1,25486,inventory,,
-src/autopilotwriter.js,207a6aa3317d1cac34df6821231831fb1cbcda50,4472,inventory,,
-src/budget.js,41116462fa9245f309d44ada4326e30afff5787a,5271,inventory,,
-src/campaign.js,a601f7fd9318b003420b2630cbe35d96d263882f,19084,inventory,,
-src/cast.js,11cecf9a19f61653caa0c9acb2ef9e9877906164,18011,inventory,,
-src/chapters.js,c6f0f52304b6fde9d38a55db6f6f47abd06da17f,4938,inventory,,
-src/clock.js,a4ca808996dc73ae894be72450504391aab0b1f7,3637,inventory,,
-src/comfy.js,314d0fa270e0db7131cb69c8ac1d93625215b102,2212,inventory,,
-src/contextreport.js,b5f7e1c7a1b75c1c7d69b14b5e305a40752d096d,5197,inventory,,
-src/continue.js,edb6e94183f6d54fe0b4763922282efa1c27bafc,4263,inventory,,
-src/correct.js,cd3649c79f1be236f507d4686da845b307ac0e97,3315,inventory,,
-src/dashboard.js,5a4be8492b14244d735e22346553d38c00462082,62510,inventory,,
-src/dates.js,0f2d8f91a6f1315b8ca2acbc982044f12c6acfa8,2683,inventory,,
-src/director.js,49a59586181e5c44ff87e60a60c8376b98cf2a8f,22642,inventory,,
-src/echo.js,d997a6b3c4920c36891bc6f820b42d714b956251,2610,inventory,,
-src/extract.js,e3ec20d8ec732f1772fc550848c1eee2c2c36b9d,112121,inventory,,
-src/fanquote.js,1fc28670234b75a0bc5c8133d14c76a58756c90f,6275,inventory,,
-src/fansend.js,69eaca0dea5d26fe6d554a232e9cd5a2baa4aa33,4868,inventory,,
-src/fanwriter.js,8b3731a93fba0de27f4bdf679a295e148e63a063,7639,inventory,,
-src/gps.js,08eb243844b190807dbbfe89eacc8b99410c64c2,11086,inventory,,
-src/handoff.js,3657eecad8f4f8d98bfb8b9cd4cf37cac9bc75d8,4608,inventory,,
-src/health.js,183a77f1cfef29071a4d873d09441ee0ecb04488,19461,inventory,,
-src/host.js,2996fb8acba873cd5c9656a78c482067dc44a46c,3495,inventory,,
-src/inject.js,102a78e92894e65ee057416c3176a5269a8b87f4,23910,inventory,,
-src/inspect.js,3c4997dd77a3e59b98fe9d7ba07de3b2ebc8896e,3612,inventory,,
-src/interpret.js,5633251067c2bd304833dbe23077841be6fe8673,9195,inventory,,
-src/knows.js,7cd5b9b76c9be85ab4fe08a28ad76b338437cbb3,3613,inventory,,
-src/library.js,827f24e10b43d9c4f7230c1fd5946cd2f9c4fcd3,8193,inventory,,
-src/media.js,67ea15523945dfbbc70477a26cefd93d396d01fe,12076,inventory,,
-src/memories.js,fa8bcb7eab2dd329bdeac3e45f2329cf95b1a0f1,1132,inventory,,
-src/model.js,39b1276a9e24283baefd3a9aa84e5b8c29c2fde4,16280,inventory,,
-src/newswriter.js,a1a725957948c6fc0e7e5ab28bb5e12ef75e17bb,3907,inventory,,
-src/npcwriter.js,3eb715d0cd3915f71d899ddc29d8b3633ef57af2,2926,inventory,,
-src/outfitwriter.js,9ba362e1ef068ca7bdf102ea1bd34cf86b6d96bf,2908,inventory,,
-src/packs.js,5335e9a872e50813c30a616140a5e7958bae82d7,36384,inventory,,
-src/party.js,be0f647ba080f1a969b71d8c3c3a4d41cd00c91d,17855,inventory,,
-src/peoplewriter.js,412d262166687e5a7b2e37517425d8a49c7caae1,2862,inventory,,
-src/personawriter.js,ffebead05f9dd9f4febc51c506a6791fb313b1dd,3616,inventory,,
-src/provenance.js,4d27ce0d00be3c03ede14cd9f97089b4149df155,6531,inventory,,
-src/quality.js,d90dc9dc0f043ea13c73a8ec4dbc51a7626386cd,3413,inventory,,
-src/recall.js,d40e718dac7447b68714654a78215333ceb9902c,7023,inventory,,
-src/render.js,d3815d10861563f8a11d93c7c2239539e1e35341,80178,inventory,,
-src/repair.js,928995e7c5d9df3e160fe32da2c77155b7ce8a2e,9973,inventory,,
-src/retrieve.js,e4292148bbefb42fd1fae42c09335bf379a0d743,6289,inventory,,
-src/rules.js,ffc868eb009178975cdfe728fe5a224fb6a0ced1,15516,inventory,,
-src/shots.js,a475103f14500ffb3893a91258a7d37c217b6ecf,13061,inventory,,
-src/slack.js,153648bb0a01cd74b881cbcdb06afacd4abd9b9f,6936,inventory,,
-src/speakers.js,25c8ab9e89486710e2f8abb6a5ec46fda2956466,5142,inventory,,
-src/stancewriter.js,f59a28d22fcccafdc60367c17f6d70baf4bf119b,921,inventory,,
-src/state/acts.js,60fd1ab4fa22d79215f3587aec632693501a9dfb,9373,inventory,,
-src/state/agenda.js,dc89388d5df95a5ad87701b50a09028690eace57,6952,inventory,,
-src/state/arrivals.js,015c614f09dab99207a780ae7ff18c7d3cdaa4e7,1934,inventory,,
-src/state/autopilot.js,4062e8f1b07da0890f17a6a34fc377030c4d0cf3,20107,inventory,,
-src/state/bed.js,411284614cdcd1a05df48722dbf39482d8b9fa5d,14758,inventory,,
-src/state/body.js,b2d255a3343601186c7bbc87b4803647a0fc2b98,19104,inventory,,
-src/state/bonds.js,935d3421c9748a1952fed4682072ecd36f3036f1,11348,inventory,,
-src/state/business.js,34558ae49938e40adfc9f579b40e743ddc16c593,12018,inventory,,
-src/state/calendar.js,4da71f730cf9ada575b3d91b345b0b183fc32274,13346,inventory,,
-src/state/citylife.js,b70db6e4498a76df93a73cacc138ed225185ecd1,14244,inventory,,
-src/state/cityops.js,5e558dfed0464ab0d6f362bcdf24b1c3039cf43a,3932,inventory,,
-src/state/deals.js,0b03223fcb870e4a69f1bcbd07279efe57b352d5,18478,inventory,,
-src/state/diff.js,3fe4c797f58c20519cfdf4a3c139f78822a061e8,4690,inventory,,
-src/state/economy.js,aee0c0b516b6b37184aa00243487f925df7b6455,10887,inventory,,
-src/state/encounters.js,2f6c7d7ac060e9efa015506f617a5ddc20c8fb49,10638,inventory,,
-src/state/fanperson.js,d47df78594673c8bbad00d1f9830ffce9c228409,12199,inventory,,
-src/state/fans.js,c41cb95fbff135df665ef66ae2f97e21711c1538,85301,inventory,,
-src/state/fantext.js,8fe045045483b94e6d607b77a2a3769d1979c9e7,23502,inventory,,
-src/state/floorplan.js,8e6e7e39563b520d00c3ca0b19210f21ac25d292,21400,inventory,,
-src/state/fluids.js,393c0dcaa31ae23027c459e1f54b6705e6364569,10759,inventory,,
-src/state/gallery.js,22043036ce9b606987c707cfbf3d118fe424076c,16100,inventory,,
-src/state/games.js,329b8d681abd4068f8279f8c286a675956079a0f,8899,inventory,,
-src/state/gear.js,64947d2495977a7c7a87b5a2cba5b84f991fcffd,44826,inventory,,
-src/state/goals.js,0469dd9f3bcce6c94f5b2fb805bba2b9669d1457,29886,inventory,,
-src/state/growth.js,df3b7a8c0589a89487209e183b476abe04ecf346,4462,inventory,,
-src/state/hash.js,534829662a01ded57afb4570ac4100c25cc04dce,629,inventory,,
-src/state/history.js,760c464013ae2aa9f73d178ca534f43058f6a1de,18845,inventory,,
-src/state/journal.js,2c588452b492de6b7dc94d67df2a63e430eb6782,6720,inventory,,
-src/state/kit.js,8ebed5818f81aa92779c6d601d7d69119f0b9d8c,7636,inventory,,
-src/state/knowledge.js,008f12a2adf8ad019a4cbb6fe664827ceefdc985,11923,inventory,,
-src/state/life.js,1d26e93dae713373ab0dd2ebcafd06b4b7bd24cb,26333,inventory,,
-src/state/live.js,f4973b17443e198409472a339aedd3df95e18242,7719,inventory,,
-src/state/love.js,9f38a81ffc5265c8f68ea72a7dca88b821281c6b,3574,inventory,,
-src/state/marketing.js,a198cf93fa0df33b0989c93d0febdb9ec9f6a2ed,30292,inventory,,
-src/state/meals.js,934e6535c671323fbaed4c7ee2b0a5e58f794d08,6302,inventory,,
-src/state/media.js,07c7a3dbbff7db112e47f525227fdf9aba839234,31224,inventory,,
-src/state/model.js,32b61611049f8530a959fec6120efb53d5a5c575,11427,inventory,,
-src/state/newstext.js,e4f5671ef04024bcabb75caaf89069eb399615e4,4821,inventory,,
-src/state/npc.js,71fe34d4f64835f96722df1bc6ebcd3827f6ec8f,21731,inventory,,
-src/state/opfields.js,7f1fc48c74fd4277b1ac0891f1622679439a50ed,23064,inventory,,
-src/state/ops.js,4f64c30f30c3255f7e026bb22ce9985a6f3e45b6,102010,inventory,,
-src/state/outfits.js,70c50bd1b4c604e0b88b8237800b58efb160b5e7,20552,inventory,,
-src/state/people.js,b65e8d05019715c3fad0aa04543628cbfd16799f,14041,inventory,,
-src/state/permits.js,431a3765f6a134f6cb2632e3504f9886f7e545a6,4784,inventory,,
-src/state/persona.js,b2fbb1e9a3b39c9f7a6186fa0e796b48a5593460,13616,inventory,,
-src/state/physical.js,206b96cfcd78ec14bb1b53fa5793cbfd1b0a1b1d,67822,inventory,,
-src/state/platforms.js,2ead3b6d6ceda2c391f96de0d1103e47a2e1a0c1,8682,inventory,,
-src/state/population.js,ef8accf1aabeb97ab8620f3780086b787ea97b22,4808,inventory,,
-src/state/postplan.js,0ccc43c9d1da4943b63a583e947945882356154e,17737,inventory,,
-src/state/production.js,37f5c87e70117dc80f3611e0011253e97bea64d0,28429,inventory,,
-src/state/residents.js,c0408283f3e4cf35ec051605bc271d6a0276c27d,12299,inventory,,
-src/state/services.js,e4e0214fce82ca8f32f1ec69957c434d2e016e2d,21132,inventory,,
-src/state/shoot.js,bd6aa6fea7b83bab0280381597e238a3b2f7752a,35142,inventory,,
-src/state/space.js,0f70ca4b1e97cc920f682cbb1d32a768204d5951,13764,inventory,,
-src/state/split.js,f625e10367fc25de6cc6e3e5c5a422d4311d0e73,4336,inventory,,
-src/state/stancegen.js,b23cc6e691bb0d2bf65f57779b130126224fe576,5409,inventory,,
-src/state/stances.js,b8359db904a7700a8c3f767f02918e3c5856e8d3,12067,inventory,,
-src/state/substances.js,a7bc1ad86a041708647dd8ead384b96c0c40b4ab,22656,inventory,,
-src/state/tiers.js,e243912066dd478a67d5e7540740ec2b622c0cb1,9902,inventory,,
-src/state/timeline.js,9a1220f402c1e553f7d537b2d2d20fcd5d124461,29248,inventory,,
-src/state/topology.js,d5579b9827a418565057c06bd77b4c1345db4f52,6799,inventory,,
-src/state/tube.js,887d979efb36e721b2d5cc23ac77bd15d54889c6,9822,inventory,,
-src/state/version.js,3d0c0ac94cf904cda3cf3b10636d0b23d6bc48ae,127,inventory,,
-src/state/voice.js,fdbc36b33f4b4ef53e7916937cc05f086f3cd2e4,12936,inventory,,
-src/state/words.js,b42ef8fe9136fa604cbdf176f1d593226d7748c1,952,inventory,,
-src/state/world.js,565ad8da88bddeb95fbbfc3b1662a1fec2db6398,19582,inventory,,
-src/store.js,7b1317e1910113d5811bf5da9f974d5af53aa7da,55254,inventory,,
-src/style.js,d1f8fb61765033ed1b7f7b5eba5a3f198e1fd0a1,21466,inventory,,
-src/tics.js,156fd35a7caaaeed7a2e9fe9551e3da4708f72d6,25572,inventory,,
-src/timeskip.js,0474d56dd38b0467a59de7870be86c5bbc7b2ffa,4370,inventory,,
-src/trace.js,1785db8a93557b5e5484d3f213ebf6a5b2b9f6f2,4396,inventory,,
-src/tracker.js,9a3dbc449fed84cc1cad2a96204e5a9c1fbfcdbc,47993,inventory,,
-src/turnprep.js,62c8cfcc5ab676e61400062d26241386ad2fa1c7,2210,inventory,,
-src/ui/actionbar.js,b0bbd0917601f7df309cd03535ed86391bf02d2f,10018,inventory,,
-src/ui/acts-ui.js,45ffb2152792c7038e5317c750990d27dc5f627b,6838,inventory,,
-src/ui/author-tab.js,218ebe23102b1cc77eee6c44adbe81c00ce6e568,15697,inventory,,
-src/ui/casthost.js,7fe6c976bfcb2958e42e9b67096f60b09c628fae,4127,inventory,,
-src/ui/customize.js,68b5710dd4b41cf38f948f41eecc4e1210677514,17352,inventory,,
-src/ui/dashboard.js,d7768f9549cf07326e3c3ffd56f1e27838c0ced1,152934,inventory,,
-src/ui/fandesk.js,21fd57707dbc8dd6564f32306e1153c190663ae6,43459,inventory,,
-src/ui/health-tab.js,b05e44e4f7a60fe60a2f4e438c9b050815c2a0dc,5237,inventory,,
-src/ui/keepplace.js,2ea9687d7e3571d79723ce0ef8d8064ba535199e,3103,inventory,,
-src/ui/notify.js,95c448973000d2ea6227caa11de7b6cf7b6136b2,1460,inventory,,
-src/ui/packs-tab.js,00059234fa5ff8d917e9dd511f71570a80ec47b3,9721,inventory,,
-src/ui/panel.js,7dadc1b8c72b6cb8526507d1ae4fa62108fa5862,156750,inventory,,
-src/ui/settings.js,a4ab5c88c54c36de0c6b63df48e95cde37d59c8f,13084,inventory,,
-src/ui/shootbar.js,b1872ea8fbb1cdfcda39397a47bf5ffb776146ae,18775,inventory,,
-src/ui/stances-ui.js,69871516279a71f08fcc109bf8a2687bedc5eb2a,5408,inventory,,
-src/weekday.js,180782e20539b65ce4e45bc52c5b49d7475fa979,2855,inventory,,
-src/worldsync.js,6e03016ffa4bf9e95a94bf260216f4bed96cf818,9828,inventory,,
-style.css,1b5ec6e5b66e29a12d9baa642fba43d06b661766,13467,inventory,,
-tests/actionlog.test.js,c27d7e54359f7ac072e7aef0166860a928644d81,5896,inventory,,
-tests/acts.test.js,28c459fa25ff99a4d0d0f33f6cb3646339e914f3,19717,inventory,,
-tests/adult-narration.test.js,ad6e4d1e924cf5490932a385aa848d58c6343598,9788,inventory,,
-tests/adult-studio.test.js,411dcd7ece0e118095708c1dab377727701e042d,4212,inventory,,
-tests/agency.test.js,4bd88f1fb7d13b327f4b9cccf2a9a557fb76338b,3809,inventory,,
-tests/american.test.js,24389992e61831da64fa48bc209975d39dd6dbab,5026,inventory,,
-tests/app-play.test.js,5d11afd8fc68fc503e6914393d460d74a6b7b0f8,113092,inventory,,
-tests/app.test.js,390f7747e0ef3f1327dc0251e2fe5842b45f5d63,13175,inventory,,
-tests/architecture.test.js,d654000157242268b41e6409bfcd62989a2c0a51,2621,inventory,,
-tests/arrive-dress.test.js,20e070630db82d38c30722ce0ea9d1612388fa57,6169,inventory,,
-tests/attempts.test.js,99a3890656a555e44dcad092423d731192382373,9948,inventory,,
-tests/audience.test.js,b0055dd7eb15a5283cc7bb4f480eda859a945420,6745,inventory,,
-tests/audit-0.99.154.test.js,2da046e59b4f99bc5d742eb0fdddf9f8eab1600b,16031,inventory,,
-tests/audit-0.99.91.test.js,e58bf69050bdf265b50b781fde6ad49bf6363932,8916,inventory,,
-tests/audit-0.99.92-round2.test.js,af56433d35b32b6c80f56b24b28bef4bb6e1cbf4,16994,inventory,,
-tests/audit-0.99.92.test.js,bd386cac00e8aca38d66acf21bf951b52aae9ae2,14582,inventory,,
-tests/audit4.test.js,e8ef3136472931f67e746b7c6d98b518b465b486,3972,inventory,,
-tests/audit6.test.js,0201bdf882ec92f2f69d2063a89adfb69ef3463d,5139,inventory,,
-tests/audit7.test.js,1b1cadf92d0ff8dde60dd0b160581b4526eef071,7282,inventory,,
-tests/audit8.test.js,11ad61e0ec3fead1bf41305eeb17452e188e017d,6383,inventory,,
-tests/audit9.test.js,8f60da7761726cce5565160d38c127d077c1a36b,8395,inventory,,
-tests/author.test.js,e6904fc76520269dd32ec039772b83016987b7d3,6696,inventory,,
-tests/authoring.test.js,1a2b2a9853e5f83b4eaa82fd5c853d2380111ef0,7337,inventory,,
-tests/autopilot.test.js,dc56c588cab99a354de95c04faae076e7e02f4e8,11498,inventory,,
-tests/autoreply.test.js,43034c38783a4a523bdf47291e443bcd46711c8e,3208,inventory,,
-tests/await-in-person.test.js,b4c3aa73e5a87eda69f62f315eb365179ae8de61,1699,inventory,,
-tests/back-home.test.js,7432d22e3fbe7ea604edd9e55d61a3d2c19e5feb,1960,inventory,,
-tests/backup.test.js,3ff18244f256aa934f4e9bd250f2d1671358559a,6493,inventory,,
-tests/bed.test.js,1ce0aba66b71cabb143b904754b4f2b5b87fddaa,7305,inventory,,
-tests/body.test.js,385a52109922e588f182dd058917e70b83bc9c0d,7208,inventory,,
-tests/bonds.test.js,2da7d33900deda6fc664660766391aa5c636ef1b,10190,inventory,,
-tests/budget.test.js,0778f46bd7e45b27b4dbaa66ee526b5d11c358e1,4223,inventory,,
-tests/business.test.js,502ef6a314a685b3d3929fb3e0a4da373666386e,5346,inventory,,
-tests/calendar.test.js,11d6038a6e00c0c8ad5cb16561351066f2bac545,6118,inventory,,
-tests/capacity.test.js,2edec23c6175d646b05c156704d3e3e957c69077,2526,inventory,,
-tests/cast.test.js,42d8c0c12cac0500caf6236506dc9b9286689e98,12300,inventory,,
-tests/catch-up.test.js,ab1ef048dd1ec022f72fff03ae4bf47dda24940a,2351,inventory,,
-tests/chapters.test.js,f268676bf1fc90ed5ed14bdc88853a2d65c293b9,3006,inventory,,
-tests/checkpoints.test.js,41804ab6ad19e51cfcf488b9adce50a6561677b7,7844,inventory,,
-tests/citylife.test.js,541191599da96e093bc3f6f17b8027993767b0b3,4429,inventory,,
-tests/closing.test.js,a77667590b4baa88f293dcd28373a07f0cf939eb,1651,inventory,,
-tests/containers.test.js,a25fb45ef576f42a9eca84eb3e47df262a80d9b4,7275,inventory,,
-tests/context.test.js,1b824877a9163007a562457f023cf7fa4522acb5,6088,inventory,,
-tests/contextreport.test.js,1b1062d2cc153475dae8a5bf7162df662a588a7c,4234,inventory,,
-tests/core.test.js,7b22245d7c150aabc5f2d6f02a2d8ef4fa659e39,21358,inventory,,
-tests/correct.test.js,10347ad3a38476625c27c60bf7384b3e2f40f84d,5033,inventory,,
-tests/custom-project.test.js,045298ab3a158abafd240be4e02f61576587f2f6,3752,inventory,,
-tests/dashboard.test.js,f6874dcdf173b4da11df3e3b5b59b2631561b956,22765,inventory,,
-tests/dates.test.js,58ffede31368bb7c4fa7565fcdd51c5262a25805,3187,inventory,,
-tests/day-montage.test.js,4eeeca0bb034fd0fc06a68b1b93fdc8e501a501d,2604,inventory,,
-tests/deals.test.js,67711a395eed1a0aa79e4ddef20494c8673e28ed,4156,inventory,,
-tests/director.test.js,d02ea6dd0aa4e7f611179024a785b86b1d600729,7754,inventory,,
-tests/dress-pref.test.js,222e1d399db7721029e783f53d537ae2a86eb35f,2770,inventory,,
-tests/echo.test.js,90ba504a79e2ce80d116868d8b37c571c0986b67,1903,inventory,,
-tests/economy.test.js,993740196b27ddc1251377b2452a06a974876928,5139,inventory,,
-tests/electronics.test.js,a6ad25674f1187a0e5d2a91c272faac34b97487d,5658,inventory,,
-tests/encounters.test.js,99f4ed154e36f22b997dd0ca2b1381cace316989,6305,inventory,,
-tests/fan-in-story.test.js,39df47a0e86f6dd6d5423dd39f29966e4b06ad8d,2698,inventory,,
-tests/fanperson.test.js,c067e71df7cd505bd1c1f6d218f431fa7c9cea74,7477,inventory,,
-tests/fanquote.test.js,163713031d9f7813a24f3cd7c0db857f1a0f4aa6,6769,inventory,,
-tests/fans.test.js,f915421acb333b4b457402d887e3ae94a2f7618a,36057,inventory,,
-tests/fansend.test.js,41800308959f143a170658b5cc0e6f148cf3c379,5419,inventory,,
-tests/fantext.test.js,3095dd3b7f702a736593c1d8696e8bf524b6b335,4868,inventory,,
-tests/feature-registry.test.js,79300e8144a0589d5a7fdde99251633edbdca809,1749,inventory,,
-tests/fitness.test.js,673e7a3ead3e1dedbed310d5b99940310c9fea8f,3598,inventory,,
-tests/fixture-conversations.test.js,db847d84d61930d033cebeb185a9e413440f4b3e,1663,inventory,,
-tests/fixtures/conversations/item-transfer.expected.json,6c875a72c80f63484546b2b00b20ed871b7892ab,1136,inventory,,
-tests/fixtures/conversations/item-transfer.json,225bf9f95d3499853997ea3bbc5aa6a136f86c4b,2526,inventory,,
-tests/fixtures/conversations/phone-in-jacket.expected.json,e9a57b7550c3d083cd3a1ec04b02708ea4279af0,1005,inventory,,
-tests/fixtures/conversations/phone-in-jacket.json,77e237ff6e49fe65a78bdbecd0db90c9a50bfa21,3988,inventory,,
-tests/fixtures/conversations/promise-and-overhear.expected.json,4b20f80892a0ff1407272cbbca9aa18f1bfcd3bb,1264,inventory,,
-tests/fixtures/conversations/promise-and-overhear.json,99bb193a2a14426fb88959b6dda8c8390bb36a2f,2403,inventory,,
-tests/fixtures/conversations/take-from-afar.expected.json,bc8124c3e5436e40dfdb27778626eb416cc2a554,919,inventory,,
-tests/fixtures/conversations/take-from-afar.json,7ab60ade1ced6cc5386138cc0928d52fcec0948d,1815,inventory,,
-tests/fixtures/plans/two-bedroom.json,bcbdeabc178ba47a86f3c3cf08ea3d203c9f19f3,2568,inventory,,
-tests/fixtures/plans/two-level.json,fc0bbd7c92a985184a6e69b158a286a212076593,1930,inventory,,
-tests/fixtures/recall/corpus.json,a1de5436f54be0f4a974d4f6085083eae47d8b34,10873,inventory,,
-tests/floorplan.test.js,3557429f408e2fee947bf8e05d61fcc114569e62,17690,inventory,,
-tests/fluids.test.js,07aec45b0104f1382a9b82233c71b6c8f78a852f,4841,inventory,,
-tests/gallery.test.js,2516c4e6d38f79d4ff46f230601920e95e2ce6a2,8643,inventory,,
-tests/gear.test.js,ba84ea692ffa4bccc73fd262c171a9e1f11732c6,5663,inventory,,
-tests/goals.test.js,98f0b5bc8017c6961d0fc83220fe76ba9381d7f5,13515,inventory,,
-tests/gps.test.js,15de7ad2e3b717704dfa397487a0be16899e623f,6756,inventory,,
-tests/growth.test.js,380e8395d2a324168e8952ee888a0524e4e7f4bd,2987,inventory,,
-tests/handoff.test.js,ff164a9a41a6002001afc663ee2a5a77c087cd41,3772,inventory,,
-tests/harness/fixture.mjs,24bbf62f49b8a4218d7da7a1d885e84d1191404c,7779,inventory,,
-tests/health-state.test.js,abe37ffcc5714eec857de9749eb839c35ceae75b,3738,inventory,,
-tests/health.test.js,59701af05b3c4bc93f4bf8eb88c546218bc5604f,3854,inventory,,
-tests/here-inside.test.js,ab677635cb9a010fb2554b91a1320e8f493ae98d,2215,inventory,,
-tests/host.test.js,bc1bb927707f7d40f3741fa4db082cdce361e649,2369,inventory,,
-tests/identity.test.js,7c532e8eff026d2a0407d19bf0d888f343eb68ab,6092,inventory,,
-tests/imports.test.js,e63bad83e029bb2b627c79764cc1a91a30eefeb5,961,inventory,,
-tests/inspect.test.js,670187bd0b6ef21b7846ac88a2862b0600a40915,3340,inventory,,
-tests/interpret.test.js,42d3ed97d925f205b44d32a1f107bfc101337a20,4631,inventory,,
-tests/jobs.test.js,baa0126a8e417aa906dc2d2ed40d0f3c427e0570,6492,inventory,,
-tests/keepplace.test.js,cc5bd7a61ddbfa28922056ae9144293b3d985688,1195,inventory,,
-tests/kit.test.js,92db4a107d2ca16e5e56f893bf1a1eed721798db,4246,inventory,,
-tests/kitchen.test.js,7d66e23303b5c9304355c3ff5bb8bc29a96d60c3,5218,inventory,,
-tests/knowledge.test.js,0217b88eaaaf8b904efcd4b54fa2862fb9e38a56,7673,inventory,,
-tests/knows.test.js,5cd73a338a1bb6fa803da734a8d719dc659711a9,4586,inventory,,
-tests/lending.test.js,e7cc488bcd651fe5cc134f969badd79b96042d7d,5315,inventory,,
-tests/library-packs.test.js,148e9cb1421fc68382bfabd771fc07205abde2a1,1188,inventory,,
-tests/life.test.js,65b205076e6f8cd56c9b63d3bdf392d89c291256,31093,inventory,,
-tests/llm-routing.test.js,12d12920e319d43c076a669655617db283952353,3894,inventory,,
-tests/lore-adult.test.js,f307d04e2afdb56c69c1c84fdd8d38aefedade63,1847,inventory,,
-tests/lore-cannabis.test.js,25dd27d6a90486dcf30bd2bff781113259e6cab4,2413,inventory,,
-tests/lore-lingerie.test.js,19f79426acc882498d02a22b65b495c0f9ee2b73,1782,inventory,,
-tests/lore.test.js,93893302ddd0840a909ae644d442a1bde02f21c9,4419,inventory,,
-tests/love.test.js,63143e60796651986a1c087e3164582690b16ce1,7677,inventory,,
-tests/made-so-far.test.js,0d9bd55aa192543fd5509a401a4b6201e2420f90,1874,inventory,,
-tests/marketing.test.js,56c0af305e629b5f51d08ae27ea328ec5ad69726,13349,inventory,,
-tests/media.test.js,cc0eed98b066e33ab5b6f770e29f2b96fc9020ff,9791,inventory,,
-tests/memories.test.js,3abf1fa56c246b41ce46d0f5704a6f6f43e605a2,3501,inventory,,
-tests/memory-age.test.js,8ee8ebbb1bb4e849494b283c9fe82af870392fca,3285,inventory,,
-tests/memory-records.test.js,f40b503c6efd89dabd7b8580ae31729787029305,4583,inventory,,
-tests/metrics.test.js,3576db7f70afbac757b3f0dad37b54df0cf3185a,3228,inventory,,
-tests/model.test.js,6f6e946848e53dd2a24718e288b96187acc32003,5442,inventory,,
-tests/move-continuity.test.js,dad65de36257e1419df2c3cf75cca9fa47cd5c13,2808,inventory,,
-tests/newstext.test.js,0dea5619d2245352319974c1d6aaba1c29d9f276,3465,inventory,,
-tests/nightout.test.js,1f6420b731914a86676410d1cdecb1146989624a,4839,inventory,,
-tests/notes-keep.test.js,6c42c2d281783e7a038610fd27a022ee159dba6e,4144,inventory,,
-tests/npc.test.js,95c73eac2d10e0145e66f0316ec1af322922fb5b,11763,inventory,,
-tests/offers-here.test.js,bd951ae599386487fb320c2f449e82f5e438511b,1372,inventory,,
-tests/op-contracts.test.js,c08d64fd066d70a18998f110fb40368488ac57ba,3568,inventory,,
-tests/op-fields.test.js,3e0ee1dd7f9f355bb3b47767bced1900781d02bc,2705,inventory,,
-tests/operator.test.js,1e6fce7b8bb07dd406c88eceeb565413fd4c23b0,1354,inventory,,
-tests/outfits.test.js,938463b24c27221027e5b47cb3bc8c6687fb8613,7846,inventory,,
-tests/own-choices-firm.test.js,6d430b09f30b89e6c74f954174e729c2978130e2,2981,inventory,,
-tests/packs.test.js,0c566773a59b3766c3ce5b03c5924ed74d10add0,11949,inventory,,
-tests/panel-parity.test.js,8b6a2a26a8414ab61f4003bbbe5453a59742b340,1257,inventory,,
-tests/party.test.js,71d53a6b2fc703b91d68a19236bed886b526fdd4,16016,inventory,,
-tests/past-days.test.js,885087272ca9f29d503434a0b8723da003673380,2528,inventory,,
-tests/people.test.js,2300bbe418763f0c902bd4321f2375b25d61727a,6295,inventory,,
-tests/permits.test.js,f835bf83c80d3a0d49879f4ca362b6fca47805d4,4723,inventory,,
-tests/personas.test.js,f4e1f2e9b30e1274163070f463e6f683de2103e5,6860,inventory,,
-tests/photovideo.test.js,6d2cdf459c99ca9deca73483a1ea30fdde6d9151,3215,inventory,,
-tests/physical.test.js,c052d94381a4c3fbd5c0d3359f4d3ee0ff881895,20376,inventory,,
-tests/pictures.test.js,4d844e5c08bd144ec3c1e5e53ed6eb6d66f75d90,14321,inventory,,
-tests/platforms.test.js,f6b34fb085ecb88dc770b7ad3a230bd623244af0,21356,inventory,,
-tests/postbank.test.js,83babd7e0a8143c61f06745cd62468e1fd35dae2,4759,inventory,,
-tests/postplan.test.js,9f088afb7bd5332f09767f294633c4e78e6a6ffd,6367,inventory,,
-tests/preview.test.js,a77056815010873466456372656d8600d3f5e50e,3192,inventory,,
-tests/prices.test.js,218206d2d615393abbea37518198c77c56488de0,6966,inventory,,
-tests/production.test.js,d4656ab14cf9395c0a93f80aeb28d7ada7dac71e,11953,inventory,,
-tests/prompt-measure.test.js,e475900b980e3fadf7ce0c655307bb120a072494,3125,inventory,,
-tests/property-items.test.js,500245afeba3aa708673d073617e21a4ce75919f,6422,inventory,,
-tests/provenance.test.js,27cdad00d144c4a39bfd7adc5bc3c42ddcaffd0f,8850,inventory,,
-tests/quality-trend.test.js,4c889202bfde316f737349f4982fad700cf4be0c,2978,inventory,,
-tests/reading-settings.test.js,a6d6b7d1c30d06be72b15000b5521b21aaf76eec,3480,inventory,,
-tests/reaudit-0.99.156.test.js,c7a3652f020b0fba5eaeee4f98b21c0953e9a060,53691,inventory,,
-tests/reaudit-0.99.157.test.js,54f1536f85a132667fb7734f18f9301d42d92cf7,51720,inventory,,
-tests/reaudit-0.99.158.test.js,47cdc9758c7be2bc690d4c3f4c3cddc1b5d4720e,44633,inventory,,
-tests/reaudit-0.99.159.test.js,9b249599129e0362859856fb99674e4cfa3cca63,19850,inventory,,
-tests/reaudit-0.99.160.test.js,75937fdd1a769c59efee57a12296ae04d39fc621,22340,inventory,,
-tests/recall.test.js,a46c009a39981ee015888faf6c33bd4db4858a86,6153,inventory,,
-tests/repair.test.js,66f2bb9817f3df04a804057e908f0d08024358c8,3744,inventory,,
-tests/replies.test.js,f5f648cc71cf0d9c0ef4c7b14ee77bbb116adb5c,3870,inventory,,
-tests/residents.test.js,8af3a7e6b1613866e43c9b08409ec026286a0ba0,4263,inventory,,
-tests/retrieve.test.js,7693bc2722a3e1737be0e731acbc34668637e9f2,3129,inventory,,
-tests/review.test.js,c68ee01ed23b02b9f3c227b744c3db6540f4a583,2928,inventory,,
-tests/rules.test.js,e5cfe3b26165811bc9ed694d7621fb0f0fbeed5b,5592,inventory,,
-tests/scenefacts.test.js,78f7d70dd12457035e3f62a8ea478e7e21d782ab,2159,inventory,,
-tests/schedule.test.js,e10ad33078dcf19c6637fb358f7e0fe2ec53f5d0,2010,inventory,,
-tests/screen.test.js,9f45ce1b839d8e26dbb27d9126313d8ca54e77c5,2675,inventory,,
-tests/script.test.js,dbb95c147c097641b8174fa07391ecd85754e608,1442,inventory,,
-tests/second-lead.test.js,c09733363d73fa8c665598b4bef1a0ad9be17a58,3410,inventory,,
-tests/sentence-spaces.test.js,dbef5b1813b3f667a5b4b0c98e41913d9d52d0f9,1362,inventory,,
-tests/services.test.js,5c139aea43d48f0e60374e15e7d255b5b1d7ae13,12426,inventory,,
-tests/shoot-groups.test.js,7027b0bd22f3eef7a6a517858830afc2b2d4e8a6,3000,inventory,,
-tests/shoot.test.js,407b7831d87e750509db51cc135f9d912bd10e48,12338,inventory,,
-tests/shots.test.js,688a5f7f1f5dd9d991d3267f61a0b364e3143202,7806,inventory,,
-tests/skip-deals.test.js,5f5d2a962037d1af1e0bc2eb6996701db49a2bec,8609,inventory,,
-tests/skip-marketing.test.js,d4571742104f226d2dd77c1b27818dc1d63de416,4806,inventory,,
-tests/skip.test.js,353bc6d5b44e6502e36f27223b156ce85edf0053,4338,inventory,,
-tests/snapshots.test.js,ffa1093a8fa1f3b71c186404fc0cb27686a00daa,2543,inventory,,
-tests/space.test.js,4e49dae66f7faba0b8eee8d2245f996c803b44ef,4735,inventory,,
-tests/split.test.js,767a9fcde22d0f8658e2a5626d49dff1e70d6eaa,5192,inventory,,
-tests/sponsorships.test.js,4d0dd87fa3e024609583f36d6b2f19f406ac89f7,7182,inventory,,
-tests/stacks.test.js,f39794c4d71caa114b078fc70b96b0c3572a5fad,3453,inventory,,
-tests/stages.test.js,3f9c5e5df753f4e50bdf60f3f9d04a8b76dfc322,17688,inventory,,
-tests/stances.test.js,2ee95f85746c0651f01d5da0f82c4c416caead86,8421,inventory,,
-tests/style.test.js,5d57b93342d2793b36b907b54302fbc5f2a12173,5983,inventory,,
-tests/substances.test.js,ff8525342376c73e40551b8974b9764029a3a817,9285,inventory,,
-tests/swipes.test.js,128483ae095d468a39f1f77fd212c47a10c04727,2382,inventory,,
-tests/switchable.test.js,13de460f018ec58f87d9bb811b4deb9feb4cee6e,5529,inventory,,
-tests/text-show.test.js,5429b8351d538bf9d98b6cd6c6ef13a86a85f8d6,1539,inventory,,
-tests/then-now.test.js,0735a26b1efcbde6eefe04cc3fb678e3cefc9a60,1724,inventory,,
-tests/tiers.test.js,778e2bb77c51f6cb05d6a61536a32a6e89e6d71b,14439,inventory,,
-tests/time-left.test.js,5c021e4eb8fc5c2fe3c91bfc2021ffa44d94b549,4135,inventory,,
-tests/time-talk.test.js,0d6de6cdbac07409d4724a34116e3721127d463c,6493,inventory,,
-tests/timeline.test.js,5a1cf0d0b7c94efcadff0aec2f4f3e01b9213768,18694,inventory,,
-tests/timeskip.test.js,63a635feb00cbe6c4cf577e13b3a7bfff2e1fe42,3031,inventory,,
-tests/topology.test.js,b11034808799cf5d8696739e4edff5c9b7369a39,9223,inventory,,
-tests/trace.test.js,29fa7128dc20eb3e04f3afb46138499b0154e653,3461,inventory,,
-tests/tracker-groups.test.js,0f5358cccbb4b706e23ad96d4b07bbc40ca4be79,3378,inventory,,
-tests/tracker-notes.test.js,a12e77f072da76f25946c5a544d81215809d3883,4223,inventory,,
-tests/tuning.test.js,7d71ed4680d70def3ba58140ee100608cd02a3de,15481,inventory,,
-tests/vices.test.js,8e4a21ec46dcd414140f07ba2c25946bea393ba9,7950,inventory,,
-tests/video-comments.test.js,77edbc580c995c7c0c1f05bf4cdc96ee29628c79,2594,inventory,,
-tests/video-ideas-cast.test.js,65a0fc35f770cfed553d5665571a996ddce1a7de,2084,inventory,,
-tests/voice.test.js,9455a98b07fea8ee93e0cf6850c539244997793a,14812,inventory,,
-tests/voices-apart.test.js,63db341313ed45d2c18c1f918dc81b50eafdd822,4968,inventory,,
-tests/washing.test.js,d0445398f6e735793fd00c7359588d953e3694a9,5338,inventory,,
-tests/wear.test.js,bcd3ad32a9d7c2fcfa8bac166416a8259b2c6fb5,2357,inventory,,
-tests/weekday.test.js,26803c877731a00a49088061dd72af380cbffe42,2756,inventory,,
-tests/world.test.js,faaad1cd86f6e0bb8655397eb17b9e7f609bf1b1,3491,inventory,,
-tests/worldhistory.test.js,9ba62270fb75e1709bbb5504a22dad35d9d2c54f,5010,inventory,,
-tests/worldshare.test.js,f180c0163ef3fa7eceed2a33685ded41d624faf9,1529,inventory,,
-tools/audit-chat.mjs,d85ccad5ddc8510bcb7f3136ab5708aa351c0873,2784,inventory,,
-tools/deploy.sh,3f03fd07438db26c763032cf40d4c3c6748333ef,2762,inventory,,
-tools/gen-ops-reference.mjs,455f6de2a96a9dc4baaec62f062bfac3024bed45,12123,inventory,,
-tools/pack-bundle.mjs,976b07ee3217555fe7f70bed81881ff2cc2632c3,1788,inventory,,
-tools/population-budget.mjs,65b81e4f8454da2f3287040e57145a94a9701b28,2933,inventory,,
-tools/recall-eval.mjs,9b2f15590e6a617658c315e86371cfc4242fbafc,2242,inventory,,
-tools/release-check.mjs,d32db768b0eff949394fa6291a206d0c599943c4,4633,inventory,,
-tools/release-evidence.mjs,276b428b3e8a70e46990f20f1391d513fd143820,5393,inventory,,
-tools/shadow.mjs,5f2e0034a30a054523f57e789a19954c175e5edc,2704,inventory,,
+path,gitBlob,size,disposition,mappedTo,evidence,owner
+.dockerignore,ec0df830632be604a0754a460e7fd6838bccdc60,106,redesigned,deploy,tools/p01/triage_sources.py (named),P03 Platform
+.gitattributes,46526f6accedfe14ec426977a774ab9c5e0e442c,45,preserved,.gitattributes (LF),tools/p01/triage_sources.py (named),P00 Release
+.github/workflows/test.yml,bade308fb802fb6196eaeceeac298a1ee7b955e5,398,redesigned,CI for v2,tools/p01/triage_sources.py (named),P03 Platform
+.gitignore,0aa37ac371bf8bcac2b68444345572245169573f,78,redesigned,.gitignore,tools/p01/triage_sources.py (named),P03 Platform
+AGENTS.md,48fb050d27b4b1e46a01d662d9011770c6898ba5,3992,superseded,AGENTS.md / CLAUDE.md of this repository (DT-004),tools/p01/triage_sources.py (named),P00 Release
+CHANGELOG.md,7cfdc39e8423885c8ea0d71fd49fa05ef2acc4aa,286737,preserved,reference history (read-only; source of historical scenarios),tools/p01/triage_sources.py (named),P01 QA
+CLAUDE.md,1c898e497a6f7a3354ab8c26bb8b25fdc9aefda7,103,superseded,CLAUDE.md of this repository (DT-004),tools/p01/triage_sources.py (named),P00 Release
+CONTRIBUTING.md,e4c9efe89be05e892d640b2a23efc100991ea029,3048,redesigned,CONTRIBUTING (v2),tools/p01/triage_sources.py (named),P18 Release
+LICENSE,2a122c60b9e3845403fc47f5c7b818dc32c80ebc,1084,unresolved,"licence for v2 (DT-003, decided in P02.4)",tools/p01/triage_sources.py (named),P02 Architecture
+README.md,420e671e4924afa99e338c7230ad70b8fb6aa9c0,21863,redesigned,README (v2),tools/p01/triage_sources.py (named),P18 Release
+app/Dockerfile,81007790b1b79ca8e7ace35fcf1a69f1b5c654f9,478,redesigned,deploy (v2 images),tools/p01/triage_sources.py (named),P03 Platform
+app/Dockerfile.dockerignore,ec0df830632be604a0754a460e7fd6838bccdc60,106,redesigned,deploy,tools/p01/triage_sources.py (named),P03 Platform
+app/README.md,2d189e001c2a5cc5b62823f4985716bb9e76c127,13400,redesigned,docs (user documentation for v2),tools/p01/triage_sources.py (named),P18 Release
+app/auth.mjs,91547f30e21e91b80f3b0ca75d597c352f43b4e6,3910,redesigned,apps/server (accounts and sessions),tools/p01/triage_sources.py (named),P03 Platform
+app/avatars.mjs,3c41e3d6900490ca286816eafdfb084a757d5880,3004,preserved,apps/web (avatars),tools/p01/triage_sources.py (named),P10 Web
+app/backup.mjs,d76b86446aff8032a5c5118af183a86b068181d4,7053,redesigned,"packages/persistence (backup; atomic restore, see registers/findings)",tools/p01/triage_sources.py (named),P03 Platform
+app/campaigns.mjs,c05b9982b6d8f10c558ffb1d23e2499d041af82f,4896,redesigned,packages/application (campaign library),tools/p01/triage_sources.py (named),P12 Authoring
+app/chats.mjs,b0abeffd8e28934cc734a8930041f53b211b1d84,11724,redesigned,"packages/application (import, export, transfer)",tools/p01/triage_sources.py (named),P14 Data
+app/checkpoints.mjs,8697b54f46f5cd4b00406c7cf45c2d015b12b28c,9759,redesigned,packages/persistence (replay points),tools/p01/triage_sources.py (named),P04 Core
+app/db.mjs,d7809d658cead8bcd75a1e42e1391c5e9f9a3534,7211,redesigned,"packages/persistence (schema, migrations; ADR due in P02.1)",tools/p01/triage_sources.py (named),P03 Platform
+app/engine.mjs,e5314fcf941934d97699e62cf735b3e0fb5e6d94,13225,redesigned,packages/application (story state service),tools/p01/triage_sources.py (named),P04 Core
+app/fans.mjs,fad3a20e0eeee72bb8e959541a476fb48483c605,15615,preserved,apps/web (phone fan app),tools/p01/triage_sources.py (named),P10 Web
+app/health.mjs,018cfa10c52324dc9b34e13ab780b40de46338b6,6103,preserved,packages/application (health checks),tools/p01/triage_sources.py (named),P10 Web
+app/images.mjs,a520a5e4f574954830a9d0ebb5452d5386efb54d,16788,preserved,adapters/comfyui + packages/persistence (assets),tools/p01/triage_sources.py (named),P13 Adapters
+app/jobs.mjs,0d8e89a18e9d097a7d9dbb1c637e79dd5f663cd0,9197,redesigned,packages/persistence (outbox and leases) + apps/worker,tools/p01/triage_sources.py (named),P03 Platform
+app/library.mjs,f9025c9dba23eb31e6bea7178ffe86fbff262bac,6874,redesigned,packages/application (library files),tools/p01/triage_sources.py (named),P12 Authoring
+app/llm.mjs,2ceaa979a2152aff821682442f5d272d7008137e,7632,redesigned,"packages/intelligence (provider adapters, ADR-0001)",tools/p01/triage_sources.py (named),P08 AI
+app/metrics.mjs,ab1ba1cfaa160a3981c01139c4fe02fcf86af76f,4703,preserved,packages/persistence (local diagnostics),tools/p01/triage_sources.py (named),P03 Platform
+app/parties.mjs,ebe8d87afa42d8cb5e015e7e84e7d443e0db84a5,10713,redesigned,packages/modules/multiplayer + apps/server,tools/p01/triage_sources.py (named),P11 Platform
+app/play.mjs,cb88f9fe4fc5184c4bdee6678fe7a5f7d1044a56,124924,redesigned,packages/application (turn use cases) + apps/server routes,tools/p01/triage_sources.py (named),P08 AI
+app/prompt.mjs,2f391eb1c991012e904f34f4b05dc04d3e757679,14688,preserved,packages/intelligence (prompt assembly),tools/p01/triage_sources.py (named),P08 AI
+app/public/app.css,4368e55d759b5eb8628a3e331da0de029cc85071,37609,redesigned,apps/web (design system),tools/p01/triage_sources.py (named),P10 Web
+app/public/app.js,912b590baf5c7107a730ea1779b9bf47b1870e63,249598,redesigned,apps/web (every screen; framework per P02.2),tools/p01/triage_sources.py (named),P10 Web
+app/public/fonts/opendyslexic/OFL.txt,bb867823f2408fb8d2b3af5cb118b4bc0cd61972,4453,preserved,apps/web (font licence),tools/p01/triage_sources.py (named),P10 Web
+app/public/fonts/opendyslexic/OpenDyslexic-Bold.woff2,b5fd5e4f4b0977495d39bb3220096aef50120e31,108068,preserved,apps/web (assets),tools/p01/triage_sources.py (named),P10 Web
+app/public/fonts/opendyslexic/OpenDyslexic-Italic.woff2,9b78966bb5d2b8dbd89a875e16f4900e53160bb6,107968,preserved,apps/web (assets),tools/p01/triage_sources.py (named),P10 Web
+app/public/fonts/opendyslexic/OpenDyslexic-Regular.woff2,4ee220be7e9b551ad100468bd08ba35f6f9fe2f8,103336,preserved,apps/web (assets),tools/p01/triage_sources.py (named),P10 Web
+app/public/icons/icon-180.png,83ccf74c6109f2bb931e23c0b19041b4766f185f,24653,preserved,apps/web (assets),tools/p01/triage_sources.py (named),P10 Web
+app/public/icons/icon-192.png,acf87fd55503d0ef4dfd9223c94a387df7f8de20,26529,preserved,apps/web (assets),tools/p01/triage_sources.py (named),P10 Web
+app/public/icons/icon-512.png,1104b179f13a22558524f64bc7b27e9a4956689b,98922,preserved,apps/web (assets),tools/p01/triage_sources.py (named),P10 Web
+app/public/icons/icon.svg,e3458badce50686eac98a0f8aee8a6b379dbf982,797,preserved,apps/web (assets),tools/p01/triage_sources.py (named),P10 Web
+app/public/index.html,de28a12a572183ca5fa34d73ca9fa3678988f654,1039,redesigned,apps/web,tools/p01/triage_sources.py (named),P10 Web
+app/public/manifest.webmanifest,55fa0059757da67e834199de15617217106949f1,586,preserved,apps/web (installable app),tools/p01/triage_sources.py (named),P10 Web
+app/public/paging.js,27facd7b3ca15615baf03cd6d4da4e0e02dd1187,2135,preserved,apps/web (paging),tools/p01/triage_sources.py (named),P10 Web
+app/public/planedit.js,74dc5edea6e802b52d7cdcf95bda50b7579432b0,5741,preserved,apps/web (floor plan editor),tools/p01/triage_sources.py (named),P10 Web
+app/public/speech.js,622d6406c6f5012224d9a10b18f850e231cbf1d9,3302,preserved,"apps/web (read aloud, dictation)",tools/p01/triage_sources.py (named),P10 Web
+app/server.mjs,3b753b4c8b902fd4e18036c6206e16aa40ea310b,35128,redesigned,apps/server,tools/p01/triage_sources.py (named),P03 Platform
+app/settings.mjs,728dc6028f6e4b4476d569d63d527566cf2f8724,13254,preserved,apps/web (settings screen),tools/p01/triage_sources.py (named),P10 Web
+app/setup.mjs,9f01c6f59fd6339428c49d73ec797b0d0609adbf,12030,redesigned,apps/server (connections and characters),tools/p01/triage_sources.py (named),P08 AI
+app/skip.mjs,695b1aacce05f751ca0158dce5f0c57aa5f00a63,14252,preserved,packages/application (skip ahead),tools/p01/triage_sources.py (named),P09 Simulation
+app/stimport.mjs,73fed12d5010398ed0c9a3b9fa0ae4c16d9eee60,8620,preserved,"adapters/sillytavern (import cards, personas)",tools/p01/triage_sources.py (named),P14 Data
+app/studio.mjs,37e47a6b647fdb98aadd5b288f070b95eb8f18a1,9983,preserved,apps/web (shoot tools),tools/p01/triage_sources.py (named),P10 Web
+docs/AI-AUTHORING.md,ca3971908c06b412665358a6fd688a1827ef7ce4,11550,redesigned,docs (v2): AI-AUTHORING.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/ARCHITECTURE.md,3107c027b673aac8c219b1af5400869890e519f9,40887,redesigned,docs (v2): ARCHITECTURE.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/CAMPAIGN-AUTHORING.md,2131a2166bf564e44c35d0e6e23a9e1ec26ecdce,88432,redesigned,docs (v2): CAMPAIGN-AUTHORING.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/EXTENDING-THE-ENGINE.md,9c29cbcc4e1b08a072a309fca24486ca9a817db0,9497,redesigned,docs (v2): EXTENDING-THE-ENGINE.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/HOST.md,14e30d65281bfb2325972257b265db34d89c48e4,5137,redesigned,docs (v2): HOST.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/OPS-REFERENCE.md,38885b2ac68433634c828bc50cf4be553a9fca88,46410,superseded,generated command reference (v2) (DT-004),tools/p01/triage_sources.py (named),P05 Core
+docs/PACK-AUTHORING.md,eea95da9c78d0e71308544bc08328dbbedc9d73c,32574,redesigned,docs (v2): PACK-AUTHORING.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/PLAYER-GUIDE.md,94de0fe0b2a72d76a9fa9029a57219ae61aed083,55031,redesigned,docs (v2): PLAYER-GUIDE.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/USER-GUIDE.md,595ad86caae0550a7be6cdfcfc350d67e88df01f,11895,redesigned,docs (v2): USER-GUIDE.md,tools/p01/triage_sources.py (folder),P18 Release
+docs/development/F09.5-WORKERS.md,d23c217126f0e700d4ed1afaee2cc2b8d367ee13,3546,preserved,reference (extension worker evaluation),tools/p01/triage_sources.py (named),P01 QA
+docs/development/FEATURE-INVENTORY.md,36c396012263c85db54bfc60e832f540181b6b6a,16460,preserved,registers/features.csv (source),tools/p01/triage_sources.py (named),P01 QA
+docs/development/FEATURE-PROGRESS.md,2235b822392a20553f91eec4940daa689ad0b3aa,53203,preserved,reference history (read-only),tools/p01/triage_sources.py (named),P01 QA
+docs/development/features.json,189e240487ed7d3cea02b6aabc6e4611b0fef1d4,54708,preserved,registers/features.csv (source),tools/p01/triage_sources.py (named),P01 QA
+docs/development/features.schema.json,8505d320ff6d129749092e38e164a73d38b49473,2167,retired,none: registers/features.csv replaces it (DT-002),tools/p01/triage_sources.py (named),P01 QA
+examples/tavern-night.continuum.json,6c04d1b58b99a6fa147822b2271dce9a9d2e0513,3853,preserved,example campaign (and a migration fixture),tools/p01/triage_sources.py (named),P12 Authoring
+extras/comfyui/cn_load_image_base64.py,72a145e555e702e751dfed2c425ee7cf84701778,625,preserved,adapters/comfyui (custom node),tools/p01/triage_sources.py (named),P13 Adapters
+index.js,6578390906b4e1a2bcc91bdd22bf2ac002599206,7326,redesigned,adapters/sillytavern (entry),tools/p01/triage_sources.py (named),P13 Adapters
+manifest.json,393a6f0bd644afce8ff2050e93988f926530e5c2,418,redesigned,adapters/sillytavern (manifest),tools/p01/triage_sources.py (named),P13 Adapters
+package.json,aad2f823f6b00587ccc735292b78365d344069ab,174,redesigned,workspace manifest,tools/p01/triage_sources.py (named),P03 Platform
+packs/adult-narration-catalog.mjs,e70e1ea9561b7c429237b2bf24a44ef811475c52,33506,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/adult-narration.pack.json,539e365937968c018f49587206d1c05585efba78,67575,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/adult-studio-chat.pack.json,0080fc123529fcf299521632badfb74cfec38a78,103056,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/adult-studio.pack.json,0ecf1411e16563258bad8998af26110950afdf6e,102817,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/build-adult-narration.mjs,a5fb32ab7b9ae2cbe4ea4cefee29b60a5f619c7f,13342,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-adult-studio.mjs,381cb155d961909f151494257dc505cd70aaf6c2,52282,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-car-workshop.mjs,191c81107c875ebd93d00f9c66cb7fb7b6638ee6,5697,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-chat-copies.mjs,c13df5916af246e890dda15542a702c2a9cd0dc8,1311,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-computers-electronics.mjs,9de963fd9e9a630b4f4644e86aa18051094fe470,14032,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-creator-platforms.mjs,51fb275f6e0229084b8b04e883a7f202ca521af9,14326,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-fitness-outdoors.mjs,ea9793fccd1e2614d47c112a53b3e25c874c28e4,7761,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-in-bed.mjs,09c571debd668dc5e89cbd5b9b484bc2f2c0a92c,3153,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-kitchen-garden.mjs,c92e447450be72852181666dac5277599dae3a18,11181,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-lore-adult.mjs,9339f35fc73df740ef525790c60eeb07f07ac7d7,35187,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-lore-cannabis.mjs,7e426ed176ee2969a8b65568331a58bd698f4487,22042,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-lore-lingerie.mjs,94c8c429d6ab0e3e36ac5daaf8903ba197c4ccdf,48209,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-love.mjs,e36a46ba2d3bb88a7ed1a0fbfb6b1d917bb3643e,7863,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-npcs.mjs,8db3caa737e36836e8082683849630cd61631770,1881,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-outfits.mjs,2b4264f962ff329167595038977a06637185e9c6,1932,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-own-choices.mjs,9527708adc628010a164f5d97691d8a1b1c8b52f,4576,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-people.mjs,b8568115d4e5bbc4dfbd1a8a194ce899b1ec3158,1988,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-personalities.mjs,d2c7bde8c3e9362958f87617c8c618c2cf2b5977,3038,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-photo-video.mjs,d879d2c2e80d4381e14a14c01ec1d46ddbf90c46,10537,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/build-vices.mjs,6b3db8cea4168b70ab02ad0f1e1ca4c4d7e358ef,15093,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
+packs/car-workshop-chat.pack.json,e6bac6b7ff6d042932ca838611d5209485fa8a92,8955,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/car-workshop.pack.json,a8ebb849e7a253dce347134f47b0a5047f74538c,8733,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/complete-people.pack.json,0156e03978986597aba29c11fa8115b6c8957a5b,1457,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/computers-electronics-chat.pack.json,0b023d56e79ade95eda2bfd6efa57bf5ec053c2c,23076,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/computers-electronics.pack.json,85b84eb4bcb94fc49437351286c21c6181e1cea2,22854,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/creator-platforms.pack.json,4887b800253435742c6194449f6d1873936eb8a2,26059,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/fitness-outdoors-chat.pack.json,4e890c64d859f15da712d4454778c11a400e63c1,11764,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/fitness-outdoors.pack.json,52d87aeb26ab8e908695575e091708a42e72b0c9,11542,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/in-bed.pack.json,6751b76394193bc5c5ebe94be91bb7484b02a2e0,2864,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/kitchen-garden-chat.pack.json,075e677afe4e1a0cb8326a238f382ad0433d9991,17331,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/kitchen-garden.pack.json,ae7851950690a087d876ca8a070103ec6947ef3d,17109,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/lore-adult.pack.json,2ee5323e98c5bb835ea247ed5d3488e198ffe197,39677,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/lore-cannabis.pack.json,06dca10dbaa43501b0ecd22fda430eec3a1cbe4a,24573,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/lore-lingerie.pack.json,e97fdfbb1dda2b7fb94a35eec8dfecb06136fd82,55446,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/love-languages.pack.json,3ce49e676e8950eee474a784074be809ae1ed524,7708,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/npcs.pack.json,989b7cae808360ca91d15a9f3028642942050299,1423,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/outfits.pack.json,86dac59798a37edc0669f739909a59f99afbf35a,1482,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/own-choices.pack.json,f202a03c793fae4c48d6bf440d88be3dff666052,4530,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/personalities.pack.json,3f45aa5b811888092954c36f76c182da2739a6c1,2484,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/photo-video-chat.pack.json,c30245e44075be47c519746fc71fcf90b8c2b911,16386,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/photo-video.pack.json,44518ee1115f8926119200009ad2b19fdae56f83,16164,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+packs/vices.pack.json,254deb6fb97d8ac393130271c80c6e61d884af0f,30527,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
+schema/campaign.schema.json,08901f1bd11183a0ebe28afb7d2190c6c3970816,2531,redesigned,packages/contracts (campaign schema; old format read by the importer),tools/p01/triage_sources.py (named),P05 Core
+src/actionlog.js,6760738c32b911774ee3b40e1634ed8cb5c7e143,4373,preserved,packages/application (action log),tools/p01/triage_sources.py (named),P08 AI
+src/actions.js,c7467e5867f02b115f966a622b854198854a6333,2732,preserved,apps/web action buttons,tools/p01/triage_sources.py (named),P10 Web
+src/agency.js,010b2dfd1cdd000f82288e5a1d8eec890f319b7a,7338,preserved,packages/intelligence (player agency),tools/p01/triage_sources.py (named),P08 AI
+src/attempts.js,503c8f98981ac0377e3325987f6d707735acff7f,16508,preserved,packages/intelligence (attempts),tools/p01/triage_sources.py (named),P08 AI
+src/author.js,0273edde6893b4170de57627881dee47aac9bf03,15686,preserved,apps/web authoring (export a world as a campaign),tools/p01/triage_sources.py (named),P12 Authoring
+src/authoring.js,ee5bb20c627ac600d579937aab8f176d606e33a1,25486,preserved,packages/application (pack dependency graph),tools/p01/triage_sources.py (named),P05 Core
+src/autopilotwriter.js,207a6aa3317d1cac34df6821231831fb1cbcda50,4472,preserved,apps/worker (autopilot writer),tools/p01/triage_sources.py (named),P09 Simulation
+src/budget.js,41116462fa9245f309d44ada4326e30afff5787a,5271,redesigned,"packages/intelligence (owner-set spending limits, ADR-0001)",tools/p01/triage_sources.py (named),P08 AI
+src/campaign.js,a601f7fd9318b003420b2630cbe35d96d263882f,19084,redesigned,packages/contracts (campaign format) + loader,tools/p01/triage_sources.py (named),P05 Core
+src/cast.js,11cecf9a19f61653caa0c9acb2ef9e9877906164,18011,preserved,packages/application (cast and lead roles),tools/p01/triage_sources.py (named),P12 Authoring
+src/chapters.js,c6f0f52304b6fde9d38a55db6f6f47abd06da17f,4938,preserved,packages/intelligence (chapter summaries),tools/p01/triage_sources.py (named),P07 Core
+src/clock.js,a4ca808996dc73ae894be72450504391aab0b1f7,3637,preserved,packages/modules/time (clock),tools/p01/triage_sources.py (named),P06 Simulation
+src/comfy.js,314d0fa270e0db7131cb69c8ac1d93625215b102,2212,preserved,adapters/comfyui,tools/p01/triage_sources.py (named),P13 Adapters
+src/contextreport.js,b5f7e1c7a1b75c1c7d69b14b5e305a40752d096d,5197,preserved,packages/intelligence (context report),tools/p01/triage_sources.py (named),P08 AI
+src/continue.js,edb6e94183f6d54fe0b4763922282efa1c27bafc,4263,preserved,packages/application (continue in a new chat),tools/p01/triage_sources.py (named),P10 Web
+src/correct.js,cd3649c79f1be236f507d4686da845b307ac0e97,3315,preserved,packages/application (corrections in plain words),tools/p01/triage_sources.py (named),P08 AI
+src/dashboard.js,5a4be8492b14244d735e22346553d38c00462082,62510,preserved,apps/web (dashboard tiles),tools/p01/triage_sources.py (named),P10 Web
+src/dates.js,0f2d8f91a6f1315b8ca2acbc982044f12c6acfa8,2683,preserved,packages/intelligence (dates in prose),tools/p01/triage_sources.py (named),P08 AI
+src/director.js,49a59586181e5c44ff87e60a60c8376b98cf2a8f,22642,preserved,packages/intelligence (scene picture prompt),tools/p01/triage_sources.py (named),P13 Adapters
+src/echo.js,d997a6b3c4920c36891bc6f820b42d714b956251,2610,preserved,packages/intelligence (echo check),tools/p01/triage_sources.py (named),P08 AI
+src/extract.js,e3ec20d8ec732f1772fc550848c1eee2c2c36b9d,112121,preserved,packages/intelligence (extraction prompt),tools/p01/triage_sources.py (named),P08 AI
+src/fanquote.js,1fc28670234b75a0bc5c8133d14c76a58756c90f,6275,preserved,packages/intelligence (fan quote check),tools/p01/triage_sources.py (named),P08 AI
+src/fansend.js,69eaca0dea5d26fe6d554a232e9cd5a2baa4aa33,4868,preserved,packages/modules/communication (drafts and sends),tools/p01/triage_sources.py (named),P06 Simulation
+src/fanwriter.js,8b3731a93fba0de27f4bdf679a295e148e63a063,7639,preserved,apps/worker (fan writer),tools/p01/triage_sources.py (named),P09 Simulation
+src/gps.js,08eb243844b190807dbbfe89eacc8b99410c64c2,11086,preserved,packages/modules/geography (phone map),tools/p01/triage_sources.py (named),P06 Simulation
+src/handoff.js,3657eecad8f4f8d98bfb8b9cd4cf37cac9bc75d8,4608,preserved,packages/application (handoff),tools/p01/triage_sources.py (named),P10 Web
+src/health.js,183a77f1cfef29071a4d873d09441ee0ecb04488,19461,preserved,packages/application (long-chat health),tools/p01/triage_sources.py (named),P10 Web
+src/host.js,2996fb8acba873cd5c9656a78c482067dc44a46c,3495,redesigned,packages/application ports + adapters/*,tools/p01/triage_sources.py (named),P13 Adapters
+src/inject.js,102a78e92894e65ee057416c3176a5269a8b87f4,23910,redesigned,adapters/sillytavern (prompt injection),tools/p01/triage_sources.py (named),P13 Adapters
+src/inspect.js,3c4997dd77a3e59b98fe9d7ba07de3b2ebc8896e,3612,preserved,packages/modules/inventory + spatial (inspect one thing),tools/p01/triage_sources.py (named),P06 Simulation
+src/interpret.js,5633251067c2bd304833dbe23077841be6fe8673,9195,preserved,packages/intelligence (act screening),tools/p01/triage_sources.py (named),P08 AI
+src/knows.js,7cd5b9b76c9be85ab4fe08a28ad76b338437cbb3,3613,preserved,packages/modules/knowledge (who told whom),tools/p01/triage_sources.py (named),P07 Core
+src/library.js,827f24e10b43d9c4f7230c1fd5946cd2f9c4fcd3,8193,redesigned,adapters/sillytavern (campaign library),tools/p01/triage_sources.py (named),P13 Adapters
+src/media.js,67ea15523945dfbbc70477a26cefd93d396d01fe,12076,preserved,packages/modules/media (pictures and voice around the story),tools/p01/triage_sources.py (named),P13 Adapters
+src/memories.js,fa8bcb7eab2dd329bdeac3e45f2329cf95b1a0f1,1132,preserved,packages/application (memories list),tools/p01/triage_sources.py (named),P07 Core
+src/model.js,39b1276a9e24283baefd3a9aa84e5b8c29c2fde4,16280,redesigned,"packages/intelligence (AI gateway, finish signals; ADR-0001)",tools/p01/triage_sources.py (named),P08 AI
+src/newswriter.js,a1a725957948c6fc0e7e5ab28bb5e12ef75e17bb,3907,preserved,apps/worker (news writer),tools/p01/triage_sources.py (named),P09 Simulation
+src/npcwriter.js,3eb715d0cd3915f71d899ddc29d8b3633ef57af2,2926,preserved,apps/worker (NPC writer),tools/p01/triage_sources.py (named),P09 Simulation
+src/outfitwriter.js,9ba362e1ef068ca7bdf102ea1bd34cf86b6d96bf,2908,preserved,apps/worker (outfit writer),tools/p01/triage_sources.py (named),P09 Simulation
+src/packs.js,5335e9a872e50813c30a616140a5e7958bae82d7,36384,redesigned,packages/application (module and pack registry),tools/p01/triage_sources.py (named),P05 Core
+src/party.js,be0f647ba080f1a969b71d8c3c3a4d41cd00c91d,17855,redesigned,packages/modules/multiplayer (round coordinator),tools/p01/triage_sources.py (named),P11 Platform
+src/peoplewriter.js,412d262166687e5a7b2e37517425d8a49c7caae1,2862,preserved,apps/worker (people check),tools/p01/triage_sources.py (named),P09 Simulation
+src/personawriter.js,ffebead05f9dd9f4febc51c506a6791fb313b1dd,3616,preserved,apps/worker (personality builder),tools/p01/triage_sources.py (named),P09 Simulation
+src/provenance.js,4d27ce0d00be3c03ede14cd9f97089b4149df155,6531,redesigned,packages/core (provenance from the event log),tools/p01/triage_sources.py (named),P04 Core
+src/quality.js,d90dc9dc0f043ea13c73a8ec4dbc51a7626386cd,3413,preserved,packages/application (quality windows),tools/p01/triage_sources.py (named),P08 AI
+src/recall.js,d40e718dac7447b68714654a78215333ceb9902c,7023,preserved,packages/intelligence (recall),tools/p01/triage_sources.py (named),P07 Core
+src/render.js,d3815d10861563f8a11d93c7c2239539e1e35341,80178,preserved,packages/intelligence (state to prompt),tools/p01/triage_sources.py (named),P08 AI
+src/repair.js,928995e7c5d9df3e160fe32da2c77155b7ce8a2e,9973,preserved,packages/intelligence (reply repair),tools/p01/triage_sources.py (named),P08 AI
+src/retrieve.js,e4292148bbefb42fd1fae42c09335bf379a0d743,6289,preserved,packages/intelligence (hybrid retrieval),tools/p01/triage_sources.py (named),P07 Core
+src/rules.js,ffc868eb009178975cdfe728fe5a224fb6a0ced1,15516,preserved,packages/modules/rules (campaign when/while rules),tools/p01/triage_sources.py (named),P05 Core
+src/shots.js,a475103f14500ffb3893a91258a7d37c217b6ecf,13061,preserved,packages/intelligence (picture prompts),tools/p01/triage_sources.py (named),P13 Adapters
+src/slack.js,153648bb0a01cd74b881cbcdb06afacd4abd9b9f,6936,preserved,"adapters/slack (optional group transport, P13.4)",tools/p01/triage_sources.py (named),P13 Adapters
+src/speakers.js,25c8ab9e89486710e2f8abb6a5ec46fda2956466,5142,preserved,packages/intelligence (speakers),tools/p01/triage_sources.py (named),P08 AI
+src/stancewriter.js,f59a28d22fcccafdc60367c17f6d70baf4bf119b,921,preserved,apps/worker (stance writer),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/acts.js,60fd1ab4fa22d79215f3587aec632693501a9dfb,9373,preserved,packages/modules/intimacy (pack-gated acts and positions),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/agenda.js,dc89388d5df95a5ad87701b50a09028690eace57,6952,preserved,"packages/modules/autonomy (due work, catch-up)",tools/p01/triage_sources.py (named),P09 Simulation
+src/state/arrivals.js,015c614f09dab99207a780ae7ff18c7d3cdaa4e7,1934,preserved,packages/modules/time (arrivals at appointments),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/autopilot.js,4062e8f1b07da0890f17a6a34fc377030c4d0cf3,20107,preserved,packages/modules/media (fan page autopilot),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/bed.js,411284614cdcd1a05df48722dbf39482d8b9fa5d,14758,preserved,"packages/modules/intimacy (arousal, profiles)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/body.js,b2d255a3343601186c7bbc87b4803647a0fc2b98,19104,preserved,"packages/modules/physiology (marks, needs, upkeep)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/bonds.js,935d3421c9748a1952fed4682072ecd36f3036f1,11348,preserved,"packages/modules/relationships (milestones, drives)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/business.js,34558ae49938e40adfc9f579b40e743ddc16c593,12018,preserved,packages/modules/society (businesses),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/calendar.js,4da71f730cf9ada575b3d91b345b0b183fc32274,13346,preserved,"packages/modules/environment + time (calendar, climate)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/citylife.js,b70db6e4498a76df93a73cacc138ed225185ecd1,14244,preserved,packages/modules/autonomy (living city),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/cityops.js,5e558dfed0464ab0d6f362bcdf24b1c3039cf43a,3932,preserved,packages/modules/society (city events),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/deals.js,0b03223fcb870e4a69f1bcbd07279efe57b352d5,18478,preserved,packages/modules/media (sponsorships),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/diff.js,3fe4c797f58c20519cfdf4a3c139f78822a061e8,4690,preserved,packages/core (state diff for previews),tools/p01/triage_sources.py (named),P04 Core
+src/state/economy.js,aee0c0b516b6b37184aa00243487f925df7b6455,10887,preserved,"packages/modules/economy (prices, jobs)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/encounters.js,2f6c7d7ac060e9efa015506f617a5ddc20c8fb49,10638,preserved,packages/modules/autonomy (chance encounters),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/fanperson.js,d47df78594673c8bbad00d1f9830ffce9c228409,12199,preserved,packages/modules/communication (meet a fan),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/fans.js,c41cb95fbff135df665ef66ae2f97e21711c1538,85301,preserved,packages/modules/communication + media (fans),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/fantext.js,8fe045045483b94e6d607b77a2a3769d1979c9e7,23502,preserved,packages/intelligence (fan words),tools/p01/triage_sources.py (named),P08 AI
+src/state/floorplan.js,8e6e7e39563b520d00c3ca0b19210f21ac25d292,21400,preserved,packages/modules/geography (plans and maps),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/fluids.js,393c0dcaa31ae23027c459e1f54b6705e6364569,10759,preserved,packages/modules/intimacy (fluids),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/gallery.js,22043036ce9b606987c707cfbf3d118fe424076c,16100,preserved,packages/modules/media (recordings as things),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/games.js,329b8d681abd4068f8279f8c286a675956079a0f,8899,preserved,packages/modules/objectives (fair table games),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/gear.js,64947d2495977a7c7a87b5a2cba5b84f991fcffd,44826,preserved,"packages/modules/vehicles + skills (gear, travel)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/goals.js,0469dd9f3bcce6c94f5b2fb805bba2b9669d1457,29886,preserved,"packages/modules/autonomy (goals, plans, off-screen ledger)",tools/p01/triage_sources.py (named),P09 Simulation
+src/state/growth.js,df3b7a8c0589a89487209e183b476abe04ecf346,4462,preserved,packages/modules/economy (savings),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/hash.js,534829662a01ded57afb4570ac4100c25cc04dce,629,preserved,packages/core (stable hash),tools/p01/triage_sources.py (named),P04 Core
+src/state/history.js,760c464013ae2aa9f73d178ca534f43058f6a1de,18845,redesigned,"packages/core (event log, replay, checkpoints)",tools/p01/triage_sources.py (named),P04 Core
+src/state/journal.js,2c588452b492de6b7dc94d67df2a63e430eb6782,6720,redesigned,packages/core (atomic reduction; refusal leaves state unchanged),tools/p01/triage_sources.py (named),P04 Core
+src/state/kit.js,8ebed5818f81aa92779c6d601d7d69119f0b9d8c,7636,preserved,packages/modules/media (creator kit),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/knowledge.js,008f12a2adf8ad019a4cbb6fe664827ceefdc985,11923,preserved,packages/modules/knowledge,tools/p01/triage_sources.py (named),P07 Core
+src/state/life.js,1d26e93dae713373ab0dd2ebcafd06b4b7bd24cb,26333,preserved,"packages/modules/economy + time (hours, bills, orders)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/live.js,f4973b17443e198409472a339aedd3df95e18242,7719,preserved,packages/modules/media (live shows),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/love.js,9f38a81ffc5265c8f68ea72a7dca88b821281c6b,3574,preserved,packages/modules/relationships (love languages),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/marketing.js,a198cf93fa0df33b0989c93d0febdb9ec9f6a2ed,30292,preserved,packages/modules/media (marketing),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/meals.js,934e6535c671323fbaed4c7ee2b0a5e58f794d08,6302,preserved,packages/modules/physiology (meals),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/media.js,07c7a3dbbff7db112e47f525227fdf9aba839234,31224,preserved,"packages/modules/media (audience, framing)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/model.js,32b61611049f8530a959fec6120efb53d5a5c575,11427,redesigned,"packages/contracts (state schema, identity lookup)",tools/p01/triage_sources.py (named),P04 Core
+src/state/newstext.js,e4f5671ef04024bcabb75caaf89069eb399615e4,4821,preserved,packages/modules/society (news articles),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/npc.js,71fe34d4f64835f96722df1bc6ebcd3827f6ec8f,21731,preserved,packages/modules/characters (NPC profiles),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/opfields.js,7f1fc48c74fd4277b1ac0891f1622679439a50ed,23064,superseded,packages/contracts (generated command schemas) (DT-004),tools/p01/triage_sources.py (named),P04 Core
+src/state/ops.js,4f64c30f30c3255f7e026bb22ce9985a6f3e45b6,102010,redesigned,packages/core (command dispatch) + per-module commands; op compatibility map,tools/p01/triage_sources.py (named),P04 Core
+src/state/outfits.js,70c50bd1b4c604e0b88b8237800b58efb160b5e7,20552,preserved,packages/modules/inventory (clothing),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/people.js,b65e8d05019715c3fad0aa04543628cbfd16799f,14041,preserved,packages/modules/characters (complete people),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/permits.js,431a3765f6a134f6cb2632e3504f9886f7e545a6,4784,preserved,packages/modules/relationships (standing go-aheads),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/persona.js,b2fbb1e9a3b39c9f7a6186fa0e796b48a5593460,13616,preserved,packages/modules/personality,tools/p01/triage_sources.py (named),P06 Simulation
+src/state/physical.js,206b96cfcd78ec14bb1b53fa5793cbfd1b0a1b1d,67822,preserved,"packages/modules/physiology + spatial (presence, clothing, washing)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/platforms.js,2ead3b6d6ceda2c391f96de0d1103e47a2e1a0c1,8682,preserved,packages/modules/media (creator platforms),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/population.js,ef8accf1aabeb97ab8620f3780086b787ea97b22,4808,preserved,packages/modules/society (population),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/postplan.js,0ccc43c9d1da4943b63a583e947945882356154e,17737,preserved,packages/modules/media (posting schedule),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/production.js,37f5c87e70117dc80f3611e0011253e97bea64d0,28429,preserved,"packages/modules/media (outlets, projects)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/residents.js,c0408283f3e4cf35ec051605bc271d6a0276c27d,12299,preserved,packages/modules/society (residents),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/services.js,e4e0214fce82ca8f32f1ec69957c434d2e016e2d,21132,preserved,packages/modules/society (services across stories),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/shoot.js,bd6aa6fea7b83bab0280381597e238a3b2f7752a,35142,preserved,packages/modules/media (shoots),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/space.js,0f70ca4b1e97cc920f682cbb1d32a768204d5951,13764,preserved,"packages/modules/spatial (reach, sight)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/split.js,f625e10367fc25de6cc6e3e5c5a422d4311d0e73,4336,preserved,packages/modules/economy (income split),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/stancegen.js,b23cc6e691bb0d2bf65f57779b130126224fe576,5409,preserved,packages/intelligence (stance drafting),tools/p01/triage_sources.py (named),P08 AI
+src/state/stances.js,b8359db904a7700a8c3f767f02918e3c5856e8d3,12067,preserved,"packages/modules/relationships (stances, consent)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/substances.js,a7bc1ad86a041708647dd8ead384b96c0c40b4ab,22656,preserved,packages/modules/health (substances),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/tiers.js,e243912066dd478a67d5e7540740ec2b622c0cb1,9902,preserved,packages/modules/autonomy (attention tiers),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/timeline.js,9a1220f402c1e553f7d537b2d2d20fcd5d124461,29248,redesigned,packages/core (shared-world timelines),tools/p01/triage_sources.py (named),P09 Simulation
+src/state/topology.js,d5579b9827a418565057c06bd77b4c1345db4f52,6799,preserved,"packages/modules/geography + spatial (rooms, seats, hands)",tools/p01/triage_sources.py (named),P06 Simulation
+src/state/tube.js,887d979efb36e721b2d5cc23ac77bd15d54889c6,9822,preserved,packages/modules/media (tube catalogue),tools/p01/triage_sources.py (named),P06 Simulation
+src/state/version.js,3d0c0ac94cf904cda3cf3b10636d0b23d6bc48ae,127,superseded,build metadata (DT-004),tools/p01/triage_sources.py (named),P03 Platform
+src/state/voice.js,fdbc36b33f4b4ef53e7916937cc05f086f3cd2e4,12936,preserved,packages/modules/narrative (voice sheets),tools/p01/triage_sources.py (named),P08 AI
+src/state/words.js,b42ef8fe9136fa604cbdf176f1d593226d7748c1,952,preserved,packages/intelligence (text features),tools/p01/triage_sources.py (named),P07 Core
+src/state/world.js,565ad8da88bddeb95fbbfc3b1662a1fec2db6398,19582,redesigned,packages/core (shared worlds and branches),tools/p01/triage_sources.py (named),P09 Simulation
+src/store.js,7b1317e1910113d5811bf5da9f974d5af53aa7da,55254,redesigned,adapters/sillytavern (host glue) + packages/application,tools/p01/triage_sources.py (named),P13 Adapters
+src/style.js,d1f8fb61765033ed1b7f7b5eba5a3f198e1fd0a1,21466,preserved,packages/intelligence (response style),tools/p01/triage_sources.py (named),P08 AI
+src/tics.js,156fd35a7caaaeed7a2e9fe9551e3da4708f72d6,25572,preserved,packages/intelligence (pet phrases),tools/p01/triage_sources.py (named),P08 AI
+src/timeskip.js,0474d56dd38b0467a59de7870be86c5bbc7b2ffa,4370,preserved,packages/intelligence (time skips in player text),tools/p01/triage_sources.py (named),P08 AI
+src/trace.js,1785db8a93557b5e5484d3f213ebf6a5b2b9f6f2,4396,redesigned,packages/application (turn trace),tools/p01/triage_sources.py (named),P04 Core
+src/tracker.js,9a3dbc449fed84cc1cad2a96204e5a9c1fbfcdbc,47993,redesigned,packages/application (proposal pipeline) + apps/worker,tools/p01/triage_sources.py (named),P08 AI
+src/turnprep.js,62c8cfcc5ab676e61400062d26241386ad2fa1c7,2210,preserved,packages/application (turn preparation),tools/p01/triage_sources.py (named),P08 AI
+src/ui/actionbar.js,b0bbd0917601f7df309cd03535ed86391bf02d2f,10018,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/acts-ui.js,45ffb2152792c7038e5317c750990d27dc5f627b,6838,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/author-tab.js,218ebe23102b1cc77eee6c44adbe81c00ce6e568,15697,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/casthost.js,7fe6c976bfcb2958e42e9b67096f60b09c628fae,4127,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/customize.js,68b5710dd4b41cf38f948f41eecc4e1210677514,17352,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/dashboard.js,d7768f9549cf07326e3c3ffd56f1e27838c0ced1,152934,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/fandesk.js,21fd57707dbc8dd6564f32306e1153c190663ae6,43459,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/health-tab.js,b05e44e4f7a60fe60a2f4e438c9b050815c2a0dc,5237,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/keepplace.js,2ea9687d7e3571d79723ce0ef8d8064ba535199e,3103,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/notify.js,95c448973000d2ea6227caa11de7b6cf7b6136b2,1460,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/packs-tab.js,00059234fa5ff8d917e9dd511f71570a80ec47b3,9721,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/panel.js,7dadc1b8c72b6cb8526507d1ae4fa62108fa5862,156750,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/settings.js,a4ab5c88c54c36de0c6b63df48e95cde37d59c8f,13084,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/shootbar.js,b1872ea8fbb1cdfcda39397a47bf5ffb776146ae,18775,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/stances-ui.js,69871516279a71f08fcc109bf8a2687bedc5eb2a,5408,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/weekday.js,180782e20539b65ce4e45bc52c5b49d7475fa979,2855,preserved,packages/intelligence (weekday check),tools/p01/triage_sources.py (named),P08 AI
+src/worldsync.js,6e03016ffa4bf9e95a94bf260216f4bed96cf818,9828,redesigned,adapters/sillytavern (shared history file) + packages/persistence,tools/p01/triage_sources.py (named),P13 Adapters
+style.css,1b5ec6e5b66e29a12d9baa642fba43d06b661766,13467,redesigned,adapters/sillytavern (styles),tools/p01/triage_sources.py (named),P13 Adapters
+tests/actionlog.test.js,c27d7e54359f7ac072e7aef0166860a928644d81,5896,preserved,port intent: tests of packages/application (action log),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/acts.test.js,28c459fa25ff99a4d0d0f33f6cb3646339e914f3,19717,preserved,port intent: tests of packages/modules/intimacy (pack-gated acts and positions),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/adult-narration.test.js,ad6e4d1e924cf5490932a385aa848d58c6343598,9788,preserved,port intent: tests of packs: adult narration,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/adult-studio.test.js,411dcd7ece0e118095708c1dab377727701e042d,4212,preserved,port intent: tests of packs: adult studio,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/agency.test.js,4bd88f1fb7d13b327f4b9cccf2a9a557fb76338b,3809,preserved,port intent: tests of packages/intelligence (player agency),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/american.test.js,24389992e61831da64fa48bc209975d39dd6dbab,5026,preserved,port intent: tests of American English,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/app-play.test.js,5d11afd8fc68fc503e6914393d460d74a6b7b0f8,113092,preserved,port intent: app behavior tests,tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/app.test.js,390f7747e0ef3f1327dc0251e2fe5842b45f5d63,13175,preserved,port intent: app behavior tests,tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/architecture.test.js,d654000157242268b41e6409bfcd62989a2c0a51,2621,preserved,port intent: tests of architecture rules (purity),tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/arrive-dress.test.js,20e070630db82d38c30722ce0ea9d1612388fa57,6169,preserved,port intent: tests of physiology: dressing on arrival,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/attempts.test.js,99a3890656a555e44dcad092423d731192382373,9948,preserved,port intent: tests of packages/intelligence (attempts),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/audience.test.js,b0055dd7eb15a5283cc7bb4f480eda859a945420,6745,preserved,port intent: tests of media: audience,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/audit-0.99.154.test.js,2da046e59b4f99bc5d742eb0fdddf9f8eab1600b,16031,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit-0.99.91.test.js,e58bf69050bdf265b50b781fde6ad49bf6363932,8916,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit-0.99.92-round2.test.js,af56433d35b32b6c80f56b24b28bef4bb6e1cbf4,16994,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit-0.99.92.test.js,bd386cac00e8aca38d66acf21bf951b52aae9ae2,14582,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit4.test.js,e8ef3136472931f67e746b7c6d98b518b465b486,3972,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit6.test.js,0201bdf882ec92f2f69d2063a89adfb69ef3463d,5139,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit7.test.js,1b1cadf92d0ff8dde60dd0b160581b4526eef071,7282,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit8.test.js,11ad61e0ec3fead1bf41305eeb17452e188e017d,6383,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/audit9.test.js,8f60da7761726cce5565160d38c127d077c1a36b,8395,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/author.test.js,e6904fc76520269dd32ec039772b83016987b7d3,6696,preserved,port intent: tests of apps/web authoring (export a world as a campaign),tools/p01/triage_sources.py (test of a mapped module),P12 Authoring
+tests/authoring.test.js,1a2b2a9853e5f83b4eaa82fd5c853d2380111ef0,7337,preserved,port intent: tests of packages/application (pack dependency graph),tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/autopilot.test.js,dc56c588cab99a354de95c04faae076e7e02f4e8,11498,preserved,port intent: tests of packages/modules/media (fan page autopilot),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/autoreply.test.js,43034c38783a4a523bdf47291e443bcd46711c8e,3208,preserved,port intent: tests of auto replies,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/await-in-person.test.js,b4c3aa73e5a87eda69f62f315eb365179ae8de61,1699,preserved,port intent: tests of time: waiting,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/back-home.test.js,7432d22e3fbe7ea604edd9e55d61a3d2c19e5feb,1960,preserved,port intent: tests of time: returns,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/backup.test.js,3ff18244f256aa934f4e9bd250f2d1671358559a,6493,preserved,"port intent: tests of packages/persistence (backup; atomic restore, see registers/findings)",tools/p01/triage_sources.py (test of a mapped module),P03 Platform
+tests/bed.test.js,1ce0aba66b71cabb143b904754b4f2b5b87fddaa,7305,preserved,"port intent: tests of packages/modules/intimacy (arousal, profiles)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/body.test.js,385a52109922e588f182dd058917e70b83bc9c0d,7208,preserved,"port intent: tests of packages/modules/physiology (marks, needs, upkeep)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/bonds.test.js,2da7d33900deda6fc664660766391aa5c636ef1b,10190,preserved,"port intent: tests of packages/modules/relationships (milestones, drives)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/budget.test.js,0778f46bd7e45b27b4dbaa66ee526b5d11c358e1,4223,preserved,"port intent: tests of packages/intelligence (owner-set spending limits, ADR-0001)",tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/business.test.js,502ef6a314a685b3d3929fb3e0a4da373666386e,5346,preserved,port intent: tests of packages/modules/society (businesses),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/calendar.test.js,11d6038a6e00c0c8ad5cb16561351066f2bac545,6118,preserved,"port intent: tests of packages/modules/environment + time (calendar, climate)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/capacity.test.js,2edec23c6175d646b05c156704d3e3e957c69077,2526,preserved,port intent: tests of society: capacity,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/cast.test.js,42d8c0c12cac0500caf6236506dc9b9286689e98,12300,preserved,port intent: tests of packages/application (cast and lead roles),tools/p01/triage_sources.py (test of a mapped module),P12 Authoring
+tests/catch-up.test.js,ab1ef048dd1ec022f72fff03ae4bf47dda24940a,2351,preserved,port intent: tests of autonomy: catch-up,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/chapters.test.js,f268676bf1fc90ed5ed14bdc88853a2d65c293b9,3006,preserved,port intent: tests of packages/intelligence (chapter summaries),tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/checkpoints.test.js,41804ab6ad19e51cfcf488b9adce50a6561677b7,7844,preserved,port intent: tests of packages/persistence (replay points),tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/citylife.test.js,541191599da96e093bc3f6f17b8027993767b0b3,4429,preserved,port intent: tests of packages/modules/autonomy (living city),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/closing.test.js,a77667590b4baa88f293dcd28373a07f0cf939eb,1651,preserved,port intent: tests of time: closing hours,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/containers.test.js,a25fb45ef576f42a9eca84eb3e47df262a80d9b4,7275,preserved,port intent: tests of inventory: containers,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/context.test.js,1b824877a9163007a562457f023cf7fa4522acb5,6088,preserved,port intent: tests of context assembly,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/contextreport.test.js,1b1062d2cc153475dae8a5bf7162df662a588a7c,4234,preserved,port intent: tests of packages/intelligence (context report),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/core.test.js,7b22245d7c150aabc5f2d6f02a2d8ef4fa659e39,21358,preserved,port intent: tests of core reduction,tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/correct.test.js,10347ad3a38476625c27c60bf7384b3e2f40f84d,5033,preserved,port intent: tests of packages/application (corrections in plain words),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/custom-project.test.js,045298ab3a158abafd240be4e02f61576587f2f6,3752,preserved,port intent: tests of media: projects,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/dashboard.test.js,f6874dcdf173b4da11df3e3b5b59b2631561b956,22765,preserved,port intent: tests of apps/web (dashboard tiles),tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/dates.test.js,58ffede31368bb7c4fa7565fcdd51c5262a25805,3187,preserved,port intent: tests of packages/intelligence (dates in prose),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/day-montage.test.js,4eeeca0bb034fd0fc06a68b1b93fdc8e501a501d,2604,preserved,port intent: tests of time skip montage,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/deals.test.js,67711a395eed1a0aa79e4ddef20494c8673e28ed,4156,preserved,port intent: tests of packages/modules/media (sponsorships),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/director.test.js,d02ea6dd0aa4e7f611179024a785b86b1d600729,7754,preserved,port intent: tests of packages/intelligence (scene picture prompt),tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/dress-pref.test.js,222e1d399db7721029e783f53d537ae2a86eb35f,2770,preserved,port intent: tests of inventory: clothing,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/echo.test.js,90ba504a79e2ce80d116868d8b37c571c0986b67,1903,preserved,port intent: tests of packages/intelligence (echo check),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/economy.test.js,993740196b27ddc1251377b2452a06a974876928,5139,preserved,"port intent: tests of packages/modules/economy (prices, jobs)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/electronics.test.js,a6ad25674f1187a0e5d2a91c272faac34b97487d,5658,preserved,port intent: tests of packs: computers and electronics,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/encounters.test.js,99f4ed154e36f22b997dd0ca2b1381cace316989,6305,preserved,port intent: tests of packages/modules/autonomy (chance encounters),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/fan-in-story.test.js,39df47a0e86f6dd6d5423dd39f29966e4b06ad8d,2698,preserved,port intent: tests of communication: fans,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/fanperson.test.js,c067e71df7cd505bd1c1f6d218f431fa7c9cea74,7477,preserved,port intent: tests of packages/modules/communication (meet a fan),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/fanquote.test.js,163713031d9f7813a24f3cd7c0db857f1a0f4aa6,6769,preserved,port intent: tests of packages/intelligence (fan quote check),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/fans.test.js,f915421acb333b4b457402d887e3ae94a2f7618a,36057,preserved,port intent: tests of packages/modules/communication + media (fans),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/fansend.test.js,41800308959f143a170658b5cc0e6f148cf3c379,5419,preserved,port intent: tests of packages/modules/communication (drafts and sends),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/fantext.test.js,3095dd3b7f702a736593c1d8696e8bf524b6b335,4868,preserved,port intent: tests of packages/intelligence (fan words),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/feature-registry.test.js,79300e8144a0589d5a7fdde99251633edbdca809,1749,preserved,port intent: tests of feature register,tools/p01/triage_sources.py (test of a mapped module),P01 QA
+tests/fitness.test.js,673e7a3ead3e1dedbed310d5b99940310c9fea8f,3598,preserved,port intent: tests of packs: fitness,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/fixture-conversations.test.js,db847d84d61930d033cebeb185a9e413440f4b3e,1663,preserved,port intent: tests of golden conversations,tools/p01/triage_sources.py (test of a mapped module),P01 QA
+tests/fixtures/conversations/item-transfer.expected.json,6c875a72c80f63484546b2b00b20ed871b7892ab,1136,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/conversations/item-transfer.json,225bf9f95d3499853997ea3bbc5aa6a136f86c4b,2526,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/conversations/phone-in-jacket.expected.json,e9a57b7550c3d083cd3a1ec04b02708ea4279af0,1005,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/conversations/phone-in-jacket.json,77e237ff6e49fe65a78bdbecd0db90c9a50bfa21,3988,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/conversations/promise-and-overhear.expected.json,4b20f80892a0ff1407272cbbca9aa18f1bfcd3bb,1264,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/conversations/promise-and-overhear.json,99bb193a2a14426fb88959b6dda8c8390bb36a2f,2403,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/conversations/take-from-afar.expected.json,bc8124c3e5436e40dfdb27778626eb416cc2a554,919,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/conversations/take-from-afar.json,7ab60ade1ced6cc5386138cc0928d52fcec0948d,1815,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/plans/two-bedroom.json,bcbdeabc178ba47a86f3c3cf08ea3d203c9f19f3,2568,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/plans/two-level.json,fc0bbd7c92a985184a6e69b158a286a212076593,1930,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/fixtures/recall/corpus.json,a1de5436f54be0f4a974d4f6085083eae47d8b34,10873,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/floorplan.test.js,3557429f408e2fee947bf8e05d61fcc114569e62,17690,preserved,port intent: tests of packages/modules/geography (plans and maps),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/fluids.test.js,07aec45b0104f1382a9b82233c71b6c8f78a852f,4841,preserved,port intent: tests of packages/modules/intimacy (fluids),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/gallery.test.js,2516c4e6d38f79d4ff46f230601920e95e2ce6a2,8643,preserved,port intent: tests of packages/modules/media (recordings as things),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/gear.test.js,ba84ea692ffa4bccc73fd262c171a9e1f11732c6,5663,preserved,"port intent: tests of packages/modules/vehicles + skills (gear, travel)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/goals.test.js,98f0b5bc8017c6961d0fc83220fe76ba9381d7f5,13515,preserved,"port intent: tests of packages/modules/autonomy (goals, plans, off-screen ledger)",tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/gps.test.js,15de7ad2e3b717704dfa397487a0be16899e623f,6756,preserved,port intent: tests of packages/modules/geography (phone map),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/growth.test.js,380e8395d2a324168e8952ee888a0524e4e7f4bd,2987,preserved,port intent: tests of packages/modules/economy (savings),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/handoff.test.js,ff164a9a41a6002001afc663ee2a5a77c087cd41,3772,preserved,port intent: tests of packages/application (handoff),tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/harness/fixture.mjs,24bbf62f49b8a4218d7da7a1d885e84d1191404c,7779,preserved,"fixtures/legacy-0.99.160 (golden inputs, unedited)",tools/p01/triage_sources.py (folder),P01 QA
+tests/health-state.test.js,abe37ffcc5714eec857de9749eb839c35ceae75b,3738,preserved,port intent: tests of health,tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/health.test.js,59701af05b3c4bc93f4bf8eb88c546218bc5604f,3854,preserved,port intent: tests of packages/application (long-chat health),tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/here-inside.test.js,ab677635cb9a010fb2554b91a1320e8f493ae98d,2215,preserved,port intent: tests of spatial: here and inside,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/host.test.js,bc1bb927707f7d40f3741fa4db082cdce361e649,2369,preserved,port intent: tests of packages/application ports + adapters/*,tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/identity.test.js,7c532e8eff026d2a0407d19bf0d888f343eb68ab,6092,preserved,port intent: tests of identity and lookup,tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/imports.test.js,e63bad83e029bb2b627c79764cc1a91a30eefeb5,961,preserved,port intent: tests of imports,tools/p01/triage_sources.py (test of a mapped module),P14 Data
+tests/inspect.test.js,670187bd0b6ef21b7846ac88a2862b0600a40915,3340,preserved,port intent: tests of packages/modules/inventory + spatial (inspect one thing),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/interpret.test.js,42d3ed97d925f205b44d32a1f107bfc101337a20,4631,preserved,port intent: tests of packages/intelligence (act screening),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/jobs.test.js,baa0126a8e417aa906dc2d2ed40d0f3c427e0570,6492,preserved,port intent: tests of packages/persistence (outbox and leases) + apps/worker,tools/p01/triage_sources.py (test of a mapped module),P03 Platform
+tests/keepplace.test.js,cc5bd7a61ddbfa28922056ae9144293b3d985688,1195,preserved,port intent: tests of SillyTavern place keeping,tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/kit.test.js,92db4a107d2ca16e5e56f893bf1a1eed721798db,4246,preserved,port intent: tests of packages/modules/media (creator kit),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/kitchen.test.js,7d66e23303b5c9304355c3ff5bb8bc29a96d60c3,5218,preserved,port intent: tests of packs: kitchen,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/knowledge.test.js,0217b88eaaaf8b904efcd4b54fa2862fb9e38a56,7673,preserved,port intent: tests of packages/modules/knowledge,tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/knows.test.js,5cd73a338a1bb6fa803da734a8d719dc659711a9,4586,preserved,port intent: tests of packages/modules/knowledge (who told whom),tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/lending.test.js,e7cc488bcd651fe5cc134f969badd79b96042d7d,5315,preserved,port intent: tests of inventory: lending,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/library-packs.test.js,148e9cb1421fc68382bfabd771fc07205abde2a1,1188,preserved,port intent: tests of packs: library,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/life.test.js,65b205076e6f8cd56c9b63d3bdf392d89c291256,31093,preserved,"port intent: tests of packages/modules/economy + time (hours, bills, orders)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/llm-routing.test.js,12d12920e319d43c076a669655617db283952353,3894,preserved,port intent: tests of AI gateway routing (ADR-0001),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/lore-adult.test.js,f307d04e2afdb56c69c1c84fdd8d38aefedade63,1847,preserved,port intent: tests of packs: lore,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/lore-cannabis.test.js,25dd27d6a90486dcf30bd2bff781113259e6cab4,2413,preserved,port intent: tests of packs: lore,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/lore-lingerie.test.js,19f79426acc882498d02a22b65b495c0f9ee2b73,1782,preserved,port intent: tests of packs: lore,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/lore.test.js,93893302ddd0840a909ae644d442a1bde02f21c9,4419,preserved,port intent: tests of packs: lore,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/love.test.js,63143e60796651986a1c087e3164582690b16ce1,7677,preserved,port intent: tests of packages/modules/relationships (love languages),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/made-so-far.test.js,0d9bd55aa192543fd5509a401a4b6201e2420f90,1874,preserved,port intent: tests of story so far,tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/marketing.test.js,56c0af305e629b5f51d08ae27ea328ec5ad69726,13349,preserved,port intent: tests of packages/modules/media (marketing),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/media.test.js,cc0eed98b066e33ab5b6f770e29f2b96fc9020ff,9791,preserved,"port intent: tests of packages/modules/media (audience, framing)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/memories.test.js,3abf1fa56c246b41ce46d0f5704a6f6f43e605a2,3501,preserved,port intent: tests of packages/application (memories list),tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/memory-age.test.js,8ee8ebbb1bb4e849494b283c9fe82af870392fca,3285,preserved,port intent: tests of memory,tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/memory-records.test.js,f40b503c6efd89dabd7b8580ae31729787029305,4583,preserved,port intent: tests of memory,tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/metrics.test.js,3576db7f70afbac757b3f0dad37b54df0cf3185a,3228,preserved,port intent: tests of packages/persistence (local diagnostics),tools/p01/triage_sources.py (test of a mapped module),P03 Platform
+tests/model.test.js,6f6e946848e53dd2a24718e288b96187acc32003,5442,preserved,"port intent: tests of packages/contracts (state schema, identity lookup)",tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/move-continuity.test.js,dad65de36257e1419df2c3cf75cca9fa47cd5c13,2808,preserved,port intent: tests of spatial: moving,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/newstext.test.js,0dea5619d2245352319974c1d6aaba1c29d9f276,3465,preserved,port intent: tests of packages/modules/society (news articles),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/nightout.test.js,1f6420b731914a86676410d1cdecb1146989624a,4839,preserved,port intent: tests of autonomy: nights out,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/notes-keep.test.js,6c42c2d281783e7a038610fd27a022ee159dba6e,4144,preserved,port intent: tests of notes,tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/npc.test.js,95c73eac2d10e0145e66f0316ec1af322922fb5b,11763,preserved,port intent: tests of packages/modules/characters (NPC profiles),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/offers-here.test.js,bd951ae599386487fb320c2f449e82f5e438511b,1372,preserved,port intent: tests of economy: offers,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/op-contracts.test.js,c08d64fd066d70a18998f110fb40368488ac57ba,3568,preserved,port intent: tests of command contracts,tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/op-fields.test.js,3e0ee1dd7f9f355bb3b47767bced1900781d02bc,2705,preserved,port intent: tests of command fields,tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/operator.test.js,1e6fce7b8bb07dd406c88eceeb565413fd4c23b0,1354,preserved,port intent: tests of operator screens,tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/outfits.test.js,938463b24c27221027e5b47cb3bc8c6687fb8613,7846,preserved,port intent: tests of packages/modules/inventory (clothing),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/own-choices-firm.test.js,6d430b09f30b89e6c74f954174e729c2978130e2,2981,preserved,port intent: tests of packs: own choices,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/packs.test.js,0c566773a59b3766c3ce5b03c5924ed74d10add0,11949,preserved,port intent: tests of packages/application (module and pack registry),tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/panel-parity.test.js,8b6a2a26a8414ab61f4003bbbe5453a59742b340,1257,preserved,port intent: tests of panel parity across hosts,tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/party.test.js,71d53a6b2fc703b91d68a19236bed886b526fdd4,16016,preserved,port intent: tests of packages/modules/multiplayer (round coordinator),tools/p01/triage_sources.py (test of a mapped module),P11 Platform
+tests/past-days.test.js,885087272ca9f29d503434a0b8723da003673380,2528,preserved,port intent: tests of past days,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/people.test.js,2300bbe418763f0c902bd4321f2375b25d61727a,6295,preserved,port intent: tests of packages/modules/characters (complete people),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/permits.test.js,f835bf83c80d3a0d49879f4ca362b6fca47805d4,4723,preserved,port intent: tests of packages/modules/relationships (standing go-aheads),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/personas.test.js,f4e1f2e9b30e1274163070f463e6f683de2103e5,6860,preserved,port intent: tests of personalities,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/photovideo.test.js,6d2cdf459c99ca9deca73483a1ea30fdde6d9151,3215,preserved,port intent: tests of packs: photo and video,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/physical.test.js,c052d94381a4c3fbd5c0d3359f4d3ee0ff881895,20376,preserved,"port intent: tests of packages/modules/physiology + spatial (presence, clothing, washing)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/pictures.test.js,4d844e5c08bd144ec3c1e5e53ed6eb6d66f75d90,14321,preserved,port intent: tests of pictures,tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/platforms.test.js,f6b34fb085ecb88dc770b7ad3a230bd623244af0,21356,preserved,port intent: tests of packages/modules/media (creator platforms),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/postbank.test.js,83babd7e0a8143c61f06745cd62468e1fd35dae2,4759,preserved,port intent: tests of media: posting,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/postplan.test.js,9f088afb7bd5332f09767f294633c4e78e6a6ffd,6367,preserved,port intent: tests of packages/modules/media (posting schedule),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/preview.test.js,a77056815010873466456372656d8600d3f5e50e,3192,preserved,port intent: tests of previews,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/prices.test.js,218206d2d615393abbea37518198c77c56488de0,6966,preserved,port intent: tests of economy: prices,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/production.test.js,d4656ab14cf9395c0a93f80aeb28d7ada7dac71e,11953,preserved,"port intent: tests of packages/modules/media (outlets, projects)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/prompt-measure.test.js,e475900b980e3fadf7ce0c655307bb120a072494,3125,preserved,port intent: tests of prompt measurement,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/property-items.test.js,500245afeba3aa708673d073617e21a4ce75919f,6422,preserved,port intent: tests of property,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/provenance.test.js,27cdad00d144c4a39bfd7adc5bc3c42ddcaffd0f,8850,preserved,port intent: tests of packages/core (provenance from the event log),tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/quality-trend.test.js,4c889202bfde316f737349f4982fad700cf4be0c,2978,preserved,port intent: tests of quality trend,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/reading-settings.test.js,a6d6b7d1c30d06be72b15000b5521b21aaf76eec,3480,preserved,port intent: tests of reading settings,tools/p01/triage_sources.py (test of a mapped module),P10 Web
+tests/reaudit-0.99.156.test.js,c7a3652f020b0fba5eaeee4f98b21c0953e9a060,53691,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/reaudit-0.99.157.test.js,54f1536f85a132667fb7734f18f9301d42d92cf7,51720,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/reaudit-0.99.158.test.js,47cdc9758c7be2bc690d4c3f4c3cddc1b5d4720e,44633,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/reaudit-0.99.159.test.js,9b249599129e0362859856fb99674e4cfa3cca63,19850,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/reaudit-0.99.160.test.js,75937fdd1a769c59efee57a12296ae04d39fc621,22340,preserved,port intent: historical failure tests (registers/historical-scenarios*.csv),tools/p01/triage_sources.py (test of a mapped module),P15 QA
+tests/recall.test.js,a46c009a39981ee015888faf6c33bd4db4858a86,6153,preserved,port intent: tests of packages/intelligence (recall),tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/repair.test.js,66f2bb9817f3df04a804057e908f0d08024358c8,3744,preserved,port intent: tests of packages/intelligence (reply repair),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/replies.test.js,f5f648cc71cf0d9c0ef4c7b14ee77bbb116adb5c,3870,preserved,port intent: tests of replies,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/residents.test.js,8af3a7e6b1613866e43c9b08409ec026286a0ba0,4263,preserved,port intent: tests of packages/modules/society (residents),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/retrieve.test.js,7693bc2722a3e1737be0e731acbc34668637e9f2,3129,preserved,port intent: tests of packages/intelligence (hybrid retrieval),tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/review.test.js,c68ee01ed23b02b9f3c227b744c3db6540f4a583,2928,preserved,port intent: tests of review queue,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/rules.test.js,e5cfe3b26165811bc9ed694d7621fb0f0fbeed5b,5592,preserved,port intent: tests of packages/modules/rules (campaign when/while rules),tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/scenefacts.test.js,78f7d70dd12457035e3f62a8ea478e7e21d782ab,2159,preserved,port intent: tests of scene facts,tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/schedule.test.js,e10ad33078dcf19c6637fb358f7e0fe2ec53f5d0,2010,preserved,port intent: tests of time: schedule,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/screen.test.js,9f45ce1b839d8e26dbb27d9126313d8ca54e77c5,2675,preserved,port intent: tests of screening,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/script.test.js,dbb95c147c097641b8174fa07391ecd85754e608,1442,preserved,port intent: tests of scripts,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/second-lead.test.js,c09733363d73fa8c665598b4bef1a0ad9be17a58,3410,preserved,port intent: tests of second lead,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/sentence-spaces.test.js,dbef5b1813b3f667a5b4b0c98e41913d9d52d0f9,1362,preserved,port intent: tests of text cleanup,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/services.test.js,5c139aea43d48f0e60374e15e7d255b5b1d7ae13,12426,preserved,port intent: tests of packages/modules/society (services across stories),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/shoot-groups.test.js,7027b0bd22f3eef7a6a517858830afc2b2d4e8a6,3000,preserved,port intent: tests of media: shoots,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/shoot.test.js,407b7831d87e750509db51cc135f9d912bd10e48,12338,preserved,port intent: tests of packages/modules/media (shoots),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/shots.test.js,688a5f7f1f5dd9d991d3267f61a0b364e3143202,7806,preserved,port intent: tests of packages/intelligence (picture prompts),tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/skip-deals.test.js,5f5d2a962037d1af1e0bc2eb6996701db49a2bec,8609,preserved,port intent: tests of skip ahead: deals,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/skip-marketing.test.js,d4571742104f226d2dd77c1b27818dc1d63de416,4806,preserved,port intent: tests of skip ahead: marketing,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/skip.test.js,353bc6d5b44e6502e36f27223b156ce85edf0053,4338,preserved,port intent: tests of packages/application (skip ahead),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/snapshots.test.js,ffa1093a8fa1f3b71c186404fc0cb27686a00daa,2543,preserved,port intent: tests of replay points,tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/space.test.js,4e49dae66f7faba0b8eee8d2245f996c803b44ef,4735,preserved,"port intent: tests of packages/modules/spatial (reach, sight)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/split.test.js,767a9fcde22d0f8658e2a5626d49dff1e70d6eaa,5192,preserved,port intent: tests of packages/modules/economy (income split),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/sponsorships.test.js,4d0dd87fa3e024609583f36d6b2f19f406ac89f7,7182,preserved,port intent: tests of media: sponsorships,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/stacks.test.js,f39794c4d71caa114b078fc70b96b0c3572a5fad,3453,preserved,port intent: tests of inventory: stacks,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/stages.test.js,3f9c5e5df753f4e50bdf60f3f9d04a8b76dfc322,17688,preserved,port intent: tests of stages,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/stances.test.js,2ee95f85746c0651f01d5da0f82c4c416caead86,8421,preserved,"port intent: tests of packages/modules/relationships (stances, consent)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/style.test.js,5d57b93342d2793b36b907b54302fbc5f2a12173,5983,preserved,port intent: tests of packages/intelligence (response style),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/substances.test.js,ff8525342376c73e40551b8974b9764029a3a817,9285,preserved,port intent: tests of packages/modules/health (substances),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/swipes.test.js,128483ae095d468a39f1f77fd212c47a10c04727,2382,preserved,port intent: tests of versions of a reply,tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/switchable.test.js,13de460f018ec58f87d9bb811b4deb9feb4cee6e,5529,preserved,port intent: tests of packs: switching,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/text-show.test.js,5429b8351d538bf9d98b6cd6c6ef13a86a85f8d6,1539,preserved,port intent: tests of text display,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/then-now.test.js,0735a26b1efcbde6eefe04cc3fb678e3cefc9a60,1724,preserved,port intent: tests of then and now,tools/p01/triage_sources.py (test of a mapped module),P07 Core
+tests/tiers.test.js,778e2bb77c51f6cb05d6a61536a32a6e89e6d71b,14439,preserved,port intent: tests of packages/modules/autonomy (attention tiers),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/time-left.test.js,5c021e4eb8fc5c2fe3c91bfc2021ffa44d94b549,4135,preserved,port intent: tests of time: time left,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/time-talk.test.js,0d6de6cdbac07409d4724a34116e3721127d463c,6493,preserved,port intent: tests of time in prose,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/timeline.test.js,5a1cf0d0b7c94efcadff0aec2f4f3e01b9213768,18694,preserved,port intent: tests of packages/core (shared-world timelines),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/timeskip.test.js,63a635feb00cbe6c4cf577e13b3a7bfff2e1fe42,3031,preserved,port intent: tests of packages/intelligence (time skips in player text),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/topology.test.js,b11034808799cf5d8696739e4edff5c9b7369a39,9223,preserved,"port intent: tests of packages/modules/geography + spatial (rooms, seats, hands)",tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/trace.test.js,29fa7128dc20eb3e04f3afb46138499b0154e653,3461,preserved,port intent: tests of packages/application (turn trace),tools/p01/triage_sources.py (test of a mapped module),P04 Core
+tests/tracker-groups.test.js,0f5358cccbb4b706e23ad96d4b07bbc40ca4be79,3378,preserved,port intent: tests of tracking groups,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/tracker-notes.test.js,a12e77f072da76f25946c5a544d81215809d3883,4223,preserved,port intent: tests of tracking notes,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/tuning.test.js,7d71ed4680d70def3ba58140ee100608cd02a3de,15481,preserved,port intent: tests of tuning,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/vices.test.js,8e4a21ec46dcd414140f07ba2c25946bea393ba9,7950,preserved,port intent: tests of packs: vices,tools/p01/triage_sources.py (test of a mapped module),P05 Core
+tests/video-comments.test.js,77edbc580c995c7c0c1f05bf4cdc96ee29628c79,2594,preserved,port intent: tests of media: comments,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/video-ideas-cast.test.js,65a0fc35f770cfed553d5665571a996ddce1a7de,2084,preserved,port intent: tests of media: ideas,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/voice.test.js,9455a98b07fea8ee93e0cf6850c539244997793a,14812,preserved,port intent: tests of packages/modules/narrative (voice sheets),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/voices-apart.test.js,63db341313ed45d2c18c1f918dc81b50eafdd822,4968,preserved,port intent: tests of voices,tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/washing.test.js,d0445398f6e735793fd00c7359588d953e3694a9,5338,preserved,port intent: tests of physiology: washing,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/wear.test.js,bcd3ad32a9d7c2fcfa8bac166416a8259b2c6fb5,2357,preserved,port intent: tests of inventory: clothing,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
+tests/weekday.test.js,26803c877731a00a49088061dd72af380cbffe42,2756,preserved,port intent: tests of packages/intelligence (weekday check),tools/p01/triage_sources.py (test of a mapped module),P08 AI
+tests/world.test.js,faaad1cd86f6e0bb8655397eb17b9e7f609bf1b1,3491,preserved,port intent: tests of packages/core (shared worlds and branches),tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/worldhistory.test.js,9ba62270fb75e1709bbb5504a22dad35d9d2c54f,5010,preserved,port intent: tests of shared worlds,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tests/worldshare.test.js,f180c0163ef3fa7eceed2a33685ded41d624faf9,1529,preserved,port intent: tests of shared worlds,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
+tools/audit-chat.mjs,d85ccad5ddc8510bcb7f3136ab5708aa351c0873,2784,preserved,migration audit tool,tools/p01/triage_sources.py (named),P14 Data
+tools/deploy.sh,3f03fd07438db26c763032cf40d4c3c6748333ef,2762,redesigned,deploy (v2),tools/p01/triage_sources.py (named),P18 Release
+tools/gen-ops-reference.mjs,455f6de2a96a9dc4baaec62f062bfac3024bed45,12123,redesigned,generator for contracts and the command reference,tools/p01/triage_sources.py (named),P05 Core
+tools/pack-bundle.mjs,976b07ee3217555fe7f70bed81881ff2cc2632c3,1788,preserved,pack bundling,tools/p01/triage_sources.py (named),P12 Authoring
+tools/population-budget.mjs,65b81e4f8454da2f3287040e57145a94a9701b28,2933,preserved,population budget measurement,tools/p01/triage_sources.py (named),P09 Simulation
+tools/recall-eval.mjs,9b2f15590e6a617658c315e86371cfc4242fbafc,2242,preserved,recall evaluation,tools/p01/triage_sources.py (named),P07 Core
+tools/release-check.mjs,d32db768b0eff949394fa6291a206d0c599943c4,4633,redesigned,release gate,tools/p01/triage_sources.py (named),P18 Release
+tools/release-evidence.mjs,276b428b3e8a70e46990f20f1391d513fd143820,5393,redesigned,release evidence,tools/p01/triage_sources.py (named),P18 Release
+tools/shadow.mjs,5f2e0034a30a054523f57e789a19954c175e5edc,2704,preserved,shadow comparison tool,tools/p01/triage_sources.py (named),P15 QA
