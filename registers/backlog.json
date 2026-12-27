@@ -99,45 +99,71 @@
           "id": "P01.1",
           "action": "Triage every indexed file and user journey including undocumented commands",
           "accept": "every entry has a disposition and owner",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P01/P01.1.md",
+            "registers/source-index.csv",
+            "registers/journeys.csv",
+            "registers/source-delta.csv"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "1288f9bc69b6ef1479f34ba2c7ed2a7a4871bcee"
         },
         {
           "id": "P01.2",
           "action": "Map each operation, authorization, pack and setting to a contract",
           "accept": "every row has a migration or approval path",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P01/P01.2.md",
+            "registers/operations.csv",
+            "registers/authorization.csv",
+            "registers/packs.csv",
+            "registers/settings.csv"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "1288f9bc69b6ef1479f34ba2c7ed2a7a4871bcee"
         },
         {
           "id": "P01.3",
           "action": "Turn all historical failure cases into test obligations",
           "accept": "each scenario has an owner and executable-test target",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P01/P01.3.md",
+            "registers/historical-scenarios.csv",
+            "registers/historical-tests.csv"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "1288f9bc69b6ef1479f34ba2c7ed2a7a4871bcee"
         },
         {
           "id": "P01.4",
           "action": "Capture paired host outputs and representative saves",
           "accept": "sanitized fixtures cover empty, duplicate, branched and group states",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P01/P01.4.md",
+            "evidence/P01/paired/summary.json",
+            "evidence/P01/real-save-profile.json"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "1288f9bc69b6ef1479f34ba2c7ed2a7a4871bcee"
         },
         {
           "id": "P01.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "No unknowns lack a decision ticket and no feature is silently removed",
-          "status": "planned",
-          "evidence": [],
-          "blockers": [],
+          "status": "blocked",
+          "evidence": [
+            "evidence/P01/P01.5.md",
+            "registers/decision-tickets.csv"
+          ],
+          "blockers": [
+            "DT-002 awaiting owner: retire docs/development/features.schema.json",
+            "DT-004 awaiting owner: supersede 5 generated or agent files",
+            "DT-005 awaiting owner: baseline drift 0.99.161-0.99.163"
+          ],
           "commit": null
         }
       ],
