@@ -102,7 +102,7 @@ export const clothing: ModuleDef<State> = {
     id: 'clothing', version: '1.0.0', engine: '^1.0.0',
     summary: 'What worn things cover and how, layer by layer; who is known to be naked; home-wear choices; outfit picks the story has not shown yet.',
     requires: { actor: '^1.0.0', item: '^2.0.0' },
-    optional: { clock: '^1.0.0', place: '^1.2.0' },
+    optional: { clock: '>=1.0.0 <3.0.0', place: '^1.2.0' },
     state: State, initial: { garments: {}, bare: {}, prefs: {}, config: { on: false, auto: false }, tried: {} },
     commands: {
         'clothing.wear': {

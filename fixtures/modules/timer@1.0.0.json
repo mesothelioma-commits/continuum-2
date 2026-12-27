@@ -1,0 +1,204 @@
+{
+  "module": "timer",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "timer",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "lasagna for forty minutes",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "timer.start",
+          "schema": 1,
+          "payload": {
+            "what": "lasagna",
+            "minutes": 40,
+            "overAfter": 15,
+            "done": "bubbling and golden",
+            "over": "burnt at the edges"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "timer.started",
+            "data": {
+              "what": "lasagna",
+              "minutes": 40,
+              "overAfter": 15,
+              "done": "bubbling and golden",
+              "over": "burnt at the edges",
+              "who": null,
+              "from": "2026-01-01T09:00:00",
+              "until": "2026-01-01T09:40:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "timer": {
+            "timers": [
+              {
+                "what": "lasagna",
+                "minutes": 40,
+                "overAfter": 15,
+                "done": "bubbling and golden",
+                "over": "burnt at the edges",
+                "who": null,
+                "from": "2026-01-01T09:00:00",
+                "until": "2026-01-01T09:40:00"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a timer needs minutes",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "timer.start",
+          "schema": 1,
+          "payload": {
+            "what": "tea",
+            "minutes": 0
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.minutes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "taken out of the oven",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "timer.start",
+          "schema": 1,
+          "payload": {
+            "what": "lasagna",
+            "minutes": 40
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "timer.stop",
+          "schema": 1,
+          "payload": {
+            "what": "Lasagna"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "timer.stopped",
+            "data": {
+              "what": "lasagna"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "timer": {
+            "timers": []
+          }
+        }
+      }
+    },
+    {
+      "name": "no such timer",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "timer.stop",
+          "schema": 1,
+          "payload": {
+            "what": "rice"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.what"
+          }
+        ]
+      }
+    }
+  ]
+}

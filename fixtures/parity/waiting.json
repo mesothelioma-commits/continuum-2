@@ -1,0 +1,503 @@
+{
+  "family": "waiting",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "4c486393f5792daa",
+  "recorded": [
+    {
+      "name": "waiting for replies: chosen hours, answers, and meeting in person",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waits": [
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T10:00:00",
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already waiting on that reply"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nobody waits on themselves"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waits": [
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T10:00:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "the building manager",
+                "about": "the broken heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T11:00:00",
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waits": [
+              {
+                "who": "Sam",
+                "from": "Office",
+                "about": "the lease",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-02T09:30:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T10:00:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "the building manager",
+                "about": "the broken heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T11:00:00",
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A wait needs what it is about"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kind must be person or business"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A reply cannot come before now"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waits": [
+              {
+                "who": "Sam",
+                "from": "Jo",
+                "about": "the concert tickets",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T09:45:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "Office",
+                "about": "the lease",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-02T09:30:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T10:00:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "the building manager",
+                "about": "the broken heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T11:00:00",
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waits": [
+              {
+                "who": "Sam",
+                "from": "Jo",
+                "about": "the concert tickets",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T09:45:00",
+                "due": true
+              },
+              {
+                "who": "Sam",
+                "from": "Office",
+                "about": "the lease",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-02T09:30:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T10:00:00",
+                "due": true
+              },
+              {
+                "who": "Sam",
+                "from": "the building manager",
+                "about": "the broken heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T11:00:00",
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nobody is waiting on a reply from Jo"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "how must be answered or dropped"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waits": [
+              {
+                "who": "Sam",
+                "from": "Jo",
+                "about": "the concert tickets",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "dropped",
+                "at": "2026-01-01T09:45:00",
+                "due": false,
+                "answeredAt": "2026-01-01T10:30:00"
+              },
+              {
+                "who": "Sam",
+                "from": "Office",
+                "about": "the lease",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-02T09:30:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T10:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T10:30:00",
+                "how": "in person"
+              },
+              {
+                "who": "Sam",
+                "from": "the building manager",
+                "about": "the broken heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T11:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T10:30:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waits": [
+              {
+                "who": "Sam",
+                "from": "Jo Park",
+                "about": "the rent",
+                "kind": "person",
+                "since": "2026-01-01T10:30:00",
+                "status": "waiting",
+                "at": "2026-01-01T12:00:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "Jo",
+                "about": "the concert tickets",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "dropped",
+                "at": "2026-01-01T09:45:00",
+                "due": false,
+                "answeredAt": "2026-01-01T10:30:00"
+              },
+              {
+                "who": "Sam",
+                "from": "Office",
+                "about": "the lease",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-02T09:30:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T10:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T10:30:00",
+                "how": "in person"
+              },
+              {
+                "who": "Sam",
+                "from": "the building manager",
+                "about": "the broken heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T11:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T10:30:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already waiting on that reply"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Jo\" is ambiguous (jo-park, jo-lane)"
+        }
+      ]
+    },
+    {
+      "name": "the engine picks when replies come: a person in waking hours, a business in office hours",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waitsChosen": [
+              {
+                "who": "Sam",
+                "from": "the bank",
+                "about": "the loan",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "fits": true,
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waitsChosen": [
+              {
+                "who": "Sam",
+                "from": "Lee",
+                "about": "the photos",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "fits": true,
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "the bank",
+                "about": "the loan",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "fits": true,
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waitsChosen": [
+              {
+                "who": "Sam",
+                "from": "Lee",
+                "about": "the photos",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "fits": true,
+                "due": true
+              },
+              {
+                "who": "Sam",
+                "from": "the bank",
+                "about": "the loan",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "fits": true,
+                "due": true
+              },
+              {
+                "who": "Sam",
+                "from": "the plumber",
+                "about": "the leak",
+                "kind": "business",
+                "since": "2026-01-01T22:30:00",
+                "status": "waiting",
+                "fits": true,
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "waitsChosen": [
+              {
+                "who": "Sam",
+                "from": "Lee",
+                "about": "the photos",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "fits": true,
+                "due": true
+              },
+              {
+                "who": "Sam",
+                "from": "the bank",
+                "about": "the loan",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "fits": true,
+                "due": true
+              },
+              {
+                "who": "Sam",
+                "from": "the plumber",
+                "about": "the leak",
+                "kind": "business",
+                "since": "2026-01-01T22:30:00",
+                "status": "waiting",
+                "fits": true,
+                "due": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,723 @@
+{
+  "family": "calendar",
+  "ops": [
+    "calendar.add",
+    "calendar.set",
+    "climate.set"
+  ],
+  "scenarios": [
+    {
+      "name": "public events, recurring and one-off; the world sets festivals and hours",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "The Anchor",
+            "kind": "bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "The Anchor",
+                "sort": "bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Trivia night",
+            "when": "tue",
+            "from": "19:00",
+            "to": "21:00",
+            "place": "The Anchor",
+            "about": "Pub quiz",
+            "price": "$5"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Trivia night",
+                "when": "tue",
+                "from": "19:00",
+                "to": "21:00",
+                "place": "The Anchor",
+                "about": "Pub quiz",
+                "price": "$5"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "calendar"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Harbor Days",
+            "when": "07-18..07-20"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Harbor Days",
+                "when": "07-18..07-20"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Harbor Days",
+            "when": "07-18..07-20"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Harbor Days",
+                "when": "07-18..07-20"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Thanksgiving parade",
+            "when": "fourth thu of nov"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Thanksgiving parade",
+                "when": "fourth thu of nov"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Art walk",
+            "when": "first fri",
+            "from": "18:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Art walk",
+                "when": "first fri",
+                "from": "18:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Halloween",
+            "when": "10-31"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Halloween",
+                "when": "10-31"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Concert",
+            "when": "2026-10-24",
+            "place": "The Anchor"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Concert",
+                "when": "2026-10-24",
+                "place": "The Anchor"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Market",
+            "when": "sat,sun"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Market",
+                "when": "sat,sun"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Gym class",
+            "when": "mon-fri"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Gym class",
+                "when": "mon-fri"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Book fair",
+            "when": "2026-11-05..2026-11-08"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Book fair",
+                "when": "2026-11-05..2026-11-08"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "calendar"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Fair",
+            "when": "someday"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Fair",
+                "when": "someday"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Late show",
+            "when": "fri",
+            "from": "25:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Late show",
+                "when": "fri",
+                "from": "25:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Trivia night",
+            "when": "wed",
+            "about": "Pub quiz, now on Wednesdays"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Trivia night",
+                "when": "wed",
+                "about": "Pub quiz, now on Wednesdays"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the same title replaces it",
+          "expect": "ok",
+          "observe": [
+            "calendar"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Trivia night",
+            "cancel": "2026-01-07"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Trivia night",
+                "cancel": "2026-01-07"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Trivia night",
+            "cancel": "next week"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Trivia night",
+                "cancel": "next week"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Trivia night",
+            "about": "Theme: films"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Trivia night",
+                "about": "Theme: films"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Trivia night",
+            "when": "thu"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Trivia night",
+                "when": "thu"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "differs": "v1 ignored a model naming a new day without saying so; v2 refuses it (a field is never silently dropped)",
+          "v2expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Market",
+            "when": "sat",
+            "from": "08:00",
+            "to": "13:00",
+            "place": "The Anchor"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Market",
+                "when": "sat",
+                "from": "08:00",
+                "to": "13:00",
+                "place": "The Anchor"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "calendar"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Market",
+            "from": "",
+            "place": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Market",
+                "from": "",
+                "place": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "calendar"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Market",
+            "when": "nope"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Market",
+                "when": "nope"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Bingo",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Bingo",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "calendar.set",
+            "event": "Harbor Days",
+            "off": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "calendar.update",
+              "schema": 1,
+              "payload": {
+                "event": "Harbor Days",
+                "off": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "calendar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the world's climate, by hand",
+      "steps": [
+        {
+          "legacy": {
+            "op": "climate.set",
+            "months": {
+              "10": {
+                "high": 59,
+                "low": 47,
+                "rain": 0.55,
+                "note": "Fog most mornings"
+              },
+              "7": {
+                "high": 72,
+                "low": 56,
+                "rain": 0.1
+              }
+            },
+            "seed": "bayside"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.climate",
+              "schema": 1,
+              "payload": {
+                "months": {
+                  "10": {
+                    "high": 59,
+                    "low": 47,
+                    "rain": 0.55,
+                    "note": "Fog most mornings"
+                  },
+                  "7": {
+                    "high": 72,
+                    "low": 56,
+                    "rain": 0.1
+                  }
+                },
+                "seed": "bayside"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "climate"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "climate.set",
+            "months": {
+              "1": {
+                "high": 50,
+                "low": 40
+              }
+            }
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "environment.climate",
+              "schema": 1,
+              "payload": {
+                "months": {
+                  "1": {
+                    "high": 50,
+                    "low": 40
+                  }
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "climate.set",
+            "months": {
+              "13": {
+                "high": 50,
+                "low": 40
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.climate",
+              "schema": 1,
+              "payload": {
+                "months": {
+                  "13": {
+                    "high": 50,
+                    "low": 40
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "climate.set",
+            "months": {
+              "1": {
+                "high": 50,
+                "low": 40
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.climate",
+              "schema": 1,
+              "payload": {
+                "months": {
+                  "1": {
+                    "high": 50,
+                    "low": 40
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "replaces the climate, seed and all",
+          "expect": "ok",
+          "observe": [
+            "climate"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "differences on purpose",
+      "steps": [
+        {
+          "legacy": {
+            "op": "calendar.add",
+            "title": "Pop-up",
+            "when": "sat",
+            "place": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "calendar.add",
+              "schema": 1,
+              "payload": {
+                "title": "Pop-up",
+                "when": "sat",
+                "place": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 kept the event with no place when the place was unknown; v2 refuses the unknown place",
+          "v2expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "climate.set",
+            "months": {
+              "1": {
+                "high": 50,
+                "low": 40,
+                "rain": 1.5
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.climate",
+              "schema": 1,
+              "payload": {
+                "months": {
+                  "1": {
+                    "high": 50,
+                    "low": 40,
+                    "rain": 1.5
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 turned a chance of rain over 1 into 1; v2 refuses it",
+          "v2expect": "refused"
+        }
+      ]
+    }
+  ]
+}

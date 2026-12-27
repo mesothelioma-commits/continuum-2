@@ -38,6 +38,21 @@ MAP = {
     'outfit.pick': ('clothing@1.0.0', 'clothing.pick', 'no', 'clothing'),
     'outfit.tried': ('clothing@1.0.0', 'clothing.tried', 'no', 'clothing'),
     'outfit.shown': ('clothing@1.0.0', 'clothing.shown', 'yes', 'clothing'),
+    # P06.2
+    'clock.advance': ('clock@2.0.0', 'clock.advance', 'yes', 'time'),
+    'clock.set': ('clock@2.0.0', 'clock.set', 'yes', 'time'),
+    'clock.pause': ('clock@2.0.0', 'clock.pause', 'no', 'time'),
+    'event.add': ('schedule@1.0.0', 'schedule.add', 'yes', 'time'),
+    'event.set': ('schedule@1.0.0', 'schedule.update', 'yes', 'time'),
+    'timer.start': ('timer@1.0.0', 'timer.start', 'yes', 'time'),
+    'timer.stop': ('timer@1.0.0', 'timer.stop', 'yes', 'time'),
+    'await.add': ('await@1.0.0', 'await.add', 'yes', 'waiting'),
+    'await.done': ('await@1.0.0', 'await.done', 'yes', 'waiting'),
+    'calendar.add': ('calendar@1.0.0', 'calendar.add', 'yes', 'calendar'),
+    'calendar.set': ('calendar@1.0.0', 'calendar.update', 'yes', 'calendar'),
+    'climate.set': ('environment@1.0.0', 'environment.climate', 'no', 'calendar'),
+    'weather.set': ('environment@1.0.0', 'environment.weather', 'yes', 'environment'),
+    'light.set': ('environment@1.0.0', 'environment.light', 'yes', 'environment'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -49,6 +64,14 @@ REDESIGNED = {
     'pos.set': 'a model placing two people together while one is elsewhere is refused with the reason (v1 moved the player)',
     'item.add': 'a name two things share never picks one; a model naming a thing the story has is told to move it (v1 moved it silently); ids are the engine\'s',
     'item.move': 'a name two things share never picks one (v1 guessed by who was near); a model\'s take from beyond the seat\'s reach is refused at once (v1 held it for Review)',
+    'clock.advance': 'advancing nought minutes is refused (time cannot stand still)',
+    'clock.set': 'the clock never goes before the story began',
+    'event.add': 'ids are the engine\'s',
+    'timer.start': 'minutes or a wait out of range are refused, not moved into range',
+    'await.add': 'the reply time is chosen as in v1 but from v2\'s own record keys; v1\'s signed shift, which put some 8 AM replies before 8, is fixed',
+    'calendar.add': 'an unknown place is refused (v1 kept the event with no place)',
+    'calendar.set': 'a model naming a new day or hours is refused (v1 ignored them without saying so)',
+    'climate.set': 'a chance of rain outside 0 to 1 is refused, not clamped',
 }
 
 def coverage():

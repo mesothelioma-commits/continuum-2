@@ -1,0 +1,757 @@
+{
+  "family": "waiting",
+  "ops": [
+    "await.add",
+    "await.done"
+  ],
+  "scenarios": [
+    {
+      "name": "waiting for replies: chosen hours, answers, and meeting in person",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbor View",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbor View",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge",
+            "parent": "Harbor View"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge",
+                "parent": "Harbor View"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "parent": "Harbor View"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "parent": "Harbor View"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Office",
+            "kind": "office"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Office",
+                "sort": "office"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Office"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Office"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Robin",
+            "about": "dinner plans",
+            "at": "2026-01-01T10:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "at": "2026-01-01T10:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "sam",
+            "from": "robin",
+            "about": "the weekend"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "sam",
+                "from": "robin",
+                "about": "the weekend"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already waiting on Robin",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Sam",
+            "about": "anything"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Sam",
+                "about": "anything"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "the building manager",
+            "about": "the broken heater",
+            "kind": "business",
+            "at": "2026-01-01T11:00"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "the building manager",
+                "about": "the broken heater",
+                "kind": "business",
+                "at": "2026-01-01T11:00"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Office",
+            "about": "the lease",
+            "at": "2026-01-02T09:30"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Office",
+                "about": "the lease",
+                "at": "2026-01-02T09:30"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a place in the story is a business",
+          "expect": "ok",
+          "observe": [
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Jo",
+            "about": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Jo",
+                "about": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Lee",
+            "about": "the party",
+            "kind": "robot"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Lee",
+                "about": "the party",
+                "kind": "robot"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Lee",
+            "about": "the party",
+            "at": "2026-01-01T08:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Lee",
+                "about": "the party",
+                "at": "2026-01-01T08:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "before now",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Jo",
+            "about": "the concert tickets",
+            "at": "2026-01-01T09:45"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Jo",
+                "about": "the concert tickets",
+                "at": "2026-01-01T09:45"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 90
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 90
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "await.done",
+            "from": "Jo",
+            "how": "dropped"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.done",
+              "schema": 1,
+              "payload": {
+                "from": "Jo",
+                "how": "dropped"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.done",
+            "from": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.done",
+              "schema": 1,
+              "payload": {
+                "from": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nobody waits on Jo now",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "await.done",
+            "from": "the building manager",
+            "who": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "await.done",
+              "schema": 1,
+              "payload": {
+                "from": "the building manager",
+                "who": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.done",
+            "from": "Office",
+            "how": "maybe"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.done",
+              "schema": 1,
+              "payload": {
+                "from": "Office",
+                "how": "maybe"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "rooms of the same home: they talk in person",
+          "expect": "ok",
+          "observe": [
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo Park"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo Park"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Jo",
+            "about": "the rent",
+            "at": "2026-01-01T12:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Jo",
+                "about": "the rent",
+                "at": "2026-01-01T12:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Jo is Jo Park now",
+          "expect": "ok",
+          "observe": [
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "jo park",
+            "about": "the rent again"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "jo park",
+                "about": "the rent again"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo Lane"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo Lane"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Robin",
+            "from": "Jo",
+            "about": "the bike"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "Jo",
+                "about": "the bike"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two people are called Jo",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "the engine picks when replies come: a person in waking hours, a business in office hours",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "the bank",
+            "about": "the loan",
+            "kind": "business"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "the bank",
+                "about": "the loan",
+                "kind": "business"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "waitsChosen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Lee",
+            "about": "the photos"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Lee",
+                "about": "the photos"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "waitsChosen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-01T22:30"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-01T22:30"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "the plumber",
+            "about": "the leak",
+            "kind": "business"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "the plumber",
+                "about": "the leak",
+                "kind": "business"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "waitsChosen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1440
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1440
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "waitsChosen"
+          ]
+        }
+      ]
+    }
+  ]
+}

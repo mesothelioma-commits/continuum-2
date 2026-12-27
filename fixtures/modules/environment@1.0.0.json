@@ -1,0 +1,377 @@
+{
+  "module": "environment",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "environment",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "rain coming in off the bay",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "environment.weather",
+          "schema": 1,
+          "payload": {
+            "text": "Rain coming in off the bay"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "environment.weather_set",
+            "data": {
+              "text": "Rain coming in off the bay",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "environment": {
+            "weather": {
+              "text": "Rain coming in off the bay",
+              "at": "2026-01-01T09:00:00"
+            },
+            "climate": {
+              "months": {}
+            },
+            "light": {},
+            "scene": null
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "October in the city",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "environment.climate",
+          "schema": 1,
+          "payload": {
+            "months": {
+              "10": {
+                "high": 59,
+                "low": 47,
+                "rain": 0.55,
+                "note": "Fog most mornings"
+              }
+            },
+            "seed": "bayside"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "environment.climate_set",
+            "data": {
+              "months": {
+                "10": {
+                  "high": 59,
+                  "low": 47,
+                  "rain": 0.55,
+                  "note": "Fog most mornings"
+                }
+              },
+              "seed": "bayside"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "environment": {
+            "weather": {
+              "text": "",
+              "at": null
+            },
+            "climate": {
+              "months": {
+                "10": {
+                  "high": 59,
+                  "low": 47,
+                  "rain": 0.55,
+                  "note": "Fog most mornings"
+                }
+              },
+              "seed": "bayside"
+            },
+            "light": {},
+            "scene": null
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the climate is the world's",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "environment.climate",
+          "schema": 1,
+          "payload": {
+            "months": {}
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "there is no thirteenth month",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "environment.climate",
+          "schema": 1,
+          "payload": {
+            "months": {
+              "13": {
+                "high": 1,
+                "low": 0
+              }
+            }
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.months.13"
+          }
+        ]
+      }
+    },
+    {
+      "name": "she turns the lamp off",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "environment.light",
+          "schema": 1,
+          "payload": {
+            "place": "Bedroom",
+            "light": "dark"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "environment.lit",
+            "data": {
+              "place": "environment-1",
+              "light": "dark",
+              "own": false
+            }
+          }
+        ],
+        "affected": [
+          "environment-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "environment": {
+            "weather": {
+              "text": "",
+              "at": null
+            },
+            "climate": {
+              "months": {}
+            },
+            "light": {
+              "environment-1": {
+                "now": "dark"
+              }
+            },
+            "scene": null
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "environment-1": {
+                "id": "environment-1",
+                "name": "Bedroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no place to light",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "environment.light",
+          "schema": 1,
+          "payload": {
+            "light": "dim"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.place"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine resets lights",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "environment.visit",
+          "schema": 1,
+          "payload": {
+            "place": ""
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine forgets lights",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "environment.forget",
+          "schema": 1,
+          "payload": {
+            "place": "x"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

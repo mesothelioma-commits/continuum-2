@@ -1,0 +1,1466 @@
+{
+  "family": "time",
+  "ops": [
+    "clock.advance",
+    "clock.set",
+    "clock.pause",
+    "event.add",
+    "event.set",
+    "timer.start",
+    "timer.stop"
+  ],
+  "scenarios": [
+    {
+      "name": "the clock moves forward; a model moves it at most a day at once, and not while it is paused",
+      "steps": [
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1500
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1500
+              }
+            }
+          ],
+          "role": "model",
+          "note": "more than a day",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.pause",
+            "paused": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.pause",
+              "schema": 1,
+              "payload": {
+                "paused": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10
+              }
+            }
+          ],
+          "role": "model",
+          "note": "paused",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "by hand, a paused clock still moves",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.pause",
+            "paused": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.pause",
+              "schema": 1,
+              "payload": {
+                "paused": false
+              }
+            }
+          ],
+          "role": "model",
+          "note": "pausing is by hand",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.pause",
+            "paused": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.pause",
+              "schema": 1,
+              "payload": {
+                "paused": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "15:00"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "15:00"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a time of day: later today",
+          "expect": "ok",
+          "observe": [
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "9:00 am"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "9:00 am"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "tomorrow morning",
+          "expect": "ok",
+          "observe": [
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-02T08:00"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-02T08:00"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a model cannot turn the clock back",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-02T08:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-02T08:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "by hand it can",
+          "expect": "ok",
+          "observe": [
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-02 21:45"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-02 21:45"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "tomorrow"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "tomorrow"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-02-30T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-02-30T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-04T09:00"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-04T09:00"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a jump of two days",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 accepted a zero-minute advance that changed nothing; v2 refuses it (time cannot stand still)",
+          "v2expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2025-12-31T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2025-12-31T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 let a person set the clock before the story began; v2 refuses it (the clock never goes before the beginning)",
+          "v2expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "plans become due once, when the clock reaches them, whether it is advanced or set",
+      "steps": [
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Call the landlord",
+            "at": "2026-01-01T10:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Coffee",
+            "at": "2026-01-01T08:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "its time has come already",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Dinner",
+            "at": "2026-01-01 20:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Dinner",
+                "at": "2026-01-01 20:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Gym",
+            "at": "tonight"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Gym",
+                "at": "tonight"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "10:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "10:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Call the landlord",
+            "status": "done"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Call the landlord",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "done stays done; nothing is due twice",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Dinner",
+            "at": "2026-01-01T10:30"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Dinner",
+                "at": "2026-01-01T10:30"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "moved to a time already reached: due",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Dinner",
+            "status": "pending"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Dinner",
+                "status": "pending"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "waiting is read from its time",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Dinner",
+            "status": "later"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Dinner",
+                "status": "later"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Lunch",
+            "status": "done"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Lunch",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Gym",
+            "at": "2026-01-01T12:00"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Gym",
+                "at": "2026-01-01T12:00"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Gym",
+            "status": "done"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Gym",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "an hour early",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Taxi",
+            "at": "2026-01-01T11:05"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Taxi",
+                "at": "2026-01-01T11:05"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Taxi",
+            "status": "done"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Taxi",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "five minutes early: the clock catches up",
+          "expect": "ok",
+          "observe": [
+            "clock",
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Gym",
+            "at": "2026-01-01T11:00",
+            "status": "done",
+            "title": "Gym session"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Gym",
+                "at": "2026-01-01T11:00",
+                "status": "done",
+                "title": "Gym session"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Coffee",
+            "status": "cancelled",
+            "detail": "Rained off"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Coffee",
+                "status": "cancelled",
+                "detail": "Rained off"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Coffee",
+            "at": "2026-01-01T16:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Coffee",
+                "at": "2026-01-01T16:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Coffee",
+            "status": "done"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Coffee",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two plans answer to it",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.pause",
+            "paused": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.pause",
+              "schema": 1,
+              "payload": {
+                "paused": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Bus",
+            "at": "2026-01-01T11:10"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Bus",
+                "at": "2026-01-01T11:10"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.set",
+            "event": "Bus",
+            "status": "done"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "schedule.update",
+              "schema": 1,
+              "payload": {
+                "event": "Bus",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "paused: the clock stays",
+          "expect": "ok",
+          "observe": [
+            "clock",
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.pause",
+            "paused": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.pause",
+              "schema": 1,
+              "payload": {
+                "paused": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 600
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 600
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "plans"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "kitchen timers run, are done, and are left too long",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "lasagna",
+            "minutes": 40,
+            "overAfter": 15,
+            "done": "bubbling and golden",
+            "over": "burnt at the edges",
+            "who": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "lasagna",
+                "minutes": 40,
+                "overAfter": 15,
+                "done": "bubbling and golden",
+                "over": "burnt at the edges",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "timers"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "tea",
+            "minutes": 3
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "tea",
+                "minutes": 3
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "bread",
+            "minutes": 20,
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "bread",
+                "minutes": 20,
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "timers"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "Lasagna",
+            "minutes": 50,
+            "overAfter": 15
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "Lasagna",
+                "minutes": 50,
+                "overAfter": 15
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "started again",
+          "expect": "ok",
+          "observe": [
+            "timers"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 70
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 70
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "timers"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "timer.stop",
+            "what": "lasa"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.stop",
+              "schema": 1,
+              "payload": {
+                "what": "lasa"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "part of the name",
+          "expect": "ok",
+          "observe": [
+            "timers"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "timer.stop",
+            "what": "te"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.stop",
+              "schema": 1,
+              "payload": {
+                "what": "te"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two letters are too few",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "timer.stop",
+            "what": "TEA"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "timer.stop",
+              "schema": 1,
+              "payload": {
+                "what": "TEA"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.stop",
+            "what": "rice"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.stop",
+              "schema": 1,
+              "payload": {
+                "what": "rice"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 1",
+            "minutes": 11
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 1",
+                "minutes": 11
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 2",
+            "minutes": 12
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 2",
+                "minutes": 12
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 3",
+            "minutes": 13
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 3",
+                "minutes": 13
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 4",
+            "minutes": 14
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 4",
+                "minutes": 14
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 5",
+            "minutes": 15
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 5",
+                "minutes": 15
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 6",
+            "minutes": 16
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 6",
+                "minutes": 16
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 7",
+            "minutes": 17
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 7",
+                "minutes": 17
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 8",
+            "minutes": 18
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 8",
+                "minutes": 18
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 9",
+            "minutes": 19
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 9",
+                "minutes": 19
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 10",
+            "minutes": 20
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 10",
+                "minutes": 20
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 11",
+            "minutes": 21
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 11",
+                "minutes": 21
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 12",
+            "minutes": 22
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 12",
+                "minutes": 22
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "timer 13",
+            "minutes": 23
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "timer 13",
+                "minutes": 23
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "twelve at most: the oldest went",
+          "expect": "ok",
+          "observe": [
+            "timers"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "timers: differences on purpose",
+      "steps": [
+        {
+          "legacy": {
+            "op": "timer.start",
+            "what": "rice",
+            "minutes": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "timer.start",
+              "schema": 1,
+              "payload": {
+                "what": "rice",
+                "minutes": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 turned a timer of 0 minutes into one of 1; v2 refuses it (a value is never silently replaced)",
+          "v2expect": "refused"
+        }
+      ]
+    }
+  ]
+}

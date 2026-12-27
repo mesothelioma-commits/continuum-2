@@ -117,7 +117,7 @@ export const item200: ModuleDef<State> = {
     id: 'item', version: '2.0.0', engine: '^1.0.0',
     summary: 'Things carried, worn, in a place or in or on another thing; counts, units and capacity; hands; lending; tentative outfit picks. Moving never changes the owner.',
     requires: { actor: '^1.0.0', place: '^1.2.0' },
-    optional: { clock: '^1.0.0', posture: '^1.0.0' },
+    optional: { clock: '>=1.0.0 <3.0.0', posture: '^1.0.0' },
     state: State, initial: { items: {} },
     commands: {
         'item.create': {

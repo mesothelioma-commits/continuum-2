@@ -30,7 +30,7 @@ for (const f of ['packages/core/src', 'packages/modules/src'].flatMap(d => files
 
 // 3. A module never imports another module's file: it reads other modules only through the engine (Reader), and only
 //    those it declares. shared.ts, space.ts and the catalog files (index.ts, reference.ts) are not modules.
-const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'index.ts', 'reference.ts']);
+const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'when.ts', 'index.ts', 'reference.ts']);
 for (const f of files(join(ROOT, 'packages/modules/src'))) {
     const name = f.split(/[\\/]/).pop();
     if (NOT_MODULES.has(name)) continue;

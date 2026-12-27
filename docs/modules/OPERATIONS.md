@@ -42,6 +42,86 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - nobody by that name → not_found
 - players cannot add actors → forbidden
 
+## await 1.0.0
+
+Replies people are waiting for, and when each will come. A wait ends when the reply comes or the two meet.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0, place ^1.2.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, about, at
+- Selectors: get, all, open, between
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `await.add` | 1 | owner, player, system, model | Someone (who) is waiting to hear back from someone (from) about something; kind person or business (a place in the story is a business); at: when the reply comes, else the engine picks. |
+| `await.done` | 1 | owner, player, system, model | A wait is over another way: answered (a call, in person) or dropped (given up). who: only that person's wait. |
+| `await.met` | 1 | system | Two who are together now talk in person: the wait between them is answered (the engine, when someone moves). |
+
+- `await.add` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"about":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["person","business"]},"at":{"type":"string","minLength":1,"maxLength":40}},"required":["who","from","about"],"additionalProperties":false}`
+- `await.done` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"how":{"type":"string","enum":["answered","dropped"]}},"required":["from"],"additionalProperties":false}`
+- `await.met` payload: `{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `await.added` | Someone is waiting for a reply, due at this time. |
+| `await.closed` | A wait is over: answered (in person, when the two met) or dropped. |
+
+- `await.added` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"about":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["person","business"]},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["waiting","answered","dropped"]},"answeredAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"how":{"type":"string","const":"in person"}},"required":["id","who","from","about","kind","since","at","status"],"additionalProperties":false}`
+- `await.closed` data: `{"type":"object","properties":{"id":{"type":"string"},"status":{"type":"string","enum":["answered","dropped"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"how":{"type":"string","const":"in person"}},"required":["id","status","at"],"additionalProperties":false}`
+
+- Hook on `place.entered`: Someone who goes where the other side of their wait is talks to them in person.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- waiting to hear from the building manager → ok
+- nobody waits on themselves → refused
+- a reply cannot come before now → refused
+- she called instead → ok
+- nobody is waiting on Jo → not_found
+- only the engine says they met → forbidden
+
+## calendar 1.0.0
+
+The city's public events, recurring and one-off. A model adds one-off or weekly ones; festivals and when things happen are the world's.
+
+- Engine: ^1.0.0
+- Requires: none
+- Works with: place ^1.2.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, title, when, from, to
+- Selectors: get, all
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `calendar.add` | 1 | owner, system, model | Put a public event on the calendar: when ("sat", "tue,thu", "daily", "first fri", "fourth thu of nov", "10-31", "07-18..07-20", "2026-10-24"), from and to ("19:00"), a place, what it is about, a price. The same title replaces the event. |
+| `calendar.update` | 1 | owner, system, model | Change a public event: call off one date (cancel: "2026-10-24"), end it (off), change what it is about or where; by hand, also when it happens and its hours ("" clears). |
+
+- `calendar.add` payload: `{"type":"object","properties":{"title":{"type":"string","minLength":1,"maxLength":120},"when":{"type":"string","minLength":1,"maxLength":80},"from":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"to":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"place":{"type":"string","minLength":1,"maxLength":120},"about":{"type":"string","maxLength":300},"price":{"type":"string","maxLength":60}},"required":["title","when"],"additionalProperties":false}`
+- `calendar.update` payload: `{"type":"object","properties":{"event":{"type":"string","minLength":1,"maxLength":120},"off":{"type":"boolean","const":true},"cancel":{"type":"string"},"when":{"type":"string","minLength":1,"maxLength":80},"from":{"anyOf":[{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},{"type":"string","const":""}]},"to":{"anyOf":[{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},{"type":"string","const":""}]},"about":{"type":"string","maxLength":300},"place":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]}},"required":["event"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `calendar.set` | A public event is on the calendar, as given. |
+| `calendar.removed` | A public event is no more. |
+
+- `calendar.set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":120},"when":{"anyOf":[{"type":"object","properties":{"every":{"type":"string","const":"week"},"days":{"minItems":1,"type":"array","items":{"type":"integer","minimum":0,"maximum":6}}},"required":["every","days"],"additionalProperties":false},{"type":"object","properties":{"every":{"type":"string","const":"month"},"nth":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"day":{"type":"integer","minimum":0,"maximum":6}},"required":["every","nth","day"],"additionalProperties":false},{"type":"object","properties":{"every":{"type":"string","const":"year"},"nth":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"day":{"type":"integer","minimum":0,"maximum":6},"month":{"type":"integer","minimum":0,"maximum":11}},"required":["every","nth","day","month"],"additionalProperties":false},{"type":"object","properties":{"every":{"type":"string","enum":["year","once"]},"from":{"type":"string"},"to":{"type":"string"}},"required":["every","from","to"],"additionalProperties":false}]},"from":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"to":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"place":{"type":["string","null"]},"about":{"type":"string","maxLength":300},"price":{"type":"string","maxLength":60},"cancelled":{"maxItems":20,"type":"array","items":{"type":"string"}}},"required":["id","name","when","place","about"],"additionalProperties":false}`
+- `calendar.removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+
+- Hook on `place.removed`: Events at a place that is removed have no place.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- trivia on Tuesdays → ok
+- a festival is the world's → refused
+- a date that is not one → invalid
+- not this week → ok
+- a model cannot move it to Wednesdays → refused
+- it ends → ok
+
 ## clock 1.0.0
 
 Story time in whole minutes. Time only moves forward, and only by a command.
@@ -74,13 +154,66 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - an explicit null is refused → null
 - viewers cannot move time → forbidden
 
+## clock 2.0.0
+
+The story's date and time. Time moves forward by a command; a model moves it at most a day at once, and not while it is paused.
+
+- Engine: ^1.0.0
+- Requires: none
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: now, paused
+- Selectors: now, at, start, paused, timeOf, until
+- Migration from the previous version: Up: the story began on 1 January 2026 at 9 AM (as Continuum Next's stories did) and the clock runs. Down: only the minutes are kept.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `clock.advance` | 1 | owner, player, system, model | Move the clock forward by a number of minutes (1 to 527 040, a leap year; a model at most 1 440, a day). |
+| `clock.set` | 1 | owner, player, system, model | Set the clock to a time ("2026-10-05T09:15", "2026-10-05 09:15") or a time of day ("15:00", "3 PM": the next time the clock reaches it). A model only moves it forward, at most a day, and not while it is paused. |
+| `clock.pause` | 1 | owner, system | Pause the clock (a model then cannot move it) or let it run. By hand or by the campaign. |
+| `clock.begin` | 1 | owner, system | Say when the story begins (before anything has happened: the clock still at its first minute). |
+
+- `clock.advance` payload: `{"type":"object","properties":{"minutes":{"type":"integer","minimum":1,"maximum":527040}},"required":["minutes"],"additionalProperties":false}`
+- `clock.set` payload: `{"type":"object","properties":{"at":{"type":"string","minLength":1,"maxLength":40}},"required":["at"],"additionalProperties":false}`
+- `clock.pause` payload: `{"type":"object","properties":{"paused":{"type":"boolean"}},"required":["paused"],"additionalProperties":false}`
+- `clock.begin` payload: `{"type":"object","properties":{"at":{"type":"string","minLength":1,"maxLength":40}},"required":["at"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `clock.advanced` | The clock moved forward. |
+| `clock.set` | The clock was set to this many minutes after the story began. |
+| `clock.paused` | The clock was paused or let run. |
+| `clock.began` | The story begins at this time. |
+
+- `clock.advanced` data: `{"type":"object","properties":{"minutes":{"type":"integer","minimum":1,"maximum":9007199254740991}},"required":["minutes"],"additionalProperties":false}`
+- `clock.set` data: `{"type":"object","properties":{"minute":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["minute"],"additionalProperties":false}`
+- `clock.paused` data: `{"type":"object","properties":{"paused":{"type":"boolean"}},"required":["paused"],"additionalProperties":false}`
+- `clock.began` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["at"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- half an hour passes → ok
+- time cannot stand still → invalid
+- a model moves time at most a day at once → refused
+- a model cannot move a paused clock → refused
+- later that day, by the time of day → ok
+- a model cannot turn the clock back → refused
+- not before the story began → refused
+- February has no 30th → invalid
+- only by hand or the campaign: pause → forbidden
+- a story that begins on a Friday evening → ok
+- once begun, the beginning stays → refused
+- an explicit null is refused → null
+- viewers cannot move time → forbidden
+
 ## clothing 1.0.0
 
 What worn things cover and how, layer by layer; who is known to be naked; home-wear choices; outfit picks the story has not shown yet.
 
 - Engine: ^1.0.0
 - Requires: actor ^1.0.0, item ^2.0.0
-- Works with: clock ^1.0.0, place ^1.2.0
+- Works with: clock >=1.0.0 <3.0.0, place ^1.2.0
 - Conflicts with: none
 - Settings: none
 - Model sees: garments, bare
@@ -143,6 +276,60 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Robin is known to be naked → ok
 - only the engine forgets clothing details → forbidden
 
+## environment 1.0.0
+
+The weather now, the world's climate, and how light each place is.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0, place ^1.2.0
+- Works with: scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: weather
+- Selectors: weather, climate, lightOf, lights, scene
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `environment.weather` | 1 | owner, player, system, model | Say what the weather is doing now ("" clears it). |
+| `environment.climate` | 1 | owner, system | The world's monthly normals: { "10": { high: 59, low: 47, rain: 0.55, note } } (°F, chance of rain 0–1), and a seed for each day's forecast. Replaces the climate. By hand or the campaign. |
+| `environment.light` | 1 | owner, player, system, model | How light a place is: lit, dim or dark (place: the scene's if not given). From the campaign it is the place's own; otherwise it holds for this visit. |
+| `environment.forget` | 1 | system | Forget a removed place's light (the engine). |
+| `environment.visit` | 1 | system | The scene moved (place "": nowhere): lights switched on visits to places it left go back to each place's own (the engine). |
+
+- `environment.weather` payload: `{"type":"object","properties":{"text":{"type":"string","maxLength":200}},"required":["text"],"additionalProperties":false}`
+- `environment.climate` payload: `{"type":"object","properties":{"months":{"type":"object","propertyNames":{"type":"string","pattern":"^(1[0-2]|[1-9])$"},"additionalProperties":{"type":"object","properties":{"high":{"type":"number"},"low":{"type":"number"},"rain":{"type":"number","minimum":0,"maximum":1},"note":{"type":"string","maxLength":160}},"required":["high","low"],"additionalProperties":false}},"seed":{"type":"string","maxLength":40}},"required":["months"],"additionalProperties":false}`
+- `environment.light` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"light":{"type":"string","enum":["lit","dim","dark"]}},"required":["light"],"additionalProperties":false}`
+- `environment.forget` payload: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+- `environment.visit` payload: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `environment.weather_set` | The weather now. |
+| `environment.climate_set` | The world's climate. |
+| `environment.lit` | A place's own light, or its light for this visit. |
+| `environment.visited` | The scene is in this place now; lights for visits elsewhere are back to each place's own. |
+| `environment.forgot` | A removed place's light is forgotten. |
+
+- `environment.weather_set` data: `{"type":"object","properties":{"text":{"type":"string","maxLength":200},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["text","at"],"additionalProperties":false}`
+- `environment.climate_set` data: `{"type":"object","properties":{"months":{"type":"object","propertyNames":{"type":"string","pattern":"^(1[0-2]|[1-9])$"},"additionalProperties":{"type":"object","properties":{"high":{"type":"number"},"low":{"type":"number"},"rain":{"type":"number","minimum":0,"maximum":1},"note":{"type":"string","maxLength":160}},"required":["high","low","rain"],"additionalProperties":false}},"seed":{"type":"string","maxLength":40}},"required":["months"],"additionalProperties":false}`
+- `environment.lit` data: `{"type":"object","properties":{"place":{"type":"string"},"light":{"type":"string","enum":["lit","dim","dark"]},"own":{"type":"boolean"}},"required":["place","light","own"],"additionalProperties":false}`
+- `environment.visited` data: `{"type":"object","properties":{"place":{"type":["string","null"]},"reset":{"type":"array","items":{"type":"string"}}},"required":["place","reset"],"additionalProperties":false}`
+- `environment.forgot` data: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+
+- Hook on `scene.changed`: The scene moved somewhere new: lights switched on visits elsewhere go back.
+- Hook on `place.removed`: A removed place's light is forgotten.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- rain coming in off the bay → ok
+- October in the city → ok
+- the climate is the world's → forbidden
+- there is no thirteenth month → invalid
+- she turns the lamp off → ok
+- no place to light → refused
+- only the engine resets lights → forbidden
+- only the engine forgets lights → forbidden
+
 ## item 1.0.0
 
 Things: one live holder each (actor, place or container), an owner that moving never changes, no container inside itself.
@@ -195,7 +382,7 @@ Things carried, worn, in a place or in or on another thing; counts, units and ca
 
 - Engine: ^1.0.0
 - Requires: actor ^1.0.0, place ^1.2.0
-- Works with: clock ^1.0.0, posture ^1.0.0
+- Works with: clock >=1.0.0 <3.0.0, posture ^1.0.0
 - Conflicts with: none
 - Settings: none
 - Model sees: id, name, holder, qty, unit, sort, condition
@@ -482,3 +669,83 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Sam is the player → ok
 - a model cannot choose the player → forbidden
 - where Robin first turned up → ok
+
+## schedule 1.0.0
+
+Things planned for a time in the story. Each becomes due once, when the clock reaches its time.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: id, title, at, status
+- Selectors: get, all, reachedBy
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `schedule.add` | 1 | owner, player, system, model | Plan something for a time ("2026-10-05T10:00"). Already due if that time has come. |
+| `schedule.update` | 1 | owner, player, system, model | Change a plan's time, title or detail, or say how it went (pending, due, done, missed, cancelled). A model marking it done more than ten minutes before its time is refused; up to then, the clock catches up to it. |
+| `schedule.tick` | 1 | system | Plans whose time has come become due (the engine, when the clock moves). |
+
+- `schedule.add` payload: `{"type":"object","properties":{"title":{"type":"string","minLength":1,"maxLength":200},"at":{"type":"string","minLength":1,"maxLength":40},"detail":{"type":"string","maxLength":4000}},"required":["title","at"],"additionalProperties":false}`
+- `schedule.update` payload: `{"type":"object","properties":{"event":{"type":"string","minLength":1,"maxLength":120},"at":{"type":"string","minLength":1,"maxLength":40},"status":{"type":"string","enum":["pending","due","done","missed","cancelled"]},"detail":{"type":"string","maxLength":4000},"title":{"type":"string","minLength":1,"maxLength":200}},"required":["event"],"additionalProperties":false}`
+- `schedule.tick` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `schedule.added` | Something was planned. |
+| `schedule.changed` | A plan changed. |
+| `schedule.due` | These plans' time has come (once each). |
+
+- `schedule.added` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":200},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"detail":{"type":"string"},"status":{"type":"string","enum":["pending","due","done","missed","cancelled"]}},"required":["id","name","at","detail","status"],"additionalProperties":false}`
+- `schedule.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":200},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"detail":{"type":"string"},"status":{"type":"string","enum":["pending","due","done","missed","cancelled"]}},"required":["id","name","at","detail","status"],"additionalProperties":false}`
+- `schedule.due` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}}},"required":["ids"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Plans whose time has come become due.
+- Hook on `clock.set`: Plans whose time has come become due.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a call at ten → ok
+- a plan needs a real time → invalid
+- it happened → ok
+- a model cannot finish it an hour early → refused
+- its time comes as the clock moves → ok
+- only the engine ticks → forbidden
+- no such plan → not_found
+
+## timer 1.0.0
+
+Kitchen timers: running, done, or left too long.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: what, until
+- Selectors: all, at
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `timer.start` | 1 | owner, player, system, model | Start a timer: what (the lasagna), minutes, how long it may wait once done (overAfter), what done and left-too-long mean, and whose it is. |
+| `timer.stop` | 1 | owner, player, system, model | Take a timer away: what it was for (the whole name, or a part of it longer than two letters). |
+
+- `timer.start` payload: `{"type":"object","properties":{"what":{"type":"string","minLength":1,"maxLength":60},"minutes":{"type":"integer","minimum":1,"maximum":20160},"overAfter":{"type":"integer","minimum":0,"maximum":1440},"done":{"type":"string","maxLength":120},"over":{"type":"string","maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120}},"required":["what","minutes"],"additionalProperties":false}`
+- `timer.stop` payload: `{"type":"object","properties":{"what":{"type":"string","minLength":1,"maxLength":60}},"required":["what"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `timer.started` | A timer started (again, if one was running for the same thing). |
+| `timer.stopped` | A timer was taken away. |
+
+- `timer.started` data: `{"type":"object","properties":{"what":{"type":"string","minLength":1,"maxLength":60},"minutes":{"type":"integer","minimum":1,"maximum":20160},"overAfter":{"type":"integer","minimum":0,"maximum":1440},"done":{"type":"string","maxLength":120},"over":{"type":"string","maxLength":120},"who":{"type":["string","null"]},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["what","minutes","done","over","who","from","until"],"additionalProperties":false}`
+- `timer.stopped` data: `{"type":"object","properties":{"what":{"type":"string"}},"required":["what"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- lasagna for forty minutes → ok
+- a timer needs minutes → invalid
+- taken out of the oven → ok
+- no such timer → not_found

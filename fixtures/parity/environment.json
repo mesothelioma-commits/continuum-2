@@ -1,0 +1,257 @@
+{
+  "family": "environment",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "d7f64f5c800de009",
+  "recorded": [
+    {
+      "name": "the weather now",
+      "steps": [
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T09:00:00",
+              "paused": false,
+              "weather": "Rain coming in off the bay"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T09:00:00",
+              "paused": false,
+              "weather": "Clearing by noon"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T09:00:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "weather must be text"
+        }
+      ]
+    },
+    {
+      "name": "light: a place's own, and lights switched for a visit until the scene moves on",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bedroom": {
+                "now": "dim"
+              }
+            },
+            "answers": [
+              {
+                "q": "light",
+                "place": "Bedroom",
+                "answer": "dim"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "No place to light"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bedroom": {
+                "now": "dim"
+              },
+              "Flat": {
+                "own": "dim"
+              }
+            },
+            "answers": [
+              {
+                "q": "light",
+                "place": "Bathroom",
+                "answer": "dim"
+              },
+              {
+                "q": "light",
+                "place": "Street",
+                "answer": "lit"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "light must be lit, dim or dark"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Attic\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bedroom": {
+                "now": "dim"
+              },
+              "Flat": {
+                "own": "dim"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bedroom": {
+                "now": "dark"
+              },
+              "Flat": {
+                "own": "dim"
+              }
+            },
+            "answers": [
+              {
+                "q": "light",
+                "place": "Bedroom",
+                "answer": "dark"
+              },
+              {
+                "q": "see",
+                "who": "Sam",
+                "target": "Robin",
+                "answer": "no"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bathroom": {
+                "now": "dark"
+              },
+              "Bedroom": {
+                "now": "dark"
+              },
+              "Flat": {
+                "own": "dim"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bathroom": {
+                "now": "dark"
+              },
+              "Flat": {
+                "own": "dim"
+              }
+            },
+            "answers": [
+              {
+                "q": "light",
+                "place": "Bedroom",
+                "answer": "dim"
+              },
+              {
+                "q": "light",
+                "place": "Bathroom",
+                "answer": "dark"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bathroom": {
+                "own": "lit",
+                "now": "dark"
+              },
+              "Flat": {
+                "own": "dim"
+              }
+            },
+            "answers": [
+              {
+                "q": "light",
+                "place": "Bathroom",
+                "answer": "dark"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "light": {
+              "Bathroom": {
+                "own": "lit"
+              },
+              "Flat": {
+                "own": "dim"
+              }
+            },
+            "answers": [
+              {
+                "q": "light",
+                "place": "Bathroom",
+                "answer": "lit"
+              },
+              {
+                "q": "see",
+                "who": "Sam",
+                "target": "Robin",
+                "answer": "yes"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

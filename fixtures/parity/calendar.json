@@ -1,0 +1,695 @@
+{
+  "family": "calendar",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "8593bda8a6ae0a08",
+  "recorded": [
+    {
+      "name": "public events, recurring and one-off; the world sets festivals and hours",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "calendar": [
+              {
+                "title": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    2
+                  ]
+                },
+                "from": "19:00",
+                "to": "21:00",
+                "place": "The Anchor",
+                "about": "Pub quiz",
+                "price": "$5"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The story can add one-off or weekly events; festivals are set by the world"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "calendar": [
+              {
+                "title": "Art walk",
+                "when": {
+                  "every": "month",
+                  "nth": 1,
+                  "day": 5
+                },
+                "from": "18:00",
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Book fair",
+                "when": {
+                  "every": "once",
+                  "from": "2026-11-05",
+                  "to": "2026-11-08"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Concert",
+                "when": {
+                  "every": "once",
+                  "from": "2026-10-24",
+                  "to": "2026-10-24"
+                },
+                "place": "The Anchor",
+                "about": ""
+              },
+              {
+                "title": "Gym class",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Halloween",
+                "when": {
+                  "every": "year",
+                  "from": "10-31",
+                  "to": "10-31"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Harbor Days",
+                "when": {
+                  "every": "year",
+                  "from": "07-18",
+                  "to": "07-20"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Market",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    0,
+                    6
+                  ]
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Thanksgiving parade",
+                "when": {
+                  "every": "year",
+                  "nth": 4,
+                  "day": 4,
+                  "month": 10
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    2
+                  ]
+                },
+                "from": "19:00",
+                "to": "21:00",
+                "place": "The Anchor",
+                "about": "Pub quiz",
+                "price": "$5"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "when must look like \"sat\", \"first fri\", \"10-31\", \"07-18..07-20\" or \"2026-10-24\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "from looks like \"19:00\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "calendar": [
+              {
+                "title": "Art walk",
+                "when": {
+                  "every": "month",
+                  "nth": 1,
+                  "day": 5
+                },
+                "from": "18:00",
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Book fair",
+                "when": {
+                  "every": "once",
+                  "from": "2026-11-05",
+                  "to": "2026-11-08"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Concert",
+                "when": {
+                  "every": "once",
+                  "from": "2026-10-24",
+                  "to": "2026-10-24"
+                },
+                "place": "The Anchor",
+                "about": ""
+              },
+              {
+                "title": "Gym class",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Halloween",
+                "when": {
+                  "every": "year",
+                  "from": "10-31",
+                  "to": "10-31"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Harbor Days",
+                "when": {
+                  "every": "year",
+                  "from": "07-18",
+                  "to": "07-20"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Market",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    0,
+                    6
+                  ]
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Thanksgiving parade",
+                "when": {
+                  "every": "year",
+                  "nth": 4,
+                  "day": 4,
+                  "month": 10
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    3
+                  ]
+                },
+                "place": null,
+                "about": "Pub quiz, now on Wednesdays"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "cancel takes a date like 2026-10-24"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "calendar": [
+              {
+                "title": "Art walk",
+                "when": {
+                  "every": "month",
+                  "nth": 1,
+                  "day": 5
+                },
+                "from": "18:00",
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Book fair",
+                "when": {
+                  "every": "once",
+                  "from": "2026-11-05",
+                  "to": "2026-11-08"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Concert",
+                "when": {
+                  "every": "once",
+                  "from": "2026-10-24",
+                  "to": "2026-10-24"
+                },
+                "place": "The Anchor",
+                "about": ""
+              },
+              {
+                "title": "Gym class",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Halloween",
+                "when": {
+                  "every": "year",
+                  "from": "10-31",
+                  "to": "10-31"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Harbor Days",
+                "when": {
+                  "every": "year",
+                  "from": "07-18",
+                  "to": "07-20"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Market",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    6
+                  ]
+                },
+                "from": "08:00",
+                "to": "13:00",
+                "place": "The Anchor",
+                "about": ""
+              },
+              {
+                "title": "Thanksgiving parade",
+                "when": {
+                  "every": "year",
+                  "nth": 4,
+                  "day": 4,
+                  "month": 10
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    3
+                  ]
+                },
+                "place": null,
+                "about": "Theme: films",
+                "cancelled": [
+                  "2026-01-07"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "calendar": [
+              {
+                "title": "Art walk",
+                "when": {
+                  "every": "month",
+                  "nth": 1,
+                  "day": 5
+                },
+                "from": "18:00",
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Book fair",
+                "when": {
+                  "every": "once",
+                  "from": "2026-11-05",
+                  "to": "2026-11-08"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Concert",
+                "when": {
+                  "every": "once",
+                  "from": "2026-10-24",
+                  "to": "2026-10-24"
+                },
+                "place": "The Anchor",
+                "about": ""
+              },
+              {
+                "title": "Gym class",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Halloween",
+                "when": {
+                  "every": "year",
+                  "from": "10-31",
+                  "to": "10-31"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Harbor Days",
+                "when": {
+                  "every": "year",
+                  "from": "07-18",
+                  "to": "07-20"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Market",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    6
+                  ]
+                },
+                "to": "13:00",
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Thanksgiving parade",
+                "when": {
+                  "every": "year",
+                  "nth": 4,
+                  "day": 4,
+                  "month": 10
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    3
+                  ]
+                },
+                "place": null,
+                "about": "Theme: films",
+                "cancelled": [
+                  "2026-01-07"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Bad when"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown event \"Bingo\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "calendar": [
+              {
+                "title": "Art walk",
+                "when": {
+                  "every": "month",
+                  "nth": 1,
+                  "day": 5
+                },
+                "from": "18:00",
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Book fair",
+                "when": {
+                  "every": "once",
+                  "from": "2026-11-05",
+                  "to": "2026-11-08"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Concert",
+                "when": {
+                  "every": "once",
+                  "from": "2026-10-24",
+                  "to": "2026-10-24"
+                },
+                "place": "The Anchor",
+                "about": ""
+              },
+              {
+                "title": "Gym class",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Halloween",
+                "when": {
+                  "every": "year",
+                  "from": "10-31",
+                  "to": "10-31"
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Market",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    6
+                  ]
+                },
+                "to": "13:00",
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Thanksgiving parade",
+                "when": {
+                  "every": "year",
+                  "nth": 4,
+                  "day": 4,
+                  "month": 10
+                },
+                "place": null,
+                "about": ""
+              },
+              {
+                "title": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    3
+                  ]
+                },
+                "place": null,
+                "about": "Theme: films",
+                "cancelled": [
+                  "2026-01-07"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the world's climate, by hand",
+      "steps": [
+        {
+          "ok": true,
+          "seen": {
+            "climate": {
+              "months": {
+                "7": {
+                  "high": 72,
+                  "low": 56,
+                  "rain": 0.1
+                },
+                "10": {
+                  "high": 59,
+                  "low": 47,
+                  "rain": 0.55,
+                  "note": "Fog most mornings"
+                }
+              },
+              "seed": "bayside"
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"climate.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "months are 1–12"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "climate": {
+              "months": {
+                "1": {
+                  "high": 50,
+                  "low": 40,
+                  "rain": 0
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "differences on purpose",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "module": "clock",
+  "version": "2.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "half an hour passes",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 30
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 30
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 30,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "time cannot stand still",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 0
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.minutes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a model moves time at most a day at once",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 1500
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.minutes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a model cannot move a paused clock",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "clock.pause",
+          "schema": 1,
+          "payload": {
+            "paused": true
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 5
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "later that day, by the time of day",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.set",
+          "schema": 1,
+          "payload": {
+            "at": "6:30 PM"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.set",
+            "data": {
+              "minute": 570
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 570,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot turn the clock back",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 120
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clock.set",
+          "schema": 1,
+          "payload": {
+            "at": "2026-01-01T10:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not before the story began",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.set",
+          "schema": 1,
+          "payload": {
+            "at": "2025-12-31T23:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "February has no 30th",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.set",
+          "schema": 1,
+          "payload": {
+            "at": "2026-02-30T09:00"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only by hand or the campaign: pause",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.pause",
+          "schema": 1,
+          "payload": {
+            "paused": true
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a story that begins on a Friday evening",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.begin",
+          "schema": 1,
+          "payload": {
+            "at": "2026-10-02T19:00"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.began",
+            "data": {
+              "at": "2026-10-02T19:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-10-02T19:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "once begun, the beginning stays",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 5
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clock.begin",
+          "schema": 1,
+          "payload": {
+            "at": "2026-10-02T19:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an explicit null is refused",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": null
+          }
+        }
+      ],
+      "expect": "null",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "null",
+            "index": 0,
+            "field": "payload.minutes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "viewers cannot move time",
+      "role": "viewer",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 5
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

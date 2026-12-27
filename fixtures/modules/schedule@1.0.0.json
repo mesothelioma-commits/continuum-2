@@ -1,0 +1,345 @@
+{
+  "module": "schedule",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "schedule",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a call at ten",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "schedule.add",
+          "schema": 1,
+          "payload": {
+            "title": "Call the landlord",
+            "at": "2026-01-01T10:00"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "schedule.added",
+            "data": {
+              "id": "schedule-1",
+              "name": "Call the landlord",
+              "at": "2026-01-01T10:00:00",
+              "detail": "",
+              "status": "pending"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "schedule": {
+            "plans": {
+              "schedule-1": {
+                "id": "schedule-1",
+                "name": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "detail": "",
+                "status": "pending"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a plan needs a real time",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "schedule.add",
+          "schema": 1,
+          "payload": {
+            "title": "Call",
+            "at": "soon"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "it happened",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "schedule.add",
+          "schema": 1,
+          "payload": {
+            "title": "Call",
+            "at": "2026-01-01T09:30"
+          }
+        },
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 40
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "schedule.update",
+          "schema": 1,
+          "payload": {
+            "event": "Call",
+            "status": "done"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "schedule.changed",
+            "data": {
+              "id": "schedule-1",
+              "name": "Call",
+              "at": "2026-01-01T09:30:00",
+              "detail": "",
+              "status": "done"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 40,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "schedule": {
+            "plans": {
+              "schedule-1": {
+                "id": "schedule-1",
+                "name": "Call",
+                "at": "2026-01-01T09:30:00",
+                "detail": "",
+                "status": "done"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot finish it an hour early",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "schedule.add",
+          "schema": 1,
+          "payload": {
+            "title": "Call",
+            "at": "2026-01-01T10:00"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "schedule.update",
+          "schema": 1,
+          "payload": {
+            "event": "Call",
+            "status": "done"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.status"
+          }
+        ]
+      }
+    },
+    {
+      "name": "its time comes as the clock moves",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "schedule.add",
+          "schema": 1,
+          "payload": {
+            "title": "Call",
+            "at": "2026-01-01T09:30"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 30
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 30
+            }
+          },
+          {
+            "type": "schedule.due",
+            "data": {
+              "ids": [
+                "schedule-1"
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 30,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "schedule": {
+            "plans": {
+              "schedule-1": {
+                "id": "schedule-1",
+                "name": "Call",
+                "at": "2026-01-01T09:30:00",
+                "detail": "",
+                "status": "due"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine ticks",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "schedule.tick",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "no such plan",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "schedule.update",
+          "schema": 1,
+          "payload": {
+            "event": "Lunch",
+            "status": "done"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.event"
+          }
+        ]
+      }
+    }
+  ]
+}

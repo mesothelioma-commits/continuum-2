@@ -11,9 +11,16 @@ import { place120 } from './place120.ts';
 import { posture } from './posture.ts';
 import { scene } from './scene.ts';
 import { clothing } from './clothing.ts';
+import { clock200 } from './clock200.ts';
+import { schedule } from './schedule.ts';
+import { calendar } from './calendar.ts';
+import { timer } from './timer.ts';
+import { awaiting } from './awaiting.ts';
+import { environment } from './environment.ts';
 import { op } from './shared.ts';
 
-export { actor, clock, item, item200, place100, place110, place120, posture, scene, clothing, op };
+export { actor, clock, clock200, item, item200, place100, place110, place120, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, op };
+export * as when from './when.ts';
 export * as space from './space.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
 
@@ -35,7 +42,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, actor, place100, place110, place120, item, item200, posture, scene, clothing], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, place100, place110, place120, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [

@@ -31,6 +31,8 @@ const { applyOp } = await load('src/state/ops.js');
 const { emptyState } = await load('src/state/model.js');
 const space = await load('src/state/space.js');
 const physical = await load('src/state/physical.js');
+const { diffMinutes } = await load('src/clock.js');
+const life = await load('src/state/life.js');
 
 // ---- an observation of the legacy state, by names (ids differ between engines) ----
 const byName = (table, id) => (id == null ? null : table?.[id]?.name ?? `?${id}`);
@@ -66,7 +68,36 @@ const OBSERVE = {
     dress: s => Object.fromEntries(Object.values(s.characters).map(c => [c.name, physical.exposure(s, c.id)]).sort()),
     prefs: s => Object.fromEntries(Object.entries(s.dressPrefs ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
     outfits: s => ({ on: !!s.outfitConf?.on, auto: !!s.outfitConf?.auto, tried: Object.keys(s.outfitConf?.tried ?? {}).map(k => byName(s.characters, k)).sort() }),
+    // ---- P06.2 time ----
+    clock: s => ({ now: s.clock.now, paused: !!s.clock.paused, weather: s.clock.weather ?? '' }),
+    plans: s => sortJson(Object.values(s.schedule).map(e => ({ title: e.title, at: e.at, status: e.status, detail: e.detail ?? '' }))),
+    calendar: s => sortJson(Object.values(s.calendar ?? {}).map(e => ({
+        title: e.title, when: e.when, ...(e.from ? { from: e.from } : {}), ...(e.to ? { to: e.to } : {}), place: byName(s.places, e.place), about: e.about ?? '',
+        ...(e.price ? { price: e.price } : {}), ...(e.cancelled?.length ? { cancelled: e.cancelled } : {}),
+    }))),
+    climate: s => { const { seed, ...months } = s.climate ?? {}; return { months, ...(seed ? { seed } : {}) }; },
+    timers: s => (s.timers ?? []).map(t => {
+        const left = diffMinutes(s.clock.now, t.until);
+        return { what: t.what, minutes: t.minutes, until: t.until, ...(t.overAfter != null ? { overAfter: t.overAfter } : {}), done: t.done ?? '', over: t.over ?? '', who: byName(s.characters, t.who), status: left > 0 ? 'running' : t.overAfter != null && -left > t.overAfter ? 'over' : 'done' };
+    }),
+    light: s => Object.fromEntries(Object.values(s.places).filter(p => p.light || p.lightNow).map(p => [p.name, { ...(p.light ? { own: p.light } : {}), ...(p.lightNow ? { now: p.lightNow } : {}) }]).sort()),
+    waits: s => waits(s, false),
+    // The engine's own choice of reply time comes from each engine's record keys: compare its kind, not its minute.
+    waitsChosen: s => waits(s, true),
 };
+function waits(s, chosen) {
+    return sortJson(Object.values(s.awaits ?? {}).map(w => ({
+        who: life.partyName(s, w.who), from: life.partyName(s, w.from), about: w.about, kind: w.kind, since: w.since, status: w.status,
+        ...(chosen ? { fits: fits(w) } : { at: w.at }), due: w.status === 'waiting' && diffMinutes(w.at, s.clock.now) >= 0,
+        ...(w.answeredAt ? { answeredAt: w.answeredAt } : {}), ...(w.how ? { how: w.how } : {}),
+    })));
+}
+/** A reply time of the right kind: at least 40 minutes on; a person's in waking hours (8 AM to 11 PM), a business's in office hours. */
+export function fits(w) {
+    const d = new Date(Date.parse(`${w.at}Z`)), h = d.getUTCHours(), day = d.getUTCDay();
+    if (diffMinutes(w.since, w.at) < 40) return false;
+    return w.kind === 'business' ? day >= 1 && day <= 5 && h >= 9 && h < 17 : h >= 8 && h < 23;
+}
 // Questions about space, asked by names.
 const idOf = (table, name) => Object.values(table).find(r => r.name === name)?.id ?? null;
 const ASK = {
@@ -76,6 +107,7 @@ const ASK = {
     go: (s, q) => space.canTraverse(s, idOf(s.characters, q.who), idOf(s.places, q.to)).answer,
     hands: (s, q) => space.freeHands(s, idOf(s.characters, q.who)).free,
     seats: (s, q) => space.availableSeats(s, idOf(s.places, q.place)).free,
+    light: (s, q) => physical.lightAt(s, idOf(s.places, q.place)),
 };
 
 export function observe(s, keys, asks) {

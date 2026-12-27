@@ -1,0 +1,333 @@
+{
+  "module": "calendar",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "calendar",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "trivia on Tuesdays",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "calendar.add",
+          "schema": 1,
+          "payload": {
+            "title": "Trivia night",
+            "when": "tue",
+            "from": "19:00",
+            "to": "21:00"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "calendar.set",
+            "data": {
+              "id": "calendar-1",
+              "name": "Trivia night",
+              "when": {
+                "every": "week",
+                "days": [
+                  2
+                ]
+              },
+              "from": "19:00",
+              "to": "21:00",
+              "place": null,
+              "about": ""
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "calendar": {
+            "events": {
+              "calendar-1": {
+                "id": "calendar-1",
+                "name": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    2
+                  ]
+                },
+                "from": "19:00",
+                "to": "21:00",
+                "place": null,
+                "about": ""
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a festival is the world's",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "calendar.add",
+          "schema": 1,
+          "payload": {
+            "title": "Harbor Days",
+            "when": "07-18..07-20"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.when"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a date that is not one",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "calendar.add",
+          "schema": 1,
+          "payload": {
+            "title": "Fair",
+            "when": "someday"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.when"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not this week",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "calendar.add",
+          "schema": 1,
+          "payload": {
+            "title": "Trivia night",
+            "when": "tue"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "calendar.update",
+          "schema": 1,
+          "payload": {
+            "event": "Trivia night",
+            "cancel": "2026-01-06"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "calendar.set",
+            "data": {
+              "id": "calendar-1",
+              "name": "Trivia night",
+              "when": {
+                "every": "week",
+                "days": [
+                  2
+                ]
+              },
+              "place": null,
+              "about": "",
+              "cancelled": [
+                "2026-01-06"
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "calendar": {
+            "events": {
+              "calendar-1": {
+                "id": "calendar-1",
+                "name": "Trivia night",
+                "when": {
+                  "every": "week",
+                  "days": [
+                    2
+                  ]
+                },
+                "place": null,
+                "about": "",
+                "cancelled": [
+                  "2026-01-06"
+                ]
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot move it to Wednesdays",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "calendar.add",
+          "schema": 1,
+          "payload": {
+            "title": "Trivia night",
+            "when": "tue"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "calendar.update",
+          "schema": 1,
+          "payload": {
+            "event": "Trivia night",
+            "when": "wed"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "it ends",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "calendar.add",
+          "schema": 1,
+          "payload": {
+            "title": "Trivia night",
+            "when": "tue"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "calendar.update",
+          "schema": 1,
+          "payload": {
+            "event": "Trivia night",
+            "off": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "calendar.removed",
+            "data": {
+              "id": "calendar-1"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "calendar": {
+            "events": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    }
+  ]
+}

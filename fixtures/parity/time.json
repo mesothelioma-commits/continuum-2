@@ -1,0 +1,820 @@
+{
+  "family": "time",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "953b2ca952dde22e",
+  "recorded": [
+    {
+      "name": "the clock moves forward; a model moves it at most a day at once, and not while it is paused",
+      "steps": [
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T09:30:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Advance of 1500 min exceeds the 1440 min limit for automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T10:30:00",
+              "paused": true,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Clock is paused"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"clock.pause\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T15:00:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-02T09:00:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Automatic tracking cannot move the clock backward"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-02T08:00:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-02T21:45:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "time must be a time like 2026-10-05T09:15"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "time must be a time like 2026-10-05T09:15"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Jump of 2115 min exceeds the automatic limit"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "plans become due once, when the clock reaches them, whether it is advanced or set",
+      "steps": [
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "pending",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "pending",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "at must be a time like 2026-10-05T09:15"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "pending",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T20:00:00",
+                "status": "pending",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T20:00:00",
+                "status": "pending",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T20:00:00",
+                "status": "pending",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T10:30:00",
+                "status": "due",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T10:30:00",
+                "status": "due",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Bad event status"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown event \"Lunch\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Gym\" is scheduled for 12:00, 60 min after the story clock. If the story has reached that time, advance the clock first; if it really happened early, approve this."
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T11:05:00",
+              "paused": false,
+              "weather": ""
+            },
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T10:30:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Gym",
+                "at": "2026-01-01T12:00:00",
+                "status": "pending",
+                "detail": ""
+              },
+              {
+                "title": "Taxi",
+                "at": "2026-01-01T11:05:00",
+                "status": "done",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T10:30:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Gym session",
+                "at": "2026-01-01T11:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Taxi",
+                "at": "2026-01-01T11:05:00",
+                "status": "done",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Coffee\" is ambiguous (coffee, coffee-2)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T11:05:00",
+              "paused": true,
+              "weather": ""
+            },
+            "plans": [
+              {
+                "title": "Bus",
+                "at": "2026-01-01T11:10:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "cancelled",
+                "detail": "Rained off"
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T16:00:00",
+                "status": "pending",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T10:30:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Gym session",
+                "at": "2026-01-01T11:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Taxi",
+                "at": "2026-01-01T11:05:00",
+                "status": "done",
+                "detail": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "plans": [
+              {
+                "title": "Bus",
+                "at": "2026-01-01T11:10:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Call the landlord",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T08:00:00",
+                "status": "cancelled",
+                "detail": "Rained off"
+              },
+              {
+                "title": "Coffee",
+                "at": "2026-01-01T16:00:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Dinner",
+                "at": "2026-01-01T10:30:00",
+                "status": "due",
+                "detail": ""
+              },
+              {
+                "title": "Gym session",
+                "at": "2026-01-01T11:00:00",
+                "status": "done",
+                "detail": ""
+              },
+              {
+                "title": "Taxi",
+                "at": "2026-01-01T11:05:00",
+                "status": "done",
+                "detail": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kitchen timers run, are done, and are left too long",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "timers": [
+              {
+                "what": "lasagna",
+                "minutes": 40,
+                "until": "2026-01-01T09:40:00",
+                "overAfter": 15,
+                "done": "bubbling and golden",
+                "over": "burnt at the edges",
+                "who": "Robin",
+                "status": "running"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "timers": [
+              {
+                "what": "lasagna",
+                "minutes": 40,
+                "until": "2026-01-01T09:40:00",
+                "overAfter": 15,
+                "done": "bubbling and golden",
+                "over": "burnt at the edges",
+                "who": "Robin",
+                "status": "running"
+              },
+              {
+                "what": "tea",
+                "minutes": 3,
+                "until": "2026-01-01T09:03:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "done"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "timers": [
+              {
+                "what": "tea",
+                "minutes": 3,
+                "until": "2026-01-01T09:03:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "done"
+              },
+              {
+                "what": "Lasagna",
+                "minutes": 50,
+                "until": "2026-01-01T09:55:00",
+                "overAfter": 15,
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "timers": [
+              {
+                "what": "tea",
+                "minutes": 3,
+                "until": "2026-01-01T09:03:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "done"
+              },
+              {
+                "what": "Lasagna",
+                "minutes": 50,
+                "until": "2026-01-01T09:55:00",
+                "overAfter": 15,
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "over"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "timers": [
+              {
+                "what": "tea",
+                "minutes": 3,
+                "until": "2026-01-01T09:03:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "done"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No timer \"te\" (running: tea)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No timer \"rice\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "timers": [
+              {
+                "what": "timer 2",
+                "minutes": 12,
+                "until": "2026-01-01T10:27:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 3",
+                "minutes": 13,
+                "until": "2026-01-01T10:28:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 4",
+                "minutes": 14,
+                "until": "2026-01-01T10:29:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 5",
+                "minutes": 15,
+                "until": "2026-01-01T10:30:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 6",
+                "minutes": 16,
+                "until": "2026-01-01T10:31:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 7",
+                "minutes": 17,
+                "until": "2026-01-01T10:32:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 8",
+                "minutes": 18,
+                "until": "2026-01-01T10:33:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 9",
+                "minutes": 19,
+                "until": "2026-01-01T10:34:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 10",
+                "minutes": 20,
+                "until": "2026-01-01T10:35:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 11",
+                "minutes": 21,
+                "until": "2026-01-01T10:36:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 12",
+                "minutes": 22,
+                "until": "2026-01-01T10:37:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              },
+              {
+                "what": "timer 13",
+                "minutes": 23,
+                "until": "2026-01-01T10:38:00",
+                "done": "",
+                "over": "",
+                "who": null,
+                "status": "running"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "timers: differences on purpose",
+      "steps": [
+        {
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

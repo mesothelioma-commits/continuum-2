@@ -10,12 +10,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { changeBundle, plan, reduceEvent, runtime, type Bundle, type ModuleEvent, type Operation, type Role, type World } from '@cn2/core';
-import { CATALOG, space } from '../src/index.ts';
+import { CATALOG, space, when } from '../src/index.ts';
 
 const ROOT = new URL('../../../', import.meta.url);
 export const P06_BUNDLE: Bundle = [
-    { id: 'actor', version: '1.0.0' }, { id: 'clock', version: '1.0.0' }, { id: 'place', version: '1.2.0' }, { id: 'item', version: '2.0.0' },
+    { id: 'actor', version: '1.0.0' }, { id: 'clock', version: '2.0.0' }, { id: 'place', version: '1.2.0' }, { id: 'item', version: '2.0.0' },
     { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.0.0' },
+    { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -85,7 +86,38 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             const c = r.select<{ on: boolean; auto: boolean }>('clothing', 'config');
             return { on: c.on, auto: c.auto, tried: Object.keys(r.select<Record<string, unknown>>('clothing', 'tried')).map(a => aname(a)).sort() };
         },
+        clock: () => ({ now: at(), paused: r.select<boolean>('clock', 'paused'), weather: r.select<{ text: string }>('environment', 'weather').text }),
+        plans: () => sortJson(r.select<Array<{ name: string; at: string; status: string; detail: string }>>('schedule', 'all').map(e => ({ title: e.name, at: e.at, status: e.status, detail: e.detail }))),
+        calendar: () => sortJson(r.select<Array<Record<string, unknown> & { name: string; place: string | null; cancelled?: string[] }>>('calendar', 'all').map(e => ({
+            title: e.name, when: e['when'], ...(e['from'] ? { from: e['from'] } : {}), ...(e['to'] ? { to: e['to'] } : {}), place: pname(e.place), about: e['about'],
+            ...(e['price'] ? { price: e['price'] } : {}), ...(e.cancelled?.length ? { cancelled: e.cancelled } : {}),
+        }))),
+        climate: () => r.select('environment', 'climate'),
+        timers: () => r.select<Array<{ what: string; minutes: number; until: string; overAfter?: number; done: string; over: string; who: string | null; status: string }>>('timer', 'at', at()).map(t => ({
+            what: t.what, minutes: t.minutes, until: t.until, ...(t.overAfter !== undefined ? { overAfter: t.overAfter } : {}), done: t.done, over: t.over, who: aname(t.who), status: t.status,
+        })),
+        light: () => {
+            const ls = r.select<Record<string, { own?: string; now?: string }>>('environment', 'lights');
+            return Object.fromEntries(Object.entries(ls).map(([id, l]) => [pname(id), l]).sort());
+        },
+        waits: () => waits(false),
+        waitsChosen: () => waits(true),
     };
+    function at() { return r.select<string>('clock', 'at'); }
+    function waits(chosen: boolean) {
+        type P = { actor: string } | { name: string };
+        const party = (p: P) => ('actor' in p ? aname(p.actor) : p.name);
+        return sortJson(r.select<Array<{ who: P; from: P; about: string; kind: string; since: string; at: string; status: string; answeredAt?: string; how?: string }>>('await', 'all').map(w => ({
+            who: party(w.who), from: party(w.from), about: w.about, kind: w.kind, since: w.since, status: w.status,
+            ...(chosen ? { fits: fits(w) } : { at: w.at }), due: w.status === 'waiting' && when.diffMinutes(w.at, at()) >= 0,
+            ...(w.answeredAt ? { answeredAt: w.answeredAt } : {}), ...(w.how ? { how: w.how } : {}),
+        })));
+    }
+    function fits(w: { at: string; since: string; kind: string }) {
+        const d = new Date(Date.parse(`${w.at}Z`)), h = d.getUTCHours(), day = d.getUTCDay();
+        if (when.diffMinutes(w.since, w.at) < 40) return false;
+        return w.kind === 'business' ? day >= 1 && day <= 5 && h >= 9 && h < 17 : h >= 8 && h < 23;
+    }
     const out: Record<string, unknown> = Object.fromEntries(keys.map(k => [k, OBSERVE[k]!()]));
     if (asks?.length) {
         const items = r.has('item') ? r.select<Array<{ id: string; name: string }>>('item', 'all') : [];
@@ -97,7 +129,8 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
                     : q['q'] === 'hear' ? space.canHear(r, who, find(actors, q['other']!)).answer
                         : q['q'] === 'go' ? space.canTraverse(r, who, find(places, q['to']!)).answer
                             : q['q'] === 'hands' ? space.freeHands(r, who).free
-                                : space.availableSeats(r, find(places, q['place']!)).free;
+                                : q['q'] === 'light' ? space.lightAt(r, find(places, q['place']!))
+                                    : space.availableSeats(r, find(places, q['place']!)).free;
             return { ...q, answer };
         });
     }

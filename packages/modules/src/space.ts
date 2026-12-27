@@ -57,7 +57,14 @@ export function canReach(r: Ask, who: string, item: string): Answer {
     return answer('no', `it is in ${pname(r, where)}, and ${name} is in ${pname(r, at)}`);
 }
 
-/** Can `who` see a person or a thing now? Dark places need the environment module (P06.2); without it, every place is lit. */
+/** How light a place is: its own or this visit's light, else the light of the place it is in; lit outside every place, and without the environment module. */
+export function lightAt(r: Ask, place: string): 'lit' | 'dim' | 'dark' {
+    if (!r.has('environment')) return 'lit';
+    for (const p of r.select<string[]>('place', 'up', place)) { const l = r.select<'lit' | 'dim' | 'dark' | null>('environment', 'lightOf', p); if (l) return l; }
+    return 'lit';
+}
+
+/** Can `who` see a person or a thing now? A dark place needs the environment module; without it, every place is lit. */
 export function canSee(r: Ask, who: string, target: string): Answer {
     const at = placeOf(r, who);
     if (!at) return answer('unknown', 'where they are is not known');
@@ -68,7 +75,7 @@ export function canSee(r: Ask, who: string, target: string): Answer {
         const hidden = r.select<{ chain: Array<{ rel: string; id: string }> }>('item', 'chain', target).chain.find(x => x.rel === 'in' && !showsInside(r, x.id));
         if (hidden) return answer('no', `it is in the ${r.select<{ name: string }>('item', 'get', hidden.id).name}`);
     }
-    const dark = (p: string) => r.has('environment') && r.select<string>('environment', 'lightAt', p) === 'dark';
+    const dark = (p: string) => lightAt(r, p) === 'dark';
     const rel = relation(r, at, where);
     if (rel === 'apart') return answer('no', 'not in the same place');
     if (rel === 'near') {

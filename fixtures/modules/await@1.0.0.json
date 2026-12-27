@@ -1,0 +1,316 @@
+{
+  "module": "await",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "await",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "waiting to hear from the building manager",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "await.add",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "the building manager",
+            "about": "the broken heater",
+            "kind": "business"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "await.added",
+            "data": {
+              "id": "await-2",
+              "who": {
+                "actor": "await-1"
+              },
+              "from": {
+                "name": "the building manager"
+              },
+              "about": "the broken heater",
+              "kind": "business",
+              "since": "2026-01-01T09:00:00",
+              "at": "2026-01-01T10:18:00",
+              "status": "waiting"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "await-1": {
+                "id": "await-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "await": {
+            "waits": {
+              "await-2": {
+                "id": "await-2",
+                "who": {
+                  "actor": "await-1"
+                },
+                "from": {
+                  "name": "the building manager"
+                },
+                "about": "the broken heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "at": "2026-01-01T10:18:00",
+                "status": "waiting"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody waits on themselves",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "await.add",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "robin",
+            "about": "x"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.from"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a reply cannot come before now",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 60
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "await.add",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "from": "Jo",
+            "about": "dinner",
+            "at": "2026-01-01T09:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "she called instead",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "await.add",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "from": "Jo",
+            "about": "dinner"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "await.done",
+          "schema": 1,
+          "payload": {
+            "from": "Jo"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "await.closed",
+            "data": {
+              "id": "await-1",
+              "status": "answered",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "await": {
+            "waits": {
+              "await-1": {
+                "id": "await-1",
+                "who": {
+                  "name": "Sam"
+                },
+                "from": {
+                  "name": "Jo"
+                },
+                "about": "dinner",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "at": "2026-01-01T11:20:00",
+                "status": "answered",
+                "answeredAt": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody is waiting on Jo",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "await.done",
+          "schema": 1,
+          "payload": {
+            "from": "Jo"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.from"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine says they met",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "await.met",
+          "schema": 1,
+          "payload": {
+            "actor": "x"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}
