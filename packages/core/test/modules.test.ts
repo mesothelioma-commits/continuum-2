@@ -175,3 +175,24 @@ test('P05.1 bundle changes: disabling keeps records, enabling restores them, ver
     assert.deepEqual(s.world['m'], { n: 7 }, 'and back down');
     assert.throws(() => changeBundle(cat, s.world, s.dormant, b('m'), b('m', 'nope')));
 });
+
+test('P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched', () => {
+    const leaf = mod('leaf'), mid = mod('mid', '1.0.0', { requires: { leaf: '^1.0.0' } }), root = mod('root', '1.0.0', { requires: { mid: '^1.0.0' } });
+    const shy = mod('shy', '1.0.0', { conflicts: { leaf: '^1.0.0' } });
+    const cat = catalog([leaf, mid, root, shy], b('leaf'));
+    const permutations = <T>(xs: T[]): T[][] => xs.length <= 1 ? [xs] : xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map(p => [x, ...p]));
+    const outcome = (bundle: Bundle) => { const r = resolve(cat, bundle); return r.ok ? `ok:${r.order.join(',')}` : r.problems.map(p => `${p.code}:${p.module}`).sort().join(' '); };
+    // PACK-104, PACK-202: every order of the same request gives the same answer.
+    for (const set of [b('leaf', 'mid', 'root'), b('mid', 'root'), b('leaf', 'shy', 'mid')]) {
+        assert.equal(new Set(permutations([...set]).map(outcome)).size, 1, `order changed the outcome for ${set.map(e => e.id).join(', ')}`);
+    }
+    // PACK-301: a nested gap (root needs mid needs leaf; leaf absent) is refused, not left enabled.
+    assert.equal(outcome(b('root', 'mid')), 'missing_dependency:mid');
+    assert.equal(outcome(b('root')), 'missing_dependency:root');
+    // PACK-302: a conflict declared on one side only is found whichever is listed first.
+    assert.equal(outcome(b('shy', 'leaf')), 'conflict:shy');
+    assert.equal(outcome(b('leaf', 'shy')), 'conflict:shy');
+    // PACK-304: resolving and changing bundles never mutates the caller's entries.
+    const frozen = Object.freeze(b('leaf', 'mid', 'root').map(e => Object.freeze(e)));
+    assert.doesNotThrow(() => { resolve(cat, frozen); changeBundle(cat, {}, {}, [], frozen); });
+});

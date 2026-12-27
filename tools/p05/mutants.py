@@ -57,7 +57,7 @@ def main():
         sys.exit(f'mutants: commit or stash first:\n{dirty}')
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     node = subprocess.run(['node', '-v'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    print(f'commit {head} · node {node}\n')
+    print(f'commit {head}, node {node}\n')
     caught = 0
     for name, rel, old, new in MUTANTS:
         path = ROOT / rel

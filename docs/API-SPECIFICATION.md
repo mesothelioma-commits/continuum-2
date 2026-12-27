@@ -38,7 +38,7 @@ If-Match: "branch-42"
 
 Return 202 with a durable receipt, turn ID, current state and authorized event cursor. Reuse the same receipt for identical retries. Errors include stable code, safe message, trace ID, retryability and row-level details. Use 400 for malformed requests, 401 for expired authentication, 403 or non-disclosing 404 for denied access, 409 for conflicting keys, 412 for stale revisions, 422 for domain refusal and 503 for unavailable dependencies. Never send raw provider errors to players.
 
-### As built (P04)
+### As built (P04, P05)
 
 The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<seq>`, the branch head it was made against) and a `commandId`. A retry with the same id and body answers `{head, duplicate: true}`; the same id with a different body is 409; an old head is 412 with the current head; while a reply is being written a change is 409 `busy`.
 
@@ -53,6 +53,14 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | POST /stories/{id}/lines/{line}/delete | | The line is hidden by an event (undoable) |
 | POST /stories/{id}/undo | `seq` | Undoes that event; aimed at an undo, redoes |
 | POST /stories/{id}/forks | `atSeq`, `makeCurrent` | A new branch from the current one; the parent is unchanged |
+
+| POST /stories/{id}/commands | `ops`: a list of module operations | One event with all their effects, or 422 with `problems` (code, input index, field, candidates) and nothing written |
+| POST /stories/{id}/commands/preview | `expectedHead`, `ops` | The planned events and a single-use `token` (10 minutes); nothing written to the story |
+| POST /stories/{id}/commands/apply | `token` | Commits exactly the previewed events, once, if the head has not moved; otherwise 412 or 422 |
+| POST /stories/{id}/modules | `action` (`install`, `update`, `disable`, `rollback`), `modules` (`id`, optional `version`) | The whole new module set is checked and committed as one event, or 422 with the reasons; owners only |
+| GET /modules | | Every module version this build can run, and the base bundle |
+
+Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).
 
 Open pages receive a `changed` event on the story's stream after each change and reload the view.
 

@@ -35,3 +35,13 @@ Shapes are illustrative. Generate concrete discriminated unions from the registe
 ## Required properties
 
 One live holder per object. No containment cycles. An owner can differ from the holder. Location references resolve. A settled ledger balances per currency. Time advances only through explicit validated causes. A refused action leaves no state change. Physical reactions do not establish consent. Private evidence cannot widen its own audience. Corrections, alternate selection, retries and imports cannot duplicate side effects.
+
+## As built (P05)
+
+The first module system is in code (`packages/core/src/modules.ts`, exemplar modules in `packages/modules`). What exists:
+
+- **One pipeline.** `plan()` serves both preview and commit. It normalizes the batch (1 to 50 operations; explicit nulls, unknown fields, unknown operations, uninstalled modules and wrong schema versions are refused, and every failing index is reported), checks the role against each operation's permissions, plans each operation on a disposable copy of the world, runs hooks and proposals in dependency order, then checks every installed module's invariants. A refusal returns codes (`docs/modules/OPERATIONS.md` lists them per operation); nothing is written.
+- **Authority.** A module emits only events in its own namespace, reads other modules only through selectors of modules it declares (requires or optional), and proposes operations only to those modules. Anything else refuses the batch as `undeclared_write` or `undeclared_read`. Hook and proposal chains that repeat an operation or go deeper than 8 steps are refused as `cycle`.
+- **References.** Operations name things by id or by name. A name that matches two or more records is refused as `ambiguous`, with the candidates; a duplicate label never picks an object.
+- **Previews.** A preview stores the planned event under a single-use token for its author, branch and head (10 minutes). Applying it commits exactly that event, once, only while the branch is still at that head; otherwise the answer is stale or refused and nothing is used up.
+- **Shapes.** Context and results follow the sketch above in spirit; concrete names are in the code. Model access (role `model`) and the authorization epoch in commands arrive with later phases.

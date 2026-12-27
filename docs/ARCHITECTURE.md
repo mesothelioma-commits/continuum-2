@@ -32,7 +32,7 @@ flowchart TD
 | tools/importers | Optional read-only conversion of SillyTavern files and legacy saves to a neutral bundle ([ADR-0002](../decisions/ADR-0002-standalone-app.md)) | Runtime use by the app; writes to any source |
 | packages/contracts | Wire and state schemas, error codes | Runtime host imports |
 | packages/core | Immutable context, command planning, pure reduction | Network, storage, ambient clock |
-| packages/modules/* | Domain contracts and event handlers | Direct cross-domain writes |
+| packages/modules | Domain contracts and event handlers (one package; one file per module since P05) | Direct cross-domain writes; importing another module's file; I/O |
 | packages/application | Use cases and ports | DOM and UI callbacks |
 | packages/persistence | Repository, transactions, migrations, leases | Narrative prompts |
 | packages/intelligence | Context and provider orchestration | Unvalidated commit access |
