@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/test-results
+.git
+scratch
+spikes
+evidence
+fixtures
+handoffs
+registers
+tests
+*.sqlite*
+.env
