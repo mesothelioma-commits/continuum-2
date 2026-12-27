@@ -198,10 +198,14 @@
           "id": "P02.2",
           "action": "Prototype the same streaming story panel in React and Svelte",
           "accept": "accessibility, reconnection and maintenance comparison recorded",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P02/P02.2.md",
+            "evidence/P02/spike-ui.txt",
+            "decisions/ADR-0005-web-client.md"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "b3a16fb771a662c3df2ca6a3fdedf2d3119e6a5d"
         },
         {
           "id": "P02.3",
