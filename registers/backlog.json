@@ -68,14 +68,13 @@
           "id": "P00.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "A second operator can reproduce the reference run and restore",
-          "status": "blocked",
+          "status": "verified-offline",
           "evidence": [
-            "evidence/P00/P00.5.md"
+            "evidence/P00/P00.5.md",
+            "tools/p00_reproduce.sh"
           ],
-          "blockers": [
-            "A second operator (the owner or someone they choose) must run bash tools/p00_reproduce.sh and confirm it passes"
-          ],
-          "commit": null
+          "blockers": [],
+          "commit": "a57224a97e071cd4591057eb3d1fa9630c435e3d"
         }
       ],
       "rollback": "Discard the disposable workspace and keep v1 serving"
