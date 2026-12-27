@@ -1,0 +1,27 @@
+:root { color-scheme: dark; --bg: #16131a; --fg: #f3eae0; --muted: #c9bfb3; --accent: #f0b46a; --line: #3a3340; font: 18px/1.5 Georgia, serif; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+main { max-width: 42rem; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; min-height: 100vh; box-sizing: border-box; }
+h1 { font-size: 1.25rem; margin: 0; }
+.status { min-height: 1.5em; margin: 0; color: var(--accent); }
+.log { flex: 1; display: flex; flex-direction: column; gap: .75rem; }
+.msg { margin: 0; padding: .5rem .75rem; border-left: 3px solid var(--line); }
+.msg.player { border-color: var(--accent); }
+.who { display: block; font-size: .8rem; color: var(--muted); font-family: system-ui, sans-serif; }
+.provisional { opacity: .85; }
+.note { font-size: .8rem; color: var(--muted); font-family: system-ui, sans-serif; margin: .25rem 0 0; }
+.alert { margin: 0; padding: .5rem .75rem; border: 1px solid #ff9a8a; color: #ffd2ca; border-radius: 4px; }
+form { display: grid; gap: .5rem; }
+label { font-family: system-ui, sans-serif; font-size: .9rem; }
+textarea { font: inherit; color: var(--fg); background: #221d27; border: 1px solid var(--line); border-radius: 4px; padding: .5rem; min-height: 4.5rem; }
+button { justify-self: end; font: 600 1rem system-ui, sans-serif; padding: .5rem 1.25rem; border-radius: 4px; border: 0; background: var(--accent); color: #1a1208; cursor: pointer; }
+button:disabled { background: #6b6259; color: #16131a; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #8fc7ff; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bar { display: flex; gap: 1rem; align-items: center; max-width: 42rem; margin: 0 auto; padding: .5rem 1rem; font-family: system-ui, sans-serif; }
+.bar a { color: var(--fg); font-weight: 700; margin-right: auto; }
+.stack { display: grid; gap: .5rem; }
+input { font: inherit; color: var(--fg); background: #221d27; border: 1px solid var(--line); border-radius: 4px; padding: .5rem; }
+button.quiet { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.stories { padding-left: 1.25rem; }
+.stories a { color: var(--accent); }
+.msg.player.provisional { border: 0; padding: 0 0 .5rem; }

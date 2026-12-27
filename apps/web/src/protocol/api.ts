@@ -1,0 +1,37 @@
+// The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
+// CSRF token. Responses are checked against the shared contracts.
+import { PROTOCOL, ErrorBody, Me, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
+import type { z } from 'zod';
+
+export class ApiError extends Error {
+    status: number;
+    body: (ErrorBody & Record<string, unknown>) | null;
+    constructor(status: number, body: (ErrorBody & Record<string, unknown>) | null) {
+        super(body?.message ?? `HTTP ${status}`);
+        this.status = status;
+        this.body = body;
+    }
+}
+
+let csrf = '';
+export const setCsrf = (token: string) => { csrf = token; };
+
+export async function call<T>(method: string, path: string, schema: z.ZodType<T> | null, body?: unknown): Promise<T> {
+    const headers: Record<string, string> = { 'x-cn2-protocol': `${PROTOCOL.major}.${PROTOCOL.minor}` };
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    if (method !== 'GET' && csrf) headers['x-cn2-csrf'] = csrf;
+    const r = await fetch(`/api/v2${path}`, { method, headers, credentials: 'same-origin', ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
+    if (r.status === 426) { location.reload(); throw new ApiError(426, null); }
+    const json: unknown = r.status === 204 ? null : await r.json().catch(() => null);
+    if (!r.ok) {
+        const parsed = ErrorBody.passthrough().safeParse(json);
+        throw new ApiError(r.status, parsed.success ? (parsed.data as ErrorBody & Record<string, unknown>) : null);
+    }
+    return schema ? schema.parse(json) : (json as T);
+}
+
+export const me = () => call('GET', '/me', Me);
+export const signIn = async (input: SignIn) => { const m = await call('POST', '/sessions', Me, input); setCsrf(m.csrf); return m; };
+export const signOut = () => call('DELETE', '/sessions/current', null);
+export const listStories = () => call('GET', '/stories', StoryList);
+export const createStory = (title: string) => call('POST', '/stories', StorySummary, { title });

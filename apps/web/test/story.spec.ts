@@ -1,0 +1,145 @@
+// P03.4 in a real browser against the real server: type a turn, watch the mock reply stream as unsaved text, see
+// it committed once. Reconnects (dropped network, reload, a second browser) show the same reply exactly once.
+import { test, expect, type Page, type Browser } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import net from 'node:net';
+
+/** A relay between browser and server that the tests can cut (every open connection dropped, new ones refused) and restore. */
+function relay(listenPort: number, targetPort: number) {
+    const sockets = new Set<net.Socket>();
+    let cut = false;
+    const server = net.createServer(client => {
+        if (cut) { client.destroy(); return; }
+        const upstream = net.connect(targetPort, '127.0.0.1');
+        for (const s of [client, upstream]) { sockets.add(s); s.on('close', () => sockets.delete(s)); s.on('error', () => {}); }
+        client.pipe(upstream).pipe(client);
+    });
+    return {
+        start: () => new Promise<void>(r => server.listen(listenPort, '127.0.0.1', () => r())),
+        stop: () => new Promise<void>(r => { for (const s of sockets) s.destroy(); server.close(() => r()); }),
+        cut: () => { cut = true; for (const s of sockets) s.destroy(); },
+        restore: () => { cut = false; },
+        url: `http://127.0.0.1:${listenPort}`,
+    };
+}
+const net1 = relay(5291, 5290);
+test.beforeAll(() => net1.start());
+test.afterAll(() => net1.stop());
+
+const REPLY = 'Robin sets the mug down, glances at the clock and smiles. "Five minutes, then we go," she says, already reaching for her coat.';
+
+async function signIn(page: Page, name: string, base = '') {
+    await page.goto(`${base}/`);
+    await page.getByLabel('Name').fill(name);
+    await page.getByLabel('Password').fill(`${name} long password`);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('heading', { name: 'Your stories' })).toBeVisible();
+}
+async function newStory(page: Page, title: string) {
+    await page.getByLabel('New story title').fill(title);
+    await page.getByRole('button', { name: 'Start story' }).click();
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('');
+}
+async function send(page: Page, text: string) {
+    await page.getByLabel('Your turn').fill(text);
+    await page.getByLabel('Your turn').press('Enter');
+    await expect(page.getByTestId('pending')).toContainText('Writing… not saved yet');
+}
+const messages = (page: Page) => page.getByTestId('message');
+async function expectCommittedOnce(page: Page, player: string) {
+    await expect(page.getByTestId('pending')).toHaveCount(0, { timeout: 15_000 });
+    await expect(messages(page)).toHaveText([`You${player}`, `Narrator${REPLY}`]);
+}
+async function secondBrowser(browser: Browser, name: string, url: string) {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await signIn(page, name);
+    await page.goto(url);
+    return { ctx, page };
+}
+
+test('a turn streams as unsaved text, then is saved once; the draft clears', async ({ page }) => {
+    await signIn(page, 'Alex');
+    await newStory(page, 'Harbor one');
+    await send(page, 'I take the mug.');
+    await expect(page.getByTestId('pending')).toContainText('glances');
+    await expectCommittedOnce(page, 'I take the mug.');
+    await expect(page.getByLabel('Your turn')).toHaveValue('');
+    await page.reload(); // a page loaded after the save shows it once too
+    await expect(page.getByRole('status')).toHaveText('');
+    await expect(messages(page)).toHaveText([`YouI take the mug.`, `Narrator${REPLY}`]);
+});
+
+test('a dropped network mid-reply: the panel says offline, reconnects, and shows the reply exactly once', async ({ page }) => {
+    await signIn(page, 'Alex', net1.url);
+    await newStory(page, 'Harbor two');
+    await send(page, 'I wait.');
+    await expect(page.getByTestId('pending')).toContainText('glances');
+    net1.cut();
+    await expect(page.getByRole('status')).toContainText('Offline', { timeout: 10_000 });
+    await page.waitForTimeout(1500); // words keep arriving on the server meanwhile
+    net1.restore();
+    await expect(page.getByRole('status')).toHaveText('', { timeout: 10_000 });
+    await expectCommittedOnce(page, 'I wait.');
+});
+
+test('a reload mid-reply resumes the same reply and saves it once', async ({ page }) => {
+    await signIn(page, 'Alex');
+    await newStory(page, 'Harbor three');
+    await send(page, 'I look at the clock.');
+    await expect(page.getByTestId('pending')).toContainText('glances');
+    await page.reload();
+    await expect(page.getByTestId('pending')).toContainText('glances');
+    await expectCommittedOnce(page, 'I look at the clock.');
+});
+
+test('a second browser opened mid-reply follows the same reply, and both show it once', async ({ page, browser }) => {
+    await signIn(page, 'Alex');
+    await newStory(page, 'Harbor four');
+    await send(page, 'I put on my coat.');
+    await expect(page.getByTestId('pending')).toContainText('glances');
+    const other = await secondBrowser(browser, 'Alex', page.url());
+    await expect(other.page.getByTestId('pending')).toContainText('glances');
+    await expectCommittedOnce(page, 'I put on my coat.');
+    await expectCommittedOnce(other.page, 'I put on my coat.');
+    await expect(other.page.getByRole('button', { name: 'Send' })).toBeDisabled(); // nothing typed there
+    await other.ctx.close();
+});
+
+test('another account opening the story\'s address sees only "not found"', async ({ page, browser }) => {
+    await signIn(page, 'Alex');
+    await newStory(page, 'Private harbor');
+    const other = await secondBrowser(browser, 'Blair', page.url());
+    await expect(other.page.getByRole('heading', { name: 'Story not found' })).toBeVisible();
+    await expect(other.page.getByText('Private harbor')).toHaveCount(0);
+    await other.ctx.close();
+});
+
+test('a draft written offline survives a reload and is sent once back online', async ({ page }) => {
+    await signIn(page, 'Alex', net1.url);
+    await newStory(page, 'Harbor five');
+    net1.cut();
+    await expect(page.getByRole('status')).toContainText('Offline', { timeout: 10_000 });
+    await page.getByLabel('Your turn').fill('Written while offline.');
+    await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
+    net1.restore();
+    await page.reload();
+    await expect(page.getByLabel('Your turn')).toHaveValue('Written while offline.');
+    await expect(page.getByRole('status')).toHaveText('', { timeout: 10_000 });
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expectCommittedOnce(page, 'Written while offline.');
+});
+
+test('axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming', async ({ page }) => {
+    const axe = async () => (await new AxeBuilder({ page }).analyze()).violations.map(v => `${v.id}: ${v.nodes.length}`);
+    await page.goto('/');
+    await expect(page.getByLabel('Name')).toBeVisible();
+    expect(await axe()).toEqual([]);
+    await signIn(page, 'Alex');
+    expect(await axe()).toEqual([]);
+    await newStory(page, 'Harbor six');
+    expect(await axe()).toEqual([]);
+    await send(page, 'Hello.');
+    expect(await axe()).toEqual([]);
+});
