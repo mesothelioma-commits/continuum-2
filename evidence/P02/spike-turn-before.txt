@@ -1,0 +1,30 @@
+TAP version 13
+# node:internal/modules/esm/resolve:274
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<repo>\\spikes\\turn\\src\\checker.ts' imported from <repo>\\spikes\\turn\\test\\gameplay.test.ts
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file://<repo>/spikes/turn/src/checker.ts'
+# }
+# Node.js v22.19.0
+# Subtest: spikes\\turn\\test\\gameplay.test.ts
+not ok 1 - spikes\\turn\\test\\gameplay.test.ts
+  ---
+  duration_ms: 137.205
+  type: 'test'
+  location: '<repo>\\spikes\\turn\\test\\gameplay.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.5931

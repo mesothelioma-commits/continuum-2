@@ -1,0 +1,54 @@
+// The repair policy of the staged turn (docs/TURN-CONTRACT.md, step 4; CLAUDE.md invariant 6). A checker, model or
+// rule, returns verdicts; this decides which may change the reply. Only a contradicted verdict with a citation and an
+// exact span edits. A verdict's note is never read. Every edit is a diff that reverses.
+
+export type Citation = { fact: string; value: string; at: string; audience: string; revision: string };
+export type Span = { start: number; end: number; text: string };
+export type Verdict = {
+    claimId: string;
+    verdict: 'consistent' | 'unknown' | 'contradicted';
+    citation?: Citation;
+    span?: Span;
+    replacement?: string;
+    note?: string;
+};
+export type Diff = { claimId: string; start: number; end: number; before: string; after: string; citation: Citation };
+export type Veto = { claimId: string; reason: string };
+
+export function applyVerdicts(text: string, verdicts: Verdict[]): { text: string; applied: Diff[]; vetoed: Veto[] } {
+    const vetoed: Veto[] = [];
+    const edits: Diff[] = [];
+    for (const v of verdicts) {
+        if (v.replacement === undefined) continue; // a verdict that proposes no edit
+        if (v.verdict !== 'contradicted') { vetoed.push({ claimId: v.claimId, reason: `a ${v.verdict} verdict may not edit` }); continue; }
+        if (!v.citation || !v.citation.fact || !v.citation.at || !v.citation.revision) { vetoed.push({ claimId: v.claimId, reason: 'no citation of the fact, its time and revision' }); continue; }
+        const s = v.span;
+        if (!s || s.start < 0 || s.end > text.length || s.start >= s.end || text.slice(s.start, s.end) !== s.text) {
+            vetoed.push({ claimId: v.claimId, reason: 'the span does not match the text' });
+            continue;
+        }
+        if (edits.some(d => s.start < d.end && d.start < s.end)) { vetoed.push({ claimId: v.claimId, reason: 'overlaps another edit' }); continue; }
+        edits.push({ claimId: v.claimId, start: s.start, end: s.end, before: s.text, after: v.replacement, citation: v.citation });
+    }
+    // Applied from the end so earlier offsets stay valid; each diff records its place in the edited text.
+    let out = text;
+    const applied: Diff[] = [];
+    let shift = 0;
+    for (const d of [...edits].sort((a, b) => a.start - b.start)) {
+        const start = d.start + shift;
+        out = out.slice(0, start) + d.after + out.slice(start + d.before.length);
+        applied.push({ ...d, start, end: start + d.after.length });
+        shift += d.after.length - d.before.length;
+    }
+    return { text: out, applied, vetoed };
+}
+
+/** The text before the diffs (each diff's start and end are its place in the edited text). */
+export function undoDiffs(text: string, applied: Diff[]): string {
+    let out = text;
+    for (const d of [...applied].sort((a, b) => b.start - a.start)) {
+        if (out.slice(d.start, d.end) !== d.after) throw new Error(`diff ${d.claimId} no longer matches the text`);
+        out = out.slice(0, d.start) + d.before + out.slice(d.end);
+    }
+    return out;
+}

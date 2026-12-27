@@ -1,0 +1,40 @@
+# One turn: staged contract, identities, import boundary and trace
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md) · Proposed in P02 ([ADR-0002](../decisions/ADR-0002-standalone-app.md)); proven by the spike in spikes/turn; pinned at the P02 gate
+
+## Identities
+
+Every id is random and never derived from text. Text hashes are stored beside ids for import matching only.
+
+| Id | Names | Changes when |
+| --- | --- | --- |
+| conversationId | one story chat | never |
+| branchId | one line of history in a conversation | a fork |
+| messageId | one place in a branch (a player line or a reply) | never; edits and alternatives are revisions of it |
+| revisionId | one text of one message: generated, edited, repaired or imported | each new text; the previous one is kept |
+| attemptId | one generation attempt, committed or discarded | each send, regenerate or continue |
+| operationId | one state change | never; a retry reuses it |
+| commandId | one request from a client | never; a retry sends the same one and gets the same receipt |
+
+The branch head is the latest committed revision. Every write names the head it expects. A write against an older head is refused with the current head (412), never applied.
+
+## The staged turn
+
+1. **Accept.** The client sends `{commandId, branchId, expectedHead, text}`. A known commandId returns its receipt and does nothing else.
+2. **Attempt.** An attempt is recorded with its base head. Streaming text is shown as provisional; nothing irreversible happens while it streams.
+3. **Stage.** The reply is read as ordered beats. Each beat carries its proposed operations and the claims its words make. The clock is resolved first: beat *i* happens at the start time plus every advance before it, so an event due at 10:00 is due from the beat that reaches 10:00. A plan, promise or hypothetical is not a time jump.
+4. **Check.** Each claim is judged against the facts at its own beat's time, for its audience. A verdict is `consistent`, `unknown` or `contradicted`. Only `contradicted` may propose an edit, and only with a citation (the fact or invariant, its time, its audience and source revision) and the exact span. A consistent or unknown verdict that carries an edit is refused. Explanatory text never triggers a change. A character may lie, guess or speak of the past: a spoken claim is not a canonical fact, and a past time named as past is not checked as current.
+5. **Commit.** One transaction writes the selected revision (the original stays, any repair is a reversible diff), the operations, the events they consume and the new head, only if the head is still the attempt's base. Otherwise the attempt is discarded as stale.
+6. **After.** Background work goes through an outbox keyed by attempt. Each job checks the head when it runs, and a job from a discarded or superseded attempt does nothing.
+
+**Recovery.** An attempt is `planned`, `generated`, `committed` or `discarded`. On restart a committed attempt is never redone; a generated one is checked and committed or discarded; a planned one is retried with the same attemptId and operationIds. A retried command after a crash returns the receipt of the one commit.
+
+**Undo.** Undoing a commit restores the previous head: the state and the selected text together.
+
+## Import boundary
+
+The importer reads SillyTavern files and legacy saves read-only and writes a versioned neutral bundle: conversations, branches, messages with every revision and its source lineage (file, position, legacy id if any, text hash), operations with their legacy turn keys, assets with fingerprints. Matching never uses position or text alone. An uncertain match is quarantined for review. Importing the same bundle twice changes nothing.
+
+## Trace
+
+Each turn records, by attemptId: queue wait, retrieval, prompt assembly, first token, last token, staging, each check (claim, verdict, citation), each repair or veto, commit, and each background job's start, end and outcome. Context selection records each fact id included or left out, with the reason. Times are per stage, never summed across attempts.

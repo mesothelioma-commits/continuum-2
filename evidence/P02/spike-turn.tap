@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: G01: consistent and unknown verdicts cannot delete a line; contradicted needs a citation and the exact span
+ok 1 - G01: consistent and unknown verdicts cannot delete a line; contradicted needs a citation and the exact span
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: G02: arrival and greeting survive a jump to Tuesday 11:00; a plan alone leaves the clock
+ok 2 - G02: arrival and greeting survive a jump to Tuesday 11:00; a plan alone leaves the clock
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: G03: 09:45 to 10:20 across a 10:00 call keeps the dialing, completes once and advances 35 minutes
+ok 3 - G03: 09:45 to 10:20 across a 10:00 call keeps the dialing, completes once and advances 35 minutes
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: G03: a crash afterGenerate and a retry of the same command give one commit
+ok 4 - G03: a crash afterGenerate and a retry of the same command give one commit
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: G03: a crash beforeCommit and a retry of the same command give one commit
+ok 5 - G03: a crash beforeCommit and a retry of the same command give one commit
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: G03: a crash afterCommit and a retry of the same command give one commit
+ok 6 - G03: a crash afterCommit and a retry of the same command give one commit
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: G04: 15:01 plus 40 minutes: the current reference becomes 15:41, the historical one stays, undo restores state and prose
+ok 7 - G04: 15:01 plus 40 minutes: the current reference becomes 15:41, the historical one stays, undo restores state and prose
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: a send that names an old head is refused and leaves the branch as it was
+ok 8 - a send that names an old head is refused and leaves the branch as it was
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 475.4523
