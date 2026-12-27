@@ -303,10 +303,14 @@
           "id": "P03.4",
           "action": "Implement a minimal story input and streamed mock response",
           "accept": "browser reconnect shows the same response once",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P03/P03.4.md",
+            "evidence/P03/P03.4-browser.txt",
+            "evidence/P03/P03.4-server.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "ab82595d763c0a3c78312d377146977eeb373b4b"
         },
         {
           "id": "P03.5",

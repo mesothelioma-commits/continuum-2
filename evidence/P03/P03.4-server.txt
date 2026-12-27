@@ -1,0 +1,9 @@
+✔ a turn streams provisional words, then commits the player line and the reply together, once
+✔ reconnecting from the last event seen shows the rest of the reply exactly once; after the commit, only the commit
+✔ a repeated command returns the same attempt; a second command while a reply runs is busy; a stale head is refused
+✔ another account can neither follow nor write to the story; a viewer can follow but not write
+✔ a server stopped mid-reply discards the attempt on its next start and hands the player's text back
+✔ a clean stop records a running reply as interrupted before storage closes
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
