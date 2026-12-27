@@ -9,7 +9,8 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { loadConfig } from '../src/config.ts';
 import { buildApp } from '../src/app.ts';
-import { ErrorBody } from '@cn2/contracts';
+import { ErrorBody, Me } from '@cn2/contracts';
+import { openStore, MIGRATIONS, SCHEMA_VERSION } from '@cn2/persistence';
 
 const MAIN = join(import.meta.dirname, '..', 'src', 'main.ts');
 const tmp = () => mkdtempSync(join(tmpdir(), 'cn2-boot-'));
@@ -76,7 +77,7 @@ test('fresh boot: an empty data folder, no AI secrets, no SillyTavern: ready, mi
         assert.ok(!env.some(k => /KEY|TOKEN|SECRET|OPENAI|VENICE|ANTHROPIC|SILLY|ST_/i.test(k)), env.join(','));
         const ready = await fetch(`${b.base}/health/ready`);
         assert.equal(ready.status, 200);
-        assert.deepEqual(await ready.json(), { status: 'ok', checks: { storage: { ok: true, detail: 'schema version 1' } } });
+        assert.deepEqual(await ready.json(), { status: 'ok', checks: { storage: { ok: true, detail: `schema version ${SCHEMA_VERSION}` } } });
         assert.equal((await fetch(`${b.base}/health/live`)).status, 200);
         const caps = await (await fetch(`${b.base}/api/v2/capabilities`)).text();
         assert.deepEqual(JSON.parse(caps), { protocol: { major: 2, minor: 0 }, build: 'dev', providers: [] });
@@ -100,7 +101,7 @@ test('a second boot on the same data folder applies nothing again and is ready',
         assert.equal((await fetch(`${b.base}/health/ready`)).status, 200);
     } finally { await stop(b); }
     const db = new DatabaseSync(join(dir, 'continuum.sqlite'));
-    assert.deepEqual(db.prepare('SELECT id, name FROM schema_migrations').all().map(r => ({ ...r })), [{ id: 1, name: 'installation' }]);
+    assert.deepEqual(db.prepare('SELECT id, name FROM schema_migrations').all().map(r => ({ ...r })), MIGRATIONS.map(m => ({ id: m.id, name: m.name })));
     db.close();
 });
 
@@ -113,7 +114,7 @@ test('a database from a newer build is refused at startup (exit 3) and left unch
     db.close();
     const r = await exitOf({ CN2_DATA_DIR: dir, CN2_PORT: '0' });
     assert.equal(r.code, 3);
-    assert.match(r.out, /schema version 99, newer than this build's 1/);
+    assert.match(r.out, new RegExp(`schema version 99, newer than this build's ${SCHEMA_VERSION}`));
     db = new DatabaseSync(file);
     assert.equal((db.prepare('SELECT MAX(id) AS v FROM schema_migrations').get() as { v: number }).v, 99);
     db.close();
@@ -130,7 +131,10 @@ test('two installations keep separate databases', async () => {
 });
 
 test('readiness reports storage trouble as 503, and an old page is told to reload (426)', async () => {
-    const app = buildApp({ build: 't', logLevel: 'silent', storage: { check: async () => ({ ok: false, detail: 'storage unavailable' }) } });
+    const store = openStore(join(tmp(), 'c.sqlite'));
+    store.migrate(new Date());
+    const ports = { accounts: store.accounts, sessions: store.sessions, stories: store.stories, ids: { next: () => 'x' }, clock: { now: () => new Date() } };
+    const app = buildApp({ build: 't', logLevel: 'silent', ports, storage: { check: async () => ({ ok: false, detail: 'storage unavailable' }) } });
     const r = await app.inject('/health/ready');
     assert.equal(r.statusCode, 503);
     assert.equal(r.json().status, 'not-ready');
@@ -140,4 +144,29 @@ test('readiness reports storage trouble as 503, and an old page is told to reloa
     const same = await app.inject({ url: '/api/v2/capabilities', headers: { 'x-cn2-protocol': '2.7' } });
     assert.equal(same.statusCode, 200);
     await app.close();
+});
+
+test('the owner creates an account with the admin tool, then signs in to the running server', async () => {
+    const dir = tmp();
+    const ADMIN = join(import.meta.dirname, '..', 'src', 'admin.ts');
+    const run = (name: string, password: string) => new Promise<{ code: number | null; out: string }>(r => {
+        const c = spawn(process.execPath, [ADMIN, 'create-account', name], { env: bareEnv({ CN2_DATA_DIR: dir }), stdio: ['pipe', 'pipe', 'pipe'] });
+        let out = '';
+        c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { out += d; });
+        c.on('exit', code => r({ code, out }));
+        c.stdin.end(`${password}\n`);
+    });
+    assert.equal((await run('Owner', 'short')).code, 2, 'password too short');
+    const made = await run('Owner', 'a long enough password');
+    assert.equal(made.code, 0, made.out);
+    assert.equal((await run('owner', 'another long password')).code, 1, 'names are unique regardless of case');
+    const b = await boot({ CN2_DATA_DIR: dir });
+    try {
+        const r = await fetch(`${b.base}/api/v2/sessions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Owner', password: 'a long enough password' }) });
+        assert.equal(r.status, 201);
+        const cookie = r.headers.get('set-cookie')!.split(';')[0]!;
+        const me = Me.parse(await (await fetch(`${b.base}/api/v2/me`, { headers: { cookie } })).json());
+        assert.equal(me.name, 'Owner');
+        assert.ok(!b.lines.join('\n').includes('a long enough password'));
+    } finally { await stop(b); }
 });

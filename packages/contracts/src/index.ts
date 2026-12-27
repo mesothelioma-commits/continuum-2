@@ -9,7 +9,8 @@ export const Id = z.uuid();
 export type Id = z.infer<typeof Id>;
 
 export const ErrorCode = z.enum([
-    'malformed', 'unauthenticated', 'not-found', 'conflict', 'busy', 'stale', 'refused', 'unavailable', 'upgrade-required', 'internal',
+    'malformed', 'unauthenticated', 'forbidden', 'not-found', 'conflict', 'busy', 'stale', 'refused', 'rate-limited', 'unavailable',
+    'upgrade-required', 'internal',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -32,3 +33,21 @@ export type Capabilities = z.infer<typeof Capabilities>;
 
 export const Health = z.object({ status: z.enum(['ok', 'not-ready']), checks: z.record(z.string(), z.object({ ok: z.boolean(), detail: z.string().optional() })) });
 export type Health = z.infer<typeof Health>;
+
+// Sessions (P03.3). A browser signs in with a name and password and gets an HttpOnly session cookie; writes also
+// carry the session's CSRF token in the X-CN2-CSRF header.
+export const AccountName = z.string().trim().min(2).max(40).regex(/^[\p{L}\p{N} ._-]+$/u, 'letters, numbers, spaces, dots, dashes and underscores');
+export const SignIn = z.object({ name: AccountName, password: z.string().min(1).max(200) });
+export type SignIn = z.infer<typeof SignIn>;
+export const Me = z.object({ accountId: Id, name: z.string(), csrf: z.string() });
+export type Me = z.infer<typeof Me>;
+
+// Stories. Only members see a story; to anyone else it does not exist (404, never 403).
+export const StoryRole = z.enum(['owner', 'player', 'viewer']);
+export type StoryRole = z.infer<typeof StoryRole>;
+export const CreateStory = z.object({ title: z.string().trim().min(1).max(120) });
+export type CreateStory = z.infer<typeof CreateStory>;
+export const StorySummary = z.object({ id: Id, title: z.string(), role: StoryRole, createdAt: z.iso.datetime() });
+export type StorySummary = z.infer<typeof StorySummary>;
+export const StoryList = z.object({ stories: z.array(StorySummary) });
+export type StoryList = z.infer<typeof StoryList>;

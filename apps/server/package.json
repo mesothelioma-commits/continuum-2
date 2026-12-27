@@ -17,5 +17,8 @@
   },
   "scripts": {
     "start": "node src/main.ts"
+  },
+  "devDependencies": {
+    "@cn2/testkit": "0.0.0"
   }
 }

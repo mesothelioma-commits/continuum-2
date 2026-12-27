@@ -3,7 +3,9 @@
 //   CN2_DATA_DIR=/abs/path node apps/server/src/main.ts
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { openStore } from '@cn2/persistence';
+import { mockProvider } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
 import { buildApp } from './app.ts';
 
@@ -27,7 +29,11 @@ try {
     process.exit(3);
 }
 
-const app = buildApp({ build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy });
+const app = buildApp({
+    build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
+    ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, ids: { next: randomUUID }, clock: { now: () => new Date() } },
+    providers: config.mockProvider ? [mockProvider()] : [],
+});
 let stopping = false;
 async function stop(signal: string) {
     if (stopping) return;

@@ -13,9 +13,12 @@ export const ConfigSchema = z.object({
     CN2_LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     CN2_TRUST_PROXY: bool.default(false),
     CN2_PUBLIC_ORIGIN: z.url().optional(),
+    CN2_SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    CN2_MOCK_PROVIDER: bool.default(false),
 });
 export type Config = Readonly<{
     dataDir: string; host: string; port: number; logLevel: z.infer<typeof ConfigSchema>['CN2_LOG_LEVEL']; trustProxy: boolean; publicOrigin: string | null;
+    sessionDays: number; mockProvider: boolean;
 }>;
 
 export type ConfigResult = { ok: true; config: Config } | { ok: false; problems: string[] };
@@ -28,5 +31,5 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
     const problems = [...unknown, ...(r.success ? [] : r.error.issues.map(i => `${i.path.join('.')}: ${i.message}`))];
     if (!r.success || problems.length) return { ok: false, problems };
     const c = r.data;
-    return { ok: true, config: Object.freeze({ dataDir: c.CN2_DATA_DIR, host: c.CN2_LISTEN_HOST, port: c.CN2_PORT, logLevel: c.CN2_LOG_LEVEL, trustProxy: c.CN2_TRUST_PROXY, publicOrigin: c.CN2_PUBLIC_ORIGIN ?? null }) };
+    return { ok: true, config: Object.freeze({ dataDir: c.CN2_DATA_DIR, host: c.CN2_LISTEN_HOST, port: c.CN2_PORT, logLevel: c.CN2_LOG_LEVEL, trustProxy: c.CN2_TRUST_PROXY, publicOrigin: c.CN2_PUBLIC_ORIGIN ?? null, sessionDays: c.CN2_SESSION_DAYS, mockProvider: c.CN2_MOCK_PROVIDER }) };
 }
