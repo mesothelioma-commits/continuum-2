@@ -281,7 +281,7 @@
           "id": "P03.2",
           "action": "Add environment validation, local Compose and isolated database",
           "accept": "fresh boot and readiness check pass without AI secrets",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -290,10 +290,14 @@
           "id": "P03.3",
           "action": "Wire request identity, authorization, telemetry and mock provider",
           "accept": "two accounts cannot read each other's stories",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P03/P03.3.md",
+            "evidence/P03/P03.3-tests.txt",
+            "apps/server/test/identity.test.ts"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "41b51e690f1f9a0cf235a7ac44eaa2531356c1a1"
         },
         {
           "id": "P03.4",
