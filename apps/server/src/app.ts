@@ -7,8 +7,10 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { PROTOCOL, CreateStory, Id, SignIn, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList } from '@cn2/contracts';
-import { createStory, listStories, readStory, resolveSession, type Context, type Ports, type Provider, type StorageProbe } from '@cn2/application';
+import { PROTOCOL, CreateStory, Id, SendTurn, SignIn, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt } from '@cn2/contracts';
+import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { existsSync } from 'node:fs';
+import fastifyStatic from '@fastify/static';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
 
 export type AppDeps = Readonly<{
@@ -21,6 +23,10 @@ export type AppDeps = Readonly<{
     publicOrigin?: string | null;
     sessionDays?: number;
     logStream?: { write(line: string): void };
+    /** The built web app (apps/web/dist), served at /. */
+    webRoot?: string | null;
+    /** Seconds between keep-alive comments on event streams. */
+    heartbeatSeconds?: number;
 }>;
 
 const STATUS: Record<ErrorCode, number> = {
@@ -155,7 +161,83 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         return story ?? fail(reply, 'not-found', NOT_FOUND);
     });
 
-    app.setNotFoundHandler((_req, reply) => fail(reply, 'not-found', NOT_FOUND));
+    // Turns and the event stream (P03.4). Replies are written by the server and keep going if a tab disconnects;
+    // every tab follows the story's numbered events and resumes from the last one it saw (ADR-0003 points 2, 3, 6).
+    const subscribers = new Map<string, Set<(e: StoredEvent) => void>>();
+    const publish = (storyId: string) => (e: StoredEvent) => { for (const f of subscribers.get(storyId) ?? []) f(e); };
+    const running = new Map<string, { ac: AbortController; done: Promise<unknown> }>();
+    const start = (storyId: string, attemptId: string, playerText: string, provider: Provider) => {
+        const ac = new AbortController();
+        const done = runAttempt(p, provider, storyId, attemptId, playerText, publish(storyId), ac.signal)
+            .catch(err => app.log.error({ attemptId, err: { message: (err as Error).message } }, 'attempt could not be settled'))
+            .finally(() => running.delete(attemptId));
+        running.set(attemptId, { ac, done });
+    };
+    for (const u of p.turns.unfinished()) publish(u.storyId)(p.turns.discard(u.storyId, u.attemptId, 'interrupted')); // left by a stopped server
+    // Stopping: cancel running replies and wait until each is recorded as discarded, before storage closes.
+    app.addHook('onClose', async () => {
+        const all = [...running.values()];
+        for (const r of all) r.ac.abort(new Error('server stopping'));
+        await Promise.all(all.map(r => r.done));
+    });
+
+    app.get<{ Params: { id: string } }>('/api/v2/stories/:id/view', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const view = Id.safeParse(req.params.id).success ? viewStory(ctx, p, req.params.id) : null;
+        return view ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.post<{ Params: { id: string } }>('/api/v2/stories/:id/turns', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const body = SendTurn.safeParse(req.body);
+        if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
+        if (!body.success) return fail(reply, 'malformed', 'A turn needs some text.');
+        const provider = deps.providers?.[0];
+        if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
+        const r = sendTurn(ctx, p, req.params.id, body.data);
+        switch (r.kind) {
+            case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
+            case 'refused': return fail(reply, 'refused', r.reason);
+            case 'busy': return reply.code(409).send({ ...errorBody('busy', 'A reply is being written.', String(req.id), true), attemptId: r.attemptId });
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: r.head });
+            case 'accepted': {
+                if (r.event) { publish(req.params.id)(r.event); start(req.params.id, r.attemptId, body.data.text, provider); }
+                const receipt: TurnReceipt = { attemptId: r.attemptId, duplicate: r.duplicate };
+                return reply.code(202).send(receipt);
+            }
+        }
+    });
+    app.get<{ Params: { id: string }; Querystring: { after?: string } }>('/api/v2/stories/:id/events', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const storyId = req.params.id;
+        if (!Id.safeParse(storyId).success || !readStory(ctx, p, storyId)) return fail(reply, 'not-found', NOT_FOUND);
+        const header = req.headers['last-event-id'];
+        const after = Number(typeof header === 'string' ? header : req.query.after ?? 0) || 0;
+        reply.hijack();
+        const res = reply.raw;
+        res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no', 'x-trace-id': String(req.id) });
+        const send = (e: StoredEvent) => res.write(`id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify(e.data)}\n\n`);
+        res.write('retry: 1000\n\n');
+        // Replay and subscribe in one synchronous step, so no event falls between them.
+        for (const e of p.turns.eventsAfter(storyId, after, 10_000)) send(e);
+        const set = subscribers.get(storyId) ?? new Set();
+        subscribers.set(storyId, set.add(send));
+        const beat = setInterval(() => res.write(': keep-alive\n\n'), (deps.heartbeatSeconds ?? 15) * 1000);
+        req.raw.on('close', () => { clearInterval(beat); set.delete(send); if (!set.size) subscribers.delete(storyId); });
+    });
+
+    if (deps.webRoot && existsSync(deps.webRoot)) {
+        void app.register(fastifyStatic, { root: deps.webRoot, prefix: '/', wildcard: false, index: ['index.html'] });
+    }
+    app.setNotFoundHandler((req, reply) => {
+        // Routes of the web app fall back to its page; unknown API and health paths get the error body.
+        if (deps.webRoot && req.method === 'GET' && !req.url.startsWith('/api/') && !req.url.startsWith('/health/') && existsSync(deps.webRoot)) {
+            return reply.header('cache-control', 'no-cache').sendFile('index.html');
+        }
+        return fail(reply, 'not-found', NOT_FOUND);
+    });
     app.setErrorHandler((err, req, reply) => {
         const e = err as { statusCode?: number; validation?: unknown };
         if (e.validation || (e.statusCode && e.statusCode >= 400 && e.statusCode < 500)) return fail(reply, 'malformed', 'The request was not understood.');

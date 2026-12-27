@@ -51,3 +51,23 @@ export const StorySummary = z.object({ id: Id, title: z.string(), role: StoryRol
 export type StorySummary = z.infer<typeof StorySummary>;
 export const StoryList = z.object({ stories: z.array(StorySummary) });
 export type StoryList = z.infer<typeof StoryList>;
+
+// Turns and the story event stream (P03.4, docs/TURN-CONTRACT.md, ADR-0003). The head names the latest committed
+// message; a turn names the head it expects. Streamed text is provisional until the committed event.
+export const MessageRole = z.enum(['player', 'reply']);
+export const Message = z.object({ id: Id, role: MessageRole, text: z.string(), seq: z.number().int() });
+export type Message = z.infer<typeof Message>;
+export const Attempt = z.object({ attemptId: Id, commandId: Id, playerText: z.string(), text: z.string() });
+export type Attempt = z.infer<typeof Attempt>;
+export const StoryView = z.object({ story: StorySummary, head: z.string(), messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
+export type StoryView = z.infer<typeof StoryView>;
+export const SendTurn = z.object({ commandId: Id, expectedHead: z.string(), text: z.string().trim().min(1).max(8000) });
+export type SendTurn = z.infer<typeof SendTurn>;
+export const TurnReceipt = z.object({ attemptId: Id, duplicate: z.boolean() });
+export type TurnReceipt = z.infer<typeof TurnReceipt>;
+
+export type StoryEvent =
+    | { type: 'started'; data: { attemptId: string; commandId: string; playerText: string; head: string } }
+    | { type: 'token'; data: { attemptId: string; text: string } }
+    | { type: 'committed'; data: { attemptId: string; head: string; messages: Message[] } }
+    | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: 'interrupted' | 'failed' | 'stale' } };

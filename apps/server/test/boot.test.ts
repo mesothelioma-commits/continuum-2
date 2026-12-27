@@ -133,7 +133,7 @@ test('two installations keep separate databases', async () => {
 test('readiness reports storage trouble as 503, and an old page is told to reload (426)', async () => {
     const store = openStore(join(tmp(), 'c.sqlite'));
     store.migrate(new Date());
-    const ports = { accounts: store.accounts, sessions: store.sessions, stories: store.stories, ids: { next: () => 'x' }, clock: { now: () => new Date() } };
+    const ports = { accounts: store.accounts, sessions: store.sessions, stories: store.stories, turns: store.turns, ids: { next: () => 'x' }, clock: { now: () => new Date() } };
     const app = buildApp({ build: 't', logLevel: 'silent', ports, storage: { check: async () => ({ ok: false, detail: 'storage unavailable' }) } });
     const r = await app.inject('/health/ready');
     assert.equal(r.statusCode, 503);

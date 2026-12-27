@@ -31,8 +31,9 @@ try {
 
 const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
-    ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, ids: { next: randomUUID }, clock: { now: () => new Date() } },
-    providers: config.mockProvider ? [mockProvider()] : [],
+    ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, turns: store.turns, ids: { next: randomUUID }, clock: { now: () => new Date() } },
+    providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],
+    webRoot: config.webRoot ?? join(import.meta.dirname, '..', '..', 'web', 'dist'),
 });
 let stopping = false;
 async function stop(signal: string) {

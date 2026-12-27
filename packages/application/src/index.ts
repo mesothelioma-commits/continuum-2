@@ -2,7 +2,7 @@
 // use cases never reach past them. Authorization is decided here, once, for every entry point (CLAUDE.md
 // invariant 1): a story is visible only to its members, and to anyone else it does not exist.
 import type { Context } from '@cn2/core';
-import type { StoryRole, StorySummary } from '@cn2/contracts';
+import type { Attempt, Message, StoryEvent, StoryRole, StorySummary, StoryView } from '@cn2/contracts';
 
 export type { Context } from '@cn2/core';
 
@@ -41,7 +41,33 @@ export interface Provider {
     stream(prompt: string, signal: AbortSignal): AsyncIterable<string>;
 }
 
-export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; ids: Ids; clock: Clock }>;
+export type StoredEvent = StoryEvent & { id: number };
+
+/** Turns, attempts and the story's event log. Every method is one transaction. */
+export interface Turns {
+    head(storyId: string): string;
+    messages(storyId: string): Message[];
+    running(storyId: string): Attempt | null;
+    lastEventId(storyId: string): number;
+    /** Records the attempt and its 'started' event, or explains why not. A known commandId returns its attempt. */
+    begin(storyId: string, a: { attemptId: string; commandId: string; expectedHead: string; playerText: string; now: string }):
+        | { kind: 'started'; attemptId: string; event: StoredEvent }
+        | { kind: 'duplicate'; attemptId: string }
+        | { kind: 'busy'; attemptId: string }
+        | { kind: 'stale'; head: string };
+    token(storyId: string, attemptId: string, text: string): StoredEvent;
+    /** Writes the player line and the reply, moves the head and drops the attempt's token events, only if the head is still the attempt's base;
+     *  otherwise discards the attempt as stale. Returns the committed or discarded event. */
+    commit(storyId: string, attemptId: string, ids: { player: string; reply: string }, now: string): StoredEvent;
+    discard(storyId: string, attemptId: string, reason: 'interrupted' | 'failed' | 'stale'): StoredEvent;
+    /** Attempts left running by a stopped server; discarded at startup. */
+    unfinished(): Array<{ storyId: string; attemptId: string }>;
+    eventsAfter(storyId: string, after: number, limit: number): StoredEvent[];
+    /** The oldest event id still kept, for gap detection; 0 when none. */
+    firstEventId(storyId: string): number;
+}
+
+export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; turns: Turns; ids: Ids; clock: Clock }>;
 
 /** The signed-in account behind a request, or null. Sessions die with their expiry, a changed epoch, or a disabled account. */
 export function resolveSession(p: Ports, tokenHash: string): (SessionRecord & { account: AccountRecord }) | null {
@@ -74,4 +100,41 @@ export function readStory(ctx: Context, p: Ports, storyId: string): StorySummary
 
 export function listStories(ctx: Context, p: Ports): StorySummary[] {
     return p.stories.listFor(ctx.accountId).map(s => summary(s, s.role));
+}
+
+export function viewStory(ctx: Context, p: Ports, storyId: string): StoryView | null {
+    const story = readStory(ctx, p, storyId);
+    if (!story) return null;
+    return { story, head: p.turns.head(storyId), messages: p.turns.messages(storyId), attempt: p.turns.running(storyId), lastEventId: p.turns.lastEventId(storyId) };
+}
+
+export type SendResult =
+    | { kind: 'not-found' } | { kind: 'refused'; reason: string }
+    | { kind: 'busy'; attemptId: string } | { kind: 'stale'; head: string }
+    | { kind: 'accepted'; attemptId: string; duplicate: boolean; event: StoredEvent | null };
+
+/** Accept a player's turn (TURN-CONTRACT steps 1-2). The caller then runs the attempt; see runAttempt. */
+export function sendTurn(ctx: Context, p: Ports, storyId: string, input: { commandId: string; expectedHead: string; text: string }): SendResult {
+    const role = p.stories.role(storyId, ctx.accountId);
+    if (!role) return { kind: 'not-found' };
+    if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot send turns.' };
+    const r = p.turns.begin(storyId, { attemptId: p.ids.next(), commandId: input.commandId, expectedHead: input.expectedHead, playerText: input.text, now: ctx.now.toISOString() });
+    switch (r.kind) {
+        case 'started': return { kind: 'accepted', attemptId: r.attemptId, duplicate: false, event: r.event };
+        case 'duplicate': return { kind: 'accepted', attemptId: r.attemptId, duplicate: true, event: null };
+        default: return r;
+    }
+}
+
+/** Stream the provider's reply into token events, then commit or discard (TURN-CONTRACT steps 2 and 5). */
+export async function runAttempt(p: Ports, provider: Provider, storyId: string, attemptId: string, playerText: string, publish: (e: StoredEvent) => void, signal: AbortSignal): Promise<'committed' | 'discarded'> {
+    try {
+        for await (const text of provider.stream(playerText, signal)) publish(p.turns.token(storyId, attemptId, text));
+        const done = p.turns.commit(storyId, attemptId, { player: p.ids.next(), reply: p.ids.next() }, p.clock.now().toISOString());
+        publish(done);
+        return done.type === 'committed' ? 'committed' : 'discarded';
+    } catch {
+        publish(p.turns.discard(storyId, attemptId, signal.aborted ? 'interrupted' : 'failed'));
+        return 'discarded';
+    }
 }

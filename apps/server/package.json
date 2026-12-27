@@ -12,6 +12,7 @@
     "@cn2/contracts": "0.0.0",
     "@cn2/intelligence": "0.0.0",
     "@cn2/persistence": "0.0.0",
+    "@fastify/static": "11.0.0",
     "fastify": "5.12.10",
     "zod": "4.6.7"
   },

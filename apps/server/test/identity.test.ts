@@ -28,7 +28,7 @@ async function world(): Promise<World> {
     const logs: string[] = [];
     const app = buildApp({
         build: 'test', storage: store, logLevel: 'info', logStream: { write: l => { logs.push(l); } }, providers: [mockProvider({ tokenMs: 0 })],
-        ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, ids: { next: () => crypto.randomUUID() }, clock },
+        ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, turns: store.turns, ids: { next: () => crypto.randomUUID() }, clock },
     });
     return { app, store, file, logs, clock };
 }
