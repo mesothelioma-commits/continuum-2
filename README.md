@@ -57,6 +57,8 @@ docker compose up --build -d             # the same server in a container (compo
 
 Settings are environment variables starting with CN2_ (apps/server/src/config.ts); unknown ones are refused. No AI key or SillyTavern is needed to start.
 
+When a newer build first opens an existing database it saves a checked copy in `<data>/backups/` before upgrading the schema; to roll back, stop the server and put that copy back as `continuum.sqlite`. Ticking "Start with the test world" when making a story adds Robin, Sam and a mug, with buttons to pass the mug and move the clock (the Phase 4 check).
+
 Continuum 2.0 is released under the [MIT licence](LICENSE) (DT-003). Campaigns sold separately carry their own terms.
 
 The historical scenarios support regression testing. Track current audit remediation separately. SHA256SUMS describes the original distribution only. Keep a pristine copy to check transport integrity after download.

@@ -38,6 +38,24 @@ If-Match: "branch-42"
 
 Return 202 with a durable receipt, turn ID, current state and authorized event cursor. Reuse the same receipt for identical retries. Errors include stable code, safe message, trace ID, retryability and row-level details. Use 400 for malformed requests, 401 for expired authentication, 403 or non-disclosing 404 for denied access, 409 for conflicting keys, 412 for stale revisions, 422 for domain refusal and 503 for unavailable dependencies. Never send raw provider errors to players.
 
+### As built (P04)
+
+The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<seq>`, the branch head it was made against) and a `commandId`. A retry with the same id and body answers `{head, duplicate: true}`; the same id with a different body is 409; an old head is 412 with the current head; while a reply is being written a change is 409 `busy`.
+
+| Route | Body | Effect |
+| --- | --- | --- |
+| POST /stories | `title`, `template` (`blank` or `mug`) | A story with a main branch; `mug` adds Robin, Sam and a mug held by Robin |
+| GET /stories/{id}/view | | Branch, head, world (clock and entities), lines with their current revision, any running reply |
+| POST /stories/{id}/world | `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
+| POST /stories/{id}/lines/{line}/revisions | `text` | A new revision of the line |
+| GET /stories/{id}/lines/{line}/revisions | | Every revision of the line, oldest first |
+| POST /stories/{id}/lines/{line}/restore | `revision` | A new revision with an old revision's text |
+| POST /stories/{id}/lines/{line}/delete | | The line is hidden by an event (undoable) |
+| POST /stories/{id}/undo | `seq` | Undoes that event; aimed at an undo, redoes |
+| POST /stories/{id}/forks | `atSeq`, `makeCurrent` | A new branch from the current one; the parent is unchanged |
+
+Open pages receive a `changed` event on the story's stream after each change and reload the view.
+
 ## Clients and import
 
 The native web app is the only required client ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). Several tabs or devices on one story share the server's accepted history: each request names its expected revision, duplicate deliveries are recognized by their IDs, an interrupted stream resumes or is reported, and a stale edit is refused with the current revision. SillyTavern files are read only by the optional importer, which writes a versioned neutral bundle into staging; the app has no runtime connection to SillyTavern. Any later external client uses the same public API and owns no generation.

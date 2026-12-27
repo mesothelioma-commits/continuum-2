@@ -21,3 +21,4 @@ export type Context = Readonly<{
 export function narrow(ctx: Context, scope: Partial<Pick<Context, 'worldId' | 'campaignId' | 'branchId' | 'actorId' | 'baseRevision'>>): Context {
     return Object.freeze({ ...ctx, ...scope });
 }
+export * from './history.ts';

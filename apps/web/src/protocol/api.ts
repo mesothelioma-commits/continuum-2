@@ -34,4 +34,4 @@ export const me = () => call('GET', '/me', Me);
 export const signIn = async (input: SignIn) => { const m = await call('POST', '/sessions', Me, input); setCsrf(m.csrf); return m; };
 export const signOut = () => call('DELETE', '/sessions/current', null);
 export const listStories = () => call('GET', '/stories', StoryList);
-export const createStory = (title: string) => call('POST', '/stories', StorySummary, { title });
+export const createStory = (title: string, template: 'blank' | 'mug' = 'blank') => call('POST', '/stories', StorySummary, { title, template });

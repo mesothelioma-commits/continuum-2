@@ -60,11 +60,12 @@ function SignIn({ onIn }: { onIn: (m: Me) => void }) {
 function Stories({ onOpen }: { onOpen: (id: string) => void }) {
     const [stories, setStories] = useState<StorySummary[] | null>(null);
     const [title, setTitle] = useState('');
+    const [mug, setMug] = useState(false);
     const [error, setError] = useState<string | null>(null);
     useEffect(() => { listStories().then(l => setStories(l.stories), () => setError('Could not load your stories.')); }, []);
     async function create(e: FormEvent) {
         e.preventDefault();
-        try { const s = await createStory(title); onOpen(s.id); }
+        try { const s = await createStory(title, mug ? 'mug' : 'blank'); onOpen(s.id); }
         catch (err) { setError(err instanceof ApiError && err.body ? err.body.message : 'Could not reach the server.'); }
     }
     return (
@@ -78,6 +79,7 @@ function Stories({ onOpen }: { onOpen: (id: string) => void }) {
             <form onSubmit={create} className="stack">
                 <label htmlFor="title">New story title</label>
                 <input id="title" value={title} onChange={e => setTitle(e.target.value)} required maxLength={120} />
+                <label className="check"><input type="checkbox" checked={mug} onChange={e => setMug(e.target.checked)} /> Start with the test world (Robin, Sam and a mug)</label>
                 {error && <p className="alert" role="alert">{error}</p>}
                 <button type="submit" disabled={!title.trim()}>Start story</button>
             </form>

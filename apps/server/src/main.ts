@@ -4,7 +4,8 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { openStore } from '@cn2/persistence';
+import { openStore, portsOf, SCHEMA_VERSION } from '@cn2/persistence';
+import { workOnce } from '@cn2/application';
 import { mockProvider } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
 import { buildApp } from './app.ts';
@@ -22,6 +23,12 @@ const { config } = loaded;
 mkdirSync(config.dataDir, { recursive: true });
 const store = openStore(join(config.dataDir, 'continuum.sqlite'));
 try {
+    const have = store.version();
+    if (have > 0 && have < SCHEMA_VERSION) { // a checked copy before upgrading (rollback: restore it)
+        const copy = join(config.dataDir, 'backups', `pre-schema-${SCHEMA_VERSION}-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`);
+        store.backup(copy);
+        console.error(`backed up schema ${have} to ${copy}`);
+    }
     store.migrate(new Date());
 } catch (e) {
     console.error(e instanceof Error ? e.message : String(e));
@@ -29,9 +36,24 @@ try {
     process.exit(3);
 }
 
+const ports = portsOf(store, { next: randomUUID }, { now: () => new Date() });
+
+// The worker runs inside the server for now (one process, one writer): it wakes after each turn and every few seconds.
+const workerStop = new AbortController();
+let working = false;
+async function wake() {
+    if (working || workerStop.signal.aborted) return;
+    working = true;
+    try { while ((await workOnce(ports, `server-${process.pid}`, { leaseMs: 30_000, signal: workerStop.signal })) !== 'idle' && !workerStop.signal.aborted); }
+    catch (e) { console.error('worker:', e instanceof Error ? e.message : e); }
+    finally { working = false; }
+}
+const tick = setInterval(() => void wake(), 5_000);
+
 const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
-    ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, turns: store.turns, ids: { next: randomUUID }, clock: { now: () => new Date() } },
+    ports,
+    onCommitted: () => wake(),
     providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],
     webRoot: config.webRoot ?? join(import.meta.dirname, '..', '..', 'web', 'dist'),
 });
@@ -40,6 +62,8 @@ async function stop(signal: string) {
     if (stopping) return;
     stopping = true;
     app.log.info({ signal }, 'stopping');
+    workerStop.abort();
+    clearInterval(tick);
     await app.close();
     store.close();
     process.exit(0);

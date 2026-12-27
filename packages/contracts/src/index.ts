@@ -45,7 +45,8 @@ export type Me = z.infer<typeof Me>;
 // Stories. Only members see a story; to anyone else it does not exist (404, never 403).
 export const StoryRole = z.enum(['owner', 'player', 'viewer']);
 export type StoryRole = z.infer<typeof StoryRole>;
-export const CreateStory = z.object({ title: z.string().trim().min(1).max(120) });
+export const StoryTemplate = z.enum(['blank', 'mug']);
+export const CreateStory = z.object({ title: z.string().trim().min(1).max(120), template: StoryTemplate.default('blank') });
 export type CreateStory = z.infer<typeof CreateStory>;
 export const StorySummary = z.object({ id: Id, title: z.string(), role: StoryRole, createdAt: z.iso.datetime() });
 export type StorySummary = z.infer<typeof StorySummary>;
@@ -55,13 +56,33 @@ export type StoryList = z.infer<typeof StoryList>;
 // Turns and the story event stream (P03.4, docs/TURN-CONTRACT.md, ADR-0003). The head names the latest committed
 // message; a turn names the head it expects. Streamed text is provisional until the committed event.
 export const MessageRole = z.enum(['player', 'reply']);
-export const Message = z.object({ id: Id, role: MessageRole, text: z.string(), seq: z.number().int() });
+export const Message = z.object({ id: Id, role: MessageRole, text: z.string(), seq: z.number().int(), revision: Id.optional(), revisions: z.number().int().optional() });
 export type Message = z.infer<typeof Message>;
 export const Attempt = z.object({ attemptId: Id, commandId: Id, playerText: z.string(), text: z.string() });
 export type Attempt = z.infer<typeof Attempt>;
-export const StoryView = z.object({ story: StorySummary, head: z.string(), messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
+export const Head = z.string().regex(/^s\d+$/);
+export const Entity = z.object({ id: z.string(), kind: z.enum(['actor', 'item']), name: z.string(), holder: z.string().nullable() });
+export const World = z.object({ minute: z.number().int(), entities: z.array(Entity) });
+export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head });
+export const StoryView = z.object({ story: StorySummary, branch: Branch, head: Head, world: World, messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
 export type StoryView = z.infer<typeof StoryView>;
-export const SendTurn = z.object({ commandId: Id, expectedHead: z.string(), text: z.string().trim().min(1).max(8000) });
+export const SendTurn = z.object({ commandId: Id, expectedHead: Head, text: z.string().trim().min(1).max(8000) });
+
+// Changes to a branch's history (P04). Each names the head it expects and carries a command id: a retry returns the
+// first result; the same id with a different body is a conflict (409).
+const change = { commandId: Id, expectedHead: Head };
+export const WorldCommand = z.discriminatedUnion('op', [
+    z.object({ ...change, op: z.literal('transfer'), item: z.string(), to: z.string().nullable() }),
+    z.object({ ...change, op: z.literal('advance'), minutes: z.number().int().min(1).max(525_600) }),
+]);
+export type WorldCommand = z.infer<typeof WorldCommand>;
+export const EditLine = z.object({ ...change, text: z.string().trim().min(1).max(20_000) });
+export const RestoreRevision = z.object({ ...change, revision: Id });
+export const DeleteLine = z.object({ ...change });
+export const UndoEvent = z.object({ ...change, seq: z.number().int().min(1) });
+export const ForkBranch = z.object({ atSeq: z.number().int().min(0), makeCurrent: z.boolean().default(true) });
+export const ChangeReceipt = z.object({ head: Head, duplicate: z.boolean() });
+export type ChangeReceipt = z.infer<typeof ChangeReceipt>;
 export type SendTurn = z.infer<typeof SendTurn>;
 export const TurnReceipt = z.object({ attemptId: Id, duplicate: z.boolean() });
 export type TurnReceipt = z.infer<typeof TurnReceipt>;
@@ -70,4 +91,5 @@ export type StoryEvent =
     | { type: 'started'; data: { attemptId: string; commandId: string; playerText: string; head: string } }
     | { type: 'token'; data: { attemptId: string; text: string } }
     | { type: 'committed'; data: { attemptId: string; head: string; messages: Message[] } }
-    | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: 'interrupted' | 'failed' | 'stale' } };
+    | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: 'interrupted' | 'failed' | 'stale' } }
+    | { type: 'changed'; data: { branchId: string; head: string } };

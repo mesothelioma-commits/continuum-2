@@ -1,0 +1,125 @@
+// Schema migrations. Each runs once, in order, inside the startup transaction (openStore().migrate). A migration is
+// SQL, or a function when existing rows must be carried over. Never edit a released migration: add a new one.
+import type { DatabaseSync } from 'node:sqlite';
+import { createHash, randomUUID } from 'node:crypto';
+
+export type Migration = Readonly<{ id: number; name: string; sql?: string; run?: (db: DatabaseSync, now: string) => void }>;
+
+export const MIGRATIONS: readonly Migration[] = [
+    { id: 1, name: 'installation', sql: 'CREATE TABLE installation (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;' },
+    {
+        id: 2, name: 'accounts, sessions and stories', sql: `
+CREATE TABLE accounts (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
+  auth_epoch INTEGER NOT NULL DEFAULT 1, disabled INTEGER NOT NULL DEFAULT 0 CHECK (disabled IN (0, 1)), created_at TEXT NOT NULL) STRICT;
+CREATE TABLE sessions (
+  token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, csrf TEXT NOT NULL,
+  auth_epoch INTEGER NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL) STRICT;
+CREATE INDEX sessions_account ON sessions(account_id);
+CREATE TABLE stories (
+  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES accounts(id), title TEXT NOT NULL, created_at TEXT NOT NULL,
+  create_key TEXT, UNIQUE (owner_id, create_key)) STRICT;
+CREATE TABLE story_members (
+  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('owner', 'player', 'viewer')), PRIMARY KEY (story_id, account_id)) STRICT;
+CREATE INDEX story_members_account ON story_members(account_id);` },
+    {
+        id: 3, name: 'messages, attempts and story events', sql: `
+CREATE TABLE messages (
+  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, seq INTEGER NOT NULL, id TEXT NOT NULL UNIQUE,
+  role TEXT NOT NULL CHECK (role IN ('player', 'reply')), text TEXT NOT NULL, attempt_id TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY (story_id, seq)) STRICT;
+CREATE TABLE attempts (
+  id TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, command_id TEXT NOT NULL,
+  base_head TEXT NOT NULL, player_text TEXT NOT NULL, text TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL CHECK (status IN ('planned', 'committed', 'discarded')), reason TEXT, created_at TEXT NOT NULL,
+  UNIQUE (story_id, command_id)) STRICT;
+CREATE UNIQUE INDEX attempts_one_running ON attempts(story_id) WHERE status = 'planned';
+CREATE TABLE story_events (
+  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, id INTEGER NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL,
+  attempt_id TEXT, PRIMARY KEY (story_id, id)) STRICT;
+CREATE TABLE story_heads (story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, seq INTEGER NOT NULL, last_event INTEGER NOT NULL) STRICT;` },
+    {
+        id: 4, name: 'durable history: branches, events, occurrences, revisions, receipts, jobs, checkpoints', run: (db, now) => {
+            db.exec(`
+CREATE TABLE branches (
+  id TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+  parent_id TEXT REFERENCES branches(id), fork_seq INTEGER, head INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
+  UNIQUE (story_id, id), CHECK ((parent_id IS NULL) = (fork_seq IS NULL)), CHECK (fork_seq IS NULL OR fork_seq <= head)) STRICT;
+CREATE TABLE story_current (story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, branch_id TEXT NOT NULL,
+  FOREIGN KEY (story_id, branch_id) REFERENCES branches(story_id, id)) STRICT;
+CREATE TABLE events (
+  branch_id TEXT NOT NULL REFERENCES branches(id) ON DELETE CASCADE, seq INTEGER NOT NULL CHECK (seq > 0), id TEXT NOT NULL UNIQUE,
+  type TEXT NOT NULL, version INTEGER NOT NULL, body TEXT NOT NULL, actor_id TEXT, created_at TEXT NOT NULL,
+  PRIMARY KEY (branch_id, seq)) STRICT;
+CREATE TABLE occurrences (
+  id TEXT PRIMARY KEY, story_id TEXT NOT NULL, branch_id TEXT NOT NULL, role TEXT NOT NULL CHECK (role IN ('player', 'reply')),
+  author_id TEXT REFERENCES accounts(id), created_seq INTEGER NOT NULL, created_at TEXT NOT NULL,
+  UNIQUE (story_id, id), FOREIGN KEY (story_id, branch_id) REFERENCES branches(story_id, id)) STRICT;
+CREATE TABLE revisions (
+  id TEXT PRIMARY KEY, story_id TEXT NOT NULL, occurrence_id TEXT NOT NULL, parent_id TEXT REFERENCES revisions(id),
+  text TEXT NOT NULL, text_hash TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('typed', 'generated', 'edited', 'restored', 'imported')), created_at TEXT NOT NULL,
+  FOREIGN KEY (story_id, occurrence_id) REFERENCES occurrences(story_id, id)) STRICT;
+CREATE INDEX revisions_occurrence ON revisions(occurrence_id);
+CREATE TABLE commands (
+  principal_id TEXT NOT NULL, branch_id TEXT NOT NULL REFERENCES branches(id) ON DELETE CASCADE, key TEXT NOT NULL,
+  digest TEXT NOT NULL, result TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (principal_id, branch_id, key)) STRICT;
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY, work_key TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, branch_id TEXT REFERENCES branches(id) ON DELETE CASCADE,
+  payload TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('queued', 'running', 'completed', 'cancelled', 'failed', 'unknown')),
+  fence INTEGER NOT NULL DEFAULT 0, lease_owner TEXT, lease_until TEXT, attempts INTEGER NOT NULL DEFAULT 0, due TEXT NOT NULL,
+  reason TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL) STRICT;
+CREATE INDEX jobs_due ON jobs(state, due);
+CREATE TABLE derivations (
+  work_key TEXT PRIMARY KEY, kind TEXT NOT NULL, branch_id TEXT NOT NULL REFERENCES branches(id) ON DELETE CASCADE, of_seq INTEGER NOT NULL,
+  text TEXT NOT NULL, created_at TEXT NOT NULL) STRICT;
+CREATE TABLE snapshots (
+  branch_id TEXT NOT NULL REFERENCES branches(id) ON DELETE CASCADE, seq INTEGER NOT NULL, reducer_version INTEGER NOT NULL,
+  digest TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (branch_id, seq, reducer_version)) STRICT;
+CREATE TABLE identity_map (
+  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, namespace TEXT NOT NULL, source_id TEXT NOT NULL, target_id TEXT NOT NULL,
+  PRIMARY KEY (story_id, namespace, source_id), UNIQUE (story_id, target_id)) STRICT;
+ALTER TABLE attempts ADD COLUMN branch_id TEXT REFERENCES branches(id);
+ALTER TABLE attempts ADD COLUMN base_seq INTEGER;
+CREATE TRIGGER events_immutable BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT, 'events are immutable'); END;
+CREATE TRIGGER events_undeletable BEFORE DELETE ON events WHEN (SELECT COUNT(*) FROM branches WHERE id = OLD.branch_id) > 0
+  BEGIN SELECT RAISE(ABORT, 'events are never deleted'); END;
+CREATE TRIGGER revisions_immutable BEFORE UPDATE OF text, occurrence_id, parent_id, source ON revisions BEGIN SELECT RAISE(ABORT, 'revisions are immutable'); END;`);
+            // Carry existing stories over: a main branch each; each saved turn becomes one turn.committed event whose
+            // occurrences keep the old message ids; receipts for old turn commands are kept.
+            const sha = (t: string) => createHash('sha256').update(t).digest('hex');
+            const stories = db.prepare('SELECT id, owner_id, created_at FROM stories ORDER BY created_at, id').all() as Array<{ id: string; owner_id: string; created_at: string }>;
+            for (const s of stories) {
+                const branch = randomUUID();
+                db.prepare('INSERT INTO branches (id, story_id, head, created_at) VALUES (?, ?, 0, ?)').run(branch, s.id, s.created_at);
+                db.prepare('INSERT INTO story_current (story_id, branch_id) VALUES (?, ?)').run(s.id, branch);
+                const msgs = db.prepare('SELECT * FROM messages WHERE story_id = ? ORDER BY seq').all(s.id) as Array<{ id: string; role: 'player' | 'reply'; text: string; attempt_id: string; created_at: string }>;
+                let seq = 0;
+                for (let i = 0; i + 1 < msgs.length; i += 2) {
+                    const [p, r] = [msgs[i]!, msgs[i + 1]!];
+                    seq++;
+                    const revs = [randomUUID(), randomUUID()];
+                    for (const [m, rev, source] of [[p, revs[0]!, 'typed'], [r, revs[1]!, 'generated']] as const) {
+                        db.prepare('INSERT INTO occurrences (id, story_id, branch_id, role, author_id, created_seq, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(m.id, s.id, branch, m.role, m.role === 'player' ? s.owner_id : null, seq, m.created_at);
+                        db.prepare('INSERT INTO revisions (id, story_id, occurrence_id, text, text_hash, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(rev, s.id, m.id, m.text, sha(m.text), source, m.created_at);
+                    }
+                    const body = { type: 'turn.committed', attemptId: p.attempt_id, player: { occurrence: p.id, revision: revs[0] }, reply: { occurrence: r.id, revision: revs[1] } };
+                    db.prepare('INSERT INTO events (branch_id, seq, id, type, version, body, created_at) VALUES (?, ?, ?, ?, 1, ?, ?)').run(branch, seq, randomUUID(), 'turn.committed', JSON.stringify(body), r.created_at);
+                }
+                db.prepare('UPDATE branches SET head = ? WHERE id = ?').run(seq, branch);
+                db.prepare('UPDATE attempts SET branch_id = ? WHERE story_id = ?').run(branch, s.id);
+                for (const a of db.prepare('SELECT id, command_id, player_text FROM attempts WHERE story_id = ?').all(s.id) as Array<{ id: string; command_id: string; player_text: string }>) {
+                    db.prepare('INSERT INTO commands (principal_id, branch_id, key, digest, result, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(s.owner_id, branch, a.command_id, 'legacy', JSON.stringify({ attemptId: a.id }), now);
+                }
+            }
+            db.exec(`UPDATE attempts SET status = 'discarded', reason = 'interrupted' WHERE status = 'planned';
+CREATE TABLE story_delivery (story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, last_event INTEGER NOT NULL) STRICT;
+INSERT INTO story_delivery (story_id, last_event) SELECT story_id, last_event FROM story_heads;
+DROP TABLE story_heads;
+DROP TABLE messages;
+DROP INDEX attempts_one_running;
+CREATE UNIQUE INDEX attempts_one_running ON attempts(branch_id) WHERE status = 'planned';`);
+        },
+    },
+];

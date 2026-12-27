@@ -1,50 +1,22 @@
 // SQLite storage (ADR-0004): one file per installation, WAL, full sync, one writer connection per server.
 // Migrations run once at startup inside a write transaction; a database written by a newer build is refused, so an
-// older executable never runs against an incompatible schema (docs/DEPLOYMENT.md). Repositories arrive in P04.
+// older executable never runs against an incompatible schema (docs/DEPLOYMENT.md). Every repository method is one
+// transaction; history events and revisions are immutable (enforced by triggers as well as by the code).
 import { DatabaseSync } from 'node:sqlite';
-import type { Accounts, Sessions, Stories, StorageProbe, AccountRecord, SessionRecord, StoryRecord, Turns, StoredEvent } from '@cn2/application';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname } from 'node:path';
+import type {
+    Accounts, AccountRecord, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
+    RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns,
+} from '@cn2/application';
+import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
 import type { Message, StoryEvent, StoryRole } from '@cn2/contracts';
+import { MIGRATIONS, type Migration } from './migrations.ts';
 
-export const PRAGMAS = ['journal_mode = WAL', 'synchronous = FULL', 'foreign_keys = ON', 'busy_timeout = 5000'] as const;
-
-export type Migration = Readonly<{ id: number; name: string; sql: string }>;
-
-export const MIGRATIONS: readonly Migration[] = [
-    { id: 1, name: 'installation', sql: 'CREATE TABLE installation (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;' },
-    {
-        id: 2, name: 'accounts, sessions and stories', sql: `
-CREATE TABLE accounts (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
-  auth_epoch INTEGER NOT NULL DEFAULT 1, disabled INTEGER NOT NULL DEFAULT 0 CHECK (disabled IN (0, 1)), created_at TEXT NOT NULL) STRICT;
-CREATE TABLE sessions (
-  token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, csrf TEXT NOT NULL,
-  auth_epoch INTEGER NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL) STRICT;
-CREATE INDEX sessions_account ON sessions(account_id);
-CREATE TABLE stories (
-  id TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES accounts(id), title TEXT NOT NULL, created_at TEXT NOT NULL,
-  create_key TEXT, UNIQUE (owner_id, create_key)) STRICT;
-CREATE TABLE story_members (
-  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-  role TEXT NOT NULL CHECK (role IN ('owner', 'player', 'viewer')), PRIMARY KEY (story_id, account_id)) STRICT;
-CREATE INDEX story_members_account ON story_members(account_id);` },
-    {
-        id: 3, name: 'messages, attempts and story events', sql: `
-CREATE TABLE messages (
-  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, seq INTEGER NOT NULL, id TEXT NOT NULL UNIQUE,
-  role TEXT NOT NULL CHECK (role IN ('player', 'reply')), text TEXT NOT NULL, attempt_id TEXT NOT NULL, created_at TEXT NOT NULL,
-  PRIMARY KEY (story_id, seq)) STRICT;
-CREATE TABLE attempts (
-  id TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, command_id TEXT NOT NULL,
-  base_head TEXT NOT NULL, player_text TEXT NOT NULL, text TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL CHECK (status IN ('planned', 'committed', 'discarded')), reason TEXT, created_at TEXT NOT NULL,
-  UNIQUE (story_id, command_id)) STRICT;
-CREATE UNIQUE INDEX attempts_one_running ON attempts(story_id) WHERE status = 'planned';
-CREATE TABLE story_events (
-  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, id INTEGER NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL,
-  attempt_id TEXT, PRIMARY KEY (story_id, id)) STRICT;
-CREATE TABLE story_heads (story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, seq INTEGER NOT NULL, last_event INTEGER NOT NULL) STRICT;` },
-];
+export { MIGRATIONS, type Migration } from './migrations.ts';
 export const SCHEMA_VERSION = MIGRATIONS.length;
+export const PRAGMAS = ['journal_mode = WAL', 'synchronous = FULL', 'foreign_keys = ON', 'busy_timeout = 5000'] as const;
 
 export class NewerSchemaError extends Error {
     found: number;
@@ -59,12 +31,19 @@ export type Store = StorageProbe & Readonly<{
     accounts: Accounts;
     sessions: Sessions;
     stories: Stories;
+    history: History;
     turns: Turns;
+    jobs: Jobs;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
     migrate(now: Date): number[];
     version(): number;
+    /** A consistent copy of the whole database (VACUUM INTO), checked before it is reported done. */
+    backup(file: string): void;
     close(): void;
 }>;
+
+const sha256 = (t: string) => createHash('sha256').update(t).digest('hex');
+type Row = Record<string, string | number | null>;
 
 export function openStore(file: string, migrations: readonly Migration[] = MIGRATIONS): Store {
     const db = new DatabaseSync(file);
@@ -73,34 +52,42 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     const expected = migrations.length;
     const version = () => Number((db.prepare('SELECT COALESCE(MAX(id), 0) AS v FROM schema_migrations').get() as { v: number }).v);
 
+    let depth = 0;
     const tx = <T>(f: () => T): T => {
+        if (depth > 0) return f(); // already inside this connection's transaction
         db.exec('BEGIN IMMEDIATE');
-        try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
+        depth++;
+        try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } finally { depth--; }
     };
-    type Row = Record<string, string | number | null>;
+    const one = (sql: string, ...args: Array<string | number | null>) => db.prepare(sql).get(...args) as Row | undefined;
+    const all = (sql: string, ...args: Array<string | number | null>) => db.prepare(sql).all(...args) as Row[];
+    const run = (sql: string, ...args: Array<string | number | null>) => db.prepare(sql).run(...args);
+
+    // ---- accounts, sessions, stories ----
     const account = (r: Row | undefined): AccountRecord | null => r ? { id: String(r['id']), name: String(r['name']), passwordHash: String(r['password_hash']), authEpoch: Number(r['auth_epoch']), disabled: r['disabled'] === 1, createdAt: String(r['created_at']) } : null;
     const session = (r: Row | undefined): SessionRecord | null => r ? { tokenHash: String(r['token_hash']), accountId: String(r['account_id']), csrf: String(r['csrf']), authEpoch: Number(r['auth_epoch']), createdAt: String(r['created_at']), expiresAt: String(r['expires_at']) } : null;
     const story = (r: Row | undefined): StoryRecord | null => r ? { id: String(r['id']), ownerId: String(r['owner_id']), title: String(r['title']), createdAt: String(r['created_at']) } : null;
-    const one = (sql: string, ...args: Array<string | number>) => db.prepare(sql).get(...args) as Row | undefined;
 
     const accounts: Accounts = {
-        create: a => { db.prepare('INSERT INTO accounts (id, name, password_hash, auth_epoch, disabled, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(a.id, a.name, a.passwordHash, a.authEpoch, a.disabled ? 1 : 0, a.createdAt); },
+        create: a => { run('INSERT INTO accounts (id, name, password_hash, auth_epoch, disabled, created_at) VALUES (?, ?, ?, ?, ?, ?)', a.id, a.name, a.passwordHash, a.authEpoch, a.disabled ? 1 : 0, a.createdAt); },
         byName: name => account(one('SELECT * FROM accounts WHERE name = ?', name)),
         byId: id => account(one('SELECT * FROM accounts WHERE id = ?', id)),
     };
     const sessions: Sessions = {
-        create: s => { db.prepare('INSERT INTO sessions (token_hash, account_id, csrf, auth_epoch, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)').run(s.tokenHash, s.accountId, s.csrf, s.authEpoch, s.createdAt, s.expiresAt); },
+        create: s => { run('INSERT INTO sessions (token_hash, account_id, csrf, auth_epoch, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)', s.tokenHash, s.accountId, s.csrf, s.authEpoch, s.createdAt, s.expiresAt); },
         get: h => session(one('SELECT * FROM sessions WHERE token_hash = ?', h)),
-        delete: h => { db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(h); },
+        delete: h => { run('DELETE FROM sessions WHERE token_hash = ?', h); },
     };
     const stories: Stories = {
-        create: (s, key) => tx(() => {
+        create: (s, key, mainBranchId) => tx(() => {
             if (key !== null) {
                 const existing = story(one('SELECT * FROM stories WHERE owner_id = ? AND create_key = ?', s.ownerId, key));
                 if (existing) return existing;
             }
-            db.prepare('INSERT INTO stories (id, owner_id, title, created_at, create_key) VALUES (?, ?, ?, ?, ?)').run(s.id, s.ownerId, s.title, s.createdAt, key);
-            db.prepare("INSERT INTO story_members (story_id, account_id, role) VALUES (?, ?, 'owner')").run(s.id, s.ownerId);
+            run('INSERT INTO stories (id, owner_id, title, created_at, create_key) VALUES (?, ?, ?, ?, ?)', s.id, s.ownerId, s.title, s.createdAt, key);
+            run("INSERT INTO story_members (story_id, account_id, role) VALUES (?, ?, 'owner')", s.id, s.ownerId);
+            run('INSERT INTO branches (id, story_id, head, created_at) VALUES (?, ?, 0, ?)', mainBranchId, s.id, s.createdAt);
+            run('INSERT INTO story_current (story_id, branch_id) VALUES (?, ?)', s.id, mainBranchId);
             return s;
         }),
         get: id => story(one('SELECT * FROM stories WHERE id = ?', id)),
@@ -108,83 +95,219 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             const r = one('SELECT role FROM story_members WHERE story_id = ? AND account_id = ?', storyId, accountId);
             return r ? (r['role'] as StoryRole) : null;
         },
-        listFor: accountId => (db.prepare('SELECT s.*, m.role FROM stories s JOIN story_members m ON m.story_id = s.id WHERE m.account_id = ? ORDER BY s.created_at, s.id').all(accountId) as Row[])
+        listFor: accountId => all('SELECT s.*, m.role FROM stories s JOIN story_members m ON m.story_id = s.id WHERE m.account_id = ? ORDER BY s.created_at, s.id', accountId)
             .map(r => ({ ...story(r)!, role: r['role'] as StoryRole })),
     };
 
-    // The head is the seq of the latest committed message, as text ('m0' for an empty story). last_event numbers
-    // the story's events; ids keep growing even when token events are dropped after a commit.
-    const headRow = (storyId: string) => (one('SELECT seq, last_event FROM story_heads WHERE story_id = ?', storyId) as { seq: number; last_event: number } | undefined) ?? { seq: 0, last_event: 0 };
+    // ---- history ----
+    const branchOf = (r: Row | undefined): BranchRecord | null => r ? { id: String(r['id']), storyId: String(r['story_id']), parentId: r['parent_id'] === null ? null : String(r['parent_id']), forkSeq: r['fork_seq'] === null ? null : Number(r['fork_seq']), head: Number(r['head']), createdAt: String(r['created_at']) } : null;
+    const getBranch = (id: string) => branchOf(one('SELECT * FROM branches WHERE id = ?', id));
+    /** The branch's lineage: [branch, its parent up to the fork, ...], each with the last seq it contributes. */
+    const lineage = (id: string, upTo: number): Array<{ id: string; upTo: number }> => {
+        const out: Array<{ id: string; upTo: number }> = [];
+        let b = getBranch(id), limit = upTo;
+        while (b) {
+            out.push({ id: b.id, upTo: limit });
+            if (b.parentId === null || b.forkSeq === null) break;
+            limit = Math.min(limit, b.forkSeq);
+            b = getBranch(b.parentId);
+        }
+        return out;
+    };
+    const eventsOf = (branchId: string, upTo?: number): HistoryEvent[] => {
+        const b = getBranch(branchId);
+        if (!b) return [];
+        const out: HistoryEvent[] = [];
+        // Oldest ancestor first: each part supplies the seqs after the previous part's limit, up to its own.
+        let from = 0;
+        for (const part of lineage(branchId, Math.min(upTo ?? b.head, b.head)).reverse()) {
+            for (const r of all('SELECT seq, id, body FROM events WHERE branch_id = ? AND seq > ? AND seq <= ? ORDER BY seq', part.id, from, part.upTo)) {
+                out.push({ seq: Number(r['seq']), id: String(r['id']), body: JSON.parse(String(r['body'])) as EventBody });
+            }
+            from = part.upTo;
+        }
+        return out;
+    };
+    const revisionOf = (r: Row | undefined): RevisionRecord | null => r ? { id: String(r['id']), occurrence: String(r['occurrence_id']), text: String(r['text']), source: r['source'] as RevisionRecord['source'], parentId: r['parent_id'] === null ? null : String(r['parent_id']), createdAt: String(r['created_at']) } : null;
+
+    const commitIn = (c: Commit): CommitResult => {
+        const b = getBranch(c.branchId);
+        if (!b) throw new Error('unknown branch');
+        if (c.command) {
+            const known = one('SELECT digest, result FROM commands WHERE principal_id = ? AND branch_id = ? AND key = ?', c.command.principal, c.branchId, c.command.key);
+            if (known) {
+                if (known['digest'] !== 'legacy' && known['digest'] !== sha256(c.command.digest)) return { kind: 'conflict' };
+                return { kind: 'duplicate', seq: Number((JSON.parse(String(known['result'])) as { seq?: number }).seq ?? 0) };
+            }
+        }
+        if (b.head !== c.expectedHead) return { kind: 'stale', head: b.head };
+        const seq = b.head + 1;
+        for (const o of c.occurrences ?? []) run('INSERT INTO occurrences (id, story_id, branch_id, role, author_id, created_seq, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', o.id, b.storyId, b.id, o.role, o.authorId, seq, c.now);
+        for (const r of c.revisions ?? []) {
+            const occ = one('SELECT story_id FROM occurrences WHERE id = ?', r.occurrence);
+            if (!occ || occ['story_id'] !== b.storyId) throw new Error('a revision must belong to an occurrence of the same story');
+            run('INSERT INTO revisions (id, story_id, occurrence_id, parent_id, text, text_hash, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', r.id, b.storyId, r.occurrence, r.parentId, r.text, sha256(r.text), r.source, c.now);
+        }
+        for (const m of c.identities ?? []) run('INSERT INTO identity_map (story_id, namespace, source_id, target_id) VALUES (?, ?, ?, ?)', b.storyId, m.namespace, m.sourceId, m.targetId);
+        run('INSERT INTO events (branch_id, seq, id, type, version, body, actor_id, created_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)', b.id, seq, c.eventId, c.body.type, JSON.stringify(c.body), c.actorId, c.now);
+        run('UPDATE branches SET head = ? WHERE id = ? AND head = ?', seq, b.id, b.head);
+        if (c.command) run('INSERT INTO commands (principal_id, branch_id, key, digest, result, created_at) VALUES (?, ?, ?, ?, ?, ?)', c.command.principal, b.id, c.command.key, sha256(c.command.digest), JSON.stringify({ seq }), c.now);
+        for (const j of c.jobs ?? []) enqueue(j, b.id, c.now);
+        const delivery = c.announce ? emit(b.storyId, { type: 'changed', data: { branchId: b.id, head: `s${seq}` } }, null) : null;
+        return { kind: 'committed', seq, delivery };
+    };
+    const enqueue = (j: JobSpec, branchId: string | null, now: string) => {
+        run("INSERT INTO jobs (id, work_key, kind, branch_id, payload, state, due, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'queued', ?, ?, ?) ON CONFLICT(work_key) DO NOTHING",
+            randomUUID(), j.workKey, j.kind, branchId, JSON.stringify(j.payload), now, now, now);
+    };
+
+    const history: History = {
+        currentBranch: storyId => getBranch(String(one('SELECT branch_id FROM story_current WHERE story_id = ?', storyId)?.['branch_id'] ?? ''))!,
+        branch: getBranch,
+        branches: storyId => all('SELECT * FROM branches WHERE story_id = ? ORDER BY created_at, id', storyId).map(r => branchOf(r)!),
+        events: eventsOf,
+        commit: c => tx(() => commitIn(c)),
+        fork: (sourceId, atSeq, newId, now) => tx(() => {
+            const src = getBranch(sourceId);
+            if (!src) throw new Error('unknown branch');
+            if (!Number.isInteger(atSeq) || atSeq < 0 || atSeq > src.head) throw new Error('fork point outside the branch');
+            run('INSERT INTO branches (id, story_id, parent_id, fork_seq, head, created_at) VALUES (?, ?, ?, ?, ?, ?)', newId, src.storyId, src.id, atSeq, atSeq, now);
+            return getBranch(newId)!;
+        }),
+        setCurrent: (storyId, branchId) => { run('UPDATE story_current SET branch_id = ? WHERE story_id = ?', branchId, storyId); },
+        revision: id => revisionOf(one('SELECT * FROM revisions WHERE id = ?', id)),
+        revisionsOf: occurrence => all('SELECT * FROM revisions WHERE occurrence_id = ? ORDER BY created_at, rowid', occurrence).map(r => revisionOf(r)!),
+        mapped: (namespace, sourceId) => {
+            const r = one('SELECT target_id FROM identity_map WHERE namespace = ? AND source_id = ?', namespace, sourceId);
+            return r ? String(r['target_id']) : null;
+        },
+        saveSnapshot: (branchId, state, reducerVersion) => {
+            const payload = canonical(state);
+            run('INSERT OR IGNORE INTO snapshots (branch_id, seq, reducer_version, digest, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)', branchId, state.seq, reducerVersion, sha256(payload), payload, new Date().toISOString());
+        },
+        snapshotAtOrBefore: (branchId, seq, reducerVersion) => {
+            for (const part of lineage(branchId, seq)) {
+                for (const r of all('SELECT digest, payload FROM snapshots WHERE branch_id = ? AND seq <= ? AND reducer_version = ? ORDER BY seq DESC', part.id, part.upTo, reducerVersion)) {
+                    if (sha256(String(r['payload'])) === r['digest']) return JSON.parse(String(r['payload'])) as State; // a damaged checkpoint is skipped
+                }
+            }
+            return null;
+        },
+    };
+
+    // ---- turns and the story delivery stream ----
+    const lastDelivery = (storyId: string) => Number(one('SELECT last_event FROM story_delivery WHERE story_id = ?', storyId)?.['last_event'] ?? 0);
     const emit = (storyId: string, e: StoryEvent, attemptId: string | null): StoredEvent => {
-        const h = headRow(storyId);
-        const id = h.last_event + 1;
-        db.prepare('INSERT INTO story_events (story_id, id, type, data, attempt_id) VALUES (?, ?, ?, ?, ?)').run(storyId, id, e.type, JSON.stringify(e.data), attemptId);
-        db.prepare('INSERT INTO story_heads (story_id, seq, last_event) VALUES (?, ?, ?) ON CONFLICT(story_id) DO UPDATE SET last_event = excluded.last_event').run(storyId, h.seq, id);
+        const id = lastDelivery(storyId) + 1;
+        run('INSERT INTO story_events (story_id, id, type, data, attempt_id) VALUES (?, ?, ?, ?, ?)', storyId, id, e.type, JSON.stringify(e.data), attemptId);
+        run('INSERT INTO story_delivery (story_id, last_event) VALUES (?, ?) ON CONFLICT(story_id) DO UPDATE SET last_event = excluded.last_event', storyId, id);
         return { ...e, id } as StoredEvent;
     };
     const attemptRow = (id: string) => one('SELECT * FROM attempts WHERE id = ?', id);
     const discardIn = (storyId: string, attemptId: string, reason: 'interrupted' | 'failed' | 'stale'): StoredEvent => {
         const a = attemptRow(attemptId);
         if (!a) throw new Error('unknown attempt');
-        db.prepare("UPDATE attempts SET status = 'discarded', reason = ? WHERE id = ? AND status = 'planned'").run(reason, attemptId);
-        db.prepare("DELETE FROM story_events WHERE story_id = ? AND attempt_id = ? AND type = 'token'").run(storyId, attemptId);
+        run("UPDATE attempts SET status = 'discarded', reason = ? WHERE id = ? AND status = 'planned'", reason, attemptId);
+        run("DELETE FROM story_events WHERE story_id = ? AND attempt_id = ? AND type = 'token'", storyId, attemptId);
         return emit(storyId, { type: 'discarded', data: { attemptId, commandId: String(a['command_id']), playerText: String(a['player_text']), reason } }, attemptId);
     };
     const turns: Turns = {
-        head: storyId => `m${headRow(storyId).seq}`,
-        messages: storyId => (db.prepare('SELECT id, role, text, seq FROM messages WHERE story_id = ? ORDER BY seq').all(storyId) as Row[])
-            .map(r => ({ id: String(r['id']), role: r['role'] as Message['role'], text: String(r['text']), seq: Number(r['seq']) })),
         running: storyId => {
-            const a = one("SELECT * FROM attempts WHERE story_id = ? AND status = 'planned'", storyId);
-            return a ? { attemptId: String(a['id']), commandId: String(a['command_id']), playerText: String(a['player_text']), text: String(a['text']) } : null;
+            const a = one("SELECT a.* FROM attempts a JOIN story_current c ON c.branch_id = a.branch_id WHERE c.story_id = ? AND a.status = 'planned'", storyId);
+            return a ? { attemptId: String(a['id']), commandId: String(a['command_id']), branchId: String(a['branch_id']), baseHead: Number(a['base_seq']), playerText: String(a['player_text']), text: String(a['text']) } : null;
         },
-        lastEventId: storyId => headRow(storyId).last_event,
-        firstEventId: storyId => Number((one('SELECT COALESCE(MIN(id), 0) AS v FROM story_events WHERE story_id = ?', storyId) as { v: number }).v),
+        lastEventId: lastDelivery,
         begin: (storyId, a) => tx(() => {
-            const known = one('SELECT id FROM attempts WHERE story_id = ? AND command_id = ?', storyId, a.commandId);
-            if (known) return { kind: 'duplicate' as const, attemptId: String(known['id']) };
-            const running = one("SELECT id FROM attempts WHERE story_id = ? AND status = 'planned'", storyId);
+            const b = history.currentBranch(storyId);
+            const known = one('SELECT digest, result FROM commands WHERE principal_id = ? AND branch_id = ? AND key = ?', a.command.principal, b.id, a.command.key);
+            if (known) {
+                if (known['digest'] !== 'legacy' && known['digest'] !== sha256(a.command.digest)) return { kind: 'conflict' as const };
+                return { kind: 'duplicate' as const, attemptId: String((JSON.parse(String(known['result'])) as { attemptId: string }).attemptId) };
+            }
+            const running = one("SELECT id FROM attempts WHERE branch_id = ? AND status = 'planned'", b.id);
             if (running) return { kind: 'busy' as const, attemptId: String(running['id']) };
-            const head = `m${headRow(storyId).seq}`;
-            if (a.expectedHead !== head) return { kind: 'stale' as const, head };
-            db.prepare("INSERT INTO attempts (id, story_id, command_id, base_head, player_text, status, created_at) VALUES (?, ?, ?, ?, ?, 'planned', ?)").run(a.attemptId, storyId, a.commandId, head, a.playerText, a.now);
-            const event = emit(storyId, { type: 'started', data: { attemptId: a.attemptId, commandId: a.commandId, playerText: a.playerText, head } }, a.attemptId);
+            if (a.expectedHead !== b.head) return { kind: 'stale' as const, head: b.head };
+            run("INSERT INTO attempts (id, story_id, command_id, base_head, player_text, status, created_at, branch_id, base_seq) VALUES (?, ?, ?, ?, ?, 'planned', ?, ?, ?)",
+                a.attemptId, storyId, a.command.key, String(b.head), a.playerText, a.now, b.id, b.head);
+            run('INSERT INTO commands (principal_id, branch_id, key, digest, result, created_at) VALUES (?, ?, ?, ?, ?, ?)', a.command.principal, b.id, a.command.key, sha256(a.command.digest), JSON.stringify({ attemptId: a.attemptId }), a.now);
+            const event = emit(storyId, { type: 'started', data: { attemptId: a.attemptId, commandId: a.command.key, playerText: a.playerText, head: `s${b.head}` } }, a.attemptId);
             return { kind: 'started' as const, attemptId: a.attemptId, event };
         }),
         token: (storyId, attemptId, text) => tx(() => {
-            db.prepare("UPDATE attempts SET text = text || ? WHERE id = ? AND status = 'planned'").run(text, attemptId);
+            run("UPDATE attempts SET text = text || ? WHERE id = ? AND status = 'planned'", text, attemptId);
             return emit(storyId, { type: 'token', data: { attemptId, text } }, attemptId);
         }),
-        commit: (storyId, attemptId, ids, now) => tx(() => {
+        commit: (storyId, attemptId, ids, now, jobs) => tx(() => {
             const a = attemptRow(attemptId);
             if (!a || a['status'] !== 'planned') throw new Error('the attempt is not running');
-            const h = headRow(storyId);
-            if (a['base_head'] !== `m${h.seq}`) return discardIn(storyId, attemptId, 'stale');
-            const insert = db.prepare('INSERT INTO messages (story_id, seq, id, role, text, attempt_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
-            insert.run(storyId, h.seq + 1, ids.player, 'player', String(a['player_text']), attemptId, now);
-            insert.run(storyId, h.seq + 2, ids.reply, 'reply', String(a['text']), attemptId, now);
-            db.prepare("UPDATE attempts SET status = 'committed' WHERE id = ?").run(attemptId);
-            db.prepare('INSERT INTO story_heads (story_id, seq, last_event) VALUES (?, ?, ?) ON CONFLICT(story_id) DO UPDATE SET seq = excluded.seq').run(storyId, h.seq + 2, h.last_event);
-            db.prepare("DELETE FROM story_events WHERE story_id = ? AND attempt_id = ? AND type = 'token'").run(storyId, attemptId);
+            const authorId = String(one('SELECT owner_id FROM stories WHERE id = ?', storyId)?.['owner_id'] ?? '') || null;
+            const r = commitIn({
+                branchId: String(a['branch_id']), expectedHead: Number(a['base_seq']), eventId: ids.event, actorId: null, now, command: null, jobs,
+                body: { type: 'turn.committed', attemptId, player: { occurrence: ids.player, revision: ids.playerRevision }, reply: { occurrence: ids.reply, revision: ids.replyRevision } },
+                occurrences: [{ id: ids.player, role: 'player', authorId }, { id: ids.reply, role: 'reply', authorId: null }],
+                revisions: [
+                    { id: ids.playerRevision, occurrence: ids.player, text: String(a['player_text']), source: 'typed', parentId: null },
+                    { id: ids.replyRevision, occurrence: ids.reply, text: String(a['text']), source: 'generated', parentId: null },
+                ],
+            });
+            if (r.kind !== 'committed') return discardIn(storyId, attemptId, 'stale');
+            run("UPDATE attempts SET status = 'committed' WHERE id = ?", attemptId);
+            run("DELETE FROM story_events WHERE story_id = ? AND attempt_id = ? AND type = 'token'", storyId, attemptId);
             const messages: Message[] = [
-                { id: ids.player, role: 'player', text: String(a['player_text']), seq: h.seq + 1 },
-                { id: ids.reply, role: 'reply', text: String(a['text']), seq: h.seq + 2 },
+                { id: ids.player, role: 'player', text: String(a['player_text']), seq: r.seq },
+                { id: ids.reply, role: 'reply', text: String(a['text']), seq: r.seq },
             ];
-            return emit(storyId, { type: 'committed', data: { attemptId, head: `m${h.seq + 2}`, messages } }, attemptId);
+            return emit(storyId, { type: 'committed', data: { attemptId, head: `s${r.seq}`, messages } }, attemptId);
         }),
         discard: (storyId, attemptId, reason) => tx(() => discardIn(storyId, attemptId, reason)),
-        unfinished: () => (db.prepare("SELECT story_id, id FROM attempts WHERE status = 'planned'").all() as Row[]).map(r => ({ storyId: String(r['story_id']), attemptId: String(r['id']) })),
-        eventsAfter: (storyId, after, limit) => (db.prepare('SELECT id, type, data FROM story_events WHERE story_id = ? AND id > ? ORDER BY id LIMIT ?').all(storyId, after, limit) as Row[])
+        unfinished: () => all("SELECT story_id, id FROM attempts WHERE status = 'planned'").map(r => ({ storyId: String(r['story_id']), attemptId: String(r['id']) })),
+        eventsAfter: (storyId, after, limit) => all('SELECT id, type, data FROM story_events WHERE story_id = ? AND id > ? ORDER BY id LIMIT ?', storyId, after, limit)
             .map(r => ({ id: Number(r['id']), type: r['type'], data: JSON.parse(String(r['data'])) }) as StoredEvent),
+        changed: (storyId, branchId, head) => tx(() => emit(storyId, { type: 'changed', data: { branchId, head: `s${head}` } }, null)),
+    };
+
+    // ---- jobs: leases with fencing tokens ----
+    const jobOf = (r: Row | undefined): JobRecord | null => r ? { id: String(r['id']), workKey: String(r['work_key']), kind: String(r['kind']), branchId: r['branch_id'] === null ? null : String(r['branch_id']), payload: JSON.parse(String(r['payload'])), state: r['state'] as JobState, fence: Number(r['fence']), attempts: Number(r['attempts']), leaseUntil: r['lease_until'] === null ? null : String(r['lease_until']), reason: r['reason'] === null ? null : String(r['reason']) } : null;
+    const jobs: Jobs = {
+        claim: (owner, now, leaseMs, kinds) => tx(() => {
+            if (!kinds.length) return null;
+            const marks = kinds.map(() => '?').join(',');
+            const r = one(`SELECT * FROM jobs WHERE state = 'queued' AND due <= ? AND kind IN (${marks}) ORDER BY due, created_at LIMIT 1`, now.toISOString(), ...kinds);
+            if (!r) return null;
+            run("UPDATE jobs SET state = 'running', fence = fence + 1, lease_owner = ?, lease_until = ?, attempts = attempts + 1, updated_at = ? WHERE id = ?",
+                owner, new Date(now.getTime() + leaseMs).toISOString(), now.toISOString(), String(r['id']));
+            const job = jobOf(one('SELECT * FROM jobs WHERE id = ?', String(r['id'])))!;
+            return { job, fence: job.fence };
+        }),
+        renew: (lease, now, leaseMs) => tx(() => run("UPDATE jobs SET lease_until = ?, updated_at = ? WHERE id = ? AND fence = ? AND state = 'running'",
+            new Date(now.getTime() + leaseMs).toISOString(), now.toISOString(), lease.job.id, lease.fence).changes === 1),
+        finish: (lease, state, reason, derivation) => tx(() => {
+            const ok = run("UPDATE jobs SET state = ?, reason = ?, lease_owner = NULL, lease_until = NULL, updated_at = ? WHERE id = ? AND fence = ? AND state = 'running'",
+                state, reason, new Date().toISOString(), lease.job.id, lease.fence).changes === 1;
+            if (ok && derivation) run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(work_key) DO NOTHING',
+                derivation.workKey, derivation.kind, derivation.branchId, derivation.ofSeq, derivation.text, new Date().toISOString());
+            return ok;
+        }),
+        cancel: (workKey, reason) => tx(() => run("UPDATE jobs SET state = 'cancelled', reason = ?, fence = fence + 1, lease_owner = NULL, lease_until = NULL, updated_at = ? WHERE work_key = ? AND state IN ('queued', 'running', 'unknown')",
+            reason, new Date().toISOString(), workKey).changes === 1),
+        expire: (now, idempotentKinds) => tx(() => {
+            const stuck = all("SELECT id, kind FROM jobs WHERE state = 'running' AND lease_until < ?", now.toISOString());
+            let requeued = 0, unknown = 0;
+            for (const r of stuck) {
+                if (idempotentKinds.includes(String(r['kind']))) { run("UPDATE jobs SET state = 'queued', fence = fence + 1, lease_owner = NULL, lease_until = NULL, reason = 'lease expired', updated_at = ? WHERE id = ?", now.toISOString(), String(r['id'])); requeued++; }
+                else { run("UPDATE jobs SET state = 'unknown', fence = fence + 1, lease_owner = NULL, lease_until = NULL, reason = 'lease expired: outcome unknown', updated_at = ? WHERE id = ?", now.toISOString(), String(r['id'])); unknown++; }
+            }
+            return { requeued, unknown };
+        }),
+        get: workKey => jobOf(one('SELECT * FROM jobs WHERE work_key = ?', workKey)),
+        derivations: branchId => all('SELECT * FROM derivations WHERE branch_id = ? ORDER BY of_seq, work_key', branchId)
+            .map(r => ({ workKey: String(r['work_key']), kind: String(r['kind']), branchId: String(r['branch_id']), ofSeq: Number(r['of_seq']), text: String(r['text']) })),
+        resolve: (workKey, decision) => tx(() => run(`UPDATE jobs SET state = ?, reason = ?, updated_at = ? WHERE work_key = ? AND state = 'unknown'`,
+            decision === 'retry' ? 'queued' : 'failed', decision === 'retry' ? 'retried by the owner' : 'marked failed by the owner', new Date().toISOString(), workKey).changes === 1),
     };
 
     return {
-        file,
-        accounts,
-        sessions,
-        stories,
-        turns,
-        version,
+        file, accounts, sessions, stories, history, turns, jobs, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -192,16 +315,35 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
                 if (have > expected) throw new NewerSchemaError(have, expected);
                 const applied: number[] = [];
                 for (const m of migrations.filter(x => x.id > have)) {
-                    db.exec(m.sql);
-                    db.prepare('INSERT INTO schema_migrations (id, name, applied_at) VALUES (?, ?, ?)').run(m.id, m.name, now.toISOString());
+                    if (m.sql) db.exec(m.sql);
+                    m.run?.(db, now.toISOString());
+                    run('INSERT INTO schema_migrations (id, name, applied_at) VALUES (?, ?, ?)', m.id, m.name, now.toISOString());
                     applied.push(m.id);
                 }
+                const fk = all('PRAGMA foreign_key_check');
+                if (fk.length) throw new Error(`migration left ${fk.length} broken references`);
                 db.exec('COMMIT');
                 return applied;
             } catch (e) {
                 db.exec('ROLLBACK');
                 throw e;
             }
+        },
+        backup(target) {
+            mkdirSync(dirname(target), { recursive: true });
+            if (existsSync(target)) throw new Error('backup target exists');
+            db.prepare('VACUUM INTO ?').run(target);
+            const copy = new DatabaseSync(target, { readOnly: true });
+            try {
+                const ok = (copy.prepare('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check === 'ok';
+                const same = (copy.prepare('SELECT COALESCE(MAX(id), 0) AS v FROM schema_migrations').get() as { v: number }).v === version();
+                if (!ok || !same) throw new Error('backup failed its check');
+            } catch (e) {
+                copy.close();
+                rmSync(target, { force: true });
+                throw e;
+            }
+            copy.close();
         },
         async check() {
             try {
@@ -218,4 +360,9 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         },
         close() { db.close(); },
     };
+}
+
+/** The application's ports, backed by this store. */
+export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
+    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, ids, clock };
 }

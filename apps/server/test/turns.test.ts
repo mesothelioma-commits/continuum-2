@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import type { Provider } from '@cn2/application';
-import { openStore, type Store } from '@cn2/persistence';
+import { openStore, portsOf, type Store } from '@cn2/persistence';
 import { fakeClock } from '@cn2/testkit';
 import { buildApp } from '../src/app.ts';
 import { hashPassword } from '../src/auth.ts';
@@ -38,7 +38,7 @@ async function world(file = join(mkdtempSync(join(tmpdir(), 'cn2-turn-')), 'cont
         store.accounts.create({ id, name, passwordHash: await hashPassword(`${name} long password`), authEpoch: 1, disabled: false, createdAt: clock.now().toISOString() });
     }
     const { provider, step } = steppedProvider();
-    const app = buildApp({ build: 't', storage: store, logLevel: 'silent', providers: [provider], heartbeatSeconds: 60, ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, turns: store.turns, ids: { next: () => crypto.randomUUID() }, clock } });
+    const app = buildApp({ build: 't', storage: store, logLevel: 'silent', providers: [provider], heartbeatSeconds: 60, ports: portsOf(store, { next: () => crypto.randomUUID() }, clock) });
     const base = await app.listen({ host: '127.0.0.1', port: 0 });
     return { app, store, file, base, step };
 }
@@ -82,20 +82,20 @@ test('a turn streams provisional words, then commits the player line and the rep
     const alex = await signIn(w, 'Alex');
     const story = (await api(w, alex, 'POST', '/stories', { title: 'Harbor' })).body;
     const view0 = (await api(w, alex, 'GET', `/stories/${story.id}/view`)).body;
-    assert.deepEqual([view0.head, view0.messages, view0.attempt], ['m0', [], null]);
+    assert.deepEqual([view0.head, view0.messages, view0.attempt], ['s0', [], null]);
     const commandId = crypto.randomUUID();
     const evs = await listen(w, alex, story.id, view0.lastEventId, e => e.some(x => x.type === 'committed'), async () => {
-        const sent = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId, expectedHead: 'm0', text: 'I take the mug.' });
+        const sent = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId, expectedHead: 's0', text: 'I take the mug.' });
         assert.equal(sent.status, 202);
         await w.step(2);
         const mid = (await api(w, alex, 'GET', `/stories/${story.id}/view`)).body;
-        assert.deepEqual([mid.head, mid.messages.length, mid.attempt.text, mid.attempt.playerText], ['m0', 0, 'One two ', 'I take the mug.'], 'provisional: nothing committed while it streams');
+        assert.deepEqual([mid.head, mid.messages.length, mid.attempt.text, mid.attempt.playerText], ['s0', 0, 'One two ', 'I take the mug.'], 'provisional: nothing committed while it streams');
         await w.step(3);
     });
     assert.deepEqual(evs.map(e => e.type), ['started', 'token', 'token', 'token', 'token', 'token', 'committed']);
     assert.equal(text(evs), WORDS.join(''));
     const view = (await api(w, alex, 'GET', `/stories/${story.id}/view`)).body;
-    assert.deepEqual([view.head, view.attempt, view.messages.map((m: any) => [m.role, m.text])], ['m2', null, [['player', 'I take the mug.'], ['reply', WORDS.join('')]]]);
+    assert.deepEqual([view.head, view.attempt, view.messages.map((m: any) => [m.role, m.text])], ['s1', null, [['player', 'I take the mug.'], ['reply', WORDS.join('')]]]);
     await w.app.close(); w.store.close();
 });
 
@@ -105,7 +105,7 @@ test('reconnecting from the last event seen shows the rest of the reply exactly 
     const story = (await api(w, alex, 'POST', '/stories', { title: 'Harbor' })).body;
     let first: Ev[] = [];
     first = await listen(w, alex, story.id, 0, e => e.filter(x => x.type === 'token').length === 2, async () => {
-        await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Go.' });
+        await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Go.' });
         await w.step(2);
     }); // the connection drops here, two words in
     const last = first.at(-1)!.id;
@@ -126,15 +126,15 @@ test('a repeated command returns the same attempt; a second command while a repl
     const alex = await signIn(w, 'Alex');
     const story = (await api(w, alex, 'POST', '/stories', { title: 'Harbor' })).body;
     const commandId = crypto.randomUUID();
-    const a = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId, expectedHead: 'm0', text: 'Go.' });
-    const again = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId, expectedHead: 'm0', text: 'Go.' });
+    const a = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId, expectedHead: 's0', text: 'Go.' });
+    const again = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId, expectedHead: 's0', text: 'Go.' });
     assert.deepEqual([again.status, again.body.attemptId, again.body.duplicate], [202, a.body.attemptId, true]);
-    const busy = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Again.' });
+    const busy = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Again.' });
     assert.deepEqual([busy.status, busy.body.code, busy.body.attemptId], [409, 'busy', a.body.attemptId]);
     await w.step(5);
     await new Promise(r => setTimeout(r, 20));
-    const stale = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Late.' });
-    assert.deepEqual([stale.status, stale.body.code, stale.body.head], [412, 'stale', 'm2']);
+    const stale = await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Late.' });
+    assert.deepEqual([stale.status, stale.body.code, stale.body.head], [412, 'stale', 's1']);
     const db = new DatabaseSync(w.file);
     assert.equal((db.prepare('SELECT COUNT(*) AS n FROM attempts').get() as { n: number }).n, 1);
     db.close();
@@ -147,12 +147,12 @@ test('another account can neither follow nor write to the story; a viewer can fo
     const story = (await api(w, alex, 'POST', '/stories', { title: 'Harbor' })).body;
     assert.equal((await fetch(`${w.base}/api/v2/stories/${story.id}/events`, { headers: { cookie: blair.cookie } })).status, 404);
     assert.equal((await api(w, blair, 'GET', `/stories/${story.id}/view`)).status, 404);
-    assert.equal((await api(w, blair, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Hi' })).status, 404);
+    assert.equal((await api(w, blair, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Hi' })).status, 404);
     const db = new DatabaseSync(w.file);
     db.prepare("INSERT INTO story_members (story_id, account_id, role) VALUES (?, '00000000-0000-4000-8000-0000000000b1', 'viewer')").run(story.id);
     db.close();
     assert.equal((await api(w, blair, 'GET', `/stories/${story.id}/view`)).status, 200);
-    const refused = await api(w, blair, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Hi' });
+    const refused = await api(w, blair, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Hi' });
     assert.deepEqual([refused.status, refused.body.code], [422, 'refused']);
     await w.app.close(); w.store.close();
 });
@@ -161,7 +161,7 @@ test('a server stopped mid-reply discards the attempt on its next start and hand
     const w = await world();
     const alex = await signIn(w, 'Alex');
     const story = (await api(w, alex, 'POST', '/stories', { title: 'Harbor' })).body;
-    await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Keep this text.' });
+    await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Keep this text.' });
     await w.step(2);
     const crashed = new DatabaseSync(w.file); // a crash: the attempt is still planned on disk
     assert.equal((crashed.prepare("SELECT status FROM attempts").get() as { status: string }).status, 'planned');
@@ -170,12 +170,12 @@ test('a server stopped mid-reply discards the attempt on its next start and hand
     const again = await world(w.file, false);
     const alex2 = await signIn(again, 'Alex');
     const view = (await api(again, alex2, 'GET', `/stories/${story.id}/view`)).body;
-    assert.deepEqual([view.head, view.messages, view.attempt], ['m0', [], null]);
+    assert.deepEqual([view.head, view.messages, view.attempt], ['s0', [], null]);
     const evs = await listen(again, alex2, story.id, 0, e => e.some(x => x.type === 'discarded'));
     const d = evs.find(e => e.type === 'discarded')!;
     assert.deepEqual([d.data.reason, d.data.playerText], ['interrupted', 'Keep this text.']);
     assert.equal(evs.filter(e => e.type === 'token').length, 0, 'the discarded attempt\'s words are gone');
-    const next = await api(again, alex2, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Keep this text.' });
+    const next = await api(again, alex2, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Keep this text.' });
     assert.equal(next.status, 202, 'the story is free again');
     await again.app.close(); again.store.close();
     await w.app.close(); // the crashed server's own cancel finds its storage closed and logs it, without throwing
@@ -185,7 +185,7 @@ test('a clean stop records a running reply as interrupted before storage closes'
     const w = await world();
     const alex = await signIn(w, 'Alex');
     const story = (await api(w, alex, 'POST', '/stories', { title: 'Harbor' })).body;
-    await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 'm0', text: 'Go.' });
+    await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's0', text: 'Go.' });
     await w.step(1);
     await w.app.close();
     w.store.close();

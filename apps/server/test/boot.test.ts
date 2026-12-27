@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { loadConfig } from '../src/config.ts';
 import { buildApp } from '../src/app.ts';
 import { ErrorBody, Me } from '@cn2/contracts';
-import { openStore, MIGRATIONS, SCHEMA_VERSION } from '@cn2/persistence';
+import { openStore, portsOf, MIGRATIONS, SCHEMA_VERSION } from '@cn2/persistence';
 
 const MAIN = join(import.meta.dirname, '..', 'src', 'main.ts');
 const tmp = () => mkdtempSync(join(tmpdir(), 'cn2-boot-'));
@@ -133,7 +133,7 @@ test('two installations keep separate databases', async () => {
 test('readiness reports storage trouble as 503, and an old page is told to reload (426)', async () => {
     const store = openStore(join(tmp(), 'c.sqlite'));
     store.migrate(new Date());
-    const ports = { accounts: store.accounts, sessions: store.sessions, stories: store.stories, turns: store.turns, ids: { next: () => 'x' }, clock: { now: () => new Date() } };
+    const ports = portsOf(store, { next: () => 'x' }, { now: () => new Date() });
     const app = buildApp({ build: 't', logLevel: 'silent', ports, storage: { check: async () => ({ ok: false, detail: 'storage unavailable' }) } });
     const r = await app.inject('/health/ready');
     assert.equal(r.statusCode, 503);

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
-import { openStore, type Store } from '@cn2/persistence';
+import { openStore, portsOf, type Store } from '@cn2/persistence';
 import { mockProvider, MOCK_REPLY } from '@cn2/intelligence';
 import { fakeClock, seqIds } from '@cn2/testkit';
 import { buildApp } from '../src/app.ts';
@@ -28,7 +28,7 @@ async function world(): Promise<World> {
     const logs: string[] = [];
     const app = buildApp({
         build: 'test', storage: store, logLevel: 'info', logStream: { write: l => { logs.push(l); } }, providers: [mockProvider({ tokenMs: 0 })],
-        ports: { accounts: store.accounts, sessions: store.sessions, stories: store.stories, turns: store.turns, ids: { next: () => crypto.randomUUID() }, clock },
+        ports: portsOf(store, { next: () => crypto.randomUUID() }, clock),
     });
     return { app, store, file, logs, clock };
 }

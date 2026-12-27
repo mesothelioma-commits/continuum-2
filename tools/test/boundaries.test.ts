@@ -37,4 +37,5 @@ test('production code cannot import testkit', () => planted({ 'apps/server/src/z
 test('no relative imports across packages', () => planted({ 'packages/application/src/zz-bad.ts': "import '../../core/src/index.ts';\n" }, /no-relative-import-across-packages/));
 test('packages cannot import apps', () => planted({ 'packages/application/src/zz-bad.ts': "import '../../../apps/server/src/index.ts';\n" }, /packages-never-import-apps/));
 test('workspace imports must be declared', () => planted({ 'apps/server/src/zz-bad.ts': "import '@cn2/core';\n" }, /undeclared: apps\/server\/src\/zz-bad\.ts imports @cn2\/core/));
+test('a dev dependency is for tests only', () => planted({ 'packages/persistence/src/zz-bad.ts': "import '@cn2/testkit';\n" }, /undeclared: packages\/persistence\/src\/zz-bad\.ts imports @cn2\/testkit/));
 test('no import cycles', () => planted({ 'packages/contracts/src/zz-a.ts': "import './zz-b.ts';\nexport const a = 1;\n", 'packages/contracts/src/zz-b.ts': "import './zz-a.ts';\nexport const b = 2;\n" }, /no-circular/));

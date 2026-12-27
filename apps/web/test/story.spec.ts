@@ -143,3 +143,35 @@ test('axe finds no accessibility violations on sign-in, the story list, and the 
     await send(page, 'Hello.');
     expect(await axe()).toEqual([]);
 });
+
+test('P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload', async ({ page }) => {
+    await signIn(page, 'Alex');
+    await page.getByLabel('New story title').fill('Mug test');
+    await page.getByLabel('Start with the test world (Robin, Sam and a mug)').check();
+    await page.getByRole('button', { name: 'Start story' }).click();
+    await expect(page.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+    await expect(page.getByTestId('clock')).toHaveText('Day 1, 00:00');
+    const tab2 = await page.context().newPage();
+    await tab2.goto(page.url());
+    await expect(tab2.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+
+    await page.getByRole('button', { name: 'Give the mug to Sam' }).click();
+    for (const p of [page, tab2]) await expect(p.getByTestId('holder-mug')).toHaveText('mug: held by Sam'); // tab 2 follows without a reload
+    await tab2.getByRole('button', { name: 'Advance 10 minutes' }).click();
+    for (const p of [page, tab2]) await expect(p.getByTestId('clock')).toHaveText('Day 1, 00:10');
+    await page.getByRole('button', { name: 'Give the mug to Robin' }).click();
+    await expect(tab2.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+    await tab2.getByRole('button', { name: 'Advance 10 minutes' }).click();
+    for (const p of [page, tab2]) {
+        await expect(p.getByTestId('clock')).toHaveText('Day 1, 00:20');
+        await expect(p.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+    }
+    for (const p of [page, tab2]) {
+        await p.reload();
+        await expect(p.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+        await expect(p.getByTestId('clock')).toHaveText('Day 1, 00:20');
+    }
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await tab2.close();
+});

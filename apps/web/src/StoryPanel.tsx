@@ -1,6 +1,30 @@
 // The story panel (the P02.2 prototype on the real API). Streamed text is marked as not saved until it commits.
 import { useEffect, useMemo, useSyncExternalStore, type FormEvent, type KeyboardEvent } from 'react';
-import { createStoryClient } from './protocol/story.ts';
+import { createStoryClient, type StoryClient, type World } from './protocol/story.ts';
+
+const clock = (minute: number) => `Day ${Math.floor(minute / 1440) + 1}, ${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+
+/** Who holds what, and the time (P04's mug test). Only shown when the story has a world. */
+function WorldPanel({ world, client, disabled }: { world: World; client: StoryClient; disabled: boolean }) {
+    const actors = world.entities.filter(e => e.kind === 'actor');
+    const items = world.entities.filter(e => e.kind === 'item');
+    if (!world.entities.length) return null;
+    const name = (id: string | null) => actors.find(a => a.id === id)?.name ?? 'nobody';
+    return (
+        <section className="world" aria-label="World">
+            <p data-testid="clock">{clock(world.minute)}</p>
+            <button type="button" disabled={disabled} onClick={() => void client.world({ op: 'advance', minutes: 10 })}>Advance 10 minutes</button>
+            {items.map(i => (
+                <div key={i.id} className="item">
+                    <p data-testid={`holder-${i.name}`}>{i.name}: held by {name(i.holder)}</p>
+                    {actors.filter(a => a.id !== i.holder).map(a => (
+                        <button key={a.id} type="button" disabled={disabled} onClick={() => void client.world({ op: 'transfer', item: i.id, to: a.id })}>Give the {i.name} to {a.name}</button>
+                    ))}
+                </div>
+            ))}
+        </section>
+    );
+}
 
 export function StoryPanel({ storyId, onBack }: { storyId: string; onBack: () => void }) {
     const client = useMemo(() => createStoryClient(storyId), [storyId]);
@@ -14,6 +38,7 @@ export function StoryPanel({ storyId, onBack }: { storyId: string; onBack: () =>
     return (
         <main>
             <h1>{s.story?.title ?? 'Story'}</h1>
+            <WorldPanel world={s.world} client={client} disabled={blocked} />
             <p className="status" role="status">{s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : ''}</p>
             <section className="log" role="log" aria-label="Story" aria-live="polite">
                 {s.messages.map(m => (

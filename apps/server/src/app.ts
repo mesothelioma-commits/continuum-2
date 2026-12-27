@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { PROTOCOL, CreateStory, Id, SendTurn, SignIn, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt } from '@cn2/contracts';
-import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { PROTOCOL, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, type ChangeReceipt, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt } from '@cn2/contracts';
+import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, type ChangeResult, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
@@ -27,6 +27,8 @@ export type AppDeps = Readonly<{
     webRoot?: string | null;
     /** Seconds between keep-alive comments on event streams. */
     heartbeatSeconds?: number;
+    /** Called after a turn commits (wakes the worker). */
+    onCommitted?: () => void;
 }>;
 
 const STATUS: Record<ErrorCode, number> = {
@@ -152,7 +154,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const body = CreateStory.safeParse(req.body);
         const key = req.headers['idempotency-key'];
         if (!body.success || (key !== undefined && !Id.safeParse(key).success)) return fail(reply, 'malformed', 'A story needs a title.');
-        return reply.code(201).send(createStory(ctx, p, { title: body.data.title, createKey: typeof key === 'string' ? key : null }));
+        return reply.code(201).send(createStory(ctx, p, { title: body.data.title, template: body.data.template, createKey: typeof key === 'string' ? key : null }));
     });
     app.get<{ Params: { id: string } }>('/api/v2/stories/:id', async (req, reply) => {
         const ctx = contextFor(req, reply);
@@ -166,9 +168,10 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const subscribers = new Map<string, Set<(e: StoredEvent) => void>>();
     const publish = (storyId: string) => (e: StoredEvent) => { for (const f of subscribers.get(storyId) ?? []) f(e); };
     const running = new Map<string, { ac: AbortController; done: Promise<unknown> }>();
+    const afterCommit = deps.onCommitted ?? (() => {});
     const start = (storyId: string, attemptId: string, playerText: string, provider: Provider) => {
         const ac = new AbortController();
-        const done = runAttempt(p, provider, storyId, attemptId, playerText, publish(storyId), ac.signal)
+        const done = runAttempt(p, provider, storyId, attemptId, playerText, publish(storyId), ac.signal).then(r => { if (r === 'committed') afterCommit(); return r; })
             .catch(err => app.log.error({ attemptId, err: { message: (err as Error).message } }, 'attempt could not be settled'))
             .finally(() => running.delete(attemptId));
         running.set(attemptId, { ac, done });
@@ -200,7 +203,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
             case 'refused': return fail(reply, 'refused', r.reason);
             case 'busy': return reply.code(409).send({ ...errorBody('busy', 'A reply is being written.', String(req.id), true), attemptId: r.attemptId });
-            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: r.head });
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head) });
+            case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
             case 'accepted': {
                 if (r.event) { publish(req.params.id)(r.event); start(req.params.id, r.attemptId, body.data.text, provider); }
                 const receipt: TurnReceipt = { attemptId: r.attemptId, duplicate: r.duplicate };
@@ -226,6 +230,54 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         subscribers.set(storyId, set.add(send));
         const beat = setInterval(() => res.write(': keep-alive\n\n'), (deps.heartbeatSeconds ?? 15) * 1000);
         req.raw.on('close', () => { clearInterval(beat); set.delete(send); if (!set.size) subscribers.delete(storyId); });
+    });
+
+    // Changes to history (P04): world commands, line edits, restores, deletions, undo and forks. Each names the head it
+    // expects and carries a command id; see packages/application commitChange.
+    const answer = (reply: FastifyReply, r: ChangeResult) => {
+        switch (r.kind) {
+            case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
+            case 'refused': return fail(reply, 'refused', r.reason);
+            case 'busy': return fail(reply, 'busy', 'A reply is being written. Try again when it is saved.', true);
+            case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(reply.request.id)), head: headText(r.head) });
+            case 'committed': { const receipt: ChangeReceipt = { head: headText(r.head), duplicate: r.duplicate }; return reply.send(receipt); }
+        }
+    };
+    type P = { Params: { id: string; occ?: string } };
+    const route = <S extends { safeParse(x: unknown): { success: true; data: any } | { success: false } }>(path: string, schema: S, run: (ctx: Context, storyId: string, body: any, occ: string | undefined) => ChangeResult) =>
+        app.post<P>(path, async (req, reply) => {
+            const ctx = contextFor(req, reply);
+            if (!ctx) return reply;
+            if (!Id.safeParse(req.params.id).success || (req.params.occ !== undefined && !Id.safeParse(req.params.occ).success)) return fail(reply, 'not-found', NOT_FOUND);
+            const body = schema.safeParse(req.body);
+            if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+            return answer(reply, run(ctx, req.params.id, body.data, req.params.occ));
+        });
+    route('/api/v2/stories/:id/world', WorldCommand, (ctx, id, b) => worldCommand(ctx, p, id, b, publish));
+    route('/api/v2/stories/:id/lines/:occ/revisions', EditLine, (ctx, id, b, occ) => editLine(ctx, p, id, occ!, b, publish));
+    route('/api/v2/stories/:id/lines/:occ/restore', RestoreRevision, (ctx, id, b, occ) => restoreRevision(ctx, p, id, occ!, b, publish));
+    route('/api/v2/stories/:id/lines/:occ/delete', DeleteLine, (ctx, id, b, occ) => deleteLine(ctx, p, id, occ!, b, publish));
+    route('/api/v2/stories/:id/undo', UndoEvent, (ctx, id, b) => undoEvent(ctx, p, id, b, publish));
+    app.get<P>('/api/v2/stories/:id/lines/:occ/revisions', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const occ = req.params.occ ?? '';
+        if (!Id.safeParse(req.params.id).success || !Id.safeParse(occ).success || !readStory(ctx, p, req.params.id)) return fail(reply, 'not-found', NOT_FOUND);
+        const revs = p.history.revisionsOf(occ);
+        const owned = revs.length > 0 && p.history.events(p.history.currentBranch(req.params.id).id).some(e => JSON.stringify(e.body).includes(occ));
+        return owned ? { revisions: revs.map(r => ({ id: r.id, text: r.text, source: r.source, createdAt: r.createdAt })) } : fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.post<P>('/api/v2/stories/:id/forks', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const body = ForkBranch.safeParse(req.body);
+        if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = forkStory(ctx, p, req.params.id, body.data, publish);
+        if (r.kind === 'not-found') return fail(reply, 'not-found', NOT_FOUND);
+        if (r.kind === 'refused') return fail(reply, 'refused', r.reason);
+        return reply.code(201).send({ branchId: r.branchId, head: headText(r.head) });
     });
 
     if (deps.webRoot && existsSync(deps.webRoot)) {

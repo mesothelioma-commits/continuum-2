@@ -31,8 +31,11 @@ for (const f of files(join(ROOT, 'packages/core/src'))) {
 const workspaces = ['packages', 'apps'].flatMap(top => readdirSync(join(ROOT, top)).map(n => join(ROOT, top, n))).filter(d => existsSync(join(d, 'package.json')));
 for (const dir of workspaces) {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-    const declared = new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
+    // Production code may use only `dependencies`; tests may also use `devDependencies`.
+    const prod = new Set(Object.keys(pkg.dependencies ?? {}));
+    const dev = new Set([...prod, ...Object.keys(pkg.devDependencies ?? {})]);
     for (const f of files(dir)) {
+        const declared = /[\\/]test[\\/]/.test(rel(f)) ? dev : prod;
         for (const m of readFileSync(f, 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"](@cn2\/[\w-]+)/g)) {
             if (m[1] !== pkg.name && !declared.has(m[1])) problems.push(`undeclared: ${rel(f)} imports ${m[1]}, not in ${rel(join(dir, 'package.json'))}`);
         }
