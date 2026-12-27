@@ -104,10 +104,11 @@
             "evidence/P01/P01.1.md",
             "registers/source-index.csv",
             "registers/journeys.csv",
-            "registers/source-delta.csv"
+            "registers/source-delta.csv",
+            "registers/host-dependencies.csv"
           ],
           "blockers": [],
-          "commit": "1288f9bc69b6ef1479f34ba2c7ed2a7a4871bcee"
+          "commit": "860a1b044225a58dd5bd7d6f55dd9ae1bb19aea0"
         },
         {
           "id": "P01.2",
@@ -157,10 +158,11 @@
           "status": "verified-offline",
           "evidence": [
             "evidence/P01/P01.5.md",
-            "registers/decision-tickets.csv"
+            "registers/decision-tickets.csv",
+            "decisions/ADR-0002-standalone-app.md"
           ],
           "blockers": [],
-          "commit": "756a4091dd1f7540727f23d7fba8bd987ae22e9d"
+          "commit": "860a1b044225a58dd5bd7d6f55dd9ae1bb19aea0"
         }
       ],
       "rollback": "Restore the immutable manifest and repeat only affected captures"
