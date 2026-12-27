@@ -1,0 +1,17 @@
+commit b6fd44369a2adc857e699b64efdf50aaf11f6da5, node v24.24.0
+✔ P05.4 the committed operations reference is exactly what the definitions generate (29.5567ms)
+✔ P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra (82.3011ms)
+✔ P05.4 every example ends as it says, and recorded events replay into the recorded world (14.0191ms)
+✔ P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields (35.1608ms)
+✔ P06 parity: clothing matches the legacy engine step by step (50.3511ms)
+✔ P06 parity: geography matches the legacy engine step by step (19.5057ms)
+✔ P06 parity: inventory matches the legacy engine step by step (18.0042ms)
+✔ P06 parity: spatial matches the legacy engine step by step (16.3788ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 512.1206

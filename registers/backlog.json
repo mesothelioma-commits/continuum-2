@@ -515,10 +515,14 @@
           "id": "P06.1",
           "action": "Implement spatial, physical, inventory and clothing systems",
           "accept": "location, reach, layering and containers agree",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P06/P06.1.md",
+            "evidence/P06/P06.1-tests.txt",
+            "evidence/P06/P06.1-legacy.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "b6fd44369a2adc857e699b64efdf50aaf11f6da5"
         },
         {
           "id": "P06.2",

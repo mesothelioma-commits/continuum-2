@@ -1,0 +1,7 @@
+commit b6fd44369a2adc857e699b64efdf50aaf11f6da5, reference 67383a69bcd762fcce3e435f8f2b3c081781d5ff
+clothing: 4 scenarios, 60 steps, 7 legacy operations
+geography: 4 scenarios, 56 steps, 5 legacy operations
+inventory: 5 scenarios, 96 steps, 8 legacy operations
+spatial: 5 scenarios, 83 steps, 2 legacy operations
+legacy-record: 0 problems
+register: 0 problems; 22 of 263 legacy operations parity-verified
