@@ -1,0 +1,9 @@
+{
+  "name": "@cn2/testkit",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@cn2/contracts": "0.0.0", "@cn2/application": "0.0.0" }
+}

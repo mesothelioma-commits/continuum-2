@@ -1,0 +1,553 @@
+{
+  "date": "2026-12-27",
+  "machine": {
+    "platform": "win32 10.0.26300",
+    "cpus": 12,
+    "cpu": "AMD Ryzen 5 5500                               ",
+    "memoryGB": 32
+  },
+  "node": "v24.24.0",
+  "sqlite": "3.54.1",
+  "postgres": "postgres (PostgreSQL) 17.6",
+  "durability": "SQLite WAL with synchronous=FULL; PostgreSQL defaults (fsync on, synchronous_commit on)",
+  "scenarios": [
+    {
+      "kind": "sqlite",
+      "name": "sqlite_single",
+      "writers": 1,
+      "perWriter": 300,
+      "sameBranch": false,
+      "wallMs": 550,
+      "commitsPerSecond": 545.4,
+      "committed": 300,
+      "expected": 300,
+      "stale": 0,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 300,
+        "p50": 1.19,
+        "p95": 2.41,
+        "p99": 6.83,
+        "max": 72.1
+      },
+      "lockWaitMs": {
+        "n": 300,
+        "p50": 0.01,
+        "p95": 0.02,
+        "p99": 0.04,
+        "max": 0.07
+      },
+      "headReadMs": {
+        "n": 300,
+        "p50": 0.04,
+        "p95": 0.08,
+        "p99": 0.18,
+        "max": 4.62
+      },
+      "turnLoopMs": {
+        "n": 300,
+        "p50": 1.24,
+        "p95": 2.55,
+        "p99": 6.89,
+        "max": 72.17
+      },
+      "readMs": {
+        "n": 5722,
+        "p50": 0.04,
+        "p95": 0.08,
+        "p99": 0.15,
+        "max": 23.27
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 1,
+        "revisions": 301,
+        "commands": 300
+      }
+    },
+    {
+      "kind": "sqlite",
+      "name": "sqlite_own8",
+      "writers": 8,
+      "perWriter": 300,
+      "sameBranch": false,
+      "wallMs": 3648,
+      "commitsPerSecond": 657.9,
+      "committed": 2400,
+      "expected": 2400,
+      "stale": 0,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 2400,
+        "p50": 1.13,
+        "p95": 1.74,
+        "p99": 9.64,
+        "max": 2933.3
+      },
+      "lockWaitMs": {
+        "n": 2400,
+        "p50": 0.01,
+        "p95": 0.02,
+        "p99": 0.07,
+        "max": 2921.92
+      },
+      "headReadMs": {
+        "n": 2400,
+        "p50": 0.03,
+        "p95": 0.06,
+        "p99": 0.13,
+        "max": 15.12
+      },
+      "turnLoopMs": {
+        "n": 2400,
+        "p50": 1.17,
+        "p95": 1.82,
+        "p99": 9.67,
+        "max": 2933.58
+      },
+      "readMs": {
+        "n": 38640,
+        "p50": 0.04,
+        "p95": 0.09,
+        "p99": 0.14,
+        "max": 15.05
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 8,
+        "revisions": 2408,
+        "commands": 2400
+      }
+    },
+    {
+      "kind": "sqlite",
+      "name": "sqlite_same8",
+      "writers": 8,
+      "perWriter": 300,
+      "sameBranch": true,
+      "wallMs": 3971,
+      "commitsPerSecond": 604.4,
+      "committed": 2400,
+      "expected": 2400,
+      "stale": 29,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 2400,
+        "p50": 1.15,
+        "p95": 1.8,
+        "p99": 6.68,
+        "max": 72.45
+      },
+      "lockWaitMs": {
+        "n": 2400,
+        "p50": 0.01,
+        "p95": 0.01,
+        "p99": 0.04,
+        "max": 0.19
+      },
+      "headReadMs": {
+        "n": 2429,
+        "p50": 0.04,
+        "p95": 0.06,
+        "p99": 0.1,
+        "max": 2.83
+      },
+      "turnLoopMs": {
+        "n": 2400,
+        "p50": 1.2,
+        "p95": 2.02,
+        "p99": 72.43,
+        "max": 2658.46
+      },
+      "readMs": {
+        "n": 45613,
+        "p50": 0.04,
+        "p95": 0.08,
+        "p99": 0.13,
+        "max": 2.29
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 1,
+        "revisions": 2401,
+        "commands": 2400
+      }
+    },
+    {
+      "kind": "sqlite",
+      "name": "sqlite_own32",
+      "writers": 32,
+      "perWriter": 100,
+      "sameBranch": false,
+      "wallMs": 5611,
+      "commitsPerSecond": 570.3,
+      "committed": 3200,
+      "expected": 3200,
+      "stale": 0,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 3200,
+        "p50": 1.27,
+        "p95": 2.51,
+        "p99": 1204.01,
+        "max": 5430.92
+      },
+      "lockWaitMs": {
+        "n": 3200,
+        "p50": 0.01,
+        "p95": 0.02,
+        "p99": 1202.05,
+        "max": 5428.81
+      },
+      "headReadMs": {
+        "n": 3200,
+        "p50": 0.04,
+        "p95": 0.07,
+        "p99": 0.16,
+        "max": 2.27
+      },
+      "turnLoopMs": {
+        "n": 3200,
+        "p50": 1.33,
+        "p95": 2.57,
+        "p99": 1204.56,
+        "max": 5431.29
+      },
+      "readMs": {
+        "n": 51410,
+        "p50": 0.06,
+        "p95": 0.1,
+        "p99": 0.16,
+        "max": 2.59
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 32,
+        "revisions": 3232,
+        "commands": 3200
+      }
+    },
+    {
+      "kind": "pg",
+      "name": "pg_single",
+      "writers": 1,
+      "perWriter": 300,
+      "sameBranch": false,
+      "wallMs": 770,
+      "commitsPerSecond": 389.6,
+      "committed": 300,
+      "expected": 300,
+      "stale": 0,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 300,
+        "p50": 2.12,
+        "p95": 2.9,
+        "p99": 3.42,
+        "max": 11.09
+      },
+      "lockWaitMs": {
+        "n": 300,
+        "p50": 0.31,
+        "p95": 0.46,
+        "p99": 0.79,
+        "max": 1.22
+      },
+      "headReadMs": {
+        "n": 300,
+        "p50": 0.22,
+        "p95": 0.34,
+        "p99": 0.47,
+        "max": 4.53
+      },
+      "turnLoopMs": {
+        "n": 300,
+        "p50": 2.34,
+        "p95": 3.15,
+        "p99": 3.66,
+        "max": 15.75
+      },
+      "readMs": {
+        "n": 1670,
+        "p50": 0.35,
+        "p95": 0.51,
+        "p99": 0.81,
+        "max": 6.93
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 1,
+        "revisions": 301,
+        "commands": 300
+      }
+    },
+    {
+      "kind": "pg",
+      "name": "pg_own8",
+      "writers": 8,
+      "perWriter": 300,
+      "sameBranch": false,
+      "wallMs": 1438,
+      "commitsPerSecond": 1669.5,
+      "committed": 2400,
+      "expected": 2400,
+      "stale": 0,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 2400,
+        "p50": 3.35,
+        "p95": 6.31,
+        "p99": 21.6,
+        "max": 62.4
+      },
+      "lockWaitMs": {
+        "n": 2400,
+        "p50": 0.54,
+        "p95": 1.25,
+        "p99": 2.03,
+        "max": 16.12
+      },
+      "headReadMs": {
+        "n": 2400,
+        "p50": 0.35,
+        "p95": 0.76,
+        "p99": 1.45,
+        "max": 11.79
+      },
+      "turnLoopMs": {
+        "n": 2400,
+        "p50": 3.74,
+        "p95": 7.07,
+        "p99": 23.77,
+        "max": 62.79
+      },
+      "readMs": {
+        "n": 1939,
+        "p50": 0.52,
+        "p95": 0.99,
+        "p99": 1.66,
+        "max": 31.83
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 8,
+        "revisions": 2408,
+        "commands": 2400
+      }
+    },
+    {
+      "kind": "pg",
+      "name": "pg_same8",
+      "writers": 8,
+      "perWriter": 300,
+      "sameBranch": true,
+      "wallMs": 14277,
+      "commitsPerSecond": 168.1,
+      "committed": 2400,
+      "expected": 2400,
+      "stale": 12655,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 2400,
+        "p50": 5.83,
+        "p95": 8.68,
+        "p99": 11.3,
+        "max": 32.69
+      },
+      "lockWaitMs": {
+        "n": 2400,
+        "p50": 4.01,
+        "p95": 6.36,
+        "p99": 7.95,
+        "max": 30
+      },
+      "headReadMs": {
+        "n": 15055,
+        "p50": 0.22,
+        "p95": 0.34,
+        "p99": 0.51,
+        "max": 13.21
+      },
+      "turnLoopMs": {
+        "n": 2400,
+        "p50": 6.17,
+        "p95": 10.81,
+        "p99": 1040.76,
+        "max": 7825.27
+      },
+      "readMs": {
+        "n": 33927,
+        "p50": 0.33,
+        "p95": 0.44,
+        "p99": 0.58,
+        "max": 15.79
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 1,
+        "revisions": 2401,
+        "commands": 2400
+      }
+    },
+    {
+      "kind": "pg",
+      "name": "pg_own32",
+      "writers": 32,
+      "perWriter": 100,
+      "sameBranch": false,
+      "wallMs": 2182,
+      "commitsPerSecond": 1466.3,
+      "committed": 3200,
+      "expected": 3200,
+      "stale": 0,
+      "errors": 0,
+      "errorKinds": {},
+      "crashedClients": [],
+      "commitMs": {
+        "n": 3200,
+        "p50": 6.21,
+        "p95": 92.73,
+        "p99": 158.24,
+        "max": 507.06
+      },
+      "lockWaitMs": {
+        "n": 3200,
+        "p50": 1.05,
+        "p95": 4.8,
+        "p99": 100.5,
+        "max": 344.51
+      },
+      "headReadMs": {
+        "n": 3200,
+        "p50": 0.63,
+        "p95": 2.72,
+        "p99": 46.13,
+        "max": 358.87
+      },
+      "turnLoopMs": {
+        "n": 3200,
+        "p50": 6.98,
+        "p95": 110.62,
+        "p99": 165.37,
+        "max": 507.8
+      },
+      "readMs": {
+        "n": 1070,
+        "p50": 0.67,
+        "p95": 2.75,
+        "p99": 11.35,
+        "max": 158.56
+      },
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 32,
+        "revisions": 3232,
+        "commands": 3200
+      }
+    }
+  ],
+  "crashes": [
+    {
+      "kind": "sqlite",
+      "name": "sqlite_killclients",
+      "how": "kill-clients",
+      "acknowledged": 1345,
+      "committed": 1346,
+      "acknowledgedButLost": 0,
+      "restartMs": null,
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 4,
+        "revisions": 1350,
+        "commands": 1346
+      }
+    },
+    {
+      "kind": "pg",
+      "name": "pg_killclients",
+      "how": "kill-clients",
+      "acknowledged": 2995,
+      "committed": 2995,
+      "acknowledgedButLost": 0,
+      "restartMs": null,
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 4,
+        "revisions": 2999,
+        "commands": 2995
+      }
+    },
+    {
+      "kind": "pg",
+      "name": "pg_killserver",
+      "how": "kill-server",
+      "acknowledged": 3126,
+      "committed": 3128,
+      "acknowledgedButLost": 0,
+      "restartMs": 8199,
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 4,
+        "revisions": 3132,
+        "commands": 3128
+      }
+    }
+  ],
+  "backups": [
+    {
+      "kind": "sqlite",
+      "name": "sqlite_own8",
+      "backupMs": 151,
+      "backupBytes": 20639744,
+      "liveBytes": 20697088,
+      "restoreAndCheckMs": 565,
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 8,
+        "revisions": 2408,
+        "commands": 2400
+      }
+    },
+    {
+      "kind": "pg",
+      "name": "pg_own8",
+      "backupMs": 364,
+      "backupBytes": 376415,
+      "liveBytes": 12168339,
+      "restoreAndCheckMs": 438,
+      "check": {
+        "ok": true,
+        "problems": [],
+        "branches": 8,
+        "revisions": 2408,
+        "commands": 2400
+      }
+    }
+  ]
+}

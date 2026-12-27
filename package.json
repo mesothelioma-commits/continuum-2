@@ -1,0 +1,30 @@
+{
+  "name": "continuum-2",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Continuum 2.0: a standalone roleplay engine and web app",
+  "engines": {
+    "node": ">=24.11.0 <25"
+  },
+  "packageManager": "npm@11.21.3",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "lint:imports": "depcruise --config .dependency-cruiser.cjs apps packages && node tools/check-boundaries.mjs",
+    "test": "node --test \"packages/*/test/**/*.test.ts\" \"apps/*/test/**/*.test.ts\" \"tools/test/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint:imports && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "dependency-cruiser": "18.9.1",
+    "typescript": "6.0.3"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}
