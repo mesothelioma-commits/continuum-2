@@ -4,7 +4,7 @@
 
 ## Proposed decisions to validate in P02
 
-Use a strict TypeScript modular monolith on supported Node.js, PostgreSQL for the multiuser deployment, React for the web client, shared runtime schemas with generated OpenAPI and an outbox-backed job runner. Evaluate SQLite and Svelte against the same prototypes before pinning. Use one product version with web and worker entry points. No distributed services, external vector database or Redis requirement. Record decisions and alternatives in the ADR template.
+Use a strict TypeScript modular monolith on supported Node.js, PostgreSQL for the multiuser deployment, React for the web client, shared runtime schemas with generated OpenAPI and an outbox-backed job runner. Evaluate SQLite and Svelte against the same prototypes before pinning (done in P02: ADR-0004 proposes SQLite with one writer per server, ADR-0005 proposes React with a framework-free protocol client; both await sign-off). Use one product version with web and worker entry points. No distributed services, external vector database or Redis requirement. Record decisions and alternatives in the ADR template.
 
 ```mermaid
 flowchart TD

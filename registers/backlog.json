@@ -210,7 +210,8 @@
           "status": "blocked",
           "evidence": [
             "decisions/ADR-0003-sessions-trust-and-api.md",
-            "decisions/ADR-0002-standalone-app.md"
+            "decisions/ADR-0002-standalone-app.md",
+            "evidence/P02/P02.2.md"
           ],
           "blockers": [
             "owner sign-off of ADR-0003"
@@ -233,9 +234,13 @@
           "id": "P02.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Record ADRs, acceptance budgets and supported runtime pins before irreversible choices",
-          "status": "planned",
-          "evidence": [],
-          "blockers": [],
+          "status": "blocked",
+          "evidence": [
+            "evidence/P02/P02.5.md"
+          ],
+          "blockers": [
+            "owner sign-off of ADR-0003, ADR-0004 and ADR-0005"
+          ],
           "commit": null
         }
       ],
