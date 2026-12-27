@@ -1,0 +1,43 @@
+✔ semver ranges: caret, tilde, comparators and wildcards (4.8647ms)
+✔ P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules (16.8194ms)
+✔ P05.1 the catalog refuses badly declared modules: writes outside the namespace, undeclared hooks, no migration, viewer writes, no example, wrong engine (10.9465ms)
+✔ P05.1 a module that writes another module's state is refused, and the world is untouched (10.948ms)
+✔ P05.1 reads and proposals are limited to declared dependencies (2.7401ms)
+✔ P05.1 hooks run in dependency order and their proposals go through the same checks; runaway chains are refused as cycles (8.5455ms)
+✔ P05.2 a malformed batch is refused with every failing index, before anything is planned (9.3409ms)
+✔ P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written (3.0613ms)
+✔ P05.1 bundle changes: disabling keeps records, enabling restores them, versions migrate up and down (24.9724ms)
+✔ P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched (6.2634ms)
+✔ P05.4 the committed operations reference is exactly what the definitions generate (38.252ms)
+✔ P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra (92.4733ms)
+✔ P05.4 every example ends as it says, and recorded events replay into the recorded world (10.1172ms)
+✔ P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields (60.162ms)
+✔ P05.3 golden handoff: Robin gives Sam the mug in the kitchen; one event; the owner stays Robin (31.2063ms)
+✔ P05.3 ambiguous-item control: two mugs; "the mug" is refused with both as candidates and nothing changes; an id works (40.9606ms)
+✔ P05.3 no handoff through a wall; walk over and it works (4.3593ms)
+✔ P05.3 a rename keeps every reference; the old name no longer finds anyone (2.861ms)
+✔ P05.3 containers: a box in a bag; the bag can never go inside the box, even by two steps (2.4878ms)
+✔ P05.3 a hook driven by a setting: with arrivalPlace, a new actor starts in that place, in the same event (3.8449ms)
+✔ P05.3 the model sees only declared fields: an item's owner is not among them (0.8322ms)
+✔ P05.3 bundle changes in history: update with migration, record under the new version, roll back, disable and re-enable; replay agrees (11.0289ms)
+✔ the template, a transfer and time reduce to one state (28.7002ms)
+✔ undo reverses an event without rewriting it; undoing the undo redoes it (1.3451ms)
+✔ a correction replaces an earlier world event in place; time after it still applies (3.5834ms)
+✔ invalid events are refused: unknown item or actor, time backwards, undo of nothing, correcting a turn (5.5484ms)
+✔ a checkpoint continuation equals a full replay at every boundary, unless an undo reaches behind it (32.6651ms)
+✔ turn lines: an edit selects a new revision; a deletion removes only that line (0.7258ms)
+✔ canonical JSON ignores key order; state is frozen (0.4827ms)
+✔ P05.2 malformed and stale requests write nothing, through run, preview and apply alike (134.2967ms)
+✔ P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again (172.5548ms)
+✔ P05.2 two connections apply the same preview at once: one event, never two (73.5951ms)
+✔ P05.2 viewers cannot preview or apply; strangers are told the story does not exist (51.3033ms)
+✔ P05.5 a dependency chain is installed, updated, disabled and rolled back atomically; every broken step changes nothing (126.6826ms)
+✔ P05.5 a schema-4 database (P04) upgrades in place and replays its stories exactly; old checkpoints are ignored (74.3338ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1451.9304

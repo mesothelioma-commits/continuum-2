@@ -1,0 +1,187 @@
+ci: 69369cb7cbfee455335397f469ff609244752129 on node v24.24.0, npm 11.21.3, in /tmp/tmp.PDF6ObH8BH/cn2-ci
+== install (lockfile only)
+
+added 198 packages in 24s
+== type check
+
+> continuum-2@0.0.0 typecheck
+> tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json
+
+== dependency boundaries
+
+> continuum-2@0.0.0 lint:imports
+> depcruise --config .dependency-cruiser.cjs apps packages && node tools/check-boundaries.mjs
+
+
+✔ no dependency violations found (62 modules, 190 dependencies cruised)
+
+boundaries: 0 problems
+== generated module reference
+
+> continuum-2@0.0.0 gen:modules
+> node tools/gen-modules.ts
+
+gen-modules: 0 problems
+== unit and server tests
+
+> continuum-2@0.0.0 test
+> node --test "packages/*/test/**/*.test.ts" "apps/*/test/**/*.test.ts" "tools/test/*.test.ts"
+
+✔ configuration: a missing data folder, a bad port and an unknown setting are all reported at once (51.6465ms)
+✔ configuration: a relative data folder is refused; defaults fill the rest (6.8002ms)
+✔ a bad configuration stops the server before it opens anything (exit 2) (1173.314ms)
+✔ fresh boot: an empty data folder, no AI secrets, no SillyTavern: ready, migrated, capabilities without secrets (1588.8031ms)
+✔ a second boot on the same data folder applies nothing again and is ready (2963.7383ms)
+✔ a database from a newer build is refused at startup (exit 3) and left unchanged (2224.5342ms)
+(node:42116) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two installations keep separate databases (1152.6282ms)
+✔ readiness reports storage trouble as 503, and an old page is told to reload (426) (256.9172ms)
+✔ the owner creates an account with the admin tool, then signs in to the running server (2136.2635ms)
+✔ P04.2 over HTTP: a resent command answers with the first result; the same id with another body is 409 (5681.0224ms)
+✔ P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill mid-reply, and recover one exact state in two tabs (5542.4932ms)
+(node:2268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two accounts cannot read each other's stories by id, list, guess or a stolen story id (1646.7006ms)
+(node:2268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the same idempotency key creates one story; writes need the session's CSRF token and our own origin (821.6582ms)
+(node:2268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ sessions end: sign-out, expiry, a changed sign-in epoch and a disabled account (1378.2111ms)
+(node:2268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ sign-in: wrong password and unknown name give the same answer; repeated failures are limited (2748.8343ms)
+(node:2268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the session cookie is HttpOnly and SameSite=Strict, and the database holds only hashes (473.3401ms)
+(node:2268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ telemetry: every response has a trace id that matches one log line; no story text or credentials in logs (528.5914ms)
+(node:2268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the mock provider streams a fixed reply offline, can be cancelled, and is listed in capabilities (351.2223ms)
+✔ P05.5 gate: install, update, disable and roll back a dependency chain atomically, in two tabs, through a restart and a kill (6901.8286ms)
+(node:43524) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a turn streams provisional words, then commits the player line and the reply together, once (1731.7373ms)
+(node:43524) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ reconnecting from the last event seen shows the rest of the reply exactly once; after the commit, only the commit (726.2285ms)
+(node:43524) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ a repeated command returns the same attempt; a second command while a reply runs is busy; a stale head is refused (997.5115ms)
+(node:43524) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ another account can neither follow nor write to the story; a viewer can follow but not write (1002.2949ms)
+(node:43524) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(node:43524) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ a server stopped mid-reply discards the attempt on its next start and hands the player's text back (1072.0139ms)
+(node:43524) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ a clean stop records a running reply as interrupted before storage closes (688.293ms)
+✔ narrow fixes a branch and revision, keeps the principal and trace, and returns a frozen copy (1.1261ms)
+✔ semver ranges: caret, tilde, comparators and wildcards (2.6957ms)
+✔ P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules (21.921ms)
+✔ P05.1 the catalog refuses badly declared modules: writes outside the namespace, undeclared hooks, no migration, viewer writes, no example, wrong engine (9.6095ms)
+✔ P05.1 a module that writes another module's state is refused, and the world is untouched (6.7043ms)
+✔ P05.1 reads and proposals are limited to declared dependencies (32.5477ms)
+✔ P05.1 hooks run in dependency order and their proposals go through the same checks; runaway chains are refused as cycles (8.0111ms)
+✔ P05.2 a malformed batch is refused with every failing index, before anything is planned (9.5413ms)
+✔ P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written (42.0686ms)
+✔ P05.1 bundle changes: disabling keeps records, enabling restores them, versions migrate up and down (13.3398ms)
+✔ P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched (4.1494ms)
+✔ P05.4 the committed operations reference is exactly what the definitions generate (68.7615ms)
+✔ P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra (95.5981ms)
+✔ P05.4 every example ends as it says, and recorded events replay into the recorded world (49.5817ms)
+✔ P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields (12.1367ms)
+✔ P05.3 golden handoff: Robin gives Sam the mug in the kitchen; one event; the owner stays Robin (32.8194ms)
+✔ P05.3 ambiguous-item control: two mugs; "the mug" is refused with both as candidates and nothing changes; an id works (64.3871ms)
+✔ P05.3 no handoff through a wall; walk over and it works (2.2714ms)
+✔ P05.3 a rename keeps every reference; the old name no longer finds anyone (2.7206ms)
+✔ P05.3 containers: a box in a bag; the bag can never go inside the box, even by two steps (2.3572ms)
+✔ P05.3 a hook driven by a setting: with arrivalPlace, a new actor starts in that place, in the same event (2.7549ms)
+✔ P05.3 the model sees only declared fields: an item's owner is not among them (0.9848ms)
+✔ P05.3 bundle changes in history: update with migration, record under the new version, roll back, disable and re-enable; replay agrees (14.1017ms)
+✔ the template, a transfer and time reduce to one state (36.1142ms)
+✔ undo reverses an event without rewriting it; undoing the undo redoes it (1.1193ms)
+✔ a correction replaces an earlier world event in place; time after it still applies (2.1007ms)
+✔ invalid events are refused: unknown item or actor, time backwards, undo of nothing, correcting a turn (9.0311ms)
+✔ a checkpoint continuation equals a full replay at every boundary, unless an undo reaches behind it (96.3093ms)
+✔ turn lines: an edit selects a new revision; a deletion removes only that line (0.601ms)
+✔ canonical JSON ignores key order; state is frozen (0.3882ms)
+✔ P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line (135.6217ms)
+✔ P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles (51.4123ms)
+✔ P04.1 events and revisions cannot be changed or deleted, and rows cannot cross stories (72.7967ms)
+✔ P04.1 a schema-3 database moves to history with its lines, ids, head and receipts intact, after a checked backup (127.3864ms)
+✔ P04.2 two matching requests yield one committed result; the same key with a different body is a conflict (96.4377ms)
+✔ P04.2 two connections racing on one head: exactly one commits, the other is told the new head (132.5056ms)
+✔ P04.2 a turn and its background job commit together, or neither does (the outbox) (206.9257ms)
+✔ P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history (16755.8521ms)
+✔ P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier (364.5244ms)
+✔ P04.4 an expired lease is fenced: the old worker cannot finish, the new one writes the result once (96.7416ms)
+✔ P04.4 work that may have been billed is never run again by itself: an expired lease makes it unknown until the owner decides (79.2126ms)
+✔ P04.4 cancelling a running job stops its heartbeat and refuses its result; an undone turn gets no note (174.5834ms)
+✔ P04.4 a crash at any write of a turn commit leaves no trace of it, and the turn can still be saved (1360.6941ms)
+✔ P04.4 a crash at any write of a world command leaves no trace, and its retry commits once (872.0936ms)
+✔ P04.4 a writer killed at random points never loses an acknowledged command, and history stays whole (4583.807ms)
+✔ P04.4 a worker killed mid-job: the job is recovered after its lease and its result is written exactly once (489.0221ms)
+✔ P05.2 malformed and stale requests write nothing, through run, preview and apply alike (141.2135ms)
+✔ P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again (161.0636ms)
+✔ P05.2 two connections apply the same preview at once: one event, never two (91.8349ms)
+✔ P05.2 viewers cannot preview or apply; strangers are told the story does not exist (71.9681ms)
+✔ P05.5 a dependency chain is installed, updated, disabled and rolled back atomically; every broken step changes nothing (172.0355ms)
+✔ P05.5 a schema-4 database (P04) upgrades in place and replays its stories exactly; old checkpoints are ignored (103.5168ms)
+✔ migrations apply once, in order (79.1664ms)
+✔ a failing migration rolls back entirely: no partial tables, version unchanged, not ready (91.87ms)
+✔ the database file is left in WAL mode (97.5111ms)
+✔ the fake clock only moves when told (2.4906ms)
+✔ sequential ids are valid uuids and distinct (19.5152ms)
+✔ the workspace as it is passes (3561.2433ms)
+✔ core cannot import persistence (3426.9945ms)
+✔ core cannot use node built-ins (2540.4862ms)
+✔ core cannot read the clock (1899.3146ms)
+✔ intelligence cannot import persistence (1602.2061ms)
+✔ persistence cannot import intelligence (1549.2065ms)
+✔ web cannot import application (3862.8238ms)
+✔ production code cannot import testkit (3051.3989ms)
+✔ no relative imports across packages (2821.9764ms)
+✔ packages cannot import apps (2310.2681ms)
+✔ workspace imports must be declared (1775.3278ms)
+✔ a dev dependency is for tests only (1501.1584ms)
+✔ no import cycles (1491.6188ms)
+ℹ tests 95
+ℹ suites 0
+ℹ pass 95
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33561.2053
+== browser (chromium)
+== browser tests: fake turns
+
+> @cn2/web@0.0.0 test:e2e
+> playwright test
+
+[WebServer] ../../node_modules/zod/v4/core/regexes.js (74:0): A comment
+[WebServer] 
+[WebServer] "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+[WebServer]  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+[WebServer]  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+[WebServer] 
+[WebServer] in "../../node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[WebServer] ../../node_modules/zod/v4/core/util.js (400:0): A comment
+[WebServer] 
+[WebServer] "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+[WebServer] 
+[WebServer] in "../../node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[WebServer] (node:7836) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+  ok 1 test\story.spec.ts:62:1 › a turn streams as unsaved text, then is saved once; the draft clears (5.1s)
+  ok 2 test\story.spec.ts:74:1 › a dropped network mid-reply: the panel says offline, reconnects, and shows the reply exactly once (4.5s)
+  ok 3 test\story.spec.ts:87:1 › a reload mid-reply resumes the same reply and saves it once (4.5s)
+  ok 4 test\story.spec.ts:97:1 › a second browser opened mid-reply follows the same reply, and both show it once (4.4s)
+  ok 5 test\story.spec.ts:110:1 › another account opening the story's address sees only "not found" (924ms)
+  ok 6 test\story.spec.ts:119:1 › a draft written offline survives a reload and is sent once back online (4.4s)
+  ok 7 test\story.spec.ts:134:1 › axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming (3.9s)
+  ok 8 test\story.spec.ts:147:1 › P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload (2.7s)
+  ok 9 test\story.spec.ts:179:1 › P05: two tabs update, disable and roll back the story's modules; a refused change is explained and changes nothing (2.4s)
+
+  9 passed (39.4s)
+== kit structure
+Structure OK. Verified tickets 25/95, gates 5/19.
+ci: PASS 69369cb7cbfee455335397f469ff609244752129

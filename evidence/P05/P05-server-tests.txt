@@ -1,0 +1,11 @@
+✔ P04.2 over HTTP: a resent command answers with the first result; the same id with another body is 409 (3136.7015ms)
+✔ P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill mid-reply, and recover one exact state in two tabs (3834.7188ms)
+✔ P05.5 gate: install, update, disable and roll back a dependency chain atomically, in two tabs, through a restart and a kill (3813.835ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7366.2833

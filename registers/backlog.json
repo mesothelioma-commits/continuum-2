@@ -432,46 +432,67 @@
           "id": "P05.1",
           "action": "Define schemas, reducers, selectors, hooks, permissions and dependency graph",
           "accept": "cycles, conflicts and undeclared writes are refused",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P05/P05.1.md",
+            "evidence/P05/P05-module-tests.txt",
+            "evidence/P05/mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "69369cb7cbfee455335397f469ff609244752129"
         },
         {
           "id": "P05.2",
           "action": "Build shared validation for preview and commit",
           "accept": "stale and malformed requests mutate nothing",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P05/P05.2.md",
+            "evidence/P05/P05-module-tests.txt",
+            "evidence/P05/mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "69369cb7cbfee455335397f469ff609244752129"
         },
         {
           "id": "P05.3",
           "action": "Implement clock, item, place and actor exemplar modules",
           "accept": "golden handoff and ambiguous-item controls pass",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P05/P05.3.md",
+            "evidence/P05/P05-module-tests.txt",
+            "evidence/P05/P05-browser.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "69369cb7cbfee455335397f469ff609244752129"
         },
         {
           "id": "P05.4",
           "action": "Generate operation docs, fixtures and contract tests from definitions",
           "accept": "CI detects drift and unknown fields",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P05/P05.4.md",
+            "evidence/P05/P05-generated.txt",
+            "evidence/P05/P05-module-tests.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "69369cb7cbfee455335397f469ff609244752129"
         },
         {
           "id": "P05.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Install, update, disable and roll back a dependency chain atomically",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P05/P05.5.md",
+            "evidence/P05/P05-server-tests.txt",
+            "evidence/P05/P05.5-ci.txt",
+            "evidence/P05/gate-check.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "69369cb7cbfee455335397f469ff609244752129"
         }
       ],
       "rollback": "Pin previous module bundle and restore compatible history"
