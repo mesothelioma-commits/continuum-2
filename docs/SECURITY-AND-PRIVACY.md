@@ -20,4 +20,6 @@ Treat player content, AI output, uploaded files and third-party metadata as untr
 
 **Privacy checks** — Use synthetic canary facts unique to each seat. Assert they never appear in any other unauthorized prompt, report, summary, cached draft, alternate, export, event, notification or media job. Test permission revocation during pending work and before resumed delivery. Confirm detailed exports require deliberate authorization and logs contain safe identifiers only.
 
+**Retention** — Owner decision, 27 December 2026 (registers/risks.csv R01). Stories and all their revisions stay until the owner deletes the story; deleting removes revisions, assets, traces and index entries together. Traces and discarded attempts are kept 30 days. Daily backups are kept 14 days and monthly backups 6 months; deleted stories leave the backups as those expire.
+
 **Incident response** — Suspend affected publication and outbound work, preserve minimal access-controlled evidence, invalidate affected sessions or credentials, identify impacted scopes and notify the owner through the agreed process. Reopen only after tests and review. Define data retention, deletion, backup expiry and age-appropriate access with the owner before public deployment.

@@ -1,6 +1,6 @@
 # ADR-0003 Session ownership, trust boundaries, offline behavior, reconnect and API versioning
 
-27 December 2026 · Proposed for P02.3 · Awaiting owner sign-off · Builds on [ADR-0002](ADR-0002-standalone-app.md) and [TURN-CONTRACT](../docs/TURN-CONTRACT.md)
+27 December 2026 · Owner decision · Accepted 27 December 2026 · for P02.3 · Builds on [ADR-0002](ADR-0002-standalone-app.md) and [TURN-CONTRACT](../docs/TURN-CONTRACT.md)
 
 ## Problem and constraints
 

@@ -4,7 +4,7 @@
 
 ## Storage contract
 
-PostgreSQL was the preferred multiuser candidate pending the P02 comparison; ADR-0004 now proposes SQLite with one writer per server, keeping SQL in a repository layer so PostgreSQL stays possible (awaiting sign-off). This is a logical design, not deployable DDL. Use UUID keys, non-null scope columns, UTC operational timestamps, separate integer game minutes and an explicit world calendar. Use exact minor currency units with currency codes and higher precision for provider receipts. Version structured payloads and validate them at both application and migration boundaries.
+PostgreSQL was the preferred multiuser candidate pending the P02 comparison; ADR-0004 (accepted) chose SQLite with one writer per server, keeping SQL in a repository layer so PostgreSQL stays possible. This is a logical design, not deployable DDL. Use UUID keys, non-null scope columns, UTC operational timestamps, separate integer game minutes and an explicit world calendar. Use exact minor currency units with currency codes and higher precision for provider receipts. Version structured payloads and validate them at both application and migration boundaries.
 
 | Relation family | Essential columns | Constraints and common access |
 | --- | --- | --- |

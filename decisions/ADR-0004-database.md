@@ -1,12 +1,12 @@
 # ADR-0004 Database: SQLite, one writer per server, PostgreSQL kept possible
 
-27 December 2026 · Proposed for P02.1 · Awaiting owner sign-off · Evidence: [P02.1](../evidence/P02/P02.1.md)
+27 December 2026 · Owner decision · Accepted 27 December 2026 · for P02.1 · Evidence: [P02.1](../evidence/P02/P02.1.md)
 
 ## Problem and constraints
 
 The kit proposed PostgreSQL for a multiuser deployment and asked for a comparison with SQLite before pinning. v2 runs on the owner's home server for a household and invited players, not as a public service. Correctness and recovery come first, then operator effort.
 
-## Decision (proposed)
+## Decision
 
 1. **SQLite** in WAL mode with full sync, through a repository layer (packages/persistence) that keeps the staged turn's rules: expected head, receipts, one transaction per commit, outbox.
 2. **One writer per server.** All writes go through one connection in the server process, in a queue, so SQLite's busy handler never decides who waits (its unfairness gave a 5.9 s worst case with 32 competing writer processes). Workers send their commits to that queue instead of opening their own write connections. Reads use separate connections.

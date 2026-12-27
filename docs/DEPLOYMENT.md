@@ -4,7 +4,7 @@
 
 ## Proposed deployment
 
-Target a small self-hosted Docker Compose installation on the owner's Matrix server. Stage on a separate project, storage root, database, host route and network. Use one versioned server and web distribution, one worker entry point and PostgreSQL unless P02 selects another validated database (ADR-0004 proposes SQLite, which needs no database container). Keep optional model, voice and media services independent. No mandatory cloud infrastructure beyond approved model connections. Preserve existing proxy and private access arrangements until a reviewed change is necessary.
+Target a small self-hosted Docker Compose installation on the owner's Matrix server. Stage on a separate project, storage root, database, host route and network. Use one versioned server and web distribution, one worker entry point and PostgreSQL unless P02 selects another validated database (ADR-0004 chose SQLite, which needs no database container). Keep optional model, voice and media services independent. No mandatory cloud infrastructure beyond approved model connections. Preserve existing proxy and private access arrangements until a reviewed change is necessary.
 
 Use pinned build artifacts and migration versions, non-root processes, scoped data mounts and external secret injection. Expose the web entry through the existing TLS proxy. Keep database and worker administration internal. Configure trusted forwarded headers, streamed-response handling, idle timeouts and connection health. Test mobile reconnect through the actual proxy.
 

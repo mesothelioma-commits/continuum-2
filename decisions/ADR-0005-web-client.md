@@ -1,12 +1,12 @@
 # ADR-0005 Web client: React, with the protocol in a framework-free client
 
-27 December 2026 · Proposed for P02.2 · Awaiting owner sign-off · Evidence: [P02.2](../evidence/P02/P02.2.md)
+27 December 2026 · Owner decision · Accepted 27 December 2026 · for P02.2 · Evidence: [P02.2](../evidence/P02/P02.2.md)
 
 ## Problem
 
 The kit named React and asked for Svelte to be tried on the same prototype before pinning.
 
-## Decision (proposed)
+## Decision
 
 1. **React 19** with Vite for apps/web.
 2. **The protocol stays outside the framework**: a plain TypeScript client (snapshot, event replay, drafts, command ids, stale and busy answers), as in spikes/ui/shared. Views subscribe to it. This keeps reconnection and safety rules testable without a browser and lets the view layer be replaced.

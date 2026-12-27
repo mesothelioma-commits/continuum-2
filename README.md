@@ -41,4 +41,6 @@ Prove one turn from a player's command through a validated change, durable histo
 - [Decision record](templates/ADR.md), [evidence record](templates/EVIDENCE.md) and [session handoff](templates/SESSION-HANDOFF.md)
 - [Structural verifier](tools/verify-kit.py) and [first cross-system test](acceptance/one-turn.md)
 
+Continuum 2.0 is released under the [MIT licence](LICENSE) (DT-003). Campaigns sold separately carry their own terms.
+
 The historical scenarios support regression testing. Track current audit remediation separately. SHA256SUMS describes the original distribution only. Keep a pristine copy to check transport integrity after download.
