@@ -1,0 +1,9 @@
+{
+  "name": "continuum-2-spike-db",
+  "private": true,
+  "type": "module",
+  "description": "P02.1 spike: PostgreSQL against SQLite under the staged turn's workload (may be dropped at the P02 gate)",
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
