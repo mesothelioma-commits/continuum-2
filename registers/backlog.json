@@ -401,10 +401,16 @@
           "id": "P04.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Transfer a mug, advance time, restart and recover one exact state under concurrent tabs",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P04/P04.5.md",
+            "evidence/P04/P04.5-ci.txt",
+            "evidence/P04/P04-browser.txt",
+            "evidence/P04/gate-check.txt",
+            "tools/p04/gate_check.py"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "564cf7edc34a07a3829396956d0fe7d188568d05"
         }
       ],
       "rollback": "Disable writes and restore the paired pre-migration snapshot"
