@@ -1,0 +1,20 @@
+dependency,legacySource,classification,v2,owner,decision
+"Story play loop: send, regenerate, versions, edit, delete, hide, continue",app/play.mjs; src/store.js,native behavior,packages/application turn use cases; apps/web,P10 Web,ADR-0002
+"Prompt assembly from presets: main prompt, chat history, depth notes",app/prompt.mjs; app/stimport.mjs readPreset,native behavior,packages/intelligence prompt assembly; presets edited in apps/web,P08 AI,ADR-0002
+Character cards and personas used in play,app/setup.mjs; app/server.mjs /api/personas,native behavior,v2 character and persona records edited in apps/web,P10 Web,ADR-0002
+Model connections and calls,app/llm.mjs; app/settings.mjs,native behavior,packages/intelligence provider adapters (ADR-0001),P08 AI,ADR-0002
+Picture generation with ComfyUI,app/images.mjs; src/comfy.js,native behavior,optional media adapter (P13.3); pictures stored by v2,P13 Adapters,ADR-0002
+Pictures and avatars read from SillyTavern's folder while playing,app/server.mjs /api/st-image /api/avatar,optional import,copied into v2 asset storage by the importer; never read from SillyTavern at runtime,P14 Data,ADR-0002
+Import cards (PNG) and personas from SillyTavern's files,app/stimport.mjs; /api/import/sillytavern/setup,optional import,read-only converter to a neutral bundle,P14 Data,ADR-0002
+"Import chats (JSONL), including id-less saves",app/chats.mjs importChat; /api/import/sillytavern,optional import,read-only converter; source lineage kept; G08,P14 Data,ADR-0002
+Campaign library in SillyTavern's user files,app/campaigns.mjs; app/library.mjs; /api/campaign-library/sillytavern; src/library.js,optional import,imported once into v2's own library,P14 Data,ADR-0002
+Shared world history file in SillyTavern's user files,src/worldsync.js,optional import,imported once into v2 world timelines,P14 Data,ADR-0002
+ST_DATA: SillyTavern's data folder mounted into the app,app/server.mjs makeApp stData,optional import,importer input only; v2 boots without it (G10),P14 Data,ADR-0002
+Extension panels and dashboard (15 files),src/ui/*.js,retired integration,their functions become native screens in apps/web (P10),P10 Web,ADR-0002
+Action bar and director bar inside SillyTavern,src/ui/actionbar.js; src/ui/shootbar.js,retired integration,native equivalents in apps/web,P10 Web,ADR-0002
+Slash commands /cn and /cnd,index.js registerCommand,retired integration,none: they opened the extension's windows,P13 Adapters,ADR-0002
+Prompt injection into SillyTavern's generation,src/inject.js,retired integration,none: v2 owns generation,P08 AI,ADR-0002
+"SillyTavern host shim and event hooks: swipes, edits, chat switch",src/host.js; index.js; src/store.js,retired integration,none: v2 owns the chat,P13 Adapters,ADR-0002
+Keeping place in SillyTavern's chat on rotation,src/ui/keepplace.js,retired integration,apps/web keeps its own scroll position,P10 Web,ADR-0002
+Creating SillyTavern character cards for a cast,src/ui/casthost.js,retired integration,native cast setup in apps/web (P12),P12 Authoring,ADR-0002
+Extension manifest and styles,manifest.json; style.css,retired integration,none,P13 Adapters,ADR-0002

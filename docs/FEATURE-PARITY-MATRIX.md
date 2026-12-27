@@ -37,6 +37,6 @@ Pin the source and target build. Use identical inputs, fixtures, clocks, externa
 
 Each row needs preserved, redesigned, superseded, retired or unresolved disposition. Capture the old observation, intended v2 behavior, evidence path, reviewer, host and decision date. Redesigned flows require equivalent outcomes. Supersession and retirement require explicit owner acceptance. Known defects become negative tests. Do not reproduce a defect merely to match v1. Do not carry over Economy-specific restrictions. The old cost telemetry and provider controls remain useful.
 
-### Host compatibility
+### Clients and the legacy host
 
-Both clients need the same state authority, save interchange, turn revisions, corrections, narratives and permission semantics. Dedicated administration, server workers, shared-world coordination, creation studios and group management may live in the web app with explicit deep links. Unsupported operations must be discoverable before play. Dropping standalone client-only SillyTavern operation is a proposed change requiring a decision record.
+The native web app is the only required client ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). Everything a player did inside the SillyTavern extension is either native behavior of the app or retired with that integration ([registers/host-dependencies.csv](../registers/host-dependencies.csv)); SillyTavern material reaches v2 only through the optional read-only importer. Two tabs or devices on one story need the same state authority, turn revisions, corrections, narratives and permission semantics. Parity is proved against frozen legacy observations, not a running legacy host.

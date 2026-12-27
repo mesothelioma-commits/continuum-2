@@ -7,7 +7,8 @@
 - Pure modules run table and generated property tests for determinism, no mutation on refusal, serialization, units, cross-module effects and version compatibility. Use seeded generation and record shrinking evidence.
 - Contract tests cover every operation, adapter and API error. Differential tests compare shared observations on paired, disposable data. A known legacy defect gets a corrected expectation.
 - Integration tests use a real database, staged restoration and loopback service with deterministic provider doubles. Inject crashes before and after durable boundaries, lock conflicts, lease loss, provider refusal, unknown submission status, malformed deltas and a cancelled request.
-- Browser tests run on Chromium and WebKit with keyboard, touch, zoom and reduced motion. Exercise 360×800, 390×844, 768×1024 and 1280×800. Include physical Android, iOS and supported SillyTavern builds before certification. Distinguish device and emulation evidence.
+- Browser tests run on Chromium and WebKit with keyboard, touch, zoom and reduced motion. Exercise 360×800, 390×844, 768×1024 and 1280×800. Include physical Android and iOS devices before certification. Distinguish device and emulation evidence.
+- Gameplay regression fixtures G01–G10 ([registers/gameplay-tests.csv](../registers/gameplay-tests.csv)) use synthetic names and values. Each asserts the selected text or a semantic outcome, the state delta, the audience view and the result of repeating it. Quality comparisons of repaired passages are blind, with equal unchanged controls.
 - CI denies ordinary outbound network and uses no real keys. Authorized live staging uses isolated synthetic stories. Record exact model, runtime, host and adapter versions and any exclusions. Do not send real player content without an appropriate data decision.
 
 ## Continuous campaign profiles

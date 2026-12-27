@@ -38,8 +38,8 @@ If-Match: "branch-42"
 
 Return 202 with a durable receipt, turn ID, current state and authorized event cursor. Reuse the same receipt for identical retries. Errors include stable code, safe message, trace ID, retryability and row-level details. Use 400 for malformed requests, 401 for expired authentication, 403 or non-disclosing 404 for denied access, 409 for conflicting keys, 412 for stale revisions, 422 for domain refusal and 503 for unavailable dependencies. Never send raw provider errors to players.
 
-## Host compatibility
+## Clients and import
 
-SillyTavern maps each chat and occurrence to explicit server IDs. Negotiate capabilities before enabling interception. Preserve chat creation, generation, edits, swipes, hide, delete and continuation. Choose one generation owner per chat to prevent duplicate narration or paid calls. If the host generates, record its supported completion evidence and disclose gaps. Do not claim enforcement over a host-owned provider. On lost connectivity retain drafts, stop authoritative writes and reconcile before resuming. A normal host chat must work after disabling the adapter.
+The native web app is the only required client ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). Several tabs or devices on one story share the server's accepted history: each request names its expected revision, duplicate deliveries are recognized by their IDs, an interrupted stream resumes or is reported, and a stale edit is refused with the current revision. SillyTavern files are read only by the optional importer, which writes a versioned neutral bundle into staging; the app has no runtime connection to SillyTavern. Any later external client uses the same public API and owns no generation.
 
 Slack or another transport maps external accounts to approved seats. Deduplicate events, validate audience and keep GM content out of public channels. Disabled by default. Use mocks until external communication is explicitly authorized. Media jobs require a scoped reference manifest, content eligibility, cancellation, expiry and owner-controlled storage. Local TTS and ComfyUI are optional.

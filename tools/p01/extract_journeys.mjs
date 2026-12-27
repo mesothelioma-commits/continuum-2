@@ -44,12 +44,12 @@ const app = read('app/public/app.js');
 for (const m of app.matchAll(/^\s*(?:(?:async )?function|const) ([a-zA-Z]+(?:Page|Screen|Panel))\b/gm)) add(`screen:${m[1]}`, 'app', 'screen', m[1], `app/public/app.js:${lineOf(app, m.index)}`, 'P10 Web');
 // The SillyTavern extension: slash commands, menu entries, panel tabs.
 const index = read('index.js');
-for (const m of index.matchAll(/name: '([a-z]+)',\s*callback/g)) add(`st:command:/${m[1]}`, 'sillytavern', 'command', `/${m[1]}`, `index.js:${lineOf(index, m.index)}`, 'P13 Adapters', 'preserved', 'undocumented in the player guide');
-for (const m of index.matchAll(/<span>([^<]+)<\/span>/g)) add(`st:menu:${m[1]}`, 'sillytavern', 'menu', m[1], `index.js:${lineOf(index, m.index)}`, 'P13 Adapters');
+for (const m of index.matchAll(/name: '([a-z]+)',\s*callback/g)) add(`st:command:/${m[1]}`, 'sillytavern', 'command', `/${m[1]}`, `index.js:${lineOf(index, m.index)}`, 'P13 Adapters', 'retired', 'undocumented in the player guide; retired with the extension (ADR-0002)');
+for (const m of index.matchAll(/<span>([^<]+)<\/span>/g)) add(`st:menu:${m[1]}`, 'sillytavern', 'menu', m[1], `index.js:${lineOf(index, m.index)}`, 'P13 Adapters', 'retired', 'retired with the extension (ADR-0002)');
 const panel = read('src/ui/panel.js');
-for (const m of new Set([...panel.matchAll(/\['([a-z-]+)', '([A-Z][^']+)'\]/g)].map(x => `${x[1]}|${x[2]}`))) { const [k, label] = m.split('|'); add(`st:tab:${k}`, 'sillytavern', 'panel tab', label, 'src/ui/panel.js', 'P13 Adapters', 'redesigned', 'DT-001 (P02.3): stays in the extension or deep-links to the web app'); }
+for (const m of new Set([...panel.matchAll(/\['([a-z-]+)', '([A-Z][^']+)'\]/g)].map(x => `${x[1]}|${x[2]}`))) { const [k, label] = m.split('|'); add(`st:tab:${k}`, 'sillytavern', 'panel tab', label, 'src/ui/panel.js', 'P10 Web', 'redesigned', 'ADR-0002: becomes a native web app screen'); }
 for (const f of ['src/ui/dashboard.js', 'src/ui/fandesk.js', 'src/ui/shootbar.js', 'src/ui/actionbar.js', 'src/ui/customize.js', 'src/ui/author-tab.js', 'src/ui/packs-tab.js', 'src/ui/health-tab.js', 'src/ui/stances-ui.js', 'src/ui/acts-ui.js', 'src/ui/settings.js'])
-    add(`st:ui:${f.split('/').pop().replace('.js', '')}`, 'sillytavern', 'panel', f.split('/').pop().replace('.js', ''), f, 'P13 Adapters', 'redesigned', 'DT-001');
+    add(`st:ui:${f.split('/').pop().replace('.js', '')}`, 'sillytavern', 'panel', f.split('/').pop().replace('.js', ''), f, 'P10 Web', 'redesigned', 'ADR-0002: becomes a native web app screen');
 // Story operations by hand: every op is a journey through Review → Your own change (both hosts).
 add('both:hand-change', 'both', 'action', 'a change by hand (any operation, previewed)', 'app/play.mjs reviewAction ops; src/ui/panel.js', 'P08 AI');
 

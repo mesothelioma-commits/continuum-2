@@ -6,7 +6,7 @@
 
 A player can close a device in the middle of a scene, resume elsewhere and encounter the same people, possessions, knowledge, obligations and consequences. Two campaigns may inhabit one world without leaking a private cause into another story. A creator can author a new setting without editing engine code.
 
-**Product names** — Continuum 2.0 is the platform. Continuum Core is the reusable engine. Continuum Web is the flagship app. Continuum for SillyTavern is the supported adapter. These are working names. Confirm branding before publishing.
+**Product names** — Continuum 2.0 is the platform. Continuum Core is the reusable engine. Continuum Web is the flagship app. SillyTavern material is imported, not hosted ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). These are working names. Confirm branding before publishing.
 
 ## People and acceptance journeys
 
@@ -28,4 +28,4 @@ No Economy mode, model-call quota per exchange, mandatory local-first routing, d
 
 ## Boundary
 
-Build a clean application, storage model and host layer. Preserve behavior using tests and documented mappings. Review reusable pure algorithms individually for rights, fitness and invariants. No blanket source import. No forced public SaaS, paid subscription system, native mobile binary or infrastructure cluster in the first release. A responsive browser client is mandatory. Extensions without a server may use the retained v1 installation pending an approved offline design. Mature campaign features remain optional, private and scoped to eligible participants. Ship generic examples only.
+Build a clean application, storage model and host layer. Preserve behavior using tests and documented mappings. Review reusable pure algorithms individually for rights, fitness and invariants. No blanket source import. No forced public SaaS, paid subscription system, native mobile binary or infrastructure cluster in the first release. A responsive browser client is mandatory. The legacy installation keeps running unchanged until the owner chooses to move play to v2; v2 never depends on it. Mature campaign features remain optional, private and scoped to eligible participants. Ship generic examples only.

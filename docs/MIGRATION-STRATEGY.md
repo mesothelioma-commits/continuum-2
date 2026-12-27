@@ -17,7 +17,7 @@ Never run v2 schema changes in the legacy database. Freeze a copy and record its
 | images and media | Asset manifest with source, ownership and fingerprint | Byte-level match or visible unresolved record |
 | jobs and metrics | Redacted historical evidence where useful | No automatic resubmission of old requests |
 | parties | Membership, round state, approval and permitted receipts | Reauthorize ambiguous in-progress rounds |
-| SillyTavern JSONL | Version-specific adapter with separate legacy-ID handling | No silent acceptance of missing live ownership |
+| SillyTavern JSONL, cards, personas, pictures, library and world history | Optional read-only converter to a versioned neutral bundle, imported into staging ([ADR-0002](../decisions/ADR-0002-standalone-app.md)) | No live synchronization or writes to the source; a second import changes nothing; no silent acceptance of missing live ownership |
 ## Sequence
 
 1. Discover source format. Require explicit support for .156, .157, .158, .159 and .160 samples plus older ID-less and ordinary SillyTavern files. Unknown versions stay in staging. Keep a report for every file and every owner.

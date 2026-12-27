@@ -9,7 +9,7 @@ Use a strict TypeScript modular monolith on supported Node.js, PostgreSQL for th
 ```mermaid
 flowchart TD
  W[Responsive web UI] --> API[Versioned API]
- S[SillyTavern adapter] --> API
+ I[Optional read-only importer] --> API
  X[Group and media adapters] --> API
  API --> A[Authorization and sessions]
  A --> U[Application services]
@@ -29,7 +29,7 @@ flowchart TD
 | apps/server | HTTP, auth, streaming, lifecycle | Direct model decisions |
 | apps/worker | Claim and execute durable work | Process-global current story |
 | apps/web | Accessible browser UI | Authoritative state writes |
-| adapters/sillytavern | Host mapping and reconnect | Private server credentials |
+| tools/importers | Optional read-only conversion of SillyTavern files and legacy saves to a neutral bundle ([ADR-0002](../decisions/ADR-0002-standalone-app.md)) | Runtime use by the app; writes to any source |
 | packages/contracts | Wire and state schemas, error codes | Runtime host imports |
 | packages/core | Immutable context, command planning, pure reduction | Network, storage, ambient clock |
 | packages/modules/* | Domain contracts and event handlers | Direct cross-domain writes |

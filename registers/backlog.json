@@ -199,8 +199,8 @@
         },
         {
           "id": "P02.3",
-          "action": "Decide server-backed extension scope, trust boundary, offline behavior and API versioning",
-          "accept": "host matrix and deviation record signed off",
+          "action": "Approve native session ownership, trust boundaries, offline behavior, reconnect and API versioning",
+          "accept": "the app boots and plays with no SillyTavern directory, cookie, endpoint, SDK or plugin; decision record signed off",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -686,8 +686,8 @@
         },
         {
           "id": "P10.2",
-          "action": "Build character, inventory, phone, relationships, journal, map, world and assets screens",
-          "accept": "every action resolves through API receipts",
+          "action": "Build chat (edit, alternatives, branch, continue), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map, world and assets screens",
+          "accept": "every action resolves through API receipts, with undo and accessible pending states",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -851,7 +851,7 @@
     },
     {
       "id": "P13",
-      "title": "Connect external clients",
+      "title": "Recover sessions and connect integrations",
       "dependsOn": [
         "P08",
         "P10",
@@ -867,8 +867,8 @@
       "tasks": [
         {
           "id": "P13.1",
-          "action": "Implement the SillyTavern adapter and capabilities handshake",
-          "accept": "alternate, edit, regenerate, hide and chat switch preserve mappings",
+          "action": "Implement native session recovery across browser tabs and devices",
+          "accept": "the selected revision, permissions and pending events survive a tab or device switch",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -876,8 +876,8 @@
         },
         {
           "id": "P13.2",
-          "action": "Support offline reconnect and duplicate event delivery",
-          "accept": "extension and web client agree on accepted history",
+          "action": "Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients",
+          "accept": "both clients agree on accepted history and stale edits are resolved explicitly",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -904,7 +904,7 @@
         {
           "id": "P13.5",
           "action": "Run the phase gate and archive evidence",
-          "accept": "Run paired-host fixtures then record evidence on an actual supported SillyTavern build",
+          "accept": "A clean standalone install plays a full session with every optional integration absent (G10) and contacts no legacy build or endpoint",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -931,8 +931,8 @@
       "tasks": [
         {
           "id": "P14.1",
-          "action": "Build read-only discovery and version adapters",
-          "accept": "every source row is classified or quarantined",
+          "action": "Build an optional read-only converter from SillyTavern files and legacy saves to a versioned neutral bundle",
+          "accept": "every source row is classified or quarantined and no source is written",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -949,8 +949,8 @@
         },
         {
           "id": "P14.3",
-          "action": "Create dry-run report, isolated import, restart and reconciliation",
-          "accept": "retries create no extra entities or awards",
+          "action": "Create dry-run report, staging import, restart and reconciliation",
+          "accept": "a second import changes nothing, retries create no extra entities or awards, and nothing synchronizes live (G08)",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -992,8 +992,8 @@
       "tasks": [
         {
           "id": "P15.1",
-          "action": "Implement paired legacy and v2 runners with canonical comparison",
-          "accept": "timing noise is excluded but semantic drift fails",
+          "action": "Implement runners that compare frozen legacy observations with v2 and canonicalize the results",
+          "accept": "timing noise is excluded but semantic drift fails, with no running legacy host required",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -1010,7 +1010,7 @@
         },
         {
           "id": "P15.3",
-          "action": "Exercise hosts, packs, commands and every permission case",
+          "action": "Exercise clients, packs, commands and every permission case",
           "accept": "unverified rows block the release report",
           "status": "planned",
           "evidence": [],
@@ -1091,7 +1091,7 @@
         {
           "id": "P16.5",
           "action": "Run the phase gate and archive evidence",
-          "accept": "Attach host-specific evidence for every mandatory outcome including blocked checks",
+          "accept": "Attach evidence per client and device for every mandatory outcome including blocked checks",
           "status": "planned",
           "evidence": [],
           "blockers": [],

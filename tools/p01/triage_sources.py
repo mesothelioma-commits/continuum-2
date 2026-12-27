@@ -34,8 +34,8 @@ SRC = {
     'src/provenance.js': ('redesigned', 'P04', 'packages/core (provenance from the event log)'),
     'src/trace.js': ('redesigned', 'P04', 'packages/application (turn trace)'),
     'src/inspect.js': ('preserved', 'P06', M + 'inventory + spatial (inspect one thing)'),
-    'src/store.js': ('redesigned', 'P13', 'adapters/sillytavern (host glue) + packages/application'),
-    'src/host.js': ('redesigned', 'P13', 'packages/application ports + adapters/*'),
+    'src/store.js': ('redesigned', 'P04', 'packages/application (story state service; the SillyTavern glue is retired, ADR-0002)'),
+    'src/host.js': ('redesigned', 'P03', 'packages/application ports (no SillyTavern host, ADR-0002)'),
     # P05 modules, packs, campaigns, rules
     'src/packs.js': ('redesigned', 'P05', 'packages/application (module and pack registry)'),
     'src/authoring.js': ('preserved', 'P05', 'packages/application (pack dependency graph)'),
@@ -125,7 +125,7 @@ SRC = {
     'src/interpret.js': ('preserved', 'P08', 'packages/intelligence (act screening)'),
     'src/actionlog.js': ('preserved', 'P08', 'packages/application (action log)'),
     'src/render.js': ('preserved', 'P08', 'packages/intelligence (state to prompt)'),
-    'src/inject.js': ('redesigned', 'P13', 'adapters/sillytavern (prompt injection)'),
+    'src/inject.js': ('retired', 'P08', 'none: v2 owns generation (ADR-0002, DT-006)'),
     'src/style.js': ('preserved', 'P08', 'packages/intelligence (response style)'),
     'src/repair.js': ('preserved', 'P08', 'packages/intelligence (reply repair)'),
     'src/echo.js': ('preserved', 'P08', 'packages/intelligence (echo check)'),
@@ -149,8 +149,8 @@ SRC = {
     'src/personawriter.js': ('preserved', 'P09', 'apps/worker (personality builder)'),
     'src/stancewriter.js': ('preserved', 'P09', 'apps/worker (stance writer)'),
     'src/autopilotwriter.js': ('preserved', 'P09', 'apps/worker (autopilot writer)'),
-    'src/worldsync.js': ('redesigned', 'P13', 'adapters/sillytavern (shared history file) + packages/persistence'),
-    'src/library.js': ('redesigned', 'P13', 'adapters/sillytavern (campaign library)'),
+    'src/worldsync.js': ('redesigned', 'P14', 'tools/importers (world history, read once) + packages/persistence (ADR-0002)'),
+    'src/library.js': ('redesigned', 'P14', 'tools/importers (campaign library, read once) + packages/application library (ADR-0002)'),
     'src/continue.js': ('preserved', 'P10', 'packages/application (continue in a new chat)'),
     'src/handoff.js': ('preserved', 'P10', 'packages/application (handoff)'),
     # P11 multiplayer
@@ -171,7 +171,7 @@ SRC = {
     'app/setup.mjs': ('redesigned', 'P08', 'apps/server (connections and characters)'),
     'app/settings.mjs': ('preserved', 'P10', 'apps/web (settings screen)'),
     'app/chats.mjs': ('redesigned', 'P14', 'packages/application (import, export, transfer)'),
-    'app/stimport.mjs': ('preserved', 'P14', 'adapters/sillytavern (import cards, personas)'),
+    'app/stimport.mjs': ('preserved', 'P14', 'tools/importers (cards, personas, presets; ADR-0002)'),
     'app/campaigns.mjs': ('redesigned', 'P12', 'packages/application (campaign library)'),
     'app/library.mjs': ('redesigned', 'P12', 'packages/application (library files)'),
     'app/parties.mjs': ('redesigned', 'P11', M + 'multiplayer + apps/server'),
@@ -193,15 +193,15 @@ SRC = {
     'app/public/manifest.webmanifest': ('preserved', 'P10', 'apps/web (installable app)'),
     'app/public/fonts/opendyslexic/OFL.txt': ('preserved', 'P10', 'apps/web (font licence)'),
     # The SillyTavern extension
-    'index.js': ('redesigned', 'P13', 'adapters/sillytavern (entry)'),
-    'manifest.json': ('redesigned', 'P13', 'adapters/sillytavern (manifest)'),
-    'style.css': ('redesigned', 'P13', 'adapters/sillytavern (styles)'),
+    'index.js': ('retired', 'P13', 'none: the extension entry is retired (ADR-0002, DT-006)'),
+    'manifest.json': ('retired', 'P13', 'none: extension manifest (ADR-0002, DT-006)'),
+    'style.css': ('retired', 'P13', 'none: extension styles (ADR-0002, DT-006)'),
 }
 for f in ['icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg', 'fonts/opendyslexic/OpenDyslexic-Bold.woff2', 'fonts/opendyslexic/OpenDyslexic-Italic.woff2', 'fonts/opendyslexic/OpenDyslexic-Regular.woff2']:
     SRC['app/public/' + f] = ('preserved', 'P10', 'apps/web (assets)')
-UI = 'adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3'
+UI = 'none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)'
 for f in ['actionbar', 'acts-ui', 'author-tab', 'casthost', 'customize', 'dashboard', 'fandesk', 'health-tab', 'keepplace', 'notify', 'packs-tab', 'panel', 'settings', 'shootbar', 'stances-ui']:
-    SRC[f'src/ui/{f}.js'] = ('redesigned', 'P13', UI)
+    SRC[f'src/ui/{f}.js'] = ('retired', 'P10', UI)
 
 ROOTFILES = {
     'README.md': ('redesigned', 'P18', 'README (v2)'),
@@ -267,7 +267,7 @@ TESTS = {
     'text-show': ('P08', 'text display'), 'quality-trend': ('P08', 'quality trend'), 'llm-routing': ('P08', 'AI gateway routing (ADR-0001)'),
     'tuning': ('P08', 'tuning'), 'script': ('P08', 'scripts'), 'screen': ('P08', 'screening'), 'stages': ('P08', 'stages'), 'second-lead': ('P08', 'second lead'),
     'american': ('P08', 'American English'), 'swipes': ('P04', 'versions of a reply'), 'preview': ('P08', 'previews'), 'imports': ('P14', 'imports'),
-    'health-state': ('P10', 'health'), 'panel-parity': ('P13', 'panel parity across hosts'), 'keepplace': ('P13', 'SillyTavern place keeping'),
+    'health-state': ('P10', 'health'), 'panel-parity': ('P10', 'every panel function available in the web app'), 'keepplace': ('P10', 'place keeping (the SillyTavern part retired, ADR-0002)'),
     'reading-settings': ('P10', 'reading settings'), 'pictures': ('P13', 'pictures'), 'operator': ('P10', 'operator screens'),
     'fixture-conversations': ('P01', 'golden conversations'),
 }

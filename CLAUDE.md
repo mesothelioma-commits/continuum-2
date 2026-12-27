@@ -1,6 +1,6 @@
 # Continuum 2.0 implementation rules
 
-Build a new standalone roleplay engine and web application in this repository. Preserve SillyTavern through a supported adapter. Study the pinned legacy implementation for observable behavior and compatibility. Keep its production installation operational. Never silently remove capabilities or carry unresolved defects into the new design.
+Build a new standalone roleplay engine and web application in this repository. The native web app is the only required client; SillyTavern material comes in only through an optional read-only importer ([ADR-0002](decisions/ADR-0002-standalone-app.md)). Study the pinned legacy implementation for observable behavior and compatibility. Keep its production installation operational. Never silently remove capabilities or carry unresolved defects into the new design.
 
 ## Before changing code
 
@@ -15,6 +15,7 @@ Build a new standalone roleplay engine and web application in this repository. P
 3. Support any provider's API (OpenAI-compatible or native) and local services through adapters; no provider is built in or privileged (see [ADR-0001](decisions/ADR-0001-providers-and-spending-limits.md)). Prioritize correctness, continuity and narrative quality. No economy preset, mandatory call quota, spend-based downgrade or automatic omission to save money. Provide owner-set spending limits (calls and cost, per day or per story): off by default, visible when on, and they pause or ask rather than silently weaken output. Keep timeouts, cancellation, provider limits, progress detection and diagnostics. Preserve gameplay money and property mechanics.
 4. Run synthetic offline tests by default. Tests on the owner's real data run only on a copy on the server, through `tools/real_copy_run.sh` (a fresh checked backup first, a separate copy, a throwaway container with no network that mounts only the copy); the owner approved this on 27 December 2026. Live provider usage, real data import, publishing, pushing and deployment require corresponding owner authorization. Keep secrets and personal material out of fixtures, logs and commits.
 5. Preserve backward access and recovery. Use disposable migration inputs, deterministic comparisons and rehearsed rollback. Never mutate the live legacy store.
+6. A checker or repair may change a reply's words only on a contradicted verdict that cites the fact, its time, audience and source revision, and the exact span; consistent or unknown verdicts never edit. Validate each moment of a reply against the time it happens. Keep the original text and a reversible diff, and never let explanatory text trigger a change ([ADR-0002](decisions/ADR-0002-standalone-app.md), registers/gameplay-tests.csv).
 
 ## Closing work
 

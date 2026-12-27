@@ -35,7 +35,7 @@ S, M, L and XL describe relative engineering uncertainty. Split large tickets in
 | P10 | Deliver the flagship app | P04 P08 | Web | XL |
 | P11 | Support multiplayer | P09 P10 | Platform | XL |
 | P12 | Ship creation tools | P05 P09 P10 | Authoring | L |
-| P13 | Connect external clients | P08 P10 P11 | Adapters | L |
+| P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L |
 | P14 | Migrate real data safely | P06 P11 P12 P13 | Data | XL |
 | P15 | Prove functional parity | P14 | QA | XL |
 | P16 | Qualify gameplay | P15 | QA | XL |
@@ -72,7 +72,7 @@ Read [ARCHITECTURE](ARCHITECTURE.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENT
 
 - [ ] **P02.1** Compare PostgreSQL and SQLite with identical concurrent updates and recovery. **Pass when** record lock wait, portability and operator effort.
 - [ ] **P02.2** Prototype the same streaming story panel in React and Svelte. **Pass when** accessibility, reconnection and maintenance comparison recorded.
-- [ ] **P02.3** Decide server-backed extension scope, trust boundary, offline behavior and API versioning. **Pass when** host matrix and deviation record signed off.
+- [ ] **P02.3** Approve native session ownership, trust boundaries, offline behavior, reconnect and API versioning. **Pass when** the app boots and plays with no SillyTavern directory, cookie, endpoint, SDK or plugin; decision record signed off.
 - [ ] **P02.4** Model failures and review privacy, content, data retention and licensing. **Pass when** release-blocking uncertainties have owners.
 - [ ] **P02.5** Run the phase gate and archive evidence. **Pass when** Record ADRs, acceptance budgets and supported runtime pins before irreversible choices.
 
@@ -167,7 +167,7 @@ Read [WORLD-SIMULATION](WORLD-SIMULATION.md), [CHARACTER-AUTONOMY](CHARACTER-AUT
 Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md).
 
 - [ ] **P10.1** Build design tokens, navigation, responsive story workspace and identity switch. **Pass when** mobile and keyboard journeys pass.
-- [ ] **P10.2** Build character, inventory, phone, relationships, journal, map, world and assets screens. **Pass when** every action resolves through API receipts.
+- [ ] **P10.2** Build chat (edit, alternatives, branch, continue), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map, world and assets screens. **Pass when** every action resolves through API receipts, with undo and accessible pending states.
 - [ ] **P10.3** Add revision-aware preview, review, source tracing and safe recovery. **Pass when** a user can locate and correct a discrepancy without JSON.
 - [ ] **P10.4** Implement onboarding, preferences, owner controls and accessible setup. **Pass when** tutorial works without credentials and private controls stay restricted.
 - [ ] **P10.5** Run the phase gate and archive evidence. **Pass when** Complete all 13 navigation areas or link their tracked studio dependencies for P12.
@@ -198,15 +198,15 @@ Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GU
 
 **Rollback** — Return to a prior immutable bundle revision.
 
-## P13 · Connect external clients
+## P13 · Recover sessions and connect integrations
 
 Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
 
-- [ ] **P13.1** Implement the SillyTavern adapter and capabilities handshake. **Pass when** alternate, edit, regenerate, hide and chat switch preserve mappings.
-- [ ] **P13.2** Support offline reconnect and duplicate event delivery. **Pass when** extension and web client agree on accepted history.
+- [ ] **P13.1** Implement native session recovery across browser tabs and devices. **Pass when** the selected revision, permissions and pending events survive a tab or device switch.
+- [ ] **P13.2** Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients. **Pass when** both clients agree on accepted history and stale edits are resolved explicitly.
 - [ ] **P13.3** Implement optional image adapters (any provider, local ComfyUI) and local voice adapters. **Pass when** consent, cancellation and missing asset cases pass.
 - [ ] **P13.4** Implement optional Slack or other group transport via scoped adapter. **Pass when** mocked deliveries respect audience and idempotency.
-- [ ] **P13.5** Run the phase gate and archive evidence. **Pass when** Run paired-host fixtures then record evidence on an actual supported SillyTavern build.
+- [ ] **P13.5** Run the phase gate and archive evidence. **Pass when** A clean standalone install plays a full session with every optional integration absent (G10) and contacts no legacy build or endpoint.
 
 **Rollback** — Disable adapters and preserve queued work for explicit reconciliation.
 
@@ -214,9 +214,9 @@ Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md),
 
 Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCHEMA.md).
 
-- [ ] **P14.1** Build read-only discovery and version adapters. **Pass when** every source row is classified or quarantined.
+- [ ] **P14.1** Build an optional read-only converter from SillyTavern files and legacy saves to a versioned neutral bundle. **Pass when** every source row is classified or quarantined and no source is written.
 - [ ] **P14.2** Implement mapping, asset relink and dependency validation. **Pass when** duplicate, swapped and missing IDs have clear outcomes.
-- [ ] **P14.3** Create dry-run report, isolated import, restart and reconciliation. **Pass when** retries create no extra entities or awards.
+- [ ] **P14.3** Create dry-run report, staging import, restart and reconciliation. **Pass when** a second import changes nothing, retries create no extra entities or awards, and nothing synchronizes live (G08).
 - [ ] **P14.4** Test restoration and reverse cutover including v2-only changes. **Pass when** no rollback silently discards new play.
 - [ ] **P14.5** Run the phase gate and archive evidence. **Pass when** Approved copies pass two independent migration rehearsals with consistent totals.
 
@@ -226,9 +226,9 @@ Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCH
 
 Read [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md), [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md).
 
-- [ ] **P15.1** Implement paired legacy and v2 runners with canonical comparison. **Pass when** timing noise is excluded but semantic drift fails.
+- [ ] **P15.1** Implement runners that compare frozen legacy observations with v2 and canonicalize the results. **Pass when** timing noise is excluded but semantic drift fails, with no running legacy host required.
 - [ ] **P15.2** Port legacy test intent and all historical scenarios. **Pass when** each accepted difference has a signed decision and replacement test.
-- [ ] **P15.3** Exercise hosts, packs, commands and every permission case. **Pass when** unverified rows block the release report.
+- [ ] **P15.3** Exercise clients, packs, commands and every permission case. **Pass when** unverified rows block the release report.
 - [ ] **P15.4** Publish diff dashboard and evidence manifest. **Pass when** each result resolves to a test, build and artifact.
 - [ ] **P15.5** Run the phase gate and archive evidence. **Pass when** Every required parity obligation passes or has explicit approved replacement or retirement.
 
@@ -242,7 +242,7 @@ Read [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md), [PERFORMANCE-REQUIREMENTS]
 - [ ] **P16.2** Measure authorized live narration and score 100-turn windows. **Pass when** quality metrics include sample sizes and human review.
 - [ ] **P16.3** Run target-machine concurrency, load, mobile and network tests. **Pass when** tail latency and memory reports include failures.
 - [ ] **P16.4** Complete five-user onboarding and 20 human party rounds on an approved staging copy. **Pass when** private projections and recovery meet criteria.
-- [ ] **P16.5** Run the phase gate and archive evidence. **Pass when** Attach host-specific evidence for every mandatory outcome including blocked checks.
+- [ ] **P16.5** Run the phase gate and archive evidence. **Pass when** Attach evidence per client and device for every mandatory outcome including blocked checks.
 
 **Rollback** — Reduce rollout scope, retain failed seeds and rerun affected profiles.
 

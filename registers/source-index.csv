@@ -49,7 +49,7 @@ app/server.mjs,3b753b4c8b902fd4e18036c6206e16aa40ea310b,35128,redesigned,apps/se
 app/settings.mjs,728dc6028f6e4b4476d569d63d527566cf2f8724,13254,preserved,apps/web (settings screen),tools/p01/triage_sources.py (named),P10 Web
 app/setup.mjs,9f01c6f59fd6339428c49d73ec797b0d0609adbf,12030,redesigned,apps/server (connections and characters),tools/p01/triage_sources.py (named),P08 AI
 app/skip.mjs,695b1aacce05f751ca0158dce5f0c57aa5f00a63,14252,preserved,packages/application (skip ahead),tools/p01/triage_sources.py (named),P09 Simulation
-app/stimport.mjs,73fed12d5010398ed0c9a3b9fa0ae4c16d9eee60,8620,preserved,"adapters/sillytavern (import cards, personas)",tools/p01/triage_sources.py (named),P14 Data
+app/stimport.mjs,73fed12d5010398ed0c9a3b9fa0ae4c16d9eee60,8620,preserved,"tools/importers (cards, personas, presets; ADR-0002)",tools/p01/triage_sources.py (named),P14 Data
 app/studio.mjs,37e47a6b647fdb98aadd5b288f070b95eb8f18a1,9983,preserved,apps/web (shoot tools),tools/p01/triage_sources.py (named),P10 Web
 docs/AI-AUTHORING.md,ca3971908c06b412665358a6fd688a1827ef7ce4,11550,redesigned,docs (v2): AI-AUTHORING.md,tools/p01/triage_sources.py (folder),P18 Release
 docs/ARCHITECTURE.md,3107c027b673aac8c219b1af5400869890e519f9,40887,redesigned,docs (v2): ARCHITECTURE.md,tools/p01/triage_sources.py (folder),P18 Release
@@ -67,8 +67,8 @@ docs/development/features.json,189e240487ed7d3cea02b6aabc6e4611b0fef1d4,54708,pr
 docs/development/features.schema.json,8505d320ff6d129749092e38e164a73d38b49473,2167,retired,none: registers/features.csv replaces it (DT-002),tools/p01/triage_sources.py (named),P01 QA
 examples/tavern-night.continuum.json,6c04d1b58b99a6fa147822b2271dce9a9d2e0513,3853,preserved,example campaign (and a migration fixture),tools/p01/triage_sources.py (named),P12 Authoring
 extras/comfyui/cn_load_image_base64.py,72a145e555e702e751dfed2c425ee7cf84701778,625,preserved,adapters/comfyui (custom node),tools/p01/triage_sources.py (named),P13 Adapters
-index.js,6578390906b4e1a2bcc91bdd22bf2ac002599206,7326,redesigned,adapters/sillytavern (entry),tools/p01/triage_sources.py (named),P13 Adapters
-manifest.json,393a6f0bd644afce8ff2050e93988f926530e5c2,418,redesigned,adapters/sillytavern (manifest),tools/p01/triage_sources.py (named),P13 Adapters
+index.js,6578390906b4e1a2bcc91bdd22bf2ac002599206,7326,retired,"none: the extension entry is retired (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P13 Adapters
+manifest.json,393a6f0bd644afce8ff2050e93988f926530e5c2,418,retired,"none: extension manifest (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P13 Adapters
 package.json,aad2f823f6b00587ccc735292b78365d344069ab,174,redesigned,workspace manifest,tools/p01/triage_sources.py (named),P03 Platform
 packs/adult-narration-catalog.mjs,e70e1ea9561b7c429237b2bf24a44ef811475c52,33506,preserved,pack build script (rebuilds its pack; must not write the reference),tools/p01/triage_sources.py (folder),P12 Authoring
 packs/adult-narration.pack.json,539e365937968c018f49587206d1c05585efba78,67575,preserved,content pack (registers/packs.csv),tools/p01/triage_sources.py (folder),P05 Core
@@ -144,12 +144,12 @@ src/fanwriter.js,8b3731a93fba0de27f4bdf679a295e148e63a063,7639,preserved,apps/wo
 src/gps.js,08eb243844b190807dbbfe89eacc8b99410c64c2,11086,preserved,packages/modules/geography (phone map),tools/p01/triage_sources.py (named),P06 Simulation
 src/handoff.js,3657eecad8f4f8d98bfb8b9cd4cf37cac9bc75d8,4608,preserved,packages/application (handoff),tools/p01/triage_sources.py (named),P10 Web
 src/health.js,183a77f1cfef29071a4d873d09441ee0ecb04488,19461,preserved,packages/application (long-chat health),tools/p01/triage_sources.py (named),P10 Web
-src/host.js,2996fb8acba873cd5c9656a78c482067dc44a46c,3495,redesigned,packages/application ports + adapters/*,tools/p01/triage_sources.py (named),P13 Adapters
-src/inject.js,102a78e92894e65ee057416c3176a5269a8b87f4,23910,redesigned,adapters/sillytavern (prompt injection),tools/p01/triage_sources.py (named),P13 Adapters
+src/host.js,2996fb8acba873cd5c9656a78c482067dc44a46c,3495,redesigned,"packages/application ports (no SillyTavern host, ADR-0002)",tools/p01/triage_sources.py (named),P03 Platform
+src/inject.js,102a78e92894e65ee057416c3176a5269a8b87f4,23910,retired,"none: v2 owns generation (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P08 AI
 src/inspect.js,3c4997dd77a3e59b98fe9d7ba07de3b2ebc8896e,3612,preserved,packages/modules/inventory + spatial (inspect one thing),tools/p01/triage_sources.py (named),P06 Simulation
 src/interpret.js,5633251067c2bd304833dbe23077841be6fe8673,9195,preserved,packages/intelligence (act screening),tools/p01/triage_sources.py (named),P08 AI
 src/knows.js,7cd5b9b76c9be85ab4fe08a28ad76b338437cbb3,3613,preserved,packages/modules/knowledge (who told whom),tools/p01/triage_sources.py (named),P07 Core
-src/library.js,827f24e10b43d9c4f7230c1fd5946cd2f9c4fcd3,8193,redesigned,adapters/sillytavern (campaign library),tools/p01/triage_sources.py (named),P13 Adapters
+src/library.js,827f24e10b43d9c4f7230c1fd5946cd2f9c4fcd3,8193,redesigned,"tools/importers (campaign library, read once) + packages/application library (ADR-0002)",tools/p01/triage_sources.py (named),P14 Data
 src/media.js,67ea15523945dfbbc70477a26cefd93d396d01fe,12076,preserved,packages/modules/media (pictures and voice around the story),tools/p01/triage_sources.py (named),P13 Adapters
 src/memories.js,fa8bcb7eab2dd329bdeac3e45f2329cf95b1a0f1,1132,preserved,packages/application (memories list),tools/p01/triage_sources.py (named),P07 Core
 src/model.js,39b1276a9e24283baefd3a9aa84e5b8c29c2fde4,16280,redesigned,"packages/intelligence (AI gateway, finish signals; ADR-0001)",tools/p01/triage_sources.py (named),P08 AI
@@ -237,31 +237,31 @@ src/state/version.js,3d0c0ac94cf904cda3cf3b10636d0b23d6bc48ae,127,superseded,bui
 src/state/voice.js,fdbc36b33f4b4ef53e7916937cc05f086f3cd2e4,12936,preserved,packages/modules/narrative (voice sheets),tools/p01/triage_sources.py (named),P08 AI
 src/state/words.js,b42ef8fe9136fa604cbdf176f1d593226d7748c1,952,preserved,packages/intelligence (text features),tools/p01/triage_sources.py (named),P07 Core
 src/state/world.js,565ad8da88bddeb95fbbfc3b1662a1fec2db6398,19582,redesigned,packages/core (shared worlds and branches),tools/p01/triage_sources.py (named),P09 Simulation
-src/store.js,7b1317e1910113d5811bf5da9f974d5af53aa7da,55254,redesigned,adapters/sillytavern (host glue) + packages/application,tools/p01/triage_sources.py (named),P13 Adapters
+src/store.js,7b1317e1910113d5811bf5da9f974d5af53aa7da,55254,redesigned,"packages/application (story state service; the SillyTavern glue is retired, ADR-0002)",tools/p01/triage_sources.py (named),P04 Core
 src/style.js,d1f8fb61765033ed1b7f7b5eba5a3f198e1fd0a1,21466,preserved,packages/intelligence (response style),tools/p01/triage_sources.py (named),P08 AI
 src/tics.js,156fd35a7caaaeed7a2e9fe9551e3da4708f72d6,25572,preserved,packages/intelligence (pet phrases),tools/p01/triage_sources.py (named),P08 AI
 src/timeskip.js,0474d56dd38b0467a59de7870be86c5bbc7b2ffa,4370,preserved,packages/intelligence (time skips in player text),tools/p01/triage_sources.py (named),P08 AI
 src/trace.js,1785db8a93557b5e5484d3f213ebf6a5b2b9f6f2,4396,redesigned,packages/application (turn trace),tools/p01/triage_sources.py (named),P04 Core
 src/tracker.js,9a3dbc449fed84cc1cad2a96204e5a9c1fbfcdbc,47993,redesigned,packages/application (proposal pipeline) + apps/worker,tools/p01/triage_sources.py (named),P08 AI
 src/turnprep.js,62c8cfcc5ab676e61400062d26241386ad2fa1c7,2210,preserved,packages/application (turn preparation),tools/p01/triage_sources.py (named),P08 AI
-src/ui/actionbar.js,b0bbd0917601f7df309cd03535ed86391bf02d2f,10018,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/acts-ui.js,45ffb2152792c7038e5317c750990d27dc5f627b,6838,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/author-tab.js,218ebe23102b1cc77eee6c44adbe81c00ce6e568,15697,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/casthost.js,7fe6c976bfcb2958e42e9b67096f60b09c628fae,4127,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/customize.js,68b5710dd4b41cf38f948f41eecc4e1210677514,17352,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/dashboard.js,d7768f9549cf07326e3c3ffd56f1e27838c0ced1,152934,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/fandesk.js,21fd57707dbc8dd6564f32306e1153c190663ae6,43459,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/health-tab.js,b05e44e4f7a60fe60a2f4e438c9b050815c2a0dc,5237,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/keepplace.js,2ea9687d7e3571d79723ce0ef8d8064ba535199e,3103,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/notify.js,95c448973000d2ea6227caa11de7b6cf7b6136b2,1460,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/packs-tab.js,00059234fa5ff8d917e9dd511f71570a80ec47b3,9721,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/panel.js,7dadc1b8c72b6cb8526507d1ae4fa62108fa5862,156750,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/settings.js,a4ab5c88c54c36de0c6b63df48e95cde37d59c8f,13084,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/shootbar.js,b1872ea8fbb1cdfcda39397a47bf5ffb776146ae,18775,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
-src/ui/stances-ui.js,69871516279a71f08fcc109bf8a2687bedc5eb2a,5408,redesigned,"adapters/sillytavern panels; which stay in the extension and which deep-link to the web app: DT-001, decided in P02.3",tools/p01/triage_sources.py (named),P13 Adapters
+src/ui/actionbar.js,b0bbd0917601f7df309cd03535ed86391bf02d2f,10018,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/acts-ui.js,45ffb2152792c7038e5317c750990d27dc5f627b,6838,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/author-tab.js,218ebe23102b1cc77eee6c44adbe81c00ce6e568,15697,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/casthost.js,7fe6c976bfcb2958e42e9b67096f60b09c628fae,4127,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/customize.js,68b5710dd4b41cf38f948f41eecc4e1210677514,17352,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/dashboard.js,d7768f9549cf07326e3c3ffd56f1e27838c0ced1,152934,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/fandesk.js,21fd57707dbc8dd6564f32306e1153c190663ae6,43459,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/health-tab.js,b05e44e4f7a60fe60a2f4e438c9b050815c2a0dc,5237,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/keepplace.js,2ea9687d7e3571d79723ce0ef8d8064ba535199e,3103,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/notify.js,95c448973000d2ea6227caa11de7b6cf7b6136b2,1460,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/packs-tab.js,00059234fa5ff8d917e9dd511f71570a80ec47b3,9721,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/panel.js,7dadc1b8c72b6cb8526507d1ae4fa62108fa5862,156750,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/settings.js,a4ab5c88c54c36de0c6b63df48e95cde37d59c8f,13084,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/shootbar.js,b1872ea8fbb1cdfcda39397a47bf5ffb776146ae,18775,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
+src/ui/stances-ui.js,69871516279a71f08fcc109bf8a2687bedc5eb2a,5408,retired,"none in SillyTavern: retired with the extension; its functions become native apps/web screens (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P10 Web
 src/weekday.js,180782e20539b65ce4e45bc52c5b49d7475fa979,2855,preserved,packages/intelligence (weekday check),tools/p01/triage_sources.py (named),P08 AI
-src/worldsync.js,6e03016ffa4bf9e95a94bf260216f4bed96cf818,9828,redesigned,adapters/sillytavern (shared history file) + packages/persistence,tools/p01/triage_sources.py (named),P13 Adapters
-style.css,1b5ec6e5b66e29a12d9baa642fba43d06b661766,13467,redesigned,adapters/sillytavern (styles),tools/p01/triage_sources.py (named),P13 Adapters
+src/worldsync.js,6e03016ffa4bf9e95a94bf260216f4bed96cf818,9828,redesigned,"tools/importers (world history, read once) + packages/persistence (ADR-0002)",tools/p01/triage_sources.py (named),P14 Data
+style.css,1b5ec6e5b66e29a12d9baa642fba43d06b661766,13467,retired,"none: extension styles (ADR-0002, DT-006)",tools/p01/triage_sources.py (named),P13 Adapters
 tests/actionlog.test.js,c27d7e54359f7ac072e7aef0166860a928644d81,5896,preserved,port intent: tests of packages/application (action log),tools/p01/triage_sources.py (test of a mapped module),P08 AI
 tests/acts.test.js,28c459fa25ff99a4d0d0f33f6cb3646339e914f3,19717,preserved,port intent: tests of packages/modules/intimacy (pack-gated acts and positions),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
 tests/adult-narration.test.js,ad6e4d1e924cf5490932a385aa848d58c6343598,9788,preserved,port intent: tests of packs: adult narration,tools/p01/triage_sources.py (test of a mapped module),P05 Core
@@ -351,13 +351,13 @@ tests/harness/fixture.mjs,24bbf62f49b8a4218d7da7a1d885e84d1191404c,7779,preserve
 tests/health-state.test.js,abe37ffcc5714eec857de9749eb839c35ceae75b,3738,preserved,port intent: tests of health,tools/p01/triage_sources.py (test of a mapped module),P10 Web
 tests/health.test.js,59701af05b3c4bc93f4bf8eb88c546218bc5604f,3854,preserved,port intent: tests of packages/application (long-chat health),tools/p01/triage_sources.py (test of a mapped module),P10 Web
 tests/here-inside.test.js,ab677635cb9a010fb2554b91a1320e8f493ae98d,2215,preserved,port intent: tests of spatial: here and inside,tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
-tests/host.test.js,bc1bb927707f7d40f3741fa4db082cdce361e649,2369,preserved,port intent: tests of packages/application ports + adapters/*,tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/host.test.js,bc1bb927707f7d40f3741fa4db082cdce361e649,2369,preserved,"port intent: tests of packages/application ports (no SillyTavern host, ADR-0002)",tools/p01/triage_sources.py (test of a mapped module),P03 Platform
 tests/identity.test.js,7c532e8eff026d2a0407d19bf0d888f343eb68ab,6092,preserved,port intent: tests of identity and lookup,tools/p01/triage_sources.py (test of a mapped module),P04 Core
 tests/imports.test.js,e63bad83e029bb2b627c79764cc1a91a30eefeb5,961,preserved,port intent: tests of imports,tools/p01/triage_sources.py (test of a mapped module),P14 Data
 tests/inspect.test.js,670187bd0b6ef21b7846ac88a2862b0600a40915,3340,preserved,port intent: tests of packages/modules/inventory + spatial (inspect one thing),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
 tests/interpret.test.js,42d3ed97d925f205b44d32a1f107bfc101337a20,4631,preserved,port intent: tests of packages/intelligence (act screening),tools/p01/triage_sources.py (test of a mapped module),P08 AI
 tests/jobs.test.js,baa0126a8e417aa906dc2d2ed40d0f3c427e0570,6492,preserved,port intent: tests of packages/persistence (outbox and leases) + apps/worker,tools/p01/triage_sources.py (test of a mapped module),P03 Platform
-tests/keepplace.test.js,cc5bd7a61ddbfa28922056ae9144293b3d985688,1195,preserved,port intent: tests of SillyTavern place keeping,tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/keepplace.test.js,cc5bd7a61ddbfa28922056ae9144293b3d985688,1195,preserved,"port intent: tests of place keeping (the SillyTavern part retired, ADR-0002)",tools/p01/triage_sources.py (test of a mapped module),P10 Web
 tests/kit.test.js,92db4a107d2ca16e5e56f893bf1a1eed721798db,4246,preserved,port intent: tests of packages/modules/media (creator kit),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
 tests/kitchen.test.js,7d66e23303b5c9304355c3ff5bb8bc29a96d60c3,5218,preserved,port intent: tests of packs: kitchen,tools/p01/triage_sources.py (test of a mapped module),P05 Core
 tests/knowledge.test.js,0217b88eaaaf8b904efcd4b54fa2862fb9e38a56,7673,preserved,port intent: tests of packages/modules/knowledge,tools/p01/triage_sources.py (test of a mapped module),P07 Core
@@ -391,7 +391,7 @@ tests/operator.test.js,1e6fce7b8bb07dd406c88eceeb565413fd4c23b0,1354,preserved,p
 tests/outfits.test.js,938463b24c27221027e5b47cb3bc8c6687fb8613,7846,preserved,port intent: tests of packages/modules/inventory (clothing),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
 tests/own-choices-firm.test.js,6d430b09f30b89e6c74f954174e729c2978130e2,2981,preserved,port intent: tests of packs: own choices,tools/p01/triage_sources.py (test of a mapped module),P05 Core
 tests/packs.test.js,0c566773a59b3766c3ce5b03c5924ed74d10add0,11949,preserved,port intent: tests of packages/application (module and pack registry),tools/p01/triage_sources.py (test of a mapped module),P05 Core
-tests/panel-parity.test.js,8b6a2a26a8414ab61f4003bbbe5453a59742b340,1257,preserved,port intent: tests of panel parity across hosts,tools/p01/triage_sources.py (test of a mapped module),P13 Adapters
+tests/panel-parity.test.js,8b6a2a26a8414ab61f4003bbbe5453a59742b340,1257,preserved,port intent: tests of every panel function available in the web app,tools/p01/triage_sources.py (test of a mapped module),P10 Web
 tests/party.test.js,71d53a6b2fc703b91d68a19236bed886b526fdd4,16016,preserved,port intent: tests of packages/modules/multiplayer (round coordinator),tools/p01/triage_sources.py (test of a mapped module),P11 Platform
 tests/past-days.test.js,885087272ca9f29d503434a0b8723da003673380,2528,preserved,port intent: tests of past days,tools/p01/triage_sources.py (test of a mapped module),P09 Simulation
 tests/people.test.js,2300bbe418763f0c902bd4321f2375b25d61727a,6295,preserved,port intent: tests of packages/modules/characters (complete people),tools/p01/triage_sources.py (test of a mapped module),P06 Simulation
