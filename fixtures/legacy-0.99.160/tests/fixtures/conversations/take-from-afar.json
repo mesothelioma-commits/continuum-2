@@ -1,0 +1,37 @@
+{
+  "about": "Roadmap F03.3: the tracker has someone take a thing from a place they never were in during the message; Review says so. A take after walking over is not flagged. Made-up people and places.",
+  "campaign": {
+    "format": "continuum-next/campaign@1", "id": "fixture-take-from-afar", "title": "Fixture: take from afar", "version": "1.0.0",
+    "start": { "time": "2026-10-05T18:00", "ops": [
+      { "op": "place.add", "name": "Bayside", "kind": "city" },
+      { "op": "place.add", "name": "Harbor View 804", "kind": "apartment", "parent": "Bayside" },
+      { "op": "place.add", "name": "Kitchen", "parent": "Harbor View 804" },
+      { "op": "place.add", "name": "Harbor Gym", "parent": "Bayside" },
+      { "op": "char.add", "name": "Sam Carter", "player": true, "location": "Kitchen" },
+      { "op": "char.add", "name": "Robin Hale", "location": "Harbor Gym" },
+      { "op": "scene.set", "location": "Kitchen" },
+      { "op": "item.add", "name": "Water bottle", "at": "Kitchen" },
+      { "op": "item.add", "name": "Mug", "at": "Kitchen" }
+    ] }
+  },
+  "opening": "*The kitchen is quiet.*",
+  "turns": [
+    {
+      "player": "*I text Robin that I'm making tea.*",
+      "reply": "*Across town, Robin reads it between sets and grabs the water bottle.*",
+      "tracker": { "ops": [
+        { "op": "item.move", "item": "Water bottle", "carriedBy": "Robin Hale" },
+        { "op": "clock.advance", "minutes": 5 }
+      ] }
+    },
+    {
+      "player": "*Later Robin comes home.*",
+      "reply": "*Robin walks into the kitchen and picks up the mug.*",
+      "tracker": { "ops": [
+        { "op": "char.move", "char": "Robin Hale", "to": "Kitchen" },
+        { "op": "item.move", "item": "Mug", "carriedBy": "Robin Hale" },
+        { "op": "clock.advance", "minutes": 40 }
+      ] }
+    }
+  ]
+}

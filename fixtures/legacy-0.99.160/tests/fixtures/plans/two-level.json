@@ -1,0 +1,30 @@
+{
+  "about": "Made-up two-level residence with private roof access, for the floor-plan tests (roadmap F14).",
+  "ops": [
+    { "op": "place.add", "name": "Bayside", "kind": "city" },
+    { "op": "place.add", "name": "Gull House", "parent": "Bayside", "kind": "house" },
+    { "op": "place.add", "name": "Entry", "parent": "Gull House", "kind": "room" },
+    { "op": "place.add", "name": "Den", "parent": "Gull House", "kind": "room" },
+    { "op": "place.add", "name": "Landing", "parent": "Gull House", "kind": "room" },
+    { "op": "place.add", "name": "Studio", "parent": "Gull House", "kind": "room" },
+    { "op": "place.add", "name": "Roof terrace", "parent": "Gull House", "kind": "room" },
+    { "op": "door.set", "place": "Entry", "to": "Den", "kind": "archway" },
+    { "op": "door.set", "place": "Landing", "to": "Studio", "state": "closed" },
+    { "op": "door.set", "place": "Studio", "to": "Roof terrace", "state": "locked" },
+    { "op": "plan.set", "building": "Gull House", "entrance": "Entry",
+      "levels": [{ "id": "g", "name": "Ground" }, { "id": "u", "name": "Upper" }],
+      "rooms": {
+        "Entry": { "level": "g", "polygon": [[0, 0], [4, 0], [4, 4], [0, 4]] },
+        "Den": { "level": "g", "polygon": [[4, 0], [10, 0], [10, 6], [4, 6]] },
+        "Landing": { "level": "u", "polygon": [[0, 0], [4, 0], [4, 4], [0, 4]] },
+        "Studio": { "level": "u", "polygon": [[4, 0], [10, 0], [10, 6], [4, 6]], "private": true },
+        "Roof terrace": { "level": "u", "polygon": [[10, 0], [14, 0], [14, 6], [10, 6]], "private": true }
+      },
+      "portals": [
+        { "kind": "opening", "between": ["Entry", "Den"], "at": [4, 2] },
+        { "kind": "stairs", "between": ["Entry", "Landing"], "at": [1, 1] },
+        { "kind": "door", "between": ["Landing", "Studio"], "at": [4, 2] },
+        { "kind": "door", "between": ["Studio", "Roof terrace"], "at": [10, 3], "private": true }
+      ] }
+  ]
+}

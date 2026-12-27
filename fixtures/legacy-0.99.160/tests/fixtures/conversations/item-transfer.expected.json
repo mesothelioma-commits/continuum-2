@@ -1,0 +1,56 @@
+{
+  "clock": "2026-10-05T09:15:00",
+  "people": {
+    "robin-hale": {
+      "name": "Robin Hale",
+      "location": "harbor-cafe"
+    },
+    "sam-carter": {
+      "name": "Sam Carter",
+      "location": "harbor-cafe"
+    }
+  },
+  "items": {
+    "mug": {
+      "name": "Blue mug",
+      "holder": {
+        "type": "carried",
+        "ref": "sam-carter"
+      },
+      "owner": null,
+      "formerNames": [
+        "Mug"
+      ]
+    },
+    "mug-2": {
+      "name": "Mug",
+      "holder": {
+        "type": "carried",
+        "ref": "robin-hale"
+      },
+      "owner": null
+    },
+    "phone": {
+      "name": "Phone",
+      "holder": {
+        "type": "carried",
+        "ref": "robin-hale"
+      },
+      "owner": "sam-carter"
+    },
+    "receipt": {
+      "name": "Receipt",
+      "holder": {
+        "type": "carried",
+        "ref": "robin-hale"
+      },
+      "owner": null
+    }
+  },
+  "review": [
+    "item.move: Unknown item \"Spoon\"",
+    "note: Applied, but without \"insideOf\": the engine does not track that for \"item.add\". Nothing to do unless it mattered; then fix it by hand."
+  ],
+  "lastSeen": {},
+  "prompt": []
+}

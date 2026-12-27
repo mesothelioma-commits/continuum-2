@@ -1,0 +1,42 @@
+{
+  "about": "Roadmap F00.3 with F03, F04.2, F06 and F07: a handover only promised is held for Review, news said aloud is overheard through an open door, a memory recorded twice is promoted. Made-up people and places.",
+  "record": ["facts", "memories"],
+  "campaign": {
+    "format": "continuum-next/campaign@1", "id": "fixture-promise-overhear", "title": "Fixture: promise and overhear", "version": "1.0.0",
+    "start": { "time": "2026-10-05T17:30", "ops": [
+      { "op": "place.add", "name": "Bayside", "kind": "city" },
+      { "op": "place.add", "name": "Harbor View 804", "kind": "apartment", "parent": "Bayside" },
+      { "op": "place.add", "name": "Kitchen", "parent": "Harbor View 804" },
+      { "op": "place.add", "name": "Bedroom", "parent": "Harbor View 804" },
+      { "op": "door.set", "place": "Kitchen", "to": "Bedroom", "state": "open" },
+      { "op": "char.add", "name": "Sam Carter", "player": true, "location": "Kitchen" },
+      { "op": "char.add", "name": "Robin Hale", "location": "Kitchen" },
+      { "op": "char.add", "name": "Alex Moore", "location": "Bedroom" },
+      { "op": "scene.set", "location": "Kitchen" },
+      { "op": "item.add", "name": "Keys", "carriedBy": "Robin Hale", "owner": "Robin Hale" },
+      { "op": "fact.add", "id": "harbor-job", "text": "Robin got the harbor job.", "knownBy": ["Robin Hale"] }
+    ] }
+  },
+  "opening": "*Robin drops her bag by the fridge, grinning.*",
+  "turns": [
+    {
+      "player": "\"Can I borrow your car tonight?\"",
+      "reply": "Robin says she will give Sam the keys after work. \"I got the harbor job!\" she calls out, loud enough for the whole apartment.",
+      "tracker": { "ops": [
+        { "op": "item.move", "item": "Keys", "carriedBy": "Sam Carter" },
+        { "op": "fact.reveal", "fact": "harbor-job", "to": ["Sam Carter"], "from": "Robin Hale", "aloud": true },
+        { "op": "memory.add", "text": "Robin got the harbor job.", "weight": 3 },
+        { "op": "clock.advance", "minutes": 10 }
+      ] }
+    },
+    {
+      "player": "\"Congratulations! So, the keys?\"",
+      "reply": "*Robin laughs and hands Sam the keys.* \"Bring it back with gas in it.\"",
+      "tracker": { "ops": [
+        { "op": "item.move", "item": "Keys", "carriedBy": "Sam Carter" },
+        { "op": "memory.add", "text": "Robin got the harbor job." },
+        { "op": "clock.advance", "minutes": 5 }
+      ] }
+    }
+  ]
+}

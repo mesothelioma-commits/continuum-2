@@ -1,0 +1,34 @@
+{
+  "kind": "continuum-2 environment manifest",
+  "local": {
+    "os": "Windows 11 10.0.26300",
+    "python": "3.13.7",
+    "node": "v22.19.0",
+    "npm": "11.6.0",
+    "git": "git version 2.51.0.windows.1",
+    "node_sqlite": "3.50.4",
+    "reference": {
+      "commit": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+      "version": "0.99.160",
+      "engines": {
+        "node": ">=22.13"
+      },
+      "npm_dependencies": "none",
+      "bundled_packs": 25
+    }
+  },
+  "server": {
+    "os": "Linux 6.12.54-Unraid",
+    "docker": "27.5.1",
+    "sqlite_host": "3.50.4",
+    "continuum_image": "continuum:0.99.160",
+    "continuum_node": "v22.24.0",
+    "continuum_node_sqlite": "3.54.1",
+    "extension": "0.99.160",
+    "sillytavern": "1.19.1",
+    "sillytavern_node": "v26.13.1",
+    "sillytavern_image_id": "34591bb72237",
+    "koboldcpp_image_id": "f56639f15382",
+    "comfyui_image": "rp-chat-comfyui"
+  }
+}

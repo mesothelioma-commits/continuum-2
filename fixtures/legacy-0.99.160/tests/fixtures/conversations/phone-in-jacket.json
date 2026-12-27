@@ -1,0 +1,152 @@
+{
+  "about": "Roadmap first demonstration (F02.1, F07.1): a phone goes into a jacket, the jacket is hung up, its owner leaves, someone else carries the jacket to another room. The phone goes with it; its owner, still at the gym, believes it is in the entryway, and the story model is told so. Made-up people and places.",
+  "campaign": {
+    "format": "continuum-next/campaign@1",
+    "id": "fixture-phone-in-jacket",
+    "title": "Fixture: phone in jacket",
+    "version": "1.0.0",
+    "start": {
+      "time": "2026-10-05T18:00",
+      "ops": [
+        {
+          "op": "place.add",
+          "name": "Bayside",
+          "kind": "city"
+        },
+        {
+          "op": "place.add",
+          "name": "Harbor View 804",
+          "kind": "apartment",
+          "parent": "Bayside"
+        },
+        {
+          "op": "place.add",
+          "name": "Entryway",
+          "parent": "Harbor View 804"
+        },
+        {
+          "op": "place.add",
+          "name": "Bedroom",
+          "parent": "Harbor View 804"
+        },
+        {
+          "op": "place.add",
+          "name": "Harbor Gym",
+          "parent": "Bayside"
+        },
+        {
+          "op": "char.add",
+          "name": "Sam Carter",
+          "player": true,
+          "location": "Entryway"
+        },
+        {
+          "op": "char.add",
+          "name": "Robin Hale",
+          "location": "Entryway"
+        },
+        {
+          "op": "scene.set",
+          "location": "Entryway"
+        },
+        {
+          "op": "item.add",
+          "name": "Jacket",
+          "wornBy": "Sam Carter",
+          "owner": "Sam Carter"
+        },
+        {
+          "op": "item.add",
+          "name": "Phone",
+          "carriedBy": "Sam Carter",
+          "owner": "Sam Carter"
+        }
+      ]
+    }
+  },
+  "opening": "*Robin leans in the bedroom doorway.* \"Gym again?\"",
+  "turns": [
+    {
+      "player": "*I slip my phone into my jacket pocket, take the jacket off and hang it on the hook by the door.*",
+      "reply": "*Robin watches the jacket swing on the hook.* \"You'll want that later.\"",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Phone",
+            "in": "Jacket"
+          },
+          {
+            "op": "item.move",
+            "item": "Jacket",
+            "at": "Entryway"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 2
+          }
+        ]
+      }
+    },
+    {
+      "player": "*I grab my gym bag and head out to Harbor Gym.*",
+      "reply": "*The door clicks shut behind Sam. Twenty minutes later the gym is loud and bright.*",
+      "tracker": {
+        "ops": [
+          {
+            "op": "char.move",
+            "char": "Sam Carter",
+            "to": "Harbor Gym"
+          },
+          {
+            "op": "scene.set",
+            "location": "Harbor Gym"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 20
+          }
+        ]
+      }
+    },
+    {
+      "player": "*I start my warm-up.*",
+      "reply": "*Back at the flat, Robin lifts Sam's jacket off the hook and carries it into the bedroom, dropping it on the bed.*",
+      "tracker": {
+        "ops": [
+          {
+            "op": "item.move",
+            "item": "Jacket",
+            "carriedBy": "Robin Hale"
+          },
+          {
+            "op": "char.move",
+            "char": "Robin Hale",
+            "to": "Bedroom"
+          },
+          {
+            "op": "item.move",
+            "item": "Jacket",
+            "at": "Bedroom"
+          },
+          {
+            "op": "clock.advance",
+            "minutes": 10
+          }
+        ]
+      }
+    },
+    {
+      "player": "*Between sets I wonder if I left my phone in my jacket by the door.*",
+      "reply": "*Sam towels off and reaches for the next weight.*",
+      "tracker": {
+        "ops": [
+          {
+            "op": "clock.advance",
+            "minutes": 10
+          }
+        ]
+      }
+    }
+  ]
+}

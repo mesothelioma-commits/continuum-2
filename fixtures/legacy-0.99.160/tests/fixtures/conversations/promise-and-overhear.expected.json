@@ -1,0 +1,62 @@
+{
+  "clock": "2026-10-05T17:45:00",
+  "people": {
+    "alex-moore": {
+      "name": "Alex Moore",
+      "location": "bedroom"
+    },
+    "robin-hale": {
+      "name": "Robin Hale",
+      "location": "kitchen"
+    },
+    "sam-carter": {
+      "name": "Sam Carter",
+      "location": "kitchen"
+    }
+  },
+  "items": {
+    "keys": {
+      "name": "Keys",
+      "holder": {
+        "type": "carried",
+        "ref": "sam-carter"
+      },
+      "owner": "robin-hale"
+    }
+  },
+  "review": [
+    "item.move: The reply only says it will happen (“Robin says she will give Sam the keys after work.”), not that the Keys changed hands. If it did, approve this"
+  ],
+  "lastSeen": {},
+  "prompt": [],
+  "facts": {
+    "harbor-job": {
+      "knownBy": [
+        "alex-moore",
+        "robin-hale",
+        "sam-carter"
+      ],
+      "learned": {
+        "alex-moore": {
+          "from": "robin-hale",
+          "how": "overheard",
+          "at": "2026-10-05T17:30:00"
+        },
+        "sam-carter": {
+          "from": "robin-hale",
+          "how": "told",
+          "at": "2026-10-05T17:30:00"
+        }
+      }
+    }
+  },
+  "memories": [
+    {
+      "text": "Robin got the harbor job.",
+      "weight": 4,
+      "about": [
+        "robin-hale"
+      ]
+    }
+  ]
+}

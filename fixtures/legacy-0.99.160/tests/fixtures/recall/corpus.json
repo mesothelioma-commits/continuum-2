@@ -1,0 +1,309 @@
+{
+ "about": "Roadmap F10.1-F10.4: a labelled recall corpus. Made-up people and places. Each query lists the message indices a good recall finds (an empty list: nothing should be found). Distractor messages share words with the queries in other senses (honey as a pet name, renting a movie, water on the floor, a sailing magazine).",
+ "before": 40,
+ "chat": [
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "A gull lands on the railing outside and stares at the pastries. Sam stretches and looks out at the gray water past the pier. They talk about nothing much while the afternoon slides by."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin wipes the counter and hums along to the radio. Robin restocks the napkins and straightens the chairs. Robin counts the tips and stacks the coins in neat towers."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Morning, honey. Robin slides a muffin across and mentions the water heater in back is acting up again."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin wipes the counter and hums along to the radio. Robin counts the tips and stacks the coins in neat towers. Sam stretches and looks out at the gray water past the pier."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Sam says they could rent a movie tonight, maybe something with boats, and Robin rolls her eyes."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Sam checks the time and decides there is no rush. Robin wipes the counter and hums along to the radio. Sam stretches and looks out at the gray water past the pier."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin admits she has been saving for a sailboat called the Little Heron, and shows Sam the brochure folded in her apron."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Sam stretches and looks out at the gray water past the pier. Robin counts the tips and stacks the coins in neat towers. They talk about nothing much while the afternoon slides by."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "A customer spills water across the floor; Robin mops it up and jokes about drowning in the deep end of a Tuesday."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Sam stretches and looks out at the gray water past the pier. Robin restocks the napkins and straightens the chairs. A gull lands on the railing outside and stares at the pastries."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin wipes the counter and hums along to the radio. Robin counts the tips and stacks the coins in neat towers. Sam checks the time and decides there is no rush."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "At the farmers market in Bayside, Sam buys Robin a jar of lavender honey and she laughs that it is far too fancy for toast."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Sam checks the time and decides there is no rush. Robin wipes the counter and hums along to the radio. Sam stretches and looks out at the gray water past the pier."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin's cousin texts a photo of a dog in a raincoat. Everyone at the counter agrees it is the best photo of the week."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin counts the tips and stacks the coins in neat towers. They talk about nothing much while the afternoon slides by. Sam stretches and looks out at the gray water past the pier."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Alex Moore calls from the lighthouse: the generator failed again and the whole headland went dark for an hour."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Sam stretches and looks out at the gray water past the pier. Robin counts the tips and stacks the coins in neat towers. The espresso machine hisses; a regular orders a latte."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "The radio plays an old song about a lighthouse keeper, and Sam hums along off key."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "They talk about nothing much while the afternoon slides by. The espresso machine hisses; a regular orders a latte. Robin wipes the counter and hums along to the radio."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin confesses she is afraid of deep water, which is a strange thing for someone who wants a boat."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Sam stretches and looks out at the gray water past the pier. Robin counts the tips and stacks the coins in neat towers. Robin wipes the counter and hums along to the radio."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Sam fixes the wobbly table leg with a folded napkin, proud of the repair."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Sam checks the time and decides there is no rush. Robin restocks the napkins and straightens the chairs. The espresso machine hisses; a regular orders a latte."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Sam photographs the sunset from the pier and promises Robin a print for the cafe wall."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin restocks the napkins and straightens the chairs. Robin counts the tips and stacks the coins in neat towers. They talk about nothing much while the afternoon slides by."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin counts the money in the register twice and frowns at a torn twenty."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "The espresso machine hisses; a regular orders a latte. A gull lands on the railing outside and stares at the pastries. Sam stretches and looks out at the gray water past the pier."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Rob Hale, Robin's cousin, turns up asking to borrow money for a motorcycle repair; Robin says no."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Sam stretches and looks out at the gray water past the pier. Robin counts the tips and stacks the coins in neat towers. The espresso machine hisses; a regular orders a latte."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Someone left a sailing magazine on table four; Sam flips through it without much interest."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin restocks the napkins and straightens the chairs. The espresso machine hisses; a regular orders a latte. Robin counts the tips and stacks the coins in neat towers."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "The landlord raises the cafe rent by two hundred dollars, starting in November."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Sam stretches and looks out at the gray water past the pier. Robin wipes the counter and hums along to the radio. Robin counts the tips and stacks the coins in neat towers."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Sam checks the time and decides there is no rush. Sam stretches and looks out at the gray water past the pier. The espresso machine hisses; a regular orders a latte."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin says the landlord actually agreed to delay the rent increase until January."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "The espresso machine hisses; a regular orders a latte. They talk about nothing much while the afternoon slides by. Sam checks the time and decides there is no rush."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin wipes the counter and hums along to the radio. A gull lands on the railing outside and stares at the pastries. Robin restocks the napkins and straightens the chairs."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin talks about the market price of coffee beans going up again."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "A gull lands on the railing outside and stares at the pastries. Robin counts the tips and stacks the coins in neat towers. They talk about nothing much while the afternoon slides by."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin restocks the napkins and straightens the chairs. Robin wipes the counter and hums along to the radio. Sam checks the time and decides there is no rush."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin counts the tips and stacks the coins in neat towers. They talk about nothing much while the afternoon slides by. A gull lands on the railing outside and stares at the pastries."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Sam stretches and looks out at the gray water past the pier. Robin wipes the counter and hums along to the radio. A gull lands on the railing outside and stares at the pastries."
+  },
+  {
+   "is_user": false,
+   "name": "Robin Hale",
+   "mes": "Robin counts the tips and stacks the coins in neat towers. A gull lands on the railing outside and stares at the pastries. Robin restocks the napkins and straightens the chairs."
+  },
+  {
+   "is_user": true,
+   "name": "Sam Carter",
+   "mes": "Robin restocks the napkins and straightens the chairs. The espresso machine hisses; a regular orders a latte. A gull lands on the railing outside and stares at the pastries."
+  }
+ ],
+ "queries": [
+  {
+   "q": "Remember the sailboat you were saving for?",
+   "want": [
+    6
+   ],
+   "kind": "exact"
+  },
+  {
+   "q": "How's the Little Heron fund going?",
+   "want": [
+    6
+   ],
+   "kind": "name"
+  },
+  {
+   "q": "Did you finish that lavendar honey I got you?",
+   "want": [
+    11
+   ],
+   "kind": "misspelling"
+  },
+  {
+   "q": "Is the lighthouse generator working now?",
+   "want": [
+    15
+   ],
+   "kind": "exact"
+  },
+  {
+   "q": "Are you still scared of the deep water?",
+   "want": [
+    19
+   ],
+   "kind": "word form"
+  },
+  {
+   "q": "I printed the photograph of the sunset from the pier.",
+   "want": [
+    23
+   ],
+   "kind": "word form"
+  },
+  {
+   "q": "Did your cousin ever fix his motorbike?",
+   "want": [
+    27
+   ],
+   "kind": "paraphrase"
+  },
+  {
+   "q": "When does the rent go up again?",
+   "want": [
+    31,
+    34
+   ],
+   "kind": "contradictory versions"
+  },
+  {
+   "q": "Let's get pizza tonight.",
+   "want": [],
+   "kind": "irrelevant"
+  },
+  {
+   "q": "The radio is playing that song again.",
+   "want": [],
+   "kind": "everyday words"
+  },
+  {
+   "q": "Remember the farmers market?",
+   "want": [
+    11
+   ],
+   "kind": "exact"
+  },
+  {
+   "q": "Has Alex called about the headland blackout?",
+   "want": [
+    15
+   ],
+   "kind": "paraphrase"
+  }
+ ]
+}

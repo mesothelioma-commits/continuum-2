@@ -1,0 +1,47 @@
+{
+  "clock": "2026-10-05T18:42:00",
+  "people": {
+    "robin-hale": {
+      "name": "Robin Hale",
+      "location": "bedroom"
+    },
+    "sam-carter": {
+      "name": "Sam Carter",
+      "location": "harbor-gym"
+    }
+  },
+  "items": {
+    "jacket": {
+      "name": "Jacket",
+      "holder": {
+        "type": "place",
+        "ref": "bedroom"
+      },
+      "owner": "sam-carter"
+    },
+    "phone": {
+      "name": "Phone",
+      "holder": {
+        "type": "in",
+        "ref": "jacket"
+      },
+      "owner": "sam-carter"
+    }
+  },
+  "review": [],
+  "lastSeen": {
+    "robin-hale": {
+      "jacket": "bedroom",
+      "phone": "bedroom"
+    },
+    "sam-carter": {
+      "jacket": "entryway",
+      "phone": "entryway"
+    }
+  },
+  "prompt": [
+    "- Sam thinks the Jacket is still in the Entryway (it is now in the Bedroom)",
+    "- Sam thinks the Phone is still in the Entryway (it is now in the Jacket, in the Bedroom)",
+    "- Write each of them from what they believe until they find out."
+  ]
+}

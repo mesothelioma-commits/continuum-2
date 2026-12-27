@@ -1,0 +1,39 @@
+{
+  "about": "Made-up two-bedroom flat for the floor-plan tests (roadmap F14).",
+  "ops": [
+    { "op": "place.add", "name": "Bayside", "kind": "city" },
+    { "op": "place.add", "name": "Harbor View 804", "parent": "Bayside", "kind": "apartment" },
+    { "op": "place.add", "name": "Hall", "parent": "Harbor View 804", "kind": "room" },
+    { "op": "place.add", "name": "Living room", "parent": "Harbor View 804", "kind": "room" },
+    { "op": "place.add", "name": "Kitchen", "parent": "Harbor View 804", "kind": "room" },
+    { "op": "place.add", "name": "Bedroom A", "parent": "Harbor View 804", "kind": "room" },
+    { "op": "place.add", "name": "Bedroom B", "parent": "Harbor View 804", "kind": "room" },
+    { "op": "place.add", "name": "Armchair", "parent": "Living room", "kind": "seat", "seats": 1 },
+    { "op": "place.add", "name": "Sofa", "parent": "Living room", "kind": "seat", "seats": 3 },
+    { "op": "place.add", "name": "Coffee table", "parent": "Living room", "kind": "furniture" },
+    { "op": "door.set", "place": "Hall", "to": "Living room", "kind": "archway" },
+    { "op": "door.set", "place": "Living room", "to": "Kitchen", "kind": "archway" },
+    { "op": "door.set", "place": "Hall", "to": "Bedroom A", "state": "closed" },
+    { "op": "door.set", "place": "Hall", "to": "Bedroom B", "state": "locked" },
+    { "op": "plan.set", "building": "Harbor View 804", "entrance": "Hall",
+      "levels": [{ "id": "1", "name": "Floor 8" }],
+      "rooms": {
+        "Hall": { "level": "1", "polygon": [[0, 0], [2, 0], [2, 6], [0, 6]] },
+        "Living room": { "level": "1", "polygon": [[2, 0], [8, 0], [8, 4], [2, 4]], "capacity": 8 },
+        "Kitchen": { "level": "1", "polygon": [[8, 0], [11, 0], [11, 4], [8, 4]] },
+        "Bedroom A": { "level": "1", "polygon": [[2, 4], [6, 4], [6, 8], [2, 8]], "private": true },
+        "Bedroom B": { "level": "1", "polygon": [[6, 4], [11, 4], [11, 8], [6, 8]], "private": true }
+      },
+      "anchors": {
+        "Armchair": { "room": "Living room", "at": [3, 1], "kind": "seat" },
+        "Sofa": { "room": "Living room", "at": [5, 3], "kind": "seat" },
+        "Coffee table": { "room": "Living room", "at": [5, 2], "kind": "surface" }
+      },
+      "portals": [
+        { "kind": "opening", "between": ["Hall", "Living room"], "at": [2, 2] },
+        { "kind": "opening", "between": ["Living room", "Kitchen"], "at": [8, 2] },
+        { "kind": "door", "between": ["Hall", "Bedroom A"], "at": [2, 5] },
+        { "kind": "door", "between": ["Hall", "Bedroom B"], "at": [2, 5.8] }
+      ] }
+  ]
+}

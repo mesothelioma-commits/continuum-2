@@ -1,0 +1,45 @@
+{
+  "clock": "2026-10-05T18:45:00",
+  "people": {
+    "robin-hale": {
+      "name": "Robin Hale",
+      "location": "kitchen"
+    },
+    "sam-carter": {
+      "name": "Sam Carter",
+      "location": "kitchen"
+    }
+  },
+  "items": {
+    "mug": {
+      "name": "Mug",
+      "holder": {
+        "type": "place",
+        "ref": "kitchen"
+      },
+      "owner": null
+    },
+    "water-bottle": {
+      "name": "Water bottle",
+      "holder": {
+        "type": "place",
+        "ref": "kitchen"
+      },
+      "owner": null
+    }
+  },
+  "review": [
+    "note: Robin Hale took the Water bottle, but it was in Kitchen, and Robin was in Harbor Gym. Fine if the story skipped the walk; otherwise move it back by hand."
+  ],
+  "lastSeen": {
+    "robin-hale": {
+      "mug": "kitchen",
+      "water-bottle": "kitchen"
+    },
+    "sam-carter": {
+      "mug": "kitchen",
+      "water-bottle": "kitchen"
+    }
+  },
+  "prompt": []
+}

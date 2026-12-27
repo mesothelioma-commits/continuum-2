@@ -1,0 +1,93 @@
+{
+  "steps": [
+    {
+      "name": "seeded a made-up story",
+      "ok": true,
+      "picture": "/api/images/1"
+    },
+    {
+      "name": "fingerprinted the story before the backup",
+      "ok": true,
+      "hash": "bf603f36f82968aa9d2e5aa86e9f251ede29fb1aa8e3830af436937c13a72d51",
+      "counts": {
+        "users": 1,
+        "chats": 1,
+        "messages": 3,
+        "images": 1,
+        "jobs": 1
+      }
+    },
+    {
+      "name": "backup written and checked on the other volume",
+      "ok": true,
+      "file": "continuum-manual-rehearsal-20261227-100637.sqlite",
+      "counts": {
+        "chats": 1,
+        "messages": 3,
+        "users": 1
+      },
+      "problems": []
+    },
+    {
+      "name": "changed the live story after the backup (a message added, the picture deleted)",
+      "ok": true,
+      "hash": "e4acf6e0d87bc4b9cfe8035c057069e5a4457433de9387aa8b1af9a7c76ffa05",
+      "counts": {
+        "users": 1,
+        "chats": 1,
+        "messages": 4,
+        "images": 0,
+        "jobs": 1
+      }
+    },
+    {
+      "name": "restore staged",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "first start carried out the restore and served the app",
+      "ok": true,
+      "status": 200,
+      "log": [
+        "[continuum] restored continuum-manual-rehearsal-20261227-100637.sqlite; what was there is saved as continuum-manual-before-restore-20261227-100637.sqlite",
+        "Continuum is listening on port 18482"
+      ]
+    },
+    {
+      "name": "second start served the app with nothing left to restore",
+      "ok": true,
+      "status": 200,
+      "log": [
+        "Continuum is listening on port 18483"
+      ]
+    },
+    {
+      "name": "restored story matches the fingerprint taken before the backup",
+      "ok": true,
+      "hash": "bf603f36f82968aa9d2e5aa86e9f251ede29fb1aa8e3830af436937c13a72d51",
+      "counts": {
+        "users": 1,
+        "chats": 1,
+        "messages": 3,
+        "images": 1,
+        "jobs": 1
+      }
+    },
+    {
+      "name": "the copy saved before the restore matches the changed state (undo)",
+      "ok": true,
+      "file": "continuum-manual-before-restore-20261227-100637.sqlite",
+      "hash": "e4acf6e0d87bc4b9cfe8035c057069e5a4457433de9387aa8b1af9a7c76ffa05",
+      "counts": {
+        "users": 1,
+        "chats": 1,
+        "messages": 4,
+        "images": 0,
+        "jobs": 1
+      }
+    }
+  ],
+  "backup": "continuum-manual-rehearsal-20261227-100637.sqlite",
+  "ok": true
+}
