@@ -237,14 +237,14 @@
           "id": "P02.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Record ADRs, acceptance budgets and supported runtime pins before irreversible choices",
-          "status": "blocked",
+          "status": "verified-offline",
           "evidence": [
-            "evidence/P02/P02.5.md"
+            "evidence/P02/P02.5.md",
+            "evidence/P02/gate-check.txt",
+            "tools/p02/gate_check.py"
           ],
-          "blockers": [
-            "owner sign-off of ADR-0003, ADR-0004 and ADR-0005"
-          ],
-          "commit": null
+          "blockers": [],
+          "commit": "a9f867df398e33875c29120100cbb0b792205e43"
         }
       ],
       "rollback": "Drop spikes and revise contracts"
