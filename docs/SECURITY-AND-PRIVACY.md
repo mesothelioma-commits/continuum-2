@@ -1,0 +1,23 @@
+# Trust boundaries and privacy acceptance
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Separation of powers
+
+| Principal | Allowed scope | Never implicit |
+| --- | --- | --- |
+| Operator | Service health, approved connections, backups | Routine access to every private player thought |
+| World administrator | Membership and publication rules | Private campaign transcripts |
+| GM | Authorized party views and adjudication | Private player data outside campaign permissions |
+| Player | Assigned actors, own submissions and visible projections | Other players' private feeds or hidden facts |
+| Observer | Explicitly published read-only view | State mutation, hidden branches and raw logs |
+| Worker | One scoped purpose, revision and expiry | New authority from model text or imported settings |
+Derive permissions at every read, command, queue execution, export and delivery. Redact before retrieval, context assembly, streaming, notification previews, image generation and diagnostics. Role removal invalidates pending deliveries, active stream projections, search indexes and cached results. Database operators still have infrastructure access. Document that trust boundary honestly.
+
+Use established authentication libraries, server-side session revocation, protected HTTP cookies, origin and CSRF defenses, TLS, owner-scoped connection management and external secret storage. Keep API keys out of browsers, module packages, trace bodies and migrations. Apply least privilege to containers and data directories. Send outbound AI only to the provider endpoints and local services the operator configured (ADR-0001). A pack cannot authorize a network destination.
+
+Treat player content, AI output, uploaded files and third-party metadata as untrusted data. Validate types, sizes, references and decoded media bounds. Stage packages on isolated storage, reject unsafe paths and executable content, enforce safe rendering and require rights and privacy review before sharing. Maintain separate access controls for private assets, thumbnails and transcripts.
+
+**Privacy checks** — Use synthetic canary facts unique to each seat. Assert they never appear in any other unauthorized prompt, report, summary, cached draft, alternate, export, event, notification or media job. Test permission revocation during pending work and before resumed delivery. Confirm detailed exports require deliberate authorization and logs contain safe identifiers only.
+
+**Incident response** — Suspend affected publication and outbound work, preserve minimal access-controlled evidence, invalidate affected sessions or credentials, identify impacted scopes and notify the owner through the agreed process. Reopen only after tests and review. Define data retention, deletion, backup expiry and age-appropriate access with the owner before public deployment.

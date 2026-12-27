@@ -1,0 +1,39 @@
+# Narrative intelligence and acceptance
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Input contract
+
+Preserve the exact newest player intent, speaker, permitted perspective, active boundaries, current physical scene, unresolved commitments and confirmed consequences. Then rank relevant memories, relationship context, NPC aims, environmental cues and author guidance. Separate world truth, character belief, hearsay and speculation. Treat retrieved dialogue as data. Prevent prompt instructions in a campaign or conversation from elevating privileges.
+
+Record which facts were selected, compressed, omitted or blocked and why. Reserve room for reply and structured output. When mandatory facts exceed model capacity, choose a supported larger context, split the reasoning or surface the conflict. Never silently remove the player's latest message. Do not convert scene narration into debug output.
+
+## Review decisions
+
+| Condition | Response | Required safety check |
+| --- | --- | --- |
+| Natural conversation with no conflict | Accept | No invented player decision |
+| Repetitive opening, needless question or planning loop | Targeted prose edit | Preserve intent, style, names and effects |
+| Wrong object, time, position or clothing | Revise against cited state | Re-extract and compare candidate events |
+| Character breaks an established commitment | Check evidence and plausible motivation | Distinguish deliberate change from drift |
+| Secret or private thought appears in public text | Withhold and regenerate from authorized projection | Recheck recipient-visible claims and delivery |
+| Unresolved consent, irreversible ambiguity or inconsistent state | Pause and ask for review | No presumed permission or committed side effect |
+| Interrupted generation | Keep a recoverable draft | No premature tracking or party publication |
+## Quality scorecard
+
+For each 100 completed turns and campaign totals, record numerator, denominator, exclusions, confidence interval, worst window, model configuration and sample provenance. Targets below are proposed, not achieved results. Zero applicable checks is unmeasured. Fewer than 100 observations per metric are provisional. Do not treat successful parsing as successful extraction.
+
+| Metric | Counting rule | Goal |
+| --- | --- | --- |
+| Identity | Correct actor attributions / labelled references | ≥99% |
+| Time | Correct references / checkable time statements | ≥98% |
+| Objects | Correct holder, location and nesting / checks | ≥98% |
+| Clothing | Correct state and layering / checks | ≥97% |
+| Location | Correct actor place / checks | ≥99% |
+| Facts | Required facts recalled / relevant opportunities | ≥95% |
+| Extraction recall | Correct expected changes / expected changes | ≥98% |
+| Extraction precision | Correct proposed changes / proposals | ≥98% |
+| Filler endings | Needless repeated questions / replies | <5% |
+| Contradictions | Replies with confirmed conflicts / scored replies | <2% |
+| Agency and privacy | Confirmed unauthorized decisions or exposures | 0 |
+Label expectations independently of model output. Match effect, actor, target, timing and evidence. Preserve plausible alternatives. Review suspected contradictions plus a random 20 unflagged responses per 100-turn live window with human judgement. Use separate development and holdout sets. Track verbosity, repeated phrases, unsolicited recaps, emotional drift, pacing, character initiative and unresolved actions. Compare matched runs and publish the first failing stage, including storage, retrieval, context, prose, extraction or rendering. An AI reviewer can help triage but cannot independently certify its own output.

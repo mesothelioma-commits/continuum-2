@@ -1,0 +1,31 @@
+# Logical database schema and constraints
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Storage contract
+
+PostgreSQL is the preferred multiuser candidate pending the P02 comparison. This is a logical design, not deployable DDL. Use UUID keys, non-null scope columns, UTC operational timestamps, separate integer game minutes and an explicit world calendar. Use exact minor currency units with currency codes and higher precision for provider receipts. Version structured payloads and validate them at both application and migration boundaries.
+
+| Relation family | Essential columns | Constraints and common access |
+| --- | --- | --- |
+| accounts, users, memberships | account, user, role, scope, authorization_epoch | Unique membership per scope and user |
+| sessions, connections | user, token_digest, expires_at, connection_ref, secret_ref | No raw tokens in story data |
+| worlds, campaigns, branches | account, world, campaign, branch, parent, fork_seq, head, world_rev | Composite tenant FKs, immutable fork point, monotonic heads |
+| entities, aliases | world, entity, kind, canonical_name, retired_seq | Search scoped aliases, allow duplicate names |
+| conversations, occurrences | branch, conversation, occurrence, author, ordinal, tombstone | Unique ordinal within conversation, persistent owner |
+| revisions, alternatives | occurrence, revision, parent, alternate, text_ref, selected | At most one active selection per occurrence |
+| commands, receipts | principal, branch, key, body_digest, status, result_ref | Unique principal plus branch plus key |
+| events | branch, seq, event, type, version, effective_minute, cause, payload | Primary branch and seq, unique event ID, indexed causes |
+| snapshots, projections | branch, seq, reducer_version, digest, payload | Immutable snapshots and revision-keyed caches |
+| memories, evidence, access | subject, source_revision, valid_range, scope, audience | Index by authorized subject then time, invalidate derivatives |
+| publications, claims | world, revision, writer, resource, effective_time, dependencies | World sequence orders ties, unique live exclusive claim |
+| party_rounds, submissions | party, round, seat, revision, input_ref, locked | Unique active seat revision, frozen roster |
+| generations, deliveries | input_revision, perspective, request, finish, approval, recipient, cursor | Unique approved delivery per recipient and resolved version |
+| jobs, outbox | scope, work_key, state, lease_until, fence, attempts, due | Unique logical work, indexed due and lease |
+| reviews, corrections | id, occurrence, revision, source, proposal, resolution | Explicit stable ID, versioned pending state |
+| assets, packages | account, object_key, digest, origin, version, permissions | No cross-account access via digest |
+| imports, identity_map | import_id, source_namespace, source_id, target_id, status | Uniqueness both directions within import |
+| usage, diagnostics | request, purpose, model, tokens, stage_ms, status | No message bodies in metrics, indexed retention date |
+All child lookups include authorized scope through composite keys or explicit joins. Use restrictive deletion for referenced history. Account erasure must follow the approved retention plan including derivatives, exports and backup expiry. Do not model a world as a single JSON document updated by competing clients.
+
+**Migration sequence** — Create additive tables and indexes. Backfill through a restartable journal. Count and validate references, compare canonical projections, then switch readers. Remove superseded structures only after rollback windows and approval. Run migrations twice on a fresh install, an upgraded copy and an interrupted copy. Test constraint violations, conflicting writers, backup consistency and restore before launch.

@@ -1,0 +1,32 @@
+# Verification plan and release gates
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Test pyramid
+
+- Pure modules run table and generated property tests for determinism, no mutation on refusal, serialization, units, cross-module effects and version compatibility. Use seeded generation and record shrinking evidence.
+- Contract tests cover every operation, adapter and API error. Differential tests compare shared observations on paired, disposable data. A known legacy defect gets a corrected expectation.
+- Integration tests use a real database, staged restoration and loopback service with deterministic provider doubles. Inject crashes before and after durable boundaries, lock conflicts, lease loss, provider refusal, unknown submission status, malformed deltas and a cancelled request.
+- Browser tests run on Chromium and WebKit with keyboard, touch, zoom and reduced motion. Exercise 360×800, 390×844, 768×1024 and 1280×800. Include physical Android, iOS and supported SillyTavern builds before certification. Distinguish device and emulation evidence.
+- CI denies ordinary outbound network and uses no real keys. Authorized live staging uses isolated synthetic stories. Record exact model, runtime, host and adapter versions and any exclusions. Do not send real player content without an appropriate data decision.
+
+## Continuous campaign profiles
+
+| Run | Frequency | Obligation |
+| --- | --- | --- |
+| 100 turns | Pull requests plus changed-domain controls | Continuous solo play and state equality every 25 turns |
+| 500 turns | Pilot and scheduled runs | Recovery, first fork, long recall and transfer |
+| 1,000 turns × three seeds | Candidate qualification | Solo, investigation and group stories, long-term consequences, repeatable comparisons |
+| 50 simulated rounds | Multiplayer changes | Five seats, conflicting actions and authorized delivery |
+| 20 human rounds | Trusted staging | Five participants, private views, pause, reconnect and GM recovery |
+A turn means completed input and response. Count retries, generated candidates and independent group submissions separately. Use seeds 16001, 16002 and 16003 as initial deterministic fixture seeds. At every 25 turns compare cold and cached worlds. Every 100 turns capture quality windows, save, reopen, export to another authorized test account and reopen again. At 250 and 500 fork, change an earlier action and compare unaffected prefixes. At 500 and 1,000 restore a backup on a separate volume and play one more turn. Verify saved media separately. Include a long real-time interruption. AI doubles test orchestration, never creative writing quality.
+
+## Non-negotiable cases
+
+Fail on any lost acknowledged change, unauthorized disclosure, duplicate committed mutation, unresolved accounting discrepancy or silent wrong-target correction. Test switched and duplicate IDs, wholly ID-less exports, private edits followed by text restoration, response termination conflicts, delayed prerequisites, 105 failures, partial group restore, historical claim withdrawal and actor-specific memories. Use all rows in historical-scenarios.csv plus the new journey list.
+
+## Evidence policy
+
+Keep an immutable result per SHA with command, status, duration, environment, seed, fixture digest, counts, exclusions, expected and observed values, trace path and rollback. Mark pass, fail, blocked or unmeasured. A blocked mandatory check prevents that release claim. Report branch coverage by module, mutation results on critical reducers and missed user journeys. Require tests for behavior changes. Do not reuse a green aggregate as proof of privacy, mobile readiness or load tolerance.
+
+Use the P17 reviewer packet independently of the implementer's report. The owner approves exceptions to product scope. Privacy and unrecoverable data loss cannot be averaged away.

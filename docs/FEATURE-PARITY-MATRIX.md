@@ -1,0 +1,42 @@
+# Behavior inventory and parity decisions
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Immutable reference
+
+[Continuum Next 0.99.160](https://github.com/Mesothelioma-Commits/continuum-next/tree/67383a69bcd762fcce3e435f8f2b3c081781d5ff) at `67383a69bcd762fcce3e435f8f2b3c081781d5ff`. A GitHub comparison against the verified .159 tree updated 22 paths. Verified 480 Git blob IDs locally. On Node 24.24.0, the reference suite passed 1,188 tests with zero skips. This is a baseline observation. No v2 implementation or completed parity is implied.
+
+| Register in registers/ | Coverage | How to finish it |
+| --- | --- | --- |
+| source-index.csv | 480 tracked paths and Git blob identifiers | Trace every source, test, document and asset to a target or retirement decision |
+| features.csv | 57 declared features with legacy status, gaps and prior tests | Assign a behavior owner and real evidence. Verify even entries marked existing |
+| operations.csv | 263 registry handlers, 162 model-eligible in v1 | Assign target name, source rights, positive, refused and replay cases |
+| packs.csv | 25 packaged JSON artifacts | Test dependency resolution, install, version update and rollback for each variant |
+| tests.csv | 196 top-level test files | Expand into individual behaviors and port intent, including generated cases |
+| historical-scenarios.csv | 95 issue-derived obligations from available audits 3–6 | Test the old trigger and adjacent cases. These are historical, not current findings |
+### Legacy operation distribution
+
+| Proposed migration family | Handlers | Eligible in v1 |
+| --- | --- | --- |
+| economy-property | 30 | 21 |
+| geography-space | 9 | 6 |
+| health-physiology | 18 | 6 |
+| items-vehicles | 23 | 16 |
+| knowledge-social | 34 | 23 |
+| media-business | 68 | 47 |
+| people-autonomy | 39 | 18 |
+| rules-progression | 22 | 10 |
+| time-environment | 14 | 12 |
+| world | 6 | 3 |
+
+The feature file records 34 existing, 22 partial and one missing legacy entry. These classifications are historical declarations. A missing extension-worker optimization requires evaluation, not an automatic mandate. The feature register does not exhaust the product. Add journeys from the source index, both interfaces, docs, settings, commands, real exports and user playtests. Field hints in operations.csv come from generated source analysis and are not an authoritative runtime schema. Deny new model permissions until separately reviewed.
+
+### Comparison protocol
+
+Pin the source and target build. Use identical inputs, fixtures, clocks, external completion envelopes and random outcomes. Map identities by origin and explicit correspondence, never by current text alone. Compare ordered effects, balances, relationships, holders, facts by audience, claims, refusals, checkpoints, review entries and visibility. Normalize only documented incidental data. Never regenerate the expected outputs after a failure without an approved behavioral explanation.
+
+Each row needs preserved, redesigned, superseded, retired or unresolved disposition. Capture the old observation, intended v2 behavior, evidence path, reviewer, host and decision date. Redesigned flows require equivalent outcomes. Supersession and retirement require explicit owner acceptance. Known defects become negative tests. Do not reproduce a defect merely to match v1. Do not carry over Economy-specific restrictions. The old cost telemetry and provider controls remain useful.
+
+### Host compatibility
+
+Both clients need the same state authority, save interchange, turn revisions, corrections, narratives and permission semantics. Dedicated administration, server workers, shared-world coordination, creation studios and group management may live in the web app with explicit deep links. Unsupported operations must be discoverable before play. Dropping standalone client-only SillyTavern operation is a proposed change requiring a decision record.

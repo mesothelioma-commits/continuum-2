@@ -1,0 +1,15 @@
+# World and campaign authoring
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Separation
+
+A world defines geography, calendar, institutions, reusable inhabitants, global rules and publication policy. A campaign pins a world version and defines a starting horizon, cast access, objectives, initial state, schedules, optional packs, narrative guidance and visibility. A live save is a separate instance referencing immutable package versions. Never mutate a template during play.
+
+**Proposed bundle** — Versioned manifest, module lock, world references, actor definitions, initial operations, objective graph, schedule, scoped lore, style, map and asset manifests, migration notes and tests. Keep source IDs stable within a namespace. Verify checksums and rights metadata. Treat imported bundles as data only. No executable scripts, infrastructure settings, provider grants or secrets.
+
+**Authoring workflow** — Create a world, define routes and time, place actors, select systems, create initial conditions through operations, give characters independent objectives, set private/public knowledge, design hooks, simulate and export. Lint missing references, impossible travel, time contradictions, dependency cycles, contradictory permissions, orphan objectives, duplicate IDs and unsatisfied entry conditions. Warn on uncertain narrative outcomes instead of silently inventing facts.
+
+**Example vertical slice** — Harbor View, a missing delivery van and a borrowed depot key. One player can interview a courier or follow the van's last route. Another can inspect the depot if they have permission and a key. An NPC starts a scheduled shift. Recovering the vehicle publishes only its return. A private tip remains restricted. A failed search opens an alternate lead. The reward settles once. A second campaign in the same city sees the public event. No engine rules name this scenario.
+
+**Publishing** — Resolve all dependencies, conflicts and module options on a copy. Show what will be activated and what data must migrate. Commit the approved immutable plan atomically. Import on an empty installation, upgrade an older copy and intentionally fail a dependency. Refusal leaves the previous version playable. Retain historical module versions for replay. Public exports require a separate privacy and licensing review.

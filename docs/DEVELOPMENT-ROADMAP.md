@@ -1,0 +1,271 @@
+# Continuum 2.0 development roadmap
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## How to execute
+
+This is a clean implementation in a new repository. Use the working legacy installation for comparison and fallback. Build a thin playable path before expanding domains. Stage migrations on copies. No feature is implicitly retired. The legacy Economy mode (automatic quality-cutting presets) is superseded by the owner; owner-set spending limits are kept as an optional control, off by default ([ADR-0001](../decisions/ADR-0001-providers-and-spending-limits.md)).
+
+Every phase has four implementation tickets and an evidence gate. The JSON ledger is the status authority. The Markdown plan is generated from the same initial work breakdown. Keep IDs stable. A dependency names a phase whose gate must pass before the dependent gate closes. Work on independent prototypes may overlap, especially the UX and data-model spikes. Work in ticket order inside a phase unless a recorded dependency requires otherwise.
+
+S, M, L and XL describe relative engineering uncertainty. Split large tickets into PRs that fit one session, retaining the parent acceptance criterion. Give a calendar forecast only after the P03 and P04 vertical slices supply actual velocity. Start near 50% shared engine, 35% app, 15% integration effort. Reallocate for evidence gaps.
+
+## Milestone decisions
+
+- **P00–02, design baseline.** Capture real behavior and settle technology, hosting, privacy and migration decisions.
+- **P03–05, first playable slice.** One command through storage, replay and a module using an offline model double. No real campaign depends on it.
+- **P06–09, simulation alpha.** Domain parity, knowledge isolation, narration and a living world. First authorized personal pilot on a disposable copy.
+- **P10–14, integrated beta candidate.** UI, group play, authoring, adapters and repeatable migration.
+- **P15–18, qualification.** Parity, endurance, independent review and reversible rollout. Promotion is a separate owner decision.
+
+## Quick index
+
+| Phase | Outcome | Needs | Lead | Size |
+| --- | --- | --- | --- | --- |
+| P00 | Freeze the reference | Start | Release | S |
+| P01 | Inventory behavior | P00 | QA | L |
+| P02 | Approve architecture | P01 | Architecture | M |
+| P03 | Build the foundation | P02 | Platform | M |
+| P04 | Create durable history | P03 | Core | XL |
+| P05 | Create the module system | P04 | Core | L |
+| P06 | Rebuild gameplay domains | P05 | Simulation | XL |
+| P07 | Build memory and knowledge | P05 P06 | Core | L |
+| P08 | Orchestrate narration | P07 | AI | XL |
+| P09 | Simulate a living world | P06 P07 P08 | Simulation | XL |
+| P10 | Deliver the flagship app | P04 P08 | Web | XL |
+| P11 | Support multiplayer | P09 P10 | Platform | XL |
+| P12 | Ship creation tools | P05 P09 P10 | Authoring | L |
+| P13 | Connect external clients | P08 P10 P11 | Adapters | L |
+| P14 | Migrate real data safely | P06 P11 P12 P13 | Data | XL |
+| P15 | Prove functional parity | P14 | QA | XL |
+| P16 | Qualify gameplay | P15 | QA | XL |
+| P17 | Independent acceptance | P16 | Review | L |
+| P18 | Launch Continuum 2.0 | P17 | Release | L |
+
+## P00 · Freeze the reference
+
+Read [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md), [DEPLOYMENT](DEPLOYMENT.md).
+
+- [ ] **P00.1** Create a separate v2 workspace and mount a disposable legacy checkout read-only. **Pass when** path and SHA guards reject the production directory.
+- [ ] **P00.2** Record supported runtimes, actual host versions and installed module versions. **Pass when** a repeatable environment manifest exists without keys.
+- [ ] **P00.3** Run reference tests and capture canonical public fixtures. **Pass when** failures and skips are explicit and golden files remain unedited.
+- [ ] **P00.4** Rehearse backup and restore on a separate volume. **Pass when** messages, assets and histories survive a restart.
+- [ ] **P00.5** Run the phase gate and archive evidence. **Pass when** A second operator can reproduce the reference run and restore.
+
+**Rollback** — Discard the disposable workspace and keep v1 serving.
+
+## P01 · Inventory behavior
+
+Read [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md), [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md).
+
+- [ ] **P01.1** Triage every indexed file and user journey including undocumented commands. **Pass when** every entry has a disposition and owner.
+- [ ] **P01.2** Map each operation, authorization, pack and setting to a contract. **Pass when** every row has a migration or approval path.
+- [ ] **P01.3** Turn all historical failure cases into test obligations. **Pass when** each scenario has an owner and executable-test target.
+- [ ] **P01.4** Capture paired host outputs and representative saves. **Pass when** sanitized fixtures cover empty, duplicate, branched and group states.
+- [ ] **P01.5** Run the phase gate and archive evidence. **Pass when** No unknowns lack a decision ticket and no feature is silently removed.
+
+**Rollback** — Restore the immutable manifest and repeat only affected captures.
+
+## P02 · Approve architecture
+
+Read [ARCHITECTURE](ARCHITECTURE.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
+
+- [ ] **P02.1** Compare PostgreSQL and SQLite with identical concurrent updates and recovery. **Pass when** record lock wait, portability and operator effort.
+- [ ] **P02.2** Prototype the same streaming story panel in React and Svelte. **Pass when** accessibility, reconnection and maintenance comparison recorded.
+- [ ] **P02.3** Decide server-backed extension scope, trust boundary, offline behavior and API versioning. **Pass when** host matrix and deviation record signed off.
+- [ ] **P02.4** Model failures and review privacy, content, data retention and licensing. **Pass when** release-blocking uncertainties have owners.
+- [ ] **P02.5** Run the phase gate and archive evidence. **Pass when** Record ADRs, acceptance budgets and supported runtime pins before irreversible choices.
+
+**Rollback** — Drop spikes and revise contracts.
+
+## P03 · Build the foundation
+
+Read [ARCHITECTURE](ARCHITECTURE.md), [API-SPECIFICATION](API-SPECIFICATION.md), [DEPLOYMENT](DEPLOYMENT.md).
+
+- [ ] **P03.1** Create strict TypeScript workspace, dependency boundaries and lockfile. **Pass when** clean install, type check and import lint pass.
+- [ ] **P03.2** Add environment validation, local Compose and isolated database. **Pass when** fresh boot and readiness check pass without AI secrets.
+- [ ] **P03.3** Wire request identity, authorization, telemetry and mock provider. **Pass when** two accounts cannot read each other's stories.
+- [ ] **P03.4** Implement a minimal story input and streamed mock response. **Pass when** browser reconnect shows the same response once.
+- [ ] **P03.5** Run the phase gate and archive evidence. **Pass when** CI launches from a clean checkout and exercises a complete fake turn.
+
+**Rollback** — Return to empty scaffold without touching legacy.
+
+## P04 · Create durable history
+
+Read [ENTITY-IDENTITY](ENTITY-IDENTITY.md), [STATE-MANAGEMENT](STATE-MANAGEMENT.md), [DATABASE-SCHEMA](DATABASE-SCHEMA.md).
+
+- [ ] **P04.1** Implement versioned records, immutable revisions and owner constraints. **Pass when** equal text survives edit, deletion and reimport.
+- [ ] **P04.2** Implement expected-head checks, command receipts and transactional outbox. **Pass when** two matching requests yield one committed result.
+- [ ] **P04.3** Build checkpoint rebuild, fork and correction. **Pass when** cold, warm and branch replay agree at each boundary.
+- [ ] **P04.4** Build worker leases, cancellation and uncertain result recovery. **Pass when** crash at each boundary conserves committed events.
+- [ ] **P04.5** Run the phase gate and archive evidence. **Pass when** Transfer a mug, advance time, restart and recover one exact state under concurrent tabs.
+
+**Rollback** — Disable writes and restore the paired pre-migration snapshot.
+
+## P05 · Create the module system
+
+Read [ENGINE-CONTRACTS](ENGINE-CONTRACTS.md), [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md).
+
+- [ ] **P05.1** Define schemas, reducers, selectors, hooks, permissions and dependency graph. **Pass when** cycles, conflicts and undeclared writes are refused.
+- [ ] **P05.2** Build shared validation for preview and commit. **Pass when** stale and malformed requests mutate nothing.
+- [ ] **P05.3** Implement clock, item, place and actor exemplar modules. **Pass when** golden handoff and ambiguous-item controls pass.
+- [ ] **P05.4** Generate operation docs, fixtures and contract tests from definitions. **Pass when** CI detects drift and unknown fields.
+- [ ] **P05.5** Run the phase gate and archive evidence. **Pass when** Install, update, disable and roll back a dependency chain atomically.
+
+**Rollback** — Pin previous module bundle and restore compatible history.
+
+## P06 · Rebuild gameplay domains
+
+Read [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md), [WORLD-SIMULATION](WORLD-SIMULATION.md), [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md).
+
+- [ ] **P06.1** Implement spatial, physical, inventory and clothing systems. **Pass when** location, reach, layering and containers agree.
+- [ ] **P06.2** Implement time, health, relationships, privacy and communication. **Pass when** private observations and scheduled consequences occur once.
+- [ ] **P06.3** Implement economies, business, property, equipment and vehicles. **Pass when** ledger balances and ownership invariants survive transfers.
+- [ ] **P06.4** Implement creator systems, media references, objectives, habits, skills, games and remaining packs. **Pass when** every operation has a test route.
+- [ ] **P06.5** Run the phase gate and archive evidence. **Pass when** All registered legacy operation families have differential fixtures and no unowned behavior.
+
+**Rollback** — Disable one module at its version boundary without deleting records.
+
+## P07 · Build memory and knowledge
+
+Read [MEMORY-ARCHITECTURE](MEMORY-ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
+
+- [ ] **P07.1** Implement scoped memory records and sources. **Pass when** a forgotten or corrected fact cannot silently return.
+- [ ] **P07.2** Build observer and audience logic and separate beliefs. **Pass when** observers, absent actors and overhearers see different facts.
+- [ ] **P07.3** Add lexical retrieval, optional semantic search and ranking evaluation. **Pass when** private material is excluded before ranking.
+- [ ] **P07.4** Add AI-assisted consolidation and branch-aware invalidation. **Pass when** summaries keep citations and revoke stale dependencies.
+- [ ] **P07.5** Run the phase gate and archive evidence. **Pass when** Reconstruct a six-month callback for one actor without exposing the same fact to another.
+
+**Rollback** — Disable derived indexes and rebuild from visible sources.
+
+## P08 · Orchestrate narration
+
+Read [AI-ORCHESTRATION](AI-ORCHESTRATION.md), [NARRATIVE-INTELLIGENCE](NARRATIVE-INTELLIGENCE.md), [API-SPECIFICATION](API-SPECIFICATION.md).
+
+- [ ] **P08.1** Implement the provider-neutral AI gateway (OpenAI-compatible, native and local adapters), owner-set spending limits and deterministic model doubles. **Pass when** request receipts normalize stream, usage, errors and termination.
+- [ ] **P08.2** Compose the role graph, intent, context and actor views. **Pass when** active instructions and newest player action survive trimming.
+- [ ] **P08.3** Stage extraction, continuity review and corrections before commit. **Pass when** interrupted or stale proposals cannot replace accepted actions.
+- [ ] **P08.4** Add independent background work and diagnostics. **Pass when** out-of-order results rescope or expire with no hidden writes.
+- [ ] **P08.5** Run the phase gate and archive evidence. **Pass when** All 14 responsibilities have input, output, failure and evaluation cases.
+
+**Rollback** — Pin the previous prompt graph and stop new dispatch while preserving drafts.
+
+## P09 · Simulate a living world
+
+Read [WORLD-SIMULATION](WORLD-SIMULATION.md), [CHARACTER-AUTONOMY](CHARACTER-AUTONOMY.md).
+
+- [ ] **P09.1** Implement six tiers and a deterministic event queue. **Pass when** promotion and demotion preserve identity and debts.
+- [ ] **P09.2** Implement NPC goals, schedules and independent decision proposals. **Pass when** actors can decline or initiate within knowledge and resources.
+- [ ] **P09.3** Implement scoped world publications, claims and historical views. **Pass when** competing campaigns agree at a fixed revision.
+- [ ] **P09.4** Profile population updates and time jumps. **Pass when** documented equivalent invariants survive segmented and bulk advancement.
+- [ ] **P09.5** Run the phase gate and archive evidence. **Pass when** Two campaigns share a public closure while its private cause stays private.
+
+**Rollback** — Pause world workers and replay from last consistent watermark.
+
+## P10 · Deliver the flagship app
+
+Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md).
+
+- [ ] **P10.1** Build design tokens, navigation, responsive story workspace and identity switch. **Pass when** mobile and keyboard journeys pass.
+- [ ] **P10.2** Build character, inventory, phone, relationships, journal, map, world and assets screens. **Pass when** every action resolves through API receipts.
+- [ ] **P10.3** Add revision-aware preview, review, source tracing and safe recovery. **Pass when** a user can locate and correct a discrepancy without JSON.
+- [ ] **P10.4** Implement onboarding, preferences, owner controls and accessible setup. **Pass when** tutorial works without credentials and private controls stay restricted.
+- [ ] **P10.5** Run the phase gate and archive evidence. **Pass when** Complete all 13 navigation areas or link their tracked studio dependencies for P12.
+
+**Rollback** — Keep previous UI build compatible with the API during rollback.
+
+## P11 · Support multiplayer
+
+Read [MULTIPLAYER-SPECIFICATION](MULTIPLAYER-SPECIFICATION.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
+
+- [ ] **P11.1** Create party membership, GM controls, submissions and locking. **Pass when** stale submit, late join and revocation tests pass.
+- [ ] **P11.2** Resolve conflicting simultaneous actions on a frozen roster. **Pass when** ties and failures replay identically.
+- [ ] **P11.3** Produce public plus actor-specific views with authorization receipts. **Pass when** private sentinel stays out of unauthorized prompts and devices.
+- [ ] **P11.4** Exercise retries, alternates, interrupted streams and multiple campaigns. **Pass when** each approved perspective is delivered once.
+- [ ] **P11.5** Run the phase gate and archive evidence. **Pass when** 50 simulated five-player rounds and two independent worlds have zero isolation violations.
+
+**Rollback** — Close new submissions and resume from an approved round boundary.
+
+## P12 · Ship creation tools
+
+Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md), [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md).
+
+- [ ] **P12.1** Build World Studio for places, routes, calendars, population and shared rules. **Pass when** world template validates without a campaign.
+- [ ] **P12.2** Build Campaign Studio for cast, roles, objectives, secrets and consequences. **Pass when** two paths reach distinct outcomes.
+- [ ] **P12.3** Add module resolver, preview, lint, upgrade and packaging. **Pass when** broken dependency leaves the live library unchanged.
+- [ ] **P12.4** Build a clean import and author playtest sandbox. **Pass when** exported content installs on an empty instance without private data.
+- [ ] **P12.5** Run the phase gate and archive evidence. **Pass when** A nondeveloper builds and shares a branching scenario with a vehicle and optional side objective.
+
+**Rollback** — Return to a prior immutable bundle revision.
+
+## P13 · Connect external clients
+
+Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
+
+- [ ] **P13.1** Implement the SillyTavern adapter and capabilities handshake. **Pass when** alternate, edit, regenerate, hide and chat switch preserve mappings.
+- [ ] **P13.2** Support offline reconnect and duplicate event delivery. **Pass when** extension and web client agree on accepted history.
+- [ ] **P13.3** Implement optional image adapters (any provider, local ComfyUI) and local voice adapters. **Pass when** consent, cancellation and missing asset cases pass.
+- [ ] **P13.4** Implement optional Slack or other group transport via scoped adapter. **Pass when** mocked deliveries respect audience and idempotency.
+- [ ] **P13.5** Run the phase gate and archive evidence. **Pass when** Run paired-host fixtures then record evidence on an actual supported SillyTavern build.
+
+**Rollback** — Disable adapters and preserve queued work for explicit reconciliation.
+
+## P14 · Migrate real data safely
+
+Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCHEMA.md).
+
+- [ ] **P14.1** Build read-only discovery and version adapters. **Pass when** every source row is classified or quarantined.
+- [ ] **P14.2** Implement mapping, asset relink and dependency validation. **Pass when** duplicate, swapped and missing IDs have clear outcomes.
+- [ ] **P14.3** Create dry-run report, isolated import, restart and reconciliation. **Pass when** retries create no extra entities or awards.
+- [ ] **P14.4** Test restoration and reverse cutover including v2-only changes. **Pass when** no rollback silently discards new play.
+- [ ] **P14.5** Run the phase gate and archive evidence. **Pass when** Approved copies pass two independent migration rehearsals with consistent totals.
+
+**Rollback** — Switch back to untouched legacy and preserve a v2 recovery bundle.
+
+## P15 · Prove functional parity
+
+Read [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md), [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md).
+
+- [ ] **P15.1** Implement paired legacy and v2 runners with canonical comparison. **Pass when** timing noise is excluded but semantic drift fails.
+- [ ] **P15.2** Port legacy test intent and all historical scenarios. **Pass when** each accepted difference has a signed decision and replacement test.
+- [ ] **P15.3** Exercise hosts, packs, commands and every permission case. **Pass when** unverified rows block the release report.
+- [ ] **P15.4** Publish diff dashboard and evidence manifest. **Pass when** each result resolves to a test, build and artifact.
+- [ ] **P15.5** Run the phase gate and archive evidence. **Pass when** Every required parity obligation passes or has explicit approved replacement or retirement.
+
+**Rollback** — Reopen failing module gates and keep old baseline unchanged.
+
+## P16 · Qualify gameplay
+
+Read [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md), [PERFORMANCE-REQUIREMENTS](PERFORMANCE-REQUIREMENTS.md), [NARRATIVE-INTELLIGENCE](NARRATIVE-INTELLIGENCE.md).
+
+- [ ] **P16.1** Run 100, 500 and 1,000-turn profiles and fault matrix. **Pass when** independent replay and recovery agree.
+- [ ] **P16.2** Measure authorized live narration and score 100-turn windows. **Pass when** quality metrics include sample sizes and human review.
+- [ ] **P16.3** Run target-machine concurrency, load, mobile and network tests. **Pass when** tail latency and memory reports include failures.
+- [ ] **P16.4** Complete five-user onboarding and 20 human party rounds on an approved staging copy. **Pass when** private projections and recovery meet criteria.
+- [ ] **P16.5** Run the phase gate and archive evidence. **Pass when** Attach host-specific evidence for every mandatory outcome including blocked checks.
+
+**Rollback** — Reduce rollout scope, retain failed seeds and rerun affected profiles.
+
+## P17 · Independent acceptance
+
+Read [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md), [DEPLOYMENT](DEPLOYMENT.md).
+
+- [ ] **P17.1** Freeze candidate and evidence hashes. **Pass when** clean build matches tested artifact.
+- [ ] **P17.2** Request independent engineering and privacy review. **Pass when** reviewer receives synthetic repros and full limitations.
+- [ ] **P17.3** Review migrations, restore, operations, access and release terms. **Pass when** unresolved findings have an owner and severity.
+- [ ] **P17.4** Repeat failed controls and independent holdout scenarios. **Pass when** original and adjacent cases pass.
+- [ ] **P17.5** Run the phase gate and archive evidence. **Pass when** No unresolved critical or high-impact defect, privacy failure or unverified mandatory check.
+
+**Rollback** — Reject the candidate and return affected tickets to active.
+
+## P18 · Launch Continuum 2.0
+
+Read [DEPLOYMENT](DEPLOYMENT.md), [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md).
+
+- [ ] **P18.1** Prepare release notes, support boundaries and compatibility table. **Pass when** owners can identify breaking changes and restore paths.
+- [ ] **P18.2** Obtain explicit launch approval and take final backups. **Pass when** recorded checkpoint, decision and rollback operator exist.
+- [ ] **P18.3** Deploy first to a disposable canary then approved personal and trusted cohorts. **Pass when** each cohort clears health, correctness and privacy checks.
+- [ ] **P18.4** Observe and reconcile post-cutover history before wider launch. **Pass when** 24-hour and seven-day reports record restart, drift and incident results.
+- [ ] **P18.5** Run the phase gate and archive evidence. **Pass when** Separate owner sign-off for each rollout ring and any eventual retirement of legacy.
+
+**Rollback** — Stop writes, archive new events, restore matching stack and route back under the runbook.

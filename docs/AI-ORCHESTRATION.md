@@ -1,0 +1,40 @@
+# Quality-first AI orchestration
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Dispatch policy
+
+Paid AI goes through whatever connections the operator adds: any provider's API (OpenAI-compatible or a native adapter) or a local service ([ADR-0001](../decisions/ADR-0001-providers-and-spending-limits.md)). Models are administrator-configurable per capability and per connection. Discover or manually verify supported context, tools, structured response, streaming and media behavior before assigning a role. Never bake a model slug, pricing assumption, private key or campaign into the engine. Local inference and ComfyUI are connections like any other. No connection is used unless the operator configured it.
+
+There is no Economy switch, paid-request ceiling per exchange, forced two-call pipeline, compulsory local-first rule or suppressed background reasoning. A role describes responsibility. It can share a call, run independently, or use deterministic evidence according to the task. Parallelize only independent roles with compatible permissions. Use additional calls freely when they improve the outcome within the authorized operating environment. Performance and safety boundaries prevent runaway processing. Owner-set spending limits (off by default) are honored: near a limit, optional background work waits and the owner is told; core turns are never silently degraded.
+
+| Responsibility | When and inputs | Output and failure behavior |
+| --- | --- | --- |
+| Narrative Director | Accepted player intent, authorized context and confirmed effects | Draft prose and scene anchors. Keep interrupted output provisional |
+| Intent Interpreter | Ambiguous requests or multi-action turns | Actor, action, object, tense, certainty. Clarify unresolved ambiguity |
+| State Extractor | Completed draft and current plan | Evidence-linked candidate operations. Reject malformed batches |
+| Continuity Reviewer | New claims against facts, physical constraints and schedule | Contradictions with sources. Hold significant conflicts |
+| Character Director | Dialogue or difficult choice | Actor-specific motivations and plausible responses. Preserve agency |
+| Memory Manager | Significant experience, consolidation or retrieval need | Scoped memory proposals with evidence. Fall back to source records |
+| World Director | World tick or public consequence | Dated event proposals. Never advance unrelated private stories |
+| NPC Director | Due routine or meaningful choice | Feasible independent decisions. Defer expired suggestions |
+| Relationship Analyst | Meaningful interpersonal event | Reasoned relationship delta. Never assume reciprocity or permission |
+| Narrative Editor | Style drift or repetitive prose | Targeted text revision. Revalidate changed claims |
+| Scene Director | Scene transition or requested illustration | Physical blocking, camera, lighting and permitted references |
+| Campaign Director | Objective change or stalled pace | Optional hooks and consequences. Never declare unearned success |
+| Simulation Reviewer | Cross-domain or ambiguous consequences | Missing effects for validation. No direct writes |
+| Summary Manager | Context pressure, handoff or completed chapter | Source-linked summary. Preserve unresolved commitments |
+## Scheduling and reconciliation
+
+1. Persist player input and scope. Classify statements as attempted, planned, remembered, hypothetical, negated or completed. Resolve certain rules directly. Ask for clarification when an ambiguous target would cause an irreversible effect.
+2. Freeze branch, revision, recent context, module versions, audience and authorization epoch. Independently retrieve memories, actor goals, environment, open objectives and clocks. Separate private contexts by actor.
+3. Assemble the smallest sufficient context without dropping meaningful facts to save money. Generate a draft. Optional streaming is explicitly provisional for authorized solo users. Never stream unapproved private content to a party.
+4. Run extraction, continuity and prose review concurrently on the same candidate revision. Resolve factual conflicts against canonical state. When a revision changes facts, re-extract and recheck. Invalidate work for superseded drafts.
+5. Validate proposals against scratch state. Recheck the receipt before changing Review, committing or publishing. Never replace an accepted action set with a partial, ambiguous or interrupted one. Permit a deliberate complete empty retraction with an explicit source.
+6. Commit approved state and text, then schedule memory, summaries, NPCs, world consequences and media as scoped independent jobs. Block dependent work until prerequisites resolve. Stale proposals require fresh data.
+
+**Loop control** — Initial proposal of two automatic correction cycles per flawed draft, adjustable for quality and latency. Afterward hold for review with reasons. This is a recursion guard, not a general request limit. Use per-stage timeouts, cancellation, jittered transient retry, provider backpressure and circuit breaking. Do not silently repeat an ambiguous submission. Reconcile a known receipt or expose a retry decision.
+
+**Provider signal contract** — Normalize case, top-level and choice status, native and normalized finish reason, filtering, truncation, malformed streaming chunks and end markers. Incomplete evidence wins conflicting success signals. Keep draft, accepted record and delivery state distinct. Validate nonstreaming responses identically. Store purpose, request identity, model, timing, attempts, result and usage. Unknown cost remains unknown. Display optional alerts and administrator pause controls. Never suppress mandatory tracking silently.
+
+**Example** — A simple greeting may need narrative, extraction and quality review. A disputed vehicle handoff with hidden witnesses may require separate actor reasoning, knowledge checks, adjudication, perspective-specific narration and an additional continuity pass. Never combine prompts if that exposes private facts.

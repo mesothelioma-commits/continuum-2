@@ -1,0 +1,48 @@
+# Architecture and dependency rules
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Proposed decisions to validate in P02
+
+Use a strict TypeScript modular monolith on supported Node.js, PostgreSQL for the multiuser deployment, React for the web client, shared runtime schemas with generated OpenAPI and an outbox-backed job runner. Evaluate SQLite and Svelte against the same prototypes before pinning. Use one product version with web and worker entry points. No distributed services, external vector database or Redis requirement. Record decisions and alternatives in the ADR template.
+
+```mermaid
+flowchart TD
+ W[Responsive web UI] --> API[Versioned API]
+ S[SillyTavern adapter] --> API
+ X[Group and media adapters] --> API
+ API --> A[Authorization and sessions]
+ A --> U[Application services]
+ U --> C[Pure engine and modules]
+ U --> D[Transactional storage and outbox]
+ D --> J[Durable jobs]
+ J --> U
+ J --> G[AI gateway]
+ G --> V[Provider adapters: any API]
+ G --> L[Local services]
+```
+
+## Proposed workspace
+
+| Path | Responsibility | Forbidden dependency |
+| --- | --- | --- |
+| apps/server | HTTP, auth, streaming, lifecycle | Direct model decisions |
+| apps/worker | Claim and execute durable work | Process-global current story |
+| apps/web | Accessible browser UI | Authoritative state writes |
+| adapters/sillytavern | Host mapping and reconnect | Private server credentials |
+| packages/contracts | Wire and state schemas, error codes | Runtime host imports |
+| packages/core | Immutable context, command planning, pure reduction | Network, storage, ambient clock |
+| packages/modules/* | Domain contracts and event handlers | Direct cross-domain writes |
+| packages/application | Use cases and ports | DOM and UI callbacks |
+| packages/persistence | Repository, transactions, migrations, leases | Narrative prompts |
+| packages/intelligence | Context and provider orchestration | Unvalidated commit access |
+| packages/testkit | Factories, goldens, fake clocks and providers | Production credentials |
+## Runtime boundaries
+
+Construct a fresh context containing account, world, campaign, branch, actor, principal, authorization epoch, base revision, cancellation and trace ID for every unit of work. No ambient mutable host, active chat, global generator or global transaction. Account and branch caches require full namespace and revision. Invalidate on membership or content changes.
+
+Serialize conflicting writes at aggregate boundaries, never across unrelated stories. Keep transactions short. Do not hold locks while generating. Workers accept immutable snapshots and submit checked proposals through application services. Long computations move to a bounded worker pool only after profiling. API and worker may run together for development.
+
+## First slice
+
+Create a story with two actors and one mug. Accept a transfer command. Render a mock reply. Reopen in a second browser. Duplicate the command, undo it in a fork and prove the parent remains unchanged. Hold one model response open and show another account can read an unrelated story. This vertical slice exercises every boundary before bulk domain migration.

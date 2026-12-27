@@ -1,0 +1,24 @@
+# Self-hosting, release and recovery
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Proposed deployment
+
+Target a small self-hosted Docker Compose installation on the owner's Matrix server. Stage on a separate project, storage root, database, host route and network. Use one versioned server and web distribution, one worker entry point and PostgreSQL unless P02 selects another validated database. Keep optional model, voice and media services independent. No mandatory cloud infrastructure beyond approved model connections. Preserve existing proxy and private access arrangements until a reviewed change is necessary.
+
+Use pinned build artifacts and migration versions, non-root processes, scoped data mounts and external secret injection. Expose the web entry through the existing TLS proxy. Keep database and worker administration internal. Configure trusted forwarded headers, streamed-response handling, idle timeouts and connection health. Test mobile reconnect through the actual proxy.
+
+**Startup** — Verify configuration and storage, run the reviewed migration once under a deployment lock, validate schema, start the service, start worker leases, then enable routing. Liveness tests process health. Readiness checks schema compatibility, storage and required local services. Provider outage degrades model capability visibly without making existing stories unreadable.
+
+**Shutdown** — Stop new writes, drain leases within a deadline, persist interrupted outcomes, flush outbox, stop worker then service. Restart must not replay unknown billable work automatically. Track queue lag, errors, memory, saturation, available storage, last verified backup, state version and model latency without logging story content.
+
+### Rollout checklist
+
+- [ ] Freeze candidate SHA, image digests, module lock, schema, migration journal and release notes. Verify prior restore, private checks and independent review.
+- [ ] Take a database-consistent backup with matching assets, configuration references and module bundles. Store a protected copy outside the primary failure domain. Record proposed initial recovery objectives with the owner before launch.
+- [ ] Restore on an isolated volume with all outbound work disabled. Verify integrity, identity maps, a representative story and a synthetic continuation. Measure actual recovery time and recovery point.
+- [ ] Obtain explicit authorization for production cutover. Deploy a disposable canary, then an approved personal campaign, trusted party and wider release in distinct rings. Review after 24 hours and seven days.
+- [ ] Halt expansion on data mismatch, hidden disclosure, runaway processing, duplicate committed action or unverified backup. Follow MIGRATION-STRATEGY.md for rollback. Never run an older executable against an incompatible newer schema.
+- [ ] Maintain user-facing known issues, service runbook, reporting contact, media storage forecast, retention decisions and rollback ownership. Public or paid distribution requires a separate decision on rights, privacy, support and operational capacity.
+
+Do not treat this design document as a deployable Compose file. Implement the actual configuration and validate its commands in P03 and P18.

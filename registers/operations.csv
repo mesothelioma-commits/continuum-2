@@ -1,0 +1,264 @@
+legacyOp,domain,legacyHandler,oldLine,legacyModelAllowed,fieldHints,requiredHints,targetOp,modelPermission,status,positiveTest,negativeTest,replayTest,decision
+clock.advance,time-environment,src/state/ops.js,540,true,minutes holdBank,minutes,,deny until reviewed,unverified,,,,preserve semantics
+clock.set,time-environment,src/state/ops.js,548,true,time at to,,,deny until reviewed,unverified,,,,preserve semantics
+clock.pause,time-environment,src/state/ops.js,561,false,paused,,,deny until reviewed,unverified,,,,preserve semantics
+weather.set,time-environment,src/state/ops.js,564,true,text,,,deny until reviewed,unverified,,,,preserve semantics
+place.add,geography-space,src/state/ops.js,570,true,name id parent kind detail hours,name,,deny until reviewed,unverified,,,,preserve semantics
+place.set,geography-space,src/state/ops.js,584,true,place name detail kind hours parent,place,,deny until reviewed,unverified,,,,preserve semantics
+place.remove,geography-space,src/state/ops.js,598,false,place,place,,deny until reviewed,unverified,,,,preserve semantics
+scene.set,geography-space,src/state/ops.js,608,true,location summary,,,deny until reviewed,unverified,,,,preserve semantics
+char.add,people-autonomy,src/state/ops.js,621,true,name id player location,name,,deny until reviewed,unverified,,,,preserve semantics
+char.profile,people-autonomy,src/state/ops.js,643,false,char text,char,,deny until reviewed,unverified,,,,preserve semantics
+char.set,people-autonomy,src/state/ops.js,650,true,char location name player appearance posture activity,char,,deny until reviewed,unverified,,,,preserve semantics
+char.move,people-autonomy,src/state/ops.js,671,true,char to activity posture,char,,deny until reviewed,unverified,,,,preserve semantics
+char.remove,people-autonomy,src/state/ops.js,686,false,char,char,,deny until reviewed,unverified,,,,preserve semantics
+item.add,items-vehicles,src/state/ops.js,700,true,name wornBy carriedBy condition id qty kind detail owner in on at nowhere,name,,deny until reviewed,unverified,,,,preserve semantics
+item.move,items-vehicles,src/state/ops.js,744,true,from wornBy carriedBy item hands in on at nowhere,item,,deny until reviewed,unverified,,,,preserve semantics
+item.set,items-vehicles,src/state/ops.js,758,true,item name owner qty unit capacity open,item,,deny until reviewed,unverified,,,,preserve semantics
+item.lend,items-vehicles,src/state/ops.js,789,true,item to by until,item to,,deny until reviewed,unverified,,,,preserve semantics
+item.return,items-vehicles,src/state/ops.js,804,true,item at,item,,deny until reviewed,unverified,,,,preserve semantics
+item.split,items-vehicles,src/state/ops.js,818,true,item qty name wornBy carriedBy in on at nowhere,item qty,,deny until reviewed,unverified,,,,preserve semantics
+item.merge,items-vehicles,src/state/ops.js,836,true,item into,item into,,deny until reviewed,unverified,,,,preserve semantics
+item.remove,items-vehicles,src/state/ops.js,861,true,item,item,,deny until reviewed,unverified,,,,preserve semantics
+meter.define,rules-progression,src/state/ops.js,885,false,name id min max scope rest decayPerHour unit hidden private bands describe holdDuring,name,,deny until reviewed,unverified,,,,preserve semantics
+meter.add,rules-progression,src/state/ops.js,907,true,meter owner delta,delta,,deny until reviewed,unverified,,,,preserve semantics
+meter.set,rules-progression,src/state/ops.js,914,true,meter owner value,value,,deny until reviewed,unverified,,,,preserve semantics
+account.add,economy-property,src/state/ops.js,921,false,name id owner cents,name,,deny until reviewed,unverified,,,,preserve semantics
+account.set,economy-property,src/state/ops.js,927,false,account name cents owner,account,,deny until reviewed,unverified,,,,preserve semantics
+money.tx,economy-property,src/state/ops.js,939,true,account cents income memo,account,,deny until reviewed,unverified,,,,preserve semantics
+debt.set,economy-property,src/state/ops.js,948,true,debt cents min due owner name,debt,,deny until reviewed,unverified,,,,preserve semantics
+debt.remove,economy-property,src/state/ops.js,969,false,debt,debt,,deny until reviewed,unverified,,,,preserve semantics
+rel.set,knowledge-social,src/state/ops.js,975,true,from to summary values,from to,,deny until reviewed,unverified,,,,preserve semantics
+rel.add,knowledge-social,src/state/ops.js,985,true,from to key delta,from to key delta,,deny until reviewed,unverified,,,,preserve semantics
+fact.add,knowledge-social,src/state/ops.js,994,true,text until zone knownBy id tags keys about,text,,deny until reviewed,unverified,,,,preserve semantics
+fact.reveal,knowledge-social,src/state/ops.js,1029,true,fact how from aloud to,fact,,deny until reviewed,unverified,,,,preserve semantics
+fact.set,knowledge-social,src/state/ops.js,1049,false,fact tags text knownBy keys,fact,,deny until reviewed,unverified,,,,preserve semantics
+fact.remove,knowledge-social,src/state/ops.js,1058,false,fact,fact,,deny until reviewed,unverified,,,,preserve semantics
+thread.add,knowledge-social,src/state/ops.js,1064,true,title id detail kind,title,,deny until reviewed,unverified,,,,preserve semantics
+thread.set,knowledge-social,src/state/ops.js,1071,true,thread status detail title,thread,,deny until reviewed,unverified,,,,preserve semantics
+event.add,time-environment,src/state/ops.js,1082,true,title at id detail,title,,deny until reviewed,unverified,,,,preserve semantics
+event.set,time-environment,src/state/ops.js,1089,true,event at status detail title,event,,deny until reviewed,unverified,,,,preserve semantics
+memory.add,knowledge-social,src/state/ops.js,1119,true,text about event weight,text,,deny until reviewed,unverified,,,,preserve semantics
+slip.add,knowledge-social,src/state/ops.js,1145,true,said truth find fix fixed whole,said truth,,deny until reviewed,unverified,,,,preserve semantics
+memory.policy,knowledge-social,src/state/ops.js,1160,false,archiveAfterDays keepWeight,,,deny until reviewed,unverified,,,,preserve semantics
+memory.remove,knowledge-social,src/state/ops.js,1167,false,memory,,,deny until reviewed,unverified,,,,preserve semantics
+memory.set,knowledge-social,src/state/ops.js,1174,false,memory pinned archived weight text about,,,deny until reviewed,unverified,,,,preserve semantics
+deal.propose,knowledge-social,src/state/ops.js,1192,true,title by with id terms,title by,,deny until reviewed,unverified,,,,preserve semantics
+deal.respond,knowledge-social,src/state/ops.js,1214,true,deal who answer note,who,,deny until reviewed,unverified,,,,preserve semantics
+deal.withdraw,knowledge-social,src/state/ops.js,1221,true,deal who note,who,,deny until reviewed,unverified,,,,preserve semantics
+deal.terms,knowledge-social,src/state/ops.js,1227,true,deal by add remove,,,deny until reviewed,unverified,,,,preserve semantics
+deal.close,knowledge-social,src/state/ops.js,1238,true,deal status,,,deny until reviewed,unverified,,,,preserve semantics
+deal.reopen,knowledge-social,src/state/ops.js,1257,false,deal,,,deny until reviewed,unverified,,,,preserve semantics
+limit.set,knowledge-social,src/state/ops.js,1267,true,who text firm,who text,,deny until reviewed,unverified,,,,preserve semantics
+limit.remove,knowledge-social,src/state/ops.js,1280,false,limit,,,deny until reviewed,unverified,,,,preserve semantics
+capacity.set,rules-progression,src/state/ops.js,1285,false,when,,,deny until reviewed,unverified,,,,preserve semantics
+rule.set,rules-progression,src/state/ops.js,1291,false,rule enabled,,,deny until reviewed,unverified,,,,preserve semantics
+notes.set,rules-progression,src/state/ops.js,1297,false,text,,,deny until reviewed,unverified,,,,preserve semantics
+outlet.add,media-business,src/state/ops.js,1517,false,name id registered handle feePct holdHours settleHour minPayoutCents payoutAccount priceCents detail metrics suggested,name,,deny until reviewed,unverified,,,,preserve semantics
+outlet.set,media-business,src/state/ops.js,1517,true,outlet suggested registered handle priceCents autoPromote subPriceCents feePct holdHours settleHour minPayoutCents payoutAccount,,,deny until reviewed,unverified,,,,preserve semantics
+outlet.metric,media-business,src/state/ops.js,1517,true,outlet key value delta,key,,deny until reviewed,unverified,,,,preserve semantics
+project.add,media-business,src/state/ops.js,1517,true,title id stage kind participants deal notes script,title,,deny until reviewed,unverified,,,,preserve semantics
+project.set,media-business,src/state/ops.js,1517,true,project title priceCents notes script access kind deal participants stage,,,deny until reviewed,unverified,,,,preserve semantics
+project.record,media-business,src/state/ops.js,1517,true,on project title kind,,,deny until reviewed,unverified,,,,preserve semantics
+project.asset,media-business,src/state/ops.js,1517,true,project kind label detail,label,,deny until reviewed,unverified,,,,preserve semantics
+project.release,media-business,src/state/ops.js,1517,true,project outlet access priceCents handle title,,,deny until reviewed,unverified,,,,preserve semantics
+promo.run,media-business,src/state/ops.js,1517,true,outlet project sites by,,,deny until reviewed,unverified,,,,preserve semantics
+sale.record,economy-property,src/state/ops.js,1517,true,project outlet count priceCents memo,,,deny until reviewed,unverified,,,,preserve semantics
+outlet.payout,media-business,src/state/ops.js,1517,true,outlet,,,deny until reviewed,unverified,,,,preserve semantics
+stance.set,people-autonomy,src/state/stances.js,113,false,who remove what stance note act words,who,,deny until reviewed,unverified,,,,preserve semantics
+stance.shift,people-autonomy,src/state/stances.js,136,true,who stance why toward deal,who,,deny until reviewed,unverified,,,,preserve semantics
+push.record,people-autonomy,src/state/stances.js,160,true,who by what,who by,,deny until reviewed,unverified,,,,preserve semantics
+permit.add,economy-property,src/state/permits.js,27,true,who from what every permit,who from,,deny until reviewed,unverified,,,,preserve semantics
+permit.use,economy-property,src/state/permits.js,53,true,permit,,,deny until reviewed,unverified,,,,preserve semantics
+permit.end,economy-property,src/state/permits.js,59,true,permit,,,deny until reviewed,unverified,,,,preserve semantics
+belief.set,people-autonomy,src/state/knowledge.js,126,true,who text belief certainty source from wrong truth fact,who,,deny until reviewed,unverified,,,,preserve semantics
+belief.drop,people-autonomy,src/state/knowledge.js,154,true,who belief,,,deny until reviewed,unverified,,,,preserve semantics
+fact.change,knowledge-social,src/state/knowledge.js,159,true,fact text toldTo,fact,,deny until reviewed,unverified,,,,preserve semantics
+belief.confirm,people-autonomy,src/state/knowledge.js,177,true,who belief,,,deny until reviewed,unverified,,,,preserve semantics
+milestone.config,rules-progression,src/state/bonds.js,64,false,track keep watch aliases,,,deny until reviewed,unverified,,,,preserve semantics
+rel.status,knowledge-social,src/state/bonds.js,74,true,status because declared since between a from b to,,,deny until reviewed,unverified,,,,preserve semantics
+rel.keep,knowledge-social,src/state/bonds.js,95,true,status keep because between a from b to,,,deny until reviewed,unverified,,,,preserve semantics
+milestone.add,rules-progression,src/state/bonds.js,107,true,what before at when between a from b to,,,deny until reviewed,unverified,,,,preserve semantics
+milestone.remove,rules-progression,src/state/bonds.js,118,false,what between a from b to,,,deny until reviewed,unverified,,,,preserve semantics
+drive.set,people-autonomy,src/state/bonds.js,127,false,who drive name remove level grow floor act,who,,deny until reviewed,unverified,,,,preserve semantics
+drive.shift,people-autonomy,src/state/bonds.js,142,true,who drive delta why,who,,deny until reviewed,unverified,,,,preserve semantics
+marketing.config,media-business,src/state/marketing.js,204,false,outlet off sites default ads phrases,outlet,,deny until reviewed,unverified,,,,preserve semantics
+social.join,knowledge-social,src/state/marketing.js,254,true,site handle followers,,,deny until reviewed,unverified,,,,preserve semantics
+social.set,knowledge-social,src/state/marketing.js,276,true,site handle followers,,,deny until reviewed,unverified,,,,preserve semantics
+social.leave,knowledge-social,src/state/marketing.js,285,true,site,,,deny until reviewed,unverified,,,,preserve semantics
+ads.set,media-business,src/state/marketing.js,291,true,outlet on auto account,,,deny until reviewed,unverified,,,,preserve semantics
+ad.run,media-business,src/state/marketing.js,304,true,outlet ad project,,,deny until reviewed,unverified,,,,preserve semantics
+upkeep.config,economy-property,src/state/body.js,293,false,rules sleep,,,deny until reviewed,unverified,,,,preserve semantics
+game.hand,rules-progression,src/state/games.js,167,false,game summary winners stake,,,deny until reviewed,unverified,,,,preserve semantics
+city.event,world,src/state/cityops.js,8,true,text place at from,,,deny until reviewed,unverified,,,,preserve semantics
+world.claim,world,src/state/cityops.js,23,true,resource from release what,,,deny until reviewed,unverified,,,,preserve semantics
+resident.add,people-autonomy,src/state/residents.js,102,true,name id inWorld,name,,deny until reviewed,unverified,,,,preserve semantics
+resident.set,people-autonomy,src/state/residents.js,114,true,resident routine ties about name,,,deny until reviewed,unverified,,,,preserve semantics
+resident.note,people-autonomy,src/state/residents.js,121,true,resident text at from,text,,deny until reviewed,unverified,,,,preserve semantics
+venue.offer,economy-property,src/state/economy.js,54,true,place item kit cents remove note,item,,deny until reviewed,unverified,,,,preserve semantics
+venue.set,economy-property,src/state/economy.js,65,true,place priceLevel,,,deny until reviewed,unverified,,,,preserve semantics
+price.set,economy-property,src/state/economy.js,73,true,item cents remove per note where,item,,deny until reviewed,unverified,,,,preserve semantics
+job.add,economy-property,src/state/economy.js,83,true,title place id payCents shiftHours schedule about payday open,title,,deny until reviewed,unverified,,,,preserve semantics
+job.set,economy-property,src/state/economy.js,101,true,job title payCents shiftHours payday open,,,deny until reviewed,unverified,,,,preserve semantics
+job.take,economy-property,src/state/economy.js,111,true,job who account,who,,deny until reviewed,unverified,,,,preserve semantics
+job.leave,economy-property,src/state/economy.js,119,true,job who,who,,deny until reviewed,unverified,,,,preserve semantics
+job.shift,economy-property,src/state/economy.js,129,true,job who hours,who,,deny until reviewed,unverified,,,,preserve semantics
+calendar.add,time-environment,src/state/calendar.js,107,true,title when id place from to about price,,,deny until reviewed,unverified,,,,preserve semantics
+calendar.set,time-environment,src/state/calendar.js,120,true,event off cancel when about place,event,,deny until reviewed,unverified,,,,preserve semantics
+climate.set,time-environment,src/state/calendar.js,137,false,months seed,,,deny until reviewed,unverified,,,,preserve semantics
+news.add,world,src/state/calendar.js,148,true,headline text at place from,,,deny until reviewed,unverified,,,,preserve semantics
+citylife.start,world,src/state/citylife.js,59,false,since off trips rate,,,deny until reviewed,unverified,,,,preserve semantics
+fluid.set,health-physiology,src/state/fluids.js,39,false,who kind typical low high label recoverHours bladder dryHours dries verb often,who,,deny until reviewed,unverified,,,,preserve semantics
+fluid.release,health-physiology,src/state/fluids.js,65,true,who kind ml where on clearedBy,who,,deny until reviewed,unverified,,,,preserve semantics
+voice.set,rules-progression,src/state/voice.js,51,false,who clear habits dialect manner names upset phrases never examples bits home tone,who,,deny until reviewed,unverified,,,,preserve semantics
+narration.set,rules-progression,src/state/voice.js,92,false,clear avoid,,,deny until reviewed,unverified,,,,preserve semantics
+voice.tic,rules-progression,src/state/voice.js,106,false,who phrase ban forms,who,,deny until reviewed,unverified,,,,preserve semantics
+gear.define,items-vehicles,src/state/gear.js,212,false,id stats parts name kind economy fuelStat fuelPrice describe words alwaysOn,,,deny until reviewed,unverified,,,,preserve semantics
+gear.fit,items-vehicles,src/state/gear.js,244,false,item profile stats parts notes,item,,deny until reviewed,unverified,,,,preserve semantics
+gear.set,items-vehicles,src/state/gear.js,255,true,item stats stat value part used failed notes on,,,deny until reviewed,unverified,,,,preserve semantics
+gear.fill,items-vehicles,src/state/gear.js,272,true,item stat amount cents payFrom,,,deny until reviewed,unverified,,,,preserve semantics
+gear.service,items-vehicles,src/state/gear.js,285,true,item part by outcome payFrom,,,deny until reviewed,unverified,,,,preserve semantics
+gear.use,items-vehicles,src/state/gear.js,309,true,item hours uses,,,deny until reviewed,unverified,,,,preserve semantics
+skill.set,rules-progression,src/state/gear.js,315,false,who skill level note last,who level,,deny until reviewed,unverified,,,,preserve semantics
+skill.practice,rules-progression,src/state/gear.js,326,true,who skill hours,who hours,,deny until reviewed,unverified,,,,preserve semantics
+travel.map,geography-space,src/state/gear.js,331,false,coords road local fares,,,deny until reviewed,unverified,,,,preserve semantics
+travel,geography-space,src/state/gear.js,343,true,who to by miles payFrom,to,,deny until reviewed,unverified,,,,preserve semantics
+task.define,rules-progression,src/state/gear.js,398,false,id name skill difficulty hours tools partsCents shopCents good botched words consumes timer effects botchedEffects wear habit,,,deny until reviewed,unverified,,,,preserve semantics
+task.do,rules-progression,src/state/gear.js,418,true,task by who item outcome hours payFrom,,,deny until reviewed,unverified,,,,preserve semantics
+timer.start,time-environment,src/state/gear.js,442,true,who,,,deny until reviewed,unverified,,,,preserve semantics
+timer.stop,time-environment,src/state/gear.js,446,true,what,,,deny until reviewed,unverified,,,,preserve semantics
+bed.config,health-physiology,src/state/bed.js,235,false,on climax discover playerArousal,,,deny until reviewed,unverified,,,,preserve semantics
+bed.profile,health-physiology,src/state/bed.js,249,false,who clear speed multiple recovery talk,who,,deny until reviewed,unverified,,,,preserve semantics
+bed.reveal,health-physiology,src/state/bed.js,270,false,who text,who,,deny until reviewed,unverified,,,,preserve semantics
+npc.config,people-autonomy,src/state/npc.js,325,false,on auto,,,deny until reviewed,unverified,,,,preserve semantics
+npc.profile,people-autonomy,src/state/npc.js,332,false,who clear age conflicts,who,,deny until reviewed,unverified,,,,preserve semantics
+npc.tried,people-autonomy,src/state/npc.js,349,false,who,who,,deny until reviewed,unverified,,,,preserve semantics
+love.config,knowledge-social,src/state/love.js,63,false,on,,,deny until reviewed,unverified,,,,preserve semantics
+love.set,knowledge-social,src/state/love.js,68,false,who clear receives gives,who,,deny until reviewed,unverified,,,,preserve semantics
+outfit.prefer,items-vehicles,src/state/outfits.js,157,false,who clear home note,who,,deny until reviewed,unverified,,,,preserve semantics
+outfit.config,items-vehicles,src/state/outfits.js,168,false,on auto,,,deny until reviewed,unverified,,,,preserve semantics
+outfit.pick,items-vehicles,src/state/outfits.js,179,false,who wear naked replace,who,,deny until reviewed,unverified,,,,preserve semantics
+outfit.tried,items-vehicles,src/state/outfits.js,225,false,who,who,,deny until reviewed,unverified,,,,preserve semantics
+outfit.shown,items-vehicles,src/state/outfits.js,230,true,item,item,,deny until reviewed,unverified,,,,preserve semantics
+person.config,people-autonomy,src/state/people.js,192,false,on auto,,,deny until reviewed,unverified,,,,preserve semantics
+person.set,people-autonomy,src/state/people.js,202,false,who by age gender pronouns looks clear notAssumed assumed,who,,deny until reviewed,unverified,,,,preserve semantics
+person.tried,people-autonomy,src/state/people.js,226,false,who,who,,deny until reviewed,unverified,,,,preserve semantics
+post.plan,media-business,src/state/postplan.js,28,false,outlet perWeek days time cast access,outlet,,deny until reviewed,unverified,,,,preserve semantics
+post.bank,media-business,src/state/postplan.js,49,false,outlet project remove,outlet,,deny until reviewed,unverified,,,,preserve semantics
+money.split,economy-property,src/state/split.js,12,false,account off shares reserveDays,account,,deny until reviewed,unverified,,,,preserve semantics
+account.grow,economy-property,src/state/growth.js,14,false,account kind apy mean vol,account,,deny until reviewed,unverified,,,,preserve semantics
+persona.config,people-autonomy,src/state/persona.js,156,false,on auto,,,deny until reviewed,unverified,,,,preserve semantics
+persona.set,people-autonomy,src/state/persona.js,166,false,who clear,who,,deny until reviewed,unverified,,,,preserve semantics
+persona.tried,people-autonomy,src/state/persona.js,175,false,who,who,,deny until reviewed,unverified,,,,preserve semantics
+persona.suggest,people-autonomy,src/state/persona.js,181,true,who change why,who,,deny until reviewed,unverified,,,,preserve semantics
+persona.answer,people-autonomy,src/state/persona.js,194,false,suggestion answer text,,,deny until reviewed,unverified,,,,preserve semantics
+door.set,geography-space,src/state/topology.js,43,true,place to remove name kind state see sound,to,,deny until reviewed,unverified,,,,preserve semantics
+population.set,world,src/state/population.js,42,false,count seed,,,deny until reviewed,unverified,,,,preserve semantics
+population.meet,world,src/state/population.js,54,false,n name as,,,deny until reviewed,unverified,,,,preserve semantics
+goal.set,people-autonomy,src/state/goals.js,288,true,goal title who id kind motive priority deadline at needs alternatives auto abandonIf status why,who,,deny until reviewed,unverified,,,,preserve semantics
+offscreen.add,people-autonomy,src/state/goals.js,340,false,who from to goal where cents id buys wears what with visible private,who from to what,,deny until reviewed,unverified,,,,preserve semantics
+offscreen.reveal,people-autonomy,src/state/goals.js,387,true,entry who to,who,,deny until reviewed,unverified,,,,preserve semantics
+trait.core,people-autonomy,src/state/goals.js,395,false,who trait remove text,who trait,,deny until reviewed,unverified,,,,preserve semantics
+trait.rules,people-autonomy,src/state/goals.js,404,false,threshold days window,,,deny until reviewed,unverified,,,,preserve semantics
+trait.evidence,people-autonomy,src/state/goals.js,417,true,who trait dir why,who trait,,deny until reviewed,unverified,,,,preserve semantics
+plan.set,people-autonomy,src/state/floorplan.js,135,false,building remove levels entrance rooms anchors portals underlay,building,,deny until reviewed,unverified,,,,preserve semantics
+map.set,geography-space,src/state/floorplan.js,165,false,districts streets traffic,,,deny until reviewed,unverified,,,,preserve semantics
+kit.buy,items-vehicles,src/state/ops.js,1520,true,item place qty owner account,,,deny until reviewed,unverified,,,,preserve semantics
+kit.set,items-vehicles,src/state/ops.js,1520,false,item off,item,,deny until reviewed,unverified,,,,preserve semantics
+sponsor.add,media-business,src/state/ops.js,1520,false,name place pay rate deliver id local business person category about minFollowers minCents maxCents days,,,deny until reviewed,unverified,,,,preserve semantics
+sponsor.forgive,media-business,src/state/ops.js,1520,false,sponsor,,,deny until reviewed,unverified,,,,preserve semantics
+sponsor.offer,media-business,src/state/ops.js,1520,false,sponsor outlet to pay deliver at id respondDays who days text,,,deny until reviewed,unverified,,,,preserve semantics
+sponsor.accept,media-business,src/state/ops.js,1520,true,deal,,,deny until reviewed,unverified,,,,preserve semantics
+sponsor.decline,media-business,src/state/ops.js,1520,true,deal,,,deny until reviewed,unverified,,,,preserve semantics
+sponsor.counter,media-business,src/state/ops.js,1520,true,deal cents,,,deny until reviewed,unverified,,,,preserve semantics
+sponsor.deliver,media-business,src/state/ops.js,1520,true,deal project,project,,deny until reviewed,unverified,,,,preserve semantics
+service.list,economy-property,src/state/ops.js,1520,false,name outlet business stamp kind owners ownersKnown about place subCents ppv menu,,,deny until reviewed,unverified,,,,preserve semantics
+service.use,economy-property,src/state/ops.js,1520,true,action by service cents text kind item,,,deny until reviewed,unverified,,,,preserve semantics
+service.reply,economy-property,src/state/ops.js,1520,false,to text service cents kind,to text,,deny until reviewed,unverified,,,,preserve semantics
+body.set,health-physiology,src/state/ops.js,1520,false,who values field value unit,who,,deny until reviewed,unverified,,,,preserve semantics
+physical.config,health-physiology,src/state/ops.js,1520,false,erectMeter erectAt intimateNote,,,deny until reviewed,unverified,,,,preserve semantics
+pos.set,geography-space,src/state/ops.js,1520,true,who pose to seat,who,,deny until reviewed,unverified,,,,preserve semantics
+contact.set,knowledge-social,src/state/ops.js,1520,true,a b kind minutes,a b,,deny until reviewed,unverified,,,,preserve semantics
+contact.end,knowledge-social,src/state/ops.js,1520,true,a b kind,a,,deny until reviewed,unverified,,,,preserve semantics
+wear.set,items-vehicles,src/state/ops.js,1520,true,item open sheer covers,item,,deny until reviewed,unverified,,,,preserve semantics
+wear.off,items-vehicles,src/state/ops.js,1520,true,who keep,who,,deny until reviewed,unverified,,,,preserve semantics
+light.set,time-environment,src/state/ops.js,1520,true,place light,,,deny until reviewed,unverified,,,,preserve semantics
+act.set,health-physiology,src/state/ops.js,1520,true,a b spec minutes,a b,,deny until reviewed,unverified,,,,preserve semantics
+act.end,health-physiology,src/state/ops.js,1520,true,a b,a,,deny until reviewed,unverified,,,,preserve semantics
+anatomy.set,health-physiology,src/state/ops.js,1520,false,who has,who,,deny until reviewed,unverified,,,,preserve semantics
+bill.set,economy-property,src/state/ops.js,1520,false,name bill id remove cents every day hour account autopay debt graceDays noticeDays min owner next,,,deny until reviewed,unverified,,,,preserve semantics
+order.add,economy-property,src/state/ops.js,1520,true,items item arrives to cents account from,,,deny until reviewed,unverified,,,,preserve semantics
+order.set,economy-property,src/state/ops.js,1520,true,order status arrives,order,,deny until reviewed,unverified,,,,preserve semantics
+text.add,rules-progression,src/state/ops.js,1520,true,from to text at read,,,deny until reviewed,unverified,,,,preserve semantics
+await.add,time-environment,src/state/ops.js,1520,true,who from about kind at,,,deny until reviewed,unverified,,,,preserve semantics
+await.done,time-environment,src/state/ops.js,1520,true,who from how,,,deny until reviewed,unverified,,,,preserve semantics
+text.read,rules-progression,src/state/ops.js,1520,true,who from,,,deny until reviewed,unverified,,,,preserve semantics
+habit.set,people-autonomy,src/state/ops.js,1520,false,who what id remove perWeek when place private days hours,who,,deny until reviewed,unverified,,,,preserve semantics
+habit.done,people-autonomy,src/state/ops.js,1520,true,habit,habit,,deny until reviewed,unverified,,,,preserve semantics
+audience.config,media-business,src/state/ops.js,1520,false,outlet off,outlet,,deny until reviewed,unverified,,,,preserve semantics
+project.quality,media-business,src/state/ops.js,1520,true,project quality gear,project,,deny until reviewed,unverified,,,,preserve semantics
+camera.set,media-business,src/state/ops.js,1520,true,camera name remove on photo holder target place shot project title,,,deny until reviewed,unverified,,,,preserve semantics
+privacy.set,knowledge-social,src/state/ops.js,1520,true,who because,who,,deny until reviewed,unverified,,,,preserve semantics
+encounter.config,knowledge-social,src/state/encounters.js,33,false,id off pool places kinds ages chance needs gender drawnTo interestsPick limitsPick note,,,deny until reviewed,unverified,,,,preserve semantics
+encounter.end,knowledge-social,src/state/encounters.js,60,false,who,,,deny until reviewed,unverified,,,,preserve semantics
+substance.define,health-physiology,src/state/ops.js,1520,false,id name max clearPerHour halfLifeMin forms after tolerance mixes stashes cravings dependentAt unit describe bands,,,deny until reviewed,unverified,,,,preserve semantics
+substance.use,health-physiology,src/state/ops.js,1520,true,who count,who,,deny until reviewed,unverified,,,,preserve semantics
+substance.stock,health-physiology,src/state/ops.js,1520,true,stash who at count,,,deny until reviewed,unverified,,,,preserve semantics
+substance.set,health-physiology,src/state/ops.js,1520,false,who substance level clear tolerance lastUse,who,,deny until reviewed,unverified,,,,preserve semantics
+substance.config,health-physiology,src/state/ops.js,1520,false,afterScale,,,deny until reviewed,unverified,,,,preserve semantics
+substance.profile,health-physiology,src/state/ops.js,1520,false,who substance text,who,,deny until reviewed,unverified,,,,preserve semantics
+platform.define,media-business,src/state/ops.js,1520,false,id kind name feePct on,,,deny until reviewed,unverified,,,,preserve semantics
+platform.channel,media-business,src/state/ops.js,1520,false,platform,,,deny until reviewed,unverified,,,,preserve semantics
+platform.config,media-business,src/state/ops.js,1520,false,,,,deny until reviewed,unverified,,,,preserve semantics
+platform.enable,media-business,src/state/ops.js,1520,false,platforms,,,deny until reviewed,unverified,,,,preserve semantics
+tube.browse,media-business,src/state/tube.js,81,true,outlet search page who,,,deny until reviewed,unverified,,,,preserve semantics
+tube.watch,media-business,src/state/tube.js,87,true,outlet video title search who,,,deny until reviewed,unverified,,,,preserve semantics
+tube.stop,media-business,src/state/tube.js,104,true,,,,deny until reviewed,unverified,,,,preserve semantics
+live.start,media-business,src/state/live.js,34,true,outlet who title,,,deny until reviewed,unverified,,,,preserve semantics
+live.end,media-business,src/state/live.js,44,true,,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.plan,media-business,src/state/ops.js,1520,true,title beats cast crew length room concept shoot private idea wardrobe props project,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.start,media-business,src/state/ops.js,1520,true,shoot,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.beat,media-business,src/state/ops.js,1520,true,to,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.mark,media-business,src/state/ops.js,1520,false,note thumb,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.retake,media-business,src/state/ops.js,1520,true,,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.ooc,media-business,src/state/ops.js,1520,false,on,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.offscript,media-business,src/state/ops.js,1520,true,resolve note,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.wrap,media-business,src/state/ops.js,1520,true,,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.edit,media-business,src/state/ops.js,1520,true,shoot by thumb,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.concept,media-business,src/state/ops.js,1520,false,id off name describe direction beats length wardrobe props cast weights tags group,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.scoring,media-business,src/state/ops.js,1520,false,weights,,,deny until reviewed,unverified,,,,preserve semantics
+shoot.drop,media-business,src/state/ops.js,1520,false,shoot,,,deny until reviewed,unverified,,,,preserve semantics
+media.add,media-business,src/state/ops.js,1520,true,,,,deny until reviewed,unverified,,,,preserve semantics
+media.set,media-business,src/state/ops.js,1520,true,media purpose title by shows detail,,,deny until reviewed,unverified,,,,preserve semantics
+media.copy,media-business,src/state/ops.js,1520,true,media to holder from move,,,deny until reviewed,unverified,,,,preserve semantics
+media.send,media-business,src/state/ops.js,1520,true,media to via from caption,,,deny until reviewed,unverified,,,,preserve semantics
+media.upload,media-business,src/state/ops.js,1520,true,media to public,,,deny until reviewed,unverified,,,,preserve semantics
+media.delete,media-business,src/state/ops.js,1520,true,media all from,,,deny until reviewed,unverified,,,,preserve semantics
+fans.config,media-business,src/state/ops.js,1520,false,outlet off variety menu phrases,outlet,,deny until reviewed,unverified,,,,preserve semantics
+fans.read,media-business,src/state/ops.js,1520,true,what outlet,,,deny until reviewed,unverified,,,,preserve semantics
+comment.add,media-business,src/state/ops.js,1520,true,outlet project id user kind text reply by,,,deny until reviewed,unverified,,,,preserve semantics
+fan.rename,media-business,src/state/ops.js,1520,false,user to outlet,,,deny until reviewed,unverified,,,,preserve semantics
+message.add,media-business,src/state/ops.js,1520,true,outlet user text reply by,,,deny until reviewed,unverified,,,,preserve semantics
+fans.focus,media-business,src/state/ops.js,1520,true,clear item outlet solo,,,deny until reviewed,unverified,,,,preserve semantics
+fan.dm,media-business,src/state/ops.js,1520,true,to user text by,,,deny until reviewed,unverified,,,,preserve semantics
+fan.block,media-business,src/state/ops.js,1520,true,user item undo,,,deny until reviewed,unverified,,,,preserve semantics
+fan.person,media-business,src/state/ops.js,1520,false,outlet user who,who,,deny until reviewed,unverified,,,,preserve semantics
+fans.draft,media-business,src/state/ops.js,1520,true,item clear text by,,,deny until reviewed,unverified,,,,preserve semantics
+comment.set,media-business,src/state/ops.js,1520,true,comment reply replace by pinned removed read,,,deny until reviewed,unverified,,,,preserve semantics
+message.reply,media-business,src/state/ops.js,1520,true,message text reply replace by,,,deny until reviewed,unverified,,,,preserve semantics
+request.offer,media-business,src/state/ops.js,1520,true,outlet user to kind priceCents days id hours at text by,,,deny until reviewed,unverified,,,,preserve semantics
+request.answer,media-business,src/state/ops.js,1520,true,request text by answer callAt priceCents,,,deny until reviewed,unverified,,,,preserve semantics
+request.move,media-business,src/state/ops.js,1520,false,request cancel callAt,,,deny until reviewed,unverified,,,,preserve semantics
+request.deliver,media-business,src/state/ops.js,1520,true,request minutes project,,,deny until reviewed,unverified,,,,preserve semantics
+autopilot.set,people-autonomy,src/state/autopilot.js,58,false,on paused parts maxCents adId voice queue drop promoted replied mentioned tally log,,,deny until reviewed,unverified,,,,preserve semantics
+business.add,economy-property,src/state/ops.js,1520,true,name tiers askConvert viewerRate id client kind handle person about place knownBy owner,,,deny until reviewed,unverified,,,,preserve semantics
+business.set,economy-property,src/state/ops.js,1520,true,business owner handle client knownBy tiers referrals remove,,,deny until reviewed,unverified,,,,preserve semantics
+business.tag,economy-property,src/state/ops.js,1520,true,business project item,,,deny until reviewed,unverified,,,,preserve semantics
+business.buy,economy-property,src/state/ops.js,1520,true,business what priceCents perk account,,,deny until reviewed,unverified,,,,preserve semantics
+mark.add,rules-progression,src/state/ops.js,1536,true,where on what hours clearedBy,,,deny until reviewed,unverified,,,,preserve semantics
+mark.clear,rules-progression,src/state/ops.js,1536,true,mark on by what where,,,deny until reviewed,unverified,,,,preserve semantics
+cycle.set,health-physiology,src/state/ops.js,1536,false,cycle length day1 private owner name phases id,owner,,deny until reviewed,unverified,,,,preserve semantics
+cycle.start,health-physiology,src/state/ops.js,1536,true,cycle owner,,,deny until reviewed,unverified,,,,preserve semantics
+trait.set,people-autonomy,src/state/ops.js,1536,true,who group name value keys zone shared,who,,deny until reviewed,unverified,,,,preserve semantics
+trait.remove,people-autonomy,src/state/ops.js,1536,false,who group name,who,,deny until reviewed,unverified,,,,preserve semantics
+macro,rules-progression,src/state/ops.js,1536,true,id,,,deny until reviewed,unverified,,,,preserve semantics

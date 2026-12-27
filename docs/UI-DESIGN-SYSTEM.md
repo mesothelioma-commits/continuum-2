@@ -1,0 +1,32 @@
+# Flagship application and design system
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+
+## Interaction principles
+
+Put the story, current speakers and player choice first. Keep debugging tools behind source links. Show a concise clock, location, present characters, connection and pending review count. Always distinguish a draft, submitted action, committed action and incomplete response. Never replace a player draft after a background refresh.
+
+| Destination | Primary action | Required secondary or recovery action |
+| --- | --- | --- |
+| Home | Resume a campaign | Choose branch, import, inspect last save |
+| Story | Read and act | Edit, alternate, view context, review changes |
+| Character | Inspect condition and progression | Trace source, configure portrayal |
+| Inventory | Use, lend or move | Show owner, holder, layering and history |
+| Phone | Call, message or use in-world services | Offline and unanswered states |
+| Map | Find a route | Accessible place list and travel cost |
+| Journal | Inspect objectives and memories | Resolve contradictions, filter timeline |
+| Relationships | Review known contacts and agreements | Respect viewpoint and hidden information |
+| World | See authorized public developments | Inspect source and effective date |
+| Assets | Manage pictures and references | Resolve missing assets or cancel jobs |
+| Campaign Studio | Build and playtest a scenario | Validate, version, export and revert |
+| World Studio | Design locations, calendars and rules | Preview cross-campaign effects |
+| Administration | Manage users, models and backups | Revoke, diagnose, pause and restore |
+## Layout and components
+
+Use 4/8/12/16/24/32 px spacing tokens, adjustable reading size and line height, semantic surface/ink/accent/positive/warning/error colors and visible focus rings. Target 4.5:1 body-text contrast and 44 px touch controls. Pair color with labels. Keep prose width near 65–80 characters. Support high contrast, reduced motion, zoom, safe areas and keyboard-only access.
+
+Desktop uses collapsible navigation, centered story and optional inspector. Tablet uses one overlay panel. Phones prioritize story and composer, bottom navigation and a More sheet. Preserve scroll anchors while paging. Offer a return-to-latest action. Keep the composer usable above the soft keyboard. Screen readers announce completed chunks or statuses without flooding on every token.
+
+Define app shell, story bubble, composer, character chip, pending state, source drawer, revision diff, confirmation sheet, party roster, asset thumbnail and diagnostic card. For each, specify loading, empty, offline, unavailable, denied, conflict, partial and recoverable error states. Never display a cached private projection while switching users.
+
+**Onboarding** — Offer a mock tutorial with a key transfer, time change, secret and correction. Then configure connection, profile, accessibility and first backup. Five new users should attempt first play, identify the holder, correct a fact, resume and find recovery guidance. Target four of five unaided in ten minutes and all five able to tell when live generation is enabled.

@@ -1,0 +1,1184 @@
+{
+  "schemaVersion": 1,
+  "baseline": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "phases": [
+    {
+      "id": "P00",
+      "title": "Freeze the reference",
+      "dependsOn": [],
+      "size": "S",
+      "owner": "Release",
+      "spec": [
+        "PRODUCT-REQUIREMENTS",
+        "DEPLOYMENT"
+      ],
+      "tasks": [
+        {
+          "id": "P00.1",
+          "action": "Create a separate v2 workspace and mount a disposable legacy checkout read-only",
+          "accept": "path and SHA guards reject the production directory",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P00.2",
+          "action": "Record supported runtimes, actual host versions and installed module versions",
+          "accept": "a repeatable environment manifest exists without keys",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P00.3",
+          "action": "Run reference tests and capture canonical public fixtures",
+          "accept": "failures and skips are explicit and golden files remain unedited",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P00.4",
+          "action": "Rehearse backup and restore on a separate volume",
+          "accept": "messages, assets and histories survive a restart",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P00.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "A second operator can reproduce the reference run and restore",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Discard the disposable workspace and keep v1 serving"
+    },
+    {
+      "id": "P01",
+      "title": "Inventory behavior",
+      "dependsOn": [
+        "P00"
+      ],
+      "size": "L",
+      "owner": "QA",
+      "spec": [
+        "FEATURE-PARITY-MATRIX",
+        "TESTING-REQUIREMENTS"
+      ],
+      "tasks": [
+        {
+          "id": "P01.1",
+          "action": "Triage every indexed file and user journey including undocumented commands",
+          "accept": "every entry has a disposition and owner",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P01.2",
+          "action": "Map each operation, authorization, pack and setting to a contract",
+          "accept": "every row has a migration or approval path",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P01.3",
+          "action": "Turn all historical failure cases into test obligations",
+          "accept": "each scenario has an owner and executable-test target",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P01.4",
+          "action": "Capture paired host outputs and representative saves",
+          "accept": "sanitized fixtures cover empty, duplicate, branched and group states",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P01.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "No unknowns lack a decision ticket and no feature is silently removed",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Restore the immutable manifest and repeat only affected captures"
+    },
+    {
+      "id": "P02",
+      "title": "Approve architecture",
+      "dependsOn": [
+        "P01"
+      ],
+      "size": "M",
+      "owner": "Architecture",
+      "spec": [
+        "ARCHITECTURE",
+        "PRODUCT-REQUIREMENTS",
+        "SECURITY-AND-PRIVACY"
+      ],
+      "tasks": [
+        {
+          "id": "P02.1",
+          "action": "Compare PostgreSQL and SQLite with identical concurrent updates and recovery",
+          "accept": "record lock wait, portability and operator effort",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P02.2",
+          "action": "Prototype the same streaming story panel in React and Svelte",
+          "accept": "accessibility, reconnection and maintenance comparison recorded",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P02.3",
+          "action": "Decide server-backed extension scope, trust boundary, offline behavior and API versioning",
+          "accept": "host matrix and deviation record signed off",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P02.4",
+          "action": "Model failures and review privacy, content, data retention and licensing",
+          "accept": "release-blocking uncertainties have owners",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P02.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Record ADRs, acceptance budgets and supported runtime pins before irreversible choices",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Drop spikes and revise contracts"
+    },
+    {
+      "id": "P03",
+      "title": "Build the foundation",
+      "dependsOn": [
+        "P02"
+      ],
+      "size": "M",
+      "owner": "Platform",
+      "spec": [
+        "ARCHITECTURE",
+        "API-SPECIFICATION",
+        "DEPLOYMENT"
+      ],
+      "tasks": [
+        {
+          "id": "P03.1",
+          "action": "Create strict TypeScript workspace, dependency boundaries and lockfile",
+          "accept": "clean install, type check and import lint pass",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P03.2",
+          "action": "Add environment validation, local Compose and isolated database",
+          "accept": "fresh boot and readiness check pass without AI secrets",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P03.3",
+          "action": "Wire request identity, authorization, telemetry and mock provider",
+          "accept": "two accounts cannot read each other's stories",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P03.4",
+          "action": "Implement a minimal story input and streamed mock response",
+          "accept": "browser reconnect shows the same response once",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P03.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "CI launches from a clean checkout and exercises a complete fake turn",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Return to empty scaffold without touching legacy"
+    },
+    {
+      "id": "P04",
+      "title": "Create durable history",
+      "dependsOn": [
+        "P03"
+      ],
+      "size": "XL",
+      "owner": "Core",
+      "spec": [
+        "ENTITY-IDENTITY",
+        "STATE-MANAGEMENT",
+        "DATABASE-SCHEMA"
+      ],
+      "tasks": [
+        {
+          "id": "P04.1",
+          "action": "Implement versioned records, immutable revisions and owner constraints",
+          "accept": "equal text survives edit, deletion and reimport",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P04.2",
+          "action": "Implement expected-head checks, command receipts and transactional outbox",
+          "accept": "two matching requests yield one committed result",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P04.3",
+          "action": "Build checkpoint rebuild, fork and correction",
+          "accept": "cold, warm and branch replay agree at each boundary",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P04.4",
+          "action": "Build worker leases, cancellation and uncertain result recovery",
+          "accept": "crash at each boundary conserves committed events",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P04.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Transfer a mug, advance time, restart and recover one exact state under concurrent tabs",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Disable writes and restore the paired pre-migration snapshot"
+    },
+    {
+      "id": "P05",
+      "title": "Create the module system",
+      "dependsOn": [
+        "P04"
+      ],
+      "size": "L",
+      "owner": "Core",
+      "spec": [
+        "ENGINE-CONTRACTS",
+        "MODULE-DEVELOPMENT-GUIDE"
+      ],
+      "tasks": [
+        {
+          "id": "P05.1",
+          "action": "Define schemas, reducers, selectors, hooks, permissions and dependency graph",
+          "accept": "cycles, conflicts and undeclared writes are refused",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P05.2",
+          "action": "Build shared validation for preview and commit",
+          "accept": "stale and malformed requests mutate nothing",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P05.3",
+          "action": "Implement clock, item, place and actor exemplar modules",
+          "accept": "golden handoff and ambiguous-item controls pass",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P05.4",
+          "action": "Generate operation docs, fixtures and contract tests from definitions",
+          "accept": "CI detects drift and unknown fields",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P05.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Install, update, disable and roll back a dependency chain atomically",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Pin previous module bundle and restore compatible history"
+    },
+    {
+      "id": "P06",
+      "title": "Rebuild gameplay domains",
+      "dependsOn": [
+        "P05"
+      ],
+      "size": "XL",
+      "owner": "Simulation",
+      "spec": [
+        "MODULE-DEVELOPMENT-GUIDE",
+        "WORLD-SIMULATION",
+        "FEATURE-PARITY-MATRIX"
+      ],
+      "tasks": [
+        {
+          "id": "P06.1",
+          "action": "Implement spatial, physical, inventory and clothing systems",
+          "accept": "location, reach, layering and containers agree",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P06.2",
+          "action": "Implement time, health, relationships, privacy and communication",
+          "accept": "private observations and scheduled consequences occur once",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P06.3",
+          "action": "Implement economies, business, property, equipment and vehicles",
+          "accept": "ledger balances and ownership invariants survive transfers",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P06.4",
+          "action": "Implement creator systems, media references, objectives, habits, skills, games and remaining packs",
+          "accept": "every operation has a test route",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P06.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "All registered legacy operation families have differential fixtures and no unowned behavior",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Disable one module at its version boundary without deleting records"
+    },
+    {
+      "id": "P07",
+      "title": "Build memory and knowledge",
+      "dependsOn": [
+        "P05",
+        "P06"
+      ],
+      "size": "L",
+      "owner": "Core",
+      "spec": [
+        "MEMORY-ARCHITECTURE",
+        "SECURITY-AND-PRIVACY"
+      ],
+      "tasks": [
+        {
+          "id": "P07.1",
+          "action": "Implement scoped memory records and sources",
+          "accept": "a forgotten or corrected fact cannot silently return",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P07.2",
+          "action": "Build observer and audience logic and separate beliefs",
+          "accept": "observers, absent actors and overhearers see different facts",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P07.3",
+          "action": "Add lexical retrieval, optional semantic search and ranking evaluation",
+          "accept": "private material is excluded before ranking",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P07.4",
+          "action": "Add AI-assisted consolidation and branch-aware invalidation",
+          "accept": "summaries keep citations and revoke stale dependencies",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P07.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Reconstruct a six-month callback for one actor without exposing the same fact to another",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Disable derived indexes and rebuild from visible sources"
+    },
+    {
+      "id": "P08",
+      "title": "Orchestrate narration",
+      "dependsOn": [
+        "P07"
+      ],
+      "size": "XL",
+      "owner": "AI",
+      "spec": [
+        "AI-ORCHESTRATION",
+        "NARRATIVE-INTELLIGENCE",
+        "API-SPECIFICATION"
+      ],
+      "tasks": [
+        {
+          "id": "P08.1",
+          "action": "Implement the provider-neutral AI gateway (OpenAI-compatible, native and local adapters), owner-set spending limits and deterministic model doubles",
+          "accept": "request receipts normalize stream, usage, errors and termination",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P08.2",
+          "action": "Compose the role graph, intent, context and actor views",
+          "accept": "active instructions and newest player action survive trimming",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P08.3",
+          "action": "Stage extraction, continuity review and corrections before commit",
+          "accept": "interrupted or stale proposals cannot replace accepted actions",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P08.4",
+          "action": "Add independent background work and diagnostics",
+          "accept": "out-of-order results rescope or expire with no hidden writes",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P08.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "All 14 responsibilities have input, output, failure and evaluation cases",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Pin the previous prompt graph and stop new dispatch while preserving drafts"
+    },
+    {
+      "id": "P09",
+      "title": "Simulate a living world",
+      "dependsOn": [
+        "P06",
+        "P07",
+        "P08"
+      ],
+      "size": "XL",
+      "owner": "Simulation",
+      "spec": [
+        "WORLD-SIMULATION",
+        "CHARACTER-AUTONOMY"
+      ],
+      "tasks": [
+        {
+          "id": "P09.1",
+          "action": "Implement six tiers and a deterministic event queue",
+          "accept": "promotion and demotion preserve identity and debts",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P09.2",
+          "action": "Implement NPC goals, schedules and independent decision proposals",
+          "accept": "actors can decline or initiate within knowledge and resources",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P09.3",
+          "action": "Implement scoped world publications, claims and historical views",
+          "accept": "competing campaigns agree at a fixed revision",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P09.4",
+          "action": "Profile population updates and time jumps",
+          "accept": "documented equivalent invariants survive segmented and bulk advancement",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P09.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Two campaigns share a public closure while its private cause stays private",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Pause world workers and replay from last consistent watermark"
+    },
+    {
+      "id": "P10",
+      "title": "Deliver the flagship app",
+      "dependsOn": [
+        "P04",
+        "P08"
+      ],
+      "size": "XL",
+      "owner": "Web",
+      "spec": [
+        "UI-DESIGN-SYSTEM",
+        "PRODUCT-REQUIREMENTS"
+      ],
+      "tasks": [
+        {
+          "id": "P10.1",
+          "action": "Build design tokens, navigation, responsive story workspace and identity switch",
+          "accept": "mobile and keyboard journeys pass",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P10.2",
+          "action": "Build character, inventory, phone, relationships, journal, map, world and assets screens",
+          "accept": "every action resolves through API receipts",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P10.3",
+          "action": "Add revision-aware preview, review, source tracing and safe recovery",
+          "accept": "a user can locate and correct a discrepancy without JSON",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P10.4",
+          "action": "Implement onboarding, preferences, owner controls and accessible setup",
+          "accept": "tutorial works without credentials and private controls stay restricted",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P10.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Complete all 13 navigation areas or link their tracked studio dependencies for P12",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Keep previous UI build compatible with the API during rollback"
+    },
+    {
+      "id": "P11",
+      "title": "Support multiplayer",
+      "dependsOn": [
+        "P09",
+        "P10"
+      ],
+      "size": "XL",
+      "owner": "Platform",
+      "spec": [
+        "MULTIPLAYER-SPECIFICATION",
+        "SECURITY-AND-PRIVACY"
+      ],
+      "tasks": [
+        {
+          "id": "P11.1",
+          "action": "Create party membership, GM controls, submissions and locking",
+          "accept": "stale submit, late join and revocation tests pass",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P11.2",
+          "action": "Resolve conflicting simultaneous actions on a frozen roster",
+          "accept": "ties and failures replay identically",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P11.3",
+          "action": "Produce public plus actor-specific views with authorization receipts",
+          "accept": "private sentinel stays out of unauthorized prompts and devices",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P11.4",
+          "action": "Exercise retries, alternates, interrupted streams and multiple campaigns",
+          "accept": "each approved perspective is delivered once",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P11.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "50 simulated five-player rounds and two independent worlds have zero isolation violations",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Close new submissions and resume from an approved round boundary"
+    },
+    {
+      "id": "P12",
+      "title": "Ship creation tools",
+      "dependsOn": [
+        "P05",
+        "P09",
+        "P10"
+      ],
+      "size": "L",
+      "owner": "Authoring",
+      "spec": [
+        "CAMPAIGN-SPECIFICATION",
+        "MODULE-DEVELOPMENT-GUIDE",
+        "UI-DESIGN-SYSTEM"
+      ],
+      "tasks": [
+        {
+          "id": "P12.1",
+          "action": "Build World Studio for places, routes, calendars, population and shared rules",
+          "accept": "world template validates without a campaign",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P12.2",
+          "action": "Build Campaign Studio for cast, roles, objectives, secrets and consequences",
+          "accept": "two paths reach distinct outcomes",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P12.3",
+          "action": "Add module resolver, preview, lint, upgrade and packaging",
+          "accept": "broken dependency leaves the live library unchanged",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P12.4",
+          "action": "Build a clean import and author playtest sandbox",
+          "accept": "exported content installs on an empty instance without private data",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P12.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "A nondeveloper builds and shares a branching scenario with a vehicle and optional side objective",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Return to a prior immutable bundle revision"
+    },
+    {
+      "id": "P13",
+      "title": "Connect external clients",
+      "dependsOn": [
+        "P08",
+        "P10",
+        "P11"
+      ],
+      "size": "L",
+      "owner": "Adapters",
+      "spec": [
+        "API-SPECIFICATION",
+        "ARCHITECTURE",
+        "SECURITY-AND-PRIVACY"
+      ],
+      "tasks": [
+        {
+          "id": "P13.1",
+          "action": "Implement the SillyTavern adapter and capabilities handshake",
+          "accept": "alternate, edit, regenerate, hide and chat switch preserve mappings",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P13.2",
+          "action": "Support offline reconnect and duplicate event delivery",
+          "accept": "extension and web client agree on accepted history",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P13.3",
+          "action": "Implement optional image adapters (any provider, local ComfyUI) and local voice adapters",
+          "accept": "consent, cancellation and missing asset cases pass",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P13.4",
+          "action": "Implement optional Slack or other group transport via scoped adapter",
+          "accept": "mocked deliveries respect audience and idempotency",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P13.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Run paired-host fixtures then record evidence on an actual supported SillyTavern build",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Disable adapters and preserve queued work for explicit reconciliation"
+    },
+    {
+      "id": "P14",
+      "title": "Migrate real data safely",
+      "dependsOn": [
+        "P06",
+        "P11",
+        "P12",
+        "P13"
+      ],
+      "size": "XL",
+      "owner": "Data",
+      "spec": [
+        "MIGRATION-STRATEGY",
+        "DATABASE-SCHEMA"
+      ],
+      "tasks": [
+        {
+          "id": "P14.1",
+          "action": "Build read-only discovery and version adapters",
+          "accept": "every source row is classified or quarantined",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P14.2",
+          "action": "Implement mapping, asset relink and dependency validation",
+          "accept": "duplicate, swapped and missing IDs have clear outcomes",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P14.3",
+          "action": "Create dry-run report, isolated import, restart and reconciliation",
+          "accept": "retries create no extra entities or awards",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P14.4",
+          "action": "Test restoration and reverse cutover including v2-only changes",
+          "accept": "no rollback silently discards new play",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P14.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Approved copies pass two independent migration rehearsals with consistent totals",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Switch back to untouched legacy and preserve a v2 recovery bundle"
+    },
+    {
+      "id": "P15",
+      "title": "Prove functional parity",
+      "dependsOn": [
+        "P14"
+      ],
+      "size": "XL",
+      "owner": "QA",
+      "spec": [
+        "FEATURE-PARITY-MATRIX",
+        "TESTING-REQUIREMENTS"
+      ],
+      "tasks": [
+        {
+          "id": "P15.1",
+          "action": "Implement paired legacy and v2 runners with canonical comparison",
+          "accept": "timing noise is excluded but semantic drift fails",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P15.2",
+          "action": "Port legacy test intent and all historical scenarios",
+          "accept": "each accepted difference has a signed decision and replacement test",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P15.3",
+          "action": "Exercise hosts, packs, commands and every permission case",
+          "accept": "unverified rows block the release report",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P15.4",
+          "action": "Publish diff dashboard and evidence manifest",
+          "accept": "each result resolves to a test, build and artifact",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P15.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Every required parity obligation passes or has explicit approved replacement or retirement",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Reopen failing module gates and keep old baseline unchanged"
+    },
+    {
+      "id": "P16",
+      "title": "Qualify gameplay",
+      "dependsOn": [
+        "P15"
+      ],
+      "size": "XL",
+      "owner": "QA",
+      "spec": [
+        "TESTING-REQUIREMENTS",
+        "PERFORMANCE-REQUIREMENTS",
+        "NARRATIVE-INTELLIGENCE"
+      ],
+      "tasks": [
+        {
+          "id": "P16.1",
+          "action": "Run 100, 500 and 1,000-turn profiles and fault matrix",
+          "accept": "independent replay and recovery agree",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P16.2",
+          "action": "Measure authorized live narration and score 100-turn windows",
+          "accept": "quality metrics include sample sizes and human review",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P16.3",
+          "action": "Run target-machine concurrency, load, mobile and network tests",
+          "accept": "tail latency and memory reports include failures",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P16.4",
+          "action": "Complete five-user onboarding and 20 human party rounds on an approved staging copy",
+          "accept": "private projections and recovery meet criteria",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P16.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Attach host-specific evidence for every mandatory outcome including blocked checks",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Reduce rollout scope, retain failed seeds and rerun affected profiles"
+    },
+    {
+      "id": "P17",
+      "title": "Independent acceptance",
+      "dependsOn": [
+        "P16"
+      ],
+      "size": "L",
+      "owner": "Review",
+      "spec": [
+        "TESTING-REQUIREMENTS",
+        "SECURITY-AND-PRIVACY",
+        "DEPLOYMENT"
+      ],
+      "tasks": [
+        {
+          "id": "P17.1",
+          "action": "Freeze candidate and evidence hashes",
+          "accept": "clean build matches tested artifact",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P17.2",
+          "action": "Request independent engineering and privacy review",
+          "accept": "reviewer receives synthetic repros and full limitations",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P17.3",
+          "action": "Review migrations, restore, operations, access and release terms",
+          "accept": "unresolved findings have an owner and severity",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P17.4",
+          "action": "Repeat failed controls and independent holdout scenarios",
+          "accept": "original and adjacent cases pass",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P17.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "No unresolved critical or high-impact defect, privacy failure or unverified mandatory check",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Reject the candidate and return affected tickets to active"
+    },
+    {
+      "id": "P18",
+      "title": "Launch Continuum 2.0",
+      "dependsOn": [
+        "P17"
+      ],
+      "size": "L",
+      "owner": "Release",
+      "spec": [
+        "DEPLOYMENT",
+        "MIGRATION-STRATEGY"
+      ],
+      "tasks": [
+        {
+          "id": "P18.1",
+          "action": "Prepare release notes, support boundaries and compatibility table",
+          "accept": "owners can identify breaking changes and restore paths",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P18.2",
+          "action": "Obtain explicit launch approval and take final backups",
+          "accept": "recorded checkpoint, decision and rollback operator exist",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P18.3",
+          "action": "Deploy first to a disposable canary then approved personal and trusted cohorts",
+          "accept": "each cohort clears health, correctness and privacy checks",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P18.4",
+          "action": "Observe and reconcile post-cutover history before wider launch",
+          "accept": "24-hour and seven-day reports record restart, drift and incident results",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        },
+        {
+          "id": "P18.5",
+          "action": "Run the phase gate and archive evidence",
+          "accept": "Separate owner sign-off for each rollout ring and any eventual retirement of legacy",
+          "status": "planned",
+          "evidence": [],
+          "blockers": [],
+          "commit": null
+        }
+      ],
+      "rollback": "Stop writes, archive new events, restore matching stack and route back under the runbook"
+    }
+  ]
+}
