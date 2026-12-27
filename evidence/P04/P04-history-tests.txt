@@ -1,0 +1,32 @@
+commit 4cd9a1c8c2bfa66bebfaac8f9d5d9189e6740d1e · node v24.24.0 · 2026-12-27T20:23:54Z
+✔ the template, a transfer and time reduce to one state (7.8413ms)
+✔ undo reverses an event without rewriting it; undoing the undo redoes it (1.5415ms)
+✔ a correction replaces an earlier world event in place; time after it still applies (0.2684ms)
+✔ invalid events are refused: unknown item or actor, time backwards, undo of nothing, correcting a turn (1.1055ms)
+✔ a checkpoint continuation equals a full replay at every boundary, unless an undo reaches behind it (10.9506ms)
+✔ turn lines: an edit selects a new revision; a deletion removes only that line (0.5163ms)
+✔ canonical JSON ignores key order; state is frozen (1.6178ms)
+✔ P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line (81.5359ms)
+✔ P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles (71.9841ms)
+✔ P04.1 events and revisions cannot be changed or deleted, and rows cannot cross stories (78.3025ms)
+✔ P04.1 a schema-3 database moves to history with its lines, ids, head and receipts intact, after a checked backup (81.034ms)
+✔ P04.2 two matching requests yield one committed result; the same key with a different body is a conflict (68.5912ms)
+✔ P04.2 two connections racing on one head: exactly one commits, the other is told the new head (61.0441ms)
+✔ P04.2 a turn and its background job commit together, or neither does (the outbox) (87.0493ms)
+✔ P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history (6389.0511ms)
+✔ P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier (57.0233ms)
+✔ P04.4 an expired lease is fenced: the old worker cannot finish, the new one writes the result once (31.5181ms)
+✔ P04.4 work that may have been billed is never run again by itself: an expired lease makes it unknown until the owner decides (26.8201ms)
+✔ P04.4 cancelling a running job stops its heartbeat and refuses its result; an undone turn gets no note (37.7464ms)
+✔ P04.4 a crash at any write of a turn commit leaves no trace of it, and the turn can still be saved (477.3488ms)
+✔ P04.4 a crash at any write of a world command leaves no trace, and its retry commits once (266.5572ms)
+✔ P04.4 a writer killed at random points never loses an acknowledged command, and history stays whole (1126.6554ms)
+✔ P04.4 a worker killed mid-job: the job is recovered after its lease and its result is written exactly once (187.2018ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9663.4741

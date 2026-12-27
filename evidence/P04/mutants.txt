@@ -1,0 +1,32 @@
+commit run against: the tree of 4cd9a1c before its final boundary-check change (no source under test changed) · node v24.24.0
+
+CAUGHT  no expected-head check
+    by: P04.2 two connections racing on one head: exactly one commits, the other is told the new head
+    by: P04.2 two matching requests yield one committed result; the same key with a different body is a conflict
+CAUGHT  receipt body digest ignored
+    by: P04.2 two matching requests yield one committed result; the same key with a different body is a conflict
+CAUGHT  no receipts for changes
+    by: P04.2 two matching requests yield one committed result; the same key with a different body is a conflict
+    by: P04.4 a crash at any write of a world command leaves no trace, and its retry commits once
+    by: P04.4 a writer killed at random points never loses an acknowledged command, and history stays whole
+CAUGHT  checkpoint always trusted
+    by: P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history
+CAUGHT  checkpoint digest not checked
+    by: P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier
+CAUGHT  fork reads parent past fork point
+    by: P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history
+CAUGHT  finish ignores the fence
+    by: P04.4 an expired lease is fenced: the old worker cannot finish, the new one writes the result once
+CAUGHT  expired billed work requeued
+    by: P04.4 work that may have been billed is never run again by itself: an expired lease makes it unknown until the owner decides
+CAUGHT  outbox outside the transaction
+    by: P04.2 a turn and its background job commit together, or neither does (the outbox)
+    by: P04.4 a crash at any write of a turn commit leaves no trace of it, and the turn can still be saved
+    by: P04.4 a worker killed mid-job: the job is recovered after its lease and its result is written exactly once
+CAUGHT  equal text merged
+    by: P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line
+CAUGHT  reimport matches by text
+    by: P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles
+CAUGHT  undone turn still noted
+    by: P04.4 cancelling a running job stops its heartbeat and refuses its result; an undone turn gets no note
+

@@ -351,43 +351,57 @@
           "id": "P04.1",
           "action": "Implement versioned records, immutable revisions and owner constraints",
           "accept": "equal text survives edit, deletion and reimport",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P04/P04.1.md",
+            "evidence/P04/P04-history-tests.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "4cd9a1c8c2bfa66bebfaac8f9d5d9189e6740d1e"
         },
         {
           "id": "P04.2",
           "action": "Implement expected-head checks, command receipts and transactional outbox",
           "accept": "two matching requests yield one committed result",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P04/P04.2.md",
+            "evidence/P04/P04-history-tests.txt",
+            "evidence/P04/P04-server-tests.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "4cd9a1c8c2bfa66bebfaac8f9d5d9189e6740d1e"
         },
         {
           "id": "P04.3",
           "action": "Build checkpoint rebuild, fork and correction",
           "accept": "cold, warm and branch replay agree at each boundary",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P04/P04.3.md",
+            "evidence/P04/P04-history-tests.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "4cd9a1c8c2bfa66bebfaac8f9d5d9189e6740d1e"
         },
         {
           "id": "P04.4",
           "action": "Build worker leases, cancellation and uncertain result recovery",
           "accept": "crash at each boundary conserves committed events",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P04/P04.4.md",
+            "evidence/P04/P04-history-tests.txt",
+            "evidence/P04/mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "4cd9a1c8c2bfa66bebfaac8f9d5d9189e6740d1e"
         },
         {
           "id": "P04.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Transfer a mug, advance time, restart and recover one exact state under concurrent tabs",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

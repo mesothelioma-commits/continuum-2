@@ -1,0 +1,11 @@
+commit 4cd9a1c8c2bfa66bebfaac8f9d5d9189e6740d1e · node v24.24.0
+✔ P04.2 over HTTP: a resent command answers with the first result; the same id with another body is 409 (1781.5498ms)
+✔ P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill mid-reply, and recover one exact state in two tabs (2867.1311ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4828.893
