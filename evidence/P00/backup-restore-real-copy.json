@@ -1,0 +1,88 @@
+{
+  "steps": [
+    {
+      "name": "fingerprinted the story before the backup",
+      "ok": true,
+      "hash": "345d67922e78d322ed3bc2f903460b569244847aac44f315e5fe14f08a7edb2e",
+      "counts": {
+        "users": 1,
+        "chats": 3,
+        "messages": 2079,
+        "images": 0,
+        "jobs": 177
+      }
+    },
+    {
+      "name": "backup written and checked on the other volume",
+      "ok": true,
+      "file": "continuum-manual-rehearsal-20261227-101503.sqlite",
+      "counts": {
+        "chats": 3,
+        "messages": 2079,
+        "users": 1
+      },
+      "problems": []
+    },
+    {
+      "name": "changed the live story after the backup (a message added, the picture deleted)",
+      "ok": true,
+      "hash": "f14431724e132b0e01f2e6b7a4f7d209d61d5ba431463cc0b1a0b67783241997",
+      "counts": {
+        "users": 1,
+        "chats": 3,
+        "messages": 2080,
+        "images": 0,
+        "jobs": 177
+      }
+    },
+    {
+      "name": "restore staged",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "name": "first start carried out the restore and served the app",
+      "ok": true,
+      "status": 200,
+      "log": [
+        "[continuum] restored continuum-manual-rehearsal-20261227-101503.sqlite; what was there is saved as continuum-manual-before-restore-20261227-101503.sqlite",
+        "Continuum is listening on port 18140"
+      ]
+    },
+    {
+      "name": "second start served the app with nothing left to restore",
+      "ok": true,
+      "status": 200,
+      "log": [
+        "Continuum is listening on port 18141"
+      ]
+    },
+    {
+      "name": "restored story matches the fingerprint taken before the backup",
+      "ok": true,
+      "hash": "345d67922e78d322ed3bc2f903460b569244847aac44f315e5fe14f08a7edb2e",
+      "counts": {
+        "users": 1,
+        "chats": 3,
+        "messages": 2079,
+        "images": 0,
+        "jobs": 177
+      }
+    },
+    {
+      "name": "the copy saved before the restore matches the changed state (undo)",
+      "ok": true,
+      "file": "continuum-manual-before-restore-20261227-101503.sqlite",
+      "hash": "f14431724e132b0e01f2e6b7a4f7d209d61d5ba431463cc0b1a0b67783241997",
+      "counts": {
+        "users": 1,
+        "chats": 3,
+        "messages": 2080,
+        "images": 0,
+        "jobs": 177
+      }
+    }
+  ],
+  "backup": "continuum-manual-rehearsal-20261227-101503.sqlite",
+  "ok": true
+}

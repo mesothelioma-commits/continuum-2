@@ -59,7 +59,10 @@
           "status": "verified-offline",
           "evidence": [
             "evidence/P00/P00.4.md",
-            "evidence/P00/backup-restore-rehearsal.json"
+            "evidence/P00/backup-restore-rehearsal.json",
+            "evidence/P00/backup-restore-real-copy.json",
+            "evidence/P00/backup-restore-real-copy-first-attempt.json",
+            "tools/real_copy_run.sh"
           ],
           "blockers": [],
           "commit": "a57224a97e071cd4591057eb3d1fa9630c435e3d"

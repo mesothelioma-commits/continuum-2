@@ -11,6 +11,10 @@
 // 5. Passes when the restored database matches the fingerprint taken before the backup (messages, pictures, history,
 //    jobs), and the copy the restore saved first matches the changed state (so a restore can be undone).
 // Never point it at a real database or the live checkout: it refuses the live checkout's path.
+//
+// --existing: use the database already at <work dir>/continuum.sqlite (a COPY of a real one, made beforehand from a
+// fresh checked backup) instead of seeding made-up data. It refuses to run where /data holds a database,
+// so it runs only in a throwaway container that mounts nothing but the copy's folder.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
@@ -18,7 +22,8 @@ import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
-const [ref, work, backups] = process.argv.slice(2).map(p => p && resolve(p));
+const existing = process.argv.includes('--existing');
+const [ref, work, backups] = process.argv.slice(2).filter(a => a !== '--existing').map(p => p && resolve(p));
 if (!ref || !work || !backups) throw new Error('usage: rehearse_backup_restore.mjs <reference copy> <work dir> <backup dir>');
 if (basename(ref) === 'continuum-next') throw new Error('refused: that is the live checkout; use a disposable copy');
 if (resolve(work).slice(0, 2).toLowerCase() === resolve(backups).slice(0, 2).toLowerCase()) console.warn('warning: work and backup folders are on the same volume');
@@ -30,15 +35,18 @@ const { saveImage } = await mod('app/images.mjs');
 const { startJob, stepDone, finishJob } = await mod('app/jobs.mjs');
 const { backup, stageRestore, listBackups } = await mod('app/backup.mjs');
 
-for (const d of [work, backups]) { rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true }); }
+// The app's image declares /data as a volume, so a throwaway container gets an empty one: refused only if it holds a database.
+if (existing && existsSync('/data') && readdirSync('/data').some(f => /\.sqlite/.test(f))) throw new Error('refused: /data holds a database here, so this may be the live server; run in a container that mounts only the copy');
+for (const d of existing ? [backups] : [work, backups]) { rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true }); }
 const dbFile = join(work, 'continuum.sqlite');
+if (existing && !existsSync(dbFile)) throw new Error('no copy at ' + dbFile);
 const report = { steps: [] };
 const step = (name, ok, detail = {}) => { report.steps.push({ name, ok, ...detail }); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); };
 
 // 1. Seed.
 const sha = x => createHash('sha256').update(x).digest('hex');
 const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000' + '1f15c4890000000d49444154789c63f8cfc0f01f0005000201a5f6d6a50000000049454e44ae426082', 'hex');
-{
+if (!existing) {
     const db = openDb(dbFile);
     const u = createUser(db, { name: 'rehearsal', password: 'correct horse battery', admin: true });
     const header = { user_name: 'Sam', character_name: 'Robin', chat_metadata: { continuumNext: { v: 1, enabled: true, turns: { k1: { ops: [{ op: 'clock.advance', minutes: 14, src: 'user' }], tracked: true } }, review: [] } } };
@@ -60,7 +68,9 @@ const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000
 function fingerprint(file) {
     const db = new DatabaseSync(file, { readOnly: true });
     try {
-        const rows = t => db.prepare(`SELECT * FROM ${t} ORDER BY 1`).all().map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Uint8Array ? `sha256:${sha(v)}` : v])));
+        // A start marks jobs that were running when the copy was made as cut off: their status columns are not compared.
+        const VOLATILE = { jobs: ['status', 'finished', 'lease_until', 'seen'] };
+        const rows = t => db.prepare(`SELECT * FROM ${t} ORDER BY 1`).all().map(r => { for (const k of VOLATILE[t] ?? []) delete r[k]; return r; }).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Uint8Array ? `sha256:${sha(v)}` : v])));
         const parts = {};
         for (const t of ['users', 'chats', 'messages', 'images', 'jobs']) parts[t] = rows(t);
         return { hash: sha(JSON.stringify(parts)), counts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.length])) };
