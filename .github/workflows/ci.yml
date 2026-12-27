@@ -1,0 +1,19 @@
+# Inactive until the repository has a remote and the owner approves it. Mirrors tools/ci.sh.
+name: ci
+on: [push, pull_request]
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .node-version, cache: npm }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint:imports
+      - run: npm test
+      - run: npx --workspace @cn2/web playwright install --with-deps chromium
+      - run: npm run --workspace @cn2/web test:e2e
+      - run: python -I tools/verify-kit.py
