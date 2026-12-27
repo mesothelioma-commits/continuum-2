@@ -211,16 +211,15 @@
           "id": "P02.3",
           "action": "Approve native session ownership, trust boundaries, offline behavior, reconnect and API versioning",
           "accept": "the app boots and plays with no SillyTavern directory, cookie, endpoint, SDK or plugin; decision record signed off",
-          "status": "blocked",
+          "status": "verified-offline",
           "evidence": [
             "decisions/ADR-0003-sessions-trust-and-api.md",
             "decisions/ADR-0002-standalone-app.md",
-            "evidence/P02/P02.2.md"
+            "evidence/P02/P02.2.md",
+            "evidence/P02/spike-ui.txt"
           ],
-          "blockers": [
-            "owner sign-off of ADR-0003"
-          ],
-          "commit": null
+          "blockers": [],
+          "commit": "d91f14a9cdaed81c144ef72969a81ef0396c5ddb"
         },
         {
           "id": "P02.4",
