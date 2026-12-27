@@ -1,0 +1,535 @@
+{
+  "module": "scene",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "scene",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the scene moves to the bedroom, and Robin comes along",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "scene.set",
+          "schema": 1,
+          "payload": {
+            "place": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "scene.set",
+          "schema": 1,
+          "payload": {
+            "place": "Bedroom",
+            "summary": "Getting ready for bed"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "scene.changed",
+            "data": {
+              "place": "scene-4",
+              "summary": "Getting ready for bed"
+            }
+          },
+          {
+            "type": "place.entered",
+            "data": {
+              "actor": "scene-1",
+              "place": "scene-4",
+              "from": "scene-3"
+            }
+          },
+          {
+            "type": "place.entered",
+            "data": {
+              "actor": "scene-2",
+              "place": "scene-4",
+              "from": "scene-3"
+            }
+          }
+        ],
+        "affected": [
+          "scene-1",
+          "scene-2",
+          "scene-4"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "scene-1": {
+                "id": "scene-1",
+                "name": "Sam"
+              },
+              "scene-2": {
+                "id": "scene-2",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "scene-3": {
+                "id": "scene-3",
+                "name": "Lounge",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              },
+              "scene-4": {
+                "id": "scene-4",
+                "name": "Bedroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "scene-1": "scene-4",
+              "scene-2": "scene-4"
+            },
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": "scene-4",
+            "summary": "Getting ready for bed",
+            "player": "scene-1",
+            "origin": {
+              "scene-2": "scene-3"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "no such place",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "scene.set",
+          "schema": 1,
+          "payload": {
+            "place": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "scene.set",
+          "schema": 1,
+          "payload": {
+            "place": "Attic"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.place"
+          }
+        ]
+      }
+    },
+    {
+      "name": "say something",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "scene.set",
+          "schema": 1,
+          "payload": {
+            "place": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "scene.set",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam is the player",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "scene.player_set",
+            "data": {
+              "actor": "scene-1"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "scene-1": {
+                "id": "scene-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "scene-1",
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot choose the player",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "where Robin first turned up",
+      "role": "system",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Shop",
+            "sort": "shop"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "scene.origin",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "place": "Shop"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "scene.origin_set",
+            "data": {
+              "actor": "scene-1",
+              "place": "scene-2"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "scene-1": {
+                "id": "scene-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "scene-2": {
+                "id": "scene-2",
+                "name": "Shop",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "shop",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {
+              "scene-1": "scene-2"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

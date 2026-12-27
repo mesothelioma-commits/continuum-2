@@ -3,7 +3,7 @@
 // renders them again and fails on any difference, so a definition cannot drift from its documentation or its
 // recorded behaviour without someone regenerating both on purpose.
 import { z } from 'zod';
-import { changeBundle, plan, type Catalog, type Example, type ModuleDef, type Operation, type Problem } from '@cn2/core';
+import { changeBundle, plan, satisfies, type Catalog, type Example, type ModuleDef, type Operation, type Problem } from '@cn2/core';
 
 export const FixtureResult = z.discriminatedUnion('ok', [
     z.strictObject({ ok: z.literal(true), events: z.array(z.strictObject({ type: z.string(), data: z.unknown() })), affected: z.array(z.string()), world: z.record(z.string(), z.unknown()) }),
@@ -15,10 +15,26 @@ export const FixtureExample = z.strictObject({
 export const FixtureFile = z.strictObject({ module: z.string(), version: z.string(), bundle: z.array(z.strictObject({ id: z.string(), version: z.string() })), examples: z.array(FixtureExample) });
 export type FixtureFile = z.infer<typeof FixtureFile>;
 
-/** The bundle an example runs in: the base bundle with this module's version swapped in. */
+/**
+ * The bundle an example runs in: the base bundle with this module's version swapped in, and each module it requires
+ * (or names as optional and the base has) at the newest catalog version its range allows, so the examples of a module
+ * that needs newer neighbours still run. Modules in the bundle never change version otherwise.
+ */
 export function exampleBundle(cat: Catalog, def: ModuleDef) {
-    const others = cat.base.filter(e => e.id !== def.id).map(e => ({ id: e.id, version: e.version }));
-    return [...others, { id: def.id, version: def.version }].sort((a, b) => a.id.localeCompare(b.id));
+    const out = new Map(cat.base.filter(e => e.id !== def.id).map(e => [e.id, e.version]));
+    out.set(def.id, def.version);
+    for (let changed = true, n = 0; changed && n < 20; n++) {
+        changed = false;
+        for (const [id, version] of [...out]) {
+            const d = cat.get(id, version)!;
+            for (const [dep, range] of [...Object.entries(d.requires ?? {}), ...Object.entries(d.optional ?? {}).filter(([k]) => out.has(k))]) {
+                if (out.has(dep) && satisfies(out.get(dep)!, range)) continue;
+                const best = cat.versions(dep).filter(v => satisfies(v, range)).at(-1);
+                if (best && best !== out.get(dep)) { out.set(dep, best); changed = true; }
+            }
+        }
+    }
+    return [...out].map(([id, version]) => ({ id, version })).sort((a, b) => a.id.localeCompare(b.id));
 }
 
 /** Run one example from an empty world with deterministic ids. Setup must succeed; the operations' result is recorded. */

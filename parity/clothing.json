@@ -1,0 +1,1470 @@
+{
+  "family": "clothing",
+  "ops": [
+    "wear.set",
+    "wear.off",
+    "outfit.prefer",
+    "outfit.config",
+    "outfit.pick",
+    "outfit.tried",
+    "outfit.shown"
+  ],
+  "scenarios": [
+    {
+      "name": "layers: the most covering one wins; open fronts and sheer fabric show",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Laundry",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Laundry",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Lace bra",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lace bra",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Jeans",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jeans",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "White shirt",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "White shirt",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "wear.set",
+            "item": "White shirt",
+            "open": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.wear",
+              "schema": 1,
+              "payload": {
+                "item": "White shirt",
+                "open": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "wear.set",
+            "item": "White shirt",
+            "sheer": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.wear",
+              "schema": 1,
+              "payload": {
+                "item": "White shirt",
+                "sheer": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "wear.set",
+            "item": "Jeans",
+            "covers": [
+              "legs"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.wear",
+              "schema": 1,
+              "payload": {
+                "item": "Jeans",
+                "covers": [
+                  "legs"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "wear.set",
+            "item": "Jeans",
+            "covers": [
+              "tail"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.wear",
+              "schema": 1,
+              "payload": {
+                "item": "Jeans",
+                "covers": [
+                  "tail"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "wear.set",
+            "item": "Jeans",
+            "covers": null
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.wear",
+              "schema": 1,
+              "payload": {
+                "item": "Jeans",
+                "covers": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "White shirt",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "White shirt",
+                "to": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Lace bra",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Lace bra",
+                "to": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Jeans",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Jeans",
+                "to": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the last thing off: known to be naked",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 180
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 180
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 120
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 120
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "after four hours, unknown again",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Socks",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Socks",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Socks",
+            "at": "Laundry"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Socks",
+                "to": {
+                  "kind": "place",
+                  "ref": "Laundry"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "put away in another room: says nothing about what Robin has on",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "into the shower: everything off but what is kept",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bathroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bathroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bathroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bathroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Robe",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Robe",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Gold earrings",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Gold earrings",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Slippers",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Slippers",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "wear.off",
+            "who": "Robin",
+            "keep": [
+              "earrings"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clothing.strip",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "keep": [
+                  "earrings"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "wear.off",
+            "who": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.strip",
+              "schema": 1,
+              "payload": {
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "wear.off",
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.strip",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Towel",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Towel",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "dress"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a model dressing someone takes off what each piece replaces; a hand edit layers freely",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Blue shirt",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Blue shirt",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Red shirt",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Red shirt",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Towel",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Towel",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Red shirt",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Red shirt",
+                "to": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Blue shirt",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Blue shirt",
+                "to": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Blue shirt",
+            "wornBy": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Blue shirt",
+                "to": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "dress"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "outfit picks: chosen by the outfit writer or by hand, shown by the story",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Wardrobe",
+            "parent": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Wardrobe",
+                "parent": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Kim",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Kim"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Kim",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Black dress",
+            "at": "Wardrobe",
+            "owner": "Kim",
+            "kind": "clothing"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Black dress",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Wardrobe"
+                },
+                "owner": "Kim",
+                "sort": "clothing"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outfit.config",
+            "on": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.config",
+              "schema": 1,
+              "payload": {
+                "on": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outfit.config",
+            "auto": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clothing.config",
+              "schema": 1,
+              "payload": {
+                "auto": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outfit.prefer",
+            "who": "Kim",
+            "home": "lingerie"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.prefer",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "home": "lingerie"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "prefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.prefer",
+            "who": "Kim",
+            "home": []
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.prefer",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "home": []
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outfit.prefer",
+            "who": "Kim",
+            "home": [
+              "silk"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clothing.prefer",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "home": [
+                  "silk"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outfit.prefer",
+            "who": "Kim",
+            "home": [
+              "silk, satin"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.prefer",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "home": [
+                  "silk, satin"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a list, or words with commas",
+          "expect": "ok",
+          "observe": [
+            "prefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.pick",
+            "who": "Kim",
+            "wear": [
+              {
+                "name": "Grey cardigan"
+              },
+              {
+                "item": "Black dress"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.pick",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "wear": [
+                  {
+                    "name": "Grey cardigan"
+                  },
+                  {
+                    "item": "Black dress"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "outfits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.pick",
+            "who": "Kim",
+            "wear": [
+              {
+                "name": "Jeans"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.pick",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "wear": [
+                  {
+                    "name": "Jeans"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Kim has clothes on",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outfit.pick",
+            "who": "Kim",
+            "wear": [],
+            "replace": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.pick",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "wear": [],
+                "replace": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outfit.pick",
+            "who": "Kim",
+            "wear": [
+              {
+                "name": "Jeans"
+              }
+            ],
+            "replace": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clothing.pick",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "wear": [
+                  {
+                    "name": "Jeans"
+                  }
+                ],
+                "replace": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outfit.shown",
+            "item": "Black dress"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "clothing.shown",
+              "schema": 1,
+              "payload": {
+                "item": "Black dress"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "wear.set",
+            "item": "Grey cardigan",
+            "open": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.wear",
+              "schema": 1,
+              "payload": {
+                "item": "Grey cardigan",
+                "open": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the story said how it is worn: no longer only a pick",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.pick",
+            "who": "Kim",
+            "wear": [
+              {
+                "name": "Pyjamas"
+              }
+            ],
+            "replace": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.pick",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "wear": [
+                  {
+                    "name": "Pyjamas"
+                  }
+                ],
+                "replace": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.tried",
+            "who": "Kim"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.tried",
+              "schema": 1,
+              "payload": {
+                "who": "Kim"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outfits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.tried",
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.tried",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outfit.pick",
+            "who": "Kim",
+            "naked": true,
+            "replace": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.pick",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "naked": true,
+                "replace": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.pick",
+            "who": "Kim",
+            "wear": [
+              {
+                "name": "Tank top"
+              },
+              {
+                "name": "Shorts"
+              }
+            ],
+            "replace": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.pick",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "wear": [
+                  {
+                    "name": "Tank top"
+                  },
+                  {
+                    "name": "Shorts"
+                  }
+                ],
+                "replace": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Black dress",
+            "wornBy": "Kim"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Black dress",
+                "to": {
+                  "kind": "worn",
+                  "ref": "Kim"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a dress the story puts on replaces the picks it covers",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "dress"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outfit.shown",
+            "item": "Lost sock"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clothing.shown",
+              "schema": 1,
+              "payload": {
+                "item": "Lost sock"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

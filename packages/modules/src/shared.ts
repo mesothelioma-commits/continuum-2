@@ -22,3 +22,11 @@ export function findOne<T extends { id: string; name: string }>(records: Readonl
 }
 
 export const without = <T>(r: Readonly<Record<string, T>>, key: string): Record<string, T> => { const c = { ...r }; delete c[key]; return c; };
+
+/** A refusal outcome, for plans. */
+export const no = (field: string, message: string, code: Refusal['code'] = 'refused', candidates?: readonly Candidate[]): { refuse: Refusal } =>
+    ({ refuse: { code, field, message, ...(candidates ? { candidates } : {}) } });
+/** Free text of at most `max` characters, trimmed; empty allowed. */
+export const Text = (max: number) => z.string().trim().max(max);
+/** Names compare without case or surrounding space. */
+export const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

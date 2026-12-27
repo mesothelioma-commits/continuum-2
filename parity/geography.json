@@ -1,0 +1,1422 @@
+{
+  "family": "geography",
+  "ops": [
+    "place.add",
+    "place.set",
+    "place.remove",
+    "door.set",
+    "map.set"
+  ],
+  "scenarios": [
+    {
+      "name": "places inside places, with sorts, seats, reach and places not yet found",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bayside",
+            "kind": "city"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bayside",
+                "sort": "city"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbor View 804",
+            "parent": "Bayside",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbor View 804",
+                "parent": "Bayside",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "parent": "Harbor View 804"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "parent": "Harbor View 804"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Harbor View 804"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Harbor View 804"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Nightstand",
+            "parent": "Bedroom",
+            "kind": "furniture"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Nightstand",
+                "parent": "Bedroom",
+                "sort": "furniture"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbor Gym",
+            "parent": "Bayside"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbor Gym",
+                "parent": "Bayside"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two places cannot share a name",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bedroom",
+            "detail": "Blue walls",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Bedroom",
+                "detail": "Blue walls",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "places"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Harbor View 804",
+            "parent": "Nightstand"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Harbor View 804",
+                "parent": "Nightstand"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a flat cannot go inside its own nightstand",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bed",
+            "parent": "Bedroom",
+            "seats": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bed",
+                "parent": "Bedroom",
+                "seats": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bed",
+            "reach": [
+              "Nightstand"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Bed",
+                "reach": [
+                  "Nightstand"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bed",
+            "seats": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Bed",
+                "seats": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bed",
+            "reach": [
+              "Bed"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Bed",
+                "reach": [
+                  "Bed"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bed",
+            "seats": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Bed",
+                "seats": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Attic",
+            "parent": "Harbor View 804",
+            "discovered": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Attic",
+                "parent": "Harbor View 804",
+                "hidden": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Kitchen",
+            "name": "Galley",
+            "parent": "Bayside"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen",
+                "name": "Galley",
+                "parent": "Bayside"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "places"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Cellar",
+            "name": "Basement"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Cellar",
+                "name": "Basement"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "removing a place: nobody may be in it; what is in it moves up; its doors go",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hall",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hall",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Closet",
+            "parent": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Closet",
+                "parent": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Shelf",
+            "parent": "Closet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Shelf",
+                "parent": "Closet"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box",
+            "at": "Closet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Closet"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Closet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Closet"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.remove",
+            "place": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.remove",
+              "schema": 1,
+              "payload": {
+                "place": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "someone is still there",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.remove",
+            "place": "Closet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.remove",
+              "schema": 1,
+              "payload": {
+                "place": "Closet"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "places",
+            "doors",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.remove",
+            "place": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.remove",
+              "schema": 1,
+              "payload": {
+                "place": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "places"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.remove",
+            "place": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.remove",
+              "schema": 1,
+              "payload": {
+                "place": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "doors: made by hand, opened, shut and locked by tracking, never rebuilt by it",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hall",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hall",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "doors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Bedroom",
+            "state": "locked"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Bedroom",
+                "state": "locked"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Lounge",
+            "state": "open"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Lounge",
+                "state": "open"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "tracking cannot add a door",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Lounge",
+            "kind": "archway"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Lounge",
+                "kind": "archway"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Lounge",
+            "to": "Hall",
+            "state": "closed"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge",
+                "to": "Hall",
+                "state": "closed"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "an archway has nothing to shut",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Bedroom",
+            "kind": "window"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Bedroom",
+                "kind": "window"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Bedroom",
+            "see": "clear"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Bedroom",
+                "see": "clear"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Bedroom",
+            "see": "clear",
+            "sound": "blocks",
+            "name": "Bedroom door",
+            "state": "closed"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Bedroom",
+                "see": "clear",
+                "sound": "blocks",
+                "name": "Bedroom door",
+                "state": "closed"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "doors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Bedroom",
+            "state": "ajar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Bedroom",
+                "state": "ajar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Bedroom",
+            "remove": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Bedroom",
+                "remove": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Hall",
+            "to": "Attic"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Hall",
+                "to": "Attic"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Lounge",
+            "to": "Hall",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge",
+                "to": "Hall",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "doors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Lounge",
+            "to": "Hall",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge",
+                "to": "Hall",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "the city map: districts, streets and traffic, by hand only",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Old Town",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Old Town",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbor",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbor",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "map.set",
+            "districts": {
+              "Old Town": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  10
+                ]
+              ]
+            },
+            "streets": [
+              {
+                "name": "High Street",
+                "path": [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    10,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "traffic": "light"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.map",
+              "schema": 1,
+              "payload": {
+                "districts": {
+                  "Old Town": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      10,
+                      0
+                    ],
+                    [
+                      10,
+                      10
+                    ]
+                  ]
+                },
+                "streets": [
+                  {
+                    "name": "High Street",
+                    "path": [
+                      [
+                        0,
+                        5
+                      ],
+                      [
+                        10,
+                        5
+                      ]
+                    ]
+                  }
+                ],
+                "traffic": "light"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "map"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "map.set",
+            "traffic": "gridlock"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.map",
+              "schema": 1,
+              "payload": {
+                "traffic": "gridlock"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "map.set",
+            "districts": {
+              "Harbor": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.map",
+              "schema": 1,
+              "payload": {
+                "districts": {
+                  "Harbor": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      1
+                    ]
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "map.set",
+            "districts": {
+              "Nowhere": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.map",
+              "schema": 1,
+              "payload": {
+                "districts": {
+                  "Nowhere": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "map.set",
+            "traffic": "heavy"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "place.map",
+              "schema": 1,
+              "payload": {
+                "traffic": "heavy"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "map.set",
+            "streets": [
+              {
+                "path": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "kind": "lane"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.map",
+              "schema": 1,
+              "payload": {
+                "streets": [
+                  {
+                    "path": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        2,
+                        2
+                      ]
+                    ],
+                    "kind": "lane"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 silently turned an unknown street kind into \"street\"; v2 refuses the unknown value (a field is never silently replaced)",
+          "v2expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "map.set",
+            "districts": {
+              "Harbor": [
+                [
+                  0.123,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "streets": [
+              {
+                "path": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ]
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.map",
+              "schema": 1,
+              "payload": {
+                "districts": {
+                  "Harbor": [
+                    [
+                      0.123,
+                      0
+                    ],
+                    [
+                      5,
+                      0
+                    ],
+                    [
+                      5,
+                      5
+                    ]
+                  ]
+                },
+                "streets": [
+                  {
+                    "path": [
+                      [
+                        1,
+                        1
+                      ],
+                      [
+                        2,
+                        2
+                      ]
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "map"
+          ]
+        }
+      ]
+    }
+  ]
+}

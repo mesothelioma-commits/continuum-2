@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { stateAt, worldView } from '@cn2/application';
+import { moduleCatalog, stateAt, worldView } from '@cn2/application';
 import { openStore, portsOf } from '@cn2/persistence';
 
 /** Sorted-key JSON, so two states compare equal exactly when their contents do. */
@@ -76,7 +76,9 @@ test('P05.5 gate: install, update, disable and roll back a dependency chain atom
         const s = await signIn(b.base, 'Alex');
         const A: Tab = { base: () => b.base, ...s }, B: Tab = { base: () => b.base, ...s };
         const cat = (await api(A, 'GET', '/modules')).body;
-        assert.deepEqual(cat.modules.map((m: any) => `${m.id}@${m.version}`).sort(), ['actor@1.0.0', 'clock@1.0.0', 'item@1.0.0', 'place@1.0.0', 'place@1.1.0']);
+        const listed = cat.modules.map((m: any) => `${m.id}@${m.version}`).sort();
+        assert.deepEqual(listed, moduleCatalog().modules.map(m => `${m.id}@${m.version}`).sort(), 'the server offers this build\'s catalog');
+        for (const m of ['actor@1.0.0', 'clock@1.0.0', 'item@1.0.0', 'place@1.0.0', 'place@1.1.0']) assert.ok(listed.includes(m), `${m} stays available`);
         const story = (await api(A, 'POST', '/stories', { title: 'Chain', template: 'bare' })).body;
         const mods = (t: Tab, body: object) => api(t, 'POST', `/stories/${story.id}/modules`, { commandId: crypto.randomUUID(), ...body });
         const cmd = (t: Tab, expectedHead: string, ops: unknown[]) => api(t, 'POST', `/stories/${story.id}/commands`, { commandId: crypto.randomUUID(), expectedHead, ops });

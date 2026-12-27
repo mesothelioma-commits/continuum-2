@@ -42,3 +42,26 @@ A module is a `ModuleDef` in `packages/modules/src` (see `clock.ts`, `actor.ts`,
 A story runs a bundle of module versions. New stories and every history recorded before P05 run the base bundle (actor, clock, item and place 1.0.0). The owner installs, updates, disables or rolls back modules; each change resolves the whole new bundle first and is one history event, so it can be undone like any other. Disabling keeps the module's records; enabling it again restores them, migrated to the version installed. Each event is replayed with the versions in force at its position, so a released version never changes behaviour: a change is a new version with a migration up and down.
 
 To add or change a module: write the definition with examples (each command needs at least one), add it to the catalog, run `npm run gen:modules -- --write` to regenerate `docs/modules/OPERATIONS.md` and `fixtures/modules/`, review the diff, and commit both. `npm run check` and CI fail when the definitions and those files disagree, and probe every operation with an unknown field, an explicit null, a wrong schema version and an extra top-level field. Modules never import each other's files (`tools/check-boundaries.mjs`); they are pure like `packages/core`.
+
+## As built (P06.1)
+
+Gameplay modules rebuilt from the legacy engine so far:
+
+| Module | Version | Does | Legacy operations |
+| --- | --- | --- | --- |
+| place | 1.2.0 | Places inside places, with a sort (room, apartment, city), a description, seats, arm's reach and places the player has not found; doors (open, shut, locked; see-through; sound); the city map | place.add, place.set, place.remove, door.set, map.set |
+| scene | 1.0.0 | Where the story is, what is happening, who the player is; moving on brings along whoever was there with the player (staff stay at work) | scene.set |
+| posture | 1.0.0 | Pose, legs, facing and distance relative to someone, and the seat someone is on | pos.set |
+| item | 2.0.0 | Things carried, worn, in a place, or in or on another thing; counts, units, capacity; hands; lending; tentative outfit picks | item.add, item.move, item.set, item.lend, item.return, item.split, item.merge, item.remove |
+| clothing | 1.0.0 | What worn things cover and how, layer by layer; who is known to be naked; home-wear choices; outfit picks | wear.set, wear.off, outfit.prefer, outfit.config, outfit.pick, outfit.tried, outfit.shown |
+
+`packages/modules/src/space.ts` answers questions about space (can someone reach, see, hear or get to something; free hands and seats) from any module's selectors. It is not a module: plans ask it through their own reader, and the app through a reader over the whole world. Released versions keep their behaviour: place 1.0.0 and 1.1.0 and item 1.0.0 are still in the catalog, and each newer version migrates both ways. A module's examples run with the newest versions its dependencies allow (`exampleBundle` in `reference.ts`).
+
+Each rebuilt operation is proved against the frozen legacy engine, not only by its examples:
+
+1. Write the scenario: `tools/p06/scenarios/p06_1.py` writes `parity/<family>.json`. Each step names the legacy operation and the v2 operations that mean the same thing, who sends it, and what to observe (places, doors, people, things, clothing) or ask (reach, sight, hearing, the way through, hands, seats). A deliberate difference is written into the step (`differs`, with the reason and v2's outcome).
+2. Record the legacy side: `node tools/p06/legacy-record.mjs <reference checkout> --write` runs each step through Continuum Next 0.99.160 (the checkout must pass `tools/reference_guard.py`) and writes `fixtures/parity/<family>.json`. Without `--write` it checks the recordings are still what the legacy engine does.
+3. `packages/modules/test/parity.test.ts` (part of `npm test` and CI) runs each step through the v2 modules: accepted or refused as v1 did, the same observations by names, and every scenario's events replayed by the reducers alone give the same world. A scenario changed without recording it again fails.
+4. `python -I tools/p06/register.py --write` marks the operations parity-verified in `registers/operations.csv` (target command, model permission, tests, preserved or redesigned and why); it refuses an operation without both an accepted and a refused step.
+
+Never record again to make a failing v2 step pass: change v2, or write the difference into the scenario with the reason.

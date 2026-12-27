@@ -1,0 +1,881 @@
+{
+  "module": "place",
+  "version": "1.2.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a bedroom in a flat",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Flat 4",
+            "sort": "apartment"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom",
+            "parent": "Flat 4",
+            "sort": "room"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.created",
+            "data": {
+              "id": "place-2",
+              "name": "Bedroom",
+              "kind": "indoor",
+              "parent": "place-1",
+              "sort": "room",
+              "detail": ""
+            }
+          }
+        ],
+        "affected": [
+          "place-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "place-1": {
+                "id": "place-1",
+                "name": "Flat 4",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "apartment",
+                "detail": ""
+              },
+              "place-2": {
+                "id": "place-2",
+                "name": "Bedroom",
+                "kind": "indoor",
+                "parent": "place-1",
+                "sort": "room",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "two places cannot share a name",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "kitchen"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.name"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a flat cannot go inside its own room",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Flat 4"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom",
+            "parent": "Flat 4"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.update",
+          "schema": 1,
+          "payload": {
+            "place": "Flat 4",
+            "parent": "Bedroom"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.parent"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a sofa that seats three, within reach of the coffee table",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Coffee table",
+            "parent": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Sofa",
+            "parent": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.update",
+          "schema": 1,
+          "payload": {
+            "place": "Sofa",
+            "seats": 3,
+            "reach": [
+              "Coffee table"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.changed",
+            "data": {
+              "id": "place-3",
+              "name": "Sofa",
+              "kind": "indoor",
+              "parent": "place-1",
+              "sort": "",
+              "detail": "",
+              "seats": 3,
+              "reach": [
+                "place-2"
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "place-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "place-1": {
+                "id": "place-1",
+                "name": "Lounge",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              },
+              "place-2": {
+                "id": "place-2",
+                "name": "Coffee table",
+                "kind": "indoor",
+                "parent": "place-1",
+                "sort": "",
+                "detail": ""
+              },
+              "place-3": {
+                "id": "place-3",
+                "name": "Sofa",
+                "kind": "indoor",
+                "parent": "place-1",
+                "sort": "",
+                "detail": "",
+                "seats": 3,
+                "reach": [
+                  "place-2"
+                ]
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "remove a place nobody is in",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Shed"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.remove",
+          "schema": 1,
+          "payload": {
+            "place": "Shed"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.removed",
+            "data": {
+              "id": "place-1"
+            }
+          }
+        ],
+        "affected": [
+          "place-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "not while someone is there",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Shed"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Shed"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.remove",
+          "schema": 1,
+          "payload": {
+            "place": "Shed"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.place"
+          }
+        ]
+      }
+    },
+    {
+      "name": "walk into the kitchen",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Kitchen"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.entered",
+            "data": {
+              "actor": "place-1",
+              "place": "place-2",
+              "from": null
+            }
+          }
+        ],
+        "affected": [
+          "place-1",
+          "place-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "place-1": {
+                "id": "place-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "place-2": {
+                "id": "place-2",
+                "name": "Kitchen",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "place-1": "place-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a bedroom door, then locked",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hall"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.door",
+          "schema": 1,
+          "payload": {
+            "place": "Hall",
+            "to": "Bedroom"
+          }
+        },
+        {
+          "kind": "place.door",
+          "schema": 1,
+          "payload": {
+            "place": "Hall",
+            "to": "Bedroom",
+            "state": "locked"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.door_set",
+            "data": {
+              "id": "hall-bedroom",
+              "a": "place-1",
+              "b": "place-2",
+              "name": "Hall – Bedroom",
+              "kind": "door",
+              "state": "closed",
+              "see": "opaque",
+              "sound": "muffled"
+            }
+          },
+          {
+            "type": "place.door_set",
+            "data": {
+              "id": "hall-bedroom",
+              "a": "place-1",
+              "b": "place-2",
+              "name": "Hall – Bedroom",
+              "kind": "door",
+              "state": "locked",
+              "see": "opaque",
+              "sound": "muffled"
+            }
+          }
+        ],
+        "affected": [
+          "place-1",
+          "place-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "place-1": {
+                "id": "place-1",
+                "name": "Hall",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              },
+              "place-2": {
+                "id": "place-2",
+                "name": "Bedroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {
+              "hall-bedroom": {
+                "id": "hall-bedroom",
+                "a": "place-1",
+                "b": "place-2",
+                "name": "Hall – Bedroom",
+                "kind": "door",
+                "state": "locked",
+                "see": "opaque",
+                "sound": "muffled"
+              }
+            },
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot add a door",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hall"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bedroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.door",
+          "schema": 1,
+          "payload": {
+            "place": "Hall",
+            "to": "Bedroom",
+            "state": "open"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.to"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an archway has nothing to shut",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hall"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.door",
+          "schema": 1,
+          "payload": {
+            "place": "Hall",
+            "to": "Lounge",
+            "kind": "archway",
+            "state": "closed"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.state"
+          }
+        ]
+      }
+    },
+    {
+      "name": "draw a district and a street",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Old Town",
+            "sort": "district"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.map",
+          "schema": 1,
+          "payload": {
+            "districts": {
+              "Old Town": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  10,
+                  0
+                ],
+                [
+                  10,
+                  10
+                ]
+              ]
+            },
+            "streets": [
+              {
+                "name": "High Street",
+                "path": [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    10,
+                    5
+                  ]
+                ]
+              }
+            ],
+            "traffic": "light"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.mapped",
+            "data": {
+              "districts": {
+                "place-1": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    10,
+                    0
+                  ],
+                  [
+                    10,
+                    10
+                  ]
+                ]
+              },
+              "streets": [
+                {
+                  "name": "High Street",
+                  "path": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      10,
+                      5
+                    ]
+                  ],
+                  "kind": "street"
+                }
+              ],
+              "traffic": "light"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "place-1": {
+                "id": "place-1",
+                "name": "Old Town",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "district",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": {
+              "districts": {
+                "place-1": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    10,
+                    0
+                  ],
+                  [
+                    10,
+                    10
+                  ]
+                ]
+              },
+              "streets": [
+                {
+                  "name": "High Street",
+                  "path": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      10,
+                      5
+                    ]
+                  ],
+                  "kind": "street"
+                }
+              ],
+              "traffic": "light"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a district needs three points",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Old Town"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.map",
+          "schema": 1,
+          "payload": {
+            "districts": {
+              "Old Town": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.districts.Old Town"
+          }
+        ]
+      }
+    }
+  ]
+}

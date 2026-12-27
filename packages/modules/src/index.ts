@@ -5,10 +5,16 @@ import { defineCatalog, runtime, type Bundle, type LegacyWorldOp, type ModuleEve
 import { actor } from './actor.ts';
 import { clock } from './clock.ts';
 import { item } from './item.ts';
+import { item200 } from './item200.ts';
 import { place100, place110 } from './place.ts';
+import { place120 } from './place120.ts';
+import { posture } from './posture.ts';
+import { scene } from './scene.ts';
+import { clothing } from './clothing.ts';
 import { op } from './shared.ts';
 
-export { actor, clock, item, place100, place110, op };
+export { actor, clock, item, item200, place100, place110, place120, posture, scene, clothing, op };
+export * as space from './space.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
 
 /** What every history ran before modules could be chosen, and what new stories start with. */
@@ -29,7 +35,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, actor, place100, place110, item], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, actor, place100, place110, place120, item, item200, posture, scene, clothing], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [
@@ -52,5 +58,6 @@ export function worldView(state: State): WorldView {
     const placeOf = (id: string) => sel<string | null>('place', 'placeOf', id) ?? null;
     const actors = (sel<Array<{ id: string; name: string }>>('actor', 'all') ?? []).map((a): WorldEntity => ({ id: a.id, kind: 'actor', name: a.name, holder: null, place: placeOf(a.id) }));
     const items = (sel<Array<{ id: string; name: string; holder: { id: string } | null }>>('item', 'all') ?? []).map((i): WorldEntity => ({ id: i.id, kind: 'item', name: i.name, holder: i.holder?.id ?? null, place: null }));
-    return { minute: sel<number>('clock', 'now'), entities: [...actors, ...items], places: sel<Array<{ id: string; name: string; kind?: string }>>('place', 'all') ?? [] };
+    const places = (sel<Array<{ id: string; name: string; kind?: string }>>('place', 'all') ?? []).map(p => ({ id: p.id, name: p.name, ...(p.kind ? { kind: p.kind } : {}) }));
+    return { minute: sel<number>('clock', 'now'), entities: [...actors, ...items], places };
 }

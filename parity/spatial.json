@@ -1,0 +1,2112 @@
+{
+  "family": "spatial",
+  "ops": [
+    "scene.set",
+    "pos.set"
+  ],
+  "scenarios": [
+    {
+      "name": "the scene moves on and brings along whoever was there with the player; staff stay at their work",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Town",
+            "kind": "city"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Town",
+                "sort": "city"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat 4",
+            "parent": "Town",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat 4",
+                "parent": "Town",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge",
+            "parent": "Flat 4",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge",
+                "parent": "Flat 4",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Flat 4",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Flat 4",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Ink Studio",
+            "parent": "Town",
+            "kind": "studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Ink Studio",
+                "parent": "Town",
+                "sort": "studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Ink Studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Ink Studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "scene"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Bedroom",
+            "summary": "Getting ready to go out"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bedroom",
+                "summary": "Getting ready to go out"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people",
+            "scene"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Ink Studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Ink Studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Ink Studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Ink Studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Ink Studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Ink Studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Jo works at the studio and stays",
+          "expect": "ok",
+          "observe": [
+            "people",
+            "scene"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "summary": "Back home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "summary": "Back home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "scene"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "scene"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Bedroom"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bedroom",
+                "carry": false
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "people",
+            "scene"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "summary": [
+              "a",
+              "list"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "summary": [
+                  "a",
+                  "list"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a summary is text",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Nowhere Land"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Nowhere Land"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 made up a place for an unknown name (and moved everyone into it); v2 refuses it: create the place first, in the same batch",
+          "v2expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "the player finds hidden places by going there",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Old House",
+            "kind": "house",
+            "discovered": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Old House",
+                "sort": "house",
+                "hidden": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Cellar",
+            "parent": "Old House",
+            "discovered": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Cellar",
+                "parent": "Old House",
+                "hidden": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Street",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Cellar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Cellar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "places"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Cellar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Cellar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "places"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "poses, seats and positions relative to others",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Sofa",
+            "parent": "Lounge",
+            "seats": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Sofa",
+                "parent": "Lounge",
+                "seats": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Coffee table",
+            "parent": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Coffee table",
+                "parent": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Armchair",
+            "parent": "Lounge",
+            "seats": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Armchair",
+                "parent": "Lounge",
+                "seats": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Garden"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Garden"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Kim",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Kim"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Kim",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Lee",
+            "location": "Garden"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Lee"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Lee",
+                "to": "Garden"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Robin",
+            "seat": "Sofa"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "seat": "Sofa"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Sam",
+            "seat": "Sofa",
+            "to": "Robin",
+            "facing": "toward",
+            "distance": "close"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "seat": "Sofa",
+                "to": "Robin",
+                "facing": "toward",
+                "distance": "close"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Kim",
+            "seat": "Sofa"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "seat": "Sofa"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the sofa seats two",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Kim",
+            "pose": "floating"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "pose": "floating"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Kim",
+            "to": "Lee"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "to": "Lee"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Kim",
+            "to": "Kim"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "to": "Kim"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Robin",
+            "pose": "standing"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "pose": "standing"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ],
+          "ask": [
+            {
+              "q": "seats",
+              "place": "Sofa"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Kim",
+            "pose": "kneeling",
+            "seat": "Armchair"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "pose": "kneeling",
+                "seat": "Armchair"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Kim",
+            "seat": "Armchair",
+            "legs": "crossed"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Kim",
+                "seat": "Armchair",
+                "legs": "crossed"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ],
+          "ask": [
+            {
+              "q": "seats",
+              "place": "Armchair"
+            },
+            {
+              "q": "seats",
+              "place": "Coffee table"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Kim",
+            "to": "Garden"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Kim",
+                "to": "Garden"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Sam",
+            "to": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Lee",
+            "seat": "Sofa"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Lee",
+                "seat": "Sofa"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Lee",
+            "pose": "lying down",
+            "legs": "tucked"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Lee",
+                "pose": "lying down",
+                "legs": "tucked"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Lee",
+            "pose": "",
+            "legs": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Lee",
+                "pose": "",
+                "legs": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reach, sight, hearing and the way through doors",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bayside",
+            "kind": "city"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bayside",
+                "sort": "city"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbor View 804",
+            "parent": "Bayside",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbor View 804",
+                "parent": "Bayside",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "parent": "Harbor View 804"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "parent": "Harbor View 804"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Harbor View 804"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Harbor View 804"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Nightstand",
+            "parent": "Bedroom",
+            "kind": "furniture"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Nightstand",
+                "parent": "Bedroom",
+                "sort": "furniture"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbor Gym",
+            "parent": "Bayside"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbor Gym",
+                "parent": "Bayside"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Kitchen",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jordan",
+            "location": "Harbor Gym"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jordan"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jordan",
+                "to": "Harbor Gym"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Phone",
+            "at": "Nightstand"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Phone",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Nightstand"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Bag",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bag",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Keys",
+            "in": "Bag"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Keys",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Bag"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Mug",
+            "at": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Mug",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "reach",
+              "who": "Robin",
+              "item": "Phone"
+            },
+            {
+              "q": "reach",
+              "who": "Robin",
+              "item": "Keys"
+            },
+            {
+              "q": "reach",
+              "who": "Sam",
+              "item": "Mug"
+            },
+            {
+              "q": "reach",
+              "who": "Sam",
+              "item": "Phone"
+            },
+            {
+              "q": "reach",
+              "who": "Jordan",
+              "item": "Phone"
+            },
+            {
+              "q": "see",
+              "who": "Sam",
+              "target": "Robin"
+            },
+            {
+              "q": "see",
+              "who": "Sam",
+              "target": "Keys"
+            },
+            {
+              "q": "see",
+              "who": "Robin",
+              "target": "Phone"
+            },
+            {
+              "q": "hear",
+              "who": "Sam",
+              "other": "Robin"
+            },
+            {
+              "q": "hear",
+              "who": "Sam",
+              "other": "Jordan"
+            },
+            {
+              "q": "go",
+              "who": "Sam",
+              "to": "Bedroom"
+            },
+            {
+              "q": "go",
+              "who": "Jordan",
+              "to": "Kitchen"
+            },
+            {
+              "q": "hands",
+              "who": "Robin"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Kitchen",
+            "to": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "see",
+              "who": "Sam",
+              "target": "Robin"
+            },
+            {
+              "q": "hear",
+              "who": "Sam",
+              "other": "Robin"
+            },
+            {
+              "q": "go",
+              "who": "Sam",
+              "to": "Bedroom"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Kitchen",
+            "to": "Bedroom",
+            "state": "locked"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen",
+                "to": "Bedroom",
+                "state": "locked"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "go",
+              "who": "Sam",
+              "to": "Bedroom"
+            },
+            {
+              "q": "go",
+              "who": "Robin",
+              "to": "Kitchen"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Kitchen"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "differs": "v1 held this for Review in the tracker (src/extract.js spaceBlock: a locked door), not in the engine; v2 refuses it with the same reason",
+          "v2expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "back in the bedroom, where v2 kept Robin, so both worlds agree again",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Kitchen",
+            "to": "Bedroom",
+            "state": "open"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen",
+                "to": "Bedroom",
+                "state": "open"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "see",
+              "who": "Sam",
+              "target": "Robin"
+            },
+            {
+              "q": "hear",
+              "who": "Sam",
+              "other": "Robin"
+            },
+            {
+              "q": "go",
+              "who": "Sam",
+              "to": "Bedroom"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Kitchen",
+            "to": "Bedroom",
+            "state": "closed",
+            "see": "clear",
+            "sound": "blocks"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen",
+                "to": "Bedroom",
+                "state": "closed",
+                "see": "clear",
+                "sound": "blocks"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "see",
+              "who": "Sam",
+              "target": "Robin"
+            },
+            {
+              "q": "hear",
+              "who": "Sam",
+              "other": "Robin"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Kitchen",
+            "to": "Bedroom",
+            "kind": "window"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen",
+                "to": "Bedroom",
+                "kind": "window"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "go",
+              "who": "Sam",
+              "to": "Bedroom"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Bag",
+            "carriedBy": "Robin",
+            "hands": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Bag",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                },
+                "hands": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "hands",
+              "who": "Robin"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Bag",
+            "open": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Bag",
+                "open": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "see",
+              "who": "Robin",
+              "target": "Keys"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seated: only what is within arm's reach",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Sofa",
+            "parent": "Lounge",
+            "seats": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Sofa",
+                "parent": "Lounge",
+                "seats": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Coffee table",
+            "parent": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Coffee table",
+                "parent": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Shelf",
+            "parent": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Shelf",
+                "parent": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Sofa",
+            "reach": [
+              "Coffee table"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.update",
+              "schema": 1,
+              "payload": {
+                "place": "Sofa",
+                "reach": [
+                  "Coffee table"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Robin",
+            "seat": "Sofa"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "seat": "Sofa"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Remote",
+            "at": "Coffee table"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Remote",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Coffee table"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Book",
+            "at": "Shelf"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Book",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Shelf"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "reach",
+              "who": "Robin",
+              "item": "Remote"
+            },
+            {
+              "q": "reach",
+              "who": "Robin",
+              "item": "Book"
+            },
+            {
+              "q": "go",
+              "who": "Robin",
+              "to": "Shelf"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Remote",
+            "carriedBy": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Remote",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Book",
+            "carriedBy": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Book",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "differs": "v1 held this for Review in the tracker (src/extract.js spaceBlock: beyond the seat's reach), not in the engine; v2 refuses it with the same reason and plan",
+          "v2expect": "refused"
+        }
+      ]
+    }
+  ]
+}

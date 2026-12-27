@@ -1,0 +1,137 @@
+// P06 differential parity: every scenario in parity/<family>.json runs here through the v2 modules, step by step, and is
+// compared with what the frozen legacy engine (Continuum Next 0.99.160) did, as recorded in fixtures/parity/<family>.json
+// by tools/p06/legacy-record.mjs. Each step must be accepted or refused as v1 did it, unless the scenario records a
+// deliberate difference (differs, with the reason and the v2 outcome); each observation (places, doors, people, things,
+// clothing, answers to questions about space) must be equal, by names. A scenario edited without recording it again
+// fails, as does a family whose listed legacy operations are not all exercised. Each scenario's recorded events, replayed
+// by the reducers alone, must rebuild the world the plans produced.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
+import { changeBundle, plan, reduceEvent, runtime, type Bundle, type ModuleEvent, type Operation, type Role, type World } from '@cn2/core';
+import { CATALOG, space } from '../src/index.ts';
+
+const ROOT = new URL('../../../', import.meta.url);
+export const P06_BUNDLE: Bundle = [
+    { id: 'actor', version: '1.0.0' }, { id: 'clock', version: '1.0.0' }, { id: 'place', version: '1.2.0' }, { id: 'item', version: '2.0.0' },
+    { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.0.0' },
+];
+
+type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
+type Spec = { family: string; ops: string[]; scenarios: Array<{ name: string; steps: Step[] }> };
+type Recorded = { family: string; source: string; scenarios: string; recorded: Array<{ name: string; steps: Array<{ ok: boolean; code?: string; reason?: string; seen?: Record<string, unknown> }> }> };
+
+/** A reader over a whole world: every installed module's selectors. */
+export function readerOf(bundle: Bundle, world: World): space.Ask {
+    const rt = runtime(CATALOG, bundle);
+    return {
+        has: m => rt.active.has(m),
+        select: <T>(m: string, s: string, ...a: unknown[]): T => {
+            const x = rt.active.get(m);
+            if (!x) throw new Error(`module ${m} is not installed`);
+            return x.def.selectors[s]!(world[m], ...a) as T;
+        },
+    };
+}
+
+type Holder = { kind: string; id: string } | null;
+type Thing = { id: string; name: string; sort: string; detail: string; condition: string; owner: string | null; qty: number; unit?: string; capacity?: number; open?: boolean; holder: Holder; inHand?: number; pocketed?: true; lent?: { to: string; by: string }; tentative?: unknown };
+type PlaceRec = { id: string; name: string; parent: string | null; sort: string; detail: string; seats?: number; reach?: string[]; hidden?: true };
+const sortJson = <T>(xs: T[]) => xs.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+
+/** The same observation as tools/p06/legacy-record.mjs makes of the legacy state, made of the v2 world. */
+export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyArray<Record<string, string>>): Record<string, unknown> {
+    const actors = r.select<Array<{ id: string; name: string }>>('actor', 'all');
+    const aname = (id: string | null) => (id === null ? null : r.select<{ name: string } | null>('actor', 'get', id)?.name ?? `?${id}`);
+    const pname = (id: string | null) => (id === null ? null : r.select<{ name: string } | null>('place', 'get', id)?.name ?? `?${id}`);
+    const iname = (id: string) => r.select<{ name: string } | null>('item', 'get', id)?.name ?? `?${id}`;
+    const holder = (h: Holder) => (!h ? 'nowhere' : h.kind === 'place' ? `place:${pname(h.id)}` : h.kind === 'in' || h.kind === 'on' ? `${h.kind}:${iname(h.id)}` : `${h.kind}:${aname(h.id)}`);
+    const now = r.has('clock') ? r.select<number>('clock', 'now') : null;
+    const find = (table: Array<{ id: string; name: string }>, name: string) => table.find(x => x.name === name)?.id ?? '';
+    const OBSERVE: Record<string, () => unknown> = {
+        places: () => sortJson(r.select<PlaceRec[]>('place', 'all').map(p => ({
+            name: p.name, parent: pname(p.parent), sort: p.sort, ...(p.detail ? { detail: p.detail } : {}), ...(p.seats !== undefined ? { seats: p.seats } : {}),
+            ...(p.reach ? { reach: p.reach.map(x => pname(x)).sort() } : {}), ...(p.hidden ? { hidden: true } : {}),
+        }))),
+        doors: () => sortJson(r.select<Array<{ a: string; b: string; name: string; kind: string; state: string; see: string; sound: string }>>('place', 'doors').map(d => ({ between: [pname(d.a), pname(d.b)].sort(), name: d.name, kind: d.kind, state: d.state, see: d.see, sound: d.sound }))),
+        map: () => {
+            const m = r.select<{ districts: Record<string, unknown>; streets: unknown[]; traffic?: string } | null>('place', 'map');
+            return m ? { districts: Object.fromEntries(Object.entries(m.districts).map(([k, v]) => [pname(k), v])), streets: m.streets, ...(m.traffic ? { traffic: m.traffic } : {}) } : null;
+        },
+        people: () => Object.fromEntries(actors.map(a => {
+            const p = r.has('posture') ? r.select<Record<string, string> | null>('posture', 'get', a.id) ?? {} : {};
+            return [a.name, {
+                place: pname(r.select<string | null>('place', 'placeOf', a.id)),
+                ...Object.fromEntries(['pose', 'legs', 'facing', 'distance'].filter(k => p[k]).map(k => [k, p[k]])),
+                ...(p['to'] ? { to: aname(p['to']) } : {}), ...(p['seat'] ? { seat: pname(p['seat']) } : {}),
+            }];
+        })),
+        scene: () => ({ place: pname(r.select<string | null>('scene', 'place')), summary: r.select<string>('scene', 'summary') }),
+        items: () => sortJson(r.select<Thing[]>('item', 'all').map(i => {
+            const g = r.has('clothing') ? r.select<{ covers?: string[]; sheer?: boolean } | null>('clothing', 'garment', i.id) : null;
+            return {
+                name: i.name, holder: holder(i.holder), owner: aname(i.owner), qty: i.qty,
+                ...(i.sort ? { sort: i.sort } : {}), ...(i.detail ? { detail: i.detail } : {}), ...(i.condition ? { condition: i.condition } : {}),
+                ...(i.unit ? { unit: i.unit } : {}), ...(i.capacity !== undefined ? { capacity: i.capacity } : {}), ...(i.open !== undefined ? { open: i.open } : {}),
+                ...(i.inHand ? { inHand: i.inHand } : {}), ...(i.pocketed ? { pocketed: true } : {}),
+                ...(i.lent ? { lent: { to: aname(i.lent.to), by: aname(i.lent.by) } } : {}),
+                ...(i.tentative ? { picked: true } : {}), ...(g?.covers ? { covers: g.covers } : {}), ...(g?.sheer !== undefined ? { sheer: g.sheer } : {}),
+            };
+        })),
+        dress: () => Object.fromEntries(actors.map(a => [a.name, r.select('clothing', 'exposure', a.id, r.select<Thing[]>('item', 'wornBy', a.id), now)])),
+        prefs: () => Object.fromEntries(actors.filter(a => r.select('clothing', 'pref', a.id)).map(a => [a.name, r.select('clothing', 'pref', a.id)])),
+        outfits: () => {
+            const c = r.select<{ on: boolean; auto: boolean }>('clothing', 'config');
+            return { on: c.on, auto: c.auto, tried: Object.keys(r.select<Record<string, unknown>>('clothing', 'tried')).map(a => aname(a)).sort() };
+        },
+    };
+    const out: Record<string, unknown> = Object.fromEntries(keys.map(k => [k, OBSERVE[k]!()]));
+    if (asks?.length) {
+        const items = r.has('item') ? r.select<Array<{ id: string; name: string }>>('item', 'all') : [];
+        const places = r.select<Array<{ id: string; name: string }>>('place', 'all');
+        out['answers'] = asks.map(q => {
+            const who = find(actors, q['who'] ?? '');
+            const answer = q['q'] === 'reach' ? space.canReach(r, who, find(items, q['item']!)).answer
+                : q['q'] === 'see' ? space.canSee(r, who, find(actors, q['target']!) || find(items, q['target']!)).answer
+                    : q['q'] === 'hear' ? space.canHear(r, who, find(actors, q['other']!)).answer
+                        : q['q'] === 'go' ? space.canTraverse(r, who, find(places, q['to']!)).answer
+                            : q['q'] === 'hands' ? space.freeHands(r, who).free
+                                : space.availableSeats(r, find(places, q['place']!)).free;
+            return { ...q, answer };
+        });
+    }
+    return out;
+}
+
+const hash = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+const families = readdirSync(new URL('parity/', ROOT)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
+
+for (const family of families) {
+    test(`P06 parity: ${family} matches the legacy engine step by step`, () => {
+        const spec = JSON.parse(readFileSync(new URL(`parity/${family}.json`, ROOT), 'utf8')) as Spec;
+        const rec = JSON.parse(readFileSync(new URL(`fixtures/parity/${family}.json`, ROOT), 'utf8')) as Recorded;
+        assert.equal(rec.scenarios, hash(spec.scenarios), `parity/${family}.json changed since it was recorded: record it again (tools/p06/legacy-record.mjs --write) and review the diff`);
+        const used = new Set(spec.scenarios.flatMap(sc => sc.steps.map(st => st.legacy.op)));
+        assert.deepEqual(spec.ops.filter(o => !used.has(o)), [], 'every listed legacy operation is exercised');
+        for (const [si, sc] of spec.scenarios.entries()) {
+            const empty = changeBundle(CATALOG, {}, {}, [], P06_BUNDLE).world as World;
+            let world = empty;
+            const events: ModuleEvent[] = [];
+            let n = 0;
+            const newId = () => `x${++n}`;
+            for (const [k, st] of sc.steps.entries()) {
+                const at = `${family} / ${sc.name} / step ${k + 1} (${st.legacy.op}${st.note ? `: ${st.note}` : ''})`;
+                const legacy = rec.recorded[si]!.steps[k]!;
+                const r = plan(CATALOG, P06_BUNDLE, world, { ops: st.v2, role: st.role, actorId: null, newId });
+                const want = st.differs ? st.v2expect === 'ok' : legacy.ok;
+                assert.equal(r.ok, want, `${at}: v1 ${legacy.ok ? 'accepted it' : `refused it (${legacy.reason})`}${st.differs ? `; v2 is meant to ${st.v2expect} it (${st.differs})` : ''}; v2 ${r.ok ? 'accepted it' : `refused it: ${r.errors.map(e => `${e.code} ${e.message}`).join('; ')}`}`);
+                if (r.ok) { world = r.world; events.push(...r.events); }
+                if (legacy.seen) assert.deepEqual(observe(readerOf(P06_BUNDLE, world), st.observe ?? [], st.ask), legacy.seen, `${at}: the world differs from v1's`);
+            }
+            const again: Record<string, unknown> = { ...empty };
+            for (const ev of events) reduceEvent(runtime(CATALOG, P06_BUNDLE), again, ev);
+            assert.deepEqual(again, world, `${family} / ${sc.name}: replaying the recorded events gives another world`);
+        }
+    });
+}

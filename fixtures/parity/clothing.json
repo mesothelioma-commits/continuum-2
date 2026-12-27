@@ -1,0 +1,703 @@
+{
+  "family": "clothing",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "9b85d4f263f1ebad",
+  "recorded": [
+    {
+      "name": "layers: the most covering one wins; open fronts and sheer fabric show",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "thin",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "covered",
+                "waist": "covered",
+                "hips": "covered",
+                "back": "covered",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "covered",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "thin",
+                "waist": "bare",
+                "hips": "covered",
+                "back": "covered",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "covered",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "thin",
+                "waist": "bare",
+                "hips": "covered",
+                "back": "sheer",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "covered",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "thin",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "sheer",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "covered",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "covers must use zones: head, chest, waist, hips, back, arms, hands, legs, feet"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "thin",
+                "waist": "bare",
+                "hips": "covered",
+                "back": "sheer",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "covered",
+                "feet": "bare"
+              }
+            },
+            "items": [
+              {
+                "name": "Jeans",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Lace bra",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "White shirt",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1,
+                "open": true,
+                "sheer": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "bare",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "bare",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "covered"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "into the shower: everything off but what is kept",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Gold earrings",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Robe",
+                "holder": "place:Bathroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Slippers",
+                "holder": "place:Bathroom",
+                "owner": null,
+                "qty": 1
+              }
+            ],
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "bare",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Gold earrings",
+                "holder": "place:Bathroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Robe",
+                "holder": "place:Bathroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Slippers",
+                "holder": "place:Bathroom",
+                "owner": null,
+                "qty": 1
+              }
+            ],
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "bare",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "covered",
+                "waist": "covered",
+                "hips": "covered",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a model dressing someone takes off what each piece replaces; a hand edit layers freely",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Blue shirt",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Red shirt",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Towel",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Blue shirt",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Red shirt",
+                "holder": "place:Bedroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Towel",
+                "holder": "place:Bedroom",
+                "owner": null,
+                "qty": 1
+              }
+            ],
+            "dress": {
+              "Robin": {
+                "head": "bare",
+                "chest": "covered",
+                "waist": "covered",
+                "hips": "bare",
+                "back": "covered",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "outfit picks: chosen by the outfit writer or by hand, shown by the story",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"outfit.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "prefs": {
+              "Kim": {
+                "home": "lingerie"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "home is \"lingerie\" or a list of words for the clothes"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"outfit.prefer\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "prefs": {
+              "Kim": {
+                "home": [
+                  "silk",
+                  "satin"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black dress",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "picked": true
+              },
+              {
+                "name": "Grey cardigan",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "picked": true
+              }
+            ],
+            "outfits": {
+              "on": true,
+              "auto": false,
+              "tried": [
+                "Kim"
+              ]
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Kim already has clothes on: replace them, or leave them"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "wear: 1 to 12 pieces"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"outfit.pick\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black dress",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing"
+              },
+              {
+                "name": "Grey cardigan",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "picked": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black dress",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing"
+              },
+              {
+                "name": "Grey cardigan",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "open": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black dress",
+                "holder": "place:Bedroom",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing"
+              },
+              {
+                "name": "Grey cardigan",
+                "holder": "place:Bedroom",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "open": true
+              },
+              {
+                "name": "Pyjamas",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "picked": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outfits": {
+              "on": true,
+              "auto": false,
+              "tried": [
+                "Kim"
+              ]
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black dress",
+                "holder": "place:Bedroom",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing"
+              },
+              {
+                "name": "Grey cardigan",
+                "holder": "place:Bedroom",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "open": true
+              }
+            ],
+            "dress": {
+              "Kim": {
+                "head": "bare",
+                "chest": "bare",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black dress",
+                "holder": "worn:Kim",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing"
+              },
+              {
+                "name": "Grey cardigan",
+                "holder": "place:Bedroom",
+                "owner": "Kim",
+                "qty": 1,
+                "sort": "clothing",
+                "open": true
+              }
+            ],
+            "dress": {
+              "Kim": {
+                "head": "bare",
+                "chest": "covered",
+                "waist": "covered",
+                "hips": "covered",
+                "back": "covered",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown item \"Lost sock\""
+        }
+      ]
+    }
+  ]
+}

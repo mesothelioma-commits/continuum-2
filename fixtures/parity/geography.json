@@ -1,0 +1,491 @@
+{
+  "family": "geography",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "570ef1d5640df2e4",
+  "recorded": [
+    {
+      "name": "places inside places, with sorts, seats, reach and places not yet found",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Place \"kitchen\" already exists"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "places": [
+              {
+                "name": "Bayside",
+                "parent": null,
+                "sort": "city"
+              },
+              {
+                "name": "Bedroom",
+                "parent": "Harbor View 804",
+                "sort": "room",
+                "detail": "Blue walls"
+              },
+              {
+                "name": "Harbor Gym",
+                "parent": "Bayside",
+                "sort": ""
+              },
+              {
+                "name": "Harbor View 804",
+                "parent": "Bayside",
+                "sort": "apartment"
+              },
+              {
+                "name": "Kitchen",
+                "parent": "Harbor View 804",
+                "sort": ""
+              },
+              {
+                "name": "Nightstand",
+                "parent": "Bedroom",
+                "sort": "furniture"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A place cannot be inside itself"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "seats must be a whole number from 0 to 50"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A place is within reach of itself already"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "places": [
+              {
+                "name": "Attic",
+                "parent": "Harbor View 804",
+                "sort": "",
+                "hidden": true
+              },
+              {
+                "name": "Bayside",
+                "parent": null,
+                "sort": "city"
+              },
+              {
+                "name": "Bed",
+                "parent": "Bedroom",
+                "sort": "",
+                "reach": [
+                  "Nightstand"
+                ]
+              },
+              {
+                "name": "Bedroom",
+                "parent": "Harbor View 804",
+                "sort": "room",
+                "detail": "Blue walls"
+              },
+              {
+                "name": "Galley",
+                "parent": "Bayside",
+                "sort": ""
+              },
+              {
+                "name": "Harbor Gym",
+                "parent": "Bayside",
+                "sort": ""
+              },
+              {
+                "name": "Harbor View 804",
+                "parent": "Bayside",
+                "sort": "apartment"
+              },
+              {
+                "name": "Nightstand",
+                "parent": "Bedroom",
+                "sort": "furniture"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Cellar\""
+        }
+      ]
+    },
+    {
+      "name": "removing a place: nobody may be in it; what is in it moves up; its doors go",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Someone is still there"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "places": [
+              {
+                "name": "Flat",
+                "parent": null,
+                "sort": "apartment"
+              },
+              {
+                "name": "Hall",
+                "parent": "Flat",
+                "sort": ""
+              },
+              {
+                "name": "Shelf",
+                "parent": "Hall",
+                "sort": ""
+              }
+            ],
+            "doors": [],
+            "items": [
+              {
+                "name": "Box",
+                "holder": "nowhere",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "places": [
+              {
+                "name": "Flat",
+                "parent": null,
+                "sort": "apartment"
+              },
+              {
+                "name": "Shelf",
+                "parent": "Flat",
+                "sort": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Hall\""
+        }
+      ]
+    },
+    {
+      "name": "doors: made by hand, opened, shut and locked by tracking, never rebuilt by it",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "doors": [
+              {
+                "between": [
+                  "Bedroom",
+                  "Hall"
+                ],
+                "name": "Hall – Bedroom",
+                "kind": "door",
+                "state": "closed",
+                "see": "opaque",
+                "sound": "muffled"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "There is no door between those places on the map; tracking cannot add one"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "An archway has nothing to shut"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Tracking can open, shut or lock a door, not rebuild it"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Tracking can open, shut or lock a door, not rebuild it"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "doors": [
+              {
+                "between": [
+                  "Bedroom",
+                  "Hall"
+                ],
+                "name": "Bedroom door",
+                "kind": "door",
+                "state": "closed",
+                "see": "clear",
+                "sound": "blocks"
+              },
+              {
+                "between": [
+                  "Hall",
+                  "Lounge"
+                ],
+                "name": "Hall – Lounge",
+                "kind": "archway",
+                "state": "open",
+                "see": "clear",
+                "sound": "open"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "state must be one of: open, closed, locked"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Tracking cannot take a door away"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A door joins two different places"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Attic\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "doors": [
+              {
+                "between": [
+                  "Bedroom",
+                  "Hall"
+                ],
+                "name": "Bedroom door",
+                "kind": "door",
+                "state": "closed",
+                "see": "clear",
+                "sound": "blocks"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "There is no door there"
+        }
+      ]
+    },
+    {
+      "name": "the city map: districts, streets and traffic, by hand only",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "map": {
+              "districts": {
+                "Old Town": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    10,
+                    0
+                  ],
+                  [
+                    10,
+                    10
+                  ]
+                ]
+              },
+              "streets": [
+                {
+                  "name": "High Street",
+                  "path": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      10,
+                      5
+                    ]
+                  ],
+                  "kind": "street"
+                }
+              ],
+              "traffic": "light"
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "traffic must be light, normal or heavy"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "districts.Harbor must be 3 to 64 points"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"map.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "map": {
+              "districts": {
+                "Harbor": [
+                  [
+                    0.12,
+                    0
+                  ],
+                  [
+                    5,
+                    0
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ]
+              },
+              "streets": [
+                {
+                  "name": "Street 1",
+                  "path": [
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "kind": "street"
+                }
+              ],
+              "traffic": "light"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

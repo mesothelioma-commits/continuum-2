@@ -1,0 +1,111 @@
+// P06: record how the frozen legacy engine (Continuum Next 0.99.160) handles each parity scenario.
+//
+//   node tools/p06/legacy-record.mjs <reference checkout> [family ...]           check: recorded fixtures still match
+//   node tools/p06/legacy-record.mjs <reference checkout> --write [family ...]   record (review the diff before committing)
+//
+// The checkout must pass tools/reference_guard.py (the pinned commit, clean, read-only). Scenarios live in
+// parity/<family>.json; each step names the legacy operation and the v2 operations that mean the same thing. This tool
+// runs only the legacy side and writes fixtures/parity/<family>.json: every step's outcome (accepted, or refused with
+// the legacy reason and its refusal code) and, where a step asks, an observation of the world by names. The v2 side
+// is checked by packages/modules/test/parity.test.ts against these files. Expected outputs are never regenerated to
+// make a failing v2 test pass (docs/FEATURE-PARITY-MATRIX.md, "Comparison protocol").
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const args = process.argv.slice(2);
+const ref = args.shift();
+const write = args.includes('--write');
+const only = args.filter(a => a !== '--write');
+if (!ref) { console.error('usage: node tools/p06/legacy-record.mjs <reference checkout> [--write] [family ...]'); process.exit(2); }
+
+const guard = spawnSync('python', ['-I', join(ROOT, 'tools/reference_guard.py'), ref], { encoding: 'utf8' });
+if (guard.status !== 0) { console.error(guard.stdout + guard.stderr); process.exit(1); }
+const sha = JSON.parse(readFileSync(join(ROOT, "registers/backlog.json"), "utf8")).baseline;
+
+const load = p => import(pathToFileURL(join(resolve(ref), p)).href);
+const { applyOp } = await load('src/state/ops.js');
+const { emptyState } = await load('src/state/model.js');
+const space = await load('src/state/space.js');
+const physical = await load('src/state/physical.js');
+
+// ---- an observation of the legacy state, by names (ids differ between engines) ----
+const byName = (table, id) => (id == null ? null : table?.[id]?.name ?? `?${id}`);
+const sortJson = xs => xs.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+const holderOf = (s, h) => {
+    if (!h || h.type === 'nowhere') return 'nowhere';
+    if (h.type === 'place') return `place:${byName(s.places, h.ref)}`;
+    if (h.type === 'in' || h.type === 'on') return `${h.type}:${byName(s.items, h.ref)}`;
+    return `${h.type}:${byName(s.characters, h.ref)}`;
+};
+const OBSERVE = {
+    places: s => sortJson(Object.values(s.places).map(p => ({
+        name: p.name, parent: byName(s.places, p.parent), sort: p.kind ?? '', ...(p.detail ? { detail: p.detail } : {}),
+        ...(p.seats != null ? { seats: p.seats } : {}), ...(p.reach ? { reach: p.reach.map(r => byName(s.places, r)).sort() } : {}),
+        ...(p.discovered === false ? { hidden: true } : {}),
+    }))),
+    doors: s => sortJson(Object.values(s.doors ?? {}).map(d => ({ between: [byName(s.places, d.a), byName(s.places, d.b)].sort(), name: d.name, kind: d.kind, state: d.state, see: d.see, sound: d.sound }))),
+    map: s => s.cityMap ? { districts: Object.fromEntries(Object.entries(s.cityMap.districts ?? {}).map(([k, v]) => [byName(s.places, k), v]).sort()), streets: s.cityMap.streets ?? [], ...(s.cityMap.traffic ? { traffic: s.cityMap.traffic } : {}) } : null,
+    people: s => Object.fromEntries(Object.values(s.characters).map(c => [c.name, {
+        place: byName(s.places, c.location),
+        ...Object.fromEntries(['pose', 'legs', 'facing', 'distance'].filter(k => c.position?.[k]).map(k => [k, c.position[k]])),
+        ...(c.position?.to ? { to: byName(s.characters, c.position.to) } : {}), ...(c.position?.seat ? { seat: byName(s.places, c.position.seat) } : {}),
+    }]).sort()),
+    scene: s => ({ place: byName(s.places, s.scene.location), summary: s.scene.summary ?? '' }),
+    items: s => sortJson(Object.values(s.items).map(i => ({
+        name: i.name, holder: holderOf(s, i.holder), owner: byName(s.characters, i.owner), qty: i.qty ?? 1,
+        ...(i.kind ? { sort: i.kind } : {}), ...(i.detail ? { detail: i.detail } : {}), ...(i.condition ? { condition: i.condition } : {}),
+        ...(i.unit ? { unit: i.unit } : {}), ...(i.capacity != null ? { capacity: i.capacity } : {}), ...(i.open !== undefined ? { open: !!i.open } : {}),
+        ...(i.inHand ? { inHand: i.inHand } : {}), ...(i.pocketed ? { pocketed: true } : {}),
+        ...(i.lent ? { lent: { to: byName(s.characters, i.lent.to), by: byName(s.characters, i.lent.by) } } : {}),
+        ...(i.picked ? { picked: true } : {}), ...(i.covers ? { covers: i.covers } : {}), ...(i.sheer !== undefined ? { sheer: !!i.sheer } : {}),
+    }))),
+    dress: s => Object.fromEntries(Object.values(s.characters).map(c => [c.name, physical.exposure(s, c.id)]).sort()),
+    prefs: s => Object.fromEntries(Object.entries(s.dressPrefs ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    outfits: s => ({ on: !!s.outfitConf?.on, auto: !!s.outfitConf?.auto, tried: Object.keys(s.outfitConf?.tried ?? {}).map(k => byName(s.characters, k)).sort() }),
+};
+// Questions about space, asked by names.
+const idOf = (table, name) => Object.values(table).find(r => r.name === name)?.id ?? null;
+const ASK = {
+    reach: (s, q) => space.canReach(s, idOf(s.characters, q.who), idOf(s.items, q.item)).answer,
+    see: (s, q) => space.canSee(s, idOf(s.characters, q.who), idOf(s.characters, q.target) ?? idOf(s.items, q.target)).answer,
+    hear: (s, q) => space.canHear(s, idOf(s.characters, q.who), idOf(s.characters, q.other)).answer,
+    go: (s, q) => space.canTraverse(s, idOf(s.characters, q.who), idOf(s.places, q.to)).answer,
+    hands: (s, q) => space.freeHands(s, idOf(s.characters, q.who)).free,
+    seats: (s, q) => space.availableSeats(s, idOf(s.places, q.place)).free,
+};
+
+export function observe(s, keys, asks) {
+    const out = Object.fromEntries(keys.map(k => [k, OBSERVE[k](s)]));
+    if (asks?.length) out.answers = asks.map(q => ({ ...q, answer: ASK[q.q](s, q) }));
+    return out;
+}
+
+const hash = x => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
+const files = readdirSync(join(ROOT, 'parity')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).filter(f => !only.length || only.includes(f)).sort();
+let problems = 0;
+for (const family of files) {
+    const spec = JSON.parse(readFileSync(join(ROOT, 'parity', `${family}.json`), 'utf8'));
+    const scenarios = spec.scenarios.map(sc => {
+        const s = emptyState();
+        const steps = sc.steps.map((st, n) => {
+            const r = applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
+            const outcome = r.ok ? { ok: true } : { ok: false, code: r.code, reason: r.reason };
+            if (st.expect && (st.expect === 'ok') !== r.ok) throw new Error(`${family} / ${sc.name} step ${n + 1}: legacy ${r.ok ? 'accepted' : `refused (${r.reason})`}, scenario says ${st.expect}`);
+            return { ...outcome, ...(st.observe || st.ask ? { seen: observe(s, st.observe ?? [], st.ask) } : {}) };
+        });
+        return { name: sc.name, steps };
+    });
+    const out = JSON.stringify({ family, source: sha, scenarios: hash(spec.scenarios), recorded: scenarios }, null, 2) + '\n';
+    const path = join(ROOT, 'fixtures/parity', `${family}.json`);
+    const had = existsSync(path) ? readFileSync(path, 'utf8') : null;
+    if (write) { if (had !== out) { writeFileSync(path, out); console.log(`wrote fixtures/parity/${family}.json`); } }
+    else if (had !== out) { problems++; console.log(`DRIFT fixtures/parity/${family}.json: ${had === null ? 'missing' : 'differs from the legacy engine'}`); }
+    const steps = scenarios.reduce((n, sc) => n + sc.steps.length, 0);
+    console.log(`${family}: ${spec.scenarios.length} scenarios, ${steps} steps, ${spec.ops.length} legacy operations`);
+}
+console.log(`legacy-record: ${problems} problems`);
+process.exit(problems ? 1 : 0);

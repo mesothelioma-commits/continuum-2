@@ -40,3 +40,16 @@ Each row needs preserved, redesigned, superseded, retired or unresolved disposit
 ### Clients and the legacy host
 
 The native web app is the only required client ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). Everything a player did inside the SillyTavern extension is either native behavior of the app or retired with that integration ([registers/host-dependencies.csv](../registers/host-dependencies.csv)); SillyTavern material reaches v2 only through the optional read-only importer. Two tabs or devices on one story need the same state authority, turn revisions, corrections, narratives and permission semantics. Parity is proved against frozen legacy observations, not a running legacy host.
+
+## As built (P06)
+
+The comparison protocol above is implemented as differential scenarios (see [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md), "As built (P06.1)"): `parity/<family>.json` holds the steps, `fixtures/parity/<family>.json` what the pinned legacy engine did with each, and `packages/modules/test/parity.test.ts` checks v2 against it step by step, by names, with a replay of every scenario. `registers/operations.csv` records, for each legacy operation done, the v2 command, the model permission (as v1 unless reviewed), the tests and the disposition.
+
+| Family | Legacy operations | Scenarios | Steps | Deliberate differences |
+| --- | --- | --- | --- | --- |
+| geography | place.add, place.set, place.remove, door.set, map.set | 4 | 56 | An unknown street kind is refused, not turned into "street" |
+| spatial | scene.set, pos.set | 5 | 83 | An unknown scene place is refused, not made up; a model's walk through a locked door and a take from beyond a seat's reach are refused at once (v1 held them for Review in the tracker) |
+| inventory | item.add, item.move, item.set, item.lend, item.return, item.split, item.merge, item.remove | 5 | 96 | A model naming a thing the story already has is refused with that thing as the candidate (v1 moved it silently) |
+| clothing | wear.set, wear.off, outfit.prefer, outfit.config, outfit.pick, outfit.tried, outfit.shown | 4 | 60 | None |
+
+Also redesigned on purpose: a name two records share never picks one (v1 guessed by who was near), and ids are the engine's (v1 accepted an id field).

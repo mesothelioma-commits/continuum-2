@@ -1,0 +1,727 @@
+{
+  "family": "inventory",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "dda0227f9cff1d96",
+  "recorded": [
+    {
+      "name": "held, put in and on things, in hand and put away",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Mug is already on Tray: that would put Tray inside itself"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Tray cannot be on itself"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The Bag holds 2 and has 0 in it: there is no room for 3 more"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The Bag holds 2 and has 2 in it: there is no room for 1 more"
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "The Bag already has 2 in it: take some out before making it hold 1"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sam's hands are full: put something down first"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "hands",
+                "who": "Sam",
+                "answer": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "hands: only for something carried"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "item.move needs wornBy, carriedBy, in, on, at or nowhere"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown item \"Spoon\"",
+          "seen": {
+            "items": [
+              {
+                "name": "Bag",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Coins",
+                "holder": "in:Bag",
+                "owner": null,
+                "qty": 2
+              },
+              {
+                "name": "Key",
+                "holder": "carried:Robin",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              },
+              {
+                "name": "Mug",
+                "holder": "nowhere",
+                "owner": "Robin",
+                "qty": 1
+              },
+              {
+                "name": "Tray",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "inHand": 1
+              }
+            ],
+            "answers": [
+              {
+                "q": "hands",
+                "who": "Sam",
+                "answer": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "at most eight things inside one another",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Too deep: at most 8 things inside one another"
+        }
+      ]
+    },
+    {
+      "name": "changed, lent and returned",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "qty out of range (0–1000000)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black umbrella",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1,
+                "sort": "accessory",
+                "detail": "Black",
+                "condition": "torn",
+                "open": true
+              },
+              {
+                "name": "Scarf",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black umbrella",
+                "holder": "carried:Sam",
+                "owner": "Robin",
+                "qty": 1,
+                "sort": "accessory",
+                "detail": "Black",
+                "condition": "torn",
+                "open": true,
+                "lent": {
+                  "to": "Sam",
+                  "by": "Robin"
+                }
+              },
+              {
+                "name": "Scarf",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Scarf has no owner to lend it: say who lends it (by)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Robin cannot borrow their own Black umbrella"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Black umbrella is not lent to anyone"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black umbrella",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1,
+                "sort": "accessory",
+                "detail": "Black",
+                "condition": "torn",
+                "open": true
+              },
+              {
+                "name": "Scarf",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "until must be later than now"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black umbrella",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1,
+                "sort": "accessory",
+                "detail": "Black",
+                "condition": "torn",
+                "open": true
+              },
+              {
+                "name": "Scarf",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black umbrella",
+                "holder": "carried:Sam",
+                "owner": "Sam",
+                "qty": 1,
+                "sort": "accessory",
+                "detail": "Black",
+                "condition": "torn",
+                "open": true
+              },
+              {
+                "name": "Scarf",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Black umbrella",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "sort": "accessory",
+                "detail": "Black",
+                "condition": "torn",
+                "open": true
+              },
+              {
+                "name": "Scarf",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "stacks split, merge and go; what was in a thing stays",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Beer",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 4,
+                "unit": "bottles"
+              },
+              {
+                "name": "Beers",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 2,
+                "unit": "bottles"
+              },
+              {
+                "name": "Cooler",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "capacity": 4
+              },
+              {
+                "name": "Two beers",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 2,
+                "unit": "bottles"
+              },
+              {
+                "name": "Wine",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "There are 4 Beer: a split leaves some behind (to take all of it, move it)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "qty must be a whole number"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "item.split needs wornBy, carriedBy, in, on, at or nowhere for the part that goes"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The Cooler holds 4 and has 3 in it: there is no room for 2 more"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Beer",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 3,
+                "unit": "bottles"
+              },
+              {
+                "name": "Beers",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 2,
+                "unit": "bottles"
+              },
+              {
+                "name": "Cold beer",
+                "holder": "in:Cooler",
+                "owner": "Robin",
+                "qty": 3,
+                "unit": "bottles"
+              },
+              {
+                "name": "Cooler",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "capacity": 4
+              },
+              {
+                "name": "Wine",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Cold beer and Beer are not the same thing"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Wine and Beer are not the same thing"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Beers and Beer belong to different people"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A thing cannot be merged into itself"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Beers is counted in cans and Beer in bottles: they are not added up"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Beer",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 3,
+                "unit": "bottles"
+              },
+              {
+                "name": "Beers",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 2,
+                "unit": "cans"
+              },
+              {
+                "name": "Cold beer",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 3,
+                "unit": "bottles"
+              },
+              {
+                "name": "Wine",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Beer",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 3,
+                "unit": "bottles"
+              },
+              {
+                "name": "Beers",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 2,
+                "unit": "cans"
+              },
+              {
+                "name": "Cold beer",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 3,
+                "unit": "bottles"
+              },
+              {
+                "name": "Phone",
+                "holder": "carried:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Wine",
+                "holder": "place:Kitchen",
+                "owner": "Robin",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The Crate holds 2: what is in the Tin would not fit. Take it out first"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown item \"Nothing\""
+        }
+      ]
+    },
+    {
+      "name": "tracking: no copies of what the story has, no guessing between two",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Towel",
+                "holder": "place:Lounge",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Towel\" is ambiguous (towel, towel-2)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Mug",
+                "holder": "carried:Robin",
+                "owner": null,
+                "qty": 1,
+                "inHand": 1
+              },
+              {
+                "name": "Towel",
+                "holder": "place:Lounge",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Towel",
+                "holder": "place:Lounge",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -33,7 +33,9 @@ function WorldPanel({ world, client, disabled }: { world: World; client: StoryCl
     );
 }
 
-const newest = (cat: ModuleCatalog | null, id: string) => cat?.modules.filter(m => m.id === id).map(m => m.version).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).at(-1);
+const byVersion = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
+/** Versions of a module in the catalog newer than `than`, oldest first. */
+const newer = (cat: ModuleCatalog | null, id: string, than: string) => (cat?.modules.filter(m => m.id === id).map(m => m.version) ?? []).filter(v => byVersion(v, than) > 0).sort(byVersion);
 
 /** The story's modules (P05): what is installed, what can be updated, enabled again or rolled back. Owners only; the server checks the whole set. */
 function ModulesPanel({ modules, client, disabled }: { modules: Modules; client: StoryClient; disabled: boolean }) {
@@ -46,11 +48,10 @@ function ModulesPanel({ modules, client, disabled }: { modules: Modules; client:
             <summary>Modules</summary>
             <ul aria-label="Installed modules">
                 {modules.installed.map(m => {
-                    const latest = newest(cat, m.id);
                     return (
                         <li key={m.id} data-testid={`module-${m.id}`}>
                             {m.id} {m.version}{' '}
-                            {latest && latest !== m.version && <button type="button" disabled={disabled} onClick={() => void client.modules('update', [{ id: m.id, version: latest }])}>Update {m.id} to {latest}</button>}{' '}
+                            {newer(cat, m.id, m.version).map(v => <span key={v}><button type="button" disabled={disabled} onClick={() => void client.modules('update', [{ id: m.id, version: v }])}>Update {m.id} to {v}</button>{' '}</span>)}
                             <button type="button" disabled={disabled} onClick={() => void client.modules('disable', [{ id: m.id }])}>Disable {m.id}</button>
                         </li>
                     );

@@ -1,0 +1,815 @@
+{
+  "family": "spatial",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "4bb21b39d18dcadd",
+  "recorded": [
+    {
+      "name": "the scene moves on and brings along whoever was there with the player; staff stay at their work",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "scene": {
+              "place": "Lounge",
+              "summary": ""
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Jo": {
+                "place": "Ink Studio"
+              },
+              "Robin": {
+                "place": "Bedroom"
+              },
+              "Sam": {
+                "place": "Bedroom"
+              }
+            },
+            "scene": {
+              "place": "Bedroom",
+              "summary": "Getting ready to go out"
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Jo": {
+                "place": "Ink Studio"
+              },
+              "Robin": {
+                "place": "Ink Studio"
+              },
+              "Sam": {
+                "place": "Ink Studio"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Jo": {
+                "place": "Ink Studio"
+              },
+              "Robin": {
+                "place": "Lounge"
+              },
+              "Sam": {
+                "place": "Lounge"
+              }
+            },
+            "scene": {
+              "place": "Lounge",
+              "summary": "Getting ready to go out"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "scene": {
+              "place": "Lounge",
+              "summary": "Back home"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "scene": {
+              "place": null,
+              "summary": "Back home"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Jo": {
+                "place": "Ink Studio"
+              },
+              "Robin": {
+                "place": "Lounge"
+              },
+              "Sam": {
+                "place": "Lounge"
+              }
+            },
+            "scene": {
+              "place": "Bedroom",
+              "summary": "Back home"
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "summary must be text"
+        },
+        {
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "the player finds hidden places by going there",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "places": [
+              {
+                "name": "Cellar",
+                "parent": "Old House",
+                "sort": "",
+                "hidden": true
+              },
+              {
+                "name": "Old House",
+                "parent": null,
+                "sort": "house",
+                "hidden": true
+              },
+              {
+                "name": "Street",
+                "parent": null,
+                "sort": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "places": [
+              {
+                "name": "Cellar",
+                "parent": "Old House",
+                "sort": ""
+              },
+              {
+                "name": "Old House",
+                "parent": null,
+                "sort": "house"
+              },
+              {
+                "name": "Street",
+                "parent": null,
+                "sort": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "poses, seats and positions relative to others",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Kim": {
+                "place": "Lounge"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "facing": "toward",
+                "distance": "close",
+                "to": "Robin",
+                "seat": "Sofa"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sofa is full (2 seats: Robin, Sam)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "pose must be one of: standing, walking, seated, seated upright, reclining, lying down, kneeling, crouching, leaning forward, on all fours, straddling"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Lee is not in the same place"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A position is relative to someone else"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Kim": {
+                "place": "Lounge"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "facing": "toward",
+                "distance": "close",
+                "to": "Robin",
+                "seat": "Sofa"
+              }
+            },
+            "answers": [
+              {
+                "q": "seats",
+                "place": "Sofa",
+                "answer": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Kim is kneeling, not sitting"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Kim": {
+                "place": "Lounge",
+                "pose": "seated",
+                "legs": "crossed",
+                "seat": "Armchair"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "facing": "toward",
+                "distance": "close",
+                "to": "Robin",
+                "seat": "Sofa"
+              }
+            },
+            "answers": [
+              {
+                "q": "seats",
+                "place": "Armchair",
+                "answer": 0
+              },
+              {
+                "q": "seats",
+                "place": "Coffee table",
+                "answer": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden",
+                "pose": "seated"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "facing": "toward",
+                "distance": "close",
+                "to": "Robin",
+                "seat": "Sofa"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden",
+                "pose": "seated"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sofa is not where Lee is"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden",
+                "pose": "seated"
+              },
+              "Lee": {
+                "place": "Garden",
+                "pose": "lying down",
+                "legs": "tucked"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden",
+                "pose": "seated"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reach, sight, hearing and the way through doors",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "reach",
+                "who": "Robin",
+                "item": "Phone",
+                "answer": "yes"
+              },
+              {
+                "q": "reach",
+                "who": "Robin",
+                "item": "Keys",
+                "answer": "yes"
+              },
+              {
+                "q": "reach",
+                "who": "Sam",
+                "item": "Mug",
+                "answer": "yes"
+              },
+              {
+                "q": "reach",
+                "who": "Sam",
+                "item": "Phone",
+                "answer": "unknown"
+              },
+              {
+                "q": "reach",
+                "who": "Jordan",
+                "item": "Phone",
+                "answer": "no"
+              },
+              {
+                "q": "see",
+                "who": "Sam",
+                "target": "Robin",
+                "answer": "unknown"
+              },
+              {
+                "q": "see",
+                "who": "Sam",
+                "target": "Keys",
+                "answer": "no"
+              },
+              {
+                "q": "see",
+                "who": "Robin",
+                "target": "Phone",
+                "answer": "yes"
+              },
+              {
+                "q": "hear",
+                "who": "Sam",
+                "other": "Robin",
+                "answer": "unknown"
+              },
+              {
+                "q": "hear",
+                "who": "Sam",
+                "other": "Jordan",
+                "answer": "no"
+              },
+              {
+                "q": "go",
+                "who": "Sam",
+                "to": "Bedroom",
+                "answer": "unknown"
+              },
+              {
+                "q": "go",
+                "who": "Jordan",
+                "to": "Kitchen",
+                "answer": "yes"
+              },
+              {
+                "q": "hands",
+                "who": "Robin",
+                "answer": 2
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "see",
+                "who": "Sam",
+                "target": "Robin",
+                "answer": "no"
+              },
+              {
+                "q": "hear",
+                "who": "Sam",
+                "other": "Robin",
+                "answer": "unknown"
+              },
+              {
+                "q": "go",
+                "who": "Sam",
+                "to": "Bedroom",
+                "answer": "yes"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "go",
+                "who": "Sam",
+                "to": "Bedroom",
+                "answer": "no"
+              },
+              {
+                "q": "go",
+                "who": "Robin",
+                "to": "Kitchen",
+                "answer": "no"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "see",
+                "who": "Sam",
+                "target": "Robin",
+                "answer": "yes"
+              },
+              {
+                "q": "hear",
+                "who": "Sam",
+                "other": "Robin",
+                "answer": "yes"
+              },
+              {
+                "q": "go",
+                "who": "Sam",
+                "to": "Bedroom",
+                "answer": "yes"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "see",
+                "who": "Sam",
+                "target": "Robin",
+                "answer": "yes"
+              },
+              {
+                "q": "hear",
+                "who": "Sam",
+                "other": "Robin",
+                "answer": "no"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "go",
+                "who": "Sam",
+                "to": "Bedroom",
+                "answer": "no"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "hands",
+                "who": "Robin",
+                "answer": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "see",
+                "who": "Robin",
+                "target": "Keys",
+                "answer": "yes"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seated: only what is within arm's reach",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "reach",
+                "who": "Robin",
+                "item": "Remote",
+                "answer": "yes"
+              },
+              {
+                "q": "reach",
+                "who": "Robin",
+                "item": "Book",
+                "answer": "no"
+              },
+              {
+                "q": "go",
+                "who": "Robin",
+                "to": "Shelf",
+                "answer": "yes"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "Book",
+                "holder": "place:Shelf",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Remote",
+                "holder": "carried:Robin",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

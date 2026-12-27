@@ -1,0 +1,2263 @@
+{
+  "family": "inventory",
+  "ops": [
+    "item.add",
+    "item.move",
+    "item.set",
+    "item.lend",
+    "item.return",
+    "item.split",
+    "item.merge",
+    "item.remove"
+  ],
+  "scenarios": [
+    {
+      "name": "held, put in and on things, in hand and put away",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Mug",
+            "carriedBy": "Robin",
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Mug",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                },
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Tray",
+            "at": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Tray",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Bag",
+            "carriedBy": "Sam",
+            "capacity": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bag",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "capacity": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Mug",
+            "on": "Tray"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Mug",
+                "to": {
+                  "kind": "on",
+                  "ref": "Tray"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Tray",
+            "in": "Mug"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Tray",
+                "to": {
+                  "kind": "in",
+                  "ref": "Mug"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Tray",
+            "on": "Tray"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Tray",
+                "to": {
+                  "kind": "on",
+                  "ref": "Tray"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Coins",
+            "in": "Bag",
+            "qty": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Coins",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Bag"
+                },
+                "qty": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Coins",
+            "in": "Bag",
+            "qty": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Coins",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Bag"
+                },
+                "qty": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Key",
+            "in": "Bag"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Key",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Bag"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Bag",
+            "capacity": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Bag",
+                "capacity": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Bag",
+            "capacity": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Bag",
+                "capacity": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Key",
+            "in": "Bag"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Key",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Bag"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Mug",
+            "carriedBy": "Sam",
+            "hands": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Mug",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "hands": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Tray",
+            "carriedBy": "Sam",
+            "hands": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Tray",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "hands": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Tray",
+            "carriedBy": "Sam",
+            "hands": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Tray",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "hands": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "hands",
+              "who": "Sam"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Mug",
+            "at": "Kitchen",
+            "hands": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Mug",
+                "to": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                },
+                "hands": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Key",
+            "carriedBy": "Robin",
+            "hands": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Key",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                },
+                "hands": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Mug",
+            "nowhere": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Mug",
+                "to": {
+                  "kind": "nowhere"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Mug"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Mug"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Spoon",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Spoon",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused",
+          "observe": [
+            "items"
+          ],
+          "ask": [
+            {
+              "q": "hands",
+              "who": "Sam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "at most eight things inside one another",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 1",
+            "at": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 1",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 2",
+            "in": "Box 1"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 2",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 1"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 3",
+            "in": "Box 2"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 3",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 2"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 4",
+            "in": "Box 3"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 4",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 3"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 5",
+            "in": "Box 4"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 5",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 4"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 6",
+            "in": "Box 5"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 6",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 5"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 7",
+            "in": "Box 6"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 7",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 6"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 8",
+            "in": "Box 7"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 8",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 7"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 9",
+            "in": "Box 8"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 9",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 8"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Box 10",
+            "in": "Box 9"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Box 10",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Box 9"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "changed, lent and returned",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Umbrella",
+            "carriedBy": "Robin",
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Umbrella",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                },
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Scarf",
+            "at": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Scarf",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Hall"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Umbrella",
+            "condition": "torn",
+            "kind": "accessory",
+            "detail": "Black"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Umbrella",
+                "condition": "torn",
+                "detail": "Black",
+                "sort": "accessory"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Umbrella",
+            "name": "Black umbrella"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Umbrella",
+                "name": "Black umbrella"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Black umbrella",
+            "qty": -1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "qty": -1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Black umbrella",
+            "unit": "pieces"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "unit": "pieces"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Black umbrella",
+            "unit": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "unit": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Black umbrella",
+            "open": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "open": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.lend",
+            "item": "Black umbrella",
+            "to": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.lend",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "to": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.lend",
+            "item": "Scarf",
+            "to": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.lend",
+              "schema": 1,
+              "payload": {
+                "item": "Scarf",
+                "to": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nobody owns it",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.lend",
+            "item": "Black umbrella",
+            "to": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.lend",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "to": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.lend",
+            "item": "Scarf",
+            "to": "Sam",
+            "by": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.lend",
+              "schema": 1,
+              "payload": {
+                "item": "Scarf",
+                "to": "Sam",
+                "by": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.return",
+            "item": "Black umbrella"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.return",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.return",
+            "item": "Black umbrella"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.return",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.return",
+            "item": "Scarf",
+            "at": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.return",
+              "schema": 1,
+              "payload": {
+                "item": "Scarf",
+                "at": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.lend",
+            "item": "Black umbrella",
+            "to": "Sam",
+            "until": "2026-01-01T08:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.lend",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "to": "Sam",
+                "until": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "due back before now",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.lend",
+            "item": "Black umbrella",
+            "to": "Sam",
+            "until": "2026-01-01T10:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.lend",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "to": "Sam",
+                "until": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Black umbrella",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "back with the lender: no longer lent",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.lend",
+            "item": "Black umbrella",
+            "to": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.lend",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "to": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Black umbrella",
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "given away: no longer lent",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Black umbrella",
+            "owner": null
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Black umbrella",
+                "owner": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stacks split, merge and go; what was in a thing stays",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Beer",
+            "at": "Kitchen",
+            "owner": "Robin",
+            "qty": 6,
+            "unit": "bottles"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Beer",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                },
+                "owner": "Robin",
+                "qty": 6,
+                "unit": "bottles"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Cooler",
+            "at": "Kitchen",
+            "capacity": 4
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Cooler",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                },
+                "capacity": 4
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Wine",
+            "at": "Kitchen",
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Wine",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                },
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Beers",
+            "at": "Kitchen",
+            "qty": 2,
+            "unit": "bottles"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Beers",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                },
+                "qty": 2,
+                "unit": "bottles"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.split",
+            "item": "Beer",
+            "qty": 2,
+            "name": "Two beers",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.split",
+              "schema": 1,
+              "payload": {
+                "item": "Beer",
+                "qty": 2,
+                "name": "Two beers",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.split",
+            "item": "Beer",
+            "qty": 4,
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.split",
+              "schema": 1,
+              "payload": {
+                "item": "Beer",
+                "qty": 4,
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a split leaves some behind",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.split",
+            "item": "Beer",
+            "qty": 1.5,
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.split",
+              "schema": 1,
+              "payload": {
+                "item": "Beer",
+                "qty": 1.5,
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.split",
+            "item": "Beer",
+            "qty": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.split",
+              "schema": 1,
+              "payload": {
+                "item": "Beer",
+                "qty": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "say where the part goes",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.split",
+            "item": "Beer",
+            "qty": 3,
+            "name": "Cold beer",
+            "in": "Cooler"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.split",
+              "schema": 1,
+              "payload": {
+                "item": "Beer",
+                "qty": 3,
+                "name": "Cold beer",
+                "to": {
+                  "kind": "in",
+                  "ref": "Cooler"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Ice",
+            "in": "Cooler",
+            "qty": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Ice",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Cooler"
+                },
+                "qty": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the cooler holds four",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.merge",
+            "item": "Two beers",
+            "into": "Beer"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.merge",
+              "schema": 1,
+              "payload": {
+                "item": "Two beers",
+                "into": "Beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.merge",
+            "item": "Cold beer",
+            "into": "Beer"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.merge",
+              "schema": 1,
+              "payload": {
+                "item": "Cold beer",
+                "into": "Beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "cold beer is not beer by name",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.merge",
+            "item": "Wine",
+            "into": "Beer"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.merge",
+              "schema": 1,
+              "payload": {
+                "item": "Wine",
+                "into": "Beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.merge",
+            "item": "Beers",
+            "into": "Beer"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.merge",
+              "schema": 1,
+              "payload": {
+                "item": "Beers",
+                "into": "Beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nobody owns the other stack",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.merge",
+            "item": "Beer",
+            "into": "Beer"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.merge",
+              "schema": 1,
+              "payload": {
+                "item": "Beer",
+                "into": "Beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.set",
+            "item": "Beers",
+            "owner": "Robin",
+            "unit": "cans"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.update",
+              "schema": 1,
+              "payload": {
+                "item": "Beers",
+                "owner": "Robin",
+                "unit": "cans"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.merge",
+            "item": "Beers",
+            "into": "Beer"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.merge",
+              "schema": 1,
+              "payload": {
+                "item": "Beers",
+                "into": "Beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "cans and bottles are not added up",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.remove",
+            "item": "Cooler"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.remove",
+              "schema": 1,
+              "payload": {
+                "item": "Cooler"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Jacket",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jacket",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Phone",
+            "in": "Jacket"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Phone",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Jacket"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.remove",
+            "item": "Jacket"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.remove",
+              "schema": 1,
+              "payload": {
+                "item": "Jacket"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a worn jacket's pockets go to the wearer's hands",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Crate",
+            "at": "Kitchen",
+            "capacity": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Crate",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Kitchen"
+                },
+                "capacity": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Marble",
+            "in": "Crate"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Marble",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Crate"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Tin",
+            "in": "Crate"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Tin",
+                "holder": {
+                  "kind": "in",
+                  "ref": "Crate"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Pouch",
+            "on": "Tin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Pouch",
+                "holder": {
+                  "kind": "on",
+                  "ref": "Tin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Token",
+            "on": "Tin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Token",
+                "holder": {
+                  "kind": "on",
+                  "ref": "Tin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.remove",
+            "item": "Tin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.remove",
+              "schema": 1,
+              "payload": {
+                "item": "Tin"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "what sat on it would not fit the crate",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.remove",
+            "item": "Nothing"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.remove",
+              "schema": 1,
+              "payload": {
+                "item": "Nothing"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "tracking: no copies of what the story has, no guessing between two",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Towel",
+            "at": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Towel",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Lounge"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Towel",
+            "at": "Lounge"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Towel",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Lounge"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "differs": "v1 moved the towel the story has instead of adding a copy; v2 refuses with that towel as the candidate, so the tracker moves it",
+          "v2expect": "refused",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Mug",
+            "carriedBy": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Mug",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Towel",
+            "at": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Towel",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Lounge"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Towel",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Towel",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two towels: neither is guessed",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Mug",
+            "carriedBy": "Robin",
+            "hands": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Mug",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                },
+                "hands": 1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        }
+      ]
+    }
+  ]
+}
