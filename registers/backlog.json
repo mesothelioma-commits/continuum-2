@@ -320,13 +320,15 @@
           "id": "P03.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "CI launches from a clean checkout and exercises a complete fake turn",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
             "evidence/P03/P03.5.md",
-            "evidence/P03/P03.5-ci.txt"
+            "evidence/P03/P03.5-ci.txt",
+            "evidence/P03/gate-check.txt",
+            "tools/p03/gate_check.py"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "91c90dededd91debb0bff2b3221b27bf8630185b"
         }
       ],
       "rollback": "Return to empty scaffold without touching legacy"
