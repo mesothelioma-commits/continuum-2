@@ -41,6 +41,22 @@ Prove one turn from a player's command through a validated change, durable histo
 - [Decision record](templates/ADR.md), [evidence record](templates/EVIDENCE.md) and [session handoff](templates/SESSION-HANDOFF.md)
 - [Structural verifier](tools/verify-kit.py) and [first cross-system test](acceptance/one-turn.md)
 
+## Running Continuum 2.0 locally
+
+Needs Node 24 (`.node-version`) and Python 3 for the kit checks.
+
+```sh
+npm ci                                   # install from the lockfile
+npm run check                            # type check, dependency boundaries, unit and server tests
+npm run -w @cn2/web build                # build the web app
+printf 'a long password\n' | CN2_DATA_DIR=/abs/data node apps/server/src/admin.ts create-account <name>
+CN2_DATA_DIR=/abs/data CN2_MOCK_PROVIDER=true node apps/server/src/main.ts   # http://127.0.0.1:5280
+tools/ci.sh                              # everything, from a clean checkout, including the browser tests
+docker compose up --build -d             # the same server in a container (compose.yaml)
+```
+
+Settings are environment variables starting with CN2_ (apps/server/src/config.ts); unknown ones are refused. No AI key or SillyTavern is needed to start.
+
 Continuum 2.0 is released under the [MIT licence](LICENSE) (DT-003). Campaigns sold separately carry their own terms.
 
 The historical scenarios support regression testing. Track current audit remediation separately. SHA256SUMS describes the original distribution only. Keep a pristine copy to check transport integrity after download.

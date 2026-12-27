@@ -21,4 +21,4 @@ Use pinned build artifacts and migration versions, non-root processes, scoped da
 - [ ] Halt expansion on data mismatch, hidden disclosure, runaway processing, duplicate committed action or unverified backup. Follow MIGRATION-STRATEGY.md for rollback. Never run an older executable against an incompatible newer schema.
 - [ ] Maintain user-facing known issues, service runbook, reporting contact, media storage forecast, retention decisions and rollback ownership. Public or paid distribution requires a separate decision on rights, privacy, support and operational capacity.
 
-Do not treat this design document as a deployable Compose file. Implement the actual configuration and validate its commands in P03 and P18.
+Do not treat this design document as a deployable Compose file. P03 added the development image (Dockerfile: non-root, production dependencies only, data in /data, readiness health check) and compose.yaml (own project and volume, localhost only, read-only root filesystem, no capabilities). Production configuration is validated in P18.

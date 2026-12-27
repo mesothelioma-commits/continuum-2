@@ -1,0 +1,17 @@
+ci: 937882b63e38aa9a9d44b85d589559fbee7628d9 on node v24.24.0, npm 11.21.3, in a temporary folder
+== install (lockfile only)
+== type check
+== dependency boundaries
+✔ no dependency violations found (38 modules, 90 dependencies cruised)
+boundaries: 0 problems
+== unit and server tests
+ℹ tests 40
+ℹ pass 40
+ℹ fail 0
+== browser (chromium)
+== browser tests: fake turns
+  ok 7 test\story.spec.ts:134:1 › axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming
+  7 passed
+== kit structure
+Structure OK. Verified tickets 18/95, gates 3/19.
+ci: PASS 937882b63e38aa9a9d44b85d589559fbee7628d9
