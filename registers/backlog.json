@@ -17,45 +17,64 @@
           "id": "P00.1",
           "action": "Create a separate v2 workspace and mount a disposable legacy checkout read-only",
           "accept": "path and SHA guards reject the production directory",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P00/P00.1.md",
+            "tests/test_reference_guard.py",
+            "tools/reference_guard.py"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "a57224a97e071cd4591057eb3d1fa9630c435e3d"
         },
         {
           "id": "P00.2",
           "action": "Record supported runtimes, actual host versions and installed module versions",
           "accept": "a repeatable environment manifest exists without keys",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-live",
+          "evidence": [
+            "evidence/P00/P00.2.md",
+            "evidence/P00/environment.json"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "a57224a97e071cd4591057eb3d1fa9630c435e3d"
         },
         {
           "id": "P00.3",
           "action": "Run reference tests and capture canonical public fixtures",
           "accept": "failures and skips are explicit and golden files remain unedited",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P00/P00.3.md",
+            "evidence/P00/reference-tests.tap",
+            "evidence/P00/reference-tests-locked.tap",
+            "evidence/P00/fixtures.before.sha256"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "a57224a97e071cd4591057eb3d1fa9630c435e3d"
         },
         {
           "id": "P00.4",
           "action": "Rehearse backup and restore on a separate volume",
           "accept": "messages, assets and histories survive a restart",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P00/P00.4.md",
+            "evidence/P00/backup-restore-rehearsal.json"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "a57224a97e071cd4591057eb3d1fa9630c435e3d"
         },
         {
           "id": "P00.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "A second operator can reproduce the reference run and restore",
-          "status": "planned",
-          "evidence": [],
-          "blockers": [],
+          "status": "blocked",
+          "evidence": [
+            "evidence/P00/P00.5.md"
+          ],
+          "blockers": [
+            "A second operator (the owner or someone they choose) must run bash tools/p00_reproduce.sh and confirm it passes"
+          ],
           "commit": null
         }
       ],
