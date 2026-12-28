@@ -711,10 +711,17 @@
           "id": "P07.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Reconstruct a six-month callback for one actor without exposing the same fact to another",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P07/P07.5.md",
+            "evidence/P07/P07.5-tests.txt",
+            "evidence/P07/P07.5-mutants.txt",
+            "evidence/P07/P07.5-ci.txt",
+            "evidence/P07/P07.3-eval.txt",
+            "evidence/P07/P07.2-legacy.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "f39e410c265c9dc39294d91f54707b533893c997"
         }
       ],
       "rollback": "Disable derived indexes and rebuild from visible sources"
