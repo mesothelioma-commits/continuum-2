@@ -96,6 +96,7 @@ const OBSERVE = {
     // The engine's own choice of reply time comes from each engine's record keys: compare its kind, not its minute.
     waitsChosen: s => waits(s, true),
     // ---- P06.2 knowledge ----
+    knows: s => Object.fromEntries(Object.values(s.facts).map(f => [f.text, f.knownBy.includes('all') ? 'all' : f.knownBy.map(k => byName(s.characters, k)).sort()]).sort((a, b) => a[0].localeCompare(b[0]))),
     facts: s => sortJson(Object.values(s.facts).map(f => ({
         text: f.text, knownBy: f.knownBy.includes('all') ? 'all' : f.knownBy.map(k => byName(s.characters, k)).sort(), tags: f.tags ?? [], keys: f.keys ?? [], played: !!f.played,
         ...(f.about ? { about: byName(s.characters, f.about) } : {}), ...(f.zone ? { zone: f.zone } : {}), ...(f.until ? { until: f.until } : {}),

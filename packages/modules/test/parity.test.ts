@@ -26,8 +26,11 @@ export const P06_BUNDLE: Bundle = [
     { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' }, { id: 'profile', version: '1.0.0' }, { id: 'story', version: '1.0.0' }, { id: 'city', version: '1.0.0' }, { id: 'travel', version: '1.0.0' }, { id: 'floorplan', version: '1.0.0' }, { id: 'hours', version: '1.0.0' }, { id: 'encounter', version: '1.0.0' }, { id: 'media', version: '1.0.0' },
 ];
 
+/** P07 families (senses): knowledge and memory 1.1.0, and the senses module. */
+export const P07_BUNDLE: Bundle = [...P06_BUNDLE.map(b => (b.id === 'knowledge' || b.id === 'memory' ? { ...b, version: '1.1.0' } : b)), { id: 'senses', version: '1.0.0' }];
+
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
-type Spec = { family: string; ops: string[]; scenarios: Array<{ name: string; steps: Step[] }> };
+type Spec = { family: string; ops: string[]; bundle?: 'P07'; scenarios: Array<{ name: string; steps: Step[] }> };
 type Recorded = { family: string; source: string; scenarios: string; recorded: Array<{ name: string; steps: Array<{ ok: boolean; code?: string; reason?: string; seen?: Record<string, unknown> }> }> };
 
 /** A reader over a whole world: every installed module's selectors. */
@@ -110,6 +113,8 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         },
         waits: () => waits(false),
         waitsChosen: () => waits(true),
+        // Who knows each fact (P07.2): v1 kept how they learned it apart from the fact; v2 keeps it in the fact.
+        knows: () => Object.fromEntries(r.select<Array<{ name: string; knownBy: 'all' | string[] }>>('knowledge', 'facts').map(f => [f.name, f.knownBy === 'all' ? 'all' : f.knownBy.map(k => aname(k)).sort()] as [string, unknown]).sort((a, b) => a[0].localeCompare(b[0]))),
         facts: () => {
             const scene = r.has('scene') ? r.select<string | null>('scene', 'place') : null;
             type F = { id: string; name: string; knownBy: 'all' | string[]; tags: string[]; keys: string[]; played: boolean; about?: string; zone?: string; until?: string; scene?: string | null; learned?: Record<string, { from?: string; how?: string; at: string }> };
@@ -405,8 +410,9 @@ for (const family of families) {
         assert.equal(rec.scenarios, hash(spec.scenarios), `parity/${family}.json changed since it was recorded: record it again (tools/p06/legacy-record.mjs --write) and review the diff`);
         const used = new Set(spec.scenarios.flatMap(sc => sc.steps.map(st => st.legacy.op)));
         assert.deepEqual(spec.ops.filter(o => !used.has(o)), [], 'every listed legacy operation is exercised');
+        const B = spec.bundle === 'P07' ? P07_BUNDLE : P06_BUNDLE;
         for (const [si, sc] of spec.scenarios.entries()) {
-            const empty = changeBundle(CATALOG, {}, {}, [], P06_BUNDLE).world as World;
+            const empty = changeBundle(CATALOG, {}, {}, [], B).world as World;
             let world = empty;
             const events: ModuleEvent[] = [];
             let n = 0;
@@ -414,15 +420,15 @@ for (const family of families) {
             for (const [k, st] of sc.steps.entries()) {
                 const at = `${family} / ${sc.name} / step ${k + 1} (${st.legacy.op}${st.note ? `: ${st.note}` : ''})`;
                 const legacy = rec.recorded[si]!.steps[k]!;
-                const r = plan(CATALOG, P06_BUNDLE, world, { ops: st.v2, role: st.role, actorId: null, newId });
+                const r = plan(CATALOG, B, world, { ops: st.v2, role: st.role, actorId: null, newId });
                 const want = st.differs ? st.v2expect === 'ok' : legacy.ok;
                 assert.equal(r.ok, want, `${at}: v1 ${legacy.ok ? 'accepted it' : `refused it (${legacy.reason})`}${st.differs ? `; v2 is meant to ${st.v2expect} it (${st.differs})` : ''}; v2 ${r.ok ? 'accepted it' : `refused it: ${r.errors.map(e => `${e.code} ${e.message}`).join('; ')}`}`);
                 if (r.ok) { world = r.world; events.push(...r.events); }
                 // A deliberate difference may say what v2 is meant to show instead (v2seen), observation by observation.
-                if (legacy.seen) assert.deepEqual(observe(readerOf(P06_BUNDLE, world), st.observe ?? [], st.ask), st.v2seen ? { ...legacy.seen, ...st.v2seen } : legacy.seen, `${at}: the world differs from v1's${st.v2seen ? ` (and from what v2 is meant to show: ${st.differs})` : ''}`);
+                if (legacy.seen) assert.deepEqual(observe(readerOf(B, world), st.observe ?? [], st.ask), st.v2seen ? { ...legacy.seen, ...st.v2seen } : legacy.seen, `${at}: the world differs from v1's${st.v2seen ? ` (and from what v2 is meant to show: ${st.differs})` : ''}`);
             }
             const again: Record<string, unknown> = { ...empty };
-            for (const ev of events) reduceEvent(runtime(CATALOG, P06_BUNDLE), again, ev);
+            for (const ev of events) reduceEvent(runtime(CATALOG, B), again, ev);
             assert.deepEqual(again, world, `${family} / ${sc.name}: replaying the recorded events gives another world`);
         }
     });

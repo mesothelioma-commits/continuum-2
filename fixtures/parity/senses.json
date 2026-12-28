@@ -1,0 +1,279 @@
+{
+  "family": "senses",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "51b640bb9976e1eb",
+  "recorded": [
+    {
+      "name": "seeing is knowing: what is uncovered, lit and turned toward someone",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Sam has a fox tattoo on the left thigh": [
+                "Sam"
+              ],
+              "Sam has a pierced navel": [
+                "Sam"
+              ],
+              "Sam has a thin scar along the hairline": [
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Sam has a fox tattoo on the left thigh": [
+                "Robin",
+                "Sam"
+              ],
+              "Sam has a pierced navel": [
+                "Sam"
+              ],
+              "Sam has a thin scar along the hairline": [
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Sam has a fox tattoo on the left thigh": [
+                "Robin",
+                "Sam"
+              ],
+              "Sam has a pierced navel": [
+                "Robin",
+                "Sam"
+              ],
+              "Sam has a thin scar along the hairline": [
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Sam has a fox tattoo on the left thigh": [
+                "Robin",
+                "Sam"
+              ],
+              "Sam has a pierced navel": [
+                "Robin",
+                "Sam"
+              ],
+              "Sam has a thin scar along the hairline": [
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Sam has a fox tattoo on the left thigh": [
+                "Jo",
+                "Robin",
+                "Sam"
+              ],
+              "Sam has a pierced navel": [
+                "Jo",
+                "Robin",
+                "Sam"
+              ],
+              "Sam has a thin scar along the hairline": [
+                "Sam"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "feeling is knowing: a hand learns what it touches, and the bodies' measurements",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Sam has a blue star tattooed on the stomach": [
+                "Sam"
+              ],
+              "Sam has a small raised scar above the left hip bone": [
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Sam has a blue star tattooed on the stomach": [
+                "Sam"
+              ],
+              "Sam has a small raised scar above the left hip bone": [
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Robin has felt: Robin's two hands span about half of Sam's waist": [
+                "Robin"
+              ],
+              "Sam has a blue star tattooed on the stomach": [
+                "Sam"
+              ],
+              "Sam has a small raised scar above the left hip bone": [
+                "Robin",
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Robin has felt: on Sam's lap, Robin's eyes sit about 3 in above Sam's, so Sam looks up": [
+                "Robin"
+              ],
+              "Robin has felt: Robin weighs about three-quarters of Sam's weight; Sam feels it settle across the thighs": [
+                "Robin"
+              ],
+              "Robin has felt: Robin's two hands span about half of Sam's waist": [
+                "Robin"
+              ],
+              "Sam has a blue star tattooed on the stomach": [
+                "Sam"
+              ],
+              "Sam has a small raised scar above the left hip bone": [
+                "Robin",
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "knows": {
+              "Robin has felt: on Sam's lap, Robin's eyes sit about 3 in above Sam's, so Sam looks up": [
+                "Robin"
+              ],
+              "Robin has felt: Robin weighs about three-quarters of Sam's weight; Sam feels it settle across the thighs": [
+                "Robin"
+              ],
+              "Robin has felt: Robin's two hands span about half of Sam's waist": [
+                "Robin"
+              ],
+              "Sam has a blue star tattooed on the stomach": [
+                "Sam"
+              ],
+              "Sam has a small raised scar above the left hip bone": [
+                "Robin",
+                "Sam"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

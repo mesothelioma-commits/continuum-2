@@ -24,7 +24,8 @@ families = set(re.findall(r"^    '[^']+': \('[^']+', '[^']+', '(?:yes|no)', '([^
 for f in sorted(families):
     if not (ROOT / f'parity/{f}.json').exists(): problems.append(f'family {f}: no scenarios (parity/{f}.json)')
     if not (ROOT / f'fixtures/parity/{f}.json').exists(): problems.append(f'family {f}: no legacy recording (fixtures/parity/{f}.json)')
-scenarios = {p.stem for p in (ROOT / 'parity').glob('*.json')}
+# P06's own families: a family a later phase adds names its bundle (P07) and is checked by that phase's gate.
+scenarios = {p.stem for p in (ROOT / 'parity').glob('*.json') if 'bundle' not in json.loads(p.read_text(encoding='utf-8'))}
 for f in sorted(scenarios - {p.stem for p in (ROOT / 'fixtures/parity').glob('*.json')}): problems.append(f'parity/{f}.json: never recorded')
 
 r = subprocess.run([sys.executable, '-I', str(ROOT / 'tools/p06/register.py')], capture_output=True, text=True, encoding='utf8')

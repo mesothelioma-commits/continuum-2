@@ -1135,6 +1135,233 @@
       }
     },
     {
+      "name": "seen by Robin only",
+      "role": "system",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.observed",
+          "schema": 1,
+          "payload": {
+            "text": "Sam dropped the vase",
+            "learners": [
+              {
+                "who": "Robin",
+                "how": "saw"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "knowledge-3",
+              "name": "Sam dropped the vase",
+              "knownBy": [
+                "knowledge-1"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "tags": [],
+              "keys": [],
+              "played": true,
+              "learned": {
+                "knowledge-1": {
+                  "how": "saw",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Robin"
+              },
+              "knowledge-2": {
+                "id": "knowledge-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-3": {
+                "id": "knowledge-3",
+                "name": "Sam dropped the vase",
+                "knownBy": [
+                  "knowledge-1"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "learned": {
+                  "knowledge-1": {
+                    "how": "saw",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            },
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine records what was perceived",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.observed",
+          "schema": 1,
+          "payload": {
+            "text": "A door slammed",
+            "learners": []
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin feels it",
+      "role": "system",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Sam has a scar on the hip",
+            "knownBy": []
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.learn",
+          "schema": 1,
+          "payload": {
+            "fact": "Sam has a scar on the hip",
+            "learners": [
+              {
+                "who": "Robin",
+                "how": "felt"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-2": {
+                "id": "knowledge-2",
+                "name": "Sam has a scar on the hip",
+                "knownBy": "all",
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": true
+              }
+            },
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
       "name": "corrected words do not return",
       "role": "model",
       "setup": [

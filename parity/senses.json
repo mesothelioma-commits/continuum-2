@@ -1,0 +1,1023 @@
+{
+  "family": "senses",
+  "ops": [
+    "fact.add",
+    "contact.set",
+    "body.set",
+    "light.set",
+    "pos.set"
+  ],
+  "bundle": "P07",
+  "scenarios": [
+    {
+      "name": "seeing is knowing: what is uncovered, lit and turned toward someone",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Bedroom",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Jeans",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jeans",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Tank top",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Tank top",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam has a fox tattoo on the left thigh",
+            "about": "Sam",
+            "tags": [
+              "body"
+            ],
+            "zone": "legs",
+            "knownBy": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam has a fox tattoo on the left thigh",
+                "about": "Sam",
+                "tags": [
+                  "body"
+                ],
+                "zone": "legs",
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam has a pierced navel",
+            "about": "Sam",
+            "tags": [
+              "body"
+            ],
+            "zone": "waist",
+            "knownBy": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam has a pierced navel",
+                "about": "Sam",
+                "tags": [
+                  "body"
+                ],
+                "zone": "waist",
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam has a thin scar along the hairline",
+            "about": "Sam",
+            "tags": [
+              "body",
+              "told"
+            ],
+            "zone": "head",
+            "knownBy": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam has a thin scar along the hairline",
+                "about": "Sam",
+                "tags": [
+                  "body",
+                  "told"
+                ],
+                "zone": "head",
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "senses.look",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "covered: nobody else knows",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Jeans",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Jeans",
+                "to": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "Tank top",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "Tank top",
+                "to": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Sam",
+            "to": "Robin",
+            "facing": "away"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Robin",
+                "facing": "away"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "senses.look",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Robin sees the thigh, not the front Sam has turned away; Jo is in the hall; a told fact is never seen",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Sam",
+            "to": "Robin",
+            "facing": "toward"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Robin",
+                "facing": "toward"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "senses.look",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "turned toward Robin: the navel too",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "light.set",
+            "light": "dark",
+            "place": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.light",
+              "schema": 1,
+              "payload": {
+                "light": "dark",
+                "place": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Jo",
+            "to": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "senses.look",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "in the dark Jo sees nothing",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "light.set",
+            "light": "lit",
+            "place": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.light",
+              "schema": 1,
+              "payload": {
+                "light": "lit",
+                "place": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "senses.look",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "with the light on, Jo sees both",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "feeling is knowing: a hand learns what it touches, and the bodies' measurements",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Sweater",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Sweater",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Jeans",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jeans",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam has a small raised scar above the left hip bone",
+            "about": "Sam",
+            "tags": [
+              "body"
+            ],
+            "zone": "waist",
+            "knownBy": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam has a small raised scar above the left hip bone",
+                "about": "Sam",
+                "tags": [
+                  "body"
+                ],
+                "zone": "waist",
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam has a blue star tattooed on the stomach",
+            "about": "Sam",
+            "tags": [
+              "body"
+            ],
+            "zone": "waist",
+            "knownBy": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam has a blue star tattooed on the stomach",
+                "about": "Sam",
+                "tags": [
+                  "body"
+                ],
+                "zone": "waist",
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "values": {
+              "handLength": 7.5,
+              "height": 64
+            },
+            "unit": "in"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "values": {
+                  "handLength": 7.5,
+                  "height": 64
+                },
+                "unit": "in"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Sam",
+            "values": {
+              "waist": 30,
+              "height": 70
+            },
+            "unit": "in"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "values": {
+                  "waist": 30,
+                  "height": 70
+                },
+                "unit": "in"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Sam",
+            "field": "weight",
+            "value": 170,
+            "unit": "lb"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "field": "weight",
+                "value": 170,
+                "unit": "lb"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "field": "weight",
+            "value": 130,
+            "unit": "lb"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "field": "weight",
+                "value": 130,
+                "unit": "lb"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "senses.look",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "under the sweater nothing shows",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Robin",
+            "b": "Sam",
+            "kind": "hug"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "hug"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a hug teaches nothing new",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Robin",
+            "b": "Sam",
+            "kind": "hand-waist"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "hand-waist"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the scar is felt; ink is only seen; two hands span part of the waist",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Robin",
+            "b": "Sam",
+            "kind": "lap"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "lap"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "on the lap: weight and eye height",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Robin",
+            "b": "Sam",
+            "kind": "hand-waist"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "hand-waist"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "felt once: nothing new",
+          "expect": "ok",
+          "observe": [
+            "knows"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "module": "senses",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "knowledge",
+      "version": "1.1.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "senses",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "after a turn, what shows is seen",
+      "role": "system",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "senses.look",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "senses-1": {
+                "id": "senses-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {},
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "senses": {}
+        }
+      }
+    },
+    {
+      "name": "only the engine looks",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "senses.look",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine feels",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "senses.feel",
+          "schema": 1,
+          "payload": {
+            "a": "Robin",
+            "b": "Sam",
+            "kind": "hand-waist"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Jo sees Sam drop the vase",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Jo"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Kitchen"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Jo",
+            "to": "Kitchen"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "senses.witness",
+          "schema": 1,
+          "payload": {
+            "text": "Sam dropped the vase",
+            "by": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "senses-4",
+              "name": "Sam dropped the vase",
+              "knownBy": [
+                "senses-1",
+                "senses-2"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "tags": [],
+              "keys": [],
+              "played": true,
+              "learned": {
+                "senses-1": {
+                  "at": "2026-01-01T09:00:00"
+                },
+                "senses-2": {
+                  "how": "saw",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "senses-1": {
+                "id": "senses-1",
+                "name": "Sam"
+              },
+              "senses-2": {
+                "id": "senses-2",
+                "name": "Jo"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "senses-4": {
+                "id": "senses-4",
+                "name": "Sam dropped the vase",
+                "knownBy": [
+                  "senses-1",
+                  "senses-2"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "learned": {
+                  "senses-1": {
+                    "at": "2026-01-01T09:00:00"
+                  },
+                  "senses-2": {
+                    "how": "saw",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            },
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {
+              "senses-3": {
+                "id": "senses-3",
+                "name": "Kitchen",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "senses-1": "senses-3",
+              "senses-2": "senses-3"
+            },
+            "doors": {},
+            "map": null
+          },
+          "senses": {}
+        }
+      }
+    },
+    {
+      "name": "nowhere to have happened",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "senses.witness",
+          "schema": 1,
+          "payload": {
+            "text": "A door slammed"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.where"
+          }
+        ]
+      }
+    }
+  ]
+}

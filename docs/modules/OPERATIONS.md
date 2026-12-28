@@ -1442,8 +1442,8 @@ What is true in the story and who knows it, and what people believe; what was ta
 - Conflicts with: none
 - Settings: none
 - Model sees: id, text, knownBy
-- Selectors: fact, facts, beliefs, live, knows, forgotten
-- Migration from the previous version: Up from 1.0.0: the same facts and beliefs, nothing forgotten yet. Down: the fingerprints are dropped.
+- Selectors: fact, facts, beliefs, live, knows, forgotten, viewOf
+- Migration from the previous version: Up from 1.0.0: the same facts and beliefs, nothing forgotten yet. Down: the fingerprints are dropped, and "felt" becomes a receipt without how.
 
 | Operation | Schema | Who | What |
 | --- | --- | --- | --- |
@@ -1456,6 +1456,8 @@ What is true in the story and who knows it, and what people believe; what was ta
 | `knowledge.drop` | 1 | owner, player, system, model | Someone no longer believes something (who: only theirs). |
 | `knowledge.confirm` | 1 | owner, player, system, model | A belief turns out true: it becomes knowledge of the believer (the fact it is about, or a new one) and is no longer a belief. |
 | `knowledge.scene` | 1 | system | The scene moved: facts for the scene it left end now (the engine). |
+| `knowledge.observed` | 1 | system | Something happened and these people perceived it (saw, overheard, felt, read): a fact known to exactly them, each with how; with nobody, known only to the story (the senses module). |
+| `knowledge.learn` | 1 | system | These people learn a recorded fact, each with how (saw, felt, overheard, told, read, guessed) and from whom; those who knew it already are skipped (the senses module). |
 
 - `knowledge.add` payload: `{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":1500},"knownBy":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"about":{"type":"string","minLength":1,"maxLength":120},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet","any"]},"tags":{"maxItems":8,"type":"array","items":{"type":"string","minLength":1,"maxLength":80}},"keys":{"anyOf":[{"type":"string","maxLength":600},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":40}}]},"until":{"type":"string","minLength":1,"maxLength":40}},"required":["text"],"additionalProperties":false}`
 - `knowledge.reveal` payload: `{"type":"object","properties":{"fact":{"type":"string","minLength":1,"maxLength":120},"to":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"from":{"type":"string","minLength":1,"maxLength":120},"how":{"type":"string","enum":["told","overheard","saw","read","guessed"]},"aloud":{"type":"boolean"}},"required":["fact"],"additionalProperties":false}`
@@ -1466,6 +1468,8 @@ What is true in the story and who knows it, and what people believe; what was ta
 - `knowledge.drop` payload: `{"type":"object","properties":{"belief":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120}},"required":["belief"],"additionalProperties":false}`
 - `knowledge.confirm` payload: `{"type":"object","properties":{"belief":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120}},"required":["belief"],"additionalProperties":false}`
 - `knowledge.scene` payload: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+- `knowledge.observed` payload: `{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":1500},"learners":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"how":{"type":"string","enum":["told","overheard","saw","read","guessed","felt"]},"from":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}},"about":{"type":"string","minLength":1,"maxLength":120},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet","any"]},"tags":{"maxItems":8,"type":"array","items":{"type":"string","minLength":1,"maxLength":80}},"keys":{"anyOf":[{"type":"string","maxLength":600},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":40}}]}},"required":["text","learners"],"additionalProperties":false}`
+- `knowledge.learn` payload: `{"type":"object","properties":{"fact":{"type":"string","minLength":1,"maxLength":120},"learners":{"minItems":1,"maxItems":40,"type":"array","items":{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"how":{"type":"string","enum":["told","overheard","saw","read","guessed","felt"]},"from":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}}},"required":["fact","learners"],"additionalProperties":false}`
 
 | Event | What |
 | --- | --- |
@@ -1477,7 +1481,7 @@ What is true in the story and who knows it, and what people believe; what was ta
 | `knowledge.gone` | Words taken out or corrected by hand: their fingerprints, why and when. |
 | `knowledge.restored` | A person brought those words back. |
 
-- `knowledge.fact_set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":1500},"knownBy":{"anyOf":[{"type":"string","const":"all"},{"type":"array","items":{"type":"string"}}]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"tags":{"maxItems":8,"type":"array","items":{"type":"string"}},"keys":{"maxItems":12,"type":"array","items":{"type":"string"}},"played":{"type":"boolean"},"about":{"type":"string"},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet","any"]},"until":{"anyOf":[{"type":"string","const":"scene"},{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}]},"scene":{"type":["string","null"]},"learned":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"from":{"type":"string"},"how":{"type":"string","enum":["told","overheard","saw","read","guessed"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["at"],"additionalProperties":false}}},"required":["id","name","knownBy","at","tags","keys","played"],"additionalProperties":false}`
+- `knowledge.fact_set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":1500},"knownBy":{"anyOf":[{"type":"string","const":"all"},{"type":"array","items":{"type":"string"}}]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"tags":{"maxItems":8,"type":"array","items":{"type":"string"}},"keys":{"maxItems":12,"type":"array","items":{"type":"string"}},"played":{"type":"boolean"},"about":{"type":"string"},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet","any"]},"until":{"anyOf":[{"type":"string","const":"scene"},{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}]},"scene":{"type":["string","null"]},"learned":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"from":{"type":"string"},"how":{"type":"string","enum":["told","overheard","saw","read","guessed","felt"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["at"],"additionalProperties":false}}},"required":["id","name","knownBy","at","tags","keys","played"],"additionalProperties":false}`
 - `knowledge.fact_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
 - `knowledge.ended` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["ids","at"],"additionalProperties":false}`
 - `knowledge.believed` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":400},"certainty":{"type":"string","enum":["suspects","believes","sure"]},"source":{"anyOf":[{"type":"string","enum":["saw","told","heard","guess","assumes","remembers"]},{"type":"string","const":""}]},"wrong":{"type":["boolean","null"]},"truth":{"type":"string","maxLength":300},"fact":{"type":["string","null"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string"},"outdated":{"type":"boolean","const":true}},"required":["id","who","name","certainty","source","wrong","truth","fact","at"],"additionalProperties":false}`
@@ -1505,6 +1509,9 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the engine ends scene facts → forbidden
 - taken out stays out → refused
 - the player brings it back → ok
+- seen by Robin only → ok
+- only the engine records what was perceived → forbidden
+- Robin feels it → ok
 - corrected words do not return → refused
 
 ## love 1.0.0
@@ -3288,6 +3295,42 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - its time comes as the clock moves → ok
 - only the engine ticks → forbidden
 - no such plan → not_found
+
+## senses 1.0.0
+
+Who perceives what: seeing, hearing, overhearing and touch make knowledge, each with how it was learned.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0, knowledge ^1.1.0
+- Works with: touch ^1.0.0, physique ^1.0.0, clothing ^1.0.0, posture ^1.0.0, environment ^1.0.0, meter ^1.0.0, item ^2.0.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: 
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `senses.look` | 1 | system | Seeing is knowing: body facts someone can now plainly see become known to them, as seen (the engine, after each turn). |
+| `senses.feel` | 1 | system | Feeling is knowing: in a contact (a: whose hand, whose lap), a learns by touch the body facts of the zone touched, and what the two bodies make felt (the engine, when contact starts). |
+| `senses.witness` | 1 | owner, player, system, model | Something happened (by: who did or said it; where: else where they are, else the scene): those who can see them saw it, those who can only hear them overheard it if it was said, the absent learn nothing. Recorded as a fact known to exactly those. |
+
+- `senses.look` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+- `senses.feel` payload: `{"type":"object","properties":{"a":{"type":"string","minLength":1,"maxLength":120},"b":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["hand-penis","hand-pussy","hand-breast","hand-waist","lap","oral","intercourse"]}},"required":["a","b","kind"],"additionalProperties":false}`
+- `senses.witness` payload: `{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":1500},"by":{"type":"string","minLength":1,"maxLength":120},"where":{"type":"string","minLength":1,"maxLength":120},"said":{"type":"boolean"},"about":{"type":"string","minLength":1,"maxLength":120},"tags":{"maxItems":8,"type":"array","items":{"type":"string","minLength":1,"maxLength":80}},"keys":{"anyOf":[{"type":"string","maxLength":600},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":40}}]}},"required":["text"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+
+
+- Hook on `touch.contact_set`: A hand (or a lap) learns what it touches.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- after a turn, what shows is seen → ok
+- only the engine looks → forbidden
+- only the engine feels → forbidden
+- Jo sees Sam drop the vase → ok
+- nowhere to have happened → refused
 
 ## skill 1.0.0
 

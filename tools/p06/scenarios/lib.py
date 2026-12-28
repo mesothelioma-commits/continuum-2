@@ -70,8 +70,8 @@ def clock(minutes): return S({'op': 'clock.advance', 'minutes': minutes}, [V('cl
 
 ROOT = Path(__file__).resolve().parents[3]
 
-def family(name, ops, scenarios):
+def family(name, ops, scenarios, bundle=None):
     used = {st['legacy']['op'] for sc in scenarios for st in sc['steps']}
     missing = [o for o in ops if o not in used]
     assert not missing, (name, missing)
-    (ROOT / 'parity' / f'{name}.json').write_bytes((json.dumps({'family': name, 'ops': ops, 'scenarios': scenarios}, indent=2, ensure_ascii=False) + '\n').encode())
+    (ROOT / 'parity' / f'{name}.json').write_bytes((json.dumps({'family': name, 'ops': ops, **({'bundle': bundle} if bundle else {}), 'scenarios': scenarios}, indent=2, ensure_ascii=False) + '\n').encode())

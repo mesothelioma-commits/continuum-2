@@ -317,24 +317,103 @@ export const knowledge: ModuleDef<State> = {
 // engine (added, reworded, changed or confirmed from a belief): that is refused with the reason. Only a person brings them
 // back, which clears the fingerprint. A change in the story (knowledge.change) is not a correction: the old words were
 // true until then, and may be true again.
-const State110 = State.extend({ forgotten: z.array(Gone).max(MAX_GONE) });
+// 1.1.0 also learns by feel (P07.2: a hand learns what it touches), and records a fact exactly as it was perceived
+// (knowledge.observed: who saw it, who overheard it, or nobody but the story) or someone learning a known fact
+// (knowledge.learn), for the senses module.
+export const LEARN_HOW_110 = [...LEARN_HOW, 'felt'] as const;
+const Learned110 = Learned.extend({ how: z.enum(LEARN_HOW_110).optional() });
+const Fact110 = Fact.extend({ learned: z.record(z.string(), Learned110).optional() });
+type Fact110 = z.infer<typeof Fact110>;
+const State110 = z.strictObject({ facts: z.record(z.string(), Fact110), beliefs: z.record(z.string(), Belief), forgotten: z.array(Gone).max(MAX_GONE) });
 type State110 = z.infer<typeof State110>;
+const Learner = z.strictObject({ who: Ref, how: z.enum(LEARN_HOW_110).optional(), from: Ref.optional() });
+type Learner = z.infer<typeof Learner>;
+/** Learners by id, each once, with their receipt. */
+function learners(c: PlanCtx<State110>, list: readonly Learner[], at: string): { ids: string[]; learned: Record<string, z.infer<typeof Learned110>> } | { refuse: never } {
+    const ids: string[] = [], learned: Record<string, z.infer<typeof Learned110>> = {};
+    for (const [i, l] of list.entries()) {
+        const w = findPerson(c.read, l.who, `payload.learners.${i}.who`);
+        if ('refuse' in w) return w as never;
+        let from: string | undefined;
+        if (l.from !== undefined) { const f = findPerson(c.read, l.from, `payload.learners.${i}.from`); if ('refuse' in f) return f as never; from = f.id; }
+        if (ids.includes(w.id)) continue;
+        ids.push(w.id);
+        learned[w.id] = { ...(from ? { from } : {}), ...(l.how ? { how: l.how } : {}), at };
+    }
+    return { ids, learned };
+}
+const extraCommands: Record<string, import('@cn2/core').CommandDef<State110>> = {
+    'knowledge.observed': {
+        summary: 'Something happened and these people perceived it (saw, overheard, felt, read): a fact known to exactly them, each with how; with nobody, known only to the story (the senses module).',
+        schema: 1,
+        payload: z.strictObject({ text: Text(1500).min(1), learners: z.array(Learner).max(40), about: Ref.optional(), zone: z.enum([...ZONES, 'any']).optional(), tags: z.array(Text(80).min(1)).max(8).optional(), keys: Keys.optional() }),
+        permissions: ['system'],
+        plan: (c, p: { text: string; learners: Learner[]; about?: string; zone?: Fact['zone']; tags?: string[]; keys?: string | string[] }) => {
+            const scene = sceneOf(c.read), now = nowOf(c.read);
+            if (Object.values(c.state.facts).some(f => live(f as unknown as Fact, scene, now) && same(f.name, p.text))) return no('payload.text', 'that fact is already recorded');
+            const l = learners(c, p.learners, now);
+            if ('refuse' in l) return l;
+            let about: string | undefined;
+            if (p.about !== undefined) { const f = findPerson(c.read, p.about, 'payload.about'); if ('refuse' in f) return f; about = f.id; }
+            const fact: Fact110 = {
+                id: c.newId(), name: p.text, knownBy: l.ids, at: now, tags: p.tags ?? [], keys: keyList(p.keys), played: true,
+                ...(about ? { about } : {}), ...(p.zone ? { zone: p.zone } : {}), ...(l.ids.length ? { learned: l.learned } : {}),
+            };
+            return { events: [{ type: 'knowledge.fact_set', data: fact }] };
+        },
+    },
+    'knowledge.learn': {
+        summary: 'These people learn a recorded fact, each with how (saw, felt, overheard, told, read, guessed) and from whom; those who knew it already are skipped (the senses module).',
+        schema: 1, payload: z.strictObject({ fact: Ref, learners: z.array(Learner).min(1).max(40) }), permissions: ['system'],
+        plan: (c, p: { fact: string; learners: Learner[] }) => {
+            const ff = findOne(c.state.facts, p.fact, 'fact', 'payload.fact');
+            if ('refuse' in ff) return ff;
+            const f = c.state.facts[ff.id]!;
+            if (f.knownBy === 'all') return {};
+            const l = learners(c, p.learners, nowOf(c.read));
+            if ('refuse' in l) return l;
+            const add = l.ids.filter(id => !(f.knownBy as string[]).includes(id));
+            if (!add.length) return {};
+            const learned = { ...f.learned };
+            for (const id of add) learned[id] = l.learned[id]!;
+            return { events: [{ type: 'knowledge.fact_set', data: { ...f, knownBy: [...f.knownBy, ...add], learned } }] };
+        },
+    },
+};
+type Seen = { id: string; text: string; how: string | null; from: string | null; at: string };
+/** What one person knows (facts in force, with how they learned each), believes, and remembers that is no longer so. */
+function viewOf(s: State110, who: string, scene: string | null, now: string) {
+    const knows: Seen[] = [], believes: Seen[] = [], remembers: Seen[] = [];
+    for (const f of Object.values(s.facts)) {
+        if (!(f.knownBy === 'all' || f.knownBy.includes(who)) || !live(f as Fact, scene, now)) continue;
+        const l = f.learned?.[who];
+        knows.push({ id: f.id, text: f.name, how: l?.how ?? null, from: l?.from ?? null, at: l?.at ?? f.at });
+    }
+    for (const b of Object.values(s.beliefs)) {
+        if (b.who !== who) continue;
+        (b.outdated ? remembers : believes).push({ id: b.id, text: b.name, how: b.source || null, from: b.from ?? null, at: b.at });
+    }
+    const order = (a: Seen, b: Seen) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
+    return { knows: knows.sort(order), believes: believes.sort(order), remembers: remembers.sort(order) };
+}
 type Ctx110 = PlanCtx<State110>;
 const factChange = (c: Ctx110, ev: { type: string; data: unknown }) => {
     if (ev.type === 'knowledge.fact_set') { const f = ev.data as Fact; return { before: c.state.facts[f.id]?.name ?? null, after: f.name }; }
     if (ev.type === 'knowledge.fact_removed') { const was = c.state.facts[(ev.data as { id: string }).id]; return was ? { before: was.name, after: null } : null; }
     return null;
 };
-const FIELD: Record<string, string> = { 'knowledge.reveal': 'payload.fact', 'knowledge.remove': 'payload.fact', 'knowledge.confirm': 'payload.belief' };
-const guardK = (kind: string) => guarded<State110>('knowledge', knowledge.commands[kind]!, FIELD[kind] ?? 'payload.text', kind === 'knowledge.update', c => nowOf(c.read), factChange);
+const FIELD: Record<string, string> = { 'knowledge.reveal': 'payload.fact', 'knowledge.remove': 'payload.fact', 'knowledge.confirm': 'payload.belief', 'knowledge.learn': 'payload.fact' };
+const ALL_COMMANDS = { ...(knowledge.commands as unknown as Record<string, import('@cn2/core').CommandDef<State110>>), ...extraCommands };
+const guardK = (kind: string) => guarded<State110>('knowledge', ALL_COMMANDS[kind]!, FIELD[kind] ?? 'payload.text', kind === 'knowledge.update', c => nowOf(c.read), factChange);
 
 export const knowledge110: ModuleDef<State110> = {
     ...(knowledge as unknown as ModuleDef<State110>), version: '1.1.0',
     summary: 'What is true in the story and who knows it, and what people believe; what was taken out or corrected by hand cannot come back unless a person brings it back.',
     state: State110, initial: { facts: {}, beliefs: {}, forgotten: [] },
-    commands: Object.fromEntries(Object.keys(knowledge.commands).map(k => [k, guardK(k)])),
+    commands: Object.fromEntries(Object.keys(ALL_COMMANDS).map(k => [k, guardK(k)])),
     events: {
         ...(knowledge.events as unknown as ModuleDef<State110>['events']),
+        'knowledge.fact_set': { summary: 'A fact, as it now stands.', data: Fact110, reduce: (s, d: Fact110) => ({ ...s, facts: { ...s.facts, [d.id]: d } }) },
         'knowledge.gone': { summary: 'Words taken out or corrected by hand: their fingerprints, why and when.', data: Gone, reduce: (s, d: Gone) => ({ ...s, forgotten: addGone(s.forgotten, d) }) },
         'knowledge.restored': { summary: 'A person brought those words back.', data: Prints, reduce: (s, d: Prints) => ({ ...s, forgotten: dropGone(s.forgotten, d) }) },
     },
@@ -342,16 +421,25 @@ export const knowledge110: ModuleDef<State110> = {
         ...(knowledge.selectors as unknown as ModuleDef<State110>['selectors']),
         /** Were these words taken out or corrected by hand (and not brought back)? */
         forgotten: (s, text: string) => goneMatch(s.forgotten, text),
+        /** What this person knows, believes, and remembers that is no longer so (with the scene in `scene` at `now`). */
+        viewOf: (s, who: string, scene: string | null, now: string) => viewOf(s, who, scene, now),
     },
     migration: {
-        summary: 'Up from 1.0.0: the same facts and beliefs, nothing forgotten yet. Down: the fingerprints are dropped.',
+        summary: 'Up from 1.0.0: the same facts and beliefs, nothing forgotten yet. Down: the fingerprints are dropped, and "felt" becomes a receipt without how.',
         up: (prev: unknown) => ({ ...structuredClone(prev as State), forgotten: [] }),
-        down: (cur: unknown) => { const { forgotten: _f, ...rest } = structuredClone(cur as State110); return rest; },
+        down: (cur: unknown) => {
+            const { forgotten: _f, ...rest } = structuredClone(cur as State110);
+            for (const f of Object.values(rest.facts)) for (const l of Object.values(f.learned ?? {})) if (l.how === 'felt') delete l.how;
+            return rest;
+        },
     },
     examples: [
         ...knowledge.examples!,
         { name: 'taken out stays out', role: 'model', setup: [op('knowledge.add', { text: 'Rent is due Friday' }), op('knowledge.remove', { fact: 'Rent is due Friday' })], ops: [op('knowledge.add', { text: 'rent is due friday!' })], expect: 'refused' },
         { name: 'the player brings it back', setup: [op('knowledge.add', { text: 'Rent is due Friday' }), op('knowledge.remove', { fact: 'Rent is due Friday' })], ops: [op('knowledge.add', { text: 'Rent is due Friday' })], expect: 'ok' },
+        { name: 'seen by Robin only', setup: [op('actor.create', { name: 'Robin' }), op('actor.create', { name: 'Sam' })], ops: [op('knowledge.observed', { text: 'Sam dropped the vase', learners: [{ who: 'Robin', how: 'saw' }] })], role: 'system', expect: 'ok' },
+        { name: 'only the engine records what was perceived', setup: [op('actor.create', { name: 'Robin' })], ops: [op('knowledge.observed', { text: 'A door slammed', learners: [] })], expect: 'forbidden' },
+        { name: 'Robin feels it', setup: [op('actor.create', { name: 'Robin' }), op('knowledge.add', { text: 'Sam has a scar on the hip', knownBy: [] })], ops: [op('knowledge.learn', { fact: 'Sam has a scar on the hip', learners: [{ who: 'Robin', how: 'felt' }] })], role: 'system', expect: 'ok' },
         { name: 'corrected words do not return', role: 'model', setup: [op('knowledge.add', { text: 'Rent is due Friday' }), op('knowledge.update', { fact: 'Rent is due Friday', text: 'Rent is due on the first' })], ops: [op('knowledge.change', { fact: 'Rent is due on the first', text: 'Rent is due Friday' })], expect: 'refused' },
     ],
 };
