@@ -1,0 +1,701 @@
+{
+  "family": "memory",
+  "ops": [
+    "memory.add",
+    "memory.set",
+    "memory.remove",
+    "memory.policy"
+  ],
+  "scenarios": [
+    {
+      "name": "memories: weights, whom they are about, pinned and archived, by hand and by age",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Pier"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Pier"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Pier",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Pier"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Dinner at the pier",
+            "at": "2026-01-01T19:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Dinner at the pier",
+                "at": "2026-01-01T19:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "Robin kissed Sam on the pier",
+            "weight": 5
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5
+              }
+            }
+          ],
+          "role": "model",
+          "note": "about both, from the words",
+          "expect": "ok",
+          "observe": [
+            "memories"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "The pier smelled of salt",
+            "event": "Dinner at the pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "The pier smelled of salt",
+                "event": "Dinner at the pier"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "The gulls were loud",
+            "weight": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "The gulls were loud",
+                "weight": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "Lunch was cold",
+            "event": "Lunch"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "Lunch was cold",
+                "event": "Lunch"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "A long walk",
+            "weight": 6
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "A long walk",
+                "weight": 6
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "A long walk",
+            "weight": 2.5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "A long walk",
+                "weight": 2.5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "the pier smelled of salt"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "the pier smelled of salt"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "remembered again: a star more",
+          "expect": "ok",
+          "observe": [
+            "memories"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "Robin kissed Sam on the pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "Robin kissed Sam on the pier"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "five stars already",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "A quiet morning",
+            "about": [
+              "Nobody"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "A quiet morning",
+                "about": [
+                  "Nobody"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "A quiet morning",
+            "about": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "A quiet morning",
+                "about": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "memories"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-1f0sgb8",
+            "pinned": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "Robin kissed Sam on the pier",
+                "pinned": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-1f0sgb8",
+            "archived": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "Robin kissed Sam on the pier",
+                "archived": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "pinned",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-12wzpeh",
+            "weight": 4,
+            "text": "A quiet, rainy morning",
+            "about": []
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "A quiet morning",
+                "weight": 4,
+                "text": "A quiet, rainy morning",
+                "about": []
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "memories"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-p7atoj",
+            "text": "The pier smelled of salt"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "The gulls were loud",
+                "text": "The pier smelled of salt"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "another memory says that",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-p7atoj",
+            "pinned": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "The gulls were loud",
+                "pinned": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-nothing",
+            "weight": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "Nothing at all",
+                "weight": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-p7atoj",
+            "weight": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "The gulls were loud",
+                "weight": 2
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by hand only",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "A cold beer"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "A cold beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.remove",
+            "memory": "m-lvxn5x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.remove",
+              "schema": 1,
+              "payload": {
+                "memory": "A cold beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.remove",
+            "memory": "m-lvxn5x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.remove",
+              "schema": 1,
+              "payload": {
+                "memory": "A cold beer"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.policy",
+            "archiveAfterDays": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "memory.policy",
+              "schema": 1,
+              "payload": {
+                "archiveAfterDays": 2
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "memory.policy",
+            "archiveAfterDays": 5000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.policy",
+              "schema": 1,
+              "payload": {
+                "archiveAfterDays": 5000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Pier"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.policy",
+            "archiveAfterDays": 2,
+            "keepWeight": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.policy",
+              "schema": 1,
+              "payload": {
+                "archiveAfterDays": 2,
+                "keepWeight": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing is old enough yet",
+          "expect": "ok",
+          "observe": [
+            "memories",
+            "memoryPolicy"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 2880
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 2880
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "old light memories go to the archive; pinned ones and ones about those in the scene stay",
+          "expect": "ok",
+          "observe": [
+            "memories"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "memory.add",
+            "text": "The gulls were loud"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.add",
+              "schema": 1,
+              "payload": {
+                "text": "The gulls were loud"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "remembered again: back from the archive",
+          "expect": "ok",
+          "observe": [
+            "memories"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "memory.set",
+            "memory": "m-1jcx9le",
+            "archived": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.update",
+              "schema": 1,
+              "payload": {
+                "memory": "The pier smelled of salt",
+                "archived": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "memory.policy",
+            "archiveAfterDays": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "memory.policy",
+              "schema": 1,
+              "payload": {
+                "archiveAfterDays": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "memories",
+            "memoryPolicy"
+          ]
+        }
+      ]
+    }
+  ]
+}

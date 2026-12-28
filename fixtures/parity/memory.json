@@ -1,0 +1,385 @@
+{
+  "family": "memory",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "9eff6d29246b7452",
+  "recorded": [
+    {
+      "name": "memories: weights, whom they are about, pinned and archived, by hand and by age",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown event \"Lunch\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "weight out of range (1–5)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "weight must be a whole number"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ]
+              },
+              {
+                "text": "The pier smelled of salt",
+                "weight": 3,
+                "at": "2026-01-01T09:00:00",
+                "event": "Dinner at the pier",
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "The gulls were loud",
+                "weight": 1,
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already remembered"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ]
+              },
+              {
+                "text": "The pier smelled of salt",
+                "weight": 3,
+                "at": "2026-01-01T09:00:00",
+                "event": "Dinner at the pier",
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "The gulls were loud",
+                "weight": 1,
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "A quiet morning",
+                "weight": 2,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Sam"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "A pinned memory cannot be archived: unpin it first"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ],
+                "pinned": true
+              },
+              {
+                "text": "The pier smelled of salt",
+                "weight": 3,
+                "at": "2026-01-01T09:00:00",
+                "event": "Dinner at the pier",
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "The gulls were loud",
+                "weight": 1,
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "A quiet, rainy morning",
+                "weight": 4,
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Another memory already says that"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "pinned must be true or false"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown memory"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"memory.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown memory"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"memory.policy\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "archiveAfterDays out of range (1–3650)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ],
+                "pinned": true
+              },
+              {
+                "text": "The pier smelled of salt",
+                "weight": 3,
+                "at": "2026-01-01T09:00:00",
+                "event": "Dinner at the pier",
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "The gulls were loud",
+                "weight": 1,
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "A quiet, rainy morning",
+                "weight": 4,
+                "at": "2026-01-01T09:00:00"
+              }
+            ],
+            "memoryPolicy": {
+              "archiveAfterDays": 2,
+              "keepWeight": 3
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ],
+                "pinned": true
+              },
+              {
+                "text": "The pier smelled of salt",
+                "weight": 3,
+                "at": "2026-01-01T09:00:00",
+                "event": "Dinner at the pier",
+                "archived": true,
+                "archivedAt": "2026-01-03T09:00:00",
+                "autoArchived": true,
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "The gulls were loud",
+                "weight": 1,
+                "at": "2026-01-01T09:00:00",
+                "archived": true,
+                "archivedAt": "2026-01-03T09:00:00",
+                "autoArchived": true
+              },
+              {
+                "text": "A quiet, rainy morning",
+                "weight": 4,
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ],
+                "pinned": true
+              },
+              {
+                "text": "The pier smelled of salt",
+                "weight": 3,
+                "at": "2026-01-01T09:00:00",
+                "event": "Dinner at the pier",
+                "archived": true,
+                "archivedAt": "2026-01-03T09:00:00",
+                "autoArchived": true,
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "The gulls were loud",
+                "weight": 2,
+                "at": "2026-01-01T09:00:00",
+                "again": 1,
+                "lastAt": "2026-01-03T09:00:00"
+              },
+              {
+                "text": "A quiet, rainy morning",
+                "weight": 4,
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "memories": [
+              {
+                "text": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "at": "2026-01-01T09:00:00",
+                "about": [
+                  "Robin",
+                  "Sam"
+                ],
+                "pinned": true
+              },
+              {
+                "text": "The pier smelled of salt",
+                "weight": 3,
+                "at": "2026-01-01T09:00:00",
+                "event": "Dinner at the pier",
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              },
+              {
+                "text": "The gulls were loud",
+                "weight": 2,
+                "at": "2026-01-01T09:00:00",
+                "again": 1,
+                "lastAt": "2026-01-03T09:00:00"
+              },
+              {
+                "text": "A quiet, rainy morning",
+                "weight": 4,
+                "at": "2026-01-01T09:00:00"
+              }
+            ],
+            "memoryPolicy": null
+          }
+        }
+      ]
+    }
+  ]
+}

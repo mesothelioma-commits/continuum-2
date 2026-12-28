@@ -27,7 +27,7 @@ if (guard.status !== 0) { console.error(guard.stdout + guard.stderr); process.ex
 const sha = JSON.parse(readFileSync(join(ROOT, "registers/backlog.json"), "utf8")).baseline;
 
 const load = p => import(pathToFileURL(join(resolve(ref), p)).href);
-const { applyOp } = await load('src/state/ops.js');
+const { applyOp, factLive } = await load('src/state/ops.js');
 const { emptyState } = await load('src/state/model.js');
 const space = await load('src/state/space.js');
 const physical = await load('src/state/physical.js');
@@ -84,6 +84,24 @@ const OBSERVE = {
     waits: s => waits(s, false),
     // The engine's own choice of reply time comes from each engine's record keys: compare its kind, not its minute.
     waitsChosen: s => waits(s, true),
+    // ---- P06.2 knowledge ----
+    facts: s => sortJson(Object.values(s.facts).map(f => ({
+        text: f.text, knownBy: f.knownBy.includes('all') ? 'all' : f.knownBy.map(k => byName(s.characters, k)).sort(), tags: f.tags ?? [], keys: f.keys ?? [], played: !!f.played,
+        ...(f.about ? { about: byName(s.characters, f.about) } : {}), ...(f.zone ? { zone: f.zone } : {}), ...(f.until ? { until: f.until } : {}),
+        ...(f.scene !== undefined ? { scene: byName(s.places, f.scene) } : {}), live: factLive(s, f),
+        ...(f.learned ? { learned: Object.fromEntries(Object.entries(f.learned).map(([k, v]) => [byName(s.characters, k), { ...(v.from ? { from: byName(s.characters, v.from) } : {}), ...(v.how ? { how: v.how } : {}), at: v.at }]).sort()) } : {}),
+    }))),
+    beliefs: s => sortJson(Object.values(s.beliefs ?? {}).map(b => ({
+        who: byName(s.characters, b.who), text: b.text, certainty: b.certainty, source: b.source ?? '', wrong: b.wrong ?? null, truth: b.truth ?? '',
+        fact: b.fact ? s.facts[b.fact]?.text ?? `?${b.fact}` : null, ...(b.from ? { from: byName(s.characters, b.from) } : {}), ...(b.outdated ? { outdated: true } : {}),
+    }))),
+    memories: s => s.memories.map(m => ({
+        text: m.text, weight: m.weight, at: m.at, ...(m.about ? { about: m.about.map(k => byName(s.characters, k)) } : {}), ...(m.event ? { event: s.schedule[m.event]?.title ?? `?${m.event}` } : {}),
+        ...(m.pinned ? { pinned: true } : {}), ...(m.archived ? { archived: true, archivedAt: m.archivedAt } : {}), ...(m.autoArchived ? { autoArchived: true } : {}),
+        ...(m.again ? { again: m.again } : {}), ...(m.lastAt ? { lastAt: m.lastAt } : {}),
+    })),
+    memoryPolicy: s => s.memoryPolicy ?? null,
+    privacy: s => Object.fromEntries(Object.entries(s.privacy ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
 };
 function waits(s, chosen) {
     return sortJson(Object.values(s.awaits ?? {}).map(w => ({
@@ -111,7 +129,8 @@ const ASK = {
 };
 
 export function observe(s, keys, asks) {
-    const out = Object.fromEntries(keys.map(k => [k, OBSERVE[k](s)]));
+    // A copy: an observation must not change when the state does later.
+    const out = Object.fromEntries(keys.map(k => [k, structuredClone(OBSERVE[k](s))]));
     if (asks?.length) out.answers = asks.map(q => ({ ...q, answer: ASK[q.q](s, q) }));
     return out;
 }

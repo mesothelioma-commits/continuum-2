@@ -219,3 +219,193 @@ environment = [
 ]
 family('environment', ['weather.set', 'light.set'], environment)
 print('ok')
+
+# ---------------------------------------------------------------- knowledge, beliefs, privacy, memories
+import re  # noqa: E402
+import unicodedata  # noqa: E402
+
+
+def slug(text):
+    """Continuum Next's ids (src/state/model.js slug): v1 finds facts and memories only by id."""
+    s = re.sub(r'[^0-9a-z]+', '-', unicodedata.normalize('NFKD', text.lower())).strip('-')
+    return s[:48] or 'x'
+def fid(text): return slug(text[:40])
+def fnv36(t):
+    h = 2166136261
+    for ch in t:
+        h ^= ord(ch)
+        h = (h * 16777619) & 0xFFFFFFFF
+    digits, out = '0123456789abcdefghijklmnopqrstuvwxyz', ''
+    while True:
+        h, r = divmod(h, 36)
+        out = digits[r] + out
+        if not h: return out
+def mid(now, text): return f'm-{fnv36(f"{now}|{text}")}'
+
+def fact(text, src='user', **kw):
+    ex = split(kw)
+    return S(L('fact.add', text=text, **kw), [V('knowledge.add', {'text': text, **kw})], src=src, **ex)
+def reveal(text, src='user', ref=None, **kw):
+    ex = split(kw)
+    return S(L('fact.reveal', fact=fid(ref or text), **kw), [V('knowledge.reveal', {'fact': text, **kw})], src=src, **ex)
+def fset(f, src='user', ref=None, **kw):
+    ex = split(kw)
+    return S(L('fact.set', fact=fid(ref or f), **kw), [V('knowledge.update', {'fact': f, **kw})], src=src, **ex)
+def fremove(text, src='user', **kw): return S(L('fact.remove', fact=fid(text)), [V('knowledge.remove', {'fact': text})], src=src, **kw)
+def fchange(text, new, src='user', ref=None, **kw):
+    ex = split(kw)
+    return S(L('fact.change', fact=fid(ref or text), text=new, **kw), [V('knowledge.change', {'fact': text, 'text': new, **kw})], src=src, **ex)
+def believe(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('belief.set', who=who, **kw), [V('knowledge.believe', {'who': who, **kw})], src=src, **ex)
+def bdrop(belief, src='user', **kw):
+    ex = split(kw)
+    return S(L('belief.drop', belief=belief, **kw), [V('knowledge.drop', {'belief': belief, **kw})], src=src, **ex)
+def bconfirm(belief, src='user', **kw):
+    ex = split(kw)
+    return S(L('belief.confirm', belief=belief, **kw), [V('knowledge.confirm', {'belief': belief, **kw})], src=src, **ex)
+def priv(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('privacy.set', who=who, **kw), [V('privacy.set', {'who': who, **kw})], src=src, **ex)
+
+FA, BE, PR = ['facts'], ['beliefs'], ['privacy']
+KEY, RENT, JO = 'The spare key is under the mat', 'Rent is due on Friday', 'Jo is allergic to cats'
+SALE, MOVE = 'The landlord is selling the whole building next spring', 'Robin wants to move to Portland before winter starts'
+knowledge = [
+    {'name': 'who knows what: private facts, told, overheard through an open door, or not', 'steps': [
+        place('Flat', kind='apartment'), place('Lounge', 'Flat'), place('Bedroom', 'Flat'), place('Street'),
+        char('Sam', 'Lounge', player=True), char('Robin', 'Lounge'), char('Jo', 'Bedroom'), char('Lee', 'Street'),
+        fact(KEY, knownBy=['Robin'], expect='ok', observe=FA),
+        fact(KEY.lower(), expect='refused', note='already recorded'),
+        fact(RENT, src='campaign', expect='ok', note='everyone knows; the campaign\'s, not played'),
+        fact('Sam has a scar', zone='elbow', expect='refused'),
+        fact('Sam has a scar', knownBy=['Nobody'], expect='refused'),
+        fact(JO, about='Jo', knownBy=['Jo'], zone='any', expect='ok'),
+        fact('The bar shuts early', until='whenever', expect='refused'),
+        reveal(KEY, to=['Sam'], **{'from': 'Robin'}, expect='ok', observe=FA),
+        reveal(KEY, to=['Lee'], how='telepathy', expect='refused'),
+        reveal(KEY, aloud=True, expect='refused', note='aloud needs who said it'),
+        door('Lounge', 'Bedroom', state='closed', sound='blocks', expect='ok'),
+        reveal(JO, **{'from': 'Jo'}, aloud=True, expect='ok', observe=FA, note='a shut door keeps it in: nobody hears'),
+        door('Lounge', 'Bedroom', state='open', expect='ok'),
+        reveal(JO, **{'from': 'Jo'}, aloud=True, to=['Lee'], how='told', expect='ok', observe=FA, note='through the open door Sam and Robin overhear; Lee is told'),
+        reveal(RENT, to=['Lee'], expect='ok', note='everyone knows it already'),
+        reveal('Nothing at all', expect='refused'),
+        fact(SALE, knownBy=['Lee'], expect='ok'),
+        reveal(SALE, expect='ok', observe=FA, note='told to nobody in particular: everyone'),
+        fact(MOVE, knownBy=['Robin'], expect='ok'),
+        fact('Robin wants to move to Portland before the winter starts', src='model', knownBy=['Sam'], expect='ok', observe=FA, note='nearly the same words: the fact is updated'),
+        fset(RENT, text='Rent is due on the first', tags=['core'], keys='rent, money, x', expect='ok', observe=FA),
+        fset('Rent is due on the first', ref=RENT, src='model', text='Rent is late', expect='refused', note='by hand only'),
+        fset('Nothing at all', text='x', expect='refused'),
+        fset(KEY, knownBy=['Sam', 'Robin'], expect='ok', observe=FA),
+        fremove(KEY, src='model', expect='refused'),
+        fremove(KEY, expect='ok', observe=FA),
+        fremove(KEY, expect='refused'),
+        fact('Sam is the leader now', src='model', tags=['core'], expect='ok', differs='v1 dropped a model\'s core tag without saying so; v2 refuses it (the core tag is the campaign\'s or a person\'s)', v2expect='refused'),
+    ]},
+    {'name': 'a fact changes behind someone\'s back; beliefs, wrong and confirmed', 'steps': [
+        place('Lounge'), place('Street'),
+        char('Sam', 'Lounge', player=True), char('Robin', 'Lounge'), char('Jo', 'Street'),
+        scene(location='Lounge', expect='ok'),
+        fact('The party is at Jo\'s place', knownBy=['Sam', 'Robin', 'Jo'], expect='ok'),
+        fact('Rent is due Friday', expect='ok'),
+        fchange('The party is at Jo\'s place', 'The party is at Lee\'s place', src='model', expect='ok', observe=FA + BE, note='those present learn it; Jo keeps the old version'),
+        fchange('The party is at Lee\'s place', 'The party is at Lee\'s place', ref='The party is at Jo\'s place', expect='refused', note='nothing changed'),
+        fchange('No such fact', 'x', expect='refused'),
+        fchange('Rent is due Friday', 'Rent is due Monday', expect='ok', observe=FA, note='by hand: everyone learns it'),
+        fchange('The party is at Lee\'s place', 'The party is cancelled', ref='The party is at Jo\'s place', src='campaign', toldTo=['Jo'], expect='ok', observe=FA + BE),
+        believe('Sam', text='Robin is planning a surprise', certainty='suspects', source='guess', expect='ok', observe=BE),
+        believe('Sam', text='Robin is planning a surprise', certainty='sure', src='model', expect='ok', observe=BE, note='the same words: that belief'),
+        believe('Sam', text='Robin is planning a surprise', certainty='certain', expect='refused'),
+        believe('Sam', text='It will rain', source='dream', expect='refused'),
+        believe('Nobody', text='It will rain', expect='refused'),
+        believe('Sam', belief='The moon is cheese', certainty='sure', expect='refused'),
+        believe('Sam', certainty='sure', expect='refused', note='a new belief needs words'),
+        believe('Robin', text='Sam forgot the cake', wrong=True, truth='Sam bought it yesterday', **{'from': 'Jo'}, source='told', expect='ok', observe=BE),
+        believe('Sam', belief='Robin is planning a surprise', fact='The party is cancelled', expect='ok', differs=None) | {'legacy': L('belief.set', who='Sam', belief='Robin is planning a surprise', fact=fid('The party is at Jo\'s place'))},
+        bconfirm('Sam forgot the cake', expect='refused', note='marked wrong'),
+        bconfirm('Robin is planning a surprise', who='Sam', src='model', expect='ok', observe=FA + BE, note='Sam knows the fact again'),
+        believe('Jo', text='Lee is moving away', expect='ok'),
+        bconfirm('Lee is moving away', expect='ok', observe=FA, note='a new fact only Jo knows'),
+        believe('Sam', text='It will rain', expect='ok'),
+        bdrop('It will rain', who='Robin', expect='refused', note='not Robin\'s belief'),
+        bdrop('It will rain', who='Sam', src='model', expect='ok'),
+        bdrop('It will rain', expect='refused'),
+        bdrop('Sam forgot the cake', expect='ok', observe=BE),
+    ]},
+    {'name': 'facts for one scene end when the scene moves on, or six hours later', 'steps': [
+        place('Bar', kind='bar'), place('Home'),
+        char('Sam', 'Bar', player=True),
+        scene(location='Bar', expect='ok'),
+        fact('Drinks are on Robin tonight', src='model', until='scene', expect='ok', observe=FA),
+        fact('The band starts at nine. It\'s for this scene.', src='model', expect='ok', observe=FA, note='the words mark it'),
+        fact('The kitchen closes at 10', until='2026-01-01T10:00', expect='ok'),
+        adv(90, expect='ok', observe=FA),
+        fact('The kitchen closes at 10', until='2026-01-01T23:00', expect='ok', observe=FA, note='an ended fact can be stated again'),
+        scene(location='Home', expect='ok', observe=FA),
+        scene(location='Bar', expect='ok', observe=FA, note='ended for good'),
+        fact('Last orders soon', until='scene', expect='ok'),
+        adv(400, expect='ok', observe=FA),
+    ]},
+    {'name': 'who may be shown or recorded', 'steps': [
+        char('Robin'),
+        priv('Robin', face='no', voice='yes', expect='ok', observe=PR),
+        priv('Robin', src='model', tattoos='no', expect='refused', note='a model says why'),
+        priv('Robin', src='model', tattoos='undecided', because='Robin said so on the call', expect='ok', observe=PR),
+        priv('Robin', face='maybe', expect='refused'),
+        priv('Robin', face='', expect='ok', observe=PR),
+        priv('Nobody', face='no', expect='refused'),
+    ]},
+]
+family('knowledge', ['fact.add', 'fact.reveal', 'fact.set', 'fact.remove', 'fact.change', 'belief.set', 'belief.drop', 'belief.confirm', 'privacy.set'], knowledge)
+
+def remember(text, src='user', **kw):
+    ex = split(kw)
+    return S(L('memory.add', text=text, **kw), [V('memory.add', {'text': text, **kw})], src=src, **ex)
+def mset(at, m, src='user', **kw):
+    ex = split(kw)
+    return S(L('memory.set', memory=mid(at, m), **kw), [V('memory.update', {'memory': m, **kw})], src=src, **ex)
+def mremove(at, text, src='user', **kw): return S(L('memory.remove', memory=mid(at, text)), [V('memory.remove', {'memory': text})], src=src, **kw)
+def policy(src='user', **kw):
+    ex = split(kw)
+    return S(L('memory.policy', **kw), [V('memory.policy', kw)], src=src, **ex)
+
+ME, MP = ['memories'], ['memoryPolicy']
+T0 = '2026-01-01T09:00:00'
+memories = [
+    {'name': 'memories: weights, whom they are about, pinned and archived, by hand and by age', 'steps': [
+        place('Pier'), char('Robin', 'Pier'), char('Sam', 'Pier', player=True),
+        ev_add('Dinner at the pier', '2026-01-01T19:00', expect='ok'),
+        remember('Robin kissed Sam on the pier', weight=5, src='model', expect='ok', observe=ME, note='about both, from the words'),
+        remember('The pier smelled of salt', event='Dinner at the pier', expect='ok'),
+        remember('The gulls were loud', weight=1, expect='ok'),
+        remember('Lunch was cold', event='Lunch', expect='refused'),
+        remember('A long walk', weight=6, expect='refused'),
+        remember('A long walk', weight=2.5, expect='refused'),
+        remember('the pier smelled of salt', expect='ok', observe=ME, note='remembered again: a star more'),
+        remember('Robin kissed Sam on the pier', expect='refused', note='five stars already'),
+        remember('A quiet morning', about=['Nobody'], expect='refused'),
+        remember('A quiet morning', about=['Sam'], expect='ok', observe=ME),
+        mset(T0, 'Robin kissed Sam on the pier', pinned=True, expect='ok'),
+        mset(T0, 'Robin kissed Sam on the pier', archived=True, expect='refused', note='pinned'),
+        mset(T0, 'A quiet morning', weight=4, text='A quiet, rainy morning', about=[], expect='ok', observe=ME),
+        mset(T0, 'The gulls were loud', text='The pier smelled of salt', expect='refused', note='another memory says that'),
+        mset(T0, 'The gulls were loud', pinned='yes', expect='refused'),
+        S(L('memory.set', memory='m-nothing', weight=3), [V('memory.update', {'memory': 'Nothing at all', 'weight': 3})], expect='refused'),
+        mset(T0, 'The gulls were loud', src='model', weight=2, expect='refused', note='by hand only'),
+        remember('A cold beer', expect='ok'),
+        mremove(T0, 'A cold beer', expect='ok'),
+        mremove(T0, 'A cold beer', expect='refused'),
+        policy(src='model', archiveAfterDays=2, expect='refused'),
+        policy(archiveAfterDays=5000, expect='refused'),
+        scene(location='Pier', expect='ok'),
+        policy(archiveAfterDays=2, keepWeight=3, expect='ok', observe=ME + MP, note='nothing is old enough yet'),
+        adv(2 * 1440, expect='ok', observe=ME, note='old light memories go to the archive; pinned ones and ones about those in the scene stay'),
+        remember('The gulls were loud', expect='ok', observe=ME, note='remembered again: back from the archive'),
+        mset(T0, 'The pier smelled of salt', archived=False, expect='ok'),
+        policy(archiveAfterDays=0, expect='ok', observe=ME + MP),
+    ]},
+]
+family('memory', ['memory.add', 'memory.set', 'memory.remove', 'memory.policy'], memories)
+print('ok 2')

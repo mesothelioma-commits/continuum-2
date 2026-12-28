@@ -454,6 +454,130 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the bin bag goes; what was in it stays → ok
 - a jar that holds one → refused
 
+## knowledge 1.0.0
+
+What is true in the story and who knows it, and what people believe (with certainty, source, and whether they are wrong).
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: place ^1.2.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, text, knownBy
+- Selectors: fact, facts, beliefs, live, knows
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `knowledge.add` | 1 | owner, player, system, model | Record a fact: who knows it (everyone if not said), whom it is about, a body zone, tags and search keys, and until when it holds ("scene", or a time). A model restating a fact in nearly the same words updates it. |
+| `knowledge.reveal` | 1 | owner, player, system, model | Someone learns a fact: to whom (everyone if not said), from whom and how (told, overheard, saw, read, guessed). Said aloud (aloud, with from), whoever can hear the speaker learns it too, as overheard. |
+| `knowledge.update` | 1 | owner, player, system | Change a fact by hand: its words, who knows it, tags, search keys. |
+| `knowledge.remove` | 1 | owner, player, system | Take a fact out of the story, by hand. |
+| `knowledge.change` | 1 | owner, player, system, model | A fact changed. Those told (toldTo; by default those in the scene, or everyone for a change by hand) learn the new words; the others who knew it keep the old as an out-of-date belief. |
+| `knowledge.believe` | 1 | owner, player, system, model | What someone believes: new words, or a belief named (belief) to change; certainty (suspects, believes, sure), source (saw, told, heard, guess, assumes, remembers; "" clears), from whom ("" clears), whether it is wrong ("" not known), the truth, the fact it is about ("" none). |
+| `knowledge.drop` | 1 | owner, player, system, model | Someone no longer believes something (who: only theirs). |
+| `knowledge.confirm` | 1 | owner, player, system, model | A belief turns out true: it becomes knowledge of the believer (the fact it is about, or a new one) and is no longer a belief. |
+| `knowledge.scene` | 1 | system | The scene moved: facts for the scene it left end now (the engine). |
+
+- `knowledge.add` payload: `{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":1500},"knownBy":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"about":{"type":"string","minLength":1,"maxLength":120},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet","any"]},"tags":{"maxItems":8,"type":"array","items":{"type":"string","minLength":1,"maxLength":80}},"keys":{"anyOf":[{"type":"string","maxLength":600},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":40}}]},"until":{"type":"string","minLength":1,"maxLength":40}},"required":["text"],"additionalProperties":false}`
+- `knowledge.reveal` payload: `{"type":"object","properties":{"fact":{"type":"string","minLength":1,"maxLength":120},"to":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"from":{"type":"string","minLength":1,"maxLength":120},"how":{"type":"string","enum":["told","overheard","saw","read","guessed"]},"aloud":{"type":"boolean"}},"required":["fact"],"additionalProperties":false}`
+- `knowledge.update` payload: `{"type":"object","properties":{"fact":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","minLength":1,"maxLength":1500},"knownBy":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"tags":{"maxItems":8,"type":"array","items":{"type":"string","minLength":1,"maxLength":80}},"keys":{"anyOf":[{"type":"string","maxLength":600},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":40}}]}},"required":["fact"],"additionalProperties":false}`
+- `knowledge.remove` payload: `{"type":"object","properties":{"fact":{"type":"string","minLength":1,"maxLength":120}},"required":["fact"],"additionalProperties":false}`
+- `knowledge.change` payload: `{"type":"object","properties":{"fact":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","minLength":1,"maxLength":1500},"toldTo":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]}},"required":["fact","text"],"additionalProperties":false}`
+- `knowledge.believe` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","minLength":1,"maxLength":400},"belief":{"type":"string","minLength":1,"maxLength":120},"certainty":{"type":"string","enum":["suspects","believes","sure"]},"source":{"anyOf":[{"type":"string","enum":["saw","told","heard","guess","assumes","remembers"]},{"type":"string","const":""}]},"from":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]},"wrong":{"anyOf":[{"type":"boolean"},{"type":"string","const":""}]},"truth":{"type":"string","maxLength":300},"fact":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]}},"required":["who"],"additionalProperties":false}`
+- `knowledge.drop` payload: `{"type":"object","properties":{"belief":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120}},"required":["belief"],"additionalProperties":false}`
+- `knowledge.confirm` payload: `{"type":"object","properties":{"belief":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120}},"required":["belief"],"additionalProperties":false}`
+- `knowledge.scene` payload: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `knowledge.fact_set` | A fact, as it now stands. |
+| `knowledge.fact_removed` | A fact was taken out. |
+| `knowledge.ended` | Facts for a scene the story has left end at this time. |
+| `knowledge.believed` | A belief, as it now stands. |
+| `knowledge.dropped` | A belief is no more. |
+
+- `knowledge.fact_set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":1500},"knownBy":{"anyOf":[{"type":"string","const":"all"},{"type":"array","items":{"type":"string"}}]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"tags":{"maxItems":8,"type":"array","items":{"type":"string"}},"keys":{"maxItems":12,"type":"array","items":{"type":"string"}},"played":{"type":"boolean"},"about":{"type":"string"},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet","any"]},"until":{"anyOf":[{"type":"string","const":"scene"},{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}]},"scene":{"type":["string","null"]},"learned":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"from":{"type":"string"},"how":{"type":"string","enum":["told","overheard","saw","read","guessed"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["at"],"additionalProperties":false}}},"required":["id","name","knownBy","at","tags","keys","played"],"additionalProperties":false}`
+- `knowledge.fact_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `knowledge.ended` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["ids","at"],"additionalProperties":false}`
+- `knowledge.believed` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":400},"certainty":{"type":"string","enum":["suspects","believes","sure"]},"source":{"anyOf":[{"type":"string","enum":["saw","told","heard","guess","assumes","remembers"]},{"type":"string","const":""}]},"wrong":{"type":["boolean","null"]},"truth":{"type":"string","maxLength":300},"fact":{"type":["string","null"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string"},"outdated":{"type":"boolean","const":true}},"required":["id","who","name","certainty","source","wrong","truth","fact","at"],"additionalProperties":false}`
+- `knowledge.dropped` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+
+- Hook on `scene.changed`: Facts for a scene the story has left end.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- only Robin knows → ok
+- already recorded → refused
+- Robin tells Sam → ok
+- said aloud needs a speaker → refused
+- reworded by hand → ok
+- taken out by hand → ok
+- a model cannot take a fact out → forbidden
+- the party moved; Sam was not told → ok
+- Sam suspects it → ok
+- no such belief → not_found
+- Sam stops believing it → ok
+- it was true → ok
+- a wrong belief is not confirmed → refused
+- only the engine ends scene facts → forbidden
+
+## memory 1.0.0
+
+What the story remembers, by weight; pinned memories always reach the story, archived ones are kept and searchable.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: schedule ^1.0.0, place ^1.2.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, text, weight
+- Selectors: all, policy
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `memory.add` | 1 | owner, player, system, model | Remember something: its words, whom it is about (else found in its words), the plan it belongs to, a weight 1–5 (2 if not said). Remembered again, it gains a star and comes back from the archive. |
+| `memory.policy` | 1 | owner, system | Archive memories by age: after archiveAfterDays (1–3650; 0: never), those of keepWeight stars or fewer (2 if not said). By hand or the campaign. |
+| `memory.remove` | 1 | owner, player, system | Forget a memory, by hand. |
+| `memory.update` | 1 | owner, player, system | The player's changes to a memory: pinned (always given to the story; at most twenty), archived, weight 1–5, new words, whom it is about ([]: nobody). |
+| `memory.archive` | 1 | system | Archive the memories the policy says are old enough now (the engine, when the clock moves). |
+
+- `memory.add` payload: `{"type":"object","properties":{"text":{"type":"string","minLength":1,"maxLength":600},"about":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":8,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"event":{"type":"string","minLength":1,"maxLength":120},"weight":{"type":"integer","minimum":1,"maximum":5}},"required":["text"],"additionalProperties":false}`
+- `memory.policy` payload: `{"type":"object","properties":{"archiveAfterDays":{"type":"integer","minimum":0,"maximum":3650},"keepWeight":{"type":"integer","minimum":1,"maximum":5}},"required":["archiveAfterDays"],"additionalProperties":false}`
+- `memory.remove` payload: `{"type":"object","properties":{"memory":{"type":"string","minLength":1,"maxLength":120}},"required":["memory"],"additionalProperties":false}`
+- `memory.update` payload: `{"type":"object","properties":{"memory":{"type":"string","minLength":1,"maxLength":120},"pinned":{"type":"boolean"},"archived":{"type":"boolean"},"weight":{"type":"integer","minimum":1,"maximum":5},"text":{"type":"string","minLength":1,"maxLength":600},"about":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":8,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]}},"required":["memory"],"additionalProperties":false}`
+- `memory.archive` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `memory.added` | Something is remembered (past 500, the oldest archived memory goes, else the oldest unpinned). |
+| `memory.recalled` | Remembered again: a star more (at most five), and back from the archive. |
+| `memory.changed` | A memory, as it now stands. |
+| `memory.removed` | A memory was forgotten. |
+| `memory.policy_set` | How memories are archived by age (null: never). |
+| `memory.archived` | Old light memories were archived by the policy. |
+
+- `memory.added` data: `{"type":"object","properties":{"id":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"name":{"type":"string","minLength":1,"maxLength":600},"weight":{"type":"integer","minimum":1,"maximum":5},"about":{"minItems":1,"maxItems":8,"type":"array","items":{"type":"string"}},"event":{"type":"string"},"pinned":{"type":"boolean","const":true},"archived":{"type":"boolean","const":true},"archivedAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"autoArchived":{"type":"boolean","const":true},"again":{"type":"integer","minimum":1,"maximum":9007199254740991},"lastAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","at","name","weight"],"additionalProperties":false}`
+- `memory.recalled` data: `{"type":"object","properties":{"id":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","at"],"additionalProperties":false}`
+- `memory.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"name":{"type":"string","minLength":1,"maxLength":600},"weight":{"type":"integer","minimum":1,"maximum":5},"about":{"minItems":1,"maxItems":8,"type":"array","items":{"type":"string"}},"event":{"type":"string"},"pinned":{"type":"boolean","const":true},"archived":{"type":"boolean","const":true},"archivedAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"autoArchived":{"type":"boolean","const":true},"again":{"type":"integer","minimum":1,"maximum":9007199254740991},"lastAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","at","name","weight"],"additionalProperties":false}`
+- `memory.removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `memory.policy_set` data: `{"type":"object","properties":{"policy":{"anyOf":[{"type":"object","properties":{"archiveAfterDays":{"type":"integer","minimum":1,"maximum":3650},"keepWeight":{"type":"integer","minimum":1,"maximum":5}},"required":["archiveAfterDays","keepWeight"],"additionalProperties":false},{"type":"null"}]}},"required":["policy"],"additionalProperties":false}`
+- `memory.archived` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["ids","at"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Old light memories are archived as time passes.
+- Hook on `clock.set`: Old light memories are archived as time passes.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the first kiss, about Robin → ok
+- remembered again: a star more → ok
+- no such plan → not_found
+- archive after a month → ok
+- a model cannot set the policy → forbidden
+- forgotten → ok
+- pinned → ok
+- a pinned memory is not archived → refused
+- only the engine archives by age → forbidden
+
 ## place 1.0.0
 
 Named places and which place each actor is in.
@@ -625,6 +749,37 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the armchair seats one → refused
 - not a pose → invalid
 - facing someone in another place → refused
+
+## privacy 1.0.0
+
+What of someone may be shown or recorded: face, tattoos, voice (yes, no, not decided).
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: face, tattoos, voice
+- Selectors: of, all
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `privacy.set` | 1 | owner, player, system, model | Whether someone's face, tattoos or voice may be shown or recorded: yes, no, undecided ("" forgets it). A model says who decided it and how (because). |
+
+- `privacy.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"face":{"anyOf":[{"type":"string","enum":["yes","no","undecided"]},{"type":"string","const":""}]},"tattoos":{"anyOf":[{"type":"string","enum":["yes","no","undecided"]},{"type":"string","const":""}]},"voice":{"anyOf":[{"type":"string","enum":["yes","no","undecided"]},{"type":"string","const":""}]},"because":{"type":"string","maxLength":300}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `privacy.set` | What of someone may be shown, and why it was decided. |
+
+- `privacy.set` data: `{"type":"object","properties":{"who":{"type":"string"},"rule":{"type":"object","properties":{"face":{"type":"string","enum":["yes","no","undecided"]},"tattoos":{"type":"string","enum":["yes","no","undecided"]},"voice":{"type":"string","enum":["yes","no","undecided"]}},"additionalProperties":false},"because":{"type":"string"}},"required":["who","rule"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- no face on camera → ok
+- a model says why → refused
+- not a choice → invalid
+- nobody by that name → not_found
 
 ## scene 1.0.0
 

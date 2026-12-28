@@ -17,6 +17,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'actor', version: '1.0.0' }, { id: 'clock', version: '2.0.0' }, { id: 'place', version: '1.2.0' }, { id: 'item', version: '2.0.0' },
     { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.0.0' },
     { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
+    { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -102,6 +103,27 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         },
         waits: () => waits(false),
         waitsChosen: () => waits(true),
+        facts: () => {
+            const scene = r.has('scene') ? r.select<string | null>('scene', 'place') : null;
+            type F = { id: string; name: string; knownBy: 'all' | string[]; tags: string[]; keys: string[]; played: boolean; about?: string; zone?: string; until?: string; scene?: string | null; learned?: Record<string, { from?: string; how?: string; at: string }> };
+            return sortJson(r.select<F[]>('knowledge', 'facts').map(f => ({
+                text: f.name, knownBy: f.knownBy === 'all' ? 'all' : f.knownBy.map(k => aname(k)).sort(), tags: f.tags, keys: f.keys, played: f.played,
+                ...(f.about ? { about: aname(f.about) } : {}), ...(f.zone ? { zone: f.zone } : {}), ...(f.until ? { until: f.until } : {}),
+                ...(f.scene !== undefined ? { scene: pname(f.scene) } : {}), live: r.select<boolean>('knowledge', 'live', f.id, scene, at()),
+                ...(f.learned ? { learned: Object.fromEntries(Object.entries(f.learned).map(([k, v]) => [aname(k), { ...(v.from ? { from: aname(v.from) } : {}), ...(v.how ? { how: v.how } : {}), at: v.at }]).sort()) } : {}),
+            })));
+        },
+        beliefs: () => sortJson(r.select<Array<{ who: string; name: string; certainty: string; source: string; wrong: boolean | null; truth: string; fact: string | null; from?: string; outdated?: true }>>('knowledge', 'beliefs').map(b => ({
+            who: aname(b.who), text: b.name, certainty: b.certainty, source: b.source, wrong: b.wrong, truth: b.truth,
+            fact: b.fact ? r.select<{ name: string } | null>('knowledge', 'fact', b.fact)?.name ?? `?${b.fact}` : null, ...(b.from ? { from: aname(b.from) } : {}), ...(b.outdated ? { outdated: true } : {}),
+        }))),
+        memories: () => r.select<Array<{ name: string; weight: number; at: string; about?: string[]; event?: string; pinned?: true; archived?: true; archivedAt?: string; autoArchived?: true; again?: number; lastAt?: string }>>('memory', 'all').map(m => ({
+            text: m.name, weight: m.weight, at: m.at, ...(m.about ? { about: m.about.map(k => aname(k)) } : {}), ...(m.event ? { event: r.select<{ name: string } | null>('schedule', 'get', m.event)?.name ?? `?${m.event}` } : {}),
+            ...(m.pinned ? { pinned: true } : {}), ...(m.archived ? { archived: true, archivedAt: m.archivedAt } : {}), ...(m.autoArchived ? { autoArchived: true } : {}),
+            ...(m.again ? { again: m.again } : {}), ...(m.lastAt ? { lastAt: m.lastAt } : {}),
+        })),
+        memoryPolicy: () => r.select('memory', 'policy'),
+        privacy: () => Object.fromEntries(Object.entries(r.select<Record<string, unknown>>('privacy', 'all')).map(([k, v]) => [aname(k), v]).sort()),
     };
     function at() { return r.select<string>('clock', 'at'); }
     function waits(chosen: boolean) {

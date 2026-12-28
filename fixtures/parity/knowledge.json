@@ -1,0 +1,1488 @@
+{
+  "family": "knowledge",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "93690bacda0cae65",
+  "recorded": [
+    {
+      "name": "who knows what: private facts, told, overheard through an open door, or not",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "That fact is already recorded"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "zone must be any or one of: head, chest, waist, hips, back, arms, hands, legs, feet"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "until must be \"scene\" or a time"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true
+              },
+              {
+                "text": "Rent is due on Friday",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true,
+                "learned": {
+                  "Sam": {
+                    "from": "Robin",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "how must be one of: told, overheard, saw, read, guessed"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "aloud needs from: who said it"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true
+              },
+              {
+                "text": "Rent is due on Friday",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true,
+                "learned": {
+                  "Sam": {
+                    "from": "Robin",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo",
+                  "Lee"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true,
+                "learned": {
+                  "Lee": {
+                    "from": "Jo",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              },
+              {
+                "text": "Rent is due on Friday",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true,
+                "learned": {
+                  "Sam": {
+                    "from": "Robin",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown fact \"nothing-at-all\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo",
+                  "Lee"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true,
+                "learned": {
+                  "Lee": {
+                    "from": "Jo",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              },
+              {
+                "text": "Rent is due on Friday",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "The landlord is selling the whole building next spring",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true,
+                "learned": {
+                  "Sam": {
+                    "from": "Robin",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo",
+                  "Lee"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true,
+                "learned": {
+                  "Lee": {
+                    "from": "Jo",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              },
+              {
+                "text": "Rent is due on Friday",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "Robin wants to move to Portland before the winter starts",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The landlord is selling the whole building next spring",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true,
+                "learned": {
+                  "Sam": {
+                    "from": "Robin",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo",
+                  "Lee"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true,
+                "learned": {
+                  "Lee": {
+                    "from": "Jo",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              },
+              {
+                "text": "Rent is due on the first",
+                "knownBy": "all",
+                "tags": [
+                  "core"
+                ],
+                "keys": [
+                  "rent",
+                  "money"
+                ],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "Robin wants to move to Portland before the winter starts",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The landlord is selling the whole building next spring",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true,
+                "learned": {
+                  "Sam": {
+                    "from": "Robin",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"fact.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown fact \"nothing-at-all\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo",
+                  "Lee"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true,
+                "learned": {
+                  "Lee": {
+                    "from": "Jo",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              },
+              {
+                "text": "Rent is due on the first",
+                "knownBy": "all",
+                "tags": [
+                  "core"
+                ],
+                "keys": [
+                  "rent",
+                  "money"
+                ],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "Robin wants to move to Portland before the winter starts",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The landlord is selling the whole building next spring",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true,
+                "learned": {
+                  "Sam": {
+                    "from": "Robin",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"fact.remove\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Jo is allergic to cats",
+                "knownBy": [
+                  "Jo",
+                  "Lee"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "about": "Jo",
+                "zone": "any",
+                "live": true,
+                "learned": {
+                  "Lee": {
+                    "from": "Jo",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              },
+              {
+                "text": "Rent is due on the first",
+                "knownBy": "all",
+                "tags": [
+                  "core"
+                ],
+                "keys": [
+                  "rent",
+                  "money"
+                ],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "Robin wants to move to Portland before the winter starts",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The landlord is selling the whole building next spring",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown fact \"the-spare-key-is-under-the-mat\""
+        },
+        {
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "a fact changes behind someone's back; beliefs, wrong and confirmed",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Rent is due Friday",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The party is at Lee's place",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              }
+            ],
+            "beliefs": [
+              {
+                "who": "Jo",
+                "text": "The party is at Jo's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's place",
+                "fact": "The party is at Lee's place",
+                "outdated": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nothing changed"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown fact \"no-such-fact\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Rent is due Monday",
+                "knownBy": [
+                  "Jo",
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The party is at Lee's place",
+                "knownBy": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Rent is due Monday",
+                "knownBy": [
+                  "Jo",
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The party is cancelled",
+                "knownBy": [
+                  "Jo"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              }
+            ],
+            "beliefs": [
+              {
+                "who": "Jo",
+                "text": "The party is at Jo's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's place",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Robin",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Sam",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "beliefs": [
+              {
+                "who": "Jo",
+                "text": "The party is at Jo's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's place",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Robin",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Sam",
+                "text": "Robin is planning a surprise",
+                "certainty": "suspects",
+                "source": "guess",
+                "wrong": null,
+                "truth": "",
+                "fact": null
+              },
+              {
+                "who": "Sam",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "beliefs": [
+              {
+                "who": "Jo",
+                "text": "The party is at Jo's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's place",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Robin",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Sam",
+                "text": "Robin is planning a surprise",
+                "certainty": "sure",
+                "source": "guess",
+                "wrong": null,
+                "truth": "",
+                "fact": null
+              },
+              {
+                "who": "Sam",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "certainty must be one of: suspects, believes, sure"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "source must be one of: saw, told, heard, guess, assumes, remembers"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown belief \"The moon is cheese\""
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A belief needs text"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "beliefs": [
+              {
+                "who": "Jo",
+                "text": "The party is at Jo's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's place",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Robin",
+                "text": "Sam forgot the cake",
+                "certainty": "believes",
+                "source": "told",
+                "wrong": true,
+                "truth": "Sam bought it yesterday",
+                "fact": null,
+                "from": "Jo"
+              },
+              {
+                "who": "Robin",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Sam",
+                "text": "Robin is planning a surprise",
+                "certainty": "sure",
+                "source": "guess",
+                "wrong": null,
+                "truth": "",
+                "fact": null
+              },
+              {
+                "who": "Sam",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That belief is marked wrong; drop it instead"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Rent is due Monday",
+                "knownBy": [
+                  "Jo",
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The party is cancelled",
+                "knownBy": [
+                  "Jo",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              }
+            ],
+            "beliefs": [
+              {
+                "who": "Jo",
+                "text": "The party is at Jo's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's place",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Robin",
+                "text": "Sam forgot the cake",
+                "certainty": "believes",
+                "source": "told",
+                "wrong": true,
+                "truth": "Sam bought it yesterday",
+                "fact": null,
+                "from": "Jo"
+              },
+              {
+                "who": "Robin",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Sam",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Lee is moving away",
+                "knownBy": [
+                  "Jo"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": false,
+                "live": true
+              },
+              {
+                "text": "Rent is due Monday",
+                "knownBy": [
+                  "Jo",
+                  "Robin",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              },
+              {
+                "text": "The party is cancelled",
+                "knownBy": [
+                  "Jo",
+                  "Sam"
+                ],
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown belief \"It will rain\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown belief \"It will rain\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "beliefs": [
+              {
+                "who": "Jo",
+                "text": "The party is at Jo's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's place",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Robin",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              },
+              {
+                "who": "Sam",
+                "text": "The party is at Lee's place",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is cancelled",
+                "fact": "The party is cancelled",
+                "outdated": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "facts for one scene end when the scene moves on, or six hours later",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Drinks are on Robin tonight",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Drinks are on Robin tonight",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": true
+              },
+              {
+                "text": "The band starts at nine.",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Drinks are on Robin tonight",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": true
+              },
+              {
+                "text": "The band starts at nine.",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": true
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:00:00",
+                "live": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Drinks are on Robin tonight",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": true
+              },
+              {
+                "text": "The band starts at nine.",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": true
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:00:00",
+                "live": false
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T23:00:00",
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Drinks are on Robin tonight",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:30:00",
+                "scene": "Bar",
+                "live": false
+              },
+              {
+                "text": "The band starts at nine.",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:30:00",
+                "scene": "Bar",
+                "live": false
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:00:00",
+                "live": false
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T23:00:00",
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Drinks are on Robin tonight",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:30:00",
+                "scene": "Bar",
+                "live": false
+              },
+              {
+                "text": "The band starts at nine.",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:30:00",
+                "scene": "Bar",
+                "live": false
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:00:00",
+                "live": false
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T23:00:00",
+                "live": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "facts": [
+              {
+                "text": "Drinks are on Robin tonight",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:30:00",
+                "scene": "Bar",
+                "live": false
+              },
+              {
+                "text": "Last orders soon",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "scene",
+                "scene": "Bar",
+                "live": false
+              },
+              {
+                "text": "The band starts at nine.",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:30:00",
+                "scene": "Bar",
+                "live": false
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T10:00:00",
+                "live": false
+              },
+              {
+                "text": "The kitchen closes at 10",
+                "knownBy": "all",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "until": "2026-01-01T23:00:00",
+                "live": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "who may be shown or recorded",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "privacy": {
+              "Robin": {
+                "face": "no",
+                "voice": "yes"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say who decided it and how (\"because\")"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "privacy": {
+              "Robin": {
+                "face": "no",
+                "voice": "yes",
+                "tattoos": "undecided"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "face must be one of: yes, no, undecided"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "privacy": {
+              "Robin": {
+                "voice": "yes",
+                "tattoos": "undecided"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        }
+      ]
+    }
+  ]
+}

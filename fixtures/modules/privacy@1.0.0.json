@@ -1,0 +1,193 @@
+{
+  "module": "privacy",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "privacy",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "no face on camera",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "privacy.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "face": "no",
+            "voice": "yes"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "privacy.set",
+            "data": {
+              "who": "privacy-1",
+              "rule": {
+                "face": "no",
+                "voice": "yes"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "privacy-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "privacy-1": {
+                "id": "privacy-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "privacy": {
+            "rules": {
+              "privacy-1": {
+                "face": "no",
+                "voice": "yes"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a model says why",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "privacy.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "tattoos": "no"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.because"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not a choice",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "privacy.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "face": "maybe"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.face"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nobody by that name",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "privacy.set",
+          "schema": 1,
+          "payload": {
+            "who": "Nobody",
+            "face": "no"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    }
+  ]
+}

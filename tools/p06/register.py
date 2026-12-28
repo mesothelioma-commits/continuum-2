@@ -53,6 +53,19 @@ MAP = {
     'climate.set': ('environment@1.0.0', 'environment.climate', 'no', 'calendar'),
     'weather.set': ('environment@1.0.0', 'environment.weather', 'yes', 'environment'),
     'light.set': ('environment@1.0.0', 'environment.light', 'yes', 'environment'),
+    'fact.add': ('knowledge@1.0.0', 'knowledge.add', 'yes', 'knowledge'),
+    'fact.reveal': ('knowledge@1.0.0', 'knowledge.reveal', 'yes', 'knowledge'),
+    'fact.set': ('knowledge@1.0.0', 'knowledge.update', 'no', 'knowledge'),
+    'fact.remove': ('knowledge@1.0.0', 'knowledge.remove', 'no', 'knowledge'),
+    'fact.change': ('knowledge@1.0.0', 'knowledge.change', 'yes', 'knowledge'),
+    'belief.set': ('knowledge@1.0.0', 'knowledge.believe', 'yes', 'knowledge'),
+    'belief.drop': ('knowledge@1.0.0', 'knowledge.drop', 'yes', 'knowledge'),
+    'belief.confirm': ('knowledge@1.0.0', 'knowledge.confirm', 'yes', 'knowledge'),
+    'privacy.set': ('privacy@1.0.0', 'privacy.set', 'yes', 'knowledge'),
+    'memory.add': ('memory@1.0.0', 'memory.add', 'yes', 'memory'),
+    'memory.set': ('memory@1.0.0', 'memory.update', 'no', 'memory'),
+    'memory.remove': ('memory@1.0.0', 'memory.remove', 'no', 'memory'),
+    'memory.policy': ('memory@1.0.0', 'memory.policy', 'no', 'memory'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -72,6 +85,10 @@ REDESIGNED = {
     'calendar.add': 'an unknown place is refused (v1 kept the event with no place)',
     'calendar.set': 'a model naming a new day or hours is refused (v1 ignored them without saying so)',
     'climate.set': 'a chance of rain outside 0 to 1 is refused, not clamped',
+    'fact.add': 'a model\'s core tag is refused (v1 dropped it without saying so); ids are the engine\'s',
+    'fact.reveal': 'a fact is found by its id or its words (v1: by id only)',
+    'belief.set': 'words two beliefs share never pick one',
+    'memory.add': 'ids are the engine\'s; a memory is found by its id or its words',
 }
 
 def coverage():

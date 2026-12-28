@@ -7,7 +7,7 @@
 // from v2's own record keys, so it is another hour of the same kind than v1 would choose.
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, Reader } from '@cn2/core';
-import { Ref, Text, findOne, no, op } from './shared.ts';
+import { Ref, Text, findPerson, no, op } from './shared.ts';
 import { STAMP, diffMinutes, replyTime, stamp } from './when.ts';
 
 const KINDS = ['person', 'business'] as const;
@@ -26,14 +26,9 @@ type Actor = { id: string; name: string };
 /** A person in the story (by name, else by first name), else someone named only. Two people answering to it are refused. */
 function party(read: Reader, ref: string, field: string): { party: Party } | { refuse: never } {
     if (read.has('actor')) {
-        const all = read.select<Actor[]>('actor', 'all');
-        const f = findOne(Object.fromEntries(all.map(a => [a.id, a])), ref, 'person', field);
+        const f = findPerson(read, ref, field);
         if ('id' in f) return { party: { actor: f.id } };
         if (f.refuse.code === 'ambiguous') return f as never;
-        const key = ref.trim().toLowerCase();
-        const first = all.filter(a => a.name.trim().toLowerCase().split(/\s+/)[0] === key);
-        if (first.length > 1) return no(field, `${first.length} people are called ${ref}; name one`, 'ambiguous', first.map(a => ({ id: a.id, name: a.name }))) as never;
-        if (first.length === 1) return { party: { actor: first[0]!.id } };
     }
     return { party: { name: ref.trim().slice(0, 80) } };
 }

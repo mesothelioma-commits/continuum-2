@@ -1,0 +1,2039 @@
+{
+  "family": "knowledge",
+  "ops": [
+    "fact.add",
+    "fact.reveal",
+    "fact.set",
+    "fact.remove",
+    "fact.change",
+    "belief.set",
+    "belief.drop",
+    "belief.confirm",
+    "privacy.set"
+  ],
+  "scenarios": [
+    {
+      "name": "who knows what: private facts, told, overheard through an open door, or not",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Lee",
+            "location": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Lee"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Lee",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "The spare key is under the mat",
+            "knownBy": [
+              "Robin"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "The spare key is under the mat",
+                "knownBy": [
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "the spare key is under the mat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "the spare key is under the mat"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already recorded",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Rent is due on Friday"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Rent is due on Friday"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "everyone knows; the campaign's, not played",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam has a scar",
+            "zone": "elbow"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam has a scar",
+                "zone": "elbow"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam has a scar",
+            "knownBy": [
+              "Nobody"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam has a scar",
+                "knownBy": [
+                  "Nobody"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Jo is allergic to cats",
+            "about": "Jo",
+            "knownBy": [
+              "Jo"
+            ],
+            "zone": "any"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Jo is allergic to cats",
+                "about": "Jo",
+                "knownBy": [
+                  "Jo"
+                ],
+                "zone": "any"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "The bar shuts early",
+            "until": "whenever"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "The bar shuts early",
+                "until": "whenever"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "the-spare-key-is-under-the-mat",
+            "to": [
+              "Sam"
+            ],
+            "from": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "The spare key is under the mat",
+                "to": [
+                  "Sam"
+                ],
+                "from": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "the-spare-key-is-under-the-mat",
+            "to": [
+              "Lee"
+            ],
+            "how": "telepathy"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "The spare key is under the mat",
+                "to": [
+                  "Lee"
+                ],
+                "how": "telepathy"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "the-spare-key-is-under-the-mat",
+            "aloud": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "The spare key is under the mat",
+                "aloud": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "aloud needs who said it",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Lounge",
+            "to": "Bedroom",
+            "state": "closed",
+            "sound": "blocks"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge",
+                "to": "Bedroom",
+                "state": "closed",
+                "sound": "blocks"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "jo-is-allergic-to-cats",
+            "from": "Jo",
+            "aloud": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "Jo is allergic to cats",
+                "from": "Jo",
+                "aloud": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a shut door keeps it in: nobody hears",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "door.set",
+            "place": "Lounge",
+            "to": "Bedroom",
+            "state": "open"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.door",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge",
+                "to": "Bedroom",
+                "state": "open"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "jo-is-allergic-to-cats",
+            "from": "Jo",
+            "aloud": true,
+            "to": [
+              "Lee"
+            ],
+            "how": "told"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "Jo is allergic to cats",
+                "from": "Jo",
+                "aloud": true,
+                "to": [
+                  "Lee"
+                ],
+                "how": "told"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "through the open door Sam and Robin overhear; Lee is told",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "rent-is-due-on-friday",
+            "to": [
+              "Lee"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "Rent is due on Friday",
+                "to": [
+                  "Lee"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "everyone knows it already",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "nothing-at-all"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "Nothing at all"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "The landlord is selling the whole building next spring",
+            "knownBy": [
+              "Lee"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "The landlord is selling the whole building next spring",
+                "knownBy": [
+                  "Lee"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.reveal",
+            "fact": "the-landlord-is-selling-the-whole-buildi"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.reveal",
+              "schema": 1,
+              "payload": {
+                "fact": "The landlord is selling the whole building next spring"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "told to nobody in particular: everyone",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Robin wants to move to Portland before winter starts",
+            "knownBy": [
+              "Robin"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Robin wants to move to Portland before winter starts",
+                "knownBy": [
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Robin wants to move to Portland before the winter starts",
+            "knownBy": [
+              "Sam"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Robin wants to move to Portland before the winter starts",
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "note": "nearly the same words: the fact is updated",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.set",
+            "fact": "rent-is-due-on-friday",
+            "text": "Rent is due on the first",
+            "tags": [
+              "core"
+            ],
+            "keys": "rent, money, x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.update",
+              "schema": 1,
+              "payload": {
+                "fact": "Rent is due on Friday",
+                "text": "Rent is due on the first",
+                "tags": [
+                  "core"
+                ],
+                "keys": "rent, money, x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.set",
+            "fact": "rent-is-due-on-friday",
+            "text": "Rent is late"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.update",
+              "schema": 1,
+              "payload": {
+                "fact": "Rent is due on the first",
+                "text": "Rent is late"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by hand only",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.set",
+            "fact": "nothing-at-all",
+            "text": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.update",
+              "schema": 1,
+              "payload": {
+                "fact": "Nothing at all",
+                "text": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.set",
+            "fact": "the-spare-key-is-under-the-mat",
+            "knownBy": [
+              "Sam",
+              "Robin"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.update",
+              "schema": 1,
+              "payload": {
+                "fact": "The spare key is under the mat",
+                "knownBy": [
+                  "Sam",
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.remove",
+            "fact": "the-spare-key-is-under-the-mat"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.remove",
+              "schema": 1,
+              "payload": {
+                "fact": "The spare key is under the mat"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.remove",
+            "fact": "the-spare-key-is-under-the-mat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.remove",
+              "schema": 1,
+              "payload": {
+                "fact": "The spare key is under the mat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.remove",
+            "fact": "the-spare-key-is-under-the-mat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.remove",
+              "schema": 1,
+              "payload": {
+                "fact": "The spare key is under the mat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Sam is the leader now",
+            "tags": [
+              "core"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Sam is the leader now",
+                "tags": [
+                  "core"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "differs": "v1 dropped a model's core tag without saying so; v2 refuses it (the core tag is the campaign's or a person's)",
+          "v2expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "a fact changes behind someone's back; beliefs, wrong and confirmed",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "The party is at Jo's place",
+            "knownBy": [
+              "Sam",
+              "Robin",
+              "Jo"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "The party is at Jo's place",
+                "knownBy": [
+                  "Sam",
+                  "Robin",
+                  "Jo"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Rent is due Friday"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Rent is due Friday"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.change",
+            "fact": "the-party-is-at-jo-s-place",
+            "text": "The party is at Lee's place"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.change",
+              "schema": 1,
+              "payload": {
+                "fact": "The party is at Jo's place",
+                "text": "The party is at Lee's place"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "those present learn it; Jo keeps the old version",
+          "expect": "ok",
+          "observe": [
+            "facts",
+            "beliefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.change",
+            "fact": "the-party-is-at-jo-s-place",
+            "text": "The party is at Lee's place"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.change",
+              "schema": 1,
+              "payload": {
+                "fact": "The party is at Lee's place",
+                "text": "The party is at Lee's place"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing changed",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.change",
+            "fact": "no-such-fact",
+            "text": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.change",
+              "schema": 1,
+              "payload": {
+                "fact": "No such fact",
+                "text": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fact.change",
+            "fact": "rent-is-due-friday",
+            "text": "Rent is due Monday"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.change",
+              "schema": 1,
+              "payload": {
+                "fact": "Rent is due Friday",
+                "text": "Rent is due Monday"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "by hand: everyone learns it",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.change",
+            "fact": "the-party-is-at-jo-s-place",
+            "text": "The party is cancelled",
+            "toldTo": [
+              "Jo"
+            ]
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "knowledge.change",
+              "schema": 1,
+              "payload": {
+                "fact": "The party is at Lee's place",
+                "text": "The party is cancelled",
+                "toldTo": [
+                  "Jo"
+                ]
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "facts",
+            "beliefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "text": "Robin is planning a surprise",
+            "certainty": "suspects",
+            "source": "guess"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "Robin is planning a surprise",
+                "certainty": "suspects",
+                "source": "guess"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "beliefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "text": "Robin is planning a surprise",
+            "certainty": "sure"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "Robin is planning a surprise",
+                "certainty": "sure"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same words: that belief",
+          "expect": "ok",
+          "observe": [
+            "beliefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "text": "Robin is planning a surprise",
+            "certainty": "certain"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "Robin is planning a surprise",
+                "certainty": "certain"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "text": "It will rain",
+            "source": "dream"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "It will rain",
+                "source": "dream"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Nobody",
+            "text": "It will rain"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "text": "It will rain"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "belief": "The moon is cheese",
+            "certainty": "sure"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "belief": "The moon is cheese",
+                "certainty": "sure"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "certainty": "sure"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "certainty": "sure"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a new belief needs words",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Robin",
+            "text": "Sam forgot the cake",
+            "wrong": true,
+            "truth": "Sam bought it yesterday",
+            "from": "Jo",
+            "source": "told"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "text": "Sam forgot the cake",
+                "wrong": true,
+                "truth": "Sam bought it yesterday",
+                "from": "Jo",
+                "source": "told"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "beliefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "belief": "Robin is planning a surprise",
+            "fact": "the-party-is-at-jo-s-place"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "belief": "Robin is planning a surprise",
+                "fact": "The party is cancelled"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "belief.confirm",
+            "belief": "Sam forgot the cake"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.confirm",
+              "schema": 1,
+              "payload": {
+                "belief": "Sam forgot the cake"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "marked wrong",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.confirm",
+            "belief": "Robin is planning a surprise",
+            "who": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.confirm",
+              "schema": 1,
+              "payload": {
+                "belief": "Robin is planning a surprise",
+                "who": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "Sam knows the fact again",
+          "expect": "ok",
+          "observe": [
+            "facts",
+            "beliefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Jo",
+            "text": "Lee is moving away"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "text": "Lee is moving away"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "belief.confirm",
+            "belief": "Lee is moving away"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.confirm",
+              "schema": 1,
+              "payload": {
+                "belief": "Lee is moving away"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a new fact only Jo knows",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "belief.set",
+            "who": "Sam",
+            "text": "It will rain"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.believe",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "It will rain"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "belief.drop",
+            "belief": "It will rain",
+            "who": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.drop",
+              "schema": 1,
+              "payload": {
+                "belief": "It will rain",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "not Robin's belief",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.drop",
+            "belief": "It will rain",
+            "who": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.drop",
+              "schema": 1,
+              "payload": {
+                "belief": "It will rain",
+                "who": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "belief.drop",
+            "belief": "It will rain"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.drop",
+              "schema": 1,
+              "payload": {
+                "belief": "It will rain"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "belief.drop",
+            "belief": "Sam forgot the cake"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.drop",
+              "schema": 1,
+              "payload": {
+                "belief": "Sam forgot the cake"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "beliefs"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "facts for one scene end when the scene moves on, or six hours later",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bar",
+            "kind": "bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bar",
+                "sort": "bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Bar",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Drinks are on Robin tonight",
+            "until": "scene"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Drinks are on Robin tonight",
+                "until": "scene"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "The band starts at nine. It's for this scene."
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "The band starts at nine. It's for this scene."
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the words mark it",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "The kitchen closes at 10",
+            "until": "2026-01-01T10:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "The kitchen closes at 10",
+                "until": "2026-01-01T10:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 90
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 90
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "The kitchen closes at 10",
+            "until": "2026-01-01T23:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "The kitchen closes at 10",
+                "until": "2026-01-01T23:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "an ended fact can be stated again",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "ended for good",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Last orders soon",
+            "until": "scene"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Last orders soon",
+                "until": "scene"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 400
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 400
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "facts"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "who may be shown or recorded",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "privacy.set",
+            "who": "Robin",
+            "face": "no",
+            "voice": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "privacy.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "face": "no",
+                "voice": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "privacy"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "privacy.set",
+            "who": "Robin",
+            "tattoos": "no"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "privacy.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "tattoos": "no"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a model says why",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "privacy.set",
+            "who": "Robin",
+            "tattoos": "undecided",
+            "because": "Robin said so on the call"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "privacy.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "tattoos": "undecided",
+                "because": "Robin said so on the call"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "privacy"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "privacy.set",
+            "who": "Robin",
+            "face": "maybe"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "privacy.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "face": "maybe"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "privacy.set",
+            "who": "Robin",
+            "face": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "privacy.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "face": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "privacy"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "privacy.set",
+            "who": "Nobody",
+            "face": "no"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "privacy.set",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "face": "no"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}
