@@ -29,8 +29,12 @@ export const P06_BUNDLE: Bundle = [
 /** P07 families (senses): knowledge and memory 1.1.0, and the senses module. */
 export const P07_BUNDLE: Bundle = [...P06_BUNDLE.map(b => (b.id === 'knowledge' || b.id === 'memory' ? { ...b, version: '1.1.0' } : b)), { id: 'senses', version: '1.0.0' }];
 
+/** P09 families: the living world's module versions. */
+const P09_VERSIONS: Record<string, string> = { resident: '1.1.0', city: '1.1.0', hours: '1.1.0' };
+export const P09_BUNDLE: Bundle = [...P06_BUNDLE.map(b => (P09_VERSIONS[b.id] ? { ...b, version: P09_VERSIONS[b.id]! } : b)), { id: 'queue', version: '1.0.0' }, { id: 'tier', version: '1.0.0' }];
+
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
-type Spec = { family: string; ops: string[]; bundle?: 'P07'; scenarios: Array<{ name: string; steps: Step[] }> };
+type Spec = { family: string; ops: string[]; bundle?: 'P07' | 'P09'; scenarios: Array<{ name: string; steps: Step[] }> };
 type Recorded = { family: string; source: string; scenarios: string; recorded: Array<{ name: string; steps: Array<{ ok: boolean; code?: string; reason?: string; seen?: Record<string, unknown> }> }> };
 
 /** A reader over a whole world: every installed module's selectors. */
@@ -347,6 +351,15 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             const named = (e: Record<string, string>) => (e['place'] ? { ...e, place: pname(e['place']) } : e);
             return { log: x.log.map(named), news: x.news.map(named), claims: x.claims, releases: x.releases, life: x.life };
         },
+        cityLife: () => {
+            const x = r.select<{ life: { since: string; through?: string } | null; lived: Array<Record<string, unknown>> }>('city', 'state');
+            return x.life ? { since: x.life.since, through: x.life.through ?? null, log: x.lived.map(e => (e['place'] ? { ...e, place: pname(e['place'] as string) } : e)) } : null;
+        },
+        cityPeople: () => Object.fromEntries(r.select<Array<{ id: string; name: string; home: string | null }>>('resident', 'all').map(x => {
+            const { partner, ...life } = r.select<{ partner?: { id: string } }>('city', 'personOf', x.id), { id: _id, ...mate } = partner ?? { id: '' };
+            return [x.name, { home: pname(x.home), ...life, ...(partner ? { partner: mate } : {}) }];
+        }).sort()),
+        closures: () => Object.fromEntries(Object.entries(r.select<Record<string, { by: string }>>('hours', 'closures')).map(([k, { by: _b, ...x }]) => [pname(k), x]).sort()),
         profiles: () => {
             const x = r.select<{ npc: Record<string, any>; npcs: Record<string, unknown>; people: Record<string, any>; persons: Record<string, unknown>; persona: Record<string, any>; personas: Record<string, unknown> }>('profile', 'state');
             const byWho = (m: Record<string, unknown> | undefined) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [aname(k), v]).sort()) : null);
@@ -410,7 +423,7 @@ for (const family of families) {
         assert.equal(rec.scenarios, hash(spec.scenarios), `parity/${family}.json changed since it was recorded: record it again (tools/p06/legacy-record.mjs --write) and review the diff`);
         const used = new Set(spec.scenarios.flatMap(sc => sc.steps.map(st => st.legacy.op)));
         assert.deepEqual(spec.ops.filter(o => !used.has(o)), [], 'every listed legacy operation is exercised');
-        const B = spec.bundle === 'P07' ? P07_BUNDLE : P06_BUNDLE;
+        const B = spec.bundle === 'P07' ? P07_BUNDLE : spec.bundle === 'P09' ? P09_BUNDLE : P06_BUNDLE;
         for (const [si, sc] of spec.scenarios.entries()) {
             const empty = changeBundle(CATALOG, {}, {}, [], B).world as World;
             let world = empty;

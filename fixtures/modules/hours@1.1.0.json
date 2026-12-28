@@ -1,0 +1,525 @@
+{
+  "module": "hours",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "hours",
+      "version": "1.1.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the cafe opens on weekdays",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "hours.set",
+          "schema": 1,
+          "payload": {
+            "place": "Cafe",
+            "hours": "07:00–17:00 weekdays"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "hours.set",
+            "data": {
+              "place": "hours-1",
+              "hours": "07:00–17:00 weekdays"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "hours": {
+            "hours": {
+              "hours-1": "07:00–17:00 weekdays"
+            },
+            "closed": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "hours-1": {
+                "id": "hours-1",
+                "name": "Cafe",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "hours that cannot be read",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "hours.set",
+          "schema": 1,
+          "payload": {
+            "place": "Cafe",
+            "hours": "whenever"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.hours"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no such place",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "hours.set",
+          "schema": 1,
+          "payload": {
+            "place": "Moon",
+            "hours": "24h"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.place"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine drops hours",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "hours.drop",
+          "schema": 1,
+          "payload": {
+            "place": "x1"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "the workshop shuts for a week",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Workshop"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "hours.close",
+          "schema": 1,
+          "payload": {
+            "place": "Workshop",
+            "until": "2026-01-08T09:00",
+            "why": "stocktaking"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "hours.shut",
+            "data": {
+              "closures": [
+                {
+                  "place": "hours-1",
+                  "closure": {
+                    "from": "2026-01-01T09:00:00",
+                    "until": "2026-01-08T09:00:00",
+                    "why": "stocktaking",
+                    "by": "story"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "hours": {
+            "hours": {},
+            "closed": {
+              "hours-1": {
+                "from": "2026-01-01T09:00:00",
+                "until": "2026-01-08T09:00:00",
+                "why": "stocktaking",
+                "by": "story"
+              }
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "hours-1": {
+                "id": "hours-1",
+                "name": "Workshop",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "until it opens again",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Workshop"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "hours.close",
+          "schema": 1,
+          "payload": {
+            "place": "Workshop"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "hours.shut",
+            "data": {
+              "closures": [
+                {
+                  "place": "hours-1",
+                  "closure": {
+                    "from": "2026-01-01T09:00:00",
+                    "until": null,
+                    "why": "",
+                    "by": "story"
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "hours": {
+            "hours": {},
+            "closed": {
+              "hours-1": {
+                "from": "2026-01-01T09:00:00",
+                "until": null,
+                "why": "",
+                "by": "story"
+              }
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "hours-1": {
+                "id": "hours-1",
+                "name": "Workshop",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "it cannot end before it begins",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Workshop"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "hours.close",
+          "schema": 1,
+          "payload": {
+            "place": "Workshop",
+            "until": "2025-12-31T09:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.until"
+          }
+        ]
+      }
+    },
+    {
+      "name": "open again",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Workshop"
+          }
+        },
+        {
+          "kind": "hours.close",
+          "schema": 1,
+          "payload": {
+            "place": "Workshop"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "hours.reopen",
+          "schema": 1,
+          "payload": {
+            "place": "Workshop"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "hours.reopened",
+            "data": {
+              "place": "hours-1"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "hours": {
+            "hours": {},
+            "closed": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "hours-1": {
+                "id": "hours-1",
+                "name": "Workshop",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "it was not shut",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Workshop"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "hours.reopen",
+          "schema": 1,
+          "payload": {
+            "place": "Workshop"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.place"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the city shuts many at once",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "hours.closures",
+          "schema": 1,
+          "payload": {
+            "list": [
+              {
+                "place": "x1",
+                "from": "2026-01-01T09:00:00",
+                "until": "2026-01-02T09:00:00",
+                "why": "renovation"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

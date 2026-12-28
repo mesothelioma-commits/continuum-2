@@ -1,0 +1,795 @@
+{
+  "module": "tier",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "scene",
+      "version": "1.0.0"
+    },
+    {
+      "id": "tier",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin walks in",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Cafe"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Cafe"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "place.entered",
+            "data": {
+              "actor": "tier-1",
+              "place": "tier-3",
+              "from": null
+            }
+          },
+          {
+            "type": "scene.origin_set",
+            "data": {
+              "actor": "tier-1",
+              "place": "tier-3"
+            }
+          },
+          {
+            "type": "tier.changed",
+            "data": {
+              "set": {
+                "tier-1": {
+                  "tier": "active",
+                  "why": "in the scene",
+                  "since": "2026-01-01T09:00:00"
+                }
+              },
+              "drop": [],
+              "links": {},
+              "naps": {}
+            }
+          }
+        ],
+        "affected": [
+          "tier-1",
+          "tier-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "tier-1": {
+                "id": "tier-1",
+                "name": "Robin"
+              },
+              "tier-2": {
+                "id": "tier-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "tier-3": {
+                "id": "tier-3",
+                "name": "Cafe",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "tier-2": "tier-3",
+              "tier-1": "tier-3"
+            },
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "tier-2",
+            "origin": {
+              "tier-1": "tier-3"
+            }
+          },
+          "tier": {
+            "people": {
+              "tier-1": {
+                "tier": "active",
+                "why": "in the scene",
+                "since": "2026-01-01T09:00:00"
+              },
+              "tier-2": {
+                "tier": "active",
+                "why": "the player's character",
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "links": {},
+            "keeps": {},
+            "naps": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin is put away for now",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Cafe"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "tier.rest",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "why": "moved abroad"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "tier.changed",
+            "data": {
+              "set": {
+                "tier-1": {
+                  "tier": "dormant",
+                  "why": "moved abroad",
+                  "since": "2026-01-01T09:00:00"
+                }
+              },
+              "drop": [],
+              "links": {},
+              "naps": {}
+            }
+          }
+        ],
+        "affected": [
+          "tier-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "tier-1": {
+                "id": "tier-1",
+                "name": "Robin"
+              },
+              "tier-2": {
+                "id": "tier-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "tier-3": {
+                "id": "tier-3",
+                "name": "Cafe",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "tier-2": "tier-3"
+            },
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "tier-2",
+            "origin": {}
+          },
+          "tier": {
+            "people": {
+              "tier-1": {
+                "tier": "dormant",
+                "why": "moved abroad",
+                "since": "2026-01-01T09:00:00"
+              },
+              "tier-2": {
+                "tier": "active",
+                "why": "the player's character",
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "links": {},
+            "keeps": {},
+            "naps": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody in the scene is put away",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Cafe"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "tier.rest",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin is back",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Cafe"
+          }
+        },
+        {
+          "kind": "tier.rest",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "tier.wake",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "tier.changed",
+            "data": {
+              "set": {
+                "tier-1": {
+                  "tier": "important",
+                  "why": "one of the story's people, elsewhere",
+                  "since": "2026-01-01T09:00:00"
+                }
+              },
+              "drop": [],
+              "links": {},
+              "naps": {
+                "tier-1": [
+                  {
+                    "from": "2026-01-01T09:00:00",
+                    "until": "2026-01-01T09:00:00",
+                    "why": "by hand"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [
+          "tier-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "tier-1": {
+                "id": "tier-1",
+                "name": "Robin"
+              },
+              "tier-2": {
+                "id": "tier-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "tier-3": {
+                "id": "tier-3",
+                "name": "Cafe",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "tier-2": "tier-3"
+            },
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "tier-2",
+            "origin": {}
+          },
+          "tier": {
+            "people": {
+              "tier-1": {
+                "tier": "important",
+                "why": "one of the story's people, elsewhere",
+                "since": "2026-01-01T09:00:00"
+              },
+              "tier-2": {
+                "tier": "active",
+                "why": "the player's character",
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "links": {},
+            "keeps": {},
+            "naps": {
+              "tier-1": [
+                {
+                  "from": "2026-01-01T09:00:00",
+                  "until": "2026-01-01T09:00:00",
+                  "why": "by hand"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin matters to the story",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Cafe"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "tier.keep",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "why": "the player's sister"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "tier.kept",
+            "data": {
+              "id": "tier-1",
+              "keep": {
+                "tier": "important",
+                "why": "the player's sister"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "tier-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "tier-1": {
+                "id": "tier-1",
+                "name": "Robin"
+              },
+              "tier-2": {
+                "id": "tier-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "tier-3": {
+                "id": "tier-3",
+                "name": "Cafe",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "tier-2": "tier-3"
+            },
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "tier-2",
+            "origin": {}
+          },
+          "tier": {
+            "people": {
+              "tier-1": {
+                "tier": "important",
+                "why": "one of the story's people, elsewhere",
+                "since": "2026-01-01T09:00:00"
+              },
+              "tier-2": {
+                "tier": "active",
+                "why": "the player's character",
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "links": {},
+            "keeps": {
+              "tier-1": {
+                "tier": "important",
+                "why": "the player's sister"
+              }
+            },
+            "naps": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody by that name",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "tier.keep",
+          "schema": 1,
+          "payload": {
+            "who": "Ola"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine looks again",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "tier.update",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story does not put people away",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cafe"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Cafe"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "tier.rest",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

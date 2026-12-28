@@ -356,6 +356,64 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the city has a life from a Monday → ok
 - the world sets it, not the story → forbidden
 
+## city 1.1.0
+
+The shared world beyond the scene: public happenings, local news, scarce things one story holds at a time, and the city's own life, week by week (people's trips, partners, ups and downs, moves; places' news and short renovations).
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0, place ^1.2.0
+- Works with: actor ^1.0.0, resident ^1.1.0, hours ^1.1.0
+- Conflicts with: none
+- Settings: none
+- Model sees: news
+- Selectors: state, news, log, claims, lived, personOf, lifeNow, lifeOf, weekDue
+- Migration from the previous version: Up from 1.0.0: the same city; its weeks are lived from the day its life was set to begin (else six weeks before the clock next moves). Down: what the weeks brought is dropped.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `city.event` | 1 | owner, player, system, model | A noticeable public happening in the city: what, and where (a place it names, if known). The same words at the same time once. |
+| `city.news` | 1 | owner, player, system, model | A local news story: headline (or text), text, place; at, only from the campaign, a hand or another story. The same headline once. |
+| `city.claim` | 1 | owner, player, system, model | Something scarce in the shared world is taken (resource, what) or let go (release: true). Refused while another story holds it. |
+| `city.life` | 1 | owner, player, system | From when the city has a life of its own (a date: its week starts on the Monday before), whether it is off, the trips its people take, and how often things happen to them (0–0.3 a week). By the world. world: the name the world goes by; stories that say the same one live the same weeks. |
+| `city.week` | 1 | system | The weeks of the city's life that have begun and were not lived yet, at most two years of them (the engine, when the clock moves). |
+
+- `city.event` payload: `{"type":"object","properties":{"text":{"type":"string","maxLength":4000},"place":{"type":"string","maxLength":200},"at":{"type":"string","maxLength":40},"from":{"type":"string","maxLength":120}},"required":["text"],"additionalProperties":false}`
+- `city.news` payload: `{"type":"object","properties":{"headline":{"type":"string","maxLength":4000},"text":{"type":"string","maxLength":4000},"at":{"type":"string","maxLength":40},"place":{"type":"string","maxLength":200},"from":{"type":"string","maxLength":120}},"additionalProperties":false}`
+- `city.claim` payload: `{"type":"object","properties":{"resource":{"type":"string","maxLength":4000},"what":{"type":"string","maxLength":4000},"release":{"type":"boolean"},"from":{"type":"string","maxLength":120},"chat":{"type":"string","maxLength":120},"rank":{"type":"number"}},"required":["resource"],"additionalProperties":false}`
+- `city.life` payload: `{"type":"object","properties":{"since":{"type":"string","maxLength":40},"off":{"type":"boolean"},"trips":{"maxItems":100,"type":"array","items":{"type":"string","maxLength":200}},"rate":{"type":"number"},"world":{"type":"string","minLength":1,"maxLength":120}},"required":["since"],"additionalProperties":false}`
+- `city.week` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `city.happened` | A public happening. |
+| `city.newsAdded` | A local news story. |
+| `city.claimed` | Who holds a scarce thing (null: nobody). |
+| `city.released` | Where in publication order a story let something go. |
+| `city.lifeSet` | When the city's life begins, and how. |
+| `city.weeksLived` | Weeks of the city's life went by, each once: what happened, and how it left people. |
+
+- `city.happened` data: `{"type":"object","properties":{"at":{"type":"string"},"text":{"type":"string","maxLength":300},"place":{"type":"string"},"from":{"type":"string"}},"required":["at","text"],"additionalProperties":false}`
+- `city.newsAdded` data: `{"type":"object","properties":{"at":{"type":"string"},"headline":{"type":"string","maxLength":160},"text":{"type":"string","maxLength":500},"place":{"type":"string"},"from":{"type":"string"}},"required":["at","headline"],"additionalProperties":false}`
+- `city.claimed` data: `{"type":"object","properties":{"key":{"type":"string"},"claim":{"anyOf":[{"type":"object","properties":{"resource":{"type":"string","maxLength":120},"what":{"type":"string","maxLength":200},"by":{"type":"string"},"owner":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"rank":{"type":"number"}},"required":["resource","what","by","owner","at"],"additionalProperties":false},{"type":"null"}]}},"required":["key","claim"],"additionalProperties":false}`
+- `city.released` data: `{"type":"object","properties":{"key":{"type":"string"},"owner":{"type":"string"},"rank":{"type":"number"}},"required":["key","owner","rank"],"additionalProperties":false}`
+- `city.lifeSet` data: `{"type":"object","properties":{"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"off":{"type":"boolean","const":true},"trips":{"maxItems":20,"type":"array","items":{"type":"string"}},"rate":{"type":"number","minimum":0,"maximum":0.3},"world":{"type":"string","minLength":1,"maxLength":120},"through":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["since"],"additionalProperties":false}`
+- `city.weeksLived` data: `{"type":"object","properties":{"life":{"type":"object","properties":{"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"off":{"type":"boolean","const":true},"trips":{"maxItems":20,"type":"array","items":{"type":"string"}},"rate":{"type":"number","minimum":0,"maximum":0.3},"world":{"type":"string","minLength":1,"maxLength":120},"through":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["since"],"additionalProperties":false},"lived":{"maxItems":160,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"kind":{"type":"string","enum":["dating","breakup","engaged","trip","sick","class","up","down","family","pet","move","venue","closed"]},"text":{"type":"string","maxLength":300},"who":{"maxItems":2,"type":"array","items":{"type":"string"}},"place":{"type":"string"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"where":{"type":"string","maxLength":200}},"required":["at","kind","text"],"additionalProperties":false}},"people":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"partner":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"engaged":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","name","since"],"additionalProperties":false},"away":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"where":{"type":"string","maxLength":200}},"required":["from","until","where"],"additionalProperties":false},"sick":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","until"],"additionalProperties":false},"pet":{"type":"string","maxLength":300}},"additionalProperties":false}}},"required":["life","lived","people"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: The weeks that have begun are lived.
+- Hook on `clock.set`: The weeks that have begun are lived.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the bridge is closed → ok
+- a happening needs words → refused
+- local news → ok
+- the last loft is taken → ok
+- a claim needs its thing → refused
+- the city has a life from a Monday → ok
+- the world sets it, not the story → forbidden
+- two stories of one world → ok
+- only the engine lives the weeks → forbidden
+
 ## clock 1.0.0
 
 Story time in whole minutes. Time only moves forward, and only by a command.
@@ -1234,6 +1292,60 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - hours that cannot be read → refused
 - no such place → not_found
 - only the engine drops hours → forbidden
+
+## hours 1.1.0
+
+When a place is open: opening hours as people write them, closures for a while (or until it opens again), and whether it is open now and when that changes.
+
+- Engine: ^1.0.0
+- Requires: place ^1.2.0, clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: all, of, status, closures, closedAt, openAt
+- Migration from the previous version: Up from 1.0.0: the same hours, nothing shut. Down: the closures are dropped.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `hours.set` | 1 | owner, player, system, model | A place's opening hours ("07:00–17:00", "09–17 weekdays", "16–01", "mon-fri 9-17; sat 10-14", "24h", "closed", "private"); "" takes them away. |
+| `hours.drop` | 1 | system | A place that is gone takes its hours with it (the engine, when a place is removed). |
+| `hours.close` | 1 | owner, player, system, model | A place shuts, whatever its hours say: from (now if not said), until (a time; none: until it opens again) and why, as a notice on the door would say it. A reason only some people know is not said here: it is a fact they know. |
+| `hours.reopen` | 1 | owner, player, system, model | A place that was shut opens again now: its hours count again. |
+| `hours.closures` | 1 | system | Places shut for a while in the city's own life (a renovation). A place the story has shut, or that is gone, is left as it is. |
+
+- `hours.set` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"hours":{"type":"string","maxLength":4000}},"required":["place","hours"],"additionalProperties":false}`
+- `hours.drop` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1}},"required":["place"],"additionalProperties":false}`
+- `hours.close` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":40},"until":{"type":"string","minLength":1,"maxLength":40},"why":{"type":"string","maxLength":120}},"required":["place"],"additionalProperties":false}`
+- `hours.reopen` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120}},"required":["place"],"additionalProperties":false}`
+- `hours.closures` payload: `{"type":"object","properties":{"list":{"minItems":1,"maxItems":20000,"type":"array","items":{"type":"object","properties":{"place":{"type":"string","minLength":1},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"why":{"type":"string","maxLength":120}},"required":["place","from","until","why"],"additionalProperties":false}}},"required":["list"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `hours.set` | A place's opening hours are as given. |
+| `hours.cleared` | A place has no opening hours. |
+| `hours.shut` | Places are shut from a time, until a time or until they open again. |
+| `hours.reopened` | A place is no longer shut: its hours count again. |
+
+- `hours.set` data: `{"type":"object","properties":{"place":{"type":"string"},"hours":{"type":"string","minLength":1,"maxLength":80}},"required":["place","hours"],"additionalProperties":false}`
+- `hours.cleared` data: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+- `hours.shut` data: `{"type":"object","properties":{"closures":{"minItems":1,"type":"array","items":{"type":"object","properties":{"place":{"type":"string"},"closure":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"why":{"type":"string","maxLength":120},"by":{"type":"string","enum":["story","city"]}},"required":["from","until","why","by"],"additionalProperties":false}},"required":["place","closure"],"additionalProperties":false}}},"required":["closures"],"additionalProperties":false}`
+- `hours.reopened` data: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+
+- Hook on `place.removed`: Hours and closures go with their place.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the cafe opens on weekdays → ok
+- hours that cannot be read → refused
+- no such place → not_found
+- only the engine drops hours → forbidden
+- the workshop shuts for a week → ok
+- until it opens again → ok
+- it cannot end before it begins → refused
+- open again → ok
+- it was not shut → refused
+- only the city shuts many at once → forbidden
 
 ## item 1.0.0
 
@@ -3134,6 +3246,60 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the story suggests a change → ok
 - the player accepts it → ok
 
+## queue 1.0.0
+
+What is due in the world and when: each thing comes up once, in order, when the clock reaches it, and whoever asked for it acts on it.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state, waiting, ended, get, endOf, through, behind, seenBy
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `queue.add` | 1 | owner, system | Ask for something to come up at a story time: key (its name for good; the same key again changes nothing), what, at, domain (what it concerns), subject (whom), audience, after (keys that must be done first), expires, every (minutes: comes round again), cause (the key of what led to it), data (for whoever asked). |
+| `queue.cancel` | 1 | owner, system | Something waiting is called off, with why. |
+| `queue.settle` | 1 | system | How something that came up ended, from the module that acted on it, when it was not simply done. |
+| `queue.run` | 1 | owner, system | Everything whose time has come comes up, in order, each once (the engine, when the clock moves; by hand, to carry on after a very long move). |
+
+- `queue.add` payload: `{"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":160},"what":{"type":"string","minLength":1,"maxLength":200},"at":{"type":"string","minLength":1,"maxLength":40},"domain":{"type":"string","enum":["calendar","place","work","money","person","message","other"]},"subject":{"type":"string","maxLength":120},"audience":{"anyOf":[{"type":"string","const":"all"},{"maxItems":20,"type":"array","items":{"type":"string","maxLength":120}}]},"after":{"maxItems":10,"type":"array","items":{"type":"string","minLength":1,"maxLength":160}},"expires":{"type":"string","minLength":1,"maxLength":40},"every":{"type":"integer","minimum":5,"maximum":527040},"cause":{"type":"string","minLength":1,"maxLength":160},"data":{"type":"object","propertyNames":{"type":"string","maxLength":40},"additionalProperties":{"anyOf":[{"type":"string","maxLength":400},{"type":"number"},{"type":"boolean"}]}}},"required":["what","at"],"additionalProperties":false}`
+- `queue.cancel` payload: `{"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":160},"why":{"type":"string","maxLength":200}},"required":["key"],"additionalProperties":false}`
+- `queue.settle` payload: `{"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":160},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["done","refused"]},"why":{"type":"string","maxLength":200}},"required":["key","at","status","why"],"additionalProperties":false}`
+- `queue.run` payload: `{"type":"object","properties":{"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"pass":{"type":"integer","minimum":0,"maximum":1}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `queue.added` | Something is to come up at a time. |
+| `queue.due` | Its time has come (once): whoever asked for it acts on it now. |
+| `queue.settled` | How it ended. |
+| `queue.ended` | These will not come up (any more), with why. |
+| `queue.reached` | Everything up to this time has come up. |
+
+- `queue.added` data: `{"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":160},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"seq":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"domain":{"type":"string","enum":["calendar","place","work","money","person","message","other"]},"what":{"type":"string","maxLength":200},"subject":{"type":"string","maxLength":120},"audience":{"anyOf":[{"type":"string","const":"all"},{"maxItems":20,"type":"array","items":{"type":"string"}}]},"after":{"maxItems":10,"type":"array","items":{"type":"string","minLength":1,"maxLength":160}},"expires":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"every":{"type":"integer","minimum":1,"maximum":9007199254740991},"chain":{"type":"integer","minimum":0,"maximum":9007199254740991},"data":{"type":"object","propertyNames":{"type":"string","maxLength":40},"additionalProperties":{"anyOf":[{"type":"string","maxLength":400},{"type":"number"},{"type":"boolean"}]}}},"required":["key","at","seq","domain","what","audience","chain"],"additionalProperties":false}`
+- `queue.due` data: `{"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":160},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"domain":{"type":"string","enum":["calendar","place","work","money","person","message","other"]},"what":{"type":"string","maxLength":200},"subject":{"type":"string","maxLength":120},"audience":{"anyOf":[{"type":"string","const":"all"},{"maxItems":20,"type":"array","items":{"type":"string"}}]},"data":{"type":"object","propertyNames":{"type":"string","maxLength":40},"additionalProperties":{"anyOf":[{"type":"string","maxLength":400},{"type":"number"},{"type":"boolean"}]}}},"required":["key","at","domain","what","audience"],"additionalProperties":false}`
+- `queue.settled` data: `{"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":160},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["done","refused","expired","cancelled","stopped"]},"why":{"type":"string","maxLength":200},"chain":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["key","at","status","why"],"additionalProperties":false}`
+- `queue.ended` data: `{"type":"object","properties":{"ended":{"minItems":1,"type":"array","items":{"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":160},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["done","refused","expired","cancelled","stopped"]},"why":{"type":"string","maxLength":200},"chain":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["key","at","status","why"],"additionalProperties":false}}},"required":["ended"],"additionalProperties":false}`
+- `queue.reached` data: `{"type":"object","properties":{"through":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"between":{"type":"boolean","const":true}},"required":["through"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: What is due comes up.
+- Hook on `clock.set`: What is due comes up.
+- Hook on `queue.reached`: Something asked for since, and due before the next thing, comes up first.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the rent is due on the fifth → ok
+- its time comes, exactly on the hour → ok
+- every day at noon, over a long weekend → ok
+- called off → ok
+- nothing by that name → not_found
+- a real time is needed → invalid
+- nothing is due yet → ok
+- the story does not write the queue → forbidden
+- only the module that asked says how it ended → forbidden
+
 ## relation 1.0.0
 
 How one person stands towards another (a summary, and values such as trust), and what two people are to each other: a status on the campaign's track and the firsts they have shared.
@@ -3237,6 +3403,61 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the barista, met → ok
 - the story adds residents, not strangers from the count → forbidden
 - only the engine walks a resident in → forbidden
+
+## resident 1.1.0
+
+The people who live in the world, in the scene or not, and the general population they are met from.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.1.0, clock ^2.0.0, place ^1.2.0
+- Works with: person ^1.0.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: residents
+- Selectors: state, all, get, forName, crowd, routineAt
+- Migration from the previous version: Up from 1.0.0: the same people. Down: the same people.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `resident.add` | 1 | owner, player, system, model | Someone who lives in the world: name, age, about, looks, manner, job, home, work, routine (days "mon-fri", from–to "09:00", place, doing) and ties. The story adds people it introduces who could be met again. |
+| `resident.update` | 1 | owner, player, system, model | Change a resident: name and any field. The story may not change their routine, ties or profile (about). |
+| `resident.note` | 1 | owner, player, system, model | Something noticeable that happened to or about a resident: they remember it, and so does the world (from: another story, with its time). |
+| `resident.population` | 1 | owner, system | How many people live in the city beyond the named residents (0–10,000,000), and the seed they come from. By the world or by hand. |
+| `resident.meet` | 1 | owner, system | Someone from the population is met and becomes a resident: n, which stranger (the next not yet met if not given); as, what was seen of them before ("the barista at the cafe"); name, if the story already named them. By the world or by hand. |
+| `resident.walkIn` | 1 | system | A resident walked into the scene as someone new: they start with the record's looks and who they are (the engine). |
+| `resident.homes` | 1 | system | People moved house in the city's own life. Someone or somewhere no longer there is left out. |
+
+- `resident.add` payload: `{"type":"object","properties":{"name":{"type":"string","maxLength":400},"inWorld":{"type":"boolean"},"about":{"type":"string","maxLength":4000},"look":{"type":"string","maxLength":4000},"manner":{"type":"string","maxLength":4000},"job":{"type":"string","maxLength":4000},"age":{"type":"number"},"home":{"type":"string","maxLength":200},"work":{"type":"string","maxLength":200},"routine":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"days":{"type":"string","maxLength":80},"from":{"type":"string","maxLength":10},"to":{"type":"string","maxLength":10},"place":{"type":"string","maxLength":200},"doing":{"type":"string","maxLength":400}},"required":["from","to"],"additionalProperties":false}},"ties":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":400},"text":{"type":"string","maxLength":1000}},"required":["to","text"],"additionalProperties":false}}},"required":["name"],"additionalProperties":false}`
+- `resident.update` payload: `{"type":"object","properties":{"resident":{"type":"string","minLength":1,"maxLength":200},"name":{"type":"string","maxLength":400},"about":{"type":"string","maxLength":4000},"look":{"type":"string","maxLength":4000},"manner":{"type":"string","maxLength":4000},"job":{"type":"string","maxLength":4000},"age":{"type":"number"},"home":{"type":"string","maxLength":200},"work":{"type":"string","maxLength":200},"routine":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"days":{"type":"string","maxLength":80},"from":{"type":"string","maxLength":10},"to":{"type":"string","maxLength":10},"place":{"type":"string","maxLength":200},"doing":{"type":"string","maxLength":400}},"required":["from","to"],"additionalProperties":false}},"ties":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":400},"text":{"type":"string","maxLength":1000}},"required":["to","text"],"additionalProperties":false}}},"required":["resident"],"additionalProperties":false}`
+- `resident.note` payload: `{"type":"object","properties":{"resident":{"type":"string","minLength":1,"maxLength":200},"text":{"type":"string","maxLength":4000},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","maxLength":120}},"required":["resident","text"],"additionalProperties":false}`
+- `resident.population` payload: `{"type":"object","properties":{"count":{"type":"number"},"seed":{"type":"string","maxLength":120}},"required":["count"],"additionalProperties":false}`
+- `resident.meet` payload: `{"type":"object","properties":{"n":{"type":"number"},"name":{"type":"string","maxLength":400},"as":{"type":"string","maxLength":4000}},"additionalProperties":false}`
+- `resident.walkIn` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1}},"required":["actor"],"additionalProperties":false}`
+- `resident.homes` payload: `{"type":"object","properties":{"moves":{"minItems":1,"maxItems":20000,"type":"array","items":{"type":"object","properties":{"resident":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}},"required":["resident","home"],"additionalProperties":false}}},"required":["moves"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `resident.set` | A resident's record is as given. |
+| `resident.populated` | The population is as given. |
+| `resident.moved` | Residents live somewhere else now. |
+
+- `resident.set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":80},"age":{"anyOf":[{"type":"integer","minimum":0,"maximum":120},{"type":"null"}]},"about":{"type":"string","maxLength":500},"look":{"type":"string","maxLength":200},"manner":{"type":"string","maxLength":200},"job":{"type":"string","maxLength":120},"home":{"type":["string","null"]},"work":{"type":["string","null"]},"routine":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"days":{"maxItems":7,"type":"array","items":{"type":"integer","minimum":0,"maximum":6}},"from":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"to":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"place":{"type":["string","null"]},"doing":{"type":"string","maxLength":80}},"required":["days","from","to","place","doing"],"additionalProperties":false}},"ties":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":80},"text":{"type":"string","maxLength":160}},"required":["to","text"],"additionalProperties":false}},"notes":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"text":{"type":"string","maxLength":300},"from":{"type":"string","maxLength":120}},"required":["at","text"],"additionalProperties":false}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"inWorld":{"type":"boolean","const":true},"story":{"type":"boolean","const":true},"from":{"type":"object","properties":{"population":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["population"],"additionalProperties":false}},"required":["id","name","age","about","look","manner","job","home","work","routine","ties","notes","at"],"additionalProperties":false}`
+- `resident.populated` data: `{"type":"object","properties":{"count":{"type":"integer","minimum":0,"maximum":10000000},"seed":{"type":"string","maxLength":120},"met":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"required":["count","seed","met"],"additionalProperties":false}`
+- `resident.moved` data: `{"type":"object","properties":{"moves":{"minItems":1,"maxItems":20000,"type":"array","items":{"type":"object","properties":{"resident":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}},"required":["resident","home"],"additionalProperties":false}}},"required":["moves"],"additionalProperties":false}`
+
+- Hook on `actor.created`: A resident who walks into the scene keeps their record's looks and who they are.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Nina lives in the world → ok
+- routine times look like 09:00 → refused
+- the story may not rewrite a routine → refused
+- something happened to Nina → ok
+- a city of thousands → ok
+- the barista, met → ok
+- the story adds residents, not strangers from the count → forbidden
+- only the engine walks a resident in → forbidden
+- only the city moves people house → forbidden
 
 ## rules 1.0.0
 
@@ -3673,6 +3894,59 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a text needs text → invalid
 - the same text twice → refused
 - Sam reads them → ok
+
+## tier 1.0.0
+
+How closely the world follows each person (active, important, recurring, background, the crowd, dormant), and why. It never changes what anyone has or owes.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0, scene ^1.0.0
+- Works with: resident ^1.0.0, queue ^1.0.0, text ^1.0.0, money ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state, of, why, subject, naps, dormant
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `tier.update` | 1 | system | Everyone's tier as the story now stands (the engine, when time moves or someone comes or goes). |
+| `tier.rest` | 1 | owner, system | Put someone away until something concerns them. They keep everything they have and owe, and what is due for them still comes due. Not someone in the scene. |
+| `tier.wake` | 1 | owner, system | Something concerns someone who was put away: they are followed again from now, and how long they were away is kept. |
+| `tier.keep` | 1 | owner, system | Someone matters to the story: never followed less closely than this (important or recurring), with why; off: no longer. |
+
+- `tier.update` payload: `{"type":"object","properties":{"resident":{"type":"string"}},"additionalProperties":false}`
+- `tier.rest` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"why":{"type":"string","maxLength":160}},"required":["who"],"additionalProperties":false}`
+- `tier.wake` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"why":{"type":"string","maxLength":160}},"required":["who"],"additionalProperties":false}`
+- `tier.keep` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"tier":{"type":"string","enum":["important","recurring"]},"why":{"type":"string","maxLength":160},"off":{"type":"boolean"}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `tier.changed` | People are followed more or less closely (drop: like any other resident), and which resident someone in the story is. |
+| `tier.kept` | Someone is always followed at least this closely, or no longer. |
+
+- `tier.changed` data: `{"type":"object","properties":{"set":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"tier":{"type":"string","enum":["active","important","recurring","dormant"]},"why":{"type":"string","maxLength":160},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"left":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["tier","why","since"],"additionalProperties":false}},"drop":{"type":"array","items":{"type":"string"}},"links":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"naps":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"maxItems":5,"type":"array","items":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"why":{"type":"string","maxLength":160}},"required":["from","until","why"],"additionalProperties":false}}}},"required":["set","drop","links","naps"],"additionalProperties":false}`
+- `tier.kept` data: `{"type":"object","properties":{"id":{"type":"string"},"keep":{"type":"object","properties":{"tier":{"type":"string","enum":["important","recurring"]},"why":{"type":"string","maxLength":160}},"required":["tier","why"],"additionalProperties":false}},"required":["id"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Time moved: who is still followed closely.
+- Hook on `clock.set`: Time moved: who is still followed closely.
+- Hook on `place.entered`: Someone came or went: whoever is in the scene is followed closely at once.
+- Hook on `place.left`: Someone came or went: whoever is in the scene is followed closely at once.
+- Hook on `scene.changed`: Someone came or went: whoever is in the scene is followed closely at once.
+- Hook on `actor.created`: Someone came or went: whoever is in the scene is followed closely at once.
+- Hook on `resident.set`: A resident is new, or something happened to them: whether the story now follows them.
+- Hook on `queue.due`: Something of theirs has come due: they are followed again first.
+- Hook on `text.sent`: Someone texted them, or they texted: they are followed again.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin walks in → ok
+- Robin is put away for now → ok
+- nobody in the scene is put away → refused
+- Robin is back → ok
+- Robin matters to the story → ok
+- nobody by that name → not_found
+- only the engine looks again → forbidden
+- the story does not put people away → forbidden
 
 ## timer 1.0.0
 

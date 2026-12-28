@@ -1,0 +1,4856 @@
+{
+  "family": "citylife",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "9eae565da05bb833",
+  "recorded": [
+    {
+      "name": "a year and a half of weeks: people, partners, trips, moves, venues",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cityLife": {
+              "since": "2026-01-05T00:00:00",
+              "through": "2026-03-23T00:00:00",
+              "log": [
+                {
+                  "at": "2026-01-07T12:02:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "down",
+                  "text": "Jon Sable had a rough week at work"
+                },
+                {
+                  "at": "2026-01-08T11:35:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-01-10T11:35:00",
+                  "text": "Ida Rowe is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-01-10T13:07:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-01-12T13:07:00",
+                  "text": "Dov Hart is home sick with the flu"
+                },
+                {
+                  "at": "2026-01-11T16:19:00",
+                  "who": [
+                    "Ben Marsh",
+                    "Ida Rowe"
+                  ],
+                  "kind": "dating",
+                  "text": "Ben Marsh and Ida Rowe have started seeing each other"
+                },
+                {
+                  "at": "2026-01-12T12:31:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-19T12:31:00",
+                  "where": "visiting a cousin",
+                  "text": "Dov Hart is visiting a cousin until 2026-01-19"
+                },
+                {
+                  "at": "2026-01-12T19:13:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-01-17T19:13:00",
+                  "text": "Hal Quint is home sick with the flu"
+                },
+                {
+                  "at": "2026-01-15T18:53:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-18T18:53:00",
+                  "where": "Port Ellery",
+                  "text": "Ada Finch is away in Port Ellery until 2026-01-18"
+                },
+                {
+                  "at": "2026-01-25T10:16:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "family",
+                  "text": "Ida Rowe has family visiting this week"
+                },
+                {
+                  "at": "2026-01-27T10:34:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-02-01T10:34:00",
+                  "text": "Gus Orr is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-01-30T19:41:00",
+                  "who": [
+                    "Hal Quint",
+                    "Dov Hart"
+                  ],
+                  "kind": "dating",
+                  "text": "Hal Quint and Dov Hart have started seeing each other"
+                },
+                {
+                  "at": "2026-02-11T19:10:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-02-14T19:10:00",
+                  "text": "Eli Brook is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-02-13T16:08:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch is sore after a fall on the wet pavement"
+                },
+                {
+                  "at": "2026-02-15T19:10:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Gus Orr has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-02-16T12:20:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2026-02-25T18:11:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Eli Brook has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-02-28T17:46:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "family",
+                  "text": "Gus Orr has family visiting this week"
+                },
+                {
+                  "at": "2026-03-01T18:20:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-03-10T18:20:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2026-03-10"
+                },
+                {
+                  "at": "2026-03-02T14:38:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is having a busy week"
+                },
+                {
+                  "at": "2026-03-03T14:27:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Dov Hart has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-03-04T11:27:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-03-07T11:27:00",
+                  "text": "Hal Quint is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-03-05T11:40:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Jon Sable has started a morning class at Clay Studio"
+                },
+                {
+                  "at": "2026-03-05T13:57:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books got a glowing local review"
+                },
+                {
+                  "at": "2026-03-06T10:06:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch had a rough week at work"
+                },
+                {
+                  "at": "2026-03-09T16:29:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "up",
+                  "text": "Ben Marsh won a small raffle prize"
+                },
+                {
+                  "at": "2026-03-16T14:14:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-03-22T14:14:00",
+                  "where": "Port Ellery",
+                  "text": "Eli Brook is away in Port Ellery until 2026-03-22"
+                },
+                {
+                  "at": "2026-03-17T14:27:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Ada Finch has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-03-18T14:46:00",
+                  "who": [
+                    "Jon Sable",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Jon Sable and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2026-03-26T12:45:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Cleo Voss has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-03-27T14:09:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "pet",
+                  "text": "Jon Sable adopted two kittens"
+                },
+                {
+                  "at": "2026-03-27T18:32:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "pet",
+                  "text": "Gus Orr took in a neighbor's old cat"
+                }
+              ]
+            },
+            "cityPeople": {
+              "Ada Finch": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2026-01-15T18:53:00",
+                  "until": "2026-01-18T18:53:00",
+                  "where": "Port Ellery"
+                }
+              },
+              "Ben Marsh": {
+                "home": "Birch Hill",
+                "partner": {
+                  "name": "Ida Rowe",
+                  "since": "2026-01-11T16:19:00"
+                }
+              },
+              "Cleo Voss": {
+                "home": "Canal Side",
+                "away": {
+                  "from": "2026-03-01T18:20:00",
+                  "until": "2026-03-10T18:20:00",
+                  "where": "visiting a cousin"
+                }
+              },
+              "Dov Hart": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2026-01-10T13:07:00",
+                  "until": "2026-01-12T13:07:00"
+                },
+                "away": {
+                  "from": "2026-01-12T12:31:00",
+                  "until": "2026-01-19T12:31:00",
+                  "where": "visiting a cousin"
+                },
+                "partner": {
+                  "name": "Hal Quint",
+                  "since": "2026-01-30T19:41:00"
+                }
+              },
+              "Eli Brook": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2026-02-11T19:10:00",
+                  "until": "2026-02-14T19:10:00"
+                },
+                "away": {
+                  "from": "2026-03-16T14:14:00",
+                  "until": "2026-03-22T14:14:00",
+                  "where": "Port Ellery"
+                }
+              },
+              "Fay Lund": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Jon Sable",
+                  "since": "2026-03-18T14:46:00"
+                }
+              },
+              "Gus Orr": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2026-01-27T10:34:00",
+                  "until": "2026-02-01T10:34:00"
+                },
+                "pet": "Gus Orr took in a neighbor's old cat"
+              },
+              "Hal Quint": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2026-03-04T11:27:00",
+                  "until": "2026-03-07T11:27:00"
+                },
+                "partner": {
+                  "name": "Dov Hart",
+                  "since": "2026-01-30T19:41:00"
+                }
+              },
+              "Ida Rowe": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Ben Marsh",
+                  "since": "2026-01-11T16:19:00"
+                },
+                "sick": {
+                  "from": "2026-01-08T11:35:00",
+                  "until": "2026-01-10T11:35:00"
+                }
+              },
+              "Jon Sable": {
+                "home": "Alder Row",
+                "partner": {
+                  "name": "Fay Lund",
+                  "since": "2026-03-18T14:46:00"
+                },
+                "pet": "Jon Sable adopted two kittens"
+              }
+            },
+            "closures": {}
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cityLife": {
+              "since": "2026-01-05T00:00:00",
+              "through": "2027-01-11T00:00:00",
+              "log": [
+                {
+                  "at": "2026-01-07T12:02:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "down",
+                  "text": "Jon Sable had a rough week at work"
+                },
+                {
+                  "at": "2026-01-08T11:35:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-01-10T11:35:00",
+                  "text": "Ida Rowe is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-01-10T13:07:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-01-12T13:07:00",
+                  "text": "Dov Hart is home sick with the flu"
+                },
+                {
+                  "at": "2026-01-11T16:19:00",
+                  "who": [
+                    "Ben Marsh",
+                    "Ida Rowe"
+                  ],
+                  "kind": "dating",
+                  "text": "Ben Marsh and Ida Rowe have started seeing each other"
+                },
+                {
+                  "at": "2026-01-12T12:31:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-19T12:31:00",
+                  "where": "visiting a cousin",
+                  "text": "Dov Hart is visiting a cousin until 2026-01-19"
+                },
+                {
+                  "at": "2026-01-12T19:13:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-01-17T19:13:00",
+                  "text": "Hal Quint is home sick with the flu"
+                },
+                {
+                  "at": "2026-01-15T18:53:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-18T18:53:00",
+                  "where": "Port Ellery",
+                  "text": "Ada Finch is away in Port Ellery until 2026-01-18"
+                },
+                {
+                  "at": "2026-01-25T10:16:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "family",
+                  "text": "Ida Rowe has family visiting this week"
+                },
+                {
+                  "at": "2026-01-27T10:34:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-02-01T10:34:00",
+                  "text": "Gus Orr is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-01-30T19:41:00",
+                  "who": [
+                    "Hal Quint",
+                    "Dov Hart"
+                  ],
+                  "kind": "dating",
+                  "text": "Hal Quint and Dov Hart have started seeing each other"
+                },
+                {
+                  "at": "2026-02-11T19:10:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-02-14T19:10:00",
+                  "text": "Eli Brook is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-02-13T16:08:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch is sore after a fall on the wet pavement"
+                },
+                {
+                  "at": "2026-02-15T19:10:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Gus Orr has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-02-16T12:20:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2026-02-25T18:11:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Eli Brook has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-02-28T17:46:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "family",
+                  "text": "Gus Orr has family visiting this week"
+                },
+                {
+                  "at": "2026-03-01T18:20:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-03-10T18:20:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2026-03-10"
+                },
+                {
+                  "at": "2026-03-02T14:38:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is having a busy week"
+                },
+                {
+                  "at": "2026-03-03T14:27:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Dov Hart has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-03-04T11:27:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-03-07T11:27:00",
+                  "text": "Hal Quint is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-03-05T11:40:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Jon Sable has started a morning class at Clay Studio"
+                },
+                {
+                  "at": "2026-03-05T13:57:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books got a glowing local review"
+                },
+                {
+                  "at": "2026-03-06T10:06:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch had a rough week at work"
+                },
+                {
+                  "at": "2026-03-09T16:29:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "up",
+                  "text": "Ben Marsh won a small raffle prize"
+                },
+                {
+                  "at": "2026-03-16T14:14:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-03-22T14:14:00",
+                  "where": "Port Ellery",
+                  "text": "Eli Brook is away in Port Ellery until 2026-03-22"
+                },
+                {
+                  "at": "2026-03-17T14:27:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Ada Finch has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-03-18T14:46:00",
+                  "who": [
+                    "Jon Sable",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Jon Sable and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2026-03-26T12:45:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Cleo Voss has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-03-27T14:09:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "pet",
+                  "text": "Jon Sable adopted two kittens"
+                },
+                {
+                  "at": "2026-03-27T18:32:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "pet",
+                  "text": "Gus Orr took in a neighbor's old cat"
+                },
+                {
+                  "at": "2026-03-30T19:03:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-04-02T19:03:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2026-04-02"
+                },
+                {
+                  "at": "2026-04-04T10:53:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "down",
+                  "text": "Jon Sable had a rough week at work"
+                },
+                {
+                  "at": "2026-04-04T17:25:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "down",
+                  "text": "Ida Rowe is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-04-05T10:21:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-04-08T19:29:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "pet",
+                  "text": "Fay Lund adopted a cat"
+                },
+                {
+                  "at": "2026-04-10T17:22:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Ada Finch has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-04-12T14:04:00",
+                  "place": "Bolt Gym",
+                  "kind": "closed",
+                  "until": "2026-04-20T14:04:00",
+                  "text": "Bolt Gym is closed for renovation until 2026-04-20"
+                },
+                {
+                  "at": "2026-04-15T09:45:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "down",
+                  "text": "Jon Sable had a rough week at work"
+                },
+                {
+                  "at": "2026-04-16T13:55:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-04-19T18:04:00",
+                  "who": [
+                    "Eli Brook",
+                    "Ada Finch"
+                  ],
+                  "kind": "dating",
+                  "text": "Eli Brook and Ada Finch have started seeing each other"
+                },
+                {
+                  "at": "2026-04-22T17:39:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-04-24T18:40:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "down",
+                  "text": "Dov Hart lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2026-04-24T18:55:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-02T18:55:00",
+                  "where": "Port Ellery",
+                  "text": "Cleo Voss is away in Port Ellery until 2026-05-02"
+                },
+                {
+                  "at": "2026-04-27T10:31:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-07T10:31:00",
+                  "where": "Port Ellery",
+                  "text": "Ada Finch is away in Port Ellery until 2026-05-07"
+                },
+                {
+                  "at": "2026-04-27T11:09:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Fay Lund has started an evening workshop at Clay Studio"
+                },
+                {
+                  "at": "2026-04-28T16:14:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-01T16:14:00",
+                  "where": "Port Ellery",
+                  "text": "Ida Rowe is away in Port Ellery until 2026-05-01"
+                },
+                {
+                  "at": "2026-04-30T17:45:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-10T17:45:00",
+                  "where": "visiting a cousin",
+                  "text": "Ben Marsh is visiting a cousin until 2026-05-10"
+                },
+                {
+                  "at": "2026-05-03T16:37:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-08T16:37:00",
+                  "where": "Port Ellery",
+                  "text": "Eli Brook is away in Port Ellery until 2026-05-08"
+                },
+                {
+                  "at": "2026-05-04T11:07:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-12T11:07:00",
+                  "where": "visiting a cousin",
+                  "text": "Dov Hart is visiting a cousin until 2026-05-12"
+                },
+                {
+                  "at": "2026-05-04T15:56:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Cleo Voss has started a morning class at Clay Studio"
+                },
+                {
+                  "at": "2026-05-05T09:17:00",
+                  "who": [
+                    "Ben Marsh",
+                    "Ida Rowe"
+                  ],
+                  "kind": "engaged",
+                  "text": "Ben Marsh and Ida Rowe got engaged"
+                },
+                {
+                  "at": "2026-05-08T11:13:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "family",
+                  "text": "Fay Lund reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-05-12T13:55:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-19T13:55:00",
+                  "where": "Port Ellery",
+                  "text": "Hal Quint is away in Port Ellery until 2026-05-19"
+                },
+                {
+                  "at": "2026-05-15T19:45:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "family",
+                  "text": "Eli Brook has family visiting this week"
+                },
+                {
+                  "at": "2026-05-19T17:40:00",
+                  "place": "Fern Cafe",
+                  "kind": "venue",
+                  "text": "Fern Cafe changed its pastry supplier"
+                },
+                {
+                  "at": "2026-05-20T13:28:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-23T13:28:00",
+                  "where": "visiting a cousin",
+                  "text": "Jon Sable is visiting a cousin until 2026-05-23"
+                },
+                {
+                  "at": "2026-05-20T15:55:00",
+                  "who": [
+                    "Ben Marsh",
+                    "Ida Rowe"
+                  ],
+                  "kind": "breakup",
+                  "text": "Ben Marsh and Ida Rowe have split up"
+                },
+                {
+                  "at": "2026-05-26T14:18:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Dov Hart has started an evening workshop at Clay Studio"
+                },
+                {
+                  "at": "2026-05-29T15:30:00",
+                  "who": [
+                    "Jon Sable",
+                    "Fay Lund"
+                  ],
+                  "kind": "breakup",
+                  "text": "Jon Sable and Fay Lund have split up"
+                },
+                {
+                  "at": "2026-05-30T10:00:00",
+                  "place": "Clay Studio",
+                  "kind": "venue",
+                  "text": "Clay Studio is quieter than usual this week"
+                },
+                {
+                  "at": "2026-05-30T17:41:00",
+                  "who": [
+                    "Ada Finch",
+                    "Eli Brook"
+                  ],
+                  "kind": "breakup",
+                  "text": "Ada Finch and Eli Brook have split up"
+                },
+                {
+                  "at": "2026-06-02T16:39:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-06-07T16:39:00",
+                  "text": "Ada Finch is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-06-03T13:31:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "up",
+                  "text": "Fay Lund got good news from the doctor"
+                },
+                {
+                  "at": "2026-06-04T18:29:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "move",
+                  "text": "Jon Sable moved to Canal Side"
+                },
+                {
+                  "at": "2026-06-06T14:55:00",
+                  "place": "Glass Gallery",
+                  "kind": "venue",
+                  "text": "Glass Gallery is having a busy week"
+                },
+                {
+                  "at": "2026-06-06T18:32:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Dov Hart has started an evening workshop at Clay Studio"
+                },
+                {
+                  "at": "2026-06-08T15:54:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-06-14T15:54:00",
+                  "where": "Port Ellery",
+                  "text": "Ben Marsh is away in Port Ellery until 2026-06-14"
+                },
+                {
+                  "at": "2026-06-10T10:11:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-06-15T10:11:00",
+                  "text": "Dov Hart is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-06-16T09:43:00",
+                  "who": [
+                    "Jon Sable",
+                    "Ben Marsh"
+                  ],
+                  "kind": "dating",
+                  "text": "Jon Sable and Ben Marsh have started seeing each other"
+                },
+                {
+                  "at": "2026-06-17T18:05:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch has family visiting this week"
+                },
+                {
+                  "at": "2026-06-21T15:00:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Fay Lund has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-06-24T09:56:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-01T09:56:00",
+                  "where": "Port Ellery",
+                  "text": "Gus Orr is away in Port Ellery until 2026-07-01"
+                },
+                {
+                  "at": "2026-06-26T10:29:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "up",
+                  "text": "Dov Hart got a raise"
+                },
+                {
+                  "at": "2026-06-26T16:29:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Cleo Voss has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-06-27T10:43:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-06-30T10:43:00",
+                  "text": "Jon Sable is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-06-27T13:44:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "family",
+                  "text": "Hal Quint's sibling just had a baby"
+                },
+                {
+                  "at": "2026-07-04T14:30:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-07-07T14:30:00",
+                  "text": "Eli Brook is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-07-05T18:42:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "up",
+                  "text": "Dov Hart started saving for a trip"
+                },
+                {
+                  "at": "2026-07-10T15:08:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-07-15T15:08:00",
+                  "text": "Eli Brook is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-07-11T09:00:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "family",
+                  "text": "Hal Quint is planning a birthday dinner"
+                },
+                {
+                  "at": "2026-07-11T10:10:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-17T10:10:00",
+                  "where": "visiting a cousin",
+                  "text": "Jon Sable is visiting a cousin until 2026-07-17"
+                },
+                {
+                  "at": "2026-07-12T12:00:00",
+                  "who": [
+                    "Ida Rowe",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Ida Rowe and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2026-07-13T13:32:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-23T13:32:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2026-07-23"
+                },
+                {
+                  "at": "2026-07-15T18:49:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-07-20T18:49:00",
+                  "text": "Eli Brook is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-07-16T12:16:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-21T12:16:00",
+                  "where": "Port Ellery",
+                  "text": "Fay Lund is away in Port Ellery until 2026-07-21"
+                },
+                {
+                  "at": "2026-07-22T13:20:00",
+                  "who": [
+                    "Ada Finch",
+                    "Eli Brook"
+                  ],
+                  "kind": "dating",
+                  "text": "Ada Finch and Eli Brook have started seeing each other"
+                },
+                {
+                  "at": "2026-07-29T11:25:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-08-01T11:25:00",
+                  "where": "Port Ellery",
+                  "text": "Jon Sable is away in Port Ellery until 2026-08-01"
+                },
+                {
+                  "at": "2026-07-30T16:40:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-08-06T09:44:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-08-09T09:44:00",
+                  "text": "Hal Quint is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-08-11T14:52:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch is planning a birthday dinner"
+                },
+                {
+                  "at": "2026-08-13T15:30:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Fay Lund has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-08-16T14:34:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "down",
+                  "text": "Eli Brook is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-08-18T09:05:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch is sore after a fall on the wet pavement"
+                },
+                {
+                  "at": "2026-08-20T11:47:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-08-25T11:47:00",
+                  "where": "visiting a cousin",
+                  "text": "Ida Rowe is visiting a cousin until 2026-08-25"
+                },
+                {
+                  "at": "2026-08-22T13:51:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "down",
+                  "text": "Jon Sable is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-08-23T11:38:00",
+                  "place": "Ember Bakery",
+                  "kind": "venue",
+                  "text": "Ember Bakery is having a busy week"
+                },
+                {
+                  "at": "2026-08-28T11:56:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Jon Sable has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-08-28T18:52:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-09-02T18:52:00",
+                  "text": "Hal Quint is home sick with the flu"
+                },
+                {
+                  "at": "2026-09-01T09:32:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "move",
+                  "text": "Gus Orr moved to Birch Hill"
+                },
+                {
+                  "at": "2026-09-01T11:16:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books has a help-wanted sign in the window"
+                },
+                {
+                  "at": "2026-09-01T11:17:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "move",
+                  "text": "Ada Finch moved to Birch Hill"
+                },
+                {
+                  "at": "2026-09-09T15:16:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "down",
+                  "text": "Dov Hart's car broke down"
+                },
+                {
+                  "at": "2026-09-11T13:18:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh has family visiting this week"
+                },
+                {
+                  "at": "2026-09-11T14:41:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Fay Lund has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-09-16T09:22:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-09-20T09:22:00",
+                  "text": "Eli Brook is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-09-17T14:09:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "family",
+                  "text": "Jon Sable's sibling just had a baby"
+                },
+                {
+                  "at": "2026-09-19T13:55:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "move",
+                  "text": "Ben Marsh moved to Canal Side"
+                },
+                {
+                  "at": "2026-09-20T17:20:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-09-25T17:20:00",
+                  "where": "Port Ellery",
+                  "text": "Hal Quint is away in Port Ellery until 2026-09-25"
+                },
+                {
+                  "at": "2026-09-20T17:25:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "family",
+                  "text": "Fay Lund is helping a parent move"
+                },
+                {
+                  "at": "2026-09-22T19:53:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-09-26T19:53:00",
+                  "text": "Fay Lund is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-09-23T10:05:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-09-28T10:05:00",
+                  "where": "visiting a cousin",
+                  "text": "Ada Finch is visiting a cousin until 2026-09-28"
+                },
+                {
+                  "at": "2026-09-23T18:52:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "up",
+                  "text": "Ida Rowe won a small raffle prize"
+                },
+                {
+                  "at": "2026-09-30T09:42:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Gus Orr has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-10-03T12:02:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-10-10T17:05:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "family",
+                  "text": "Ida Rowe's sibling just had a baby"
+                },
+                {
+                  "at": "2026-10-10T17:29:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-20T17:29:00",
+                  "where": "Port Ellery",
+                  "text": "Ada Finch is away in Port Ellery until 2026-10-20"
+                },
+                {
+                  "at": "2026-10-16T11:22:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-19T11:22:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2026-10-19"
+                },
+                {
+                  "at": "2026-10-21T15:56:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "up",
+                  "text": "Eli Brook was promoted"
+                },
+                {
+                  "at": "2026-10-22T09:55:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-28T09:55:00",
+                  "where": "Port Ellery",
+                  "text": "Gus Orr is away in Port Ellery until 2026-10-28"
+                },
+                {
+                  "at": "2026-10-22T14:49:00",
+                  "place": "Fern Cafe",
+                  "kind": "venue",
+                  "text": "Fern Cafe changed its pastry supplier"
+                },
+                {
+                  "at": "2026-10-23T19:20:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-31T19:20:00",
+                  "where": "Port Ellery",
+                  "text": "Ida Rowe is away in Port Ellery until 2026-10-31"
+                },
+                {
+                  "at": "2026-10-26T17:17:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Eli Brook has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-11-03T19:21:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-11-08T19:21:00",
+                  "text": "Eli Brook is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-11-04T15:10:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "up",
+                  "text": "Jon Sable got good news from the doctor"
+                },
+                {
+                  "at": "2026-11-08T19:25:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "move",
+                  "text": "Ada Finch moved to Canal Side"
+                },
+                {
+                  "at": "2026-11-10T09:24:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is hosting a trivia night this week"
+                },
+                {
+                  "at": "2026-11-12T14:40:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "down",
+                  "text": "Fay Lund's car broke down"
+                },
+                {
+                  "at": "2026-11-14T16:21:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "pet",
+                  "text": "Hal Quint adopted a cat"
+                },
+                {
+                  "at": "2026-11-15T11:43:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "up",
+                  "text": "Gus Orr won a small raffle prize"
+                },
+                {
+                  "at": "2026-11-17T10:22:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "down",
+                  "text": "Eli Brook is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-11-20T09:52:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-11-25T09:52:00",
+                  "text": "Ida Rowe is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-11-20T11:21:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "move",
+                  "text": "Hal Quint moved to Alder Row"
+                },
+                {
+                  "at": "2026-11-21T09:30:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "up",
+                  "text": "Fay Lund got a raise"
+                },
+                {
+                  "at": "2026-11-26T16:55:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "pet",
+                  "text": "Cleo Voss adopted a cat"
+                },
+                {
+                  "at": "2026-11-28T17:47:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "up",
+                  "text": "Gus Orr got good news from the doctor"
+                },
+                {
+                  "at": "2026-11-30T09:24:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "family",
+                  "text": "Jon Sable is helping a parent move"
+                },
+                {
+                  "at": "2026-11-30T15:29:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-12-03T15:29:00",
+                  "text": "Ida Rowe is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-12-05T09:57:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "up",
+                  "text": "Dov Hart won a small raffle prize"
+                },
+                {
+                  "at": "2026-12-05T15:03:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books has a help-wanted sign in the window"
+                },
+                {
+                  "at": "2026-12-08T10:02:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "down",
+                  "text": "Eli Brook is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-12-10T11:15:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Gus Orr has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-12-10T14:59:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-15T14:59:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2026-12-15"
+                },
+                {
+                  "at": "2026-12-13T10:17:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-12-16T10:17:00",
+                  "text": "Ida Rowe is home sick with the flu"
+                },
+                {
+                  "at": "2026-12-14T14:51:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-21T14:51:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2026-12-21"
+                },
+                {
+                  "at": "2026-12-15T17:07:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-20T17:07:00",
+                  "where": "Port Ellery",
+                  "text": "Fay Lund is away in Port Ellery until 2026-12-20"
+                },
+                {
+                  "at": "2026-12-18T14:31:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-12-20T14:31:00",
+                  "text": "Jon Sable is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-12-24T19:23:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-01-01T19:23:00",
+                  "where": "visiting a cousin",
+                  "text": "Dov Hart is visiting a cousin until 2027-01-01"
+                },
+                {
+                  "at": "2026-12-25T17:04:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "down",
+                  "text": "Gus Orr had a rough week at work"
+                },
+                {
+                  "at": "2026-12-25T19:41:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is hosting a trivia night this week"
+                },
+                {
+                  "at": "2027-01-04T15:16:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-01-11T15:16:00",
+                  "where": "visiting a cousin",
+                  "text": "Hal Quint is visiting a cousin until 2027-01-11"
+                },
+                {
+                  "at": "2027-01-09T10:16:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "down",
+                  "text": "Fay Lund lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-01-12T16:59:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-01-16T16:59:00",
+                  "text": "Gus Orr is home sick with the flu"
+                },
+                {
+                  "at": "2027-01-15T13:00:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "down",
+                  "text": "Cleo Voss lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-01-15T18:54:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "family",
+                  "text": "Dov Hart is helping a parent move"
+                }
+              ]
+            },
+            "cityPeople": {
+              "Ada Finch": {
+                "home": "Canal Side",
+                "away": {
+                  "from": "2026-10-10T17:29:00",
+                  "until": "2026-10-20T17:29:00",
+                  "where": "Port Ellery"
+                },
+                "partner": {
+                  "name": "Eli Brook",
+                  "since": "2026-07-22T13:20:00"
+                },
+                "sick": {
+                  "from": "2026-06-02T16:39:00",
+                  "until": "2026-06-07T16:39:00"
+                }
+              },
+              "Ben Marsh": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Jon Sable",
+                  "since": "2026-06-16T09:43:00"
+                },
+                "away": {
+                  "from": "2026-06-08T15:54:00",
+                  "until": "2026-06-14T15:54:00",
+                  "where": "Port Ellery"
+                }
+              },
+              "Cleo Voss": {
+                "home": "Canal Side",
+                "away": {
+                  "from": "2026-12-14T14:51:00",
+                  "until": "2026-12-21T14:51:00",
+                  "where": "visiting a cousin"
+                },
+                "pet": "Cleo Voss adopted a cat"
+              },
+              "Dov Hart": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2026-06-10T10:11:00",
+                  "until": "2026-06-15T10:11:00"
+                },
+                "away": {
+                  "from": "2026-12-24T19:23:00",
+                  "until": "2027-01-01T19:23:00",
+                  "where": "visiting a cousin"
+                },
+                "partner": {
+                  "name": "Hal Quint",
+                  "since": "2026-01-30T19:41:00"
+                }
+              },
+              "Eli Brook": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2026-11-03T19:21:00",
+                  "until": "2026-11-08T19:21:00"
+                },
+                "away": {
+                  "from": "2026-05-03T16:37:00",
+                  "until": "2026-05-08T16:37:00",
+                  "where": "Port Ellery"
+                },
+                "partner": {
+                  "name": "Ada Finch",
+                  "since": "2026-07-22T13:20:00"
+                }
+              },
+              "Fay Lund": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Ida Rowe",
+                  "since": "2026-07-12T12:00:00"
+                },
+                "pet": "Fay Lund adopted a cat",
+                "away": {
+                  "from": "2026-12-15T17:07:00",
+                  "until": "2026-12-20T17:07:00",
+                  "where": "Port Ellery"
+                },
+                "sick": {
+                  "from": "2026-09-22T19:53:00",
+                  "until": "2026-09-26T19:53:00"
+                }
+              },
+              "Gus Orr": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2027-01-12T16:59:00",
+                  "until": "2027-01-16T16:59:00"
+                },
+                "pet": "Gus Orr took in a neighbor's old cat",
+                "away": {
+                  "from": "2026-10-22T09:55:00",
+                  "until": "2026-10-28T09:55:00",
+                  "where": "Port Ellery"
+                }
+              },
+              "Hal Quint": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2026-08-28T18:52:00",
+                  "until": "2026-09-02T18:52:00"
+                },
+                "partner": {
+                  "name": "Dov Hart",
+                  "since": "2026-01-30T19:41:00"
+                },
+                "away": {
+                  "from": "2027-01-04T15:16:00",
+                  "until": "2027-01-11T15:16:00",
+                  "where": "visiting a cousin"
+                },
+                "pet": "Hal Quint adopted a cat"
+              },
+              "Ida Rowe": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Fay Lund",
+                  "since": "2026-07-12T12:00:00"
+                },
+                "sick": {
+                  "from": "2026-12-13T10:17:00",
+                  "until": "2026-12-16T10:17:00"
+                },
+                "away": {
+                  "from": "2026-10-23T19:20:00",
+                  "until": "2026-10-31T19:20:00",
+                  "where": "Port Ellery"
+                }
+              },
+              "Jon Sable": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Ben Marsh",
+                  "since": "2026-06-16T09:43:00"
+                },
+                "pet": "Jon Sable adopted two kittens",
+                "away": {
+                  "from": "2026-07-29T11:25:00",
+                  "until": "2026-08-01T11:25:00",
+                  "where": "Port Ellery"
+                },
+                "sick": {
+                  "from": "2026-12-18T14:31:00",
+                  "until": "2026-12-20T14:31:00"
+                }
+              }
+            },
+            "closures": {
+              "Bolt Gym": {
+                "from": "2026-04-12T14:04:00",
+                "until": "2026-04-20T14:04:00",
+                "why": "renovation"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cityLife": {
+              "since": "2026-01-05T00:00:00",
+              "through": "2027-08-02T00:00:00",
+              "log": [
+                {
+                  "at": "2026-07-11T10:10:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-17T10:10:00",
+                  "where": "visiting a cousin",
+                  "text": "Jon Sable is visiting a cousin until 2026-07-17"
+                },
+                {
+                  "at": "2026-07-12T12:00:00",
+                  "who": [
+                    "Ida Rowe",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Ida Rowe and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2026-07-13T13:32:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-23T13:32:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2026-07-23"
+                },
+                {
+                  "at": "2026-07-15T18:49:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-07-20T18:49:00",
+                  "text": "Eli Brook is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-07-16T12:16:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-21T12:16:00",
+                  "where": "Port Ellery",
+                  "text": "Fay Lund is away in Port Ellery until 2026-07-21"
+                },
+                {
+                  "at": "2026-07-22T13:20:00",
+                  "who": [
+                    "Ada Finch",
+                    "Eli Brook"
+                  ],
+                  "kind": "dating",
+                  "text": "Ada Finch and Eli Brook have started seeing each other"
+                },
+                {
+                  "at": "2026-07-29T11:25:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-08-01T11:25:00",
+                  "where": "Port Ellery",
+                  "text": "Jon Sable is away in Port Ellery until 2026-08-01"
+                },
+                {
+                  "at": "2026-07-30T16:40:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-08-06T09:44:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-08-09T09:44:00",
+                  "text": "Hal Quint is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-08-11T14:52:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch is planning a birthday dinner"
+                },
+                {
+                  "at": "2026-08-13T15:30:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Fay Lund has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-08-16T14:34:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "down",
+                  "text": "Eli Brook is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-08-18T09:05:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch is sore after a fall on the wet pavement"
+                },
+                {
+                  "at": "2026-08-20T11:47:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-08-25T11:47:00",
+                  "where": "visiting a cousin",
+                  "text": "Ida Rowe is visiting a cousin until 2026-08-25"
+                },
+                {
+                  "at": "2026-08-22T13:51:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "down",
+                  "text": "Jon Sable is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-08-23T11:38:00",
+                  "place": "Ember Bakery",
+                  "kind": "venue",
+                  "text": "Ember Bakery is having a busy week"
+                },
+                {
+                  "at": "2026-08-28T11:56:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Jon Sable has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-08-28T18:52:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-09-02T18:52:00",
+                  "text": "Hal Quint is home sick with the flu"
+                },
+                {
+                  "at": "2026-09-01T09:32:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "move",
+                  "text": "Gus Orr moved to Birch Hill"
+                },
+                {
+                  "at": "2026-09-01T11:16:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books has a help-wanted sign in the window"
+                },
+                {
+                  "at": "2026-09-01T11:17:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "move",
+                  "text": "Ada Finch moved to Birch Hill"
+                },
+                {
+                  "at": "2026-09-09T15:16:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "down",
+                  "text": "Dov Hart's car broke down"
+                },
+                {
+                  "at": "2026-09-11T13:18:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh has family visiting this week"
+                },
+                {
+                  "at": "2026-09-11T14:41:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Fay Lund has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-09-16T09:22:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-09-20T09:22:00",
+                  "text": "Eli Brook is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-09-17T14:09:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "family",
+                  "text": "Jon Sable's sibling just had a baby"
+                },
+                {
+                  "at": "2026-09-19T13:55:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "move",
+                  "text": "Ben Marsh moved to Canal Side"
+                },
+                {
+                  "at": "2026-09-20T17:20:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-09-25T17:20:00",
+                  "where": "Port Ellery",
+                  "text": "Hal Quint is away in Port Ellery until 2026-09-25"
+                },
+                {
+                  "at": "2026-09-20T17:25:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "family",
+                  "text": "Fay Lund is helping a parent move"
+                },
+                {
+                  "at": "2026-09-22T19:53:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-09-26T19:53:00",
+                  "text": "Fay Lund is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-09-23T10:05:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-09-28T10:05:00",
+                  "where": "visiting a cousin",
+                  "text": "Ada Finch is visiting a cousin until 2026-09-28"
+                },
+                {
+                  "at": "2026-09-23T18:52:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "up",
+                  "text": "Ida Rowe won a small raffle prize"
+                },
+                {
+                  "at": "2026-09-30T09:42:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Gus Orr has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-10-03T12:02:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-10-10T17:05:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "family",
+                  "text": "Ida Rowe's sibling just had a baby"
+                },
+                {
+                  "at": "2026-10-10T17:29:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-20T17:29:00",
+                  "where": "Port Ellery",
+                  "text": "Ada Finch is away in Port Ellery until 2026-10-20"
+                },
+                {
+                  "at": "2026-10-16T11:22:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-19T11:22:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2026-10-19"
+                },
+                {
+                  "at": "2026-10-21T15:56:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "up",
+                  "text": "Eli Brook was promoted"
+                },
+                {
+                  "at": "2026-10-22T09:55:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-28T09:55:00",
+                  "where": "Port Ellery",
+                  "text": "Gus Orr is away in Port Ellery until 2026-10-28"
+                },
+                {
+                  "at": "2026-10-22T14:49:00",
+                  "place": "Fern Cafe",
+                  "kind": "venue",
+                  "text": "Fern Cafe changed its pastry supplier"
+                },
+                {
+                  "at": "2026-10-23T19:20:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-31T19:20:00",
+                  "where": "Port Ellery",
+                  "text": "Ida Rowe is away in Port Ellery until 2026-10-31"
+                },
+                {
+                  "at": "2026-10-26T17:17:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Eli Brook has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-11-03T19:21:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-11-08T19:21:00",
+                  "text": "Eli Brook is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-11-04T15:10:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "up",
+                  "text": "Jon Sable got good news from the doctor"
+                },
+                {
+                  "at": "2026-11-08T19:25:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "move",
+                  "text": "Ada Finch moved to Canal Side"
+                },
+                {
+                  "at": "2026-11-10T09:24:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is hosting a trivia night this week"
+                },
+                {
+                  "at": "2026-11-12T14:40:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "down",
+                  "text": "Fay Lund's car broke down"
+                },
+                {
+                  "at": "2026-11-14T16:21:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "pet",
+                  "text": "Hal Quint adopted a cat"
+                },
+                {
+                  "at": "2026-11-15T11:43:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "up",
+                  "text": "Gus Orr won a small raffle prize"
+                },
+                {
+                  "at": "2026-11-17T10:22:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "down",
+                  "text": "Eli Brook is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-11-20T09:52:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-11-25T09:52:00",
+                  "text": "Ida Rowe is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-11-20T11:21:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "move",
+                  "text": "Hal Quint moved to Alder Row"
+                },
+                {
+                  "at": "2026-11-21T09:30:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "up",
+                  "text": "Fay Lund got a raise"
+                },
+                {
+                  "at": "2026-11-26T16:55:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "pet",
+                  "text": "Cleo Voss adopted a cat"
+                },
+                {
+                  "at": "2026-11-28T17:47:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "up",
+                  "text": "Gus Orr got good news from the doctor"
+                },
+                {
+                  "at": "2026-11-30T09:24:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "family",
+                  "text": "Jon Sable is helping a parent move"
+                },
+                {
+                  "at": "2026-11-30T15:29:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-12-03T15:29:00",
+                  "text": "Ida Rowe is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-12-05T09:57:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "up",
+                  "text": "Dov Hart won a small raffle prize"
+                },
+                {
+                  "at": "2026-12-05T15:03:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books has a help-wanted sign in the window"
+                },
+                {
+                  "at": "2026-12-08T10:02:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "down",
+                  "text": "Eli Brook is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-12-10T11:15:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Gus Orr has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-12-10T14:59:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-15T14:59:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2026-12-15"
+                },
+                {
+                  "at": "2026-12-13T10:17:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-12-16T10:17:00",
+                  "text": "Ida Rowe is home sick with the flu"
+                },
+                {
+                  "at": "2026-12-14T14:51:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-21T14:51:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2026-12-21"
+                },
+                {
+                  "at": "2026-12-15T17:07:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-20T17:07:00",
+                  "where": "Port Ellery",
+                  "text": "Fay Lund is away in Port Ellery until 2026-12-20"
+                },
+                {
+                  "at": "2026-12-18T14:31:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-12-20T14:31:00",
+                  "text": "Jon Sable is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-12-24T19:23:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-01-01T19:23:00",
+                  "where": "visiting a cousin",
+                  "text": "Dov Hart is visiting a cousin until 2027-01-01"
+                },
+                {
+                  "at": "2026-12-25T17:04:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "down",
+                  "text": "Gus Orr had a rough week at work"
+                },
+                {
+                  "at": "2026-12-25T19:41:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is hosting a trivia night this week"
+                },
+                {
+                  "at": "2027-01-04T15:16:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-01-11T15:16:00",
+                  "where": "visiting a cousin",
+                  "text": "Hal Quint is visiting a cousin until 2027-01-11"
+                },
+                {
+                  "at": "2027-01-09T10:16:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "down",
+                  "text": "Fay Lund lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-01-12T16:59:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-01-16T16:59:00",
+                  "text": "Gus Orr is home sick with the flu"
+                },
+                {
+                  "at": "2027-01-15T13:00:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "down",
+                  "text": "Cleo Voss lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-01-15T18:54:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "family",
+                  "text": "Dov Hart is helping a parent move"
+                },
+                {
+                  "at": "2027-01-18T15:05:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-01-23T15:05:00",
+                  "text": "Dov Hart is home sick with a stomach bug"
+                },
+                {
+                  "at": "2027-01-20T16:30:00",
+                  "who": [
+                    "Jon Sable",
+                    "Ben Marsh"
+                  ],
+                  "kind": "engaged",
+                  "text": "Jon Sable and Ben Marsh got engaged"
+                },
+                {
+                  "at": "2027-01-21T16:00:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "down",
+                  "text": "Cleo Voss is sore after a fall on the wet pavement"
+                },
+                {
+                  "at": "2027-01-27T19:49:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "move",
+                  "text": "Ida Rowe moved to Alder Row"
+                },
+                {
+                  "at": "2027-01-29T15:20:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-02-05T15:20:00",
+                  "where": "Port Ellery",
+                  "text": "Hal Quint is away in Port Ellery until 2027-02-05"
+                },
+                {
+                  "at": "2027-02-03T19:53:00",
+                  "place": "Hush Club",
+                  "kind": "venue",
+                  "text": "Hush Club got a glowing local review"
+                },
+                {
+                  "at": "2027-02-07T11:35:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "down",
+                  "text": "Cleo Voss lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-02-10T18:14:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-02-12T18:14:00",
+                  "text": "Dov Hart is home sick with the flu"
+                },
+                {
+                  "at": "2027-02-10T19:48:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh is planning a birthday dinner"
+                },
+                {
+                  "at": "2027-02-12T18:06:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "family",
+                  "text": "Eli Brook is helping a parent move"
+                },
+                {
+                  "at": "2027-02-15T09:09:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-02-21T09:09:00",
+                  "where": "visiting a cousin",
+                  "text": "Gus Orr is visiting a cousin until 2027-02-21"
+                },
+                {
+                  "at": "2027-02-15T19:35:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh is planning a birthday dinner"
+                },
+                {
+                  "at": "2027-02-16T09:28:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "up",
+                  "text": "Cleo Voss finished a big project at work"
+                },
+                {
+                  "at": "2027-02-17T10:57:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Fay Lund has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2027-02-22T15:42:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-02-28T15:42:00",
+                  "where": "Port Ellery",
+                  "text": "Jon Sable is away in Port Ellery until 2027-02-28"
+                },
+                {
+                  "at": "2027-02-23T13:06:00",
+                  "who": [
+                    "Ada Finch",
+                    "Eli Brook"
+                  ],
+                  "kind": "breakup",
+                  "text": "Ada Finch and Eli Brook have split up"
+                },
+                {
+                  "at": "2027-02-24T18:58:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-02-26T18:58:00",
+                  "text": "Dov Hart is home sick with a bad cold"
+                },
+                {
+                  "at": "2027-02-25T13:12:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "down",
+                  "text": "Cleo Voss had a rough week at work"
+                },
+                {
+                  "at": "2027-02-28T15:52:00",
+                  "who": [
+                    "Eli Brook",
+                    "Cleo Voss"
+                  ],
+                  "kind": "dating",
+                  "text": "Eli Brook and Cleo Voss have started seeing each other"
+                },
+                {
+                  "at": "2027-03-03T11:00:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "up",
+                  "text": "Ada Finch got a raise"
+                },
+                {
+                  "at": "2027-03-03T11:08:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "up",
+                  "text": "Fay Lund got a raise"
+                },
+                {
+                  "at": "2027-03-04T12:12:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-03-10T12:12:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2027-03-10"
+                },
+                {
+                  "at": "2027-03-04T15:30:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "pet",
+                  "text": "Ben Marsh adopted a rescue dog"
+                },
+                {
+                  "at": "2027-03-08T16:18:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Cleo Voss has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2027-03-09T19:40:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh had a rough week at work"
+                },
+                {
+                  "at": "2027-03-15T09:16:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-03-21T09:16:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2027-03-21"
+                },
+                {
+                  "at": "2027-03-15T12:47:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-03-20T12:47:00",
+                  "where": "visiting a cousin",
+                  "text": "Dov Hart is visiting a cousin until 2027-03-20"
+                },
+                {
+                  "at": "2027-03-23T10:48:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-03-28T10:48:00",
+                  "where": "Port Ellery",
+                  "text": "Ada Finch is away in Port Ellery until 2027-03-28"
+                },
+                {
+                  "at": "2027-03-26T19:26:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-04-03T19:26:00",
+                  "where": "visiting a cousin",
+                  "text": "Hal Quint is visiting a cousin until 2027-04-03"
+                },
+                {
+                  "at": "2027-03-28T15:17:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "family",
+                  "text": "Fay Lund's sibling just had a baby"
+                },
+                {
+                  "at": "2027-04-05T18:31:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch's sibling just had a baby"
+                },
+                {
+                  "at": "2027-04-06T13:14:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-04-12T13:14:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2027-04-12"
+                },
+                {
+                  "at": "2027-04-11T14:46:00",
+                  "who": [
+                    "Ida Rowe",
+                    "Fay Lund"
+                  ],
+                  "kind": "breakup",
+                  "text": "Ida Rowe and Fay Lund have split up"
+                },
+                {
+                  "at": "2027-04-11T14:51:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-04-14T14:51:00",
+                  "where": "Port Ellery",
+                  "text": "Cleo Voss is away in Port Ellery until 2027-04-14"
+                },
+                {
+                  "at": "2027-04-13T10:28:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "family",
+                  "text": "Jon Sable has family visiting this week"
+                },
+                {
+                  "at": "2027-04-16T10:22:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch's sibling just had a baby"
+                },
+                {
+                  "at": "2027-04-18T11:03:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Gus Orr has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2027-04-20T14:30:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "down",
+                  "text": "Eli Brook lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-04-20T19:22:00",
+                  "who": [
+                    "Cleo Voss",
+                    "Eli Brook"
+                  ],
+                  "kind": "breakup",
+                  "text": "Cleo Voss and Eli Brook have split up"
+                },
+                {
+                  "at": "2027-04-21T19:28:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "family",
+                  "text": "Jon Sable is helping a parent move"
+                },
+                {
+                  "at": "2027-04-22T10:53:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-04-25T10:53:00",
+                  "text": "Fay Lund is home sick with a bad cold"
+                },
+                {
+                  "at": "2027-04-23T13:04:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-04-27T13:04:00",
+                  "text": "Ida Rowe is home sick with the flu"
+                },
+                {
+                  "at": "2027-04-24T18:16:00",
+                  "who": [
+                    "Ada Finch",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Ada Finch and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2027-04-27T19:29:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch is sore after a fall on the wet pavement"
+                },
+                {
+                  "at": "2027-04-28T14:16:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-05-02T14:16:00",
+                  "where": "visiting a cousin",
+                  "text": "Fay Lund is visiting a cousin until 2027-05-02"
+                },
+                {
+                  "at": "2027-05-01T18:06:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "up",
+                  "text": "Ben Marsh won a small raffle prize"
+                },
+                {
+                  "at": "2027-05-04T17:21:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "up",
+                  "text": "Fay Lund started saving for a trip"
+                },
+                {
+                  "at": "2027-05-05T19:38:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "family",
+                  "text": "Ada Finch is planning a birthday dinner"
+                },
+                {
+                  "at": "2027-05-07T14:04:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "family",
+                  "text": "Jon Sable has family visiting this week"
+                },
+                {
+                  "at": "2027-05-14T09:09:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "down",
+                  "text": "Fay Lund lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-05-17T19:23:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "pet",
+                  "text": "Ida Rowe adopted two kittens"
+                },
+                {
+                  "at": "2027-05-19T14:31:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-05-23T14:31:00",
+                  "where": "visiting a cousin",
+                  "text": "Cleo Voss is visiting a cousin until 2027-05-23"
+                },
+                {
+                  "at": "2027-05-21T14:26:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-05-26T14:26:00",
+                  "where": "Port Ellery",
+                  "text": "Hal Quint is away in Port Ellery until 2027-05-26"
+                },
+                {
+                  "at": "2027-05-24T13:25:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Ada Finch has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2027-05-28T12:13:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "family",
+                  "text": "Gus Orr has family visiting this week"
+                },
+                {
+                  "at": "2027-05-29T15:01:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-05-31T15:01:00",
+                  "text": "Ida Rowe is home sick with a stomach bug"
+                },
+                {
+                  "at": "2027-06-05T11:26:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "up",
+                  "text": "Cleo Voss got good news from the doctor"
+                },
+                {
+                  "at": "2027-06-06T11:46:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Fay Lund has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2027-06-07T18:58:00",
+                  "place": "Fern Cafe",
+                  "kind": "closed",
+                  "until": "2027-06-14T18:58:00",
+                  "text": "Fern Cafe is closed for renovation until 2027-06-14"
+                },
+                {
+                  "at": "2027-06-08T16:05:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-06-13T16:05:00",
+                  "text": "Cleo Voss is home sick with the flu"
+                },
+                {
+                  "at": "2027-06-08T17:46:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-06-13T17:46:00",
+                  "where": "Port Ellery",
+                  "text": "Ben Marsh is away in Port Ellery until 2027-06-13"
+                },
+                {
+                  "at": "2027-06-12T12:38:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-06-17T12:38:00",
+                  "text": "Ida Rowe is home sick with a stomach bug"
+                },
+                {
+                  "at": "2027-06-13T16:51:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Jon Sable has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2027-06-14T13:31:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-06-23T13:31:00",
+                  "where": "visiting a cousin",
+                  "text": "Fay Lund is visiting a cousin until 2027-06-23"
+                },
+                {
+                  "at": "2027-06-20T19:59:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "move",
+                  "text": "Jon Sable moved to Alder Row"
+                },
+                {
+                  "at": "2027-06-22T15:37:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh is planning a birthday dinner"
+                },
+                {
+                  "at": "2027-06-25T19:20:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-06-30T19:20:00",
+                  "where": "Port Ellery",
+                  "text": "Jon Sable is away in Port Ellery until 2027-06-30"
+                },
+                {
+                  "at": "2027-06-26T19:56:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-07-05T19:56:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2027-07-05"
+                },
+                {
+                  "at": "2027-06-28T11:08:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Ada Finch has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2027-06-30T13:16:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "up",
+                  "text": "Jon Sable got good news from the doctor"
+                },
+                {
+                  "at": "2027-07-05T10:18:00",
+                  "who": [
+                    "Dov Hart",
+                    "Hal Quint"
+                  ],
+                  "kind": "breakup",
+                  "text": "Dov Hart and Hal Quint have split up"
+                },
+                {
+                  "at": "2027-07-09T10:38:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "family",
+                  "text": "Cleo Voss reconnected with an old friend from school"
+                },
+                {
+                  "at": "2027-07-12T19:46:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "move",
+                  "text": "Fay Lund moved to Birch Hill"
+                },
+                {
+                  "at": "2027-07-14T12:42:00",
+                  "who": [
+                    "Jon Sable",
+                    "Ben Marsh"
+                  ],
+                  "kind": "breakup",
+                  "text": "Jon Sable and Ben Marsh have split up"
+                },
+                {
+                  "at": "2027-07-14T18:11:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "down",
+                  "text": "Ada Finch lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2027-07-16T18:23:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Eli Brook has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2027-07-19T10:44:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2027-07-22T10:44:00",
+                  "text": "Hal Quint is home sick with a bad cold"
+                },
+                {
+                  "at": "2027-07-23T10:29:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh had a rough week at work"
+                },
+                {
+                  "at": "2027-07-23T11:32:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-07-28T11:32:00",
+                  "where": "Port Ellery",
+                  "text": "Dov Hart is away in Port Ellery until 2027-07-28"
+                },
+                {
+                  "at": "2027-07-23T12:31:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "move",
+                  "text": "Ada Finch moved to Birch Hill"
+                },
+                {
+                  "at": "2027-07-26T09:12:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "family",
+                  "text": "Hal Quint's sibling just had a baby"
+                },
+                {
+                  "at": "2027-07-28T09:45:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-08-01T09:45:00",
+                  "where": "visiting a cousin",
+                  "text": "Ida Rowe is visiting a cousin until 2027-08-01"
+                },
+                {
+                  "at": "2027-07-31T11:05:00",
+                  "place": "Ember Bakery",
+                  "kind": "venue",
+                  "text": "Ember Bakery sold out early every day this week"
+                },
+                {
+                  "at": "2027-08-01T14:21:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Cleo Voss has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2027-08-02T17:08:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "family",
+                  "text": "Gus Orr is helping a parent move"
+                },
+                {
+                  "at": "2027-08-05T12:10:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-08-09T12:10:00",
+                  "where": "visiting a cousin",
+                  "text": "Dov Hart is visiting a cousin until 2027-08-09"
+                }
+              ]
+            },
+            "cityPeople": {
+              "Ada Finch": {
+                "home": "Birch Hill",
+                "away": {
+                  "from": "2027-03-23T10:48:00",
+                  "until": "2027-03-28T10:48:00",
+                  "where": "Port Ellery"
+                },
+                "partner": {
+                  "name": "Fay Lund",
+                  "since": "2027-04-24T18:16:00"
+                },
+                "sick": {
+                  "from": "2026-06-02T16:39:00",
+                  "until": "2026-06-07T16:39:00"
+                }
+              },
+              "Ben Marsh": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Jon Sable",
+                  "since": "2026-06-16T09:43:00",
+                  "engaged": "2027-01-20T16:30:00",
+                  "until": "2027-07-14T12:42:00"
+                },
+                "away": {
+                  "from": "2027-06-08T17:46:00",
+                  "until": "2027-06-13T17:46:00",
+                  "where": "Port Ellery"
+                },
+                "pet": "Ben Marsh adopted a rescue dog"
+              },
+              "Cleo Voss": {
+                "home": "Canal Side",
+                "away": {
+                  "from": "2027-05-19T14:31:00",
+                  "until": "2027-05-23T14:31:00",
+                  "where": "visiting a cousin"
+                },
+                "pet": "Cleo Voss adopted a cat",
+                "partner": {
+                  "name": "Eli Brook",
+                  "since": "2027-02-28T15:52:00",
+                  "until": "2027-04-20T19:22:00"
+                },
+                "sick": {
+                  "from": "2027-06-08T16:05:00",
+                  "until": "2027-06-13T16:05:00"
+                }
+              },
+              "Dov Hart": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2027-02-24T18:58:00",
+                  "until": "2027-02-26T18:58:00"
+                },
+                "away": {
+                  "from": "2027-08-05T12:10:00",
+                  "until": "2027-08-09T12:10:00",
+                  "where": "visiting a cousin"
+                },
+                "partner": {
+                  "name": "Hal Quint",
+                  "since": "2026-01-30T19:41:00",
+                  "until": "2027-07-05T10:18:00"
+                }
+              },
+              "Eli Brook": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2026-11-03T19:21:00",
+                  "until": "2026-11-08T19:21:00"
+                },
+                "away": {
+                  "from": "2026-05-03T16:37:00",
+                  "until": "2026-05-08T16:37:00",
+                  "where": "Port Ellery"
+                },
+                "partner": {
+                  "name": "Cleo Voss",
+                  "since": "2027-02-28T15:52:00",
+                  "until": "2027-04-20T19:22:00"
+                }
+              },
+              "Fay Lund": {
+                "home": "Birch Hill",
+                "partner": {
+                  "name": "Ada Finch",
+                  "since": "2027-04-24T18:16:00"
+                },
+                "pet": "Fay Lund adopted a cat",
+                "away": {
+                  "from": "2027-06-14T13:31:00",
+                  "until": "2027-06-23T13:31:00",
+                  "where": "visiting a cousin"
+                },
+                "sick": {
+                  "from": "2027-04-22T10:53:00",
+                  "until": "2027-04-25T10:53:00"
+                }
+              },
+              "Gus Orr": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2027-01-12T16:59:00",
+                  "until": "2027-01-16T16:59:00"
+                },
+                "pet": "Gus Orr took in a neighbor's old cat",
+                "away": {
+                  "from": "2027-02-15T09:09:00",
+                  "until": "2027-02-21T09:09:00",
+                  "where": "visiting a cousin"
+                }
+              },
+              "Hal Quint": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2027-07-19T10:44:00",
+                  "until": "2027-07-22T10:44:00"
+                },
+                "partner": {
+                  "name": "Dov Hart",
+                  "since": "2026-01-30T19:41:00",
+                  "until": "2027-07-05T10:18:00"
+                },
+                "away": {
+                  "from": "2027-05-21T14:26:00",
+                  "until": "2027-05-26T14:26:00",
+                  "where": "Port Ellery"
+                },
+                "pet": "Hal Quint adopted a cat"
+              },
+              "Ida Rowe": {
+                "home": "Alder Row",
+                "partner": {
+                  "name": "Fay Lund",
+                  "since": "2026-07-12T12:00:00",
+                  "until": "2027-04-11T14:46:00"
+                },
+                "sick": {
+                  "from": "2027-06-12T12:38:00",
+                  "until": "2027-06-17T12:38:00"
+                },
+                "away": {
+                  "from": "2027-07-28T09:45:00",
+                  "until": "2027-08-01T09:45:00",
+                  "where": "visiting a cousin"
+                },
+                "pet": "Ida Rowe adopted two kittens"
+              },
+              "Jon Sable": {
+                "home": "Alder Row",
+                "partner": {
+                  "name": "Ben Marsh",
+                  "since": "2026-06-16T09:43:00",
+                  "engaged": "2027-01-20T16:30:00",
+                  "until": "2027-07-14T12:42:00"
+                },
+                "pet": "Jon Sable adopted two kittens",
+                "away": {
+                  "from": "2027-06-25T19:20:00",
+                  "until": "2027-06-30T19:20:00",
+                  "where": "Port Ellery"
+                },
+                "sick": {
+                  "from": "2026-12-18T14:31:00",
+                  "until": "2026-12-20T14:31:00"
+                }
+              }
+            },
+            "closures": {
+              "Bolt Gym": {
+                "from": "2026-04-12T14:04:00",
+                "until": "2026-04-20T14:04:00",
+                "why": "renovation"
+              },
+              "Fern Cafe": {
+                "from": "2027-06-07T18:58:00",
+                "until": "2027-06-14T18:58:00",
+                "why": "renovation"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "canon is left alone: the cast, people tied to it, people already spoken for",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cityLife": {
+              "since": "2026-01-05T00:00:00",
+              "through": "2026-12-21T00:00:00",
+              "log": [
+                {
+                  "at": "2026-01-10T13:07:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Dov Hart has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-01-11T16:19:00",
+                  "who": [
+                    "Ben Marsh",
+                    "Dov Hart"
+                  ],
+                  "kind": "dating",
+                  "text": "Ben Marsh and Dov Hart have started seeing each other"
+                },
+                {
+                  "at": "2026-01-12T12:31:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-01-16T12:31:00",
+                  "text": "Dov Hart is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-02-16T12:20:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2026-03-01T18:20:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-03-10T18:20:00",
+                  "where": "on a work trip",
+                  "text": "Cleo Voss is on a work trip until 2026-03-10"
+                },
+                {
+                  "at": "2026-03-02T14:38:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is having a busy week"
+                },
+                {
+                  "at": "2026-03-03T14:27:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Glass Gallery",
+                  "text": "Dov Hart has started a drawing class at Glass Gallery"
+                },
+                {
+                  "at": "2026-03-05T13:57:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books got a glowing local review"
+                },
+                {
+                  "at": "2026-03-09T16:29:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Ben Marsh has started a morning class at Clay Studio"
+                },
+                {
+                  "at": "2026-03-26T12:45:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "up",
+                  "text": "Cleo Voss finished a big project at work"
+                },
+                {
+                  "at": "2026-03-30T19:03:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-04-02T19:03:00",
+                  "where": "out of town to visit family",
+                  "text": "Dov Hart is out of town to visit family until 2026-04-02"
+                },
+                {
+                  "at": "2026-04-05T10:21:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh is dealing with a leaky ceiling at home"
+                },
+                {
+                  "at": "2026-04-08T19:29:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "pet",
+                  "text": "Fay Lund adopted a cat"
+                },
+                {
+                  "at": "2026-04-12T14:04:00",
+                  "place": "Bolt Gym",
+                  "kind": "closed",
+                  "until": "2026-04-20T14:04:00",
+                  "text": "Bolt Gym is closed for renovation until 2026-04-20"
+                },
+                {
+                  "at": "2026-04-16T13:55:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-04-24T18:40:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "down",
+                  "text": "Dov Hart lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2026-04-24T18:55:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-04-28T18:55:00",
+                  "text": "Cleo Voss is home sick with the flu"
+                },
+                {
+                  "at": "2026-04-27T11:09:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Fay Lund has started an evening workshop at Clay Studio"
+                },
+                {
+                  "at": "2026-04-30T17:45:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-10T17:45:00",
+                  "where": "at a friend's wedding out of town",
+                  "text": "Ben Marsh is at a friend's wedding out of town until 2026-05-10"
+                },
+                {
+                  "at": "2026-05-04T11:07:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-05-12T11:07:00",
+                  "where": "at a friend's wedding out of town",
+                  "text": "Dov Hart is at a friend's wedding out of town until 2026-05-12"
+                },
+                {
+                  "at": "2026-05-04T15:56:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Cleo Voss has started a morning class at Clay Studio"
+                },
+                {
+                  "at": "2026-05-05T09:17:00",
+                  "who": [
+                    "Ben Marsh",
+                    "Dov Hart"
+                  ],
+                  "kind": "engaged",
+                  "text": "Ben Marsh and Dov Hart got engaged"
+                },
+                {
+                  "at": "2026-05-08T11:13:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "family",
+                  "text": "Fay Lund reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-05-19T17:40:00",
+                  "place": "Fern Cafe",
+                  "kind": "venue",
+                  "text": "Fern Cafe changed its pastry supplier"
+                },
+                {
+                  "at": "2026-05-20T15:55:00",
+                  "who": [
+                    "Ben Marsh",
+                    "Dov Hart"
+                  ],
+                  "kind": "breakup",
+                  "text": "Ben Marsh and Dov Hart have split up"
+                },
+                {
+                  "at": "2026-05-26T14:18:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Dov Hart has started an evening workshop at Clay Studio"
+                },
+                {
+                  "at": "2026-05-30T10:00:00",
+                  "place": "Clay Studio",
+                  "kind": "venue",
+                  "text": "Clay Studio is quieter than usual this week"
+                },
+                {
+                  "at": "2026-06-03T13:31:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "down",
+                  "text": "Fay Lund had a rough week at work"
+                },
+                {
+                  "at": "2026-06-06T14:55:00",
+                  "place": "Glass Gallery",
+                  "kind": "venue",
+                  "text": "Glass Gallery is having a busy week"
+                },
+                {
+                  "at": "2026-06-06T18:32:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Dov Hart has started an evening workshop at Clay Studio"
+                },
+                {
+                  "at": "2026-06-08T15:54:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-06-14T15:54:00",
+                  "where": "out of town to visit family",
+                  "text": "Ben Marsh is out of town to visit family until 2026-06-14"
+                },
+                {
+                  "at": "2026-06-10T10:11:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-06-15T10:11:00",
+                  "text": "Dov Hart is home sick with a bad cold"
+                },
+                {
+                  "at": "2026-06-21T15:00:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "up",
+                  "text": "Fay Lund got good news from the doctor"
+                },
+                {
+                  "at": "2026-06-26T10:29:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "up",
+                  "text": "Dov Hart got a raise"
+                },
+                {
+                  "at": "2026-06-26T16:29:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "up",
+                  "text": "Cleo Voss got good news from the doctor"
+                },
+                {
+                  "at": "2026-07-05T18:42:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "up",
+                  "text": "Dov Hart started saving for a trip"
+                },
+                {
+                  "at": "2026-07-13T13:32:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-07-18T13:32:00",
+                  "text": "Cleo Voss is home sick with a stomach bug"
+                },
+                {
+                  "at": "2026-07-16T12:16:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-07-21T12:16:00",
+                  "where": "out of town to visit family",
+                  "text": "Fay Lund is out of town to visit family until 2026-07-21"
+                },
+                {
+                  "at": "2026-07-30T16:40:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-08-13T15:30:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Bolt Gym",
+                  "text": "Fay Lund has started a new training program at Bolt Gym"
+                },
+                {
+                  "at": "2026-08-23T11:38:00",
+                  "place": "Ember Bakery",
+                  "kind": "venue",
+                  "text": "Ember Bakery is having a busy week"
+                },
+                {
+                  "at": "2026-09-01T11:16:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books has a help-wanted sign in the window"
+                },
+                {
+                  "at": "2026-09-09T15:16:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "down",
+                  "text": "Dov Hart's car broke down"
+                },
+                {
+                  "at": "2026-09-11T13:18:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "family",
+                  "text": "Ben Marsh has family visiting this week"
+                },
+                {
+                  "at": "2026-09-11T14:41:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Dot Books",
+                  "text": "Fay Lund has started a reading group at Dot Books"
+                },
+                {
+                  "at": "2026-09-19T13:55:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "pet",
+                  "text": "Ben Marsh adopted a cat"
+                },
+                {
+                  "at": "2026-09-20T17:25:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "family",
+                  "text": "Fay Lund is helping a parent move"
+                },
+                {
+                  "at": "2026-09-22T19:53:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Fay Lund has started an evening workshop at Clay Studio"
+                },
+                {
+                  "at": "2026-10-01T10:07:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-10T10:07:00",
+                  "where": "out of town to visit family",
+                  "text": "Cleo Voss is out of town to visit family until 2026-10-10"
+                },
+                {
+                  "at": "2026-10-16T11:22:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-10-19T11:22:00",
+                  "where": "out of town to visit family",
+                  "text": "Dov Hart is out of town to visit family until 2026-10-19"
+                },
+                {
+                  "at": "2026-10-22T14:49:00",
+                  "place": "Fern Cafe",
+                  "kind": "venue",
+                  "text": "Fern Cafe changed its pastry supplier"
+                },
+                {
+                  "at": "2026-11-10T09:24:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is hosting a trivia night this week"
+                },
+                {
+                  "at": "2026-11-12T14:40:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "down",
+                  "text": "Fay Lund's car broke down"
+                },
+                {
+                  "at": "2026-11-15T16:57:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-11-18T16:57:00",
+                  "where": "away for a long weekend",
+                  "text": "Cleo Voss is away for a long weekend until 2026-11-18"
+                },
+                {
+                  "at": "2026-11-21T09:30:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "up",
+                  "text": "Fay Lund got a raise"
+                },
+                {
+                  "at": "2026-11-26T16:55:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "pet",
+                  "text": "Cleo Voss adopted a cat"
+                },
+                {
+                  "at": "2026-12-02T09:28:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-11T09:28:00",
+                  "where": "at a friend's wedding out of town",
+                  "text": "Cleo Voss is at a friend's wedding out of town until 2026-12-11"
+                },
+                {
+                  "at": "2026-12-05T09:57:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "up",
+                  "text": "Dov Hart won a small raffle prize"
+                },
+                {
+                  "at": "2026-12-05T15:03:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books has a help-wanted sign in the window"
+                },
+                {
+                  "at": "2026-12-10T14:59:00",
+                  "who": [
+                    "Dov Hart",
+                    "Ben Marsh"
+                  ],
+                  "kind": "dating",
+                  "text": "Dov Hart and Ben Marsh have started seeing each other"
+                },
+                {
+                  "at": "2026-12-14T14:51:00",
+                  "who": [
+                    "Cleo Voss"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-12-18T14:51:00",
+                  "text": "Cleo Voss is home sick with the flu"
+                },
+                {
+                  "at": "2026-12-15T17:07:00",
+                  "who": [
+                    "Fay Lund"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-12-20T17:07:00",
+                  "where": "on a work trip",
+                  "text": "Fay Lund is on a work trip until 2026-12-20"
+                },
+                {
+                  "at": "2026-12-24T19:23:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "trip",
+                  "until": "2027-01-01T19:23:00",
+                  "where": "at a friend's wedding out of town",
+                  "text": "Dov Hart is at a friend's wedding out of town until 2027-01-01"
+                },
+                {
+                  "at": "2026-12-25T19:41:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is hosting a trivia night this week"
+                }
+              ]
+            },
+            "cityPeople": {
+              "Ada Finch": {
+                "home": null
+              },
+              "Ben Marsh": {
+                "home": "Alder Row",
+                "partner": {
+                  "name": "Dov Hart",
+                  "since": "2026-12-10T14:59:00"
+                },
+                "away": {
+                  "from": "2026-06-08T15:54:00",
+                  "until": "2026-06-14T15:54:00",
+                  "where": "out of town to visit family"
+                },
+                "pet": "Ben Marsh adopted a cat"
+              },
+              "Cleo Voss": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2026-12-02T09:28:00",
+                  "until": "2026-12-11T09:28:00",
+                  "where": "at a friend's wedding out of town"
+                },
+                "sick": {
+                  "from": "2026-12-14T14:51:00",
+                  "until": "2026-12-18T14:51:00"
+                },
+                "pet": "Cleo Voss adopted a cat"
+              },
+              "Dov Hart": {
+                "home": "Birch Hill",
+                "partner": {
+                  "name": "Ben Marsh",
+                  "since": "2026-12-10T14:59:00"
+                },
+                "sick": {
+                  "from": "2026-06-10T10:11:00",
+                  "until": "2026-06-15T10:11:00"
+                },
+                "away": {
+                  "from": "2026-12-24T19:23:00",
+                  "until": "2027-01-01T19:23:00",
+                  "where": "at a friend's wedding out of town"
+                }
+              },
+              "Eli Brook": {
+                "home": "Birch Hill"
+              },
+              "Fay Lund": {
+                "home": "Birch Hill",
+                "pet": "Fay Lund adopted a cat",
+                "away": {
+                  "from": "2026-12-15T17:07:00",
+                  "until": "2026-12-20T17:07:00",
+                  "where": "on a work trip"
+                }
+              }
+            },
+            "closures": {
+              "Bolt Gym": {
+                "from": "2026-04-12T14:04:00",
+                "until": "2026-04-20T14:04:00",
+                "why": "renovation"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "when nobody set it: six weeks before, at the usual pace; off: nothing",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cityLife": {
+              "since": "2025-11-17T00:00:00",
+              "through": "2025-12-29T00:00:00",
+              "log": [
+                {
+                  "at": "2025-11-22T12:23:00",
+                  "who": [
+                    "Ida Rowe",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Ida Rowe and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2025-11-23T11:51:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2025-11-29T11:51:00",
+                  "where": "out of town to visit family",
+                  "text": "Jon Sable is out of town to visit family until 2025-11-29"
+                },
+                {
+                  "at": "2025-11-25T17:02:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "pet",
+                  "text": "Eli Brook adopted a cat"
+                },
+                {
+                  "at": "2025-11-28T19:52:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2025-12-03T19:52:00",
+                  "text": "Hal Quint is home sick with the flu"
+                },
+                {
+                  "at": "2026-01-01T12:31:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "family",
+                  "text": "Gus Orr reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-01-03T15:19:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-08T15:19:00",
+                  "where": "on a work trip",
+                  "text": "Ada Finch is on a work trip until 2026-01-08"
+                }
+              ]
+            },
+            "cityPeople": {
+              "Ada Finch": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2026-01-03T15:19:00",
+                  "until": "2026-01-08T15:19:00",
+                  "where": "on a work trip"
+                }
+              },
+              "Ben Marsh": {
+                "home": "Birch Hill"
+              },
+              "Cleo Voss": {
+                "home": "Canal Side"
+              },
+              "Dov Hart": {
+                "home": "Alder Row"
+              },
+              "Eli Brook": {
+                "home": "Birch Hill",
+                "pet": "Eli Brook adopted a cat"
+              },
+              "Fay Lund": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Ida Rowe",
+                  "since": "2025-11-22T12:23:00"
+                }
+              },
+              "Gus Orr": {
+                "home": "Alder Row"
+              },
+              "Hal Quint": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2025-11-28T19:52:00",
+                  "until": "2025-12-03T19:52:00"
+                }
+              },
+              "Ida Rowe": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Fay Lund",
+                  "since": "2025-11-22T12:23:00"
+                }
+              },
+              "Jon Sable": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2025-11-23T11:51:00",
+                  "until": "2025-11-29T11:51:00",
+                  "where": "out of town to visit family"
+                }
+              }
+            },
+            "closures": {}
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cityLife": {
+              "since": "2025-11-17T00:00:00",
+              "through": "2026-03-30T00:00:00",
+              "log": [
+                {
+                  "at": "2025-11-22T12:23:00",
+                  "who": [
+                    "Ida Rowe",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Ida Rowe and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2025-11-23T11:51:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2025-11-29T11:51:00",
+                  "where": "out of town to visit family",
+                  "text": "Jon Sable is out of town to visit family until 2025-11-29"
+                },
+                {
+                  "at": "2025-11-25T17:02:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "pet",
+                  "text": "Eli Brook adopted a cat"
+                },
+                {
+                  "at": "2025-11-28T19:52:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2025-12-03T19:52:00",
+                  "text": "Hal Quint is home sick with the flu"
+                },
+                {
+                  "at": "2026-01-01T12:31:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "family",
+                  "text": "Gus Orr reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-01-03T15:19:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-08T15:19:00",
+                  "where": "on a work trip",
+                  "text": "Ada Finch is on a work trip until 2026-01-08"
+                },
+                {
+                  "at": "2026-01-08T11:35:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-11T11:35:00",
+                  "where": "on a short vacation",
+                  "text": "Ida Rowe is on a short vacation until 2026-01-11"
+                },
+                {
+                  "at": "2026-01-15T18:53:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-18T18:53:00",
+                  "where": "on a work trip",
+                  "text": "Ada Finch is on a work trip until 2026-01-18"
+                },
+                {
+                  "at": "2026-02-16T12:20:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2026-03-02T14:38:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is having a busy week"
+                },
+                {
+                  "at": "2026-03-03T14:27:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-03-05T14:27:00",
+                  "text": "Dov Hart is home sick with the flu"
+                },
+                {
+                  "at": "2026-03-05T13:57:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books got a glowing local review"
+                },
+                {
+                  "at": "2026-03-09T16:29:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Ben Marsh has started a morning class at Clay Studio"
+                },
+                {
+                  "at": "2026-04-04T17:25:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "up",
+                  "text": "Ida Rowe was promoted"
+                }
+              ]
+            },
+            "cityPeople": {
+              "Ada Finch": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2026-01-15T18:53:00",
+                  "until": "2026-01-18T18:53:00",
+                  "where": "on a work trip"
+                }
+              },
+              "Ben Marsh": {
+                "home": "Birch Hill"
+              },
+              "Cleo Voss": {
+                "home": "Canal Side"
+              },
+              "Dov Hart": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2026-03-03T14:27:00",
+                  "until": "2026-03-05T14:27:00"
+                }
+              },
+              "Eli Brook": {
+                "home": "Birch Hill",
+                "pet": "Eli Brook adopted a cat"
+              },
+              "Fay Lund": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Ida Rowe",
+                  "since": "2025-11-22T12:23:00"
+                }
+              },
+              "Gus Orr": {
+                "home": "Alder Row"
+              },
+              "Hal Quint": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2025-11-28T19:52:00",
+                  "until": "2025-12-03T19:52:00"
+                }
+              },
+              "Ida Rowe": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Fay Lund",
+                  "since": "2025-11-22T12:23:00"
+                },
+                "away": {
+                  "from": "2026-01-08T11:35:00",
+                  "until": "2026-01-11T11:35:00",
+                  "where": "on a short vacation"
+                }
+              },
+              "Jon Sable": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2025-11-23T11:51:00",
+                  "until": "2025-11-29T11:51:00",
+                  "where": "out of town to visit family"
+                }
+              }
+            },
+            "closures": {}
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cityLife": {
+              "since": "2026-01-05T00:00:00",
+              "through": "2026-03-30T00:00:00",
+              "log": [
+                {
+                  "at": "2025-11-22T12:23:00",
+                  "who": [
+                    "Ida Rowe",
+                    "Fay Lund"
+                  ],
+                  "kind": "dating",
+                  "text": "Ida Rowe and Fay Lund have started seeing each other"
+                },
+                {
+                  "at": "2025-11-23T11:51:00",
+                  "who": [
+                    "Jon Sable"
+                  ],
+                  "kind": "trip",
+                  "until": "2025-11-29T11:51:00",
+                  "where": "out of town to visit family",
+                  "text": "Jon Sable is out of town to visit family until 2025-11-29"
+                },
+                {
+                  "at": "2025-11-25T17:02:00",
+                  "who": [
+                    "Eli Brook"
+                  ],
+                  "kind": "pet",
+                  "text": "Eli Brook adopted a cat"
+                },
+                {
+                  "at": "2025-11-28T19:52:00",
+                  "who": [
+                    "Hal Quint"
+                  ],
+                  "kind": "sick",
+                  "until": "2025-12-03T19:52:00",
+                  "text": "Hal Quint is home sick with the flu"
+                },
+                {
+                  "at": "2026-01-01T12:31:00",
+                  "who": [
+                    "Gus Orr"
+                  ],
+                  "kind": "family",
+                  "text": "Gus Orr reconnected with an old friend from school"
+                },
+                {
+                  "at": "2026-01-03T15:19:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-08T15:19:00",
+                  "where": "on a work trip",
+                  "text": "Ada Finch is on a work trip until 2026-01-08"
+                },
+                {
+                  "at": "2026-01-08T11:35:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-11T11:35:00",
+                  "where": "on a short vacation",
+                  "text": "Ida Rowe is on a short vacation until 2026-01-11"
+                },
+                {
+                  "at": "2026-01-15T18:53:00",
+                  "who": [
+                    "Ada Finch"
+                  ],
+                  "kind": "trip",
+                  "until": "2026-01-18T18:53:00",
+                  "where": "on a work trip",
+                  "text": "Ada Finch is on a work trip until 2026-01-18"
+                },
+                {
+                  "at": "2026-02-16T12:20:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "down",
+                  "text": "Ben Marsh lost a phone and is waiting for a new one"
+                },
+                {
+                  "at": "2026-03-02T14:38:00",
+                  "place": "Amber Bar",
+                  "kind": "venue",
+                  "text": "Amber Bar is having a busy week"
+                },
+                {
+                  "at": "2026-03-03T14:27:00",
+                  "who": [
+                    "Dov Hart"
+                  ],
+                  "kind": "sick",
+                  "until": "2026-03-05T14:27:00",
+                  "text": "Dov Hart is home sick with the flu"
+                },
+                {
+                  "at": "2026-03-05T13:57:00",
+                  "place": "Dot Books",
+                  "kind": "venue",
+                  "text": "Dot Books got a glowing local review"
+                },
+                {
+                  "at": "2026-03-09T16:29:00",
+                  "who": [
+                    "Ben Marsh"
+                  ],
+                  "kind": "class",
+                  "place": "Clay Studio",
+                  "text": "Ben Marsh has started a morning class at Clay Studio"
+                },
+                {
+                  "at": "2026-04-04T17:25:00",
+                  "who": [
+                    "Ida Rowe"
+                  ],
+                  "kind": "up",
+                  "text": "Ida Rowe was promoted"
+                }
+              ]
+            },
+            "cityPeople": {
+              "Ada Finch": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2026-01-15T18:53:00",
+                  "until": "2026-01-18T18:53:00",
+                  "where": "on a work trip"
+                }
+              },
+              "Ben Marsh": {
+                "home": "Birch Hill"
+              },
+              "Cleo Voss": {
+                "home": "Canal Side"
+              },
+              "Dov Hart": {
+                "home": "Alder Row",
+                "sick": {
+                  "from": "2026-03-03T14:27:00",
+                  "until": "2026-03-05T14:27:00"
+                }
+              },
+              "Eli Brook": {
+                "home": "Birch Hill",
+                "pet": "Eli Brook adopted a cat"
+              },
+              "Fay Lund": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Ida Rowe",
+                  "since": "2025-11-22T12:23:00"
+                }
+              },
+              "Gus Orr": {
+                "home": "Alder Row"
+              },
+              "Hal Quint": {
+                "home": "Birch Hill",
+                "sick": {
+                  "from": "2025-11-28T19:52:00",
+                  "until": "2025-12-03T19:52:00"
+                }
+              },
+              "Ida Rowe": {
+                "home": "Canal Side",
+                "partner": {
+                  "name": "Fay Lund",
+                  "since": "2025-11-22T12:23:00"
+                },
+                "away": {
+                  "from": "2026-01-08T11:35:00",
+                  "until": "2026-01-11T11:35:00",
+                  "where": "on a short vacation"
+                }
+              },
+              "Jon Sable": {
+                "home": "Alder Row",
+                "away": {
+                  "from": "2025-11-23T11:51:00",
+                  "until": "2025-11-29T11:51:00",
+                  "where": "out of town to visit family"
+                }
+              }
+            },
+            "closures": {}
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"citylife.start\" is not allowed from automatic tracking"
+        }
+      ]
+    }
+  ]
+}

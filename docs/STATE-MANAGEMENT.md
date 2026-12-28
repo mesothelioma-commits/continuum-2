@@ -56,4 +56,6 @@ The first slice of this design is in code. What exists, and what is still to com
 
 - **Background results (P08.4).** A `module` event written by the engine's own work carries `work`, the kind of work. It is planned at the head it is written to, by the engine's own principal and the job's key, so a piece of work commits once whatever happens to its worker. A fork gets none of its parent's unfinished work.
 
+- **What is due (P09.1).** Work that a story time brings is in the queue module, in the branch's history like everything else: a fork keeps what was waiting at its fork point, an undone move of the clock puts back what came up in it, and a replay runs none of it again.
+
 Not yet built: staged adjudication, previews of downstream changes beyond one batch, dependent-job holds, multi-world claims and publications (later phases).

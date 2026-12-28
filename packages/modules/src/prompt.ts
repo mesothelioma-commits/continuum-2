@@ -14,6 +14,7 @@ import { feltLevel } from './substance.ts';
 import { bandOf } from './bed.ts';
 import { skillBand } from './skill.ts';
 import { diffMinutes } from './when.ts';
+import { DETAIL as TIER_DETAIL, type Tier } from './tier.ts';
 import { sigWords } from './words.ts';
 import { autopilotDid, bookedSoon, crewNote } from './media/plan.ts';
 
@@ -81,6 +82,8 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
     const { now, player, place, present } = f;
     const w = world as Record<string, Any>;
     const has = (m: string) => r.has(m) && w[m] !== undefined;
+    /** The city has a life of its own (city 1.1.0). */
+    const cityLives = has('city') && Array.isArray(w['city'].lived);
     const name = (id: string | null | undefined) => (id ? f.names[id] ?? id : 'someone');
     const first = (id: string) => name(id).split(' ')[0]!;
     const side = (p: Any) => (p?.actor ? name(p.actor) : p?.name ?? 'someone');
@@ -348,11 +351,21 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
         if (has('resident')) {
             const day = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10))).getUTCDay(), hm = now.slice(11, 16);
             for (const x of r.select<Any[]>('resident', 'all')) {
-                const slot = x.routine.find((q: Any) => q.days.includes(day) && hm >= q.from && hm < q.to), around = slot && place && slot.place && r.select<string[]>('place', 'up', place).includes(slot.place);
-                if (around || mentioned(x.name)) line(`resident:${x.id}`, `${x.name}${x.age ? `, ${x.age}` : ''}${x.job ? `, ${x.job}` : ''}${around ? `: here now, ${slot.doing}` : ''}${x.manner ? `. ${x.manner}` : ''}.`);
+                const slot = x.routine.find((q: Any) => q.days.includes(day) && hm >= q.from && hm < q.to), lives = cityLives ? r.select<Any>('city', 'lifeNow', x.id, x.name, now) : null;
+                const around = !lives?.away && !lives?.sick && slot && place && slot.place && r.select<string[]>('place', 'up', place).includes(slot.place);
+                if (!around && !mentioned(x.name)) continue;
+                line(`resident:${x.id}`, `${x.name}${x.age ? `, ${x.age}` : ''}${x.job ? `, ${x.job}` : ''}${around ? `: here now, ${slot.doing}` : ''}${x.manner ? `. ${x.manner}` : ''}.${mentioned(x.name) ? latelyOf(x, lives) : ''}`);
             }
         }
     });
+    /** How a resident is doing and what has lately happened to them: more for someone the story follows closely. */
+    function latelyOf(x: Any, lives: Any): string {
+        if (!lives) return '';
+        const n = TIER_DETAIL[has('tier') ? r.select<Tier>('tier', 'of', x.id) : 'background'];
+        const state = [lives.partner && `seeing ${lives.partner.name}${lives.partner.engaged ? ' (engaged)' : ''}`, lives.away && `away (${lives.away.where}) until ${dateText(lives.away.until)}`, lives.sick && 'home sick'].filter(Boolean).slice(0, n);
+        const news = [...x.notes.filter((q: Any) => q.at <= now), ...r.select<Any[]>('city', 'lifeOf', x.name, now)].sort((p: Any, q: Any) => p.at.localeCompare(q.at)).slice(n ? -n : Infinity);
+        return `${state.length ? ` Now: ${state.join('; ')}.` : ''}${news.length ? ` Lately: ${news.map((q: Any) => `${q.text} (${dateText(q.at)})`).join('; ')}.` : ''}`;
+    }
     section('stranger', 'Someone here', 1, () => {
         if (has('encounter')) for (const e of r.select<Any[]>('encounter', 'open')) if (e.name && e.place === place) stranger(e);
     }, ALL);
@@ -445,6 +458,12 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
         if (!has('city')) return;
         for (const n of w['city'].news.slice(-5)) if (ago(n.at) < 10080) line(`news:${n.at}:${n.headline}`, `${n.headline}${n.text ? `. ${n.text}` : ''} (${dateText(n.at)}).`);
         for (const n of w['city'].log.slice(-3)) if (ago(n.at) < 10080) line(`log:${n.at}`, `${n.text} (${dateText(n.at)}).`);
+        if (!cityLives) return;
+        const lived = r.select<Any[]>('city', 'lived').filter(n => n.at <= now), cast = Object.values(f.names).map(n => n.toLowerCase().split(' ')[0]!);
+        // News from people tied to the story's own (they would have heard), two weeks; the town's, one week.
+        const close = new Set((has('resident') ? r.select<Any[]>('resident', 'all') : []).filter(x => x.ties.some((t: Any) => cast.includes(t.to.toLowerCase().split(' ')[0]))).map(x => x.name));
+        for (const n of lived.filter(x => ago(x.at) <= 20160 && x.who?.some((q: string) => close.has(q))).slice(-5)) line(`lived:${n.at}:${n.kind}:${n.who[0]}`, `${n.text} (${dateText(n.at)}).`);
+        for (const n of lived.filter(x => x.place && !x.who && ago(x.at) <= 10080).slice(-3)) line(`lived:${n.at}:${n.kind}:${n.place}`, `${n.text} (${dateText(n.at)}).`);
     });
     return out;
 }

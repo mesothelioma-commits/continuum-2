@@ -1,0 +1,2128 @@
+{
+  "family": "citylife",
+  "ops": [
+    "citylife.start",
+    "clock.advance"
+  ],
+  "bundle": "P09",
+  "scenarios": [
+    {
+      "name": "a year and a half of weeks: people, partners, trips, moves, venues",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Alder Row",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Alder Row",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Birch Hill",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Birch Hill",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Canal Side",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Canal Side",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Amber Bar",
+            "kind": "bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Amber Bar",
+                "sort": "bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Amber Bar",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Amber Bar",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bolt Gym",
+            "kind": "gym"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bolt Gym",
+                "sort": "gym"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bolt Gym",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bolt Gym",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Clay Studio",
+            "kind": "studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Clay Studio",
+                "sort": "studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Clay Studio",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Clay Studio",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Dot Books",
+            "kind": "books"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Dot Books",
+                "sort": "books"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Dot Books",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Dot Books",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Ember Bakery",
+            "kind": "bakery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Ember Bakery",
+                "sort": "bakery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Ember Bakery",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Ember Bakery",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Fern Cafe",
+            "kind": "café"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Fern Cafe",
+                "sort": "café"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Fern Cafe",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Fern Cafe",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Glass Gallery",
+            "kind": "gallery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Glass Gallery",
+                "sort": "gallery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Glass Gallery",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Glass Gallery",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hush Club",
+            "kind": "club"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hush Club",
+                "sort": "club"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Hush Club",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Hush Club",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ada Finch",
+            "age": 31,
+            "home": "Alder Row",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ada Finch",
+                "age": 31,
+                "home": "Alder Row",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ben Marsh",
+            "age": 34,
+            "home": "Birch Hill",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ben Marsh",
+                "age": 34,
+                "home": "Birch Hill",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Cleo Voss",
+            "age": 29,
+            "home": "Canal Side",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Cleo Voss",
+                "age": 29,
+                "home": "Canal Side",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Dov Hart",
+            "age": 38,
+            "home": "Alder Row",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Dov Hart",
+                "age": 38,
+                "home": "Alder Row",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Eli Brook",
+            "age": 27,
+            "home": "Birch Hill",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Eli Brook",
+                "age": 27,
+                "home": "Birch Hill",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Fay Lund",
+            "age": 33,
+            "home": "Canal Side",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Fay Lund",
+                "age": 33,
+                "home": "Canal Side",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Gus Orr",
+            "age": 61,
+            "home": "Alder Row",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Gus Orr",
+                "age": 61,
+                "home": "Alder Row",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Hal Quint",
+            "age": 45,
+            "home": "Birch Hill",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Hal Quint",
+                "age": 45,
+                "home": "Birch Hill",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ida Rowe",
+            "age": 41,
+            "home": "Canal Side",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ida Rowe",
+                "age": 41,
+                "home": "Canal Side",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Jon Sable",
+            "age": 36,
+            "home": "Alder Row",
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Jon Sable",
+                "age": 36,
+                "home": "Alder Row",
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "2026-01-07",
+            "rate": 0.3,
+            "trips": [
+              "Port Ellery",
+              "visiting a cousin"
+            ]
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "2026-01-07",
+                "rate": 0.3,
+                "trips": [
+                  "Port Ellery",
+                  "visiting a cousin"
+                ]
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10080
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10080
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10080
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10080
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10080
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10080
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 86400
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 86400
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "several weeks at once",
+          "expect": "ok",
+          "observe": [
+            "cityLife",
+            "cityPeople",
+            "closures"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 432000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 432000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cityLife",
+            "cityPeople",
+            "closures"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 288000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 288000
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the oldest happenings give way",
+          "expect": "ok",
+          "observe": [
+            "cityLife",
+            "cityPeople",
+            "closures"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "canon is left alone: the cast, people tied to it, people already spoken for",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Alder Row",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Alder Row",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Birch Hill",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Birch Hill",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Canal Side",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Canal Side",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Amber Bar",
+            "kind": "bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Amber Bar",
+                "sort": "bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Amber Bar",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Amber Bar",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bolt Gym",
+            "kind": "gym"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bolt Gym",
+                "sort": "gym"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bolt Gym",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bolt Gym",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Clay Studio",
+            "kind": "studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Clay Studio",
+                "sort": "studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Clay Studio",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Clay Studio",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Dot Books",
+            "kind": "books"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Dot Books",
+                "sort": "books"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Dot Books",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Dot Books",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Ember Bakery",
+            "kind": "bakery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Ember Bakery",
+                "sort": "bakery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Ember Bakery",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Ember Bakery",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Fern Cafe",
+            "kind": "café"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Fern Cafe",
+                "sort": "café"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Fern Cafe",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Fern Cafe",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Glass Gallery",
+            "kind": "gallery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Glass Gallery",
+                "sort": "gallery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Glass Gallery",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Glass Gallery",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hush Club",
+            "kind": "club"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hush Club",
+                "sort": "club"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Hush Club",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Hush Club",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ada Finch",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ada Finch"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Ada Finch"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ada Finch",
+            "age": 31,
+            "inWorld": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ada Finch",
+                "age": 31,
+                "inWorld": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ben Marsh",
+            "age": 34,
+            "inWorld": true,
+            "home": "Alder Row",
+            "ties": [
+              {
+                "to": "Robin",
+                "text": "brother"
+              }
+            ]
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ben Marsh",
+                "age": 34,
+                "inWorld": true,
+                "home": "Alder Row",
+                "ties": [
+                  {
+                    "to": "Robin",
+                    "text": "brother"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Cleo Voss",
+            "age": 29,
+            "inWorld": true,
+            "home": "Alder Row",
+            "about": "Married, two children."
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Cleo Voss",
+                "age": 29,
+                "inWorld": true,
+                "home": "Alder Row",
+                "about": "Married, two children."
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Dov Hart",
+            "age": 30,
+            "inWorld": true,
+            "home": "Birch Hill"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Dov Hart",
+                "age": 30,
+                "inWorld": true,
+                "home": "Birch Hill"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Eli Brook",
+            "age": 28,
+            "home": "Birch Hill"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Eli Brook",
+                "age": 28,
+                "home": "Birch Hill"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Fay Lund",
+            "age": 17,
+            "inWorld": true,
+            "home": "Birch Hill"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Fay Lund",
+                "age": 17,
+                "inWorld": true,
+                "home": "Birch Hill"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "2026-01-07",
+            "rate": 0.3
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "2026-01-07",
+                "rate": 0.3
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 518400
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 518400
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cityLife",
+            "cityPeople",
+            "closures"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "when nobody set it: six weeks before, at the usual pace; off: nothing",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Alder Row",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Alder Row",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Birch Hill",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Birch Hill",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Canal Side",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Canal Side",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Amber Bar",
+            "kind": "bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Amber Bar",
+                "sort": "bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Amber Bar",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Amber Bar",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bolt Gym",
+            "kind": "gym"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bolt Gym",
+                "sort": "gym"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bolt Gym",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bolt Gym",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Clay Studio",
+            "kind": "studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Clay Studio",
+                "sort": "studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Clay Studio",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Clay Studio",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Dot Books",
+            "kind": "books"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Dot Books",
+                "sort": "books"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Dot Books",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Dot Books",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Ember Bakery",
+            "kind": "bakery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Ember Bakery",
+                "sort": "bakery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Ember Bakery",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Ember Bakery",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Fern Cafe",
+            "kind": "café"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Fern Cafe",
+                "sort": "café"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Fern Cafe",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Fern Cafe",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Glass Gallery",
+            "kind": "gallery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Glass Gallery",
+                "sort": "gallery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Glass Gallery",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Glass Gallery",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hush Club",
+            "kind": "club"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hush Club",
+                "sort": "club"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Hush Club",
+            "hours": "09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Hush Club",
+                "hours": "09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ada Finch",
+            "age": 31,
+            "home": "Alder Row"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ada Finch",
+                "age": 31,
+                "home": "Alder Row"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ben Marsh",
+            "age": 34,
+            "home": "Birch Hill"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ben Marsh",
+                "age": 34,
+                "home": "Birch Hill"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Cleo Voss",
+            "age": 29,
+            "home": "Canal Side"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Cleo Voss",
+                "age": 29,
+                "home": "Canal Side"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Dov Hart",
+            "age": 38,
+            "home": "Alder Row"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Dov Hart",
+                "age": 38,
+                "home": "Alder Row"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Eli Brook",
+            "age": 27,
+            "home": "Birch Hill"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Eli Brook",
+                "age": 27,
+                "home": "Birch Hill"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Fay Lund",
+            "age": 33,
+            "home": "Canal Side"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Fay Lund",
+                "age": 33,
+                "home": "Canal Side"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Gus Orr",
+            "age": 61,
+            "home": "Alder Row"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Gus Orr",
+                "age": 61,
+                "home": "Alder Row"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Hal Quint",
+            "age": 45,
+            "home": "Birch Hill"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Hal Quint",
+                "age": 45,
+                "home": "Birch Hill"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ida Rowe",
+            "age": 41,
+            "home": "Canal Side"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ida Rowe",
+                "age": 41,
+                "home": "Canal Side"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Jon Sable",
+            "age": 36,
+            "home": "Alder Row"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Jon Sable",
+                "age": 36,
+                "home": "Alder Row"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "six weeks lived at once",
+          "expect": "ok",
+          "observe": [
+            "cityLife",
+            "cityPeople",
+            "closures"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 129600
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 129600
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cityLife",
+            "cityPeople",
+            "closures"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "2026-01-07",
+            "off": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "2026-01-07",
+                "off": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 129600
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 129600
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the city stands still",
+          "expect": "ok",
+          "observe": [
+            "cityLife",
+            "cityPeople",
+            "closures"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "2026-01-07"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "2026-01-07"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

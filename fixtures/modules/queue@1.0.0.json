@@ -1,0 +1,540 @@
+{
+  "module": "queue",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "queue",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the rent is due on the fifth",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "queue.add",
+          "schema": 1,
+          "payload": {
+            "key": "rent",
+            "what": "the rent is due",
+            "at": "2026-01-05T09:00",
+            "domain": "money"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "queue.added",
+            "data": {
+              "key": "rent",
+              "at": "2026-01-05T09:00:00",
+              "seq": 1,
+              "domain": "money",
+              "what": "the rent is due",
+              "audience": "all",
+              "chain": 0
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "queue": {
+            "waiting": {
+              "rent": {
+                "key": "rent",
+                "at": "2026-01-05T09:00:00",
+                "seq": 1,
+                "domain": "money",
+                "what": "the rent is due",
+                "audience": "all",
+                "chain": 0
+              }
+            },
+            "ended": [],
+            "seq": 1,
+            "through": null
+          }
+        }
+      }
+    },
+    {
+      "name": "its time comes, exactly on the hour",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "queue.add",
+          "schema": 1,
+          "payload": {
+            "key": "rent",
+            "what": "the rent is due",
+            "at": "2026-01-01T10:00"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 60
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 60
+            }
+          },
+          {
+            "type": "queue.due",
+            "data": {
+              "key": "rent",
+              "at": "2026-01-01T10:00:00",
+              "domain": "other",
+              "what": "the rent is due",
+              "audience": "all"
+            }
+          },
+          {
+            "type": "queue.reached",
+            "data": {
+              "through": "2026-01-01T10:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 60,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "queue": {
+            "waiting": {},
+            "ended": [
+              {
+                "key": "rent",
+                "at": "2026-01-01T10:00:00",
+                "status": "done",
+                "why": ""
+              }
+            ],
+            "seq": 1,
+            "through": "2026-01-01T10:00:00"
+          }
+        }
+      }
+    },
+    {
+      "name": "every day at noon, over a long weekend",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "queue.add",
+          "schema": 1,
+          "payload": {
+            "key": "noon",
+            "what": "the bell rings",
+            "at": "2026-01-01T12:00",
+            "every": 1440
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 4320
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 4320
+            }
+          },
+          {
+            "type": "queue.due",
+            "data": {
+              "key": "noon",
+              "at": "2026-01-01T12:00:00",
+              "domain": "other",
+              "what": "the bell rings",
+              "audience": "all"
+            }
+          },
+          {
+            "type": "queue.reached",
+            "data": {
+              "through": "2026-01-02T11:59:59",
+              "between": true
+            }
+          },
+          {
+            "type": "queue.due",
+            "data": {
+              "key": "noon",
+              "at": "2026-01-02T12:00:00",
+              "domain": "other",
+              "what": "the bell rings",
+              "audience": "all"
+            }
+          },
+          {
+            "type": "queue.reached",
+            "data": {
+              "through": "2026-01-03T11:59:59",
+              "between": true
+            }
+          },
+          {
+            "type": "queue.due",
+            "data": {
+              "key": "noon",
+              "at": "2026-01-03T12:00:00",
+              "domain": "other",
+              "what": "the bell rings",
+              "audience": "all"
+            }
+          },
+          {
+            "type": "queue.reached",
+            "data": {
+              "through": "2026-01-04T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 4320,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "queue": {
+            "waiting": {
+              "noon": {
+                "key": "noon",
+                "at": "2026-01-04T12:00:00",
+                "seq": 1,
+                "domain": "other",
+                "what": "the bell rings",
+                "audience": "all",
+                "every": 1440,
+                "chain": 0
+              }
+            },
+            "ended": [
+              {
+                "key": "noon",
+                "at": "2026-01-01T12:00:00",
+                "status": "done",
+                "why": ""
+              },
+              {
+                "key": "noon",
+                "at": "2026-01-02T12:00:00",
+                "status": "done",
+                "why": ""
+              },
+              {
+                "key": "noon",
+                "at": "2026-01-03T12:00:00",
+                "status": "done",
+                "why": ""
+              }
+            ],
+            "seq": 1,
+            "through": "2026-01-04T09:00:00"
+          }
+        }
+      }
+    },
+    {
+      "name": "called off",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "queue.add",
+          "schema": 1,
+          "payload": {
+            "key": "rent",
+            "what": "the rent is due",
+            "at": "2026-01-05T09:00"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "queue.cancel",
+          "schema": 1,
+          "payload": {
+            "key": "rent",
+            "why": "paid early"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "queue.ended",
+            "data": {
+              "ended": [
+                {
+                  "key": "rent",
+                  "at": "2026-01-05T09:00:00",
+                  "status": "cancelled",
+                  "why": "paid early"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "queue": {
+            "waiting": {},
+            "ended": [
+              {
+                "key": "rent",
+                "at": "2026-01-05T09:00:00",
+                "status": "cancelled",
+                "why": "paid early"
+              }
+            ],
+            "seq": 1,
+            "through": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing by that name",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "queue.cancel",
+          "schema": 1,
+          "payload": {
+            "key": "rent"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a real time is needed",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "queue.add",
+          "schema": 1,
+          "payload": {
+            "what": "x",
+            "at": "soon"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing is due yet",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "queue.run",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "queue": {
+            "waiting": {},
+            "ended": [],
+            "seq": 0,
+            "through": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the story does not write the queue",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "queue.add",
+          "schema": 1,
+          "payload": {
+            "what": "x",
+            "at": "2026-01-05T09:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the module that asked says how it ended",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "queue.settle",
+          "schema": 1,
+          "payload": {
+            "key": "rent",
+            "at": "2026-01-01T10:00:00",
+            "status": "refused",
+            "why": "x"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -282,6 +282,10 @@ const OBSERVE = {
         const named = e => (e.place ? { ...e, place: byName(s.places, e.place) } : e);
         return { log: (s.city?.log ?? []).map(named), news: (s.news ?? []).map(named), claims: s.claims ?? {}, releases: s.claimReleases ?? {}, life: s.citylife ?? null };
     },
+    // ---- P09.1 the city's weekly life ----
+    cityLife: s => s.citylife ? { since: s.citylife.since ?? null, through: s.citylife.through ?? null, log: (s.citylife.log ?? []).map(e => (e.place ? { ...e, place: byName(s.places, e.place) } : e)) } : null,
+    cityPeople: s => Object.fromEntries(Object.values(s.residents ?? {}).map(r => [r.name, { home: byName(s.places, r.home), ...(r.city ?? {}) }]).sort()),
+    closures: s => Object.fromEntries(Object.values(s.places).filter(p => p.closed).map(p => [p.name, p.closed]).sort()),
     profiles: s => {
         const byWho = m => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [byName(s.characters, k), v]).sort()) : null);
         const n = s.npcConf ?? {}, p = s.peopleConf ?? {}, q = s.personaConf ?? {};

@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import type { ModuleDef, PlanCtx, Reader } from '@cn2/core';
 import { no, op } from './shared.ts';
-import { STAMP, addMinutes, toMs } from './when.ts';
+import { STAMP, addMinutes, hash, toMs } from './when.ts';
 
 const CITY_LOG_MAX = 300, NEWS_MAX = 200;
 const Happening = z.strictObject({ at: z.string(), text: z.string().max(300), place: z.string().optional(), from: z.string().optional() });
@@ -121,5 +121,225 @@ export const city: ModuleDef<State> = {
         { name: 'a claim needs its thing', ops: [op('city.claim', { resource: '' })], expect: 'refused' },
         { name: 'the city has a life from a Monday', ops: [op('city.life', { since: '2026-08-26', rate: 0.1 })], expect: 'ok' },
         { name: 'the world sets it, not the story', role: 'model', ops: [op('city.life', { since: '2026-08-26' })], expect: 'forbidden' },
+    ],
+};
+
+// ---- 1.1.0 (P09.1): the city's own life, week by week ----
+// Residents' lives and the town's venues move on between scenes: people start seeing each other, get engaged, split up,
+// travel, fall ill, take up classes, adopt pets, move house; places have news, and now and then a short renovation.
+// Nothing is rolled at random: what happens is a function of the world's name, the week and the person or place (by
+// name), so stories set in the same world see the same city without sharing a file, whatever order they were told about
+// its people in, and one long skip gives what many short ones give. Weeks run once each, from a fixed Monday (city.life; else
+// six weeks before the clock first moved), at most two years of them at a time; the rest at the next move of the clock.
+// The story's own people are never touched, nobody tied to them moves away, and nobody whose record already names a
+// partner gets a new one. Follows Continuum Next 0.99.160 (src/state/citylife.js), except that people and places are taken in
+// the order of their names (v1: the order they were added), and that what the city gave someone is kept here, not on
+// their record.
+const WEEK = 7 * 1440, WEEKS_AT_ONCE = 104, LIVED_MAX = 160;
+const Span = z.strictObject({ from: z.string().regex(STAMP), until: z.string().regex(STAMP) });
+const Partner = z.strictObject({ id: z.string(), name: z.string(), since: z.string().regex(STAMP), engaged: z.string().regex(STAMP).optional(), until: z.string().regex(STAMP).optional() });
+const Person = z.strictObject({ partner: Partner.optional(), away: Span.extend({ where: z.string().max(200) }).optional(), sick: Span.optional(), pet: z.string().max(300).optional() });
+type Person = z.infer<typeof Person>;
+export const LIFE_KINDS = ['dating', 'breakup', 'engaged', 'trip', 'sick', 'class', 'up', 'down', 'family', 'pet', 'move', 'venue', 'closed'] as const;
+const Lived = z.strictObject({ at: z.string().regex(STAMP), kind: z.enum(LIFE_KINDS), text: z.string().max(300), who: z.array(z.string()).max(2).optional(), place: z.string().optional(), until: z.string().regex(STAMP).optional(), where: z.string().max(200).optional() });
+type Lived = z.infer<typeof Lived>;
+const Life110 = Life.extend({ world: z.string().min(1).max(120).optional(), through: z.string().regex(STAMP).optional() });
+type Life110 = z.infer<typeof Life110>;
+const State110 = State.extend({ life: Life110.nullable(), lived: z.array(Lived).max(LIVED_MAX), people: z.record(z.string(), Person) });
+type State110 = z.infer<typeof State110>;
+type Ctx110 = PlanCtx<State110>;
+
+const roll = (key: string) => parseInt(hash(key), 36) / 2 ** 53;
+const pick = <T>(list: readonly T[], key: string): T => list[Math.floor(roll(key) * list.length) % list.length]!;
+const TAKEN = /\b(husband|wife|married|girlfriend|boyfriend|partner|fianc[eé]e?|engaged|spouse)\b/i;
+const TRIPS = ['out of town to visit family', 'away for a long weekend', 'on a work trip', 'on a short vacation', 'at a friend\'s wedding out of town'];
+// Written around the name, never a pronoun: nobody's pronouns are guessed.
+const PETS = ['{n} adopted a rescue dog', '{n} adopted a cat', '{n} adopted two kittens', '{n} took in a neighbor\'s old cat'];
+const UPS = ['{n} got a raise', '{n} was promoted', '{n} finished a big project at work', '{n} won a small raffle prize', '{n} started saving for a trip', '{n} got good news from the doctor'];
+const DOWNS = ['{n}\'s car broke down', '{n} is dealing with a leaky ceiling at home', '{n} lost a phone and is waiting for a new one', '{n} is sore after a fall on the wet pavement', '{n} had a rough week at work'];
+const FAMILY = ['{n} has family visiting this week', '{n}\'s sibling just had a baby', '{n} is helping a parent move', '{n} reconnected with an old friend from school', '{n} is planning a birthday dinner'];
+const ILL = ['a bad cold', 'the flu', 'a stomach bug'];
+const PUBLIC = new Set(['dining', 'bar', 'café', 'cafe', 'bakery', 'music', 'club', 'shop', 'boutique', 'gym', 'market', 'studio', 'gallery', 'books', 'cinema', 'games', 'salon', 'diner', 'tattoo', 'hotel']);
+const CLASSES: Record<string, string[]> = { studio: ['a morning class', 'an evening workshop'], gym: ['a new training program'], gallery: ['a drawing class'], library: ['a book club'], music: ['open-mic nights'], books: ['a reading group'] };
+const VENUE_ANY = ['is having a busy week', 'is quieter than usual this week', 'has a help-wanted sign in the window', 'got a glowing local review'];
+const VENUE: Record<string, string[]> = {
+    dining: ['has a new seasonal menu', 'is running a weeknight special'], bar: ['has a new happy-hour deal', 'is hosting a trivia night this week'], café: ['has a new seasonal drink', 'changed its pastry supplier'],
+    bakery: ['sold out early every day this week', 'added a new bread'], music: ['booked a touring band', 'had a packed show'], club: ['has a guest DJ this weekend', 'had a line around the block Saturday'],
+    shop: ['is having a sale', 'got a new shipment in'], boutique: ['is having a sale', 'got a new collection in'], gym: ['added early classes', 'is running a membership deal'], market: ['has fresh local produce in'],
+};
+type Res = { id: string; name: string; age: number | null; about: string; ties: Array<{ to: string; text: string }>; home: string | null; inWorld?: true; story?: true };
+type Pl = { id: string; name: string; sort: string };
+const slugOf = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'x';
+/** Records by a key made of their names (a second one of a name gets "-2"), in the order of the keys. */
+function keyed<T extends { name: string }>(list: readonly T[]): Array<{ key: string; x: T }> {
+    const seen = new Map<string, number>();
+    return list.map(x => { const b = slugOf(x.name), n = (seen.get(b) ?? 0) + 1; seen.set(b, n); return { key: n === 1 ? b : `${b}-${n}`, x }; }).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+}
+const covers = (x: { from: string; until: string } | undefined, t: string) => !!x && x.from <= t && t < x.until;
+const minutesFrom = (a: string, b: string) => (toMs(b) - toMs(a)) / 60000;
+/** The first week not yet lived, and how the city's life stands; null when it has none (off, or nobody lives here). */
+function nextWeek(s: State110, r: Reader, from: string): { life: Life110; week: string } | null {
+    if (s.life?.off || !r.has('resident') || !r.select<Res[]>('resident', 'all').length) return null;
+    const life: Life110 = s.life ?? { since: mondayOf(addMinutes(from, -42 * 1440)) };
+    return { life, week: life.through ? addMinutes(life.through, WEEK) : life.since };
+}
+type Week = { through: string; people: Record<string, Person>; lived: Lived[]; closures: Array<{ place: string; from: string; until: string; why: string }>; moves: Array<{ resident: string; home: string }> };
+/** Every whole week that has begun by `to`, from `week` on. */
+function live(s: State110, r: Reader, life: Life110, week0: string, to: string): Week | null {
+    const W = life.world ?? 'world', rate = life.rate ?? 0.07;
+    const cast = r.has('actor') ? r.select<Array<{ name: string }>>('actor', 'all').map(a => a.name.toLowerCase()) : [];
+    const firsts = cast.map(n => n.split(' ')[0]!).filter(n => n.length > 2), firstWords = firsts.map(f => new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`));
+    const all = r.select<Res[]>('resident', 'all'), marked = all.some(x => x.inWorld);
+    // Only the world's own people, so every story in it runs the same city; a base without the mark: whoever the story did not add.
+    const people = keyed(all).filter(({ x }) => !cast.includes(x.name.toLowerCase()) && (marked ? x.inWorld : !x.story)).map(({ key, x }) => {
+        const ties = JSON.stringify(x.ties).toLowerCase(), about = x.about.toLowerCase();
+        return { key, x, taken: TAKEN.test(`${x.about} ${ties}`), anchored: cast.some(n => ties.includes(n)) || firsts.some((f, i) => ties.includes(f) || firstWords[i]!.test(about)) };
+    });
+    const places = keyed(r.select<Pl[]>('place', 'all')), hrs = r.has('hours') ? r.select<Record<string, string>>('hours', 'all') : {};
+    const districts = places.filter(p => p.x.sort === 'district'), classes = places.filter(p => CLASSES[p.x.sort] && hrs[p.x.id]), venues = places.filter(p => hrs[p.x.id] && !/private/i.test(hrs[p.x.id]!) && PUBLIC.has(p.x.sort));
+    const lives: Record<string, Person> = { ...s.people }, touched = new Set<string>(), homes = new Map(all.map(x => [x.id, x.home]));
+    const out: Week = { through: '', people: {}, lived: [], closures: [], moves: [] };
+    const set = (id: string, part: Person) => { lives[id] = { ...lives[id], ...part }; touched.add(id); };
+    const paired = (id: string) => { const p = lives[id]?.partner; return !!p && !p.until; };
+    for (let n = 0, week = week0; n < WEEKS_AT_ONCE && week <= to; n++, week = addMinutes(week, WEEK)) {
+        out.through = week;
+        // Nobody who was with someone when the week began is free in it.
+        const spoken = new Set(people.filter(o => paired(o.x.id)).map(o => o.x.id));
+        const at = (key: string) => addMinutes(week, Math.floor(roll(`${key}|d`) * 7) * 1440 + 9 * 60 + Math.floor(roll(`${key}|h`) * 11 * 60));
+        for (const { key: k, x, taken, anchored } of people) {
+            const key = `${W}|${k}|${week}`;
+            if (roll(key) >= rate) continue;
+            const c = lives[x.id] ?? {}, mate = c.partner && !c.partner.until ? c.partner : null, options: Array<[Lived['kind'], number]> = [];
+            if (!mate && x.age && x.age >= 21 && !taken) options.push(['dating', 3]);
+            if (mate && minutesFrom(mate.since, week) > 3 * WEEK) { options.push(['breakup', 1]); if (minutesFrom(mate.since, week) > 16 * WEEK && !mate.engaged) options.push(['engaged', 1]); }
+            if (!covers(c.away, week)) options.push(['trip', 3], ['sick', 2]);
+            options.push(['class', 2], ['up', 2], ['down', 2], ['family', 2]);
+            if (!c.pet) options.push(['pet', 1]);
+            if (!anchored) options.push(['move', 0.5]);
+            let left = roll(`${key}|k`) * options.reduce((a, [, w]) => a + w, 0), kind = options[0]![0];
+            for (const [o, w] of options) if ((left -= w) < 0) { kind = o; break; }
+            const when = at(key), add = (e: Omit<Lived, 'at' | 'kind'>, who: string[] = [x.name]) => out.lived.push({ at: when, kind, who, ...e });
+            if (kind === 'dating') {
+                const last = (t: string) => t.split(' ').at(-1);
+                const pool = people.filter(o => o.x.id !== x.id && o.x.age && Math.abs(o.x.age - x.age!) <= 8 && !spoken.has(o.x.id) && !paired(o.x.id) && last(o.x.name) !== last(x.name) && !o.taken);
+                if (!pool.length) continue;
+                const o = pick(pool, `${key}|who`).x;
+                set(x.id, { partner: { id: o.id, name: o.name, since: when } }); set(o.id, { partner: { id: x.id, name: x.name, since: when } });
+                add({ text: `${x.name} and ${o.name} have started seeing each other` }, [x.name, o.name]);
+            } else if (kind === 'breakup' || kind === 'engaged') {
+                const change = kind === 'breakup' ? { until: when } : { engaged: when }, other = lives[mate!.id]?.partner;
+                set(x.id, { partner: { ...mate!, ...change } });
+                if (other?.id === x.id) set(mate!.id, { partner: { ...other, ...change } });
+                add({ text: `${x.name} and ${mate!.name} ${kind === 'breakup' ? 'have split up' : 'got engaged'}` }, [x.name, mate!.name]);
+            } else if (kind === 'trip') {
+                const until = addMinutes(when, (3 + Math.floor(roll(`${key}|len`) * 8)) * 1440), where = pick(life.trips?.length ? life.trips : TRIPS, `${key}|where`);
+                set(x.id, { away: { from: when, until, where } });
+                add({ until, where, text: `${x.name} is ${/^(out|away|on|at|in|visiting)\b/.test(where) ? where : `away in ${where}`} until ${until.slice(0, 10)}`.slice(0, 300) });
+            } else if (kind === 'sick') {
+                const until = addMinutes(when, (2 + Math.floor(roll(`${key}|len`) * 4)) * 1440);
+                set(x.id, { sick: { from: when, until } });
+                add({ until, text: `${x.name} is home sick with ${pick(ILL, `${key}|what`)}` });
+            } else if (kind === 'class') {
+                if (!classes.length) continue;
+                const v = pick(classes, `${key}|v`).x;
+                add({ place: v.id, text: `${x.name} has started ${pick(CLASSES[v.sort]!, `${key}|c`)} at ${v.name}` });
+            } else if (kind === 'pet') {
+                const pet = pick(PETS, `${key}|p`).replace('{n}', x.name);
+                set(x.id, { pet });
+                add({ text: pet });
+            } else if (kind === 'move') {
+                const to2 = districts.filter(p => p.x.id !== homes.get(x.id));
+                if (!to2.length) continue;
+                const h = pick(to2, `${key}|m`).x;
+                homes.set(x.id, h.id);
+                out.moves.push({ resident: x.id, home: h.id });
+                add({ text: `${x.name} moved to ${h.name}` });
+            } else add({ text: pick(kind === 'up' ? UPS : kind === 'down' ? DOWNS : FAMILY, `${key}|t`).replace('{n}', x.name) });
+        }
+        for (const { key: k, x } of venues) {
+            const key = `${W}|${k}|${week}`, r0 = roll(key);
+            if (r0 < 0.003) {
+                const when = at(key), until = addMinutes(when, (3 + Math.floor(roll(`${key}|len`) * 8)) * 1440);
+                out.closures.push({ place: x.id, from: when, until, why: 'renovation' });
+                out.lived.push({ at: when, place: x.id, kind: 'closed', until, text: `${x.name} is closed for renovation until ${until.slice(0, 10)}` });
+            } else if (r0 < 0.025) out.lived.push({ at: at(key), place: x.id, kind: 'venue', text: `${x.name} ${pick([...(VENUE[x.sort] ?? []), ...VENUE_ANY], `${key}|n`)}` });
+        }
+    }
+    if (!out.through) return null;
+    out.lived = out.lived.sort((a, b) => toMs(a.at) - toMs(b.at)).slice(-LIVED_MAX);
+    for (const id of touched) out.people[id] = lives[id]!;
+    // Someone who moved twice in one long skip lives where they went last.
+    out.moves = [...new Map(out.moves.map(m => [m.resident, m])).values()];
+    return out;
+}
+const lifeAt = (s: State110, name: string, t: string) => {
+    const span = (kind: Lived['kind']) => { const e = s.lived.findLast(x => x.kind === kind && x.who?.[0] === name && x.at <= t); return e?.until && t < e.until ? { from: e.at, until: e.until, where: e.where ?? '' } : null; };
+    return { away: span('trip'), sick: span('sick') };
+};
+const base = city as unknown as ModuleDef<State110>;
+const tick = { summary: 'The weeks that have begun are lived.', react: (c: { read: Reader }) => (c.read.select<boolean>('city', 'weekDue', c.read, nowOf(c.read)) ? [op('city.week', {})] : []) };
+
+export const city110: ModuleDef<State110> = {
+    ...base, version: '1.1.0',
+    summary: 'The shared world beyond the scene: public happenings, local news, scarce things one story holds at a time, and the city\'s own life, week by week (people\'s trips, partners, ups and downs, moves; places\' news and short renovations).',
+    optional: { actor: '^1.0.0', resident: '^1.1.0', hours: '^1.1.0' },
+    state: State110, initial: { ...city.initial, life: null, lived: [], people: {} },
+    commands: {
+        ...base.commands,
+        'city.life': {
+            summary: `${city.commands['city.life']!.summary} world: the name the world goes by; stories that say the same one live the same weeks.`,
+            schema: 1, payload: z.strictObject({ since: z.string().max(40), off: z.boolean().optional(), trips: z.array(z.string().max(200)).max(100).optional(), rate: z.number().optional(), world: z.string().trim().min(1).max(120).optional() }), permissions: ['owner', 'player', 'system'],
+            plan: (c: Ctx110, p: { since: string; off?: boolean; trips?: string[]; rate?: number; world?: string }) => {
+                const { world, ...rest } = p, out = city.commands['city.life']!.plan({ ...c, state: { ...c.state, life: null } } as never, rest);
+                if ('refuse' in out) return out;
+                const { off: _off, ...was } = c.state.life ?? { since: '' };
+                return { events: [{ type: 'city.lifeSet', data: { ...was, ...(out.events![0]!.data as Life110), ...(world ? { world } : {}) } }] };
+            },
+        },
+        'city.week': {
+            summary: 'The weeks of the city\'s life that have begun and were not lived yet, at most two years of them (the engine, when the clock moves).',
+            schema: 1, payload: z.strictObject({}), permissions: ['system'],
+            plan: (c: Ctx110) => {
+                const to = nowOf(c.read), n = nextWeek(c.state, c.read, to);
+                const w = n && n.week <= to ? live(c.state, c.read, n.life, n.week, to) : null;
+                if (!w) return {};
+                return {
+                    events: [{ type: 'city.weeksLived', data: { life: { ...n!.life, through: w.through }, lived: w.lived, people: w.people } }],
+                    proposals: [...(w.closures.length && c.read.has('hours') ? [op('hours.closures', { list: w.closures })] : []), ...(w.moves.length ? [op('resident.homes', { moves: w.moves })] : [])],
+                };
+            },
+        },
+    },
+    events: {
+        ...base.events,
+        'city.lifeSet': { summary: 'When the city\'s life begins, and how.', data: Life110, reduce: (s, d: Life110) => ({ ...s, life: d }) },
+        'city.weeksLived': {
+            summary: 'Weeks of the city\'s life went by, each once: what happened, and how it left people.', data: z.strictObject({ life: Life110, lived: z.array(Lived).max(LIVED_MAX), people: z.record(z.string(), Person) }),
+            reduce: (s, d: { life: Life110; lived: Lived[]; people: Record<string, Person> }) => ({ ...s, life: d.life, lived: [...s.lived, ...d.lived].slice(-LIVED_MAX), people: { ...s.people, ...d.people } }),
+            affected: (d: { people: Record<string, Person> }) => Object.keys(d.people),
+        },
+    },
+    selectors: {
+        ...base.selectors,
+        lived: s => s.lived,
+        /** What the city has given a resident (partner, pet, the latest trip and illness), or nothing. */
+        personOf: (s, id: string) => s.people[id] ?? {},
+        /** A resident at t: away, ill, with whom. */
+        lifeNow: (s, id: string, name: string, t: string) => { const p = s.people[id]?.partner; return { ...lifeAt(s, name, t), partner: p && p.since <= t && !(p.until && p.until <= t) ? p : null }; },
+        /** What has lately happened to someone, newest last. */
+        lifeOf: (s, name: string, t: string, days = 42, max = 3) => s.lived.filter(e => e.who?.includes(name) && e.at <= t && minutesFrom(e.at, t) <= days * 1440).slice(-max),
+        /** Has a week begun that was not lived? (Read with the reader of whoever asks.) */
+        weekDue: (s, r: Reader, t: string) => { const n = nextWeek(s, r, t); return !!n && n.week <= t; },
+    },
+    hooks: [{ on: 'clock.advanced', ...tick }, { on: 'clock.set', ...tick }],
+    migration: {
+        summary: 'Up from 1.0.0: the same city; its weeks are lived from the day its life was set to begin (else six weeks before the clock next moves). Down: what the weeks brought is dropped.',
+        up: (prev: unknown) => ({ ...structuredClone(prev as State), lived: [], people: {} }),
+        down: (cur: unknown) => { const { lived: _l, people: _p, life, ...rest } = structuredClone(cur as State110); if (life) { delete life.world; delete life.through; } return { ...rest, life }; },
+    },
+    examples: [
+        ...city.examples,
+        { name: 'two stories of one world', ops: [op('city.life', { since: '2026-08-26', world: 'Harbour' })], expect: 'ok' },
+        { name: 'only the engine lives the weeks', ops: [op('city.week', {})], expect: 'forbidden' },
     ],
 };

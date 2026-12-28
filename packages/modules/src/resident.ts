@@ -236,3 +236,45 @@ export const resident: ModuleDef<State> = {
         ];
     })(),
 };
+
+// ---- 1.1.0 (P09.1, P09.4): the city moves many people at once ----
+// The city's weekly life gives residents new homes in one operation, however many there are, and what someone reads about
+// the population counts nobody twice: whoever has been met is a named resident and no longer one of the crowd.
+const Homes = z.strictObject({ moves: z.array(z.strictObject({ resident: z.string().min(1), home: z.string().min(1) })).min(1).max(20_000) });
+type Homes = z.infer<typeof Homes>;
+export const resident110: ModuleDef<State> = {
+    ...resident, version: '1.1.0',
+    commands: {
+        ...resident.commands,
+        'resident.homes': {
+            summary: 'People moved house in the city\'s own life. Someone or somewhere no longer there is left out.',
+            schema: 1, payload: Homes, permissions: ['system'],
+            plan: (c: Ctx, p: Homes) => {
+                const moves = p.moves.filter(m => c.state.residents[m.resident] && c.read.select<boolean>('place', 'exists', m.home));
+                return moves.length ? { events: [{ type: 'resident.moved', data: { moves } }] } : {};
+            },
+        },
+    },
+    events: {
+        ...resident.events,
+        'resident.moved': {
+            summary: 'Residents live somewhere else now.', data: Homes,
+            reduce: (s, d: Homes) => { const residents = { ...s.residents }; for (const m of d.moves) if (residents[m.resident]) residents[m.resident] = { ...residents[m.resident]!, home: m.home }; return { ...s, residents }; },
+            affected: (d: Homes) => d.moves.map(m => m.resident),
+        },
+    },
+    selectors: {
+        ...resident.selectors,
+        /** The crowd beyond the named: how many there are, and how many of those the story has met (each counted once). */
+        crowd: s => (s.population ? { count: s.population.count, met: Object.keys(s.population.met).length, unnamed: Math.max(0, s.population.count - Object.keys(s.population.met).length) } : null),
+        /** Where someone's routine has them at t, or null. */
+        routineAt: (s, id: string, t: string) => slotAt(s.residents[id]?.routine ?? [], t),
+    },
+    migration: { summary: 'Up from 1.0.0: the same people. Down: the same people.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+    examples: [...resident.examples, { name: 'only the city moves people house', ops: [op('resident.homes', { moves: [{ resident: 'x1', home: 'x2' }] })], expect: 'forbidden' }],
+};
+/** The routine slot in force at t (a slot past midnight belongs to the day it began, and to the small hours after). */
+function slotAt(routine: Resident['routine'], t: string) {
+    const day = new Date(toMs(t)).getUTCDay(), prev = (day + 6) % 7, hm = t.slice(11, 16);
+    return routine.find(x => (x.from <= x.to ? x.days.includes(day) && hm >= x.from && hm < x.to : (x.days.includes(day) && hm >= x.from) || (x.days.includes(prev) && hm < x.to))) ?? null;
+}
