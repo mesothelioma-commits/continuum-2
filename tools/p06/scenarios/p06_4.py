@@ -1083,4 +1083,42 @@ platforms_ = [
     ]},
 ]
 family('platforms', ['platform.define', 'platform.channel', 'platform.config', 'platform.enable', 'tube.browse', 'tube.watch', 'tube.stop', 'live.start', 'live.end'], platforms_)
+
+PP = ['postplans']
+postplan_ = [
+    {'name': 'a schedule and a bank', 'steps': [
+        place('Home'), cadd('Sam', location='Home', player=True), cadd('Robin', location='Home'),
+        M('outlet.add', 'media.outlet', name='Fansite', registered=True, expect='ok'),
+        M('post.plan', 'media.schedule', src='model', outlet='Fansite', perWeek=2, cast=['Sam'], expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Nowhere', perWeek=2, cast=['Sam'], expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=9, cast=['Sam'], expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=2, days=['mon', 'xyz'], cast=['Sam'], expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=2, days=['mon'], cast=['Sam'], expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=2, time='7pm', cast=['Sam'], expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=2, expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=2, cast=['Nobody'], expect='refused'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=3, cast=['Sam', 'Robin'], expect='ok', observe=PP),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=2, days=['Thursday', 'sat', 'thu'], time='08:30', cast='Robin', access='subscribers', expect='ok', observe=PP),
+        M('project.add', 'media.project', src='model', title='Morning Light', participants=['Sam'], expect='ok'),
+        M('project.add', 'media.project', src='model', title='Rainy Day', participants=['Robin'], expect='ok'),
+        M('project.add', 'media.project', src='model', title='Late Night', participants=['Robin'], expect='ok'),
+        M('project.add', 'media.project', src='model', title='Posted Already', expect='ok'),
+        M('project.release', 'media.release', src='model', project='Posted Already', outlet='Fansite', expect='ok'),
+        M('post.bank', 'media.bank', src='model', outlet='Fansite', project='Morning Light', expect='refused'),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Nothing', expect='refused'),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Posted Already', expect='refused'),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Morning Light', expect='ok', observe=PP),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Morning Light', expect='refused'),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Rainy Day', expect='ok'),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Late Night', expect='ok'),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Rainy Day', remove=True, expect='ok', observe=PP),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Rainy Day', remove=True, expect='refused'),
+        M('post.bank', 'media.bank', outlet='Fansite', project='Rainy Day', expect='ok'),
+        adv(60 * 24, expect='ok', observe=PP + PR2, note='Thursday morning: the first banked video goes up'),
+        adv(60 * 24 * 2, expect='ok', observe=PP + PR2, note='Saturday: the next'),
+        adv(60 * 24 * 7, expect='ok', observe=PP + PR2, note='the next week: the last one, then the bank is empty'),
+        M('post.plan', 'media.schedule', outlet='Fansite', perWeek=0, expect='ok', observe=PP),
+    ]},
+]
+family('postplan', ['post.plan', 'post.bank'], postplan_)
 print('ok people')

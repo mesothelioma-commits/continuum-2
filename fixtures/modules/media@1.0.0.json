@@ -111,7 +111,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -231,7 +233,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -397,7 +401,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -532,7 +538,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -666,7 +674,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -777,7 +787,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -915,7 +927,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -1020,7 +1034,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -1140,7 +1156,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -1268,7 +1286,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -1410,7 +1430,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -1576,7 +1598,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -1789,7 +1813,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -1943,7 +1969,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -2050,7 +2078,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -2185,7 +2215,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {
@@ -2380,7 +2412,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -2494,7 +2528,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -2580,7 +2616,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -2666,7 +2704,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -2968,7 +3008,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -3240,7 +3282,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -3524,7 +3568,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -3735,7 +3781,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -3957,7 +4005,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -4164,7 +4214,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -4352,7 +4404,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -4562,7 +4616,9 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -4799,6 +4855,8 @@
             "platformDefs": {},
             "browsing": null,
             "watching": null,
+            "postPlans": {},
+            "postBanks": {},
             "fanSeq": 1
           },
           "place": {
@@ -4982,7 +5040,9 @@
               }
             },
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -5074,7 +5134,9 @@
               }
             },
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -5137,6 +5199,8 @@
             "platformDefs": {},
             "browsing": null,
             "watching": null,
+            "postPlans": {},
+            "postBanks": {},
             "platformConfig": {
               "speed": 2,
               "fees": 1,
@@ -5260,7 +5324,9 @@
               }
             },
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
           },
           "place": {
             "places": {},
@@ -5359,7 +5425,314 @@
             "live": null,
             "platformDefs": {},
             "browsing": null,
-            "watching": null
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "three a week",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.schedule",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "perWeek": 3,
+            "cast": [
+              "Sam"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "postPlans": {
+                "media-2": {
+                  "outlet": "media-2",
+                  "perWeek": 3,
+                  "days": [
+                    "mon",
+                    "wed",
+                    "fri"
+                  ],
+                  "time": "19:00",
+                  "cast": [
+                    "media-1"
+                  ],
+                  "access": null,
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-2": {
+                "id": "media-2",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite"
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null,
+            "postPlans": {
+              "media-2": {
+                "outlet": "media-2",
+                "perWeek": 3,
+                "days": [
+                  "mon",
+                  "wed",
+                  "fri"
+                ],
+                "time": "19:00",
+                "cast": [
+                  "media-1"
+                ],
+                "access": null,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "postBanks": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "two days for three videos",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.schedule",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "perWeek": 3,
+            "days": [
+              "mon",
+              "fri"
+            ],
+            "cast": [
+              "Sam"
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "filmed ahead",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.project",
+          "schema": 1,
+          "payload": {
+            "title": "Morning"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.bank",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "project": "Morning"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "postBanks": {
+                "media-1": [
+                  "media-2"
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite"
+              }
+            },
+            "projects": {
+              "media-2": {
+                "id": "media-2",
+                "title": "Morning",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "seed": "morning"
+              }
+            },
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {
+              "media-1": [
+                "media-2"
+              ]
+            }
           },
           "place": {
             "places": {},

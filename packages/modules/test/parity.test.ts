@@ -247,6 +247,13 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             const accts = Object.fromEntries(r.select<Array<{ id: string; name: string }>>('money', 'accounts').map(a => [a.id, a.name]));
             return { defs: Object.fromEntries(Object.entries(st['platformDefs'] as Record<string, any>).map(([k, d]) => [k, d.channel?.payoutAccount ? { ...d, channel: { ...d.channel, payoutAccount: accts[d.channel.payoutAccount] ?? d.channel.payoutAccount } } : d])), config: st['platformConfig'] ?? null };
         },
+        postplans: () => {
+            const st = r.select<Record<string, any>>('media', 'state');
+            const on = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
+            const pt = (id: string) => r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`;
+            return { plans: Object.fromEntries(Object.values(st['postPlans'] as Record<string, any>).map(p => [on(p.outlet), { ...p, outlet: on(p.outlet), cast: p.cast.map(aname) }]).sort()),
+                banks: Object.fromEntries(Object.entries(st['postBanks'] as Record<string, string[]>).map(([k, v]) => [on(k), v.map(pt)]).sort()) };
+        },
         screen: () => {
             const st = r.select<Record<string, any>>('media', 'state');
             const on = (x: any) => (x ? { ...x, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === x.outlet)?.name ?? `?${x.outlet}`, who: x.who.map(aname) } : null);

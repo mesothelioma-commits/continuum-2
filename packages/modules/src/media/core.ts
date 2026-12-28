@@ -37,7 +37,7 @@ export function localId(table: Readonly<Record<string, unknown>>, words: string)
 /** What a media command works with: the draft state, the time, and the rest of the world through the Reader. */
 export class Work {
     s: State;
-    readonly now: string;
+    now: string;
     readonly proposals: Operation[] = [];
     readonly c: PlanCtx<State>;
     constructor(c: PlanCtx<State>) { this.c = c; this.s = structuredClone(c.state) as State; this.now = c.read.select<string>('clock', 'at'); }

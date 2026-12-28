@@ -254,6 +254,8 @@ MAP = {
     'tube.stop': ('media@1.0.0', 'media.watchStop', 'yes', 'platforms'),
     'live.start': ('media@1.0.0', 'media.live', 'yes', 'platforms'),
     'live.end': ('media@1.0.0', 'media.liveEnd', 'yes', 'platforms'),
+    'post.plan': ('media@1.0.0', 'media.schedule', 'no', 'postplan'),
+    'post.bank': ('media@1.0.0', 'media.bank', 'no', 'postplan'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {

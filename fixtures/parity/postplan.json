@@ -1,0 +1,574 @@
+{
+  "family": "postplan",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "985573ca499893d5",
+  "recorded": [
+    {
+      "name": "a schedule and a bank",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"post.plan\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown channel \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "perWeek must be 0–7"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "days must be from: sun, mon, tue, wed, thu, fri, sat"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Pick 2 days (got 1)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "time must be HH:MM"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Who is in them (cast)?"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {
+                "Fansite": {
+                  "outlet": "Fansite",
+                  "perWeek": 3,
+                  "days": [
+                    "mon",
+                    "wed",
+                    "fri"
+                  ],
+                  "time": "19:00",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "access": null,
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "banks": {}
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {
+                "Fansite": {
+                  "outlet": "Fansite",
+                  "perWeek": 2,
+                  "days": [
+                    "thu",
+                    "sat"
+                  ],
+                  "time": "08:30",
+                  "cast": [
+                    "Robin"
+                  ],
+                  "access": "subscribers",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "banks": {}
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"post.bank\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown video \"Nothing\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Posted Already\" is already posted"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {
+                "Fansite": {
+                  "outlet": "Fansite",
+                  "perWeek": 2,
+                  "days": [
+                    "thu",
+                    "sat"
+                  ],
+                  "time": "08:30",
+                  "cast": [
+                    "Robin"
+                  ],
+                  "access": "subscribers",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "banks": {
+                "Fansite": [
+                  "Morning Light"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Morning Light\" is already banked"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {
+                "Fansite": {
+                  "outlet": "Fansite",
+                  "perWeek": 2,
+                  "days": [
+                    "thu",
+                    "sat"
+                  ],
+                  "time": "08:30",
+                  "cast": [
+                    "Robin"
+                  ],
+                  "access": "subscribers",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "banks": {
+                "Fansite": [
+                  "Morning Light",
+                  "Late Night"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Rainy Day\" is not banked"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {
+                "Fansite": {
+                  "outlet": "Fansite",
+                  "perWeek": 2,
+                  "days": [
+                    "thu",
+                    "sat"
+                  ],
+                  "time": "08:30",
+                  "cast": [
+                    "Robin"
+                  ],
+                  "access": "subscribers",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "banks": {
+                "Fansite": [
+                  "Morning Light",
+                  "Late Night",
+                  "Rainy Day"
+                ]
+              }
+            },
+            "projects": {
+              "Late Night": {
+                "title": "Late Night",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Morning Light": {
+                "title": "Morning Light",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Posted Already": {
+                "title": "Posted Already",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 0,
+                  "title": "Posted Already"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Rainy Day": {
+                "title": "Rainy Day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {
+                "Fansite": {
+                  "outlet": "Fansite",
+                  "perWeek": 2,
+                  "days": [
+                    "thu",
+                    "sat"
+                  ],
+                  "time": "08:30",
+                  "cast": [
+                    "Robin"
+                  ],
+                  "access": "subscribers",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "banks": {
+                "Fansite": [
+                  "Late Night",
+                  "Rainy Day"
+                ]
+              }
+            },
+            "projects": {
+              "Late Night": {
+                "title": "Late Night",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Morning Light": {
+                "title": "Morning Light",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-03T08:30:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Morning Light"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Posted Already": {
+                "title": "Posted Already",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 0,
+                  "title": "Posted Already"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Rainy Day": {
+                "title": "Rainy Day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {
+                "Fansite": {
+                  "outlet": "Fansite",
+                  "perWeek": 2,
+                  "days": [
+                    "thu",
+                    "sat"
+                  ],
+                  "time": "08:30",
+                  "cast": [
+                    "Robin"
+                  ],
+                  "access": "subscribers",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "banks": {
+                "Fansite": []
+              }
+            },
+            "projects": {
+              "Late Night": {
+                "title": "Late Night",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-08T08:30:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Late Night"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Morning Light": {
+                "title": "Morning Light",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-03T08:30:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Morning Light"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Posted Already": {
+                "title": "Posted Already",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 0,
+                  "title": "Posted Already"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Rainy Day": {
+                "title": "Rainy Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-10T08:30:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Rainy Day"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "postplans": {
+              "plans": {},
+              "banks": {
+                "Fansite": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

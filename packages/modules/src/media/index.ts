@@ -18,6 +18,7 @@ import { LIVE, livePass } from './live.ts';
 import { FAN_OPS } from './fans.ts';
 import { TUBE, tubePass } from './tube.ts';
 import { PLATFORMS } from './platforms.ts';
+import { POSTPLAN, postBusy, runBank } from './postplan.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
@@ -96,15 +97,17 @@ export const media: ModuleDef<State> = {
         'media.browse': cmd('Someone opens a tube site or searches it (search, page, who).', ['outlet', 'search', 'page', 'who'], TUBE['tube.browse']),
         'media.watch': cmd('Someone puts a video on: by its id, its title among what is on screen, or the first match for a search.', ['outlet', 'video', 'title', 'search', 'who'], TUBE['tube.watch']),
         'media.watchStop': cmd('They stop watching, or close the site.', [], TUBE['tube.stop']),
+        'media.schedule': cmd('By hand: how many videos a week go up on a channel (perWeek, 0 for none), on which days (mon…sun), by what time (HH:MM), with whom (cast), with what access.', ['outlet', 'perWeek', 'days', 'time', 'cast', 'access'], POSTPLAN['post.plan'], HAND),
+        'media.bank': cmd('By hand or Skip ahead: a finished video kept back for the posting schedule (remove: taken out); at each posting time still to do, the first goes up by itself.', ['outlet', 'project', 'remove'], POSTPLAN['post.bank'], HAND),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
-            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
+            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); runBank(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
         },
     },
     events: { 'media.changed': { summary: 'Outlets, projects or the gallery changed (by record).', data: z.record(z.string(), z.unknown()), reduce: (s, d: Record<string, unknown>) => applyPatch(s, d) } },
     selectors: {
         state: s => s, outlets: s => Object.values(s.outlets), projects: s => Object.values(s.projects), media: s => Object.values(s.media),
-        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null || s.browsing !== null || s.watching !== null,
+        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null || s.browsing !== null || s.watching !== null || postBusy(s),
     },
     hooks: [
         { on: 'clock.advanced', summary: 'Held sales clear as time passes.', react: (c, d: { minutes: number }) => { if (d.minutes <= 0 || !c.read.select<boolean>('media', 'busy')) return []; const to = c.read.select<string>('clock', 'at'); return [op('media.pass', { from: addMinutes(to, -d.minutes), to })]; } },
@@ -171,6 +174,9 @@ export const media: ModuleDef<State> = {
         { name: 'no tube site', ops: [op('media.browse', { search: 'cooking' })], expect: 'not_found' },
         { name: 'nothing to watch', ops: [op('media.watch', { search: 'cooking' })], expect: 'not_found' },
         { name: 'screen off', ops: [op('media.watchStop', {})], expect: 'ok' },
+        { name: 'three a week', setup: [op('actor.create', { name: 'Sam' }), op('media.outlet', { name: 'Fansite' })], ops: [op('media.schedule', { outlet: 'Fansite', perWeek: 3, cast: ['Sam'] })], expect: 'ok' },
+        { name: 'two days for three videos', setup: [op('actor.create', { name: 'Sam' }), op('media.outlet', { name: 'Fansite' })], ops: [op('media.schedule', { outlet: 'Fansite', perWeek: 3, days: ['mon', 'fri'], cast: ['Sam'] })], expect: 'refused' },
+        { name: 'filmed ahead', setup: [op('media.outlet', { name: 'Fansite' }), op('media.project', { title: 'Morning' })], ops: [op('media.bank', { outlet: 'Fansite', project: 'Morning' })], expect: 'ok' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };
