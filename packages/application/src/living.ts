@@ -42,7 +42,7 @@ export function readPlans(ctx: Context, p: Ports, storyId: string): PlansView | 
     const nameOf = (id: string) => a.sel<Named>('actor', 'get', id)?.name ?? id, end = new Date(Date.parse(`${now}Z`) + PLAN_DAYS * 86_400_000).toISOString().slice(0, 19), goals = Object.values(slice.goals), title = (id: string) => slice.goals[id]?.title ?? id;
     return {
         now, people: [...new Set(goals.map(g => g.who))].map(who => ({ who: nameOf(who), goals: goals.filter(g => g.who === who).map(g => ({
-            id: g.id, title: g.title, status: g.status, at: g.at ?? null, options: g.status === 'active' ? goalOptions(r, g.id, now, end).map(o => ({ title: o.title, feasible: o.feasible, reasons: o.reasons, from: o.from, to: o.to })) : [],
+            id: g.id, title: g.title, status: g.status, at: g.at ?? null, options: g.status === 'open' ? goalOptions(r, g.id, now, end).map(o => ({ title: o.title, feasible: o.feasible, reasons: o.reasons, from: o.from, to: o.to })) : [],
         })) })).sort((x, y) => (x.who < y.who ? -1 : 1)),
         asks: Object.values(slice.asks ?? {}).map(x => ({ who: nameOf(x.who), to: nameOf(x.to), what: title(x.goal), at: x.at, status: x.status })), clashes: goalConflicts(r).map(x => ({ a: title(x.a), b: title(x.b), why: x.why })),
     };

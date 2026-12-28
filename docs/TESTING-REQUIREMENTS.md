@@ -35,3 +35,7 @@ Use the P17 reviewer packet independently of the implementer's report. The owner
 ## As built (P09.4)
 
 Moving time is tested by comparing whole states, not chosen fields: `packages/modules/test/segments.test.ts` runs what every module's examples leave behind through one jump, days, seven-hour steps and uneven steps. A module that stores when it last looked must be added to `LOOKED` there **and** to the list in docs/WORLD-SIMULATION.md, with why it does not matter; anything else that differs is a bug. `apps/server/test/skip.test.ts` stops the worker in the middle of a skip and compares the end with one that ran through.
+
+## As built (P09.5)
+
+`apps/server/test/p09-gate.test.ts` holds the phase's demonstrations whole: two campaigns share a closure whose cause is looked for, and not found, in the second story's history, state, prompt, plans and pages, in the world's tables, and in the world at every revision; a plan asked, agreed and moved is followed through a restart in the middle of a skip with the same end; a world is stopped and started again from its watermark. `apps/server/test/town.ts` makes the stories. Planted bugs for the phase are named `p09a` to `p09d` in `tools/p05/mutants.py`.

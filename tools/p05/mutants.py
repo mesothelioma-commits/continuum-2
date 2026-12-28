@@ -39,6 +39,15 @@ STAGE = 'packages/application/src/stage.ts'
 WORK = 'packages/application/src/work.ts'
 SCENE = 'packages/application/src/scene.ts'
 HISTORY = 'packages/core/src/history.ts'
+QUEUE = 'packages/modules/src/queue.ts'
+TIER = 'packages/modules/src/tier.ts'
+CITY = 'packages/modules/src/city.ts'
+PLANNING = 'packages/modules/src/planning.ts'
+GOAL = 'packages/modules/src/goal.ts'
+PUBLIC = 'packages/modules/src/public.ts'
+WORLDS = 'packages/application/src/worlds.ts'
+SKIP = 'packages/application/src/skip.ts'
+CHANGE = 'packages/application/src/change.ts'
 
 MUTANTS = [
     ('a module may write another module\'s state', CORE, "if (moduleOf(ev.type) !== id || !a.def.events[ev.type])", "if (!rt.active.get(moduleOf(ev.type))?.def.events[ev.type])"),
@@ -104,6 +113,23 @@ MUTANTS = [
     ('p08d work for an undone reply is written', WORK, "        const then = look(), turn = then.turn;\n", "        const then = look(), turn = then.turn ?? source;\n"),
     ('p08d work is written while a reply runs', TRACK, "    while (p.turns.running(storyId)) {", "    while (false as boolean) {"),
     ('p08d a note outlives the lines it was written from', SCENE, "if (n.covers.every(r => active.has(r))) out.push(", "out.push("),
+    # P09: the world's queue, tiers and city; people's own plans; worlds several stories share; moving time.
+    ('p09a something done can come up again', QUEUE, "if (c.state.waiting[key] || endOf(c.state, key)) return {};", "if (c.state.waiting[key]) return {};"),
+    ('p09a a tier is dated from when it was looked at', TIER, "why: want.why, since: end,", "why: want.why, since: now,"),
+    ('p09a the city begins by how far the first jump goes', CITY, "from = addMinutes(to, -(d.minutes ?? 0));", "from = to;"),
+    ('p09a walking on as the player is not noticed until time moves', TIER, "'scene.changed', 'scene.player_set', 'actor.created'", "'scene.changed', 'actor.created'"),
+    ('p09b people do things in a shut place', PLANNING, "if (place && !openThen(r, place, at)) {", "if (place && false) {"),
+    ('p09b people act on what they do not know', PLANNING, "return 'does not know what it takes';", "continue;"),
+    ('p09b money is spent twice in one stretch', PLANNING, "x.cents - (spent[x.id] ?? 0) >= n.cents!", "x.cents >= n.cents!"),
+    ('p09b someone who said no is asked again at once', GOAL, "(last && diffMinutes(last, to) < 1440)) continue;", "false) continue;"),
+    ('p09c why a place shut is published', PUBLIC, "{ op: op('hours.close', { place: x.name, from: shut.from,", "{ op: op('hours.close', { place: x.name, why: p['why'], from: shut.from,"),
+    ('p09c what happens at home is told without the place', PUBLIC, "return !said || (x && !place) ? null", "return !said ? null"),
+    ('p09c news arrives before it happens', WORLDS, "if (e.at > now! || refused.has(e.id)", "if (refused.has(e.id)"),
+    ('p09c a fork from before knows what came after', STORE, "m.readRev : ackAt(src.id, atSeq)", "m.readRev : m.readRev"),
+    ('p09d a skip runs over what a person did', SKIP, "if (changedSince(events, x.after)) return", "if (false as boolean) return"),
+    ('p09d a page from before a skip can still send', CHANGE, " && !(e.body.type === 'module' && e.body.work === SKIP)", ""),
+    ('p09d a skip passes the world\'s news by', SKIP, "nextArrival(p, branchId, events, now)]", "null]"),
+    ('p09d a skip goes on after it was stopped', SKIP, "            beat();\n", ""),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']
