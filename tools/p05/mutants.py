@@ -2,6 +2,7 @@
 
 A mutant that no test catches is a hole in the tests. Usage (Node 24 first on PATH):
     python -I tools/p05/mutants.py > evidence/P05/mutants.txt
+    python -I tools/p05/mutants.py ledger gear      # only the mutants whose name contains one of these words
 The working tree must be clean; every file is restored after each run, even on failure.
 """
 import re
@@ -64,8 +65,10 @@ def main():
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     node = subprocess.run(['node', '-v'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     print(f'commit {head}, node {node}\n')
+    words = [w.lower() for w in sys.argv[1:]]
+    chosen = [m for m in MUTANTS if not words or any(w in m[0].lower() for w in words)]
     caught = 0
-    for name, rel, old, new in MUTANTS:
+    for name, rel, old, new in chosen:
         path = ROOT / rel
         text = path.read_text(encoding='utf-8', newline='')
         if text.count(old) != 1:
@@ -84,7 +87,7 @@ def main():
         else:
             print(f'MISSED  {name}')
         sys.stdout.flush()
-    print(f'\n{caught}/{len(MUTANTS)} caught')
+    print(f'\n{caught}/{len(chosen)} caught' + (f' (of {len(MUTANTS)}, chosen by: {" ".join(words)})' if words else ''))
 
 
 if __name__ == '__main__':

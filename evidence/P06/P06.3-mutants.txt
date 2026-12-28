@@ -1,0 +1,10 @@
+commit fd5e307d8ed5249bf2714f387f6b4103b828ef90, node v24.24.0
+
+CAUGHT  pay day moves money without a ledger line
+    by: P06 parity: work matches the legacy engine step by step
+    by: P06.3 ledger balances and ownership invariants survive a long run of transfers
+CAUGHT  gear outlives its item
+    by: P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra
+    by: P06.3 ledger balances and ownership invariants survive a long run of transfers
+
+2/2 caught (of 24, chosen by: ledger line outlives)

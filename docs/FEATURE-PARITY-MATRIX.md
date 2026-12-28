@@ -64,5 +64,11 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | fluids | fluid.set, fluid.release | 1 | 27 | None |
 | intimacy | body.set, anatomy.set, physical.config, contact.set, contact.end, act.set, act.end, bed.config, bed.profile, bed.reveal | 3 | 102 | A recovery past 240 minutes, and a model's touch between people apart, are refused (v1 clamped it, or moved the player) |
 | substances | substance.define, substance.use, substance.stock, substance.set, substance.config, substance.profile | 2 | 67 | Levels are substance's own, not also meters |
+| money | account.add, account.set, money.tx, debt.set, debt.remove, money.split, account.grow, bill.set | 5 | 99 | "" clears an owner, account, debt or due time (v2 takes no nulls); numbers must be numbers |
+| work | job.add, job.set, job.take, job.leave, job.shift | 2 | 41 | Pay is posted through money, never written by work |
+| prices | price.set, venue.offer, venue.set | 1 | 24 | Creator gear on a venue's list waits for the media modules (P06.4) |
+| orders | order.add, order.set | 1 | 21 | An order is found by its id or its first thing's name (v1: id only) |
+| businesses | business.add, business.set, business.buy | 1 | 32 | An unknown place is refused (v1 left it empty without a word); naming a business to fans waits for P06.4 |
+| gear | gear.define, gear.fit, gear.set, gear.fill, gear.service, gear.use | 2 | 58 | Readings a profile does not have, and an outcome other than good or botched, are refused (v1 dropped or kept them) |
 
 Also redesigned on purpose: a name two records share never picks one (v1 guessed by who was near), and ids are the engine's (v1 accepted an id field).

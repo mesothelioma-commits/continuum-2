@@ -106,3 +106,20 @@ clothing 1.0.0 gained `clothing.bare` (engine only), which touch proposes. Helpe
 Consequences of time happen once. A module that reacts to time has a hook on `clock.advanced` or `clock.set` that proposes a system operation (`schedule.tick`, `meter.pass`, `mark.expire`, `touch.expire`, `substance.pass`; timers are read against the clock and need none); the proposal is planned with the clock change and recorded in the same batch, so a replay reduces the recorded events and never runs the hook again. After-turn passes (`touch.settle`, `bed.pass`) are system operations too; the parity scenarios run them as an `@turn` step, against v1's `physicalPass` and `bedPass`. Private knowledge is per person: a fact is known by the people it was told to, overheard by, or revealed to, and never leaks to the others.
 
 Legacy behaviour not yet owned by a v2 module (sight and touch revealing facts, the prompt's lines, the tracker's guides) is listed in `evidence/P06/follow-ups.md`, each with the phase that owns it; P06.5 checks none is left unowned.
+
+## As built (P06.3)
+
+Economies, business, property, equipment and vehicles, rebuilt from the legacy engine:
+
+| Module | Version | Does | Legacy operations |
+| --- | --- | --- | --- |
+| money | 1.0.0 | Accounts and their owners, a ledger of every line (the last 300), debts with minimum payments, bills paid on their day, income split into other accounts, savings interest and market growth by month; `money.post` (rules and the engine only) for lines other modules post | account.add, account.set, money.tx, debt.set, debt.remove, money.split, account.grow, bill.set |
+| work | 1.0.0 | Jobs at places, who works them, shifts paid at once or on Friday at 5 PM for weekly jobs, pay kept when there is no account to pay into and paid once there is | job.add, job.set, job.take, job.leave, job.shift |
+| prices | 1.0.0 | Typical prices around town, prices a story establishes at a venue, a venue's price level | price.set, venue.offer, venue.set |
+| order | 1.0.0 | Things ordered from a shop, charged from an account, arriving at their time and place once, through the item module | order.add, order.set |
+| business | 1.0.0 | Businesses in the world, who runs and knows them, perk tiers (the campaign's), purchases that use the best unused perk | business.add, business.set, business.buy |
+| gear | 1.0.0 | Profiles of stats and wearing parts; fitted readings on items; seeded failures; fuel at the price list's price; repairs at a shop or by hand (skill against the job; the work is practice); ageing with the clock | gear.define, gear.fit, gear.set, gear.fill, gear.service, gear.use |
+
+Money moves only through money's own events, and every balance change is a ledger line, except opening an account and setting a balance by hand. Other modules never write a balance: work, order, business and gear propose `money.pay` or `money.post`, planned and recorded in the same batch as their own change, so a charge is paid exactly once and a refused payment refuses the whole operation. Draws that legacy seeded by its ids (an account's market month, a part's failure, a repair by hand) are keyed on a key each module keeps, made once from the name as legacy made its ids, so both engines draw alike. A thing that leaves the world takes what other modules hang on it: gear listens for `item.removed` and drops the item's readings, and an invariant holds it. `packages/modules/test/economy.test.ts` is the P06.3 gate: a seeded run of 1000 operations of every kind above, by hand and by the story, checked event by event against the books and the ownership rules.
+
+Naming a business to fans and the referrals and perks it brings, services used across stories, sales and creator gear wait for the media modules (P06.4); travel, skills and skilled jobs for P06.4 too. Each is listed in `evidence/P06/follow-ups.md` with its owner.

@@ -1,0 +1,9 @@
+commit fd5e307d8ed5249bf2714f387f6b4103b828ef90, reference 67383a69bcd762fcce3e435f8f2b3c081781d5ff
+businesses: 1 scenarios, 32 steps, 3 legacy operations
+gear: 2 scenarios, 58 steps, 6 legacy operations
+money: 5 scenarios, 99 steps, 8 legacy operations
+orders: 1 scenarios, 21 steps, 2 legacy operations
+prices: 1 scenarios, 24 steps, 3 legacy operations
+work: 2 scenarios, 41 steps, 5 legacy operations
+legacy-record: 0 problems
+register: 0 problems; 127 of 263 legacy operations parity-verified

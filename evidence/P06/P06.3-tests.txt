@@ -1,0 +1,38 @@
+commit fd5e307d8ed5249bf2714f387f6b4103b828ef90, node v24.24.0
+✔ P05.4 the committed operations reference is exactly what the definitions generate (98.1679ms)
+✔ P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra (387.0555ms)
+✔ P05.4 every example ends as it says, and recorded events replay into the recorded world (82.3401ms)
+✔ P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields (174.2216ms)
+✔ P06.3 ledger balances and ownership invariants survive a long run of transfers (3346.3941ms)
+ℹ 662 operations accepted, 338 refused; 365 ledger lines, 7 split transfers, 100 charges from other modules
+✔ P06 parity: body matches the legacy engine step by step (116.207ms)
+✔ P06 parity: businesses matches the legacy engine step by step (24.2942ms)
+✔ P06 parity: calendar matches the legacy engine step by step (19.4443ms)
+✔ P06 parity: clothing matches the legacy engine step by step (36.941ms)
+✔ P06 parity: consent matches the legacy engine step by step (42.069ms)
+✔ P06 parity: environment matches the legacy engine step by step (8.8107ms)
+✔ P06 parity: fluids matches the legacy engine step by step (14.386ms)
+✔ P06 parity: gear matches the legacy engine step by step (35.8135ms)
+✔ P06 parity: geography matches the legacy engine step by step (22.963ms)
+✔ P06 parity: intimacy matches the legacy engine step by step (50.4721ms)
+✔ P06 parity: inventory matches the legacy engine step by step (32.7705ms)
+✔ P06 parity: knowledge matches the legacy engine step by step (36.1868ms)
+✔ P06 parity: memory matches the legacy engine step by step (16.577ms)
+✔ P06 parity: money matches the legacy engine step by step (49.3642ms)
+✔ P06 parity: orders matches the legacy engine step by step (11.8851ms)
+✔ P06 parity: prices matches the legacy engine step by step (7.0732ms)
+✔ P06 parity: relationships matches the legacy engine step by step (18.6011ms)
+✔ P06 parity: spatial matches the legacy engine step by step (24.6345ms)
+✔ P06 parity: substances matches the legacy engine step by step (56.3374ms)
+✔ P06 parity: texting matches the legacy engine step by step (12.0319ms)
+✔ P06 parity: time matches the legacy engine step by step (17.4612ms)
+✔ P06 parity: waiting matches the legacy engine step by step (8.4523ms)
+✔ P06 parity: work matches the legacy engine step by step (15.9413ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4107.2973

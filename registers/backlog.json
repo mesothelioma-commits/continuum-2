@@ -595,10 +595,15 @@
           "id": "P06.3",
           "action": "Implement economies, business, property, equipment and vehicles",
           "accept": "ledger balances and ownership invariants survive transfers",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P06/P06.3.md",
+            "evidence/P06/P06.3-tests.txt",
+            "evidence/P06/P06.3-legacy.txt",
+            "evidence/P06/P06.3-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "fd5e307d8ed5249bf2714f387f6b4103b828ef90"
         },
         {
           "id": "P06.4",
