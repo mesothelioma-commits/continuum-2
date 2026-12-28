@@ -14,6 +14,7 @@ import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
 import { modelRoutes } from './model-routes.ts';
 import { storyAiRoutes } from './story-ai-routes.ts';
+import { worldRoutes } from './world-routes.ts';
 import { createHub, type Hub } from './hub.ts';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
 
@@ -341,6 +342,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     modelRoutes(app, { ports: p, admin: { admins: p.admins, models: p.models, secrets: deps.secrets ?? memorySecrets(), clock: p.clock }, contextFor, fail });
 
+    worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
     storyAiRoutes(app, {
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,
         stop: storyId => { const mine = [...running.values()].filter(r => r.storyId === storyId); for (const r of mine) r.ac.abort(new Error('stopped by a person')); return mine.length > 0; },

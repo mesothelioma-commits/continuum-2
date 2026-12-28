@@ -59,4 +59,6 @@ The first slice of this design is in code. What exists, and what is still to com
 - **Asks and appointments (P09.2).** An ask, its answer, and what was agreed are goal records in the branch's history. Reopening the story, or a fork, keeps them as they stood; an ask that was sent is not sent again.
 - **What is due (P09.1).** Work that a story time brings is in the queue module, in the branch's history like everything else: a fork keeps what was waiting at its fork point, an undone move of the clock puts back what came up in it, and a replay runs none of it again.
 
-Not yet built: staged adjudication, previews of downstream changes beyond one batch, dependent-job holds, multi-world claims and publications (later phases).
+- **Shared worlds (P09.3).** A world's log is outside any story's history; what a story takes from it is inside. A `module` event with `work: 'world'` and `took` (the publication's id and revision; `kept` when there was nothing to do) applies one publication; `event.undone` with `work: 'world'` takes one back. Neither makes a player's turn stale. A branch's membership holds its watermarks: what was published up to (`published_seq`), and which revision it had read at which head (`synced_seq`, `read_rev`, and `world_acks` for every point it came to, which is what a fork starts from).
+
+Not yet built: staged adjudication, previews of downstream changes beyond one batch, dependent-job holds (later phases).

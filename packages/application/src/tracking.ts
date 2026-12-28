@@ -68,7 +68,7 @@ export function rereadJobs(p: Ports, storyId: string, branchId: string, events: 
 /** The engine's own principal in command receipts: a piece of work commits once, whatever happens to its worker. */
 const ENGINE = 'engine';
 /** Commit background work at the branch's head now. The caller has checked that no reply is being written. */
-export function commitWork(p: Ports, publish: Publish, storyId: string, branchId: string, job: JobRecord, body: EventBody, extra: Partial<Commit>): boolean {
+export function commitWork(p: Ports, publish: Publish, storyId: string, branchId: string, job: Pick<JobRecord, 'workKey'>, body: EventBody, extra: Partial<Commit>): boolean {
     const b = p.history.branch(branchId)!, command: CommandKey = { principal: ENGINE, key: job.workKey, digest: job.workKey };
     const r = p.history.commit({ branchId, expectedHead: b.head, eventId: p.ids.next(), body, actorId: null, now: p.clock.now().toISOString(), command, announce: p.history.currentBranch(storyId).id === branchId, ...extra });
     if (r.kind === 'committed') {

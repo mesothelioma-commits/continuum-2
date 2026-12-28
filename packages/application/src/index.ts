@@ -424,7 +424,7 @@ function afterWork(p: Ports, storyId: string, h: ReturnType<typeof parseHead>): 
     const b = p.history.currentBranch(storyId);
     if (!h || h.branchId !== b.id || h.seq >= b.head) return h;
     const since = p.history.events(b.id).filter(e => e.seq > h.seq);
-    return since.every(e => (e.body.type === 'module' && e.body.work !== undefined) || (e.body.type === 'event.corrected' && e.body.revision !== undefined)) ? { ...h, seq: b.head } : h;
+    return since.every(e => ((e.body.type === 'module' || e.body.type === 'event.undone') && e.body.work !== undefined) || (e.body.type === 'event.corrected' && e.body.revision !== undefined)) ? { ...h, seq: b.head } : h;
 }
 
 export type TurnStatusResult = { kind: 'not-found' } | ({ kind: 'turn' } & TurnState);
@@ -451,3 +451,5 @@ export { afterTurn, stage, type Staged } from './stage.ts';
 export * from './reviews.ts';
 export { aiSettings, notesOf, readKey, sceneAt } from './scene.ts';
 export * from './worker.ts';
+export * from './worlds.ts';
+export * from './living.ts';

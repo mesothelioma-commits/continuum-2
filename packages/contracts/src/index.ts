@@ -195,3 +195,19 @@ export type AiView = z.infer<typeof AiView>;
 export type WorkView = { key: string; what: string; state: 'waiting' | 'running' | 'done' | 'failed' | 'unknown' | 'cancelled'; why: string | null; tries: number; due: string | null; updatedAt: string; account: boolean };
 /** A turn's account of itself: what the model was given and what was left out or kept back, each step, each edit. */
 export type TurnTrace = { key: string; createdAt: string; trace: unknown };
+
+// ---- Shared worlds (P09.3) ---------------------------------------------------------------------------------------
+
+export const WorldName = z.string().trim().min(1).max(120);
+export const NewWorld = z.strictObject({ name: WorldName });
+export const PauseWorld = z.strictObject({ paused: z.boolean() });
+const Revision = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+/** `writer`: the name other stories see for this one (none: they are told only that it was another story). */
+export const JoinWorld = z.strictObject({
+    worldId: Id, mode: z.enum(['shared', 'readonly', 'alternate']), writer: WorldName.nullable().default(null),
+    /** What it publishes: from now on, or everything public since it began. */
+    from: z.enum(['now', 'start']).default('now'), atRev: Revision.optional(),
+});
+export const LeaveWorld = z.strictObject({ takeBack: z.boolean().default(false) });
+export const MergeWorld = z.strictObject({ expectedHead: Head, revision: Revision, settle: z.record(z.string().max(400), z.enum(['mine', 'theirs'])).default({}) });
+export type WorldSummary = { id: string; name: string; revision: number; paused: boolean; createdAt: string };

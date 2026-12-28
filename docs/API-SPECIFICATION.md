@@ -75,6 +75,16 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/ai, PUT /stories/{id}/ai | the settings | How the story's AI works (reading replies, checking, background work, reply length and so on) and how many replies are unread. Members read, the owner changes |
 | GET /stories/{id}/quality | | How the last replies have been written: length against the wish, questions at the end, repeated openings, the last ten against the last thirty; `trend` is null below ten |
 | GET /modules | | Every module version this build can run, and the base bundle |
+| GET, POST /worlds | `name` | The account's own shared worlds; a new one |
+| GET /worlds/{id} | `?rev=` | The world at a revision (its newest if not given): facts, who holds each scarce thing, claims that lost. Its owner only (404 to others). The same revision always answers the same |
+| POST /worlds/{id}/pause | `paused` | Stops or resumes all exchange between its stories |
+| GET /stories/{id}/world | | Which world, mode and name; for the owner also what was taken, what waits and why, what lies ahead, what was published, claims that lost |
+| PUT /stories/{id}/world | `worldId`, `mode` (shared, readonly, alternate), `writer`, `from` (now, start), `atRev` | Joins the current branch to a world, or changes how. Owner only |
+| POST /stories/{id}/world/leave | `takeBack` | Leaves; with `takeBack`, what it published is withdrawn |
+| GET /stories/{id}/world/merge | | What bringing an alternate timeline back would do, with every conflict |
+| POST /stories/{id}/world/merge | `expectedHead`, `revision`, `settle` (what it is about: mine or theirs) | Merges exactly as previewed; 409 if the story or the world moved, 422 naming what is not settled |
+| GET /stories/{id}/city | | What is public in town in this story: happenings, news, closures, calendar, claims |
+| GET /stories/{id}/plans | | Each person's goals with their options and why not, what was asked, what clashes. Owner only (422 to players) |
 
 Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).
 

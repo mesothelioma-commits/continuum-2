@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type {
     Accounts, AccountRecord, AttemptStatus, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
+    Worlds, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
     AiSettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
     PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState,
@@ -40,6 +41,7 @@ export type Store = StorageProbe & Readonly<{
     direction: Direction;
     admins: Admins & { set(accountId: string, admin: boolean): boolean };
     models: ModelStore;
+    worlds: Worlds;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
     migrate(now: Date): number[];
     version(): number;
@@ -206,11 +208,74 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             randomUUID(), j.workKey, j.kind, branchId, JSON.stringify(j.payload), due, now, now);
     };
 
+    const memberOf = (r: Row | undefined): WorldMember | null => r ? {
+        branchId: String(r['branch_id']), storyId: String(r['story_id']), worldId: String(r['world_id']), mode: r['mode'] as WorldMode, atRev: r['at_rev'] === null ? null : Number(r['at_rev']), writer: r['writer'] === null ? null : String(r['writer']),
+        sinceSeq: Number(r['since_seq']), publishedSeq: Number(r['published_seq']), syncedSeq: Number(r['synced_seq']), readRev: Number(r['read_rev']), choices: JSON.parse(String(r['choices'])) as WorldChoices, joinedAt: String(r['joined_at']),
+    } : null;
+    const putMember = (m: WorldMember) => {
+        run(`INSERT INTO world_members (branch_id, story_id, world_id, mode, at_rev, writer, since_seq, published_seq, synced_seq, read_rev, choices, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(branch_id) DO UPDATE SET world_id = excluded.world_id, mode = excluded.mode, at_rev = excluded.at_rev, writer = excluded.writer, since_seq = excluded.since_seq,
+            published_seq = excluded.published_seq, synced_seq = excluded.synced_seq, read_rev = excluded.read_rev, choices = excluded.choices, joined_at = excluded.joined_at`,
+            m.branchId, m.storyId, m.worldId, m.mode, m.atRev, m.writer, m.sinceSeq, m.publishedSeq, m.syncedSeq, m.readRev, JSON.stringify(m.choices), m.joinedAt);
+    };
+    const putAck = (branchId: string, seq: number, rev: number) => { run('INSERT INTO world_acks (branch_id, seq, rev) VALUES (?, ?, ?) ON CONFLICT(branch_id, seq) DO NOTHING', branchId, seq, rev); };
+    /** What a branch had read of its world by `seq`, its own history or its parents'. */
+    const ackAt = (branchId: string, seq: number): number => {
+        for (const part of lineage(branchId, seq)) {
+            const r = one('SELECT rev FROM world_acks WHERE branch_id = ? AND seq <= ? ORDER BY seq DESC LIMIT 1', part.id, part.upTo);
+            if (r) return Number(r['rev']);
+        }
+        return 0;
+    };
+    const worldOf = (r: Row | undefined): WorldRecord | null => r ? { id: String(r['id']), name: String(r['name']), ownerId: String(r['owner_id']), revision: Number(r['revision']), paused: Number(r['paused']) === 1, createdAt: String(r['created_at']) } : null;
+    const entryOf = (r: Row): WorldEntry => ({
+        rev: Number(r['rev']), id: String(r['id']), kind: r['kind'] as WorldEntry['kind'], storyId: String(r['story_id']), branchId: String(r['branch_id']), writer: r['writer'] === null ? null : String(r['writer']),
+        eventId: String(r['event_id']), slot: String(r['slot']), at: String(r['at']), op: r['body'] === null ? null : JSON.parse(String(r['body'])) as WorldEntry['op'], text: String(r['text']),
+        entity: r['entity'] === null ? null : String(r['entity']), audience: r['audience'] === null ? null : String(r['audience']), deps: JSON.parse(String(r['deps'])) as number[],
+        previous: r['previous'] === null ? null : Number(r['previous']), conflict: r['conflict'] === null ? null : Number(r['conflict']), recordedAt: String(r['recorded_at']),
+    });
+    const worlds: Worlds = {
+        create: w => { run('INSERT INTO worlds (id, name, owner_id, created_at) VALUES (?, ?, ?, ?)', w.id, w.name, w.ownerId, w.createdAt); },
+        get: id => worldOf(one('SELECT * FROM worlds WHERE id = ?', id)),
+        listFor: accountId => all('SELECT * FROM worlds WHERE owner_id = ? ORDER BY created_at, id', accountId).map(r => worldOf(r)!),
+        pause: (id, paused) => tx(() => {
+            run('UPDATE worlds SET paused = ? WHERE id = ?', paused ? 1 : 0, id);
+            if (!paused) run("UPDATE world_members SET published_seq = since_seq, synced_seq = -1 WHERE world_id = ? AND mode = 'shared'", id);
+        }),
+        member: branchId => memberOf(one('SELECT * FROM world_members WHERE branch_id = ?', branchId)),
+        members: worldId => all('SELECT * FROM world_members WHERE world_id = ? ORDER BY joined_at, branch_id', worldId).map(r => memberOf(r)!),
+        save: m => tx(() => putMember(m)),
+        leave: branchId => { run('DELETE FROM world_members WHERE branch_id = ?', branchId); },
+        log: (worldId, upTo) => all('SELECT * FROM world_log WHERE world_id = ? AND rev <= ? ORDER BY rev', worldId, upTo ?? Number.MAX_SAFE_INTEGER).map(entryOf),
+        publish: c => tx(() => {
+            const w = worlds.get(c.worldId);
+            if (!w || w.revision !== c.expectedRev || w.paused) return null;
+            let rev = w.revision;
+            for (const x of c.rows) {
+                rev++;
+                run('INSERT INTO world_log (world_id, rev, id, kind, story_id, branch_id, writer, event_id, slot, at, body, text, entity, audience, deps, previous, conflict, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    c.worldId, rev, x.id, x.kind, x.storyId, x.branchId, x.writer, x.eventId, x.slot, x.at, x.op ? JSON.stringify(x.op) : null, x.text, x.entity, x.audience, JSON.stringify(x.deps), x.previous, x.conflict, x.recordedAt);
+            }
+            if (rev !== w.revision) run('UPDATE worlds SET revision = ? WHERE id = ?', rev, w.id);
+            run('UPDATE world_members SET published_seq = ? WHERE branch_id = ?', c.publishedSeq, c.branchId);
+            return rev;
+        }),
+        ack: putAck,
+        behind: () => all(`SELECT m.branch_id FROM world_members m JOIN branches b ON b.id = m.branch_id JOIN story_current s ON s.branch_id = b.id JOIN worlds w ON w.id = m.world_id
+            WHERE w.paused = 0 AND (b.head <> m.synced_seq OR (m.mode <> 'alternate' AND w.revision <> m.read_rev)) ORDER BY m.joined_at, m.branch_id`).map(r => String(r['branch_id'])),
+    };
+
     const forkIn = (sourceId: string, atSeq: number, newId: string, now: string): BranchRecord => {
         const src = getBranch(sourceId);
         if (!src) throw new Error('unknown branch');
         if (!Number.isInteger(atSeq) || atSeq < 0 || atSeq > src.head) throw new Error('fork point outside the branch');
         run('INSERT INTO branches (id, story_id, parent_id, fork_seq, head, created_at) VALUES (?, ?, ?, ?, ?, ?)', newId, src.storyId, src.id, atSeq, atSeq, now);
+        // A fork of a story in a shared world goes its own way: it keeps the world as its story knew it at that point.
+        const m = memberOf(one('SELECT * FROM world_members WHERE branch_id = ?', src.id));
+        if (m) {
+            const known = atSeq === src.head ? m.readRev : ackAt(src.id, atSeq), atRev = m.mode === 'alternate' ? Math.min(m.atRev!, known) : known;
+            putMember({ ...m, branchId: newId, mode: 'alternate', atRev, sinceSeq: atSeq, publishedSeq: atSeq, syncedSeq: atSeq, readRev: atRev, joinedAt: now });
+        }
         return getBranch(newId)!;
     };
 
@@ -456,7 +521,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, accounts, sessions, stories, history, turns, jobs, direction, admins, models, version,
+        file, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -513,5 +578,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, ids, clock };
+    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

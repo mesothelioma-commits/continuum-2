@@ -5,6 +5,7 @@ import { REDUCER_VERSION, canonical, plan, validate, InvalidEvent, type Context,
 import { CATALOG } from '@cn2/modules';
 import type { BranchRecord, CommandKey, Commit, Ports, StoredEvent } from './ports.ts';
 import { stateAt, CHECKPOINT_EVERY } from './state.ts';
+import { heldElsewhere } from './world-log.ts';
 
 /**
  * The version a page sees and names when it writes: the branch's sequence and the branch itself, `s<seq>@<branch>`
@@ -113,6 +114,9 @@ export function maybeCheckpoint(p: Ports, branchId: string, seq: number) {
 /** Plan a batch of module operations at the branch's head, as the given role (P05.2). */
 export function planAtHead(p: Ports, branchId: string, ops: unknown, role: Role) {
     const s = stateAt(p, branchId);
-    return plan(CATALOG, s.bundle, s.world, { ops, role, actorId: null, newId: () => p.ids.next() });
+    const r = plan(CATALOG, s.bundle, s.world, { ops, role, actorId: null, newId: () => p.ids.next() });
+    // Something scarce that another story of the same world holds is refused here, before this story builds on it (P09.3).
+    const held = r.ok ? heldElsewhere(p, branchId, r.events) : null;
+    return held ? { ok: false as const, errors: [{ code: 'refused' as const, index: 0, field: 'payload.resource', message: held }] } : r;
 }
 

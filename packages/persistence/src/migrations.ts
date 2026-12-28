@@ -176,4 +176,31 @@ CREATE TABLE traces (
 CREATE INDEX traces_created ON traces(created_at);
 CREATE TABLE story_settings (story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, body TEXT NOT NULL) STRICT;
 ` },
+    {
+        // P09.3: worlds several stories are set in. What stories publish is an append-only log, one revision a row: a
+        // withdrawal is a row that names the row it takes back, so the world as it was at any revision can always be read.
+        // A story's branch joins a world with a mode; world_acks says what a branch had read at each point of its own
+        // history, so a fork sees the world as its story knew it there.
+        id: 9, name: 'shared worlds', sql: `
+CREATE TABLE worlds (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, owner_id TEXT NOT NULL REFERENCES accounts(id), revision INTEGER NOT NULL DEFAULT 0,
+  paused INTEGER NOT NULL DEFAULT 0 CHECK (paused IN (0, 1)), created_at TEXT NOT NULL) STRICT;
+CREATE TABLE world_members (
+  branch_id TEXT PRIMARY KEY REFERENCES branches(id) ON DELETE CASCADE, story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+  world_id TEXT NOT NULL REFERENCES worlds(id), mode TEXT NOT NULL CHECK (mode IN ('shared', 'readonly', 'alternate')),
+  at_rev INTEGER, writer TEXT, since_seq INTEGER NOT NULL, published_seq INTEGER NOT NULL, synced_seq INTEGER NOT NULL, read_rev INTEGER NOT NULL,
+  choices TEXT NOT NULL DEFAULT '{}', joined_at TEXT NOT NULL, CHECK (mode <> 'alternate' OR at_rev IS NOT NULL)) STRICT;
+CREATE INDEX world_members_world ON world_members(world_id);
+CREATE TABLE world_acks (
+  branch_id TEXT NOT NULL REFERENCES branches(id) ON DELETE CASCADE, seq INTEGER NOT NULL, rev INTEGER NOT NULL, PRIMARY KEY (branch_id, seq)) STRICT;
+CREATE TABLE world_log (
+  world_id TEXT NOT NULL REFERENCES worlds(id), rev INTEGER NOT NULL, id TEXT NOT NULL UNIQUE, kind TEXT NOT NULL CHECK (kind IN ('fact', 'withdrawal')),
+  story_id TEXT NOT NULL, branch_id TEXT NOT NULL, writer TEXT, event_id TEXT NOT NULL, slot TEXT NOT NULL, at TEXT NOT NULL,
+  body TEXT, text TEXT NOT NULL, entity TEXT, audience TEXT, deps TEXT NOT NULL DEFAULT '[]', previous INTEGER, conflict INTEGER, recorded_at TEXT NOT NULL,
+  PRIMARY KEY (world_id, rev), CHECK (kind = 'fact' OR previous IS NOT NULL)) STRICT;
+CREATE INDEX world_log_origin ON world_log(world_id, event_id);
+CREATE TRIGGER world_log_immutable BEFORE UPDATE ON world_log BEGIN SELECT RAISE(ABORT, 'what was published is never rewritten'); END;
+CREATE TRIGGER world_log_undeletable BEFORE DELETE ON world_log WHEN (SELECT COUNT(*) FROM worlds WHERE id = OLD.world_id) > 0
+  BEGIN SELECT RAISE(ABORT, 'what was published is never deleted'); END;
+` },
 ];

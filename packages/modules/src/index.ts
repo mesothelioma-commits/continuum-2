@@ -116,3 +116,4 @@ export function worldView(state: State): WorldView {
     return { minute: sel<number>('clock', 'now'), entities: [...actors, ...items], places };
 }
 export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';
+export { PUBLIC_KINDS, publicParts, serviceListings, type Ask, type PublicPart } from './public.ts';

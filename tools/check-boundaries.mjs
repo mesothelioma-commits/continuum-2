@@ -33,7 +33,7 @@ for (const f of ['packages/core/src', 'packages/modules/src'].flatMap(d => files
 //    also be a folder (packages/modules/src/media/): its files import each other, and from the folder above only the
 //    shared helpers. prompt.ts reads the whole catalog, as index.ts does: it may import modules, and no module may
 //    import it.
-const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'when.ts', 'words.ts', 'forgotten.ts', 'sight.ts', 'willing.ts', 'planning.ts', 'anatomy.ts', 'index.ts', 'reference.ts']);
+const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'when.ts', 'words.ts', 'forgotten.ts', 'sight.ts', 'willing.ts', 'planning.ts', 'public.ts', 'anatomy.ts', 'index.ts', 'reference.ts']);
 const SRC = join(ROOT, 'packages/modules/src');
 for (const f of files(SRC)) {
     const name = f.split(/[\\/]/).pop();

@@ -236,4 +236,59 @@ export interface Jobs {
  */
 export type Derivation = Readonly<{ workKey: string; kind: string; branchId: string; ofSeq: number; text: string; sourceRevision: string | null }>;
 
-export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+// ---- Shared worlds (P09.3) --------------------------------------------------------------------------------------
+
+export type WorldRecord = Readonly<{ id: string; name: string; ownerId: string; revision: number; paused: boolean; createdAt: string }>;
+/**
+ * shared: reads what others publish as its clock reaches it, and publishes. readonly: reads what other stories publish,
+ * publishes nothing. alternate: reads the world as it was at `atRev`, publishes nothing (a fork, or a copy to try things in).
+ */
+export type WorldMode = 'shared' | 'readonly' | 'alternate';
+/** What a person settled when a timeline was merged: publications not to take, and its own not to publish (event:slot). */
+export type WorldChoices = Readonly<{ declined?: readonly string[]; withheld?: readonly string[]; /** Told to the owner once: rows of the log. */ told?: readonly string[] }>;
+export type WorldMember = Readonly<{
+    branchId: string; storyId: string; worldId: string; mode: WorldMode; atRev: number | null;
+    /** The name other stories see, or null: they see none. */
+    writer: string | null;
+    /** Nothing up to `sinceSeq` is published. Everything up to `publishedSeq` was looked at. At `syncedSeq` the world had been read up to `readRev`. */
+    sinceSeq: number; publishedSeq: number; syncedSeq: number; readRev: number;
+    choices: WorldChoices; joinedAt: string;
+}>;
+/** One row of a world's log. A withdrawal names the row it takes back in `previous`; a fact that replaces one names it too. */
+export type WorldEntry = Readonly<{
+    rev: number; id: string; kind: 'fact' | 'withdrawal'; storyId: string; branchId: string; writer: string | null;
+    /** Where it came from: the story's event, and which part of it. */
+    eventId: string; slot: string;
+    /** When it happened, by the clock of the story it happened in. */
+    at: string; op: Operation | null; text: string; entity: string | null;
+    /** The one story it is for, or null: everyone in the world. */
+    audience: string | null;
+    /** Revisions that must have arrived first. */
+    deps: readonly number[]; previous: number | null;
+    /** A claim that lost: the revision of the claim that holds the thing. */
+    conflict: number | null; recordedAt: string;
+}>;
+export interface Worlds {
+    create(w: Omit<WorldRecord, 'revision' | 'paused'>): void;
+    get(id: string): WorldRecord | null;
+    listFor(accountId: string): WorldRecord[];
+    /** Pausing stops all exchange. Resuming has every shared member look at its whole history again: nothing is published twice. */
+    pause(id: string, paused: boolean): void;
+    member(branchId: string): WorldMember | null;
+    members(worldId: string): WorldMember[];
+    save(m: WorldMember): void;
+    leave(branchId: string): void;
+    /** Oldest first, up to `upTo` (default: all). */
+    log(worldId: string, upTo?: number): WorldEntry[];
+    /**
+     * Adds rows at a checked head, all or none, with the writer's watermark: null, and nothing written, if the world has
+     * moved on from `expectedRev`. Revisions are given in order from there.
+     */
+    publish(c: Readonly<{ worldId: string; expectedRev: number; rows: ReadonlyArray<Omit<WorldEntry, 'rev'>>; branchId: string; publishedSeq: number }>): number | null;
+    /** What a branch had read when it came to a point of its own history (the first time counts). */
+    ack(branchId: string, seq: number, rev: number): void;
+    /** Current branches with something to publish or to read, in worlds that are not paused. */
+    behind(): string[];
+}
+
+export type Ports = Readonly<{ worlds: Worlds;  accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

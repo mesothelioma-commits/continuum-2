@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { openStore, portsOf, SCHEMA_VERSION } from '@cn2/persistence';
-import { CATALOG, directorHandlers, handlers, settleUnknown, workOnce } from '@cn2/application';
+import { CATALOG, directorHandlers, handlers, settleUnknown, syncWorlds, workOnce } from '@cn2/application';
 import { director, gateway, mockProvider, pick } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
 import { buildApp } from './app.ts';
@@ -58,10 +58,20 @@ async function drain(line: (typeof lines)[number]) {
     catch (e) { console.error('worker:', e instanceof Error ? e.message : e); }
     finally { line.busy = false; }
 }
+// Stories that share a world: publish what is new, take what each story's clock has reached (P09.3).
+let sharing = false;
+async function share() {
+    if (sharing || workerStop.signal.aborted) return;
+    sharing = true;
+    try { if (await syncWorlds(ports, hub.publish, workerStop.signal)) setTimeout(wake, 0); }
+    catch (e) { if (!workerStop.signal.aborted) console.error('worlds:', e instanceof Error ? e.message : e); }
+    finally { sharing = false; }
+}
 function wake() {
     if (workerStop.signal.aborted) return;
     try { settleUnknown(ports); } catch (e) { console.error('worker:', e instanceof Error ? e.message : e); }
     for (const line of lines) void drain(line);
+    void share();
 }
 const tick = setInterval(wake, 5_000);
 

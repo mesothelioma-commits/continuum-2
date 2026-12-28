@@ -21,7 +21,9 @@ export type BundleAction = 'install' | 'update' | 'disable' | 'rollback' | 'set'
 export type EventBody =
     | { type: 'world'; ops: WorldOp[] }
     /** `work`: the background role that proposed it (P08.4); without it, a person did. */
-    | { type: 'module'; ops: Operation[]; events: ModuleEvent[]; work?: string }
+    | { type: 'module'; ops: Operation[]; events: ModuleEvent[]; work?: string;
+        /** What another story of the same world published, taken by this event (P09.3): `kept` says why it changed nothing. */
+        took?: { id: string; rev: number; kept?: string } }
     | { type: 'modules.changed'; action: BundleAction; bundle: Array<{ id: string; version: string; settings?: unknown }> }
     | { type: 'turn.committed'; attemptId: string; player: { occurrence: string; revision: string }; reply: { occurrence: string; revision: string };
         /** What the reply changed (P08.3), committed with its text: undone, redone and replaced together with it. */
@@ -30,7 +32,8 @@ export type EventBody =
         tracked?: false }
     | { type: 'revision.added'; occurrence: string; revision: string }
     | { type: 'occurrence.deleted'; occurrence: string }
-    | { type: 'event.undone'; seq: number }
+    /** `work`: the engine takes back what it had done (a publication that was withdrawn), not a person. */
+    | { type: 'event.undone'; seq: number; work?: string }
     /** A replacement for what an earlier world or module event, or a turn, changed (a turn keeps its lines): `events` (P05) or, in older histories, legacy `ops`. */
     | { type: 'event.corrected'; seq: number; ops?: WorldOp[]; operations?: Operation[]; events?: ModuleEvent[];
         /** For a turn: the player and reply revisions its effects were read from (`<player>|<reply>`). */
