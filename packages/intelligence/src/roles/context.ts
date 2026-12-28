@@ -12,10 +12,11 @@ import { narratorRules, type CharacterNote } from './core.ts';
 import { readingLines, type Reading } from './intent.ts';
 
 export type Room = Readonly<{ contextTokens: number; maxOutput: number }>;
+const MARGIN = 0.94;
 /** Tokens kept for the reply, and a margin for a provider that counts differently from our estimate. */
 export function budgetOf(room: Room, words: readonly [number, number]): { reply: number; prompt: number } {
     const reply = Math.min(room.maxOutput, Math.max(400, Math.ceil(words[1] * 2.2)), Math.floor(room.contextTokens / 2));
-    return { reply, prompt: Math.floor((room.contextTokens - reply) * 0.94) };
+    return { reply, prompt: Math.floor((room.contextTokens - reply) * MARGIN) };
 }
 
 export type Composed =
@@ -102,7 +103,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         contextTokens: room.contextTokens, reply, used,
         entries: [...items.map((it): ContextEntry => ({ id: it.id, section: it.group, tokens: it.tokens, status: taken.has(it) ? 'included' : 'omitted', why: taken.has(it) ? (it.must ? 'always given' : why.get(it.id) ?? 'it fits') : 'no room left' })), ...entries],
     });
-    if (used > prompt) return { ok: false, need: used + reply, have: room.contextTokens, manifest: manifest() };
+    if (used > prompt) return { ok: false, need: Math.ceil((used + 1) / MARGIN) + reply, have: room.contextTokens, manifest: manifest() };
 
     // 6. The talk just before, then the rest by worth; older talk takes at most half of what is left, then what no one else needs.
     const lines = scene.lines.filter(l => l.text.trim()), kept: number[] = [];

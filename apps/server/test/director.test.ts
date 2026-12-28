@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { TRIES, applyReview, askToRead, directorHandlers, dismissReview, forkStory, handlers, keepDraft, openReviews, previewReview, readTrace, restoreRevision, saveAi, settleUnknown, stateAt, turnStatus, undoEvent, workOnce, AI_DEFAULTS } from '@cn2/application';
+import { TRIES, applyReview, askToRead, correctEvent, directorHandlers, dismissReview, forkStory, handlers, keepDraft, openReviews, previewReview, readTrace, restoreRevision, saveAi, settleUnknown, stateAt, turnStatus, undoEvent, workOnce, AI_DEFAULTS } from '@cn2/application';
 import { callError, scripted, timeEdits, undoEdits } from '@cn2/intelligence';
 import { openStore, portsOf } from '@cn2/persistence';
 import { ALEX, id, op, mk, nowOf, FILE, type Op, read, NOTHING, wait, setup, BLAIR } from './play.ts';
@@ -259,6 +259,21 @@ test('LLM-501, ST-303, ST-404: what was read from words since changed touches ne
     assert.equal(e.now().slice(0, 16), '2026-03-02T15:01');
     assert.deepEqual(e.reviews(), []);
     assert.equal(e.unread(), 0, 'the new words were read instead');
+});
+
+test('LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it', async () => {
+    let go = () => {}, started = () => {};
+    const gate = new Promise<void>(r => { go = r; }), begun = new Promise<void>(r => { started = r; });
+    const e = setup({ narrate: { text: 'They wait an hour.' }, extract: (_r, n) => { if (n === 0) return { text: 'no idea' }; started(); return { ...read(wait(60, 'They wait')), after: gate }; } });
+    await e.turn('We wait.');
+    const seq = e.p.history.events(e.view().branch.id).findLast(x => x.body.type === 'turn.committed')!.seq, working = e.work();
+    await begun;
+    const c = correctEvent(e.ctx(), e.p, e.story, { ...e.cmd(), seq, ops: [op('clock.advance', { minutes: 5 })] }, e.publish);
+    assert.equal(c.kind, 'committed', JSON.stringify(c));
+    go();
+    await working;
+    assert.equal(e.now().slice(0, 16), '2026-03-02T15:06');
+    assert.deepEqual(e.reviews(), []);
 });
 
 test('ST-202: a fork reads its own copy of an unread reply, and the parent keeps its own', async () => {

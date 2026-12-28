@@ -30,6 +30,15 @@ RECORDS = 'packages/intelligence/src/memory/records.ts'
 VIEW = 'packages/intelligence/src/memory/view.ts'
 RETR = 'packages/intelligence/src/memory/retrieve.ts'
 CONS = 'packages/intelligence/src/memory/consolidate.ts'
+SIGNALS = 'packages/intelligence/src/gateway/signals.ts'
+GATEWAY = 'packages/intelligence/src/gateway/gateway.ts'
+RCTX = 'packages/intelligence/src/roles/context.ts'
+RCORE = 'packages/intelligence/src/roles/core.ts'
+TRACK = 'packages/application/src/tracking.ts'
+STAGE = 'packages/application/src/stage.ts'
+WORK = 'packages/application/src/work.ts'
+SCENE = 'packages/application/src/scene.ts'
+HISTORY = 'packages/core/src/history.ts'
 
 MUTANTS = [
     ('a module may write another module\'s state', CORE, "if (moduleOf(ev.type) !== id || !a.def.events[ev.type])", "if (!rt.active.get(moduleOf(ev.type))?.def.events[ev.type])"),
@@ -65,7 +74,8 @@ MUTANTS = [
     # P07: memory and knowledge
     ('p07 a forgotten fact leaves no fingerprint', FORGOT, "if (ch.before !== null && (ch.after === null || correctsByHand)) extra.push(", "if (false) extra.push("),
     ('p07 the model may bring forgotten words back', FORGOT, "if (!MAY_RESTORE.includes(c.role)) return goneRefusal(field, g);", "if (false) return goneRefusal(field, g);"),
-    ('p07 an undone event leaves its record', RECORDS, "if (undone.has(e.seq) || e.body.type === 'event.undone'", "if (e.body.type === 'event.undone'"),
+    # Moved with asItStands to core (P08.3); the bug planted is the same.
+    ('p07 an undone event leaves its record', HISTORY, "if (undone.has(e.seq) || e.body.type === 'event.undone'", "if (e.body.type === 'event.undone'"),
     ('p07 a changed citation still holds', RECORDS, "return cited.filter(c => store.records.get(c.id)?.fingerprint !== c.fingerprint);", "return cited.filter(c => !store.records.has(c.id));"),
     ('p07 anyone may be shown a belief', VIEW, "if (r.kind === 'belief') return r.knower === viewer.id;", "if (r.kind === 'belief') return true;"),
     ('p07 the story memories in a character view', VIEW, "if (r.audience === 'story') return false;", "if (r.audience === 'story') return true;"),
@@ -77,6 +87,23 @@ MUTANTS = [
     ('p07 sight ignores the dark', SIGHT, "    if (light === 'dark') return false;\n    if (zone === 'any') return true;", "    if (zone === 'any') return true;"),
     ('p07 an overhearer is recorded as seeing', SENSES, "if (hears) learners.push({ who: x.id, how: 'overheard' });", "if (hears) learners.push({ who: x.id, how: 'saw' });"),
     ('p07 a hand feels a tattoo', SENSES, "|| !showsNow(c.read, f) || VISUAL_ONLY.test(f.name)) continue;", "|| !showsNow(c.read, f)) continue;"),
+    # P08: the AI gateway, context, tracking and background work.
+    ('p08a a claim of stop beats evidence of a cut', SIGNALS, "for (const want of ['filter', 'length', 'incomplete'] as const) {", "for (const want of [] as Finish[]) {"),
+    ('p08a a stream without its end marker is whole', SIGNALS, "finish: stop && ended && !damaged ? 'stop'", "finish: stop && !damaged ? 'stop'"),
+    ('p08a a request that may have been billed is retried', GATEWAY, "if (taken || !NEVER_REACHED.has(code)) {", "if (taken) {"),
+    ('p08a a call past the limit is sent', GATEWAY, "        if (!r.ok) {\n", "        if (!r.ok && r.why === 'unpriced') {\n"),
+    ('p08b the newest message is not counted in the room', RCTX, "estimateTokens(rules) + estimateTokens(scene.player) + 40", "estimateTokens(rules) + 40"),
+    ('p08b what must be given can be trimmed', RCTX, "for (const it of items) if (it.must) take(it, true);", "for (const it of items) if (it.must) take(it);"),
+    ('p08b a secret left out once is no longer a secret', RCTX, "secrets.push({ id, text: l.text });\n        if (opts.without", "if (!opts.without?.has(id)) secrets.push({ id, text: l.text });\n        if (opts.without"),
+    ('p08b a correction may only delete', RCORE, "if (!after.trim()) return 'it only deletes';", ""),
+    ('p08c a refused change is not told to anyone', STAGE, "refused.push({ kind: 'held', why: `The story refused this: ${r.why}`, quote: c.quote, ops: [c.op], cites: [] }); continue;", "continue;"),
+    ('p08c a partly refused second reading replaces the first', TRACK, "if (had && staged.refused.length) return giveUp(", "if (false) return giveUp("),
+    ('p08c a later reply is read before an earlier one', TRACK, "        if (first) return { defer: { until: later(p, 5),", "        if (false && first) return { defer: { until: later(p, 5),"),
+    ('p08c a changed reply is written over by an old reading', TRACK, "if (!then.turn || then.turn.from !== turn.from) return {", "if (!then.turn) return {"),
+    ('p08d work may change what it is not allowed to', WORK, "if (!may.kinds.includes(o.kind)) {", "if (false) {"),
+    ('p08d work for an undone reply is written', WORK, "        const then = look(), turn = then.turn;\n", "        const then = look(), turn = then.turn ?? source;\n"),
+    ('p08d work is written while a reply runs', TRACK, "    while (p.turns.running(storyId)) {", "    while (false as boolean) {"),
+    ('p08d a note outlives the lines it was written from', SCENE, "if (n.covers.every(r => active.has(r))) out.push(", "out.push("),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']
