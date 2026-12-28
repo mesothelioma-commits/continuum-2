@@ -1,0 +1,1823 @@
+{
+  "family": "shoot",
+  "ops": [
+    "shoot.plan",
+    "shoot.start",
+    "shoot.beat",
+    "shoot.mark",
+    "shoot.retake",
+    "shoot.ooc",
+    "shoot.offscript",
+    "shoot.wrap",
+    "shoot.edit",
+    "shoot.concept",
+    "shoot.scoring",
+    "shoot.drop"
+  ],
+  "scenarios": [
+    {
+      "name": "planned, filmed beat by beat, wrapped and edited",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Bedroom",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ola",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ola"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Ola",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Phone",
+            "carriedBy": "Sam",
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Phone",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "skill.set",
+            "who": "Ola",
+            "skill": "Camerawork",
+            "level": 70
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.set",
+              "schema": 1,
+              "payload": {
+                "who": "Ola",
+                "skill": "Camerawork",
+                "level": 70
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "skill.set",
+            "who": "Robin",
+            "skill": "editing",
+            "level": 45
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "skill": "editing",
+                "level": 45
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.concept",
+            "id": "cook-along",
+            "name": "Cook-along"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootConcept",
+              "schema": 1,
+              "payload": {
+                "id": "cook-along",
+                "name": "Cook-along"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.concept",
+            "id": " ",
+            "name": "Cook-along"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootConcept",
+              "schema": 1,
+              "payload": {
+                "id": " ",
+                "name": "Cook-along"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.concept",
+            "id": "cook-along",
+            "name": " "
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootConcept",
+              "schema": 1,
+              "payload": {
+                "id": "cook-along",
+                "name": " "
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.concept",
+            "id": "cook-along",
+            "name": "Cook-along",
+            "length": "long"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootConcept",
+              "schema": 1,
+              "payload": {
+                "id": "cook-along",
+                "name": "Cook-along",
+                "length": "long"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.concept",
+            "id": "Morning Light!",
+            "name": "Morning light",
+            "describe": "{a} and {b} start the day slowly",
+            "beats": [
+              "{a} wakes {b}",
+              {
+                "text": "coffee in bed",
+                "minutes": 4,
+                "angle": "close"
+              },
+              "{b} opens the curtains"
+            ],
+            "length": 15,
+            "wardrobe": "soft cotton",
+            "props": "two mugs",
+            "cast": 2,
+            "weights": {
+              "light": 3,
+              "beats": 2,
+              "editing": 1
+            },
+            "tags": [
+              "Cozy",
+              "morning"
+            ],
+            "group": "Everyday"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootConcept",
+              "schema": 1,
+              "payload": {
+                "id": "Morning Light!",
+                "name": "Morning light",
+                "describe": "{a} and {b} start the day slowly",
+                "beats": [
+                  "{a} wakes {b}",
+                  {
+                    "text": "coffee in bed",
+                    "minutes": 4,
+                    "angle": "close"
+                  },
+                  "{b} opens the curtains"
+                ],
+                "length": 15,
+                "wardrobe": "soft cotton",
+                "props": "two mugs",
+                "cast": 2,
+                "weights": {
+                  "light": 3,
+                  "beats": 2,
+                  "editing": 1
+                },
+                "tags": [
+                  "Cozy",
+                  "morning"
+                ],
+                "group": "Everyday"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.concept",
+            "id": "gone",
+            "name": "Gone soon"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootConcept",
+              "schema": 1,
+              "payload": {
+                "id": "gone",
+                "name": "Gone soon"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.concept",
+            "id": "gone",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootConcept",
+              "schema": 1,
+              "payload": {
+                "id": "gone",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.scoring",
+            "weights": {
+              "light": 1
+            }
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootScoring",
+              "schema": 1,
+              "payload": {
+                "weights": {
+                  "light": 1
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.scoring",
+            "weights": {
+              "light": 0,
+              "nonsense": 3
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootScoring",
+              "schema": 1,
+              "payload": {
+                "weights": {
+                  "light": 0,
+                  "nonsense": 3
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.scoring",
+            "weights": {
+              "light": 2,
+              "angles": 1,
+              "beats": 2,
+              "moments": 1,
+              "retakes": 1,
+              "editing": 2,
+              "thumb": 1
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootScoring",
+              "schema": 1,
+              "payload": {
+                "weights": {
+                  "light": 2,
+                  "angles": 1,
+                  "beats": 2,
+                  "moments": 1,
+                  "retakes": 1,
+                  "editing": 2,
+                  "thumb": 1
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.scoring"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootScoring",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "note": "back to the defaults",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": " "
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": " "
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Quick one",
+            "length": "a while"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Quick one",
+                "length": "a while"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Quick one",
+            "room": "Attic"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Quick one",
+                "room": "Attic"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Quick one",
+            "concept": "nope"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Quick one",
+                "concept": "nope"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Quick one",
+            "beats": [
+              {
+                "minutes": 3
+              }
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Quick one",
+                "beats": [
+                  {
+                    "minutes": 3
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Quick one",
+            "cast": [
+              "Nobody"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Quick one",
+                "cast": [
+                  "Nobody"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Lazy Sunday",
+            "concept": "morning-light-",
+            "cast": [
+              "Sam",
+              "Robin"
+            ],
+            "crew": [
+              "Ola",
+              "Robin"
+            ],
+            "room": "Bedroom"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Lazy Sunday",
+                "concept": "morning-light-",
+                "cast": [
+                  "Sam",
+                  "Robin"
+                ],
+                "crew": [
+                  "Ola",
+                  "Robin"
+                ],
+                "room": "Bedroom"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the concept fills the plan",
+          "expect": "ok",
+          "observe": [
+            "shoots",
+            "projects",
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Just us",
+            "private": true,
+            "idea": "for us only"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Just us",
+                "private": true,
+                "idea": "for us only"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Lazy Sunday",
+            "idea": "a slow morning",
+            "length": 12
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Lazy Sunday",
+                "idea": "a slow morning",
+                "length": 12
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same plan, changed",
+          "expect": "ok",
+          "observe": [
+            "shoots",
+            "projects",
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "shoot": "Just us",
+            "title": "Lazy Sunday"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "shoot": "Just us",
+                "title": "Lazy Sunday"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "shoot": "Just us",
+            "title": "Only us"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "shoot": "Just us",
+                "title": "Only us"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "renamed",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.drop",
+            "shoot": "Only us"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootDrop",
+              "schema": 1,
+              "payload": {
+                "shoot": "Only us"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.drop",
+            "shoot": "Nothing"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootDrop",
+              "schema": 1,
+              "payload": {
+                "shoot": "Nothing"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.drop",
+            "shoot": "Only us"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootDrop",
+              "schema": 1,
+              "payload": {
+                "shoot": "Only us"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.beat"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootBeat",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "note": "nothing on set",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.start",
+            "shoot": "Nothing"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootStart",
+              "schema": 1,
+              "payload": {
+                "shoot": "Nothing"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.start"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootStart",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "note": "the latest plan",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Next week"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Next week"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.start",
+            "shoot": "Next week"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootStart",
+              "schema": 1,
+              "payload": {
+                "shoot": "Next week"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "one on set at a time",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "place": "Bedroom",
+            "target": "Robin",
+            "shot": "wide"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "place": "Bedroom",
+                "target": "Robin",
+                "shot": "wide"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "a camera rolling in the room joins the shoot; a take opens",
+          "expect": "ok",
+          "observe": [
+            "shoots",
+            "projects",
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 4
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 4
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.mark",
+            "note": "the yawn"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootMark",
+              "schema": 1,
+              "payload": {
+                "note": "the yawn"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.mark",
+            "note": "the yawn",
+            "thumb": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootMark",
+              "schema": 1,
+              "payload": {
+                "note": "the yawn",
+                "thumb": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.beat"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootBeat",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Phone",
+            "holder": "Ola",
+            "target": "Sam",
+            "shot": "close",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Phone",
+                "holder": "Ola",
+                "target": "Sam",
+                "shot": "close",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "a second angle on the open take",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.retake"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootRetake",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "note": "that take is a retake; a new one starts",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 6
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 6
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.offscript"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootOffscript",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.offscript",
+            "note": "a pillow fight"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootOffscript",
+              "schema": 1,
+              "payload": {
+                "note": "a pillow fight"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.offscript",
+            "resolve": "keep"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootOffscript",
+              "schema": 1,
+              "payload": {
+                "resolve": "keep"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "kept into the plan",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.offscript",
+            "note": "the cat walks in"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootOffscript",
+              "schema": 1,
+              "payload": {
+                "note": "the cat walks in"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.offscript",
+            "resolve": "back"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootOffscript",
+              "schema": 1,
+              "payload": {
+                "resolve": "back"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.ooc",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootOoc",
+              "schema": 1,
+              "payload": {
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.ooc"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootOoc",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.ooc",
+            "on": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.shootOoc",
+              "schema": 1,
+              "payload": {
+                "on": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.beat",
+            "to": 9
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootBeat",
+              "schema": 1,
+              "payload": {
+                "to": 9
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.beat",
+            "to": "back"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootBeat",
+              "schema": 1,
+              "payload": {
+                "to": "back"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.beat",
+            "to": 4
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootBeat",
+              "schema": 1,
+              "payload": {
+                "to": 4
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.beat"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootBeat",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "note": "the last beat",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.edit",
+            "shoot": "Lazy Sunday"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootEdit",
+              "schema": 1,
+              "payload": {
+                "shoot": "Lazy Sunday"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not wrapped",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.wrap"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootWrap",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "note": "cameras stop; the take closes",
+          "expect": "ok",
+          "observe": [
+            "shoots",
+            "projects",
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.wrap"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootWrap",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.edit",
+            "by": "Robin",
+            "thumb": 5
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootEdit",
+              "schema": 1,
+              "payload": {
+                "by": "Robin",
+                "thumb": 5
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.edit",
+            "by": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootEdit",
+              "schema": 1,
+              "payload": {
+                "by": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "scored and ready",
+          "expect": "ok",
+          "observe": [
+            "shoots",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.edit",
+            "by": "Sam",
+            "thumb": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootEdit",
+              "schema": 1,
+              "payload": {
+                "by": "Sam",
+                "thumb": 1
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a new cut",
+          "expect": "ok",
+          "observe": [
+            "shoots",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Lazy Sunday",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Lazy Sunday",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.edit",
+            "shoot": "Lazy Sunday"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootEdit",
+              "schema": 1,
+              "payload": {
+                "shoot": "Lazy Sunday"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "posted: the cut is final",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.start",
+            "shoot": "Next week"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootStart",
+              "schema": 1,
+              "payload": {
+                "shoot": "Next week"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.retake"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootRetake",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "note": "nothing filmed",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.wrap"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootWrap",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.edit",
+            "shoot": "Next week"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootEdit",
+              "schema": 1,
+              "payload": {
+                "shoot": "Next week"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "nothing usable",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Next week"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Next week"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "wrapped: a new plan with the same title",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "shoot": "Next week",
+            "title": "Next week",
+            "idea": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "shoot": "Next week",
+                "title": "Next week",
+                "idea": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Side clip"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Side clip"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Side shoot",
+            "project": "Side clip"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Side shoot",
+                "project": "Side clip"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Side clip",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Side clip",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "a plan whose video went up another way is done",
+          "expect": "ok",
+          "observe": [
+            "shoots"
+          ]
+        }
+      ]
+    }
+  ]
+}

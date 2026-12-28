@@ -22,6 +22,7 @@ import { POSTPLAN, postBusy, runBank } from './postplan.ts';
 import { AUTOPILOT } from './autopilot.ts';
 import { DEALS, dealsBusy, runDeals } from './deals.ts';
 import { KIT_BUY } from './kitbuy.ts';
+import { SHOOT, shootPass } from './shoot.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
@@ -37,7 +38,7 @@ export const media: ModuleDef<State> = {
     id: 'media', version: '1.0.0', engine: '^1.0.0',
     summary: 'The creator\'s business: platforms with fees, holds and payouts; projects from idea to release; sales; the gallery of photos, videos and clips and every copy.',
     requires: { actor: '^1.0.0', clock: '^2.0.0', place: '^1.2.0' },
-    optional: { story: '^1.0.0', schedule: '^1.0.0', scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0', prices: '^1.0.0', business: '^1.0.0' },
+    optional: { story: '^1.0.0', schedule: '^1.0.0', scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0', prices: '^1.0.0', business: '^1.0.0', meter: '^1.0.0' },
     state: State, initial: INITIAL,
     commands: {
         'media.outlet': cmd('A platform or channel: name, registered, handle, feePct (0–100), holdHours (how long a sale is held), settleHour (0–23: paid out daily then; else as each sale clears), minPayoutCents, payoutAccount, priceCents (a video\'s price), detail, metrics, suggested (prices that are only the platform\'s suggestion: price, sub). By the campaign or by hand.',
@@ -64,7 +65,7 @@ export const media: ModuleDef<State> = {
         'media.kit': cmd('By hand: an item they own is creator gear (role: camera, audio or light; grade 1–10), or no longer (off).', ['item', 'role', 'grade', 'off'], AUDIENCE['kit.set'], HAND),
         'media.camera': cmd(`A camera (camera: its name; a phone is one too): placed (place) or held (holder), aimed (target, shot: ${SHOTS.join(', ')}), for a project, started (on: true) or stopped (on: false), a still (photo), or taken away (remove). A still or a clip with no project goes into the gallery (title).`,
             ['camera', 'name', 'remove', 'on', 'photo', 'holder', 'target', 'place', 'shot', 'project', 'title'], (w, p) => cameraSet(w, p, PRODUCTION['project.record'])),
-        'media.cameras': { summary: 'After each turn: recording cameras log what their take captures; a handheld clip stops when its holder leaves (the engine).', schema: 1, payload: z.strictObject({}), permissions: ['system'], plan: (c: Ctx) => run(c, w => cameraPass(w)) },
+        'media.cameras': { summary: 'After each turn: recording cameras log what their take captures; a handheld clip stops when its holder leaves (the engine).', schema: 1, payload: z.strictObject({}), permissions: ['system'], plan: (c: Ctx) => run(c, w => { cameraPass(w); shootPass(w); }) },
         'media.marketing': cmd('A platform\'s marketing, by the campaign or by hand (off: none): known promotion sites (name, note, aliases, reach, follow, sub, buy, fatigue, limitPerWeek, accounts, account {reach, grow, decay}), default site rates, ad products (id, name, site, note, costCents, views, follow, sub, buy, halfLife; live with minutes) and post phrases ({post: [...]}, with {title}, {handle}, {site}).',
             ['outlet', 'off', 'sites', 'default', 'ads', 'phrases'], MARKETING['marketing.config'], HAND),
         'media.promo': cmd('Posts on other sites pointing to a release (the newest if not said): sites; by (agent: the posting agent, which keeps to each site\'s weekly limit; by hand, breaking it gets the account banned there for 30 days).', ['outlet', 'project', 'sites', 'by'], MARKETING['promo.run']),
@@ -116,6 +117,20 @@ export const media: ModuleDef<State> = {
         'media.kitOffer': cmd('The world or by hand: a thing on a shop\'s price list is creator gear (role: camera, audio or light; grade 1–10), or no longer (off).', ['place', 'item', 'role', 'grade', 'off'], KIT_BUY['kit.offer'], HAND),
         'media.buy': cmd('Someone buys something off a price list (item as listed; place: the shop, else where the player is; qty; owner; account): store credit there pays first, the account the rest; gear joins their kit.', ['item', 'place', 'qty', 'owner', 'account'], KIT_BUY['kit.buy']),
         'media.kitClaim': cmd('The engine: gear just bought now exists as an item and joins their kit.', ['item', 'name', 'owner'], KIT_BUY['kit.claim'], ['system']),
+        'media.shootPlan': cmd('Plan a shoot, or change the plan with that title (or shoot: that plan, which may then be renamed): private, idea, room, wardrobe, props, cast, crew, beats (text, or {text, minutes, angle}), length (minutes), concept, project. For a channel the video is a project.',
+            ['title', 'beats', 'cast', 'crew', 'length', 'room', 'concept', 'shoot', 'private', 'idea', 'wardrobe', 'props', 'project'], SHOOT['shoot.plan']),
+        'media.shootStart': cmd('Start filming a planned shoot: it is the one on set until it wraps.', ['shoot'], SHOOT['shoot.start']),
+        'media.shootBeat': cmd('The next beat of the plan (to: next, back, or a beat number).', ['to'], SHOOT['shoot.beat']),
+        'media.shootMark': cmd('The director: a moment worth keeping (note; thumb: the thumbnail).', ['note', 'thumb'], SHOOT['shoot.mark'], HAND),
+        'media.shootRetake': cmd('Go again: the take so far is a retake (left out of the cut), and a new one starts here.', [], SHOOT['shoot.retake']),
+        'media.shootOoc': cmd('The director: stepping out of the scene (the camera may keep rolling), and back in (on).', ['on'], SHOOT['shoot.ooc'], HAND),
+        'media.shootOffscript': cmd('The story went off the plan (note); kept into the plan (resolve: keep) or back to it (resolve: back).', ['resolve', 'note'], SHOOT['shoot.offscript']),
+        'media.shootWrap': cmd('That\'s a wrap: cameras stop, the takes go to editing.', [], SHOOT['shoot.wrap']),
+        'media.shootEdit': cmd('The edit (by: who cuts it; thumb: a marked moment, from 1): scores the video and sets the project\'s quality; ready to post. Can be done again until it is posted.', ['shoot', 'by', 'thumb'], SHOOT['shoot.edit']),
+        'media.shootConcept': cmd('A campaign or pack: a kind of video to start a plan from (id, name, describe, direction, beats with {a} and {b}, length, wardrobe, props, cast, weights, tags, group), or removed (off).',
+            ['id', 'off', 'name', 'describe', 'direction', 'beats', 'length', 'wardrobe', 'props', 'cast', 'weights', 'tags', 'group'], SHOOT['shoot.concept'], HAND),
+        'media.shootScoring': cmd('A campaign or pack: how the score weighs its parts (weights: light, angles, beats, moments, retakes, editing, thumb, length; scaled to 100), or the defaults (no weights).', ['weights'], SHOOT['shoot.scoring'], HAND),
+        'media.shootDrop': cmd('By hand: a plan taken away (footage stays in the gallery).', ['shoot'], SHOOT['shoot.drop'], HAND),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
             plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); runBank(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); runDeals(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
@@ -208,6 +223,19 @@ export const media: ModuleDef<State> = {
         { name: 'a ring light on the list is gear', setup: [op('place.create', { name: 'Camera Shop' }, 2)], ops: [op('media.kitOffer', { place: 'Camera Shop', item: 'Ring light', role: 'light', grade: 6 })], expect: 'ok' },
         { name: 'not on the list', setup: [op('place.create', { name: 'Camera Shop' }, 2)], ops: [op('media.buy', { item: 'Ring light', place: 'Camera Shop' })], expect: 'not_found' },
         { name: 'only the engine claims gear', ops: [op('media.kitClaim', { item: 'x', name: 'Ring light', owner: 'Sam' })], expect: 'forbidden' },
+        { name: 'a shoot planned', setup: [op('actor.create', { name: 'Sam' })], ops: [op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'], beats: ['coffee', 'stretch'], length: 12 })], expect: 'ok' },
+        { name: 'a shoot needs a title', ops: [op('media.shootPlan', { title: ' ' })], expect: 'refused' },
+        { name: 'on set', setup: [op('actor.create', { name: 'Sam' }), op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'] })], ops: [op('media.shootStart', {})], expect: 'ok' },
+        { name: 'no beats to move through', setup: [op('actor.create', { name: 'Sam' }), op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'] }), op('media.shootStart', {})], ops: [op('media.shootBeat', {})], expect: 'refused' },
+        { name: 'a moment marked', setup: [op('actor.create', { name: 'Sam' }), op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'] }), op('media.shootStart', {})], ops: [op('media.shootMark', { note: 'the laugh', thumb: true })], expect: 'ok' },
+        { name: 'nothing filmed to go again on', setup: [op('actor.create', { name: 'Sam' }), op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'] }), op('media.shootStart', {})], ops: [op('media.shootRetake', {})], expect: 'refused' },
+        { name: 'out of character', setup: [op('actor.create', { name: 'Sam' }), op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'] }), op('media.shootStart', {})], ops: [op('media.shootOoc', { on: true })], expect: 'ok' },
+        { name: 'off the plan', setup: [op('actor.create', { name: 'Sam' }), op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'] }), op('media.shootStart', {})], ops: [op('media.shootOffscript', { note: 'they started dancing' })], expect: 'ok' },
+        { name: 'a wrap', setup: [op('actor.create', { name: 'Sam' }), op('media.shootPlan', { title: 'Morning routine', cast: ['Sam'] }), op('media.shootStart', {})], ops: [op('media.shootWrap', {})], expect: 'ok' },
+        { name: 'nothing to edit', ops: [op('media.shootEdit', {})], expect: 'refused' },
+        { name: 'a kind of video', ops: [op('media.shootConcept', { id: 'cook-along', name: 'Cook-along', beats: ['{a} sets out the pans', '{b} tastes'] })], expect: 'ok' },
+        { name: 'light counts double', ops: [op('media.shootScoring', { weights: { light: 2, angles: 1 } })], expect: 'ok' },
+        { name: 'nothing planned to drop', ops: [op('media.shootDrop', { shoot: 'Morning routine' })], expect: 'not_found' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

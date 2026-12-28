@@ -266,6 +266,13 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
                 ...(d.project ? { project: pt(d.project) } : {}), ...(d.credit ? { credit: { ...d.credit, place: pl(d.credit.place) } } : {}) })).sort((x, y) => `${x.sponsor}|${x.at}`.localeCompare(`${y.sponsor}|${y.at}`));
             return { sponsors: sp, deals };
         },
+        shoots: () => {
+            const st = r.select<Record<string, any>>('media', 'state');
+            const pt = (id: string) => r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`;
+            const list = Object.values(st['shoots'] as Record<string, any>).map(({ id: _id, seed: _seed, ...x }) => ({ ...x, cast: x.cast.map(aname), crew: x.crew.map(aname), project: x.project ? pt(x.project) : null,
+                room: x.room ? r.select<{ name: string } | null>('place', 'get', x.room)?.name ?? `?${x.room}` : null, ...(x.edit ? { edit: { ...x.edit, by: aname(x.edit.by) } } : {}) })).sort((a, b) => `${a.title}|${a.at}`.localeCompare(`${b.title}|${b.at}`));
+            return { shoots: list, on: st['shootOn'] ? st['shoots'][st['shootOn']]?.title ?? `?${st['shootOn']}` : null, concepts: st['shootConcepts'], scoring: st['shootScoring'] };
+        },
         screen: () => {
             const st = r.select<Record<string, any>>('media', 'state');
             const on = (x: any) => (x ? { ...x, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === x.outlet)?.name ?? `?${x.outlet}`, who: x.who.map(aname) } : null);

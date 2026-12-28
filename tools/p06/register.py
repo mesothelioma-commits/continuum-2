@@ -265,6 +265,18 @@ MAP = {
     'sponsor.counter': ('media@1.0.0', 'media.sponsorCounter', 'yes', 'sponsors'),
     'sponsor.deliver': ('media@1.0.0', 'media.sponsorDeliver', 'yes', 'sponsors'),
     'kit.buy': ('media@1.0.0', 'media.buy', 'yes', 'sponsors'),
+    'shoot.plan': ('media@1.0.0', 'media.shootPlan', 'yes', 'shoot'),
+    'shoot.start': ('media@1.0.0', 'media.shootStart', 'yes', 'shoot'),
+    'shoot.beat': ('media@1.0.0', 'media.shootBeat', 'yes', 'shoot'),
+    'shoot.mark': ('media@1.0.0', 'media.shootMark', 'no', 'shoot'),
+    'shoot.retake': ('media@1.0.0', 'media.shootRetake', 'yes', 'shoot'),
+    'shoot.ooc': ('media@1.0.0', 'media.shootOoc', 'no', 'shoot'),
+    'shoot.offscript': ('media@1.0.0', 'media.shootOffscript', 'yes', 'shoot'),
+    'shoot.wrap': ('media@1.0.0', 'media.shootWrap', 'yes', 'shoot'),
+    'shoot.edit': ('media@1.0.0', 'media.shootEdit', 'yes', 'shoot'),
+    'shoot.concept': ('media@1.0.0', 'media.shootConcept', 'no', 'shoot'),
+    'shoot.scoring': ('media@1.0.0', 'media.shootScoring', 'no', 'shoot'),
+    'shoot.drop': ('media@1.0.0', 'media.shootDrop', 'no', 'shoot'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {

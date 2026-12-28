@@ -90,3 +90,9 @@ export function target(read: Reader, ref: string): { on: On } | { refuse: Refusa
     }
     return ambiguous ?? no('payload.on', `unknown person, thing or place "${ref}"`, 'not_found');
 }
+
+// The meter behind a skill ("Camerawork" is the campaign's "film"): the skill module keeps skill levels in meters by
+// this name, and the media module reads them (an editor's and a camera operator's skill).
+const SKILL_WORDS: Record<string, string> = { camerawork: 'film', 'camera-work': 'film', 'camera-operation': 'film', cinematography: 'film', videography: 'film', filming: 'film', 'video-production': 'film', photo: 'photography', 'video-editing': 'editing', 'cooking-and-baking': 'cooking', cook: 'cooking' };
+const skillSlug = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'x';
+export const skillMeter = (name: string) => { const k = skillSlug(name.replace(/^skill[-: ]+/i, '')); return `skill-${SKILL_WORDS[k] ?? k}`; };

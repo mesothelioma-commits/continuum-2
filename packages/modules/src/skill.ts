@@ -10,7 +10,9 @@
 // try (skill.tried), and that gear worn by miles or days by a job is not worn (follow-ups).
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, Reader, Refusal } from '@cn2/core';
-import { Ref, Text, findNamed, findPerson, no, op } from './shared.ts';
+import { Ref, Text, findNamed, findPerson, no, op, skillMeter } from './shared.ts';
+
+export { skillMeter };
 import { STAMP, addMinutes, toMs } from './when.ts';
 
 const N = z.number().min(-1e9).max(1e9);
@@ -21,10 +23,7 @@ const fnv = (t: string) => { let h = 2166136261; for (let k = 0; k < t.length; k
 const rnd = (key: string) => fnv(key) / 4294967296;
 const slug = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'x';
 const nowOf = (r: Reader) => r.select<string>('clock', 'at');
-const SKILL_WORDS: Record<string, string> = { camerawork: 'film', 'camera-work': 'film', 'camera-operation': 'film', cinematography: 'film', videography: 'film', filming: 'film', 'video-production': 'film', photo: 'photography', 'video-editing': 'editing', 'cooking-and-baking': 'cooking', cook: 'cooking' };
 const bare = (name: string) => name.replace(/^skill[-: ]+/i, '');
-/** The meter behind a skill ("Camerawork" is the campaign's "film"). */
-export const skillMeter = (name: string) => { const k = slug(bare(name)); return `skill-${SKILL_WORDS[k] ?? k}`; };
 const BANDS: Array<[number, string]> = [[95, 'master'], [80, 'expert'], [60, 'skilled'], [40, 'competent'], [20, 'learning'], [1, 'beginner'], [0, 'none']];
 export const skillBand = (v: number) => BANDS.find(([a]) => v >= a)![1];
 export const taskOdds = (level: number, difficulty: number) => Math.min(0.97, Math.max(0.15, 0.6 + (level - difficulty) / 80));

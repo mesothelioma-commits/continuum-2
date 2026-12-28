@@ -38,10 +38,11 @@ const body = await load('src/state/body.js');
 const fluids = await load('src/state/fluids.js');
 const bedjs = await load('src/state/bed.js');
 const stances = await load('src/state/stances.js');
-const { dealStatus } = await load('src/state/ops.js');
+const { dealStatus, OPS: LEGACY_OPS } = await load('src/state/ops.js');
 const { runRules } = await load('src/rules.js');
 const encounters = await load('src/state/encounters.js');
 const mediajs = await load('src/state/media.js');
+const shootjs = await load('src/state/shoot.js');
 
 // ---- an observation of the legacy state, by names (ids differ between engines) ----
 const pt = (s, id) => (id == null ? null : s.projects?.[id]?.title ?? `?${id}`);
@@ -229,6 +230,12 @@ const OBSERVE = {
             ...(d.project ? { project: pt(s, d.project) } : {}), ...(d.credit ? { credit: { ...d.credit, place: pl(d.credit.place) } } : {}) })).sort((x, y) => `${x.sponsor}|${x.at}`.localeCompare(`${y.sponsor}|${y.at}`));
         return { sponsors: sp, deals };
     },
+    shoots: s => {
+        const nm = id => byName(s.characters, id);
+        const list = Object.values(s.shoots ?? {}).map(({ id: _id, ...x }) => ({ ...x, cast: x.cast.map(nm), crew: x.crew.map(nm), project: x.project ? pt(s, x.project) : null,
+            room: x.room ? s.places?.[x.room]?.name ?? `?${x.room}` : null, ...(x.edit ? { edit: { ...x.edit, by: nm(x.edit.by) } } : {}) })).sort((a, b) => `${a.title}|${a.at}`.localeCompare(`${b.title}|${b.at}`));
+        return { shoots: list, on: s.shootOn ? s.shoots?.[s.shootOn]?.title ?? `?${s.shootOn}` : null, concepts: s.shootConcepts ?? {}, scoring: s.shootScoring ?? null };
+    },
     screen: s => { const on = x => (x ? { ...x, outlet: s.outlets?.[x.outlet]?.name ?? `?${x.outlet}`, who: x.who.map(w => byName(s.characters, w)) } : null); return { browsing: on(s.browsing), watching: on(s.watching) }; },
     live: s => (s.live ? { ...s.live, outlet: s.outlets?.[s.live.outlet]?.name ?? `?${s.live.outlet}`, who: s.live.who.map(w => byName(s.characters, w)) } : null),
     projects: s => Object.fromEntries(Object.values(s.projects ?? {}).map(({ id: _id, ...p }) => [p.title, { ...p, ...(p.sponsor ? { sponsor: s.sponsors?.[s.sponsorDeals?.[p.sponsor]?.sponsor]?.name ?? `?${p.sponsor}` } : {}), ...(p.custom ? { custom: { ...p.custom, outlet: s.outlets?.[p.custom.outlet]?.name ?? `?${p.custom.outlet}` } } : {}), participants: p.participants.map(w => byName(s.characters, w)), ...(p.captured ? { captured: Object.fromEntries(Object.entries(p.captured).map(([k, v]) => [s.characters[k]?.name ?? `?${k}`, v]).sort()) } : {}), deal: p.deal === null ? null : s.deals?.[p.deal]?.title ?? `?${p.deal}`, release: p.release ? { ...p.release, outlet: s.outlets?.[p.release.outlet]?.name ?? `?${p.release.outlet}` } : null }]).sort()),
@@ -333,7 +340,7 @@ for (const family of files) {
                 : st.legacy.op === '@campaign' ? (s.ruleDefs = structuredClone(st.legacy.rules ?? []), s.capacityWhen = structuredClone(st.legacy.capacity ?? null), s.macroDefs = structuredClone(st.legacy.macros ?? []), { ok: true })
                 : st.legacy.op === '@rules' ? (runRules(s), { ok: true })
                 : st.legacy.op === '@encounters' ? (encounters.encounterPass(s), { ok: true })
-                : st.legacy.op === '@cameras' ? (mediajs.cameraPass(s), { ok: true })
+                : st.legacy.op === '@cameras' ? (mediajs.cameraPass(s), shootjs.shootPass(s, LEGACY_OPS), { ok: true })
                 : applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
             const outcome = r.ok ? { ok: true } : { ok: false, code: r.code, reason: r.reason };
             if (st.expect && (st.expect === 'ok') !== r.ok) throw new Error(`${family} / ${sc.name} step ${n + 1}: legacy ${r.ok ? 'accepted' : `refused (${r.reason})`}, scenario says ${st.expect}`);

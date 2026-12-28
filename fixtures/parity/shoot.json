@@ -1,0 +1,3727 @@
+{
+  "family": "shoot",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "944d34dea385e5fb",
+  "recorded": [
+    {
+      "name": "planned, filmed beat by beat, wrapped and edited",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"shoot.concept\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A concept needs an id"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A concept needs a name"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "length is minutes (a number)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"shoot.scoring\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "weights need at least one of: light, angles, beats, moments, retakes, editing, thumb, length"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": {
+                "weights": {
+                  "light": 20,
+                  "angles": 10,
+                  "beats": 20,
+                  "moments": 10,
+                  "retakes": 10,
+                  "editing": 20,
+                  "thumb": 10,
+                  "length": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A shoot needs a title"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "length is minutes (a number)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Attic\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown concept \"nope\""
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A beat needs text"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "Sam and Robin start the day slowly",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            },
+            "projects": {
+              "Lazy Sunday": {
+                "title": "Lazy Sunday",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "1. Sam wakes Robin\n2. coffee in bed\n3. Robin opens the curtains",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "cameras": {}
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Just us",
+                  "private": true,
+                  "status": "planned",
+                  "idea": "for us only",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": null,
+                  "at": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "Sam and Robin start the day slowly",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Just us",
+                  "private": true,
+                  "status": "planned",
+                  "idea": "for us only",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": null,
+                  "at": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            },
+            "projects": {
+              "Lazy Sunday": {
+                "title": "Lazy Sunday",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "1. Sam wakes Robin\n2. coffee in bed\n3. Robin opens the curtains",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "cameras": {}
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Another shoot is already called \"Lazy Sunday\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-"
+                },
+                {
+                  "title": "Only us",
+                  "private": true,
+                  "status": "planned",
+                  "idea": "for us only",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": null,
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"shoot.drop\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown shoot \"Nothing\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No shoot is on set"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown shoot \"Nothing\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Lazy Sunday\" is still on set: wrap it first"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 0,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0
+                      ],
+                      "cams": [
+                        "Tripod"
+                      ],
+                      "shots": [
+                        "wide"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            },
+            "projects": {
+              "Lazy Sunday": {
+                "title": "Lazy Sunday",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:00:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "1. Sam wakes Robin\n2. coffee in bed\n3. Robin opens the curtains",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Next week": {
+                "title": "Next week",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "cameras": {
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "wide",
+                "on": true,
+                "project": "Lazy Sunday",
+                "since": "2026-01-01T09:00:00",
+                "aimedAt": "2026-01-01T09:00:00",
+                "startedIn": "Bedroom"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"shoot.mark\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 0,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0
+                      ],
+                      "cams": [
+                        "Tripod"
+                      ],
+                      "shots": [
+                        "wide"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 1,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 1,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say what went off the plan (note)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 1,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": "a pillow fight",
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 2,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 2,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"shoot.ooc\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 2,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": true,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That was the last beat"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "active",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 3,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": "Lazy Sunday",
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That was the last beat"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Wrap the shoot before editing it"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 3,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit",
+                      "end": "2026-01-01T09:18:00",
+                      "minutes": 9
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00",
+                  "wrapped": "2026-01-01T09:18:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            },
+            "projects": {
+              "Lazy Sunday": {
+                "title": "Lazy Sunday",
+                "stage": "recorded",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:18:00",
+                    "detail": "18 min; on camera: Sam (face visible), Robin (face visible), Ola (face visible)"
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "1. Sam wakes Robin\n2. coffee in bed\n3. Robin opens the curtains",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Next week": {
+                "title": "Next week",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "cameras": {
+              "Phone": {
+                "name": "Phone",
+                "place": null,
+                "holder": "Ola",
+                "target": "Sam",
+                "shot": "close",
+                "on": false,
+                "project": "Lazy Sunday",
+                "since": null,
+                "aimedAt": "2026-01-01T09:18:00",
+                "startedIn": "Bedroom"
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "wide",
+                "on": false,
+                "project": "Lazy Sunday",
+                "since": null,
+                "aimedAt": "2026-01-01T09:18:00",
+                "startedIn": "Bedroom"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No shoot is on set"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No marked moment 5"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 3,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit",
+                      "end": "2026-01-01T09:18:00",
+                      "minutes": 9
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00",
+                  "wrapped": "2026-01-01T09:18:00",
+                  "edit": {
+                    "by": "Robin",
+                    "at": "2026-01-01T09:18:00",
+                    "thumb": null,
+                    "score": 76,
+                    "parts": [
+                      {
+                        "key": "light",
+                        "points": 50
+                      },
+                      {
+                        "key": "beats",
+                        "points": 8.3
+                      },
+                      {
+                        "key": "editing",
+                        "points": 11.7
+                      },
+                      {
+                        "key": "operator",
+                        "points": 6.2
+                      }
+                    ],
+                    "final": 8,
+                    "minutes": 117
+                  }
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            },
+            "projects": {
+              "Lazy Sunday": {
+                "title": "Lazy Sunday",
+                "stage": "ready",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:18:00",
+                    "detail": "18 min; on camera: Sam (face visible), Robin (face visible), Ola (face visible)"
+                  },
+                  {
+                    "kind": "edit",
+                    "label": "Final cut (8 min)",
+                    "at": "2026-01-01T09:18:00",
+                    "detail": "edited by Robin; score 76/100"
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "1. Sam wakes Robin\n2. coffee in bed\n3. Robin opens the curtains",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6
+              },
+              "Next week": {
+                "title": "Next week",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 3,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit",
+                      "end": "2026-01-01T09:18:00",
+                      "minutes": 9
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00",
+                  "wrapped": "2026-01-01T09:18:00",
+                  "edit": {
+                    "by": "Sam",
+                    "at": "2026-01-01T09:18:00",
+                    "thumb": 1,
+                    "score": 69,
+                    "parts": [
+                      {
+                        "key": "light",
+                        "points": 50
+                      },
+                      {
+                        "key": "beats",
+                        "points": 8.3
+                      },
+                      {
+                        "key": "editing",
+                        "points": 4.2
+                      },
+                      {
+                        "key": "operator",
+                        "points": 6.2
+                      }
+                    ],
+                    "final": 8,
+                    "minutes": 160
+                  }
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            },
+            "projects": {
+              "Lazy Sunday": {
+                "title": "Lazy Sunday",
+                "stage": "ready",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:18:00",
+                    "detail": "18 min; on camera: Sam (face visible), Robin (face visible), Ola (face visible)"
+                  },
+                  {
+                    "kind": "edit",
+                    "label": "Final cut (8 min)",
+                    "at": "2026-01-01T09:18:00",
+                    "detail": "edited by Robin; score 76/100"
+                  },
+                  {
+                    "kind": "edit",
+                    "label": "Final cut (8 min)",
+                    "at": "2026-01-01T09:18:00",
+                    "detail": "edited by Sam; score 69/100"
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "1. Sam wakes Robin\n2. coffee in bed\n3. Robin opens the curtains",
+                "at": "2026-01-01T09:00:00",
+                "quality": 6.9
+              },
+              "Next week": {
+                "title": "Next week",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already posted: the cut is final"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nothing filmed yet to go again on"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nothing usable was filmed"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 3,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit",
+                      "end": "2026-01-01T09:18:00",
+                      "minutes": 9
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00",
+                  "wrapped": "2026-01-01T09:18:00",
+                  "edit": {
+                    "by": "Sam",
+                    "at": "2026-01-01T09:18:00",
+                    "thumb": 1,
+                    "score": 69,
+                    "parts": [
+                      {
+                        "key": "light",
+                        "points": 50
+                      },
+                      {
+                        "key": "beats",
+                        "points": 8.3
+                      },
+                      {
+                        "key": "editing",
+                        "points": 4.2
+                      },
+                      {
+                        "key": "operator",
+                        "points": 6.2
+                      }
+                    ],
+                    "final": 8,
+                    "minutes": 160
+                  }
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00",
+                  "started": "2026-01-01T09:18:00",
+                  "wrapped": "2026-01-01T09:18:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:18:00"
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "shoots": {
+              "shoots": [
+                {
+                  "title": "Lazy Sunday",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "a slow morning",
+                  "room": "Bedroom",
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "crew": [
+                    "Ola"
+                  ],
+                  "beats": [
+                    {
+                      "text": "Sam wakes Robin"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "(kept) a pillow fight"
+                    },
+                    {
+                      "text": "Robin opens the curtains"
+                    }
+                  ],
+                  "length": 12,
+                  "beat": 3,
+                  "takes": [
+                    {
+                      "n": 1,
+                      "at": "2026-01-01T09:00:00",
+                      "beat": 0,
+                      "beats": [
+                        0,
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": true,
+                      "light": "lit",
+                      "end": "2026-01-01T09:09:00",
+                      "minutes": 9
+                    },
+                    {
+                      "n": 2,
+                      "at": "2026-01-01T09:09:00",
+                      "beat": 1,
+                      "beats": [
+                        1
+                      ],
+                      "cams": [
+                        "Tripod",
+                        "Phone"
+                      ],
+                      "shots": [
+                        "wide",
+                        "close"
+                      ],
+                      "retake": false,
+                      "light": "lit",
+                      "end": "2026-01-01T09:18:00",
+                      "minutes": 9
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": "2026-01-01T09:04:00",
+                      "beat": 0,
+                      "take": 1,
+                      "note": "the yawn",
+                      "thumb": true
+                    }
+                  ],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Lazy Sunday",
+                  "at": "2026-01-01T09:00:00",
+                  "concept": "morning-light-",
+                  "started": "2026-01-01T09:00:00",
+                  "wrapped": "2026-01-01T09:18:00",
+                  "edit": {
+                    "by": "Sam",
+                    "at": "2026-01-01T09:18:00",
+                    "thumb": 1,
+                    "score": 69,
+                    "parts": [
+                      {
+                        "key": "light",
+                        "points": 50
+                      },
+                      {
+                        "key": "beats",
+                        "points": 8.3
+                      },
+                      {
+                        "key": "editing",
+                        "points": 4.2
+                      },
+                      {
+                        "key": "operator",
+                        "points": 6.2
+                      }
+                    ],
+                    "final": 8,
+                    "minutes": 160
+                  }
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:00:00",
+                  "started": "2026-01-01T09:18:00",
+                  "wrapped": "2026-01-01T09:18:00"
+                },
+                {
+                  "title": "Next week",
+                  "private": false,
+                  "status": "planned",
+                  "idea": "x",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Next week",
+                  "at": "2026-01-01T09:18:00"
+                },
+                {
+                  "title": "Side shoot",
+                  "private": false,
+                  "status": "wrapped",
+                  "idea": "",
+                  "room": null,
+                  "wardrobe": "",
+                  "props": "",
+                  "cast": [
+                    "Sam"
+                  ],
+                  "crew": [],
+                  "beats": [],
+                  "length": null,
+                  "beat": 0,
+                  "takes": [],
+                  "marks": [],
+                  "ooc": false,
+                  "offScript": null,
+                  "project": "Side clip",
+                  "at": "2026-01-01T09:18:00",
+                  "wrapped": "2026-01-01T09:18:00",
+                  "filmedOutside": true
+                }
+              ],
+              "on": null,
+              "concepts": {
+                "morning-light-": {
+                  "id": "morning-light-",
+                  "name": "Morning light",
+                  "describe": "{a} and {b} start the day slowly",
+                  "direction": "",
+                  "beats": [
+                    {
+                      "text": "{a} wakes {b}"
+                    },
+                    {
+                      "text": "coffee in bed",
+                      "minutes": 4,
+                      "angle": "close"
+                    },
+                    {
+                      "text": "{b} opens the curtains"
+                    }
+                  ],
+                  "length": 15,
+                  "wardrobe": "soft cotton",
+                  "props": "two mugs",
+                  "cast": 2,
+                  "weights": {
+                    "light": 50,
+                    "angles": 0,
+                    "beats": 33.3,
+                    "moments": 0,
+                    "retakes": 0,
+                    "editing": 16.7,
+                    "thumb": 0,
+                    "length": 0
+                  },
+                  "tags": [
+                    "cozy",
+                    "morning"
+                  ],
+                  "group": "Everyday"
+                }
+              },
+              "scoring": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
