@@ -207,6 +207,12 @@ const OBSERVE = {
         return sortJson(Object.values(s.goals ?? {}).map(({ id, ...g }) => ({ ...g, who: byName(s.characters, g.who), ...(g.needs ? { needs: needs(g.needs) } : {}), ...(g.alternatives ? { alternatives: g.alternatives.map(a => ({ ...a, needs: needs(a.needs) })) } : {}) })));
     },
     away: s => (s.absences ?? []).map(({ id, account, items, wears, ...e }) => ({ ...e, who: byName(s.characters, e.who), where: byName(s.places, e.where), with: e.with.map(w => byName(s.characters, w)), knownBy: e.knownBy.map(w => byName(s.characters, w)) })),
+    threads: s => Object.values(s.threads ?? {}).map(({ id: _id, ...x }) => x).sort((a, b) => String(a.title).localeCompare(String(b.title))),
+    slips: s => s.slips ?? [],
+    city: s => {
+        const named = e => (e.place ? { ...e, place: byName(s.places, e.place) } : e);
+        return { log: (s.city?.log ?? []).map(named), news: (s.news ?? []).map(named), claims: s.claims ?? {}, releases: s.claimReleases ?? {}, life: s.citylife ?? null };
+    },
     profiles: s => {
         const byWho = m => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [byName(s.characters, k), v]).sort()) : null);
         const n = s.npcConf ?? {}, p = s.peopleConf ?? {}, q = s.personaConf ?? {};

@@ -190,6 +190,13 @@ MAP = {
     'persona.tried': ('profile@1.0.0', 'profile.personaTried', 'no', 'profiles'),
     'persona.suggest': ('profile@1.0.0', 'profile.suggest', 'yes', 'profiles'),
     'persona.answer': ('profile@1.0.0', 'profile.answer', 'no', 'profiles'),
+    'thread.add': ('story@1.0.0', 'story.thread', 'yes', 'stories'),
+    'thread.set': ('story@1.0.0', 'story.update', 'yes', 'stories'),
+    'slip.add': ('story@1.0.0', 'story.slip', 'yes', 'stories'),
+    'city.event': ('city@1.0.0', 'city.event', 'yes', 'world'),
+    'news.add': ('city@1.0.0', 'city.news', 'yes', 'world'),
+    'world.claim': ('city@1.0.0', 'city.claim', 'yes', 'world'),
+    'citylife.start': ('city@1.0.0', 'city.life', 'no', 'world'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -244,6 +251,8 @@ REDESIGNED = {
     'gear.fit': 'readings the profile does not have are refused (v1 dropped them without a word); wear and repair draws are keyed on a key made from the item\'s name as v1 made item ids',
     'gear.service': 'outcome is good or botched (v1 kept any word); a repair by hand practises the skill meter through the meter module; the rust log is the skills module\'s',
     'resident.add': 'a resident walking into the scene keeps the record\'s looks unless the story writes others in the same answer (v1 kept the record\'s); ids are the engine\'s',
+    'thread.add': 'the engine gives the id (v1 took one from the op when free)',
+    'world.claim': 'another story\'s claim comes from the engine as role system with from, chat and rank (v1: src world with _campaign, _chat, _rank)',
     'goal.set': 'the planner that acts on an auto goal off-screen (decide, runGoals) is a follow-up; ids are the engine\'s',
     'macro': 'all or nothing: one refused operation refuses the happening (v1 applied what it could); the campaign\'s happenings are v2 operations',
     'rule.set': 'with the rule pass rules.run, one rule at a time, run by the engine after each turn (P07); a rule whose operations are refused is logged by rules.failed',

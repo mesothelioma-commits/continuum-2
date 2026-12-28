@@ -1,0 +1,289 @@
+{
+  "module": "story",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "story",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a new thread: who sent the letter",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "story.thread",
+          "schema": 1,
+          "payload": {
+            "title": "Who sent the letter",
+            "detail": "no return address",
+            "kind": "mystery"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "story.threadSet",
+            "data": {
+              "id": "story-1",
+              "title": "Who sent the letter",
+              "detail": "no return address",
+              "status": "open",
+              "kind": "mystery",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "story": {
+            "threads": {
+              "story-1": {
+                "id": "story-1",
+                "title": "Who sent the letter",
+                "detail": "no return address",
+                "status": "open",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "slips": []
+          }
+        }
+      }
+    },
+    {
+      "name": "it is already open",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "story.thread",
+          "schema": 1,
+          "payload": {
+            "title": "Who sent the letter"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "story.thread",
+          "schema": 1,
+          "payload": {
+            "title": "who sent the letter"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.title"
+          }
+        ]
+      }
+    },
+    {
+      "name": "solved",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "story.thread",
+          "schema": 1,
+          "payload": {
+            "title": "Who sent the letter"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "story.update",
+          "schema": 1,
+          "payload": {
+            "thread": "Who sent the letter",
+            "status": "done"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "story.threadSet",
+            "data": {
+              "id": "story-1",
+              "title": "Who sent the letter",
+              "detail": "",
+              "status": "done",
+              "kind": "thread",
+              "at": "2026-01-01T09:00:00",
+              "touched": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "story": {
+            "threads": {
+              "story-1": {
+                "id": "story-1",
+                "title": "Who sent the letter",
+                "detail": "",
+                "status": "done",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-01T09:00:00"
+              }
+            },
+            "slips": []
+          }
+        }
+      }
+    },
+    {
+      "name": "no such thread",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "story.update",
+          "schema": 1,
+          "payload": {
+            "thread": "nope",
+            "status": "done"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.thread"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a slip: the kettle is not broken",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "story.slip",
+          "schema": 1,
+          "payload": {
+            "said": "the kettle is broken",
+            "truth": "the kettle works",
+            "find": "broken kettle",
+            "fix": "kettle"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "story.slipped",
+            "data": {
+              "said": "the kettle is broken",
+              "truth": "the kettle works",
+              "at": "2026-01-01T09:00:00",
+              "find": "broken kettle",
+              "fix": "kettle",
+              "fixed": false
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "story": {
+            "threads": {},
+            "slips": [
+              {
+                "said": "the kettle is broken",
+                "truth": "the kettle works",
+                "at": "2026-01-01T09:00:00",
+                "find": "broken kettle",
+                "fix": "kettle",
+                "fixed": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

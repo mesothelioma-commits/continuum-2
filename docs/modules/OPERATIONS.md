@@ -260,6 +260,54 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a model cannot move it to Wednesdays → refused
 - it ends → ok
 
+## city 1.0.0
+
+The shared world beyond the scene: public happenings, local news, scarce things one story holds at a time, and when the city's own life begins.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0, place ^1.2.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: news
+- Selectors: state, news, log, claims
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `city.event` | 1 | owner, player, system, model | A noticeable public happening in the city: what, and where (a place it names, if known). The same words at the same time once. |
+| `city.news` | 1 | owner, player, system, model | A local news story: headline (or text), text, place; at, only from the campaign, a hand or another story. The same headline once. |
+| `city.claim` | 1 | owner, player, system, model | Something scarce in the shared world is taken (resource, what) or let go (release: true). Refused while another story holds it. |
+| `city.life` | 1 | owner, player, system | From when the city has a life of its own (a date: its week starts on the Monday before), whether it is off, the trips its people take, and how often things happen to them (0–0.3 a week). By the world. |
+
+- `city.event` payload: `{"type":"object","properties":{"text":{"type":"string","maxLength":4000},"place":{"type":"string","maxLength":200},"at":{"type":"string","maxLength":40},"from":{"type":"string","maxLength":120}},"required":["text"],"additionalProperties":false}`
+- `city.news` payload: `{"type":"object","properties":{"headline":{"type":"string","maxLength":4000},"text":{"type":"string","maxLength":4000},"at":{"type":"string","maxLength":40},"place":{"type":"string","maxLength":200},"from":{"type":"string","maxLength":120}},"additionalProperties":false}`
+- `city.claim` payload: `{"type":"object","properties":{"resource":{"type":"string","maxLength":4000},"what":{"type":"string","maxLength":4000},"release":{"type":"boolean"},"from":{"type":"string","maxLength":120},"chat":{"type":"string","maxLength":120},"rank":{"type":"number"}},"required":["resource"],"additionalProperties":false}`
+- `city.life` payload: `{"type":"object","properties":{"since":{"type":"string","maxLength":40},"off":{"type":"boolean"},"trips":{"maxItems":100,"type":"array","items":{"type":"string","maxLength":200}},"rate":{"type":"number"}},"required":["since"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `city.happened` | A public happening. |
+| `city.newsAdded` | A local news story. |
+| `city.claimed` | Who holds a scarce thing (null: nobody). |
+| `city.released` | Where in publication order a story let something go. |
+| `city.lifeSet` | When the city's life begins. |
+
+- `city.happened` data: `{"type":"object","properties":{"at":{"type":"string"},"text":{"type":"string","maxLength":300},"place":{"type":"string"},"from":{"type":"string"}},"required":["at","text"],"additionalProperties":false}`
+- `city.newsAdded` data: `{"type":"object","properties":{"at":{"type":"string"},"headline":{"type":"string","maxLength":160},"text":{"type":"string","maxLength":500},"place":{"type":"string"},"from":{"type":"string"}},"required":["at","headline"],"additionalProperties":false}`
+- `city.claimed` data: `{"type":"object","properties":{"key":{"type":"string"},"claim":{"anyOf":[{"type":"object","properties":{"resource":{"type":"string","maxLength":120},"what":{"type":"string","maxLength":200},"by":{"type":"string"},"owner":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"rank":{"type":"number"}},"required":["resource","what","by","owner","at"],"additionalProperties":false},{"type":"null"}]}},"required":["key","claim"],"additionalProperties":false}`
+- `city.released` data: `{"type":"object","properties":{"key":{"type":"string"},"owner":{"type":"string"},"rank":{"type":"number"}},"required":["key","owner","rank"],"additionalProperties":false}`
+- `city.lifeSet` data: `{"type":"object","properties":{"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"off":{"type":"boolean","const":true},"trips":{"maxItems":20,"type":"array","items":{"type":"string"}},"rate":{"type":"number","minimum":0,"maximum":0.3}},"required":["since"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the bridge is closed → ok
+- a happening needs words → refused
+- local news → ok
+- the last loft is taken → ok
+- a claim needs its thing → refused
+- the city has a life from a Monday → ok
+- the world sets it, not the story → forbidden
+
 ## clock 1.0.0
 
 Story time in whole minutes. Time only moves forward, and only by a command.
@@ -2427,6 +2475,44 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Robin bakes → ok
 - no such job → not_found
 - only the engine rusts skills → forbidden
+
+## story 1.0.0
+
+The story's open threads, and continuity slips noticed in replies.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: threads
+- Selectors: threads, slips
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `story.thread` | 1 | owner, player, system, model | A new open thread: title, detail, kind (thread if not said). One with the same title may not be open already. |
+| `story.update` | 1 | owner, player, system, model | Change a thread (by its id or title): status (open, done, dropped), detail ("" clears it), title. |
+| `story.slip` | 1 | owner, player, system, model | A continuity slip in a reply: what it said and what is true; find: the exact wrong words, fix: what replaces them (fixed: already fixed); whole: the reply as a whole. The same slip once; the latest twenty are kept. |
+
+- `story.thread` payload: `{"type":"object","properties":{"title":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"detail":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"kind":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]}},"required":["title"],"additionalProperties":false}`
+- `story.update` payload: `{"type":"object","properties":{"thread":{"type":"string","minLength":1,"maxLength":400},"status":{"type":"string","maxLength":40},"detail":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"title":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]}},"required":["thread"],"additionalProperties":false}`
+- `story.slip` payload: `{"type":"object","properties":{"said":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"truth":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"find":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"fix":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"fixed":{"type":"boolean"},"whole":{"type":"boolean"}},"required":["said","truth"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `story.threadSet` | A thread is as given. |
+| `story.slipped` | A continuity slip was noted. |
+
+- `story.threadSet` data: `{"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":200},"detail":{"type":"string","maxLength":2000},"status":{"type":"string","enum":["open","done","dropped"]},"kind":{"type":"string","maxLength":30},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"touched":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","title","detail","status","kind","at"],"additionalProperties":false}`
+- `story.slipped` data: `{"type":"object","properties":{"said":{"type":"string","maxLength":200},"truth":{"type":"string","maxLength":240},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"find":{"type":"string","maxLength":200},"fix":{"type":"string","maxLength":240},"fixed":{"type":"boolean"},"whole":{"type":"boolean","const":true}},"required":["said","truth","at"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a new thread: who sent the letter → ok
+- it is already open → refused
+- solved → ok
+- no such thread → not_found
+- a slip: the kettle is not broken → ok
 
 ## substance 1.0.0
 

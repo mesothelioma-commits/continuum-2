@@ -1,0 +1,659 @@
+{
+  "family": "world",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "ae42a67484e0ed5d",
+  "recorded": [
+    {
+      "name": "happenings, news and the city's life",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                }
+              ],
+              "news": [],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                }
+              ],
+              "news": [],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                }
+              ],
+              "news": [],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "text is required"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                }
+              ],
+              "news": [],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Bakery wins a prize",
+                  "text": "The corner bakery took first place.",
+                  "place": "Harbour"
+                }
+              ],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [
+                {
+                  "at": "2025-11-02T09:30:00",
+                  "headline": "Old mill sold"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Bakery wins a prize",
+                  "text": "The corner bakery took first place.",
+                  "place": "Harbour"
+                }
+              ],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [
+                {
+                  "at": "2025-11-02T09:30:00",
+                  "headline": "Old mill sold"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Bakery wins a prize",
+                  "text": "The corner bakery took first place.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Rain all week"
+                }
+              ],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [
+                {
+                  "at": "2025-11-02T09:30:00",
+                  "headline": "Old mill sold"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Bakery wins a prize",
+                  "text": "The corner bakery took first place.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Rain all week"
+                }
+              ],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [
+                {
+                  "at": "2025-11-02T09:30:00",
+                  "headline": "Old mill sold"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Bakery wins a prize",
+                  "text": "The corner bakery took first place.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Rain all week"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Ferry strike",
+                  "from": "Night shift"
+                }
+              ],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing headline"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [
+                {
+                  "at": "2025-11-02T09:30:00",
+                  "headline": "Old mill sold"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Bakery wins a prize",
+                  "text": "The corner bakery took first place.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Rain all week"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Ferry strike",
+                  "from": "Night shift"
+                }
+              ],
+              "claims": {},
+              "releases": {},
+              "life": {
+                "since": "2026-08-24T00:00:00",
+                "trips": [
+                  "to the lake"
+                ],
+                "rate": 0.3
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "The harbour bridge is closed for repairs.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Fire at the mill."
+                },
+                {
+                  "at": "2025-12-31T20:00:00",
+                  "text": "A festival on the pier.",
+                  "from": "Night shift"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "A parade."
+                }
+              ],
+              "news": [
+                {
+                  "at": "2025-11-02T09:30:00",
+                  "headline": "Old mill sold"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Bakery wins a prize",
+                  "text": "The corner bakery took first place.",
+                  "place": "Harbour"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Rain all week"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "headline": "Ferry strike",
+                  "from": "Night shift"
+                }
+              ],
+              "claims": {},
+              "releases": {},
+              "life": {
+                "since": "2026-08-24T00:00:00",
+                "trips": [
+                  "to the lake"
+                ],
+                "rate": 0.3,
+                "off": true
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "since must be a date like 2026-08-24"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"citylife.start\" is not allowed from automatic tracking"
+        }
+      ]
+    },
+    {
+      "name": "scarce things in a shared world",
+      "steps": [
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {
+                "loft 4b": {
+                  "resource": "Loft 4B",
+                  "what": "a lease",
+                  "by": "this story",
+                  "owner": "self",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {
+                "loft 4b": {
+                  "resource": "loft 4b",
+                  "what": "again",
+                  "by": "this story",
+                  "owner": "self",
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Loft 4B\" is already claimed by this story"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {},
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {
+                "loft 4b": {
+                  "resource": "Loft 4B",
+                  "what": "",
+                  "by": "Night shift",
+                  "owner": "chat:c2",
+                  "at": "2026-01-01T09:00:00",
+                  "rank": 3
+                }
+              },
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {
+                "loft 4b": {
+                  "resource": "Loft 4B",
+                  "what": "",
+                  "by": "Day shift",
+                  "owner": "chat:c3",
+                  "at": "2026-01-01T09:00:00",
+                  "rank": 5
+                }
+              },
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {
+                "loft 4b": {
+                  "resource": "Loft 4B",
+                  "what": "",
+                  "by": "Day shift",
+                  "owner": "chat:c3",
+                  "at": "2026-01-01T09:00:00",
+                  "rank": 5
+                }
+              },
+              "releases": {},
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Loft 4B\" is already claimed by Day shift"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {},
+              "releases": {
+                "loft 4b": {
+                  "chat:c3": 7
+                }
+              },
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "city": {
+              "log": [],
+              "news": [],
+              "claims": {},
+              "releases": {
+                "loft 4b": {
+                  "chat:c3": 7
+                }
+              },
+              "life": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "resource is required"
+        }
+      ]
+    }
+  ]
+}

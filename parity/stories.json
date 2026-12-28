@@ -1,0 +1,884 @@
+{
+  "family": "stories",
+  "ops": [
+    "thread.add",
+    "thread.set",
+    "slip.add"
+  ],
+  "scenarios": [
+    {
+      "name": "threads and continuity slips",
+      "steps": [
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "Who sent the letter",
+            "detail": "no return address",
+            "kind": "mystery"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "Who sent the letter",
+                "detail": "no return address",
+                "kind": "mystery"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "who sent the letter"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "who sent the letter"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": 1984
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": 1984
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a number is read as text",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "  "
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "  "
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "The promise",
+            "detail": ""
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "The promise",
+                "detail": ""
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "Who sent the letter",
+            "status": "done",
+            "detail": "it was Ari"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "Who sent the letter",
+                "status": "done",
+                "detail": "it was Ari"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "WHO  SENT THE LETTER",
+            "status": "dropped"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "WHO  SENT THE LETTER",
+                "status": "dropped"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "the promise",
+            "status": "paused"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "the promise",
+                "status": "paused"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "nothing",
+            "status": "done"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "nothing",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "the promise",
+            "title": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "the promise",
+                "title": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "the promise",
+            "title": "The broken promise",
+            "detail": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "the promise",
+                "title": "The broken promise",
+                "detail": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "who sent the letter"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "who sent the letter"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the old one is closed",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "who sent the letter",
+            "status": "done"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "who sent the letter",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two answer to it",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "the kettle is broken",
+            "truth": "the kettle works",
+            "find": "broken kettle",
+            "fix": "kettle"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "the kettle is broken",
+                "truth": "the kettle works",
+                "find": "broken kettle",
+                "fix": "kettle"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "slips"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "The kettle is broken",
+            "truth": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "The kettle is broken",
+                "truth": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "Sam is in Paris",
+            "truth": "Sam is at home",
+            "whole": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "Sam is in Paris",
+                "truth": "Sam is at home",
+                "whole": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "slips"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "x",
+            "truth": ""
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "x",
+                "truth": ""
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "Ari wore red",
+            "truth": "Ari wore green",
+            "find": "red",
+            "fixed": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "Ari wore red",
+                "truth": "Ari wore green",
+                "find": "red",
+                "fixed": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "slips"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "only the latest twenty slips",
+      "steps": [
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 0",
+            "truth": "truth 0"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 0",
+                "truth": "truth 0"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 1",
+            "truth": "truth 1"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 1",
+                "truth": "truth 1"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 2",
+            "truth": "truth 2"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 2",
+                "truth": "truth 2"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 3",
+            "truth": "truth 3"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 3",
+                "truth": "truth 3"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 4",
+            "truth": "truth 4"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 4",
+                "truth": "truth 4"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 5",
+            "truth": "truth 5"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 5",
+                "truth": "truth 5"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 6",
+            "truth": "truth 6"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 6",
+                "truth": "truth 6"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 7",
+            "truth": "truth 7"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 7",
+                "truth": "truth 7"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 8",
+            "truth": "truth 8"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 8",
+                "truth": "truth 8"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 9",
+            "truth": "truth 9"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 9",
+                "truth": "truth 9"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 10",
+            "truth": "truth 10"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 10",
+                "truth": "truth 10"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 11",
+            "truth": "truth 11"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 11",
+                "truth": "truth 11"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 12",
+            "truth": "truth 12"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 12",
+                "truth": "truth 12"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 13",
+            "truth": "truth 13"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 13",
+                "truth": "truth 13"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 14",
+            "truth": "truth 14"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 14",
+                "truth": "truth 14"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 15",
+            "truth": "truth 15"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 15",
+                "truth": "truth 15"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 16",
+            "truth": "truth 16"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 16",
+                "truth": "truth 16"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 17",
+            "truth": "truth 17"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 17",
+                "truth": "truth 17"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 18",
+            "truth": "truth 18"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 18",
+                "truth": "truth 18"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 19",
+            "truth": "truth 19"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 19",
+                "truth": "truth 19"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 20",
+            "truth": "truth 20"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 20",
+                "truth": "truth 20"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 21",
+            "truth": "truth 21"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 21",
+                "truth": "truth 21"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "slip.add",
+            "said": "slip 21",
+            "truth": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.slip",
+              "schema": 1,
+              "payload": {
+                "said": "slip 21",
+                "truth": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused",
+          "observe": [
+            "slips"
+          ]
+        }
+      ]
+    }
+  ]
+}

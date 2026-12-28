@@ -1,0 +1,485 @@
+{
+  "family": "stories",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "ba64f41d19521444",
+  "recorded": [
+    {
+      "name": "threads and continuity slips",
+      "steps": [
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "Who sent the letter",
+                "detail": "no return address",
+                "status": "open",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That thread is already open"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "1984",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "no return address",
+                "status": "open",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing title"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "1984",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "The promise",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "no return address",
+                "status": "open",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "1984",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "The promise",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "it was Ari",
+                "status": "done",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "1984",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "The promise",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "it was Ari",
+                "status": "dropped",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "status must be open, done or dropped"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown thread \"nothing\""
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing title"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "1984",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "The broken promise",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "it was Ari",
+                "status": "dropped",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "1984",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "The broken promise",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "who sent the letter",
+                "detail": "",
+                "status": "open",
+                "kind": "thread",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "it was Ari",
+                "status": "dropped",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"who sent the letter\" is ambiguous (who-sent-the-letter, who-sent-the-letter-2)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "slips": [
+              {
+                "said": "the kettle is broken",
+                "truth": "the kettle works",
+                "at": "2026-01-01T09:00:00",
+                "find": "broken kettle",
+                "fix": "kettle",
+                "fixed": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That slip is already noted"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "slips": [
+              {
+                "said": "the kettle is broken",
+                "truth": "the kettle works",
+                "at": "2026-01-01T09:00:00",
+                "find": "broken kettle",
+                "fix": "kettle",
+                "fixed": false
+              },
+              {
+                "said": "Sam is in Paris",
+                "truth": "Sam is at home",
+                "at": "2026-01-01T09:00:00",
+                "whole": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing truth"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "slips": [
+              {
+                "said": "the kettle is broken",
+                "truth": "the kettle works",
+                "at": "2026-01-01T09:00:00",
+                "find": "broken kettle",
+                "fix": "kettle",
+                "fixed": false
+              },
+              {
+                "said": "Sam is in Paris",
+                "truth": "Sam is at home",
+                "at": "2026-01-01T09:00:00",
+                "whole": true
+              },
+              {
+                "said": "Ari wore red",
+                "truth": "Ari wore green",
+                "at": "2026-01-01T09:00:00",
+                "find": "red",
+                "fix": "",
+                "fixed": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "only the latest twenty slips",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That slip is already noted",
+          "seen": {
+            "slips": [
+              {
+                "said": "slip 2",
+                "truth": "truth 2",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 3",
+                "truth": "truth 3",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 4",
+                "truth": "truth 4",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 5",
+                "truth": "truth 5",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 6",
+                "truth": "truth 6",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 7",
+                "truth": "truth 7",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 8",
+                "truth": "truth 8",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 9",
+                "truth": "truth 9",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 10",
+                "truth": "truth 10",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 11",
+                "truth": "truth 11",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 12",
+                "truth": "truth 12",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 13",
+                "truth": "truth 13",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 14",
+                "truth": "truth 14",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 15",
+                "truth": "truth 15",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 16",
+                "truth": "truth 16",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 17",
+                "truth": "truth 17",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 18",
+                "truth": "truth 18",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 19",
+                "truth": "truth 19",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 20",
+                "truth": "truth 20",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "said": "slip 21",
+                "truth": "truth 21",
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

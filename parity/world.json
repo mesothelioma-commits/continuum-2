@@ -1,0 +1,700 @@
+{
+  "family": "world",
+  "ops": [
+    "city.event",
+    "news.add",
+    "world.claim",
+    "citylife.start"
+  ],
+  "scenarios": [
+    {
+      "name": "happenings, news and the city's life",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "city.event",
+            "text": "  The harbour bridge is closed for repairs.  ",
+            "place": "Harbour"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.event",
+              "schema": 1,
+              "payload": {
+                "text": "  The harbour bridge is closed for repairs.  ",
+                "place": "Harbour"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "city.event",
+            "text": "The harbour bridge is closed for repairs."
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.event",
+              "schema": 1,
+              "payload": {
+                "text": "The harbour bridge is closed for repairs."
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same words at the same time once",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "city.event",
+            "text": "Fire at the mill.",
+            "place": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "city.event",
+              "schema": 1,
+              "payload": {
+                "text": "Fire at the mill.",
+                "place": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "an unknown place is left out",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "city.event",
+            "text": ""
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.event",
+              "schema": 1,
+              "payload": {
+                "text": ""
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "city.event",
+            "text": "A festival on the pier.",
+            "at": "2025-12-31T20:00:00",
+            "from": "Night shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.event",
+              "schema": 1,
+              "payload": {
+                "text": "A festival on the pier.",
+                "at": "2025-12-31T20:00:00",
+                "from": "Night shift"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "city.event",
+            "text": "A parade.",
+            "at": "2025-12-31T20:00:00"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.event",
+              "schema": 1,
+              "payload": {
+                "text": "A parade.",
+                "at": "2025-12-31T20:00:00"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the story's own happen now",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "news.add",
+            "headline": "Bakery wins a prize",
+            "text": "The corner bakery took first place.",
+            "at": "2025-01-01T00:00:00",
+            "place": "Harbour"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.news",
+              "schema": 1,
+              "payload": {
+                "headline": "Bakery wins a prize",
+                "text": "The corner bakery took first place.",
+                "at": "2025-01-01T00:00:00",
+                "place": "Harbour"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the story cannot backdate news",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "news.add",
+            "headline": "Old mill sold",
+            "at": "2025-11-02T09:30:00"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "city.news",
+              "schema": 1,
+              "payload": {
+                "headline": "Old mill sold",
+                "at": "2025-11-02T09:30:00"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "in date order",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "news.add",
+            "text": "Rain all week"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.news",
+              "schema": 1,
+              "payload": {
+                "text": "Rain all week"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "news.add",
+            "headline": "Rain all week",
+            "text": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.news",
+              "schema": 1,
+              "payload": {
+                "headline": "Rain all week",
+                "text": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same headline once",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "news.add",
+            "headline": "Ferry strike",
+            "from": "Night shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.news",
+              "schema": 1,
+              "payload": {
+                "headline": "Ferry strike",
+                "from": "Night shift"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "news.add",
+            "headline": "  "
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.news",
+              "schema": 1,
+              "payload": {
+                "headline": "  "
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "2026-08-26",
+            "rate": 0.5,
+            "trips": [
+              "to the lake"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "2026-08-26",
+                "rate": 0.5,
+                "trips": [
+                  "to the lake"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the Monday before; the rate kept within 0-0.3",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "2026-08-24T10:00",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "2026-08-24T10:00",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "next week"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "next week"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "citylife.start",
+            "since": "2026-08-24"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.life",
+              "schema": 1,
+              "payload": {
+                "since": "2026-08-24"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "scarce things in a shared world",
+      "steps": [
+        {
+          "legacy": {
+            "op": "world.claim",
+            "resource": "Loft 4B",
+            "what": "a lease"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "what": "a lease"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "resource": "loft 4b",
+            "what": "again"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "loft 4b",
+                "what": "again"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "this story holds it already",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "_chat": "c2",
+            "_rank": 3,
+            "resource": "Loft 4B",
+            "from": "Night shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "from": "Night shift",
+                "chat": "c2",
+                "rank": 3
+              }
+            }
+          ],
+          "role": "system",
+          "note": "a conflict, never merged",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "resource": "Loft 4B",
+            "release": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "release": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "_chat": "c2",
+            "_rank": 3,
+            "resource": "Loft 4B",
+            "from": "Night shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "from": "Night shift",
+                "chat": "c2",
+                "rank": 3
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "_chat": "c3",
+            "_rank": 5,
+            "resource": "Loft 4B",
+            "from": "Day shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "from": "Day shift",
+                "chat": "c3",
+                "rank": 5
+              }
+            }
+          ],
+          "role": "system",
+          "note": "published later: it takes it",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "_chat": "c2",
+            "_rank": 4,
+            "resource": "Loft 4B",
+            "from": "Night shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "from": "Night shift",
+                "chat": "c2",
+                "rank": 4
+              }
+            }
+          ],
+          "role": "system",
+          "note": "published before the holder's: settled already",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "_chat": "c2",
+            "_rank": 6,
+            "resource": "Loft 4B",
+            "release": true,
+            "from": "Night shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "release": true,
+                "from": "Night shift",
+                "chat": "c2",
+                "rank": 6
+              }
+            }
+          ],
+          "role": "system",
+          "note": "a release by a story that does not hold it",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "_chat": "c3",
+            "_rank": 7,
+            "resource": "Loft 4B",
+            "release": true,
+            "from": "Day shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "release": true,
+                "from": "Day shift",
+                "chat": "c3",
+                "rank": 7
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "_chat": "c3",
+            "_rank": 6,
+            "resource": "Loft 4B",
+            "from": "Day shift"
+          },
+          "src": "world",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Loft 4B",
+                "from": "Day shift",
+                "chat": "c3",
+                "rank": 6
+              }
+            }
+          ],
+          "role": "system",
+          "note": "a claim before its own release is let go already",
+          "expect": "ok",
+          "observe": [
+            "city"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "resource": "Plot 9"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": "Plot 9"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "world.claim",
+            "resource": " "
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "city.claim",
+              "schema": 1,
+              "payload": {
+                "resource": " "
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

@@ -40,3 +40,6 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | Where a resident's routine puts them now, and their lines in the prompt | src/state/residents.js routineNow, residentKnown | turn pipeline (P07) | open |
 | Trait, drive, personality and habit lines in the prompt (traits by zone in view, drive strength words, learned levels) | src/state/body.js, bonds.js bondLines, goals.js, life.js habitNow | turn pipeline (P07) | open |
 | The NPC, people and personality writers (who gets a profile, the model calls, their prompts) and profile lines in the prompt | src/state/npc.js, people.js, persona.js, src/npc-writer.js | turn pipeline and writers (P07) | open |
+| The city's weekly life (residents' trips, pets, ups and downs, partners, venue news and short renovations; runCityLife from the tick) | src/state/citylife.js runCityLife | city 1.1.0 (P07 with the tick) | open |
+| Sharing the world between stories (publishing city events, news and claims; catching up in publication order; conflicts shown) | src/state/world.js | world sync (P09) | open |
+| Threads, slips and city news in the prompt; slips corrected in the next reply | src/prompt.js, src/state/ops.js slip.add | turn pipeline (P07) | open |

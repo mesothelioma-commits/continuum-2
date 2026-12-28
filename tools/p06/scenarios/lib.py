@@ -6,7 +6,7 @@ from pathlib import Path
 def V(kind, payload, schema=1): return {'kind': kind, 'schema': schema, 'payload': payload}
 EXTRA = ('observe', 'ask', 'differs', 'v2expect', 'v2seen', 'expect', 'note')
 def S(legacy, v2, src='user', role=None, observe=None, ask=None, expect=None, differs=None, v2expect=None, v2seen=None, note=None):
-    st = {'legacy': legacy, 'src': src, 'v2': v2, 'role': role or {'user': 'owner', 'model': 'model', 'campaign': 'system'}[src]}
+    st = {'legacy': legacy, 'src': src, 'v2': v2, 'role': role or {'user': 'owner', 'model': 'model', 'campaign': 'system', 'world': 'system'}[src]}
     if note: st['note'] = note
     if expect: st['expect'] = expect
     if differs: st['differs'] = differs; st['v2expect'] = v2expect

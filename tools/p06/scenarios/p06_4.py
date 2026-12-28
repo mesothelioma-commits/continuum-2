@@ -432,4 +432,75 @@ profiles_ = [
     ]},
 ]
 family('profiles', ['npc.config', 'npc.profile', 'npc.tried', 'person.config', 'person.set', 'person.tried', 'persona.config', 'persona.set', 'persona.tried', 'persona.suggest', 'persona.answer'], profiles_)
+
+TH = ['threads']
+stories_ = [
+    {'name': 'threads and continuity slips', 'steps': [
+        pair('thread.add', 'story.thread', src='model', title='Who sent the letter', detail='no return address', kind='mystery', expect='ok', observe=TH),
+        pair('thread.add', 'story.thread', src='model', title='who sent the letter', expect='refused'),
+        pair('thread.add', 'story.thread', title=1984, expect='ok', observe=TH, note='a number is read as text'),
+        pair('thread.add', 'story.thread', title='  ', expect='refused'),
+        pair('thread.add', 'story.thread', src='model', title='The promise', detail='', expect='ok', observe=TH),
+        S(L('thread.set', thread='Who sent the letter', status='done', detail='it was Ari'), [V('story.update', {'thread': 'Who sent the letter', 'status': 'done', 'detail': 'it was Ari'})], src='model', expect='ok', observe=TH),
+        S(L('thread.set', thread='WHO  SENT THE LETTER', status='dropped'), [V('story.update', {'thread': 'WHO  SENT THE LETTER', 'status': 'dropped'})], src='model', expect='ok', observe=TH),
+        S(L('thread.set', thread='the promise', status='paused'), [V('story.update', {'thread': 'the promise', 'status': 'paused'})], src='model', expect='refused'),
+        S(L('thread.set', thread='nothing', status='done'), [V('story.update', {'thread': 'nothing', 'status': 'done'})], expect='refused'),
+        S(L('thread.set', thread='the promise', title=''), [V('story.update', {'thread': 'the promise', 'title': ''})], expect='refused'),
+        S(L('thread.set', thread='the promise', title='The broken promise', detail=''), [V('story.update', {'thread': 'the promise', 'title': 'The broken promise', 'detail': ''})], expect='ok', observe=TH),
+        pair('thread.add', 'story.thread', src='model', title='who sent the letter', expect='ok', observe=TH, note='the old one is closed'),
+        S(L('thread.set', thread='who sent the letter', status='done'), [V('story.update', {'thread': 'who sent the letter', 'status': 'done'})], expect='refused', note='two answer to it'),
+        pair('slip.add', 'story.slip', src='model', said='the kettle is broken', truth='the kettle works', find='broken kettle', fix='kettle', expect='ok', observe=['slips']),
+        pair('slip.add', 'story.slip', src='model', said='The kettle is broken', truth='x', expect='refused'),
+        pair('slip.add', 'story.slip', src='model', said='Sam is in Paris', truth='Sam is at home', whole=True, expect='ok', observe=['slips']),
+        pair('slip.add', 'story.slip', src='model', said='x', truth='', expect='refused'),
+        pair('slip.add', 'story.slip', src='model', said='Ari wore red', truth='Ari wore green', find='red', fixed=True, expect='ok', observe=['slips']),
+    ]},
+    {'name': 'only the latest twenty slips', 'steps': [
+        *[pair('slip.add', 'story.slip', src='model', said=f'slip {i}', truth=f'truth {i}', expect='ok') for i in range(22)],
+        pair('slip.add', 'story.slip', src='model', said='slip 21', truth='x', expect='refused', observe=['slips']),
+    ]},
+]
+family('stories', ['thread.add', 'thread.set', 'slip.add'], stories_)
+
+CY = ['city']
+def claim(src='user', legacy=None, **kw):
+    ex = split(kw)
+    v2 = {k: v for k, v in kw.items()}
+    return S(L('world.claim', **(legacy or {}), **kw), [V('city.claim', {**v2, **{ {'_chat': 'chat', '_rank': 'rank'}[k]: v for k, v in (legacy or {}).items()}})], src=src, **ex)
+world_ = [
+    {'name': 'happenings, news and the city\'s life', 'steps': [
+        place('Harbour'),
+        pair('city.event', 'city.event', src='model', text='  The harbour bridge is closed for repairs.  ', place='Harbour', expect='ok', observe=CY),
+        pair('city.event', 'city.event', src='model', text='The harbour bridge is closed for repairs.', expect='ok', observe=CY, note='the same words at the same time once'),
+        pair('city.event', 'city.event', text='Fire at the mill.', place='Nowhere', expect='ok', observe=CY, note='an unknown place is left out'),
+        pair('city.event', 'city.event', src='model', text='', expect='refused'),
+        pair('city.event', 'city.event', src='world', text='A festival on the pier.', at='2025-12-31T20:00:00', **{'from': 'Night shift'}, expect='ok', observe=CY),
+        pair('city.event', 'city.event', src='model', text='A parade.', at='2025-12-31T20:00:00', expect='ok', observe=CY, note='the story\'s own happen now'),
+        pair('news.add', 'city.news', src='model', headline='Bakery wins a prize', text='The corner bakery took first place.', at='2025-01-01T00:00:00', place='Harbour', expect='ok', observe=CY, note='the story cannot backdate news'),
+        pair('news.add', 'city.news', src='campaign', headline='Old mill sold', at='2025-11-02T09:30:00', expect='ok', observe=CY, note='in date order'),
+        pair('news.add', 'city.news', src='model', text='Rain all week', expect='ok', observe=CY),
+        pair('news.add', 'city.news', src='model', headline='Rain all week', text='x', expect='ok', observe=CY, note='the same headline once'),
+        pair('news.add', 'city.news', src='world', headline='Ferry strike', **{'from': 'Night shift'}, expect='ok', observe=CY),
+        pair('news.add', 'city.news', src='model', headline='  ', expect='refused'),
+        pair('citylife.start', 'city.life', since='2026-08-26', rate=0.5, trips=['to the lake'], expect='ok', observe=CY, note='the Monday before; the rate kept within 0-0.3'),
+        pair('citylife.start', 'city.life', since='2026-08-24T10:00', off=True, expect='ok', observe=CY),
+        pair('citylife.start', 'city.life', since='next week', expect='refused'),
+        pair('citylife.start', 'city.life', src='model', since='2026-08-24', expect='refused'),
+    ]},
+    {'name': 'scarce things in a shared world', 'steps': [
+        claim(resource='Loft 4B', what='a lease', expect='ok', observe=CY),
+        claim(src='model', resource='loft 4b', what='again', expect='ok', observe=CY, note='this story holds it already'),
+        claim(src='world', legacy={'_chat': 'c2', '_rank': 3}, resource='Loft 4B', **{'from': 'Night shift'}, expect='refused', note='a conflict, never merged'),
+        claim(resource='Loft 4B', release=True, expect='ok', observe=CY),
+        claim(src='world', legacy={'_chat': 'c2', '_rank': 3}, resource='Loft 4B', **{'from': 'Night shift'}, expect='ok', observe=CY),
+        claim(src='world', legacy={'_chat': 'c3', '_rank': 5}, resource='Loft 4B', **{'from': 'Day shift'}, expect='ok', observe=CY, note='published later: it takes it'),
+        claim(src='world', legacy={'_chat': 'c2', '_rank': 4}, resource='Loft 4B', **{'from': 'Night shift'}, expect='ok', observe=CY, note='published before the holder\'s: settled already'),
+        claim(src='world', legacy={'_chat': 'c2', '_rank': 6}, resource='Loft 4B', release=True, **{'from': 'Night shift'}, expect='refused', note='a release by a story that does not hold it'),
+        claim(src='world', legacy={'_chat': 'c3', '_rank': 7}, resource='Loft 4B', release=True, **{'from': 'Day shift'}, expect='ok', observe=CY),
+        claim(src='world', legacy={'_chat': 'c3', '_rank': 6}, resource='Loft 4B', **{'from': 'Day shift'}, expect='ok', observe=CY, note='a claim before its own release is let go already'),
+        claim(src='model', resource='Plot 9', expect='ok'),
+        claim(src='model', resource=' ', expect='refused'),
+    ]},
+]
+family('world', ['city.event', 'news.add', 'world.claim', 'citylife.start'], world_)
 print('ok people')
