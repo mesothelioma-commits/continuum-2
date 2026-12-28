@@ -18,7 +18,7 @@ test('P09.5 two campaigns share a public closure while its private cause stays p
     const t = town(), w = t.world(), a = t.story('Ana', '2026-03-02T12:00'), b = t.story('Bo', '2026-03-01T09:00'), c = t.story('Cy', '2026-03-05T09:00');
     a.join(w); b.join(w); await t.sync();
     b.run(op('actor.create', { name: 'Kit Moss' }), op('place.move', { actor: 'Kit Moss', to: 'Gull Cafe' }), op('goal.set', { who: 'Kit Moss', title: 'have the oar mended', auto: true, kind: 'appointment', at: '2026-03-03T10:00', needs: { place: 'Tidewater Workshop', minutes: 30 } }));
-    const fork = b.head();
+    const fork = b.head(); await t.sync(); // what the world was when it was there
     // The cause is in the closure itself, a fact two people know, and someone's plan; none of it is public.
     a.run(op('actor.create', { name: 'Ines Vale' }), op('knowledge.add', { text: `The workshop is shut because ${CAUSE}`, knownBy: ['Ines Vale'] }), op('hours.close', { place: 'Tidewater Workshop', why: CAUSE }), op('goal.set', { who: 'Ines Vale', title: 'move the crates before the ring notices' }));
     await t.sync();

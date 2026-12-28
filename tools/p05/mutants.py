@@ -126,6 +126,7 @@ MUTANTS = [
     ('p09c what happens at home is told without the place', PUBLIC, "return !said || (x && !place) ? null", "return !said ? null"),
     ('p09c news arrives before it happens', WORLDS, "if (e.at > now! || refused.has(e.id)", "if (refused.has(e.id)"),
     ('p09c a fork from before knows what came after', STORE, "m.readRev : ackAt(src.id, atSeq)", "m.readRev : m.readRev"),
+    ('p09e who joined a world first is heard first', STORE, "ORDER BY e.seq LIMIT 1) END NULLS LAST,", "ORDER BY e.seq LIMIT 1) * 0 END NULLS LAST,"),
     ('p09d a skip runs over what a person did', SKIP, "if (changedSince(events, x.after)) return", "if (false as boolean) return"),
     ('p09d a page from before a skip can still send', CHANGE, " && !(e.body.type === 'module' && e.body.work === SKIP)", ""),
     ('p09d a skip passes the world\'s news by', SKIP, "nextArrival(p, branchId, events, now)]", "null]"),

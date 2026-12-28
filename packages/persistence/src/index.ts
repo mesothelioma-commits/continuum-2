@@ -261,8 +261,10 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             return rev;
         }),
         ack: putAck,
+        // Who did something first tells the world first: never the order of ids. Those with nothing to tell come after.
         behind: () => all(`SELECT m.branch_id FROM world_members m JOIN branches b ON b.id = m.branch_id JOIN story_current s ON s.branch_id = b.id JOIN worlds w ON w.id = m.world_id
-            WHERE w.paused = 0 AND (b.head <> m.synced_seq OR (m.mode <> 'alternate' AND w.revision <> m.read_rev)) ORDER BY m.joined_at, m.branch_id`).map(r => String(r['branch_id'])),
+            WHERE w.paused = 0 AND (b.head <> m.synced_seq OR (m.mode <> 'alternate' AND w.revision <> m.read_rev)) 
+            ORDER BY CASE WHEN m.mode = 'shared' THEN (SELECT e.created_at FROM events e WHERE e.branch_id = m.branch_id AND e.seq > m.published_seq ORDER BY e.seq LIMIT 1) END NULLS LAST, m.joined_at, m.rowid`).map(r => String(r['branch_id'])),
     };
 
     const forkIn = (sourceId: string, atSeq: number, newId: string, now: string): BranchRecord => {
