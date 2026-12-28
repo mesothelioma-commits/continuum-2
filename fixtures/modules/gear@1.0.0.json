@@ -1,0 +1,1118 @@
+{
+  "module": "gear",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "gear",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a car",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car",
+            "name": "Car",
+            "stats": [
+              {
+                "id": "fuel",
+                "unit": "gal",
+                "max": 12
+              }
+            ],
+            "parts": [
+              {
+                "id": "brakes",
+                "by": "miles",
+                "life": 30000
+              }
+            ],
+            "economy": {
+              "city": 25
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "gear.defined",
+            "data": {
+              "id": "car",
+              "name": "Car",
+              "kind": "",
+              "stats": [
+                {
+                  "id": "fuel",
+                  "name": "fuel",
+                  "unit": "gal",
+                  "max": 12,
+                  "min": 0
+                }
+              ],
+              "parts": [
+                {
+                  "id": "brakes",
+                  "name": "brakes",
+                  "by": "miles",
+                  "life": 30000,
+                  "symptom": "",
+                  "failure": ""
+                }
+              ],
+              "economy": {
+                "city": 25,
+                "highway": 25
+              },
+              "fuelStat": "fuel",
+              "fuelPrice": "",
+              "describe": ""
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "gear": {
+            "defs": {
+              "car": {
+                "id": "car",
+                "name": "Car",
+                "kind": "",
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "fuel",
+                    "unit": "gal",
+                    "max": 12,
+                    "min": 0
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "brakes",
+                    "name": "brakes",
+                    "by": "miles",
+                    "life": 30000,
+                    "symptom": "",
+                    "failure": ""
+                  }
+                ],
+                "economy": {
+                  "city": 25,
+                  "highway": 25
+                },
+                "fuelStat": "fuel",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            },
+            "fitted": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "wear counts something",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car",
+            "parts": [
+              {
+                "id": "brakes",
+                "by": "years",
+                "life": 3
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.parts.0.by"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story cannot make gear",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "fitted to the hatchback",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car",
+            "stats": [
+              {
+                "id": "fuel",
+                "max": 12
+              }
+            ]
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hatchback"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "profile": "car",
+            "stats": {
+              "fuel": 3
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "gear.changed",
+            "data": {
+              "item": "gear-1",
+              "profile": "car",
+              "key": "hatchback",
+              "stats": {
+                "fuel": 3
+              },
+              "parts": {},
+              "news": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "gear": {
+            "defs": {
+              "car": {
+                "id": "car",
+                "name": "car",
+                "kind": "",
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "fuel",
+                    "unit": "",
+                    "max": 12,
+                    "min": 0
+                  }
+                ],
+                "parts": [],
+                "fuelStat": "fuel",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            },
+            "fitted": {
+              "gear-1": {
+                "item": "gear-1",
+                "profile": "car",
+                "key": "hatchback",
+                "stats": {
+                  "fuel": 3
+                },
+                "parts": {},
+                "news": []
+              }
+            }
+          },
+          "item": {
+            "items": {
+              "gear-1": {
+                "id": "gear-1",
+                "name": "Hatchback",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": null
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no such profile",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hatchback"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "profile": "car"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.profile"
+          }
+        ]
+      }
+    },
+    {
+      "name": "running low",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car",
+            "stats": [
+              {
+                "id": "fuel",
+                "max": 12
+              }
+            ]
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hatchback"
+          }
+        },
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "profile": "car"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "gear.update",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "stat": "fuel",
+            "value": 2
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "gear.changed",
+            "data": {
+              "item": "gear-1",
+              "profile": "car",
+              "key": "hatchback",
+              "stats": {
+                "fuel": 2
+              },
+              "parts": {},
+              "news": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "gear": {
+            "defs": {
+              "car": {
+                "id": "car",
+                "name": "car",
+                "kind": "",
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "fuel",
+                    "unit": "",
+                    "max": 12,
+                    "min": 0
+                  }
+                ],
+                "parts": [],
+                "fuelStat": "fuel",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            },
+            "fitted": {
+              "gear-1": {
+                "item": "gear-1",
+                "profile": "car",
+                "key": "hatchback",
+                "stats": {
+                  "fuel": 2
+                },
+                "parts": {},
+                "news": []
+              }
+            }
+          },
+          "item": {
+            "items": {
+              "gear-1": {
+                "id": "gear-1",
+                "name": "Hatchback",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": null
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "topped off",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car",
+            "stats": [
+              {
+                "id": "fuel",
+                "max": 12
+              }
+            ]
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hatchback"
+          }
+        },
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "profile": "car",
+            "stats": {
+              "fuel": 3
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "gear.fill",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "gear.changed",
+            "data": {
+              "item": "gear-1",
+              "profile": "car",
+              "key": "hatchback",
+              "stats": {
+                "fuel": 12
+              },
+              "parts": {},
+              "news": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "gear": {
+            "defs": {
+              "car": {
+                "id": "car",
+                "name": "car",
+                "kind": "",
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "fuel",
+                    "unit": "",
+                    "max": 12,
+                    "min": 0
+                  }
+                ],
+                "parts": [],
+                "fuelStat": "fuel",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            },
+            "fitted": {
+              "gear-1": {
+                "item": "gear-1",
+                "profile": "car",
+                "key": "hatchback",
+                "stats": {
+                  "fuel": 12
+                },
+                "parts": {},
+                "news": []
+              }
+            }
+          },
+          "item": {
+            "items": {
+              "gear-1": {
+                "id": "gear-1",
+                "name": "Hatchback",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": null
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "already full",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car",
+            "stats": [
+              {
+                "id": "fuel",
+                "max": 12
+              }
+            ]
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hatchback"
+          }
+        },
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "profile": "car"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "gear.fill",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.amount"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new brakes at the garage",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car",
+            "parts": [
+              {
+                "id": "brakes",
+                "by": "miles",
+                "life": 30000
+              }
+            ]
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hatchback"
+          }
+        },
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "profile": "car",
+            "parts": {
+              "brakes": 31000
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "gear.service",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "part": "brakes",
+            "by": "garage"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "gear.changed",
+            "data": {
+              "item": "gear-1",
+              "profile": "car",
+              "key": "hatchback",
+              "stats": {},
+              "parts": {
+                "brakes": {
+                  "used": 0,
+                  "done": {
+                    "at": "2026-01-01T09:00:00",
+                    "by": "shop",
+                    "result": "good"
+                  }
+                }
+              },
+              "news": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Hatchback: brakes done at a shop"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "gear": {
+            "defs": {
+              "car": {
+                "id": "car",
+                "name": "car",
+                "kind": "",
+                "stats": [],
+                "parts": [
+                  {
+                    "id": "brakes",
+                    "name": "brakes",
+                    "by": "miles",
+                    "life": 30000,
+                    "symptom": "",
+                    "failure": ""
+                  }
+                ],
+                "fuelStat": "",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            },
+            "fitted": {
+              "gear-1": {
+                "item": "gear-1",
+                "profile": "car",
+                "key": "hatchback",
+                "stats": {},
+                "parts": {
+                  "brakes": {
+                    "used": 0,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "shop",
+                      "result": "good"
+                    }
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: brakes done at a shop"
+                  }
+                ]
+              }
+            }
+          },
+          "item": {
+            "items": {
+              "gear-1": {
+                "id": "gear-1",
+                "name": "Hatchback",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": null
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "an hour on the sander",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "sander",
+            "parts": [
+              {
+                "id": "pad",
+                "by": "hours",
+                "life": 20
+              }
+            ]
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Sander"
+          }
+        },
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Sander",
+            "profile": "sander"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "gear.use",
+          "schema": 1,
+          "payload": {
+            "item": "Sander",
+            "hours": 1
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "gear.changed",
+            "data": {
+              "item": "gear-1",
+              "profile": "sander",
+              "key": "sander",
+              "stats": {},
+              "parts": {
+                "pad": {
+                  "used": 1
+                }
+              },
+              "news": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "gear": {
+            "defs": {
+              "sander": {
+                "id": "sander",
+                "name": "sander",
+                "kind": "",
+                "stats": [],
+                "parts": [
+                  {
+                    "id": "pad",
+                    "name": "pad",
+                    "by": "hours",
+                    "life": 20,
+                    "symptom": "",
+                    "failure": ""
+                  }
+                ],
+                "fuelStat": "",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            },
+            "fitted": {
+              "gear-1": {
+                "item": "gear-1",
+                "profile": "sander",
+                "key": "sander",
+                "stats": {},
+                "parts": {
+                  "pad": {
+                    "used": 1
+                  }
+                },
+                "news": []
+              }
+            }
+          },
+          "item": {
+            "items": {
+              "gear-1": {
+                "id": "gear-1",
+                "name": "Sander",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": null
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the hatchback is scrapped",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "gear.define",
+          "schema": 1,
+          "payload": {
+            "id": "car"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hatchback"
+          }
+        },
+        {
+          "kind": "gear.fit",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback",
+            "profile": "car"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "item.remove",
+          "schema": 1,
+          "payload": {
+            "item": "Hatchback"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.removed",
+            "data": {
+              "id": "gear-1",
+              "from": null,
+              "contents": [],
+              "to": null
+            }
+          },
+          {
+            "type": "gear.removed",
+            "data": {
+              "item": "gear-1"
+            }
+          }
+        ],
+        "affected": [
+          "gear-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "gear": {
+            "defs": {
+              "car": {
+                "id": "car",
+                "name": "car",
+                "kind": "",
+                "stats": [],
+                "parts": [],
+                "fuelStat": "",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            },
+            "fitted": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine drops gear",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "gear.drop",
+          "schema": 1,
+          "payload": {
+            "item": "x1"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine ages gear",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "gear.pass",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-01-02T09:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

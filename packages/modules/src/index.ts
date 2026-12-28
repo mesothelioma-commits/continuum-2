@@ -16,6 +16,7 @@ import { work } from './work.ts';
 import { prices } from './prices.ts';
 import { order } from './order.ts';
 import { business } from './business.ts';
+import { gear } from './gear.ts';
 import { clock200 } from './clock200.ts';
 import { schedule } from './schedule.ts';
 import { calendar } from './calendar.ts';
@@ -40,7 +41,7 @@ import { consent } from './consent.ts';
 import { willingness } from './willing.ts';
 import { op } from './shared.ts';
 
-export { actor, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, op };
+export { actor, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, op };
 export * as when from './when.ts';
 export * as space from './space.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
@@ -63,7 +64,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, place100, place110, place120, place130, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, place100, place110, place120, place130, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [

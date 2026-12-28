@@ -139,6 +139,12 @@ MAP = {
     'business.add': ('business@1.0.0', 'business.add', 'yes', 'businesses'),
     'business.set': ('business@1.0.0', 'business.update', 'yes', 'businesses'),
     'business.buy': ('business@1.0.0', 'business.buy', 'yes', 'businesses'),
+    'gear.define': ('gear@1.0.0', 'gear.define', 'no', 'gear'),
+    'gear.fit': ('gear@1.0.0', 'gear.fit', 'no', 'gear'),
+    'gear.set': ('gear@1.0.0', 'gear.update', 'yes', 'gear'),
+    'gear.fill': ('gear@1.0.0', 'gear.fill', 'yes', 'gear'),
+    'gear.service': ('gear@1.0.0', 'gear.service', 'yes', 'gear'),
+    'gear.use': ('gear@1.0.0', 'gear.use', 'yes', 'gear'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -189,6 +195,9 @@ REDESIGNED = {
     'business.add': 'ids are the engine\'s; an unknown place is refused (v1 left the place empty without a word); the client is the scene\'s player',
     'business.set': '"" clears the handle, client or owner (v2 takes no nulls); knownBy ["all"] for everyone; numbers must be numbers',
     'business.buy': 'pays through the money module; perks unlock from referrals that naming the business to fans brings (P06.4)',
+    'gear.define': 'numbers must be numbers (v1 let "abc" through as NaN); a stat needs an id',
+    'gear.fit': 'readings the profile does not have are refused (v1 dropped them without a word); wear and repair draws are keyed on a key made from the item\'s name as v1 made item ids',
+    'gear.service': 'outcome is good or botched (v1 kept any word); a repair by hand practises the skill meter through the meter module; the rust log is the skills module\'s',
     'order.add': 'ids are the engine\'s; an order is found by its id or its first thing\'s name (v1: by id only); delivered things are made through the item module',
 }
 

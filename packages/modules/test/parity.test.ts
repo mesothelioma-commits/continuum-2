@@ -21,7 +21,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
-    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.0.0' }, { id: 'business', version: '1.0.0' },
+    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.0.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -205,6 +205,10 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             name: b.name, kind: b.kind, handle: b.handle, person: b.person, about: b.about, place: pname(b.place), knownBy: b.knownBy === 'all' ? 'all' : b.knownBy.map(k => aname(k)).sort(),
             client: aname(b.client), owner: aname(b.owner ?? null), askConvert: b.askConvert ?? null, viewerRate: b.viewerRate ?? null, tiers: b.tiers, referrals: b.referrals, perks: b.perks, bought: b.bought,
         }))),
+        gearDefs: () => sortJson(r.select<unknown[]>('gear', 'defs')),
+        gear: () => Object.fromEntries(r.select<Array<{ item: string; profile: string; stats: Record<string, number>; parts: Record<string, unknown>; news: unknown[]; notes?: string; off?: true }>>('gear', 'fitted').map(g => [
+            r.select<{ name: string }>('item', 'get', g.item).name, { profile: g.profile, stats: g.stats, parts: g.parts, news: g.news, notes: g.notes ?? null, off: !!g.off },
+        ]).sort()),
         permits: () => sortJson(r.select<Array<{ who: string; from: string; name: string; every: number; uses: number; lastUsed: string | null }>>('consent', 'permits').map(x => ({ who: aname(x.who), from: aname(x.from), what: x.name, every: x.every, uses: x.uses, lastUsed: x.lastUsed }))),
     };
     function at() { return r.select<string>('clock', 'at'); }

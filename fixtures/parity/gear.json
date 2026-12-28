@@ -1,0 +1,1421 @@
+{
+  "family": "gear",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "f711edc28e6d7a13",
+  "recorded": [
+    {
+      "name": "a car: fuel, wear, the garage and repairs by hand",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gearDefs": [
+              {
+                "id": "car",
+                "name": "Car",
+                "kind": "vehicle",
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "Fuel",
+                    "unit": "gal",
+                    "max": 12,
+                    "min": 0,
+                    "low": 2,
+                    "lowText": "the fuel light is on"
+                  },
+                  {
+                    "id": "odometer",
+                    "name": "odometer",
+                    "unit": "mi",
+                    "min": 0
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "brakes",
+                    "name": "Brake pads",
+                    "by": "hours",
+                    "life": 100,
+                    "symptom": "the brakes squeal",
+                    "failure": "the brakes give out",
+                    "blocks": true,
+                    "fix": {
+                      "work": "replace brake pads",
+                      "hours": 2,
+                      "partsCents": 6000,
+                      "shopCents": 18000,
+                      "skill": "mechanics",
+                      "difficulty": 40,
+                      "tools": "jack, socket set"
+                    }
+                  },
+                  {
+                    "id": "oil",
+                    "name": "Oil",
+                    "by": "days",
+                    "life": 2,
+                    "warnAt": 0.5,
+                    "symptom": "the oil light comes on",
+                    "failure": "",
+                    "fix": {
+                      "work": "replace Oil",
+                      "hours": 1,
+                      "partsCents": 0,
+                      "shopCents": 5000,
+                      "skill": "",
+                      "difficulty": 30,
+                      "tools": ""
+                    }
+                  },
+                  {
+                    "id": "battery",
+                    "name": "Battery",
+                    "by": "uses",
+                    "life": 4,
+                    "failRate": 5,
+                    "symptom": "",
+                    "failure": "it will not start",
+                    "fix": {
+                      "work": "new battery",
+                      "hours": 1,
+                      "partsCents": 12000,
+                      "shopCents": 0,
+                      "skill": "skill: Mechanics",
+                      "difficulty": 30,
+                      "tools": ""
+                    }
+                  }
+                ],
+                "economy": {
+                  "city": 25,
+                  "highway": 32
+                },
+                "fuelStat": "fuel",
+                "fuelPrice": "Gas",
+                "describe": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"gear.define\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Part chain: by must be one of miles, hours, uses, days"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gearDefs": [
+              {
+                "id": "car",
+                "name": "Car",
+                "kind": "vehicle",
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "Fuel",
+                    "unit": "gal",
+                    "max": 12,
+                    "min": 0,
+                    "low": 2,
+                    "lowText": "the fuel light is on"
+                  },
+                  {
+                    "id": "odometer",
+                    "name": "odometer",
+                    "unit": "mi",
+                    "min": 0
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "brakes",
+                    "name": "Brake pads",
+                    "by": "hours",
+                    "life": 100,
+                    "symptom": "the brakes squeal",
+                    "failure": "the brakes give out",
+                    "blocks": true,
+                    "fix": {
+                      "work": "replace brake pads",
+                      "hours": 2,
+                      "partsCents": 6000,
+                      "shopCents": 18000,
+                      "skill": "mechanics",
+                      "difficulty": 40,
+                      "tools": "jack, socket set"
+                    }
+                  },
+                  {
+                    "id": "oil",
+                    "name": "Oil",
+                    "by": "days",
+                    "life": 2,
+                    "warnAt": 0.5,
+                    "symptom": "the oil light comes on",
+                    "failure": "",
+                    "fix": {
+                      "work": "replace Oil",
+                      "hours": 1,
+                      "partsCents": 0,
+                      "shopCents": 5000,
+                      "skill": "",
+                      "difficulty": 30,
+                      "tools": ""
+                    }
+                  },
+                  {
+                    "id": "battery",
+                    "name": "Battery",
+                    "by": "uses",
+                    "life": 4,
+                    "failRate": 5,
+                    "symptom": "",
+                    "failure": "it will not start",
+                    "fix": {
+                      "work": "new battery",
+                      "hours": 1,
+                      "partsCents": 12000,
+                      "shopCents": 0,
+                      "skill": "skill: Mechanics",
+                      "difficulty": 30,
+                      "tools": ""
+                    }
+                  }
+                ],
+                "economy": {
+                  "city": 25,
+                  "highway": 32
+                },
+                "fuelStat": "fuel",
+                "fuelPrice": "Gas",
+                "describe": ""
+              },
+              {
+                "id": "kettle",
+                "name": "Kettle",
+                "kind": "",
+                "stats": [
+                  {
+                    "id": "water",
+                    "name": "water",
+                    "unit": "l",
+                    "max": 1.7,
+                    "min": 0,
+                    "unitCents": 0
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "element",
+                    "name": "element",
+                    "by": "uses",
+                    "life": 0.01,
+                    "symptom": "",
+                    "failure": ""
+                  }
+                ],
+                "fuelStat": "",
+                "fuelPrice": "",
+                "describe": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 3,
+                  "odometer": 0
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 90
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": "a dent in the rear door",
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"gear.fit\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown gear profile \"spaceship\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown item \"Nowhere\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 12,
+                  "odometer": 0
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 90
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": "a dent in the rear door",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Toaster has no gear profile"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown stat \"warp\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown part \"Wipers\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 95
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 100
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 0
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 148,
+                    "failed": "2026-01-01T09:00:00"
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 3
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 196,
+                    "failed": "2026-01-01T09:00:00"
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 103
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Toaster has no gear profile"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 12,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 196,
+                    "failed": "2026-01-01T09:00:00"
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 103
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 97277
+              },
+              {
+                "name": "Robin cash",
+                "owner": "Robin",
+                "cents": 2000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -2723,
+                "memo": "Gas: 7 gal for Hatchback"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Hatchback is already full"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 96252
+              },
+              {
+                "name": "Robin cash",
+                "owner": "Robin",
+                "cents": 2000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -2723,
+                "memo": "Gas: 7 gal for Hatchback"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -1025,
+                "memo": "Gas: 2.5 gal for Hatchback"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Hatchback has nothing to fill"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 7.5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 196,
+                    "failed": "2026-01-01T09:00:00"
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 103
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 1.7
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 96252
+              },
+              {
+                "name": "Robin cash",
+                "owner": "Robin",
+                "cents": 2000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 7.5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 0,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "shop",
+                      "result": "good"
+                    }
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 103
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done at a shop"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 1.7
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 78252
+              },
+              {
+                "name": "Robin cash",
+                "owner": "Robin",
+                "cents": 2000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -2723,
+                "memo": "Gas: 7 gal for Hatchback"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -1025,
+                "memo": "Gas: 2.5 gal for Hatchback"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -18000,
+                "memo": "replace brake pads (shop): Hatchback"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 7.5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 0,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "shop",
+                      "result": "good"
+                    }
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 3.6,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Sam",
+                      "result": "botched"
+                    }
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done at a shop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: new battery done by Sam, but not quite right (it will need another look soon)"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 1.7
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 66252
+              },
+              {
+                "name": "Robin cash",
+                "owner": "Robin",
+                "cents": 2000
+              }
+            ],
+            "meters": {
+              "Sam": {
+                "skill-mechanics": 2
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 7.5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 90,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Sam",
+                      "result": "botched"
+                    }
+                  },
+                  "oil": {
+                    "used": 0
+                  },
+                  "battery": {
+                    "used": 3.6,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Sam",
+                      "result": "botched"
+                    }
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done at a shop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: new battery done by Sam, but not quite right (it will need another look soon)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done by Sam, but not quite right (it will need another look soon)"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 1.7
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            },
+            "meters": {
+              "Sam": {
+                "skill-mechanics": 5.87
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 7.5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 90,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Sam",
+                      "result": "botched"
+                    }
+                  },
+                  "oil": {
+                    "used": 0,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Robin",
+                      "result": "good"
+                    }
+                  },
+                  "battery": {
+                    "used": 3.6,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Sam",
+                      "result": "botched"
+                    }
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done at a shop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: new battery done by Sam, but not quite right (it will need another look soon)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done by Sam, but not quite right (it will need another look soon)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace Oil done by Robin"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 1.7
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            },
+            "meters": {
+              "Sam": {
+                "skill-mechanics": 5.87
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown part \"wipers\" (one of: brakes, oil, battery)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Hatchback": {
+                "profile": "car",
+                "stats": {
+                  "fuel": 7.5,
+                  "odometer": 48210
+                },
+                "parts": {
+                  "brakes": {
+                    "used": 90,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Sam",
+                      "result": "botched"
+                    }
+                  },
+                  "oil": {
+                    "used": 1.25,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Robin",
+                      "result": "good"
+                    }
+                  },
+                  "battery": {
+                    "used": 3.6,
+                    "done": {
+                      "at": "2026-01-01T09:00:00",
+                      "by": "Sam",
+                      "result": "botched"
+                    }
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes squeal"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: the brakes give out"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: battery getting worse (badly worn)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done at a shop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: new battery done by Sam, but not quite right (it will need another look soon)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace brake pads done by Sam, but not quite right (it will need another look soon)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Hatchback: replace Oil done by Robin"
+                  }
+                ],
+                "notes": "",
+                "off": false
+              },
+              "Kettle": {
+                "profile": "kettle",
+                "stats": {
+                  "water": 1.7
+                },
+                "parts": {
+                  "element": {
+                    "used": 0
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a fern and a home server age with the clock",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Fern": {
+                "profile": "fern",
+                "stats": {
+                  "water": 47.5,
+                  "growth": 13
+                },
+                "parts": {},
+                "news": [],
+                "notes": null,
+                "off": false
+              },
+              "Server": {
+                "profile": "server",
+                "stats": {},
+                "parts": {
+                  "fan": {
+                    "used": 18
+                  }
+                },
+                "news": [],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Fern": {
+                "profile": "fern",
+                "stats": {
+                  "water": 0,
+                  "growth": 13.25
+                },
+                "parts": {},
+                "news": [
+                  {
+                    "at": "2026-01-04T09:00:00",
+                    "text": "Fern: the soil is bone dry"
+                  }
+                ],
+                "notes": null,
+                "off": false
+              },
+              "Server": {
+                "profile": "server",
+                "stats": {},
+                "parts": {
+                  "fan": {
+                    "used": 72,
+                    "failed": "2026-01-04T09:00:00"
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-04T09:00:00",
+                    "text": "Server: the fan seizes"
+                  }
+                ],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Fern": {
+                "profile": "fern",
+                "stats": {
+                  "water": 20,
+                  "growth": 21.25
+                },
+                "parts": {},
+                "news": [
+                  {
+                    "at": "2026-01-04T09:00:00",
+                    "text": "Fern: the soil is bone dry"
+                  }
+                ],
+                "notes": null,
+                "off": false
+              },
+              "Server": {
+                "profile": "server",
+                "stats": {},
+                "parts": {
+                  "fan": {
+                    "used": 72,
+                    "failed": "2026-01-04T09:00:00"
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-04T09:00:00",
+                    "text": "Server: the fan seizes"
+                  }
+                ],
+                "notes": null,
+                "off": true
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gear": {
+              "Fern": {
+                "profile": "fern",
+                "stats": {
+                  "water": 0,
+                  "growth": 16.75
+                },
+                "parts": {},
+                "news": [
+                  {
+                    "at": "2026-01-04T09:00:00",
+                    "text": "Fern: the soil is bone dry"
+                  },
+                  {
+                    "at": "2026-01-08T11:00:00",
+                    "text": "Fern: the soil is bone dry"
+                  }
+                ],
+                "notes": null,
+                "off": false
+              },
+              "Server": {
+                "profile": "server",
+                "stats": {},
+                "parts": {
+                  "fan": {
+                    "used": 50,
+                    "failed": "2026-01-08T11:00:00"
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-04T09:00:00",
+                    "text": "Server: the fan seizes"
+                  },
+                  {
+                    "at": "2026-01-08T11:00:00",
+                    "text": "Server: the fan seizes"
+                  }
+                ],
+                "notes": null,
+                "off": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

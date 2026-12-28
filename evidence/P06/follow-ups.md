@@ -24,3 +24,7 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | Sales of releases, tips and subscriptions (sale.record) | src/state/economy.js | media: outlets and projects (P06.4) | open |
 | Creator gear: buying and grading it (kit.buy, kit.set), and gear on a venue's price list (venue.offer kit) | src/state/kit.js, src/state/economy.js | media (P06.4) | open |
 | Prices, jobs and orders in the prompt | src/state/economy.js economyLines, src/state/life.js | prompt (P08) | open |
+| Travel: distance on the world's map, time by mode and hour, fares, fuel and miles of wear for the vehicle taken, where it is parked (travel.map, travel) | src/state/gear.js travel, tripEstimate | travel (P06.4) with gear | open |
+| Skills: skill.set, skill.practice, the log of a skill's best and last practice, and rust after a month idle (gear.service practises through meter today) | src/state/gear.js practice, rustSkills | skills (P06.4 objectives) | open |
+| Skilled jobs that use up gear stats and wear gear (task.define, task.do consumes, wear) | src/state/gear.js TASK_OPS, useUp | skills (P06.4 objectives) with gear | open |
+| Gear in the prompt: news, parts due, low fuel, readiness | src/state/gear.js gearLines | prompt (P08) | open |

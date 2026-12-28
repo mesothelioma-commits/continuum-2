@@ -16,6 +16,8 @@ STORE = 'packages/persistence/src/index.ts'
 ITEM = 'packages/modules/src/item.ts'
 SHARED = 'packages/modules/src/shared.ts'
 MODS = 'packages/modules/src/index.ts'
+MONEY = 'packages/modules/src/money.ts'
+GEAR = 'packages/modules/src/gear.ts'
 
 MUTANTS = [
     ('a module may write another module\'s state', CORE, "if (moduleOf(ev.type) !== id || !a.def.events[ev.type])", "if (!rt.active.get(moduleOf(ev.type))?.def.events[ev.type])"),
@@ -41,6 +43,9 @@ MUTANTS = [
     ('a handoff changes the owner (reducer drift)', ITEM, "reduce: (s, d: { item: string; to: Holder | null }) => ({ items: { ...s.items, [d.item]: { ...s.items[d.item]!, holder: d.to } } }),", "reduce: (s, d: { item: string; to: Holder | null }) => ({ items: { ...s.items, [d.item]: { ...s.items[d.item]!, holder: d.to, owner: d.to?.kind === 'actor' ? d.to.id : null } } }),"),
     ('an operation is documented differently (doc drift)', ITEM, "summary: 'The actor holding an item hands it to another actor in the same place. The owner does not change.',", "summary: 'Hand an item to someone.',"),
     ('the legacy adapter drops the receiver', MODS, "case 'item.transfer': return { type: 'item.moved', data: { item: o.item, to: o.to === null ? null : { kind: 'actor', id: o.to } } };", "case 'item.transfer': return { type: 'item.moved', data: { item: o.item, to: null } };"),
+    # P06.3: the economy gate (packages/modules/test/economy.test.ts).
+    ('pay day moves money without a ledger line', MONEY, "this.account(id).cents += cents; this.lines.push({ at, account: id, cents, memo }); }", "this.account(id).cents += cents; if (!memo.startsWith('Payday')) this.lines.push({ at, account: id, cents, memo }); }"),
+    ('gear outlives its item', GEAR, "react: (c, d: { id: string }) => (c.read.select<Fit | null>('gear', 'of', d.id) ? [op('gear.drop', { item: d.id })] : []) }", "react: () => [] }"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

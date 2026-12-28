@@ -1,0 +1,1621 @@
+{
+  "family": "gear",
+  "ops": [
+    "gear.define",
+    "gear.fit",
+    "gear.set",
+    "gear.fill",
+    "gear.service",
+    "gear.use"
+  ],
+  "scenarios": [
+    {
+      "name": "a car: fuel, wear, the garage and repairs by hand",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Street",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 100000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 100000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Robin cash",
+            "owner": "Robin",
+            "cents": 2000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Robin cash",
+                "owner": "Robin",
+                "cents": 2000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "Gas",
+            "cents": 389,
+            "per": "each"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "Gas",
+                "cents": 389,
+                "per": "each"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.define",
+            "id": "car",
+            "name": "Car",
+            "kind": "vehicle",
+            "fuelPrice": "Gas",
+            "economy": {
+              "city": 25,
+              "highway": 32
+            },
+            "stats": [
+              {
+                "id": "fuel",
+                "name": "Fuel",
+                "unit": "gal",
+                "max": 12,
+                "low": 2,
+                "lowText": "the fuel light is on"
+              },
+              {
+                "id": "odometer",
+                "unit": "mi"
+              }
+            ],
+            "parts": [
+              {
+                "id": "brakes",
+                "name": "Brake pads",
+                "by": "hours",
+                "life": 100,
+                "symptom": "the brakes squeal",
+                "failure": "the brakes give out",
+                "blocks": true,
+                "fix": {
+                  "work": "replace brake pads",
+                  "hours": 2,
+                  "partsCents": 6000,
+                  "shopCents": 18000,
+                  "skill": "mechanics",
+                  "difficulty": 40,
+                  "tools": "jack, socket set"
+                }
+              },
+              {
+                "id": "oil",
+                "name": "Oil",
+                "by": "days",
+                "life": 2,
+                "warnAt": 0.5,
+                "symptom": "the oil light comes on",
+                "fix": {
+                  "shopCents": 5000
+                }
+              },
+              {
+                "id": "battery",
+                "name": "Battery",
+                "by": "uses",
+                "life": 4,
+                "failRate": 5,
+                "failure": "it will not start",
+                "fix": {
+                  "work": "new battery",
+                  "partsCents": 12000,
+                  "skill": "skill: Mechanics"
+                }
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.define",
+              "schema": 1,
+              "payload": {
+                "id": "car",
+                "name": "Car",
+                "kind": "vehicle",
+                "fuelPrice": "Gas",
+                "economy": {
+                  "city": 25,
+                  "highway": 32
+                },
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "Fuel",
+                    "unit": "gal",
+                    "max": 12,
+                    "low": 2,
+                    "lowText": "the fuel light is on"
+                  },
+                  {
+                    "id": "odometer",
+                    "unit": "mi"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "brakes",
+                    "name": "Brake pads",
+                    "by": "hours",
+                    "life": 100,
+                    "symptom": "the brakes squeal",
+                    "failure": "the brakes give out",
+                    "blocks": true,
+                    "fix": {
+                      "work": "replace brake pads",
+                      "hours": 2,
+                      "partsCents": 6000,
+                      "shopCents": 18000,
+                      "skill": "mechanics",
+                      "difficulty": 40,
+                      "tools": "jack, socket set"
+                    }
+                  },
+                  {
+                    "id": "oil",
+                    "name": "Oil",
+                    "by": "days",
+                    "life": 2,
+                    "warnAt": 0.5,
+                    "symptom": "the oil light comes on",
+                    "fix": {
+                      "shopCents": 5000
+                    }
+                  },
+                  {
+                    "id": "battery",
+                    "name": "Battery",
+                    "by": "uses",
+                    "life": 4,
+                    "failRate": 5,
+                    "failure": "it will not start",
+                    "fix": {
+                      "work": "new battery",
+                      "partsCents": 12000,
+                      "skill": "skill: Mechanics"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "gearDefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.define",
+            "id": "bike"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "gear.define",
+              "schema": 1,
+              "payload": {
+                "id": "bike"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "profiles come from a pack, the campaign or by hand",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.define",
+            "id": "bike",
+            "parts": [
+              {
+                "id": "chain",
+                "by": "years",
+                "life": 3
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.define",
+              "schema": 1,
+              "payload": {
+                "id": "bike",
+                "parts": [
+                  {
+                    "id": "chain",
+                    "by": "years",
+                    "life": 3
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.define",
+            "id": "kettle",
+            "name": "Kettle",
+            "parts": [
+              {
+                "id": "element",
+                "by": "uses",
+                "life": 0
+              }
+            ],
+            "stats": [
+              {
+                "id": "water",
+                "unit": "l",
+                "max": 1.7,
+                "unitCents": 0
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.define",
+              "schema": 1,
+              "payload": {
+                "id": "kettle",
+                "name": "Kettle",
+                "parts": [
+                  {
+                    "id": "element",
+                    "by": "uses",
+                    "life": 0
+                  }
+                ],
+                "stats": [
+                  {
+                    "id": "water",
+                    "unit": "l",
+                    "max": 1.7,
+                    "unitCents": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a life of nothing is a hundredth",
+          "expect": "ok",
+          "observe": [
+            "gearDefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Hatchback",
+            "at": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hatchback",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Street"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Toaster",
+            "at": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Toaster",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Street"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Kettle",
+            "at": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kettle",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Street"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Hatchback",
+            "profile": "car",
+            "stats": {
+              "fuel": 3
+            },
+            "parts": {
+              "brakes": 90
+            },
+            "notes": "a dent in the rear door"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "profile": "car",
+                "stats": {
+                  "fuel": 3
+                },
+                "parts": {
+                  "brakes": 90
+                },
+                "notes": "a dent in the rear door"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Toaster",
+            "profile": "car"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Toaster",
+                "profile": "car"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Toaster",
+            "profile": "spaceship"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Toaster",
+                "profile": "spaceship"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Nowhere",
+            "profile": "car"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Nowhere",
+                "profile": "car"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Kettle",
+            "profile": "kettle",
+            "stats": {
+              "water": 0.5,
+              "warp": 9
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Kettle",
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5,
+                  "warp": 9
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 drops readings the profile does not have without a word; v2 refuses them",
+          "v2expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Kettle",
+            "profile": "kettle",
+            "stats": {
+              "water": 0.5
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Kettle",
+                "profile": "kettle",
+                "stats": {
+                  "water": 0.5
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Hatchback",
+            "stat": "fuel",
+            "value": 20
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "stat": "fuel",
+                "value": 20
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "kept to the tank",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Hatchback",
+            "stats": {
+              "fuel": 5,
+              "odometer": 48210
+            },
+            "notes": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "stats": {
+                  "fuel": 5,
+                  "odometer": 48210
+                },
+                "notes": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Toaster",
+            "stat": "fuel",
+            "value": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Toaster",
+                "stat": "fuel",
+                "value": 1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Hatchback",
+            "stat": "warp",
+            "value": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "stat": "warp",
+                "value": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Hatchback",
+            "part": "Wipers",
+            "used": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "Wipers",
+                "used": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Hatchback",
+            "part": "brake pads",
+            "used": 95
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "brake pads",
+                "used": 95
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by name",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.use",
+            "item": "Hatchback",
+            "hours": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.use",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "hours": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "due: the symptom shows",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.use",
+            "item": "Hatchback",
+            "hours": 60,
+            "uses": 3
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "gear.use",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "hours": 60,
+                "uses": 3
+              }
+            }
+          ],
+          "role": "model",
+          "note": "past its life, worse",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.use",
+            "item": "Hatchback",
+            "hours": 500,
+            "uses": 500
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.use",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "hours": 500,
+                "uses": 500
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "at most 48 hours and 100 uses",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.use",
+            "item": "Toaster",
+            "hours": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.use",
+              "schema": 1,
+              "payload": {
+                "item": "Toaster",
+                "hours": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Hatchback",
+            "payFrom": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "payFrom": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "to full, at the price list's gas price, from Sam's account",
+          "expect": "ok",
+          "observe": [
+            "gear",
+            "accounts",
+            "ledger"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Hatchback"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already full",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Hatchback",
+            "stat": "fuel",
+            "value": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "stat": "fuel",
+                "value": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Hatchback",
+            "amount": 2.5,
+            "cents": 410,
+            "payFrom": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "amount": 2.5,
+                "cents": 410,
+                "payFrom": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Hatchback",
+            "amount": 1,
+            "payFrom": "Nope"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "amount": 1,
+                "payFrom": "Nope"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Hatchback",
+            "stat": "warp",
+            "amount": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "stat": "warp",
+                "amount": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing to fill",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Kettle",
+            "stat": "water",
+            "payFrom": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Kettle",
+                "stat": "water",
+                "payFrom": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "free water: nothing to pay",
+          "expect": "ok",
+          "observe": [
+            "gear",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.service",
+            "item": "Hatchback",
+            "part": "brakes",
+            "by": "the garage on 5th",
+            "payFrom": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.service",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "brakes",
+                "by": "the garage on 5th",
+                "payFrom": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "gear",
+            "accounts",
+            "ledger"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.service",
+            "item": "Hatchback",
+            "part": "battery",
+            "by": "Sam",
+            "payFrom": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.service",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "battery",
+                "by": "Sam",
+                "payFrom": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "by hand: skill against the job, and practice",
+          "expect": "ok",
+          "observe": [
+            "gear",
+            "accounts",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.service",
+            "item": "Hatchback",
+            "part": "replace brake pads",
+            "by": "Sam",
+            "outcome": "botched"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "gear.service",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "replace brake pads",
+                "by": "Sam",
+                "outcome": "botched"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by the work; a botch comes back at 90%",
+          "expect": "ok",
+          "observe": [
+            "gear",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.service",
+            "item": "Hatchback",
+            "part": "Oil",
+            "by": "Robin",
+            "payFrom": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.service",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "Oil",
+                "by": "Robin",
+                "payFrom": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no skill named, no cost by hand",
+          "expect": "ok",
+          "observe": [
+            "gear",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.service",
+            "item": "Hatchback",
+            "part": "wipers"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.service",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "wipers"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.service",
+            "item": "Hatchback",
+            "part": "brakes",
+            "by": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.service",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "brakes",
+                "by": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.service",
+            "item": "Hatchback",
+            "part": "brakes",
+            "payFrom": "Nope"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.service",
+              "schema": 1,
+              "payload": {
+                "item": "Hatchback",
+                "part": "brakes",
+                "payFrom": "Nope"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1800
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1800
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a fern and a home server age with the clock",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.define",
+            "id": "fern",
+            "name": "Fern",
+            "stats": [
+              {
+                "id": "water",
+                "unit": "%",
+                "max": 100,
+                "perDay": -30,
+                "zeroText": "the soil is bone dry"
+              },
+              {
+                "id": "growth",
+                "unit": "%",
+                "max": 100,
+                "min": 0,
+                "perDay": 4,
+                "elsePerDay": -3,
+                "while": {
+                  "stat": "water",
+                  "atLeast": 20
+                }
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.define",
+              "schema": 1,
+              "payload": {
+                "id": "fern",
+                "name": "Fern",
+                "stats": [
+                  {
+                    "id": "water",
+                    "unit": "%",
+                    "max": 100,
+                    "perDay": -30,
+                    "zeroText": "the soil is bone dry"
+                  },
+                  {
+                    "id": "growth",
+                    "unit": "%",
+                    "max": 100,
+                    "min": 0,
+                    "perDay": 4,
+                    "elsePerDay": -3,
+                    "while": {
+                      "stat": "water",
+                      "atLeast": 20
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.define",
+            "id": "server",
+            "name": "Home server",
+            "alwaysOn": true,
+            "parts": [
+              {
+                "id": "fan",
+                "name": "Fan",
+                "by": "hours",
+                "life": 40,
+                "symptom": "the fan whines",
+                "failure": "the fan seizes",
+                "failRate": 2
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.define",
+              "schema": 1,
+              "payload": {
+                "id": "server",
+                "name": "Home server",
+                "alwaysOn": true,
+                "parts": [
+                  {
+                    "id": "fan",
+                    "name": "Fan",
+                    "by": "hours",
+                    "life": 40,
+                    "symptom": "the fan whines",
+                    "failure": "the fan seizes",
+                    "failRate": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Fern",
+            "at": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Fern",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Flat"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Server",
+            "at": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Server",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Flat"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Fern",
+            "profile": "fern",
+            "stats": {
+              "water": 70,
+              "growth": 10
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Fern",
+                "profile": "fern",
+                "stats": {
+                  "water": 70,
+                  "growth": 10
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Server",
+            "profile": "server"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Server",
+                "profile": "server"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1080
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1080
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-04T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-04T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "dry: the fern stops growing and starts to wilt",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Server",
+            "on": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Server",
+                "on": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Fern",
+            "stat": "water",
+            "amount": 80
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Fern",
+                "stat": "water",
+                "amount": 80
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-06T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-06T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "switched off: no hours",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Server",
+            "on": true,
+            "part": "fan",
+            "failed": false,
+            "used": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Server",
+                "on": true,
+                "part": "fan",
+                "failed": false,
+                "used": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 3000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 3000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "gear"
+          ]
+        }
+      ]
+    }
+  ]
+}

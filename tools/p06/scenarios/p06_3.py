@@ -334,3 +334,86 @@ businesses = [
 ]
 family('businesses', ['business.add', 'business.set', 'business.buy'], businesses)
 print('ok 3')
+
+# ---- gear ----
+def G(lop, vop, src='user', **kw):
+    ex = split(kw)
+    return S(L(lop, **kw), [V(vop, dict(kw))], src=src, **ex)
+gdef = lambda src='user', **kw: G('gear.define', 'gear.define', src, **kw)
+gfit = lambda src='user', **kw: G('gear.fit', 'gear.fit', src, **kw)
+gset = lambda src='user', **kw: G('gear.set', 'gear.update', src, **kw)
+gfill = lambda src='user', **kw: G('gear.fill', 'gear.fill', src, **kw)
+gsvc = lambda src='user', **kw: G('gear.service', 'gear.service', src, **kw)
+guse = lambda src='user', **kw: G('gear.use', 'gear.use', src, **kw)
+
+GR, GD, MT = ['gear'], ['gearDefs'], ['meters']
+CAR = dict(id='car', name='Car', kind='vehicle', fuelPrice='Gas', economy={'city': 25, 'highway': 32},
+    stats=[{'id': 'fuel', 'name': 'Fuel', 'unit': 'gal', 'max': 12, 'low': 2, 'lowText': 'the fuel light is on'}, {'id': 'odometer', 'unit': 'mi'}],
+    parts=[
+        {'id': 'brakes', 'name': 'Brake pads', 'by': 'hours', 'life': 100, 'symptom': 'the brakes squeal', 'failure': 'the brakes give out', 'blocks': True,
+         'fix': {'work': 'replace brake pads', 'hours': 2, 'partsCents': 6000, 'shopCents': 18000, 'skill': 'mechanics', 'difficulty': 40, 'tools': 'jack, socket set'}},
+        {'id': 'oil', 'name': 'Oil', 'by': 'days', 'life': 2, 'warnAt': 0.5, 'symptom': 'the oil light comes on', 'fix': {'shopCents': 5000}},
+        {'id': 'battery', 'name': 'Battery', 'by': 'uses', 'life': 4, 'failRate': 5, 'failure': 'it will not start', 'fix': {'work': 'new battery', 'partsCents': 12000, 'skill': 'skill: Mechanics'}},
+    ])
+gear = [
+    {'name': 'a car: fuel, wear, the garage and repairs by hand', 'steps': [
+        place('Street'), char('Sam', 'Street', player=True), char('Robin'),
+        acct('Checking', owner='Sam', cents=100000, expect='ok'), acct('Robin cash', owner='Robin', cents=2000, expect='ok'),
+        price('Gas', cents=389, per='each', expect='ok'),
+        gdef(**CAR, expect='ok', observe=GD),
+        gdef(src='model', id='bike', expect='refused', note='profiles come from a pack, the campaign or by hand'),
+        gdef(id='bike', parts=[{'id': 'chain', 'by': 'years', 'life': 3}], expect='refused'),
+        gdef(id='kettle', name='Kettle', parts=[{'id': 'element', 'by': 'uses', 'life': 0}], stats=[{'id': 'water', 'unit': 'l', 'max': 1.7, 'unitCents': 0}], expect='ok', observe=GD, note='a life of nothing is a hundredth'),
+        item('Hatchback', at='Street'), item('Toaster', at='Street'), item('Kettle', at='Street'),
+        gfit(item='Hatchback', profile='car', stats={'fuel': 3}, parts={'brakes': 90}, notes='a dent in the rear door', expect='ok', observe=GR),
+        gfit(src='model', item='Toaster', profile='car', expect='refused'),
+        gfit(item='Toaster', profile='spaceship', expect='refused'),
+        gfit(item='Nowhere', profile='car', expect='refused'),
+        gfit(item='Kettle', profile='kettle', stats={'water': 0.5, 'warp': 9}, expect='ok', differs='v1 drops readings the profile does not have without a word; v2 refuses them', v2expect='refused'),
+        gfit(item='Kettle', profile='kettle', stats={'water': 0.5}, expect='ok'),
+        gset(item='Hatchback', stat='fuel', value=20, expect='ok', observe=GR, note='kept to the tank'),
+        gset(item='Hatchback', stats={'fuel': 5, 'odometer': 48210}, notes='', expect='ok'),
+        gset(src='model', item='Toaster', stat='fuel', value=1, expect='refused'),
+        gset(item='Hatchback', stat='warp', value=1, expect='refused'),
+        gset(item='Hatchback', part='Wipers', used=1, expect='refused'),
+        gset(src='model', item='Hatchback', part='brake pads', used=95, expect='ok', observe=GR, note='by name'),
+        guse(item='Hatchback', hours=5, expect='ok', observe=GR, note='due: the symptom shows'),
+        guse(src='model', item='Hatchback', hours=60, uses=3, expect='ok', observe=GR, note='past its life, worse'),
+        guse(item='Hatchback', hours=500, uses=500, expect='ok', observe=GR, note='at most 48 hours and 100 uses'),
+        guse(item='Toaster', hours=1, expect='refused'),
+        gfill(item='Hatchback', payFrom='Sam', expect='ok', observe=GR + AC + LG, note='to full, at the price list\'s gas price, from Sam\'s account'),
+        gfill(item='Hatchback', expect='refused', note='already full'),
+        gset(item='Hatchback', stat='fuel', value=5, expect='ok'),
+        gfill(item='Hatchback', amount=2.5, cents=410, payFrom='Checking', expect='ok', observe=AC + LG),
+        gfill(item='Hatchback', amount=1, payFrom='Nope', expect='refused'),
+        gfill(item='Hatchback', stat='warp', amount=1, expect='refused', note='nothing to fill'),
+        gfill(item='Kettle', stat='water', payFrom='Checking', expect='ok', observe=GR + AC, note='free water: nothing to pay'),
+        gsvc(item='Hatchback', part='brakes', by='the garage on 5th', payFrom='Checking', expect='ok', observe=GR + AC + LG),
+        gsvc(item='Hatchback', part='battery', by='Sam', payFrom='Checking', expect='ok', observe=GR + AC + MT, note='by hand: skill against the job, and practice'),
+        gsvc(src='model', item='Hatchback', part='replace brake pads', by='Sam', outcome='botched', expect='ok', observe=GR + MT, note='by the work; a botch comes back at 90%'),
+        gsvc(item='Hatchback', part='Oil', by='Robin', payFrom='Robin', expect='ok', observe=GR + MT, note='no skill named, no cost by hand'),
+        gsvc(item='Hatchback', part='wipers', expect='refused'),
+        gsvc(item='Hatchback', part='brakes', by='Nobody', expect='refused'),
+        gsvc(item='Hatchback', part='brakes', payFrom='Nope', expect='refused'),
+        S(L('clock.advance', minutes=60 * 30), [V('clock.advance', {'minutes': 60 * 30})], expect='ok', observe=GR),
+    ]},
+    {'name': 'a fern and a home server age with the clock', 'steps': [
+        place('Flat'),
+        gdef(id='fern', name='Fern', stats=[
+            {'id': 'water', 'unit': '%', 'max': 100, 'perDay': -30, 'zeroText': 'the soil is bone dry'},
+            {'id': 'growth', 'unit': '%', 'max': 100, 'min': 0, 'perDay': 4, 'elsePerDay': -3, 'while': {'stat': 'water', 'atLeast': 20}}], expect='ok'),
+        gdef(id='server', name='Home server', alwaysOn=True, parts=[{'id': 'fan', 'name': 'Fan', 'by': 'hours', 'life': 40, 'symptom': 'the fan whines', 'failure': 'the fan seizes', 'failRate': 2}], expect='ok'),
+        item('Fern', at='Flat'), item('Server', at='Flat'),
+        gfit(item='Fern', profile='fern', stats={'water': 70, 'growth': 10}, expect='ok'),
+        gfit(item='Server', profile='server', expect='ok'),
+        S(L('clock.advance', minutes=60 * 18), [V('clock.advance', {'minutes': 60 * 18})], expect='ok', observe=GR),
+        cset('2026-01-04T09:00', expect='ok', observe=GR, note='dry: the fern stops growing and starts to wilt'),
+        gset(item='Server', on=False, expect='ok'),
+        gfill(item='Fern', stat='water', amount=80, expect='ok'),
+        cset('2026-01-06T09:00', expect='ok', observe=GR, note='switched off: no hours'),
+        gset(item='Server', on=True, part='fan', failed=False, used=0, expect='ok'),
+        S(L('clock.advance', minutes=60 * 50), [V('clock.advance', {'minutes': 60 * 50})], expect='ok', observe=GR),
+    ]},
+]
+family('gear', ['gear.define', 'gear.fit', 'gear.set', 'gear.fill', 'gear.service', 'gear.use'], gear)
+print('ok 4')
