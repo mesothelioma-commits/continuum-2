@@ -623,10 +623,18 @@
           "id": "P06.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "All registered legacy operation families have differential fixtures and no unowned behavior",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P06/P06.5.md",
+            "evidence/P06/P06.5-tests.txt",
+            "evidence/P06/P06.5-legacy.txt",
+            "evidence/P06/P06.5-mutants.txt",
+            "evidence/P06/P06.5-mutants-all.txt",
+            "evidence/P06/P06.5-ci.txt",
+            "evidence/P06/follow-ups.md"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "13e547d334fbd17c5b6d1874760f0acbc3ca06ce"
         }
       ],
       "rollback": "Disable one module at its version boundary without deleting records"
