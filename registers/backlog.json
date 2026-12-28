@@ -744,37 +744,53 @@
           "id": "P08.1",
           "action": "Implement the provider-neutral AI gateway (OpenAI-compatible, native and local adapters), owner-set spending limits and deterministic model doubles",
           "accept": "request receipts normalize stream, usage, errors and termination",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P08/P08.1.md",
+            "evidence/P08/P08.5-tests.txt",
+            "evidence/P08/P08.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "c5a4176cb0b08229bab83a94f2e22632eaa91ab5"
         },
         {
           "id": "P08.2",
           "action": "Compose the role graph, intent, context and actor views",
           "accept": "active instructions and newest player action survive trimming",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P08/P08.2.md",
+            "evidence/P08/P08.5-tests.txt",
+            "evidence/P08/P08.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "c5a4176cb0b08229bab83a94f2e22632eaa91ab5"
         },
         {
           "id": "P08.3",
           "action": "Stage extraction, continuity review and corrections before commit",
           "accept": "interrupted or stale proposals cannot replace accepted actions",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P08/P08.3.md",
+            "evidence/P08/P08.5-tests.txt",
+            "evidence/P08/P08.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "c5a4176cb0b08229bab83a94f2e22632eaa91ab5"
         },
         {
           "id": "P08.4",
           "action": "Add independent background work and diagnostics",
           "accept": "out-of-order results rescope or expire with no hidden writes",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P08/P08.4.md",
+            "evidence/P08/P08.5-tests.txt",
+            "evidence/P08/P08.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "c5a4176cb0b08229bab83a94f2e22632eaa91ab5"
         },
         {
           "id": "P08.5",
