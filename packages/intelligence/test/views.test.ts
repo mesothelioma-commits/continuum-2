@@ -62,6 +62,10 @@ test('P07.2 beliefs stay separate: a false belief is the believer\'s, the truth 
     const lee = visibleTo(st, { kind: 'actor', id: id['Lee']! });
     assert.deepEqual(lee.map(r => [r.text, r.status, r.wrong]), [['Robin is moving away', 'disputed', true]]);
     assert.ok(!JSON.stringify(lee).includes('only visiting'), 'the truth behind a false belief is not in the believer\'s view');
+    s.do([op('memory.add', { text: 'The night the meeting moved', weight: 3 })], 'model');
+    const st2 = buildRecords(CATALOG, { story: 'h', branch: 'main' }, s.events);
+    assert.ok(!Object.values(id).some(x => visibleTo(st2, { kind: 'actor', id: x }).some(r => r.kind === 'memory')), 'the story\'s own memories are in no character\'s view');
+    assert.ok(visibleTo(st2, { kind: 'story' }).some(r => r.kind === 'memory'));
     const sam = visibleTo(st, { kind: 'actor', id: id['Sam']! }).map(r => [r.text, r.status]);
     assert.deepEqual(sam.find(r => r[0] === 'The meeting is at the café'), undefined);
     assert.ok(sam.some(r => r[0] === 'The meeting is at the library' && r[1] === 'outdated'));

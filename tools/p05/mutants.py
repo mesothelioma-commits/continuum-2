@@ -23,6 +23,13 @@ BUSINESS = 'packages/modules/src/business.ts'
 ITEM2 = 'packages/modules/src/item200.ts'
 STORY = 'packages/modules/src/story.ts'
 REFS = 'packages/modules/src/media/referrals.ts'
+FORGOT = 'packages/modules/src/forgotten.ts'
+SIGHT = 'packages/modules/src/sight.ts'
+SENSES = 'packages/modules/src/senses.ts'
+RECORDS = 'packages/intelligence/src/memory/records.ts'
+VIEW = 'packages/intelligence/src/memory/view.ts'
+RETR = 'packages/intelligence/src/memory/retrieve.ts'
+CONS = 'packages/intelligence/src/memory/consolidate.ts'
 
 MUTANTS = [
     ('a module may write another module\'s state', CORE, "if (moduleOf(ev.type) !== id || !a.def.events[ev.type])", "if (!rt.active.get(moduleOf(ev.type))?.def.events[ev.type])"),
@@ -55,6 +62,21 @@ MUTANTS = [
     ('a put-away cup is set down', ITEM2, "|| it.holder?.kind !== 'carried' || it.pocketed || !PUT_DOWN.test(it.name)", "|| it.holder?.kind !== 'carried' || !PUT_DOWN.test(it.name)"),
     ('a mission is dropped for age', STORY, "t.status === 'open' && !['mission', 'goal'].includes(t.kind) &&", "t.status === 'open' &&"),
     ('a release tag counts views from before it', REFS, "views0: item ? 0 : (project!.views ?? 0)", "views0: 0"),
+    # P07: memory and knowledge
+    ('p07 a forgotten fact leaves no fingerprint', FORGOT, "if (ch.before !== null && (ch.after === null || correctsByHand)) extra.push(", "if (false) extra.push("),
+    ('p07 the model may bring forgotten words back', FORGOT, "if (!MAY_RESTORE.includes(c.role)) return goneRefusal(field, g);", "if (false) return goneRefusal(field, g);"),
+    ('p07 an undone event leaves its record', RECORDS, "if (undone.has(e.seq) || e.body.type === 'event.undone'", "if (e.body.type === 'event.undone'"),
+    ('p07 a changed citation still holds', RECORDS, "return cited.filter(c => store.records.get(c.id)?.fingerprint !== c.fingerprint);", "return cited.filter(c => !store.records.has(c.id));"),
+    ('p07 anyone may be shown a belief', VIEW, "if (r.kind === 'belief') return r.knower === viewer.id;", "if (r.kind === 'belief') return true;"),
+    ('p07 the story memories in a character view', VIEW, "if (r.audience === 'story') return false;", "if (r.audience === 'story') return true;"),
+    ('p07 retrieval ranks every record, not the viewer', RETR, "let pool = visibleTo(store, q.viewer);", "let pool = visibleTo(store, { kind: 'story' });"),
+    ('p07 a misspelt word matches nothing', RETR, "const slack = (w: string) => (w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0);", "const slack = (_w: string) => 0;"),
+    ('p07 a summary sentence may cite nothing', CONS, "!Array.isArray(s.cites) || !s.cites.length", "!Array.isArray(s.cites)"),
+    ('p07 a summary may say more than its records', CONS, "if (supported(s.text, sources) < (opts.support ?? 0.6))", "if (false)"),
+    ('p07 what rests on a revoked summary stays', CONS, "if (!on || on.fingerprint !== c.fingerprint) out.push(", "if (false) out.push("),
+    ('p07 sight ignores the dark', SIGHT, "    if (light === 'dark') return false;\n    if (zone === 'any') return true;", "    if (zone === 'any') return true;"),
+    ('p07 an overhearer is recorded as seeing', SENSES, "if (hears) learners.push({ who: x.id, how: 'overheard' });", "if (hears) learners.push({ who: x.id, how: 'saw' });"),
+    ('p07 a hand feels a tattoo', SENSES, "|| !showsNow(c.read, f) || VISUAL_ONLY.test(f.name)) continue;", "|| !showsNow(c.read, f)) continue;"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']
