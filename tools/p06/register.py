@@ -117,6 +117,15 @@ MAP = {
     'substance.set': ('substance@1.0.0', 'substance.set', 'no', 'substances'),
     'substance.config': ('substance@1.0.0', 'substance.config', 'no', 'substances'),
     'substance.profile': ('substance@1.0.0', 'substance.profile', 'no', 'substances'),
+    # P06.3
+    'account.add': ('money@1.0.0', 'money.account', 'no', 'money'),
+    'account.set': ('money@1.0.0', 'money.update', 'no', 'money'),
+    'money.tx': ('money@1.0.0', 'money.pay', 'yes', 'money'),
+    'debt.set': ('money@1.0.0', 'money.debt', 'yes', 'money'),
+    'debt.remove': ('money@1.0.0', 'money.removeDebt', 'no', 'money'),
+    'money.split': ('money@1.0.0', 'money.split', 'no', 'money'),
+    'account.grow': ('money@1.0.0', 'money.grow', 'no', 'money'),
+    'bill.set': ('money@1.0.0', 'money.bill', 'no', 'money'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -158,6 +167,10 @@ REDESIGNED = {
     'bed.profile': 'a recovery past 240 minutes is refused (v1 set it to 240)',
     'substance.define': 'levels are substance\'s own, not also a meter; numbers must be numbers',
     'substance.set': 'lastUse is kept as a full time (v1 kept the text as typed)',
+    'account.add': 'ids are the engine\'s; a name two accounts share is refused wherever it is used (v1 guessed); numbers must be numbers',
+    'account.set': '"" clears the owner (v2 takes no nulls)',
+    'debt.set': '"" clears the due time or owner and 0 the minimum (v2 takes no nulls); ids are the engine\'s',
+    'bill.set': '"" clears the account, debt or owner (v2 takes no nulls); numbers must be numbers; ids are the engine\'s',
 }
 
 # Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.

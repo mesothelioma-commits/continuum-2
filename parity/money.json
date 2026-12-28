@@ -1,0 +1,2366 @@
+{
+  "family": "money",
+  "ops": [
+    "account.add",
+    "account.set",
+    "money.tx",
+    "debt.set",
+    "debt.remove",
+    "money.split",
+    "account.grow",
+    "bill.set"
+  ],
+  "scenarios": [
+    {
+      "name": "accounts and the ledger",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 125000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 125000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Savings",
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Savings",
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Offshore"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Offshore"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Petty cash",
+            "owner": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Petty cash",
+                "owner": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Robin",
+            "cents": 5000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Robin",
+                "cents": 5000
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a second account with the name",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.set",
+            "account": "Checking",
+            "cents": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.update",
+              "schema": 1,
+              "payload": {
+                "account": "Checking",
+                "cents": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two are called that",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Joint",
+            "cents": -2500
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Joint",
+                "cents": -2500
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "account.set",
+            "account": "Joint",
+            "name": "Everyday"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.update",
+              "schema": 1,
+              "payload": {
+                "account": "Joint",
+                "name": "Everyday"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.set",
+            "account": "Everyday",
+            "cents": 100000,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.update",
+              "schema": 1,
+              "payload": {
+                "account": "Everyday",
+                "cents": 100000,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.set",
+            "account": "Savings",
+            "owner": null
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.update",
+              "schema": 1,
+              "payload": {
+                "account": "Savings",
+                "owner": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.set",
+            "account": "Nope",
+            "cents": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.update",
+              "schema": 1,
+              "payload": {
+                "account": "Nope",
+                "cents": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.set",
+            "account": "Savings",
+            "cents": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.update",
+              "schema": 1,
+              "payload": {
+                "account": "Savings",
+                "cents": 1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.set",
+            "account": "Savings",
+            "owner": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.update",
+              "schema": 1,
+              "payload": {
+                "account": "Savings",
+                "owner": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused",
+          "observe": [
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Everyday",
+            "cents": -450,
+            "memo": "coffee"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Everyday",
+                "cents": -450,
+                "memo": "coffee"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Everyday",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Everyday",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Everyday",
+            "cents": 0.4
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Everyday",
+                "cents": 0.4
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "rounds to nothing",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Savings",
+            "cents": 2500.4
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Savings",
+                "cents": 2500.4
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "whole cents",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Nowhere",
+            "cents": 100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Nowhere",
+                "cents": 100
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 90
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 90
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Savings",
+            "cents": -12000,
+            "memo": "rent share",
+            "income": true
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Savings",
+                "cents": -12000,
+                "memo": "rent share",
+                "income": true
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "debts: a balance, a minimum payment and a due date",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "cents": 84000,
+            "min": 3500,
+            "due": "2026-01-20T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "cents": 84000,
+                "min": 3500,
+                "due": "2026-01-20T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "debts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "cents": 82000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "cents": 82000
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "paying down pays the minimum first",
+          "expect": "ok",
+          "observe": [
+            "debts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "cents": 80000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "cents": 80000
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the minimum is met: nothing due",
+          "expect": "ok",
+          "observe": [
+            "debts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "cents": 81000,
+            "min": null
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "cents": 81000,
+                "min": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "debts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Loan from Jo",
+            "cents": 2000,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Loan from Jo",
+                "cents": 2000,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Loan from Mo",
+            "cents": 500,
+            "owner": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Loan from Mo",
+                "cents": 500,
+                "owner": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "due": "soon"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "due": "soon"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "due": "2026-02-20 09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "due": "2026-02-20 09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "due": null,
+            "name": "Credit card"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "due": "",
+                "name": "Credit card"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Credit card",
+            "cents": 79000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Credit card",
+                "cents": 79000
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "debts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "debt.remove",
+            "debt": "Loan from Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.removeDebt",
+              "schema": 1,
+              "payload": {
+                "debt": "Loan from Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "debt.remove",
+            "debt": "Loan from Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.removeDebt",
+              "schema": 1,
+              "payload": {
+                "debt": "Loan from Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "debt.remove",
+            "debt": "Credit card"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.removeDebt",
+              "schema": 1,
+              "payload": {
+                "debt": "Credit card"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused",
+          "observe": [
+            "debts"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bills: they come in on their day, paid from an account or added to a debt",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 300000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 300000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Rent",
+            "cents": 145000,
+            "day": 1,
+            "account": "Checking",
+            "autopay": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Rent",
+                "cents": 145000,
+                "day": 1,
+                "account": "Checking",
+                "autopay": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "due today at 9: it comes in as the clock next moves",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Phone",
+            "cents": 6500,
+            "day": 15,
+            "hour": 12,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Phone",
+                "cents": 6500,
+                "day": 15,
+                "hour": 12,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Gym",
+            "cents": 4000,
+            "every": "week",
+            "day": "monday",
+            "account": "Checking",
+            "autopay": true,
+            "noticeDays": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Gym",
+                "cents": 4000,
+                "every": "week",
+                "day": "monday",
+                "account": "Checking",
+                "autopay": true,
+                "noticeDays": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Gym two",
+            "cents": 4000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Gym two",
+                "cents": 4000
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no day",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Water",
+            "cents": -5,
+            "day": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Water",
+                "cents": -5,
+                "day": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Water",
+            "cents": 3000,
+            "day": 40
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Water",
+                "cents": 3000,
+                "day": 40
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Water",
+            "cents": 3000,
+            "every": "week",
+            "day": "funday"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Water",
+                "cents": 3000,
+                "every": "week",
+                "day": "funday"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Water",
+            "cents": 3000,
+            "day": 3
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Water",
+                "cents": 3000,
+                "day": 3
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Water",
+            "cents": 3000,
+            "day": 3,
+            "account": "Nope"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Water",
+                "cents": 3000,
+                "day": 3,
+                "account": "Nope"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Water",
+            "cents": 3000,
+            "day": 3,
+            "min": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Water",
+                "cents": 3000,
+                "day": 3,
+                "min": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a minimum needs its debt",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Water",
+            "day": 3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Water",
+                "day": 3
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no amount",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "debt.set",
+            "debt": "Visa",
+            "cents": 50000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.debt",
+              "schema": 1,
+              "payload": {
+                "debt": "Visa",
+                "cents": 50000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Visa minimum",
+            "cents": 3500,
+            "day": 20,
+            "debt": "Visa",
+            "min": true,
+            "graceDays": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Visa minimum",
+                "cents": 3500,
+                "day": 20,
+                "debt": "Visa",
+                "min": true,
+                "graceDays": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger",
+            "debts",
+            "bills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-02-01T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-02-01T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a month of bills in one move",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger",
+            "debts",
+            "bills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "bill": "Phone",
+            "cents": 7000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "bill": "Phone",
+                "cents": 7000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "bill": "Gym",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "bill": "Gym",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "bill": "Nope",
+            "cents": 100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "bill": "Nope",
+                "cents": 100
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Insurance",
+            "cents": 9000,
+            "day": 31,
+            "hour": 8.5,
+            "account": "Checking",
+            "autopay": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Insurance",
+                "cents": 9000,
+                "day": 31,
+                "hour": 8.5,
+                "account": "Checking",
+                "autopay": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the last day in a short month",
+          "expect": "ok",
+          "observe": [
+            "bills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 86400
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 86400
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger",
+            "debts",
+            "bills"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "income split: bills kept back, shares moved, the rest kept",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Channel",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Channel",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Savings"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Savings"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Taxes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Taxes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 30
+              },
+              {
+                "to": "Taxes",
+                "pct": 25
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 30
+                  },
+                  {
+                    "to": "Taxes",
+                    "pct": 25
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "splits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Channel",
+                "pct": 10
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Channel",
+                    "pct": 10
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 0
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 60
+              },
+              {
+                "to": "Taxes",
+                "pct": 50
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 60
+                  },
+                  {
+                    "to": "Taxes",
+                    "pct": 50
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 10
+              },
+              {
+                "to": "Savings",
+                "pct": 10
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 10
+                  },
+                  {
+                    "to": "Savings",
+                    "pct": 10
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 10
+              }
+            ],
+            "reserveDays": 100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 10
+                  }
+                ],
+                "reserveDays": 100
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Nope",
+                "pct": 10
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Nope",
+                    "pct": 10
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": []
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": []
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 10
+              }
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 10
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Channel",
+            "cents": 100000,
+            "income": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "cents": 100000,
+                "income": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "money landing is not shared until the split runs",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "splits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "bill.set",
+            "name": "Internet",
+            "cents": 6000,
+            "day": 10,
+            "account": "Channel",
+            "autopay": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.bill",
+              "schema": 1,
+              "payload": {
+                "name": "Internet",
+                "cents": 6000,
+                "day": 10,
+                "account": "Channel",
+                "autopay": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 30
+              },
+              {
+                "to": "Taxes",
+                "pct": 25
+              }
+            ],
+            "reserveDays": 14
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 30
+                  },
+                  {
+                    "to": "Taxes",
+                    "pct": 25
+                  }
+                ],
+                "reserveDays": 14
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger",
+            "splits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Channel",
+            "cents": 20000,
+            "memo": "a gift"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "cents": 20000,
+                "memo": "a gift"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the account's own",
+          "expect": "ok",
+          "observe": [
+            "splits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "money.tx",
+            "account": "Channel",
+            "cents": 50000,
+            "income": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.pay",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "cents": 50000,
+                "income": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 50
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 50
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "splits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Channel",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Channel",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "splits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "money.split",
+            "account": "Checking",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.split",
+              "schema": 1,
+              "payload": {
+                "account": "Checking",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing to stop",
+          "expect": "ok"
+        }
+      ]
+    },
+    {
+      "name": "savings and investments grow on the 1st",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Savings",
+            "cents": 1000000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Savings",
+                "cents": 1000000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Brokerage",
+            "cents": 500000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Brokerage",
+                "cents": 500000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Empty"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Empty"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Wallet",
+            "cents": 4000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Wallet",
+                "cents": 4000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Savings",
+            "kind": "savings",
+            "apy": 4.5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Savings",
+                "kind": "savings",
+                "apy": 4.5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Brokerage",
+            "kind": "invest"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Brokerage",
+                "kind": "invest"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Empty",
+            "kind": "savings"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Empty",
+                "kind": "savings"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing to earn on",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Wallet",
+            "kind": "savings",
+            "apy": 40
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Wallet",
+                "kind": "savings",
+                "apy": 40
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Wallet",
+            "kind": "invest",
+            "mean": -30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Wallet",
+                "kind": "invest",
+                "mean": -30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Wallet",
+            "kind": "invest",
+            "vol": 90
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Wallet",
+                "kind": "invest",
+                "vol": 90
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Wallet",
+            "kind": "bonds"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Wallet",
+                "kind": "bonds"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Wallet",
+            "kind": "savings"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Wallet",
+                "kind": "savings"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Nope",
+            "kind": "savings"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Nope",
+                "kind": "savings"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused",
+          "observe": [
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-04-01T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-04-01T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "three months: Feb, Mar and Apr",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Brokerage",
+            "kind": "invest",
+            "mean": 12,
+            "vol": 40
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Brokerage",
+                "kind": "invest",
+                "mean": 12,
+                "vol": 40
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "keeps what it earned",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.grow",
+            "account": "Savings",
+            "kind": "off"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.grow",
+              "schema": 1,
+              "payload": {
+                "account": "Savings",
+                "kind": "off"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 132480
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 132480
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "accounts",
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

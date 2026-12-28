@@ -1,0 +1,1630 @@
+{
+  "family": "money",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "19562af4db0df0c5",
+  "recorded": [
+    {
+      "name": "accounts and the ledger",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"account.add\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing name"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Checking\" is ambiguous (checking, checking-2)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Robin",
+                "cents": 5000
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 125000
+              },
+              {
+                "name": "Joint",
+                "owner": null,
+                "cents": -2500
+              },
+              {
+                "name": "Savings",
+                "owner": "Sam",
+                "cents": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"account.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\"",
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Robin",
+                "cents": 5000
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 125000
+              },
+              {
+                "name": "Everyday",
+                "owner": "Robin",
+                "cents": 100000
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Transaction amount is zero"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Transaction amount is zero"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nowhere\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Robin",
+                "cents": 5000
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 125000
+              },
+              {
+                "name": "Everyday",
+                "owner": "Robin",
+                "cents": 99550
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": -9500
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Everyday",
+                "cents": -450,
+                "memo": "coffee"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Savings",
+                "cents": 2500,
+                "memo": ""
+              },
+              {
+                "at": "2026-01-01T10:30:00",
+                "account": "Savings",
+                "cents": -12000,
+                "memo": "rent share"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "debts: a balance, a minimum payment and a due date",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "debts": [
+              {
+                "name": "Visa",
+                "owner": null,
+                "cents": 84000,
+                "due": "2026-01-20T09:00:00",
+                "min": 3500
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "debts": [
+              {
+                "name": "Visa",
+                "owner": null,
+                "cents": 82000,
+                "due": "2026-01-20T09:00:00",
+                "min": 1500
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "debts": [
+              {
+                "name": "Visa",
+                "owner": null,
+                "cents": 80000,
+                "due": null,
+                "min": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "debts": [
+              {
+                "name": "Visa",
+                "owner": null,
+                "cents": 81000,
+                "due": null,
+                "min": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "due must be a time like 2026-10-05T09:15"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "debts": [
+              {
+                "name": "Credit card",
+                "owner": null,
+                "cents": 79000,
+                "due": null,
+                "min": null
+              },
+              {
+                "name": "Loan from Jo",
+                "owner": "Sam",
+                "cents": 2000,
+                "due": null,
+                "min": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown debt \"Loan from Jo\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"debt.remove\" is not allowed from automatic tracking",
+          "seen": {
+            "debts": [
+              {
+                "name": "Credit card",
+                "owner": null,
+                "cents": 79000,
+                "due": null,
+                "min": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bills: they come in on their day, paid from an account or added to a debt",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing day"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "cents must be positive"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "day must be 1–31"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "day must be a weekday name"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"bill.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A minimum-payment bill needs its debt"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing cents"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bills": [
+              {
+                "name": "Gym",
+                "cents": 4000,
+                "every": "week",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 2,
+                "min": false,
+                "owner": null,
+                "next": "2026-01-05T09:00:00",
+                "last": null
+              },
+              {
+                "name": "Phone",
+                "cents": 6500,
+                "every": "month",
+                "day": 15,
+                "hour": 12,
+                "account": null,
+                "autopay": false,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": "Sam",
+                "next": "2026-01-15T12:00:00",
+                "last": null
+              },
+              {
+                "name": "Rent",
+                "cents": 145000,
+                "every": "month",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-01-01T09:00:00",
+                "last": null
+              },
+              {
+                "name": "Visa minimum",
+                "cents": 3500,
+                "every": "month",
+                "day": 20,
+                "hour": null,
+                "account": null,
+                "autopay": false,
+                "debt": "Visa",
+                "graceDays": 5,
+                "noticeDays": 0,
+                "min": true,
+                "owner": null,
+                "next": "2026-01-20T09:00:00",
+                "last": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 155000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -145000,
+                "memo": "Rent (automatic payment)"
+              }
+            ],
+            "debts": [
+              {
+                "name": "Visa",
+                "owner": null,
+                "cents": 50000,
+                "due": null,
+                "min": null
+              }
+            ],
+            "bills": [
+              {
+                "name": "Gym",
+                "cents": 4000,
+                "every": "week",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 2,
+                "min": false,
+                "owner": null,
+                "next": "2026-01-05T09:00:00",
+                "last": null
+              },
+              {
+                "name": "Phone",
+                "cents": 6500,
+                "every": "month",
+                "day": 15,
+                "hour": 12,
+                "account": null,
+                "autopay": false,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": "Sam",
+                "next": "2026-01-15T12:00:00",
+                "last": null
+              },
+              {
+                "name": "Rent",
+                "cents": 145000,
+                "every": "month",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-02-01T09:00:00",
+                "last": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Visa minimum",
+                "cents": 3500,
+                "every": "month",
+                "day": 20,
+                "hour": null,
+                "account": null,
+                "autopay": false,
+                "debt": "Visa",
+                "graceDays": 5,
+                "noticeDays": 0,
+                "min": true,
+                "owner": null,
+                "next": "2026-01-20T09:00:00",
+                "last": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": -10000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -145000,
+                "memo": "Rent (automatic payment)"
+              },
+              {
+                "at": "2026-02-01T09:00:00",
+                "account": "Checking",
+                "cents": -145000,
+                "memo": "Rent (automatic payment)"
+              },
+              {
+                "at": "2026-01-03T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-10T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-17T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-24T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-31T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              }
+            ],
+            "debts": [
+              {
+                "name": "Phone",
+                "owner": "Sam",
+                "cents": 6500,
+                "due": "2026-01-15T12:00:00",
+                "min": null
+              },
+              {
+                "name": "Visa",
+                "owner": null,
+                "cents": 50000,
+                "due": "2026-01-25T09:00:00",
+                "min": 3500
+              }
+            ],
+            "bills": [
+              {
+                "name": "Gym",
+                "cents": 4000,
+                "every": "week",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 2,
+                "min": false,
+                "owner": null,
+                "next": "2026-02-09T09:00:00",
+                "last": "2026-02-02T09:00:00"
+              },
+              {
+                "name": "Phone",
+                "cents": 6500,
+                "every": "month",
+                "day": 15,
+                "hour": 12,
+                "account": null,
+                "autopay": false,
+                "debt": "Phone",
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": "Sam",
+                "next": "2026-02-15T12:00:00",
+                "last": "2026-01-15T12:00:00"
+              },
+              {
+                "name": "Rent",
+                "cents": 145000,
+                "every": "month",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-03-01T09:00:00",
+                "last": "2026-02-01T09:00:00"
+              },
+              {
+                "name": "Visa minimum",
+                "cents": 3500,
+                "every": "month",
+                "day": 20,
+                "hour": null,
+                "account": null,
+                "autopay": false,
+                "debt": "Visa",
+                "graceDays": 5,
+                "noticeDays": 0,
+                "min": true,
+                "owner": null,
+                "next": "2026-02-20T09:00:00",
+                "last": "2026-01-20T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bills": [
+              {
+                "name": "Gym",
+                "cents": 4000,
+                "every": "week",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 2,
+                "min": false,
+                "owner": null,
+                "next": "2026-02-09T09:00:00",
+                "last": "2026-02-02T09:00:00"
+              },
+              {
+                "name": "Phone",
+                "cents": 7000,
+                "every": "month",
+                "day": 15,
+                "hour": 12,
+                "account": null,
+                "autopay": false,
+                "debt": "Phone",
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": "Sam",
+                "next": "2026-02-15T12:00:00",
+                "last": "2026-01-15T12:00:00"
+              },
+              {
+                "name": "Rent",
+                "cents": 145000,
+                "every": "month",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-03-01T09:00:00",
+                "last": "2026-02-01T09:00:00"
+              },
+              {
+                "name": "Visa minimum",
+                "cents": 3500,
+                "every": "month",
+                "day": 20,
+                "hour": null,
+                "account": null,
+                "autopay": false,
+                "debt": "Visa",
+                "graceDays": 5,
+                "noticeDays": 0,
+                "min": true,
+                "owner": null,
+                "next": "2026-02-20T09:00:00",
+                "last": "2026-01-20T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing name"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bills": [
+              {
+                "name": "Insurance",
+                "cents": 9000,
+                "every": "month",
+                "day": 31,
+                "hour": 8.5,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-02-28T08:00:00",
+                "last": null
+              },
+              {
+                "name": "Phone",
+                "cents": 7000,
+                "every": "month",
+                "day": 15,
+                "hour": 12,
+                "account": null,
+                "autopay": false,
+                "debt": "Phone",
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": "Sam",
+                "next": "2026-02-15T12:00:00",
+                "last": "2026-01-15T12:00:00"
+              },
+              {
+                "name": "Rent",
+                "cents": 145000,
+                "every": "month",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-03-01T09:00:00",
+                "last": "2026-02-01T09:00:00"
+              },
+              {
+                "name": "Visa minimum",
+                "cents": 3500,
+                "every": "month",
+                "day": 20,
+                "hour": null,
+                "account": null,
+                "autopay": false,
+                "debt": "Visa",
+                "graceDays": 5,
+                "noticeDays": 0,
+                "min": true,
+                "owner": null,
+                "next": "2026-02-20T09:00:00",
+                "last": "2026-01-20T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": -318000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -145000,
+                "memo": "Rent (automatic payment)"
+              },
+              {
+                "at": "2026-02-01T09:00:00",
+                "account": "Checking",
+                "cents": -145000,
+                "memo": "Rent (automatic payment)"
+              },
+              {
+                "at": "2026-01-03T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-10T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-17T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-24T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-01-31T09:00:00",
+                "account": "Checking",
+                "cents": -4000,
+                "memo": "Gym (automatic payment)"
+              },
+              {
+                "at": "2026-03-01T09:00:00",
+                "account": "Checking",
+                "cents": -145000,
+                "memo": "Rent (automatic payment)"
+              },
+              {
+                "at": "2026-04-01T09:00:00",
+                "account": "Checking",
+                "cents": -145000,
+                "memo": "Rent (automatic payment)"
+              },
+              {
+                "at": "2026-02-28T08:00:00",
+                "account": "Checking",
+                "cents": -9000,
+                "memo": "Insurance (automatic payment)"
+              },
+              {
+                "at": "2026-03-31T08:00:00",
+                "account": "Checking",
+                "cents": -9000,
+                "memo": "Insurance (automatic payment)"
+              }
+            ],
+            "debts": [
+              {
+                "name": "Phone",
+                "owner": "Sam",
+                "cents": 20500,
+                "due": "2026-01-15T12:00:00",
+                "min": null
+              },
+              {
+                "name": "Visa",
+                "owner": null,
+                "cents": 50000,
+                "due": "2026-01-25T09:00:00",
+                "min": 10500
+              }
+            ],
+            "bills": [
+              {
+                "name": "Insurance",
+                "cents": 9000,
+                "every": "month",
+                "day": 31,
+                "hour": 8.5,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-04-30T08:00:00",
+                "last": "2026-03-31T08:00:00"
+              },
+              {
+                "name": "Phone",
+                "cents": 7000,
+                "every": "month",
+                "day": 15,
+                "hour": 12,
+                "account": null,
+                "autopay": false,
+                "debt": "Phone",
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": "Sam",
+                "next": "2026-04-15T12:00:00",
+                "last": "2026-03-15T12:00:00"
+              },
+              {
+                "name": "Rent",
+                "cents": 145000,
+                "every": "month",
+                "day": 1,
+                "hour": null,
+                "account": "Checking",
+                "autopay": true,
+                "debt": null,
+                "graceDays": 0,
+                "noticeDays": 0,
+                "min": false,
+                "owner": null,
+                "next": "2026-05-01T09:00:00",
+                "last": "2026-04-01T09:00:00"
+              },
+              {
+                "name": "Visa minimum",
+                "cents": 3500,
+                "every": "month",
+                "day": 20,
+                "hour": null,
+                "account": null,
+                "autopay": false,
+                "debt": "Visa",
+                "graceDays": 5,
+                "noticeDays": 0,
+                "min": true,
+                "owner": null,
+                "next": "2026-04-20T09:00:00",
+                "last": "2026-03-20T09:00:00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "income split: bills kept back, shares moved, the rest kept",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "splits": [
+              {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 30
+                  },
+                  {
+                    "to": "Taxes",
+                    "pct": 25
+                  }
+                ],
+                "reserveDays": 31,
+                "kept": 0,
+                "at": "2026-01-01T09:00:00",
+                "last": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A share cannot go back into the same account"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "pct must be 1–100"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The shares add up to more than 100%"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Each account once"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "reserveDays must be 0–90"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Give at least one share"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"money.split\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Channel",
+                "owner": null,
+                "cents": 100000
+              },
+              {
+                "name": "Checking",
+                "owner": null,
+                "cents": 0
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": 0
+              },
+              {
+                "name": "Taxes",
+                "owner": null,
+                "cents": 0
+              }
+            ],
+            "splits": [
+              {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 30
+                  },
+                  {
+                    "to": "Taxes",
+                    "pct": 25
+                  }
+                ],
+                "reserveDays": 31,
+                "kept": 0,
+                "at": "2026-01-01T09:00:00",
+                "last": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Channel",
+                "owner": null,
+                "cents": 48300
+              },
+              {
+                "name": "Checking",
+                "owner": null,
+                "cents": 0
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": 28200
+              },
+              {
+                "name": "Taxes",
+                "owner": null,
+                "cents": 23500
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Channel",
+                "cents": 100000,
+                "memo": ""
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Channel",
+                "cents": -28200,
+                "memo": "Split: 30% to Savings"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Savings",
+                "cents": 28200,
+                "memo": "Split: 30% from Channel"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Channel",
+                "cents": -23500,
+                "memo": "Split: 25% to Taxes"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Taxes",
+                "cents": 23500,
+                "memo": "Split: 25% from Channel"
+              }
+            ],
+            "splits": [
+              {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 30
+                  },
+                  {
+                    "to": "Taxes",
+                    "pct": 25
+                  }
+                ],
+                "reserveDays": 14,
+                "kept": 42300,
+                "at": "2026-01-01T09:00:00",
+                "last": {
+                  "at": "2026-01-01T09:00:00",
+                  "extra": 94000,
+                  "reserve": 6000,
+                  "moved": [
+                    {
+                      "to": "Savings",
+                      "cents": 28200
+                    },
+                    {
+                      "to": "Taxes",
+                      "cents": 23500
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "splits": [
+              {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 30
+                  },
+                  {
+                    "to": "Taxes",
+                    "pct": 25
+                  }
+                ],
+                "reserveDays": 14,
+                "kept": 62300,
+                "at": "2026-01-01T09:00:00",
+                "last": {
+                  "at": "2026-01-01T09:00:00",
+                  "extra": 94000,
+                  "reserve": 6000,
+                  "moved": [
+                    {
+                      "to": "Savings",
+                      "cents": 28200
+                    },
+                    {
+                      "to": "Taxes",
+                      "cents": 23500
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Channel",
+                "owner": null,
+                "cents": 93300
+              },
+              {
+                "name": "Checking",
+                "owner": null,
+                "cents": 0
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": 53200
+              },
+              {
+                "name": "Taxes",
+                "owner": null,
+                "cents": 23500
+              }
+            ],
+            "splits": [
+              {
+                "account": "Channel",
+                "shares": [
+                  {
+                    "to": "Savings",
+                    "pct": 50
+                  }
+                ],
+                "reserveDays": 31,
+                "kept": 87300,
+                "at": "2026-01-01T09:00:00",
+                "last": {
+                  "at": "2026-01-01T09:00:00",
+                  "extra": 50000,
+                  "reserve": 6000,
+                  "moved": [
+                    {
+                      "to": "Savings",
+                      "cents": 25000
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "splits": []
+          }
+        },
+        {
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "savings and investments grow on the 1st",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "apy must be 0–20"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "mean must be -20–30"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "vol must be 0–60"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kind must be savings, invest or off"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"account.grow\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\"",
+          "seen": {
+            "accounts": [
+              {
+                "name": "Brokerage",
+                "owner": null,
+                "cents": 500000,
+                "growth": {
+                  "kind": "invest",
+                  "mean": 7.5,
+                  "vol": 15,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 0
+                }
+              },
+              {
+                "name": "Empty",
+                "owner": null,
+                "cents": 0,
+                "growth": {
+                  "kind": "savings",
+                  "apy": 4,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 0
+                }
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": 1000000,
+                "growth": {
+                  "kind": "savings",
+                  "apy": 4.5,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 0
+                }
+              },
+              {
+                "name": "Wallet",
+                "owner": null,
+                "cents": 4000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Brokerage",
+                "owner": null,
+                "cents": 543914,
+                "growth": {
+                  "kind": "invest",
+                  "mean": 7.5,
+                  "vol": 15,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 43914,
+                  "last": {
+                    "month": "2026-04",
+                    "pct": 4.71,
+                    "cents": 24458
+                  }
+                }
+              },
+              {
+                "name": "Empty",
+                "owner": null,
+                "cents": 0,
+                "growth": {
+                  "kind": "savings",
+                  "apy": 4,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 0
+                }
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": 1011292,
+                "growth": {
+                  "kind": "savings",
+                  "apy": 4.5,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 11292,
+                  "last": {
+                    "month": "2026-04",
+                    "pct": 0.38,
+                    "cents": 3778
+                  }
+                }
+              },
+              {
+                "name": "Wallet",
+                "owner": null,
+                "cents": 4000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-02-01T00:00:00",
+                "account": "Savings",
+                "cents": 3750,
+                "memo": "Interest"
+              },
+              {
+                "at": "2026-02-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 1821,
+                "memo": "Market gain (+0.4%)"
+              },
+              {
+                "at": "2026-03-01T00:00:00",
+                "account": "Savings",
+                "cents": 3764,
+                "memo": "Interest"
+              },
+              {
+                "at": "2026-03-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 17635,
+                "memo": "Market gain (+3.5%)"
+              },
+              {
+                "at": "2026-04-01T00:00:00",
+                "account": "Savings",
+                "cents": 3778,
+                "memo": "Interest"
+              },
+              {
+                "at": "2026-04-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 24458,
+                "memo": "Market gain (+4.7%)"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Brokerage",
+                "owner": null,
+                "cents": 705074,
+                "growth": {
+                  "kind": "invest",
+                  "mean": 12,
+                  "vol": 40,
+                  "since": "2026-04-01T09:00:00",
+                  "earned": 205074,
+                  "last": {
+                    "month": "2026-07",
+                    "pct": 1.18,
+                    "cents": 8198
+                  }
+                }
+              },
+              {
+                "name": "Empty",
+                "owner": null,
+                "cents": 0,
+                "growth": {
+                  "kind": "savings",
+                  "apy": 4,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 0
+                }
+              },
+              {
+                "name": "Savings",
+                "owner": null,
+                "cents": 1011292
+              },
+              {
+                "name": "Wallet",
+                "owner": null,
+                "cents": 4000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-02-01T00:00:00",
+                "account": "Savings",
+                "cents": 3750,
+                "memo": "Interest"
+              },
+              {
+                "at": "2026-02-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 1821,
+                "memo": "Market gain (+0.4%)"
+              },
+              {
+                "at": "2026-03-01T00:00:00",
+                "account": "Savings",
+                "cents": 3764,
+                "memo": "Interest"
+              },
+              {
+                "at": "2026-03-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 17635,
+                "memo": "Market gain (+3.5%)"
+              },
+              {
+                "at": "2026-04-01T00:00:00",
+                "account": "Savings",
+                "cents": 3778,
+                "memo": "Interest"
+              },
+              {
+                "at": "2026-04-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 24458,
+                "memo": "Market gain (+4.7%)"
+              },
+              {
+                "at": "2026-05-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 33437,
+                "memo": "Market gain (+6.1%)"
+              },
+              {
+                "at": "2026-06-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 119525,
+                "memo": "Market gain (+20.7%)"
+              },
+              {
+                "at": "2026-07-01T00:00:00",
+                "account": "Brokerage",
+                "cents": 8198,
+                "memo": "Market gain (+1.2%)"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

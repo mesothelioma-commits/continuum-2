@@ -156,6 +156,18 @@ const OBSERVE = {
         what: x.what, stance: x.stance, act: x.act, words: x.words, note: x.note, shifts: x.shifts.map(y => ({ from: y.from, to: y.to, why: y.why })),
     })))]).filter(([, v]) => v.length).sort()),
     pushes: s => (s.pushes ?? []).map(p => ({ who: byName(s.characters, p.who), by: byName(s.characters, p.by), what: p.what, n: p.n, hard: p.hard, ends: p.ends })),
+    // ---- P06.3 money ----
+    accounts: s => sortJson(Object.values(s.accounts ?? {}).map(a => ({ name: a.name, owner: byName(s.characters, a.owner ?? null), cents: a.cents, ...(a.growth ? { growth: a.growth } : {}) }))),
+    ledger: s => (s.ledger ?? []).map(e => ({ at: e.at, account: byName(s.accounts, e.account), cents: e.cents, memo: e.memo })),
+    debts: s => sortJson(Object.values(s.debts ?? {}).map(d => ({ name: d.name, owner: byName(s.characters, d.owner ?? null), cents: d.cents, due: d.due ?? null, min: d.min ?? null }))),
+    bills: s => sortJson(Object.values(s.bills ?? {}).map(b => ({
+        name: b.name, cents: b.cents, every: b.every, day: b.day, hour: b.hour ?? null, account: byName(s.accounts, b.account ?? null), autopay: !!b.autopay, debt: byName(s.debts, b.debt ?? null),
+        graceDays: b.graceDays ?? 0, noticeDays: b.noticeDays ?? 0, min: !!b.min, owner: byName(s.characters, b.owner ?? null), next: b.next ?? null, last: b.last ?? null,
+    }))),
+    splits: s => sortJson(Object.values(s.splits ?? {}).map(sp => ({
+        account: byName(s.accounts, sp.account), shares: sp.shares.map(x => ({ to: byName(s.accounts, x.to), pct: x.pct })), reserveDays: sp.reserveDays, kept: sp.kept, at: sp.at,
+        last: sp.last ? { at: sp.last.at, extra: sp.last.extra, reserve: sp.last.reserve, moved: sp.last.moved.map(m => ({ to: byName(s.accounts, m.to), cents: m.cents })) } : null,
+    }))),
     permits: s => sortJson(Object.values(s.permits ?? {}).map(x => ({ who: byName(s.characters, x.who), from: byName(s.characters, x.from), what: x.what, every: x.every, uses: x.uses ?? 0, lastUsed: x.lastUsed }))),
 };
 function waits(s, chosen) {

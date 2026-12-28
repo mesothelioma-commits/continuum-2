@@ -1,0 +1,1035 @@
+{
+  "module": "money",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "money",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a checking account",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking",
+            "cents": 125000
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.opened",
+            "data": {
+              "accounts": {
+                "money-1": {
+                  "id": "money-1",
+                  "name": "Checking",
+                  "owner": null,
+                  "cents": 125000,
+                  "key": "checking"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Checking",
+                "owner": null,
+                "cents": 125000,
+                "key": "checking"
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "the story cannot open accounts",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Offshore"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "paying for coffee",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking",
+            "cents": 2000
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.pay",
+          "schema": 1,
+          "payload": {
+            "account": "Checking",
+            "cents": -450,
+            "memo": "coffee"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.paid",
+            "data": {
+              "accounts": {
+                "money-1": {
+                  "id": "money-1",
+                  "name": "Checking",
+                  "owner": null,
+                  "cents": 1550,
+                  "key": "checking"
+                }
+              },
+              "ledger": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "account": "money-1",
+                  "cents": -450,
+                  "memo": "coffee"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Checking",
+                "owner": null,
+                "cents": 1550,
+                "key": "checking"
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "money-1",
+                "cents": -450,
+                "memo": "coffee"
+              }
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing moved",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.pay",
+          "schema": 1,
+          "payload": {
+            "account": "Checking",
+            "cents": 0
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.cents"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no such account",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "money.pay",
+          "schema": 1,
+          "payload": {
+            "account": "Savings",
+            "cents": 100
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.account"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a credit card",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "money.debt",
+          "schema": 1,
+          "payload": {
+            "debt": "Visa",
+            "cents": 84000,
+            "min": 3500,
+            "due": "2026-01-20T09:00"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.debtSet",
+            "data": {
+              "debts": {
+                "money-1": {
+                  "id": "money-1",
+                  "name": "Visa",
+                  "owner": null,
+                  "cents": 84000,
+                  "due": "2026-01-20T09:00:00",
+                  "min": 3500
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Visa",
+                "owner": null,
+                "cents": 84000,
+                "due": "2026-01-20T09:00:00",
+                "min": 3500
+              }
+            },
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "rent on the 1st, paid automatically",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking",
+            "cents": 300000
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.bill",
+          "schema": 1,
+          "payload": {
+            "name": "Rent",
+            "cents": 145000,
+            "day": 1,
+            "account": "Checking",
+            "autopay": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.billSet",
+            "data": {
+              "bills": {
+                "money-2": {
+                  "id": "money-2",
+                  "name": "Rent",
+                  "next": "2026-01-01T09:00:00",
+                  "cents": 145000,
+                  "every": "month",
+                  "day": 1,
+                  "account": "money-1",
+                  "autopay": true
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Checking",
+                "owner": null,
+                "cents": 300000,
+                "key": "checking"
+              }
+            },
+            "debts": {},
+            "bills": {
+              "money-2": {
+                "id": "money-2",
+                "name": "Rent",
+                "cents": 145000,
+                "every": "month",
+                "day": 1,
+                "account": "money-1",
+                "autopay": true,
+                "next": "2026-01-01T09:00:00"
+              }
+            },
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a bill needs its day",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "money.bill",
+          "schema": 1,
+          "payload": {
+            "name": "Gym",
+            "cents": 4000
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.day"
+          }
+        ]
+      }
+    },
+    {
+      "name": "savings earn on the 1st",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Savings",
+            "cents": 1000000
+          }
+        },
+        {
+          "kind": "money.grow",
+          "schema": 1,
+          "payload": {
+            "account": "Savings",
+            "kind": "savings",
+            "apy": 4.5
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 44640
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 44640
+            }
+          },
+          {
+            "type": "money.passed",
+            "data": {
+              "accounts": {
+                "money-1": {
+                  "id": "money-1",
+                  "name": "Savings",
+                  "owner": null,
+                  "cents": 1003750,
+                  "key": "savings",
+                  "growth": {
+                    "kind": "savings",
+                    "apy": 4.5,
+                    "since": "2026-01-01T09:00:00",
+                    "earned": 3750,
+                    "last": {
+                      "month": "2026-02",
+                      "pct": 0.38,
+                      "cents": 3750
+                    }
+                  }
+                }
+              },
+              "ledger": [
+                {
+                  "at": "2026-02-01T00:00:00",
+                  "account": "money-1",
+                  "cents": 3750,
+                  "memo": "Interest"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 44640,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Savings",
+                "owner": null,
+                "cents": 1003750,
+                "key": "savings",
+                "growth": {
+                  "kind": "savings",
+                  "apy": 4.5,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 3750,
+                  "last": {
+                    "month": "2026-02",
+                    "pct": 0.38,
+                    "cents": 3750
+                  }
+                }
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": [
+              {
+                "at": "2026-02-01T00:00:00",
+                "account": "money-1",
+                "cents": 3750,
+                "memo": "Interest"
+              }
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "half of what comes in to savings",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Channel",
+            "cents": 0
+          }
+        },
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Savings"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.split",
+          "schema": 1,
+          "payload": {
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Savings",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.splitSet",
+            "data": {
+              "splits": {
+                "money-1": {
+                  "account": "money-1",
+                  "shares": [
+                    {
+                      "to": "money-2",
+                      "pct": 50
+                    }
+                  ],
+                  "reserveDays": 31,
+                  "kept": 0,
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Channel",
+                "owner": null,
+                "cents": 0,
+                "key": "channel"
+              },
+              "money-2": {
+                "id": "money-2",
+                "name": "Savings",
+                "owner": null,
+                "cents": 0,
+                "key": "savings"
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {
+              "money-1": {
+                "account": "money-1",
+                "shares": [
+                  {
+                    "to": "money-2",
+                    "pct": 50
+                  }
+                ],
+                "reserveDays": 31,
+                "kept": 0,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a split never comes back",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Channel"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.split",
+          "schema": 1,
+          "payload": {
+            "account": "Channel",
+            "shares": [
+              {
+                "to": "Channel",
+                "pct": 50
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.shares"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a balance set by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.update",
+          "schema": 1,
+          "payload": {
+            "account": "Checking",
+            "cents": 50000
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.updated",
+            "data": {
+              "accounts": {
+                "money-1": {
+                  "id": "money-1",
+                  "name": "Checking",
+                  "owner": null,
+                  "cents": 50000,
+                  "key": "checking"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Checking",
+                "owner": null,
+                "cents": 50000,
+                "key": "checking"
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a debt paid off and forgotten",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.debt",
+          "schema": 1,
+          "payload": {
+            "debt": "Loan from Jo",
+            "cents": 2000
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.removeDebt",
+          "schema": 1,
+          "payload": {
+            "debt": "Loan from Jo"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.debtRemoved",
+            "data": {
+              "debts": {
+                "money-1": null
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "an investment account",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Brokerage",
+            "cents": 500000
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.grow",
+          "schema": 1,
+          "payload": {
+            "account": "Brokerage",
+            "kind": "invest"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "money.growthSet",
+            "data": {
+              "accounts": {
+                "money-1": {
+                  "id": "money-1",
+                  "name": "Brokerage",
+                  "owner": null,
+                  "cents": 500000,
+                  "key": "brokerage",
+                  "growth": {
+                    "kind": "invest",
+                    "mean": 7.5,
+                    "vol": 15,
+                    "since": "2026-01-01T09:00:00",
+                    "earned": 0
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "money-1": {
+                "id": "money-1",
+                "name": "Brokerage",
+                "owner": null,
+                "cents": 500000,
+                "key": "brokerage",
+                "growth": {
+                  "kind": "invest",
+                  "mean": 7.5,
+                  "vol": 15,
+                  "since": "2026-01-01T09:00:00",
+                  "earned": 0
+                }
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "interest has its limits",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Savings"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.grow",
+          "schema": 1,
+          "payload": {
+            "account": "Savings",
+            "kind": "savings",
+            "apy": 40
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.apy"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine runs time",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "money.pass",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-02-01T09:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

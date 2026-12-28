@@ -21,6 +21,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
+    { id: 'money', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -53,6 +54,7 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
     const iname = (id: string) => r.select<{ name: string } | null>('item', 'get', id)?.name ?? `?${id}`;
     const holder = (h: Holder) => (!h ? 'nowhere' : h.kind === 'place' ? `place:${pname(h.id)}` : h.kind === 'in' || h.kind === 'on' ? `${h.kind}:${iname(h.id)}` : `${h.kind}:${aname(h.id)}`);
     const now = r.has('clock') ? r.select<number>('clock', 'now') : null;
+    const acname = (id: string) => r.select<{ name: string } | null>('money', 'account', id)?.name ?? `?${id}`;
     const find = (table: Array<{ id: string; name: string }>, name: string) => table.find(x => x.name === name)?.id ?? '';
     const OBSERVE: Record<string, () => unknown> = {
         places: () => sortJson(r.select<PlaceRec[]>('place', 'all').map(p => ({
@@ -174,6 +176,19 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             what: x.what, stance: x.stance, act: x.act, words: x.words, note: x.note, shifts: x.shifts.map(y => ({ from: y.from, to: y.to, why: y.why })),
         })))]).filter(([, v]) => (v as unknown[]).length).sort()),
         pushes: () => r.select<Array<{ who: string; by: string; what: string; n: number; hard: boolean; ends: boolean }>>('consent', 'pushes').map(p => ({ who: aname(p.who), by: aname(p.by), what: p.what, n: p.n, hard: p.hard, ends: p.ends })),
+        // ---- P06.3 money ----
+        accounts: () => sortJson(r.select<Array<{ name: string; owner: string | null; cents: number; growth?: unknown }>>('money', 'accounts').map(a => ({ name: a.name, owner: aname(a.owner), cents: a.cents, ...(a.growth ? { growth: a.growth } : {}) }))),
+        ledger: () => r.select<Array<{ at: string; account: string; cents: number; memo: string }>>('money', 'ledger').map(e => ({ at: e.at, account: acname(e.account), cents: e.cents, memo: e.memo })),
+        debts: () => sortJson(r.select<Array<{ name: string; owner: string | null; cents: number; due: string | null; min?: number | null }>>('money', 'debts').map(d => ({ name: d.name, owner: aname(d.owner), cents: d.cents, due: d.due, min: d.min ?? null }))),
+        bills: () => sortJson(r.select<Array<{ name: string; cents: number; every: string; day: number; hour?: number; account?: string | null; autopay?: boolean; debt?: string | null; graceDays?: number; noticeDays?: number; min?: boolean; owner?: string | null; next: string | null; last?: string }>>('money', 'bills').map(b => ({
+            name: b.name, cents: b.cents, every: b.every, day: b.day, hour: b.hour ?? null, account: b.account ? acname(b.account) : null, autopay: !!b.autopay,
+            debt: b.debt ? r.select<{ debts: Record<string, { name: string }> }>('money', 'state').debts[b.debt]?.name ?? `?${b.debt}` : null,
+            graceDays: b.graceDays ?? 0, noticeDays: b.noticeDays ?? 0, min: !!b.min, owner: aname(b.owner ?? null), next: b.next, last: b.last ?? null,
+        }))),
+        splits: () => sortJson(r.select<Array<{ account: string; shares: Array<{ to: string; pct: number }>; reserveDays: number; kept: number; at: string; last?: { at: string; extra: number; reserve: number; moved: Array<{ to: string; cents: number }> } }>>('money', 'splits').map(sp => ({
+            account: acname(sp.account), shares: sp.shares.map(x => ({ to: acname(x.to), pct: x.pct })), reserveDays: sp.reserveDays, kept: sp.kept, at: sp.at,
+            last: sp.last ? { at: sp.last.at, extra: sp.last.extra, reserve: sp.last.reserve, moved: sp.last.moved.map(m => ({ to: acname(m.to), cents: m.cents })) } : null,
+        }))),
         permits: () => sortJson(r.select<Array<{ who: string; from: string; name: string; every: number; uses: number; lastUsed: string | null }>>('consent', 'permits').map(x => ({ who: aname(x.who), from: aname(x.from), what: x.name, every: x.every, uses: x.uses, lastUsed: x.lastUsed }))),
     };
     function at() { return r.select<string>('clock', 'at'); }
