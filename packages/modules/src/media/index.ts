@@ -15,6 +15,7 @@ import { AUDIENCE, audienceBusy, simulateAudience } from './audience.ts';
 import { SHOTS, cameraPass, cameraSet } from './cameras.ts';
 import { MARKETING, socialBusy, socialPass } from './marketing.ts';
 import { LIVE, livePass } from './live.ts';
+import { FAN_OPS } from './fans.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
@@ -30,7 +31,7 @@ export const media: ModuleDef<State> = {
     id: 'media', version: '1.0.0', engine: '^1.0.0',
     summary: 'The creator\'s business: platforms with fees, holds and payouts; projects from idea to release; sales; the gallery of photos, videos and clips and every copy.',
     requires: { actor: '^1.0.0', clock: '^2.0.0', place: '^1.2.0' },
-    optional: { scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0' },
+    optional: { story: '^1.0.0', schedule: '^1.0.0', scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0' },
     state: State, initial: INITIAL,
     commands: {
         'media.outlet': cmd('A platform or channel: name, registered, handle, feePct (0–100), holdHours (how long a sale is held), settleHour (0–23: paid out daily then; else as each sale clears), minPayoutCents, payoutAccount, priceCents (a video\'s price), detail, metrics, suggested (prices that are only the platform\'s suggestion: price, sub). By the campaign or by hand.',
@@ -68,6 +69,23 @@ export const media: ModuleDef<State> = {
         'media.ad': cmd('Buy one ad now for a release (the newest if not said), or for the running live show (a live ad). Paid ads must be on.', ['outlet', 'ad', 'project'], MARKETING['ad.run']),
         'media.live': cmd('They go live on a cam site: who is on camera (the player if not said), title. Going live means the account exists.', ['outlet', 'who', 'title'], LIVE['live.start']),
         'media.liveEnd': cmd('The live show ends.', [], LIVE['live.end']),
+        'media.fans': cmd('A platform\'s fan simulation, by the campaign or by hand (off: none): rates and shares (v1 fans.js says what each does), variety (fresh names and lines), menu (request kinds and their prices; false: not offered), phrases (lists of lines by kind).',
+            ['outlet', 'off', 'variety', 'menu', 'phrases', 'commentRate', 'dmPerSubDay', 'dmPerFollowerDay', 'requestShare', 'callShare', 'tipShare', 'tipMinCents', 'tipMaxCents', 'answerHours', 'replyBoost', 'replyBoostMax', 'replyChurnCut', 'replyChurnFull', 'shareChance', 'shareMin', 'shareMax', 'loyalPick', 'loyalBoost', 'ignoreHours', 'ignorePenalty', 'ignoreMax', 'priceGrowth', 'richShare', 'premium', 'meets', 'meetShare', 'highlights'], FAN_OPS['fans.config'], HAND),
+        'media.fansRead': cmd('They open the inbox or the comments (what: all, inbox, comments): marked read.', ['what', 'outlet'], FAN_OPS['fans.read']),
+        'media.comment': cmd('A comment the story quotes that the simulation has not produced (on the newest release if not said), with the reply if there is one.', ['outlet', 'project', 'id', 'user', 'kind', 'text', 'reply', 'by'], FAN_OPS['comment.add']),
+        'media.commentUpdate': cmd('A comment answered (reply, by; replace to change an answer), pinned, removed or read.', ['comment', 'reply', 'replace', 'by', 'pinned', 'removed', 'read'], FAN_OPS['comment.set']),
+        'media.message': cmd('A fan message the story reads out that is not in the inbox, with the reply if there is one.', ['outlet', 'user', 'text', 'reply', 'by'], FAN_OPS['message.add']),
+        'media.reply': cmd('A fan message answered (text, by; replace to change an answer).', ['message', 'text', 'reply', 'replace', 'by'], FAN_OPS['message.reply']),
+        'media.fanRename': cmd('By hand: a fan renamed, or merged into another fan (to); the old handle is kept on each item.', ['user', 'to', 'outlet'], FAN_OPS['fan.rename'], HAND),
+        'media.focus': cmd('A comment, message or request brought into the scene (item; solo: only that conversation), or none (clear).', ['clear', 'item', 'outlet', 'solo'], FAN_OPS['fans.focus']),
+        'media.dm': cmd('Someone messages a fan privately (to: a comment id or the fan\'s name); they answer later.', ['to', 'user', 'text', 'by'], FAN_OPS['fan.dm']),
+        'media.block': cmd('A fan blocked (user or item; undo): their comments and messages are hidden from now on.', ['user', 'item', 'undo'], FAN_OPS['fan.block']),
+        'media.fanPerson': cmd('By hand ("Meet this fan"): the character a fan\'s handle belongs to.', ['outlet', 'user', 'who'], FAN_OPS['fan.person'], HAND),
+        'media.draft': cmd('Exact words someone proposes for a reply, not sent yet (clear: none).', ['item', 'clear', 'text', 'by'], FAN_OPS['fans.draft']),
+        'media.offer': cmd('The channel names a price for something a fan wants (kind: video, photos, audio, message, meet; days to deliver, or hours and at for a meetup); the fan answers later.', ['outlet', 'user', 'to', 'kind', 'priceCents', 'days', 'id', 'hours', 'at', 'text', 'by'], FAN_OPS['request.offer']),
+        'media.answer': cmd('A custom request answered: accept (callAt for a call or meetup), decline, or counter (priceCents: the price, per minute for a call, per hour for a meetup).', ['request', 'text', 'by', 'answer', 'callAt', 'priceCents'], FAN_OPS['request.answer']),
+        'media.move': cmd('An accepted call or meetup moved (callAt) or called off (cancel), from the phone.', ['request', 'cancel', 'callAt'], FAN_OPS['request.move'], HAND),
+        'media.deliver': cmd('The finished custom is sent, or the call or meetup took place (minutes): the fan pays.', ['request', 'minutes', 'project'], FAN_OPS['request.deliver']),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
             plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); livePass(w, p.from, p.to); }),
@@ -120,6 +138,22 @@ export const media: ModuleDef<State> = {
         { name: 'ads are off', setup: [op('media.outlet', { name: 'Fansite' }), op('media.marketing', { outlet: 'Fansite', ads: [{ id: 'boost', name: 'Boost', costCents: 500, views: 100 }] })], ops: [op('media.ad', { outlet: 'Fansite', ad: 'boost' })], expect: 'refused' },
         { name: 'not a cam site', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.live', { outlet: 'Fansite' })], expect: 'refused' },
         { name: 'nobody is live', ops: [op('media.liveEnd', {})], expect: 'refused' },
+        { name: 'fans on the fan site', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.fans', { outlet: 'Fansite', commentRate: 0.05 })], expect: 'ok' },
+        { name: 'no fans anywhere', ops: [op('media.fansRead', {})], expect: 'refused' },
+        { name: 'nothing released to comment on', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.comment', { text: 'love it' })], expect: 'refused' },
+        { name: 'a quoted message, answered', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.message', { user: 'quietfan', text: 'Hi!', reply: 'Hi back' })], expect: 'ok' },
+        { name: 'no such comment', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.commentUpdate', { comment: 'c9', pinned: true })], expect: 'not_found' },
+        { name: 'no such message', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.reply', { message: 'm9', text: 'Thanks' })], expect: 'not_found' },
+        { name: 'renamed', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' }), op('media.message', { user: 'quietfan', text: 'Hi!' })], ops: [op('media.fanRename', { user: 'quietfan', to: 'quiet_fan' })], expect: 'ok' },
+        { name: 'on the table', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' }), op('media.message', { user: 'quietfan', text: 'Hi!' })], ops: [op('media.focus', { item: 'quietfan' })], expect: 'ok' },
+        { name: 'a private hello', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' }), op('media.message', { user: 'quietfan', text: 'Hi!' })], ops: [op('media.dm', { to: 'quietfan', text: 'Thanks for writing' })], expect: 'ok' },
+        { name: 'blocked', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' }), op('media.message', { user: 'creep', text: 'Where do you live?' })], ops: [op('media.block', { user: 'creep' })], expect: 'ok' },
+        { name: 'the fan is Robin', setup: [op('actor.create', { name: 'Robin' }), op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.fanPerson', { user: 'quietfan', who: 'Robin' })], expect: 'ok' },
+        { name: 'words for later', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' }), op('media.message', { user: 'quietfan', text: 'Hi!' })], ops: [op('media.draft', { item: 'quietfan', text: 'Hi, thank you!' })], expect: 'ok' },
+        { name: 'a $40 photo set', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' }), op('media.message', { user: 'quietfan', text: 'Do you do photo sets?' })], ops: [op('media.offer', { user: 'quietfan', kind: 'photos', priceCents: 4000 })], expect: 'ok' },
+        { name: 'no such request', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.answer', { request: 'm9', answer: 'accept' })], expect: 'not_found' },
+        { name: 'the story never moves a booking', role: 'model', ops: [op('media.move', { request: 'm9', cancel: true })], expect: 'forbidden' },
+        { name: 'nothing to deliver', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.deliver', { request: 'm9' })], expect: 'not_found' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

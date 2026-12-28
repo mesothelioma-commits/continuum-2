@@ -69,7 +69,7 @@ export function livePass(w: Work, _from: string, to: string) {
             l.tips.push({ at: t, name, cents, ask });
             if (l.tips.length > 40) l.tips.shift();
             l.tipsCents += cents;
-            saleRecord(w, { outlet: o.id, count: 1, priceCents: cents, memo: `tip from ${name}` });
+            saleRecord(w, { outlet: o.id, count: 1, priceCents: cents, memo: `tip from ${name}` }, true);
         }
         l.followCarry += arrive * (knob(o, 'discovery') / Math.max(1, want)) * knob(o, 'followRate');
         const f = Math.floor(l.followCarry);

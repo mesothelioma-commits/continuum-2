@@ -35,11 +35,12 @@ export function trimReceipts(o: Outlet, max = 500) {
     if (over <= 0) return;
     o.receipts = o.receipts.filter(r => !(r.paid && over-- > 0));
 }
-export function saleRecord(w: Work, op: In) {
+/** A sale. internal: the simulation's own (v1 recorded those as the campaign, so the story's limits do not apply). */
+export function saleRecord(w: Work, op: In, internal = false) {
     const p = op.project ? projectOf(w, op.project) : null;
     const o = p?.release ? w.s.outlets[p.release.outlet] : outletOf(w, op.outlet);
     if (!o) return fail('sale.record needs a released project or an outlet');
-    if (w.model && o.audience) fail(`Sales on ${o.name} come from the audience simulation`);
+    if (!internal && w.model && o.audience) fail(`Sales on ${o.name} come from the audience simulation`);
     if (p && !p.release) fail(`"${p.title}" is not released yet`);
     const count = Math.round(num(op.count ?? 1, 'count', 1, 1e6));
     const price = op.priceCents != null ? Math.round(num(op.priceCents, 'priceCents', 0, 1e8)) : (p?.release?.priceCents ?? o.priceCents);

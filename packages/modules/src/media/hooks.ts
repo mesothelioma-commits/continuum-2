@@ -1,16 +1,16 @@
-// The fans and marketing calls the audience makes as views flow (Continuum Next 0.99.160 src/state/fans.js
-// engagement, retention, fanComments, simulateFans; services.js simulateLocals; marketing.js growAccount, autoMarketing). Until those
-// parts of the media module are ported, each answers as v1 does for a platform with no fans: engagement and
-// retention 1, no comments, no messages, no local clients. Account growth and automatic marketing are marketing.ts's.
+// The calls the audience makes as views flow, in one place (Continuum Next 0.99.160 src/state/media.js flow and
+// simulateAudience): fans (engagement, retention, comments, messages), marketing (account growth, automatic marketing).
+// Local clients (services.js simulateLocals) are not ported yet: v1 runs them only with local fans set up.
 import type { Outlet, Project, Wave } from './state.ts';
 import type { Work } from './core.ts';
 import { autoMarketing, growAccount } from './marketing.ts';
+import { engagement, fanComments, retention, simulateFans } from './fans.ts';
 
 export const FANS = {
-    engagement: (_w: Work, _o: Outlet, _at: string) => 1,
-    retention: (_w: Work, _o: Outlet, _at: string) => 1,
-    comments: (_w: Work, _o: Outlet, _p: Project, _wv: Wave, _views: number, _subShare: number, _at: string) => {},
-    simulate: (_w: Work, _o: Outlet, _from: string, _to: string) => {},
+    engagement: (w: Work, o: Outlet, at: string) => engagement(w, o, at),
+    retention: (w: Work, o: Outlet, at: string) => retention(w, o, at),
+    comments: (w: Work, o: Outlet, p: Project, wv: Wave, views: number, subShare: number, at: string) => fanComments(w, o, p, wv, views, subShare, at),
+    simulate: (w: Work, o: Outlet, from: string, to: string) => { simulateFans(w, o, from, to); },
     growAccount: (w: Work, wv: Wave, views: number) => growAccount(w, wv, views),
     autoMarketing: (w: Work, o: Outlet, p: Project) => autoMarketing(w, o, p),
 };

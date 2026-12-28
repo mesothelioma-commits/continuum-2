@@ -236,7 +236,9 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             const ptitle = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`);
             return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'outlets').map(({ id: _id, seed: _seed, ...o }) => [o['name'], { ...o, payoutAccount: o['payoutAccount'] === null ? null : accts[o['payoutAccount']] ?? `?${o['payoutAccount']}`, receipts: o['receipts'].map((x: any) => ({ ...x, project: ptitle(x.project) })),
                 ...(o['promos'] ? { promos: o['promos'].map((x: any) => (x.project === undefined ? x : { ...x, project: ptitle(x.project) })) } : {}), ...(o['promoSkipped'] ? { promoSkipped: o['promoSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}),
-                ...(o['adSkipped'] ? { adSkipped: o['adSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['ads']?.account ? { ads: { ...o['ads'], account: accts[o['ads'].account] ?? `?${o['ads'].account}` } } : {}) }]).sort());
+                ...(o['adSkipped'] ? { adSkipped: o['adSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['ads']?.account ? { ads: { ...o['ads'], account: accts[o['ads'].account] ?? `?${o['ads'].account}` } } : {}),
+                ...(o['comments'] ? { comments: o['comments'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['pastComments'] ? { pastComments: o['pastComments'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}),
+                ...(o['fans']?.people ? { fans: { ...o['fans'], people: Object.fromEntries(Object.entries(o['fans'].people).map(([k, v]) => [k, aname(v as string)])) } } : {}) }]).sort());
         },
         socials: () => r.select<Record<string, any>>('media', 'state')['socials'],
         live: () => {
@@ -246,7 +248,7 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         projects: () => {
             const oname = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
             const dname = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; name: string }>>('consent', 'deals').find(d => d.id === id)?.name ?? `?${id}`);
-            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, seed: _seed, ...p }) => [p['title'], { ...p, participants: p['participants'].map(aname), ...(p['captured'] ? { captured: Object.fromEntries(Object.entries(p['captured'] as object).map(([k, v]) => [aname(k), v]).sort()) } : {}), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
+            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, seed: _seed, ...p }) => [p['title'], { ...p, ...(p['custom'] ? { custom: { ...p['custom'], outlet: oname(p['custom'].outlet) } } : {}), participants: p['participants'].map(aname), ...(p['captured'] ? { captured: Object.fromEntries(Object.entries(p['captured'] as object).map(([k, v]) => [aname(k), v]).sort()) } : {}), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
         },
         cameras: () => {
             const who = (x: string | null | undefined) => (x == null ? x : aname(x));

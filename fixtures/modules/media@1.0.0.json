@@ -2757,6 +2757,2079 @@
       }
     },
     {
+      "name": "fans on the fan site",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "commentRate": 0.05
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.05,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.05,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0
+                }
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no fans anywhere",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.fansRead",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing released to comment on",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.comment",
+          "schema": 1,
+          "payload": {
+            "text": "love it"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a quoted message, answered",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.message",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "text": "Hi!",
+            "reply": "Hi back"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0,
+                    "replies": [
+                      "2026-01-01T09:00:00"
+                    ],
+                    "loyal": {
+                      "quietfan": 1
+                    }
+                  },
+                  "inbox": [
+                    {
+                      "id": "n28yca",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quietfan",
+                      "kind": "message",
+                      "text": "Hi!",
+                      "read": true,
+                      "added": true,
+                      "reply": "Hi back",
+                      "replyAt": "2026-01-01T09:00:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "replies": [
+                    "2026-01-01T09:00:00"
+                  ],
+                  "loyal": {
+                    "quietfan": 1
+                  }
+                },
+                "inbox": [
+                  {
+                    "id": "n28yca",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quietfan",
+                    "kind": "message",
+                    "text": "Hi!",
+                    "read": true,
+                    "added": true,
+                    "reply": "Hi back",
+                    "replyAt": "2026-01-01T09:00:00"
+                  }
+                ]
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no such comment",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.commentUpdate",
+          "schema": 1,
+          "payload": {
+            "comment": "c9",
+            "pinned": true
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no such message",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.reply",
+          "schema": 1,
+          "payload": {
+            "message": "m9",
+            "text": "Thanks"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "renamed",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        },
+        {
+          "kind": "media.message",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "text": "Hi!"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.fanRename",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "to": "quiet_fan"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0
+                  },
+                  "inbox": [
+                    {
+                      "id": "n28yca",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quiet_fan",
+                      "kind": "message",
+                      "text": "Hi!",
+                      "read": true,
+                      "added": true,
+                      "was": "quietfan"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0
+                },
+                "inbox": [
+                  {
+                    "id": "n28yca",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quiet_fan",
+                    "kind": "message",
+                    "text": "Hi!",
+                    "read": true,
+                    "added": true,
+                    "was": "quietfan"
+                  }
+                ]
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "on the table",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        },
+        {
+          "kind": "media.message",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "text": "Hi!"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.focus",
+          "schema": 1,
+          "payload": {
+            "item": "quietfan"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0,
+                    "focus": [
+                      {
+                        "id": "n28yca",
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  },
+                  "inbox": [
+                    {
+                      "id": "n28yca",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quietfan",
+                      "kind": "message",
+                      "text": "Hi!",
+                      "read": true,
+                      "added": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "focus": [
+                    {
+                      "id": "n28yca",
+                      "at": "2026-01-01T09:00:00"
+                    }
+                  ]
+                },
+                "inbox": [
+                  {
+                    "id": "n28yca",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quietfan",
+                    "kind": "message",
+                    "text": "Hi!",
+                    "read": true,
+                    "added": true
+                  }
+                ]
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a private hello",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        },
+        {
+          "kind": "media.message",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "text": "Hi!"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.dm",
+          "schema": 1,
+          "payload": {
+            "to": "quietfan",
+            "text": "Thanks for writing"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0
+                  },
+                  "inbox": [
+                    {
+                      "id": "n28yca",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quietfan",
+                      "kind": "message",
+                      "text": "Hi!",
+                      "read": true,
+                      "added": true
+                    },
+                    {
+                      "id": "n28ycad",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quietfan",
+                      "kind": "dm",
+                      "outbound": true,
+                      "about": "n28yca",
+                      "text": "Thanks for writing",
+                      "replyAt": "2026-01-01T09:00:00",
+                      "read": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0
+                },
+                "inbox": [
+                  {
+                    "id": "n28yca",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quietfan",
+                    "kind": "message",
+                    "text": "Hi!",
+                    "read": true,
+                    "added": true
+                  },
+                  {
+                    "id": "n28ycad",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quietfan",
+                    "kind": "dm",
+                    "outbound": true,
+                    "about": "n28yca",
+                    "text": "Thanks for writing",
+                    "replyAt": "2026-01-01T09:00:00",
+                    "read": true
+                  }
+                ]
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "blocked",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        },
+        {
+          "kind": "media.message",
+          "schema": 1,
+          "payload": {
+            "user": "creep",
+            "text": "Where do you live?"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.block",
+          "schema": 1,
+          "payload": {
+            "user": "creep"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0,
+                    "blocked": {
+                      "creep": "2026-01-01T09:00:00"
+                    }
+                  },
+                  "inbox": [
+                    {
+                      "id": "n1ioy4",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "creep",
+                      "kind": "message",
+                      "text": "Where do you live?",
+                      "read": true,
+                      "added": true,
+                      "blocked": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "blocked": {
+                    "creep": "2026-01-01T09:00:00"
+                  }
+                },
+                "inbox": [
+                  {
+                    "id": "n1ioy4",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "creep",
+                    "kind": "message",
+                    "text": "Where do you live?",
+                    "read": true,
+                    "added": true,
+                    "blocked": true
+                  }
+                ]
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the fan is Robin",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.fanPerson",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-2": {
+                  "id": "media-2",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0,
+                    "people": {
+                      "quietfan": "media-1"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-2": {
+                "id": "media-2",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "people": {
+                    "quietfan": "media-1"
+                  }
+                }
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "words for later",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        },
+        {
+          "kind": "media.message",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "text": "Hi!"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.draft",
+          "schema": 1,
+          "payload": {
+            "item": "quietfan",
+            "text": "Hi, thank you!"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0
+                  },
+                  "inbox": [
+                    {
+                      "id": "n28yca",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quietfan",
+                      "kind": "message",
+                      "text": "Hi!",
+                      "read": true,
+                      "added": true,
+                      "draft": {
+                        "text": "Hi, thank you!",
+                        "by": null,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0
+                },
+                "inbox": [
+                  {
+                    "id": "n28yca",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quietfan",
+                    "kind": "message",
+                    "text": "Hi!",
+                    "read": true,
+                    "added": true,
+                    "draft": {
+                      "text": "Hi, thank you!",
+                      "by": null,
+                      "at": "2026-01-01T09:00:00"
+                    }
+                  }
+                ]
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a $40 photo set",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        },
+        {
+          "kind": "media.message",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "text": "Do you do photo sets?"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.offer",
+          "schema": 1,
+          "payload": {
+            "user": "quietfan",
+            "kind": "photos",
+            "priceCents": 4000
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "fans": {
+                    "commentRate": 0.02,
+                    "dmPerSubDay": 0.03,
+                    "dmPerFollowerDay": 0.004,
+                    "requestShare": 0.2,
+                    "callShare": 0.06,
+                    "tipShare": 0.2,
+                    "tipMinCents": 300,
+                    "tipMaxCents": 2500,
+                    "answerHours": 72,
+                    "replyBoost": 0.02,
+                    "replyBoostMax": 0.2,
+                    "replyChurnCut": 0.15,
+                    "replyChurnFull": 10,
+                    "shareChance": 0.2,
+                    "shareMin": 40,
+                    "shareMax": 160,
+                    "loyalPick": 0.35,
+                    "loyalBoost": 1.6,
+                    "ignoreHours": 48,
+                    "ignorePenalty": 0.01,
+                    "ignoreMax": 0.1,
+                    "priceGrowth": 1,
+                    "richShare": 0,
+                    "premium": 0,
+                    "meets": 0,
+                    "meetShare": 0.03,
+                    "highlights": 0
+                  },
+                  "inbox": [
+                    {
+                      "id": "n21y6r",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quietfan",
+                      "kind": "message",
+                      "text": "Do you do photo sets?",
+                      "read": true,
+                      "added": true
+                    },
+                    {
+                      "id": "m1",
+                      "at": "2026-01-01T09:00:00",
+                      "user": "quietfan",
+                      "kind": "request",
+                      "offered": true,
+                      "read": true,
+                      "text": "photo set for $40",
+                      "req": {
+                        "kind": "photos",
+                        "priceCents": 4000,
+                        "due": "2026-01-06T09:00:00",
+                        "status": "offered",
+                        "offered": true,
+                        "answerAt": "2026-01-01T14:35:00"
+                      }
+                    }
+                  ]
+                }
+              },
+              "fanSeq": 1
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "fans": {
+                  "commentRate": 0.02,
+                  "dmPerSubDay": 0.03,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0
+                },
+                "inbox": [
+                  {
+                    "id": "n21y6r",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quietfan",
+                    "kind": "message",
+                    "text": "Do you do photo sets?",
+                    "read": true,
+                    "added": true
+                  },
+                  {
+                    "id": "m1",
+                    "at": "2026-01-01T09:00:00",
+                    "user": "quietfan",
+                    "kind": "request",
+                    "offered": true,
+                    "read": true,
+                    "text": "photo set for $40",
+                    "req": {
+                      "kind": "photos",
+                      "priceCents": 4000,
+                      "due": "2026-01-06T09:00:00",
+                      "status": "offered",
+                      "offered": true,
+                      "answerAt": "2026-01-01T14:35:00"
+                    }
+                  }
+                ]
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "fanSeq": 1
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no such request",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.answer",
+          "schema": 1,
+          "payload": {
+            "request": "m9",
+            "answer": "accept"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story never moves a booking",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.move",
+          "schema": 1,
+          "payload": {
+            "request": "m9",
+            "cancel": true
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing to deliver",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.fans",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.deliver",
+          "schema": 1,
+          "payload": {
+            "request": "m9"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
       "name": "only the engine passes time",
       "role": "owner",
       "setup": [],

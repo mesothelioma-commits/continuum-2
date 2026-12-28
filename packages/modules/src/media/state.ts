@@ -22,7 +22,7 @@ export const Wave = z.strictObject({
     half: z.number().optional(), promo: z.literal(true).optional(), ad: z.string().optional(), conv: z.strictObject({ follow: z.number(), sub: z.number(), buy: z.number() }).optional(),
     grossCents: z.number().optional(), adCarry: z.number().optional(), acct: z.string().optional(), project: z.string().nullable().optional(), site: z.string().optional(), by: z.string().optional(), text: z.string().optional(),
     cm: z.number().optional(), cmn: z.number().optional(), adName: z.string().optional(), costCents: z.number().int().optional(), banned: z.literal(true).optional(), grow: z.number().optional(),
-    fromAcct: z.number().optional(), live: z.literal(true).optional(),
+    fromAcct: z.number().optional(), live: z.literal(true).optional(), share: z.literal(true).optional(),
 });
 const N = z.number().min(0);
 export const Site = z.strictObject({ name: z.string(), note: z.string(), aliases: z.array(z.string()), reach: N, follow: N, sub: N, buy: N, fatigue: N, limitPerWeek: z.number().int().optional(), accounts: z.literal(false).optional(), account: z.record(z.string(), N).optional() });
@@ -50,7 +50,8 @@ export const Outlet = z.strictObject({
     marketing: Marketing.optional(), bans: z.record(z.string(), Time).optional(), promoSkipped: z.array(z.strictObject({ at: Time, site: z.string(), project: z.string(), why: z.string() })).max(30).optional(),
     mktArchive: z.record(z.string(), Stat).optional(), ads: z.strictObject({ on: z.boolean(), auto: z.array(z.string()), account: z.string().optional() }).optional(), adSpendCents: z.number().int().optional(),
     adSkipped: z.array(z.strictObject({ at: Time, ad: z.string(), project: z.string(), why: z.string() })).max(20).optional(), shows: z.array(Show).max(50).optional(), platform: z.literal(true).optional(),
-    cam: z.record(z.string(), z.unknown()).optional(),
+    cam: z.record(z.string(), z.unknown()).optional(), inbox: z.array(z.record(z.string(), z.unknown())).max(150).optional(),
+    comments: z.array(z.record(z.string(), z.unknown())).max(300).optional(), pastComments: z.array(z.record(z.string(), z.unknown())).max(3000).optional(),
 });
 export type Outlet = z.infer<typeof Outlet>;
 export const Asset = z.strictObject({ kind: z.string(), label: z.string(), at: Time, detail: z.string() });
@@ -59,7 +60,7 @@ export const Project = z.strictObject({
     id: z.string(), title: z.string().min(1).max(120), stage: z.enum(STAGES), kind: z.string(), participants: z.array(z.string()), deal: z.string().nullable(),
     recording: z.boolean(), recordingSince: Time.nullable(), assets: z.array(Asset).max(100), release: Release.nullable(), sales: z.number().int(), grossCents: z.number().int(),
     notes: z.string(), script: z.string(), at: Time, priceCents: z.number().int().optional(), access: z.enum(ACCESS).optional(), quality: z.number().optional(), gear: z.number().optional(),
-    custom: z.strictObject({ user: z.string(), at: Time }).optional(), views: z.number().int().optional(),
+    custom: z.strictObject({ outlet: z.string(), request: z.string(), user: z.string(), at: Time }).optional(), views: z.number().int().optional(),
     seed: z.string().optional(), wave: Wave.optional(), captured: z.record(z.string(), z.strictObject({ face: z.boolean(), bare: z.array(z.string()) })).optional(), lowLight: z.literal(true).optional(), newSubs: z.number().int().optional(), adCents: z.number().int().optional(),
 });
 export type Project = z.infer<typeof Project>;
@@ -82,6 +83,6 @@ export const Camera = z.strictObject({
 });
 export type Camera = z.infer<typeof Camera>;
 export const Kit = z.strictObject({ role: z.enum(['camera', 'audio', 'light']), grade: z.number().int().min(1).max(10), cents: z.number().int().optional(), at: Time });
-export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), projects: z.record(z.string(), Project), media: z.record(z.string(), Media), kit: z.record(z.string(), Kit), cameras: z.record(z.string(), Camera), socials: z.record(z.string(), Social), live: Live.nullable() });
+export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), projects: z.record(z.string(), Project), media: z.record(z.string(), Media), kit: z.record(z.string(), Kit), cameras: z.record(z.string(), Camera), socials: z.record(z.string(), Social), live: Live.nullable(), fanSeq: z.number().int().optional() });
 export type State = z.infer<typeof State>;
 export const INITIAL: State = { outlets: {}, projects: {}, media: {}, kit: {}, cameras: {}, socials: {}, live: null };

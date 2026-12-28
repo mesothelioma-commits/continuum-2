@@ -43,7 +43,7 @@ export function startWave(w: Work, p: Project, o: Outlet) {
     }
 }
 
-const sale = (w: Work, op: Record<string, unknown>) => saleRecord(w, op);
+const sale = (w: Work, op: Record<string, unknown>) => saleRecord(w, op, true);
 
 /** Move one wave forward from `from` to `to`: views, follows, subscriptions, purchases. */
 function flow(w: Work, o: Outlet, a: A, p: Project, wv: Wave, from: string, to: string) {

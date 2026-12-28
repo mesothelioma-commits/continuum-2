@@ -4,6 +4,7 @@
 // moves when someone copies, sends, uploads or deletes it.
 import { MEDIA_KINDS, PURPOSES, type Copy, type Media } from './state.ts';
 import { type Work, fail, localId, lookup } from './core.ts';
+import { FAN_OPS, fanOrder } from './fans.ts';
 
 export const VIA = ['text', 'email', 'airdrop', 'message', 'cable', 'hand', 'cloud'] as const;
 const DEVICE_WORDS: Array<[RegExp, RegExp]> = [
@@ -141,6 +142,7 @@ export const GALLERY = {
         if (from === to) fail('Nobody sends a copy to themselves');
         const shared = (c: Copy) => !c.holder && (!c.item || items(w).some(i => i.id === c.item && !i.owner));
         if (!m.copies.some(c => c.holder === from || shared(c))) fail(`${nameOf(w, from)} has no copy of "${m.title}" to send`);
+        const order = fanOrder(w, to, m.kind);
         const d = deviceOf(w, `${nameOf(w, to)}'s phone`, to);
         d.holder = to;
         if (via === 'email') { d.where = `${nameOf(w, to)}'s email`; d.item = null; }
@@ -153,6 +155,8 @@ export const GALLERY = {
             if (!w.read.has('text')) fail('Texting needs the text module');
             w.propose('text.add', { from: nameOf(w, from), to: nameOf(w, to), text: label });
         }
+        // Sent to the fan who ordered it, it is their custom delivered: they pay.
+        if (order) FAN_OPS['request.deliver'](w, { request: order.id, ...(m.project ? { project: m.project } : {}) });
     },
     'media.upload': (w: Work, op: { media: string; to: string; public?: boolean }) => {
         const m = mediaOf(w, op.media);

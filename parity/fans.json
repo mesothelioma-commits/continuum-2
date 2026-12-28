@@ -1,0 +1,1687 @@
+{
+  "family": "fans",
+  "ops": [
+    "fans.config",
+    "fans.read",
+    "comment.add",
+    "fan.rename",
+    "message.add",
+    "fans.focus",
+    "fan.dm",
+    "fan.block",
+    "fan.person",
+    "fans.draft",
+    "comment.set",
+    "message.reply",
+    "request.offer",
+    "request.answer",
+    "request.move",
+    "request.deliver"
+  ],
+  "scenarios": [
+    {
+      "name": "comments, messages, tips and customs",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite",
+            "feePct": 20,
+            "holdHours": 0,
+            "payoutAccount": "Checking",
+            "priceCents": 1500,
+            "registered": true,
+            "handle": "@samrobin",
+            "metrics": {
+              "followers": 800,
+              "subscribers": 300
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite",
+                "feePct": 20,
+                "holdHours": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "registered": true,
+                "handle": "@samrobin",
+                "metrics": {
+                  "followers": 800,
+                  "subscribers": 300
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Fansite",
+            "discovery": 300,
+            "subReach": 0.5,
+            "subPriceCents": 999
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "discovery": 300,
+                "subReach": 0.5,
+                "subPriceCents": 999
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Fansite",
+            "commentRate": 0.05,
+            "meets": 1,
+            "richShare": 0.2,
+            "requestShare": 0.35,
+            "callShare": 0.15,
+            "variety": true,
+            "menu": {
+              "message": false
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "commentRate": 0.05,
+                "meets": 1,
+                "richShare": 0.2,
+                "requestShare": 0.35,
+                "callShare": 0.15,
+                "variety": true,
+                "menu": {
+                  "message": false
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Fansite",
+            "commentRate": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "commentRate": 1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Fansite",
+            "tipShare": -1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "tipShare": -1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Fansite",
+            "menu": {
+              "dance": {}
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "menu": {
+                  "dance": {}
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Fansite",
+            "phrases": {
+              "praise": "nice"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "phrases": {
+                  "praise": "nice"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Beach Day",
+            "participants": [
+              "Sam",
+              "Robin"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Beach Day",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Beach Day",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1440
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1440
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fans.read",
+            "what": "everything"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.fansRead",
+              "schema": 1,
+              "payload": {
+                "what": "everything"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fans.read",
+            "what": "comments"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.fansRead",
+              "schema": 1,
+              "payload": {
+                "what": "comments"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "comment.set",
+            "comment": "c4",
+            "reply": "Since last summer! Any questions?",
+            "by": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.commentUpdate",
+              "schema": 1,
+              "payload": {
+                "comment": "c4",
+                "reply": "Since last summer! Any questions?",
+                "by": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "comment.set",
+            "comment": "c4",
+            "reply": "Something else"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.commentUpdate",
+              "schema": 1,
+              "payload": {
+                "comment": "c4",
+                "reply": "Something else"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "comment.set",
+            "comment": "c2",
+            "pinned": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.commentUpdate",
+              "schema": 1,
+              "payload": {
+                "comment": "c2",
+                "pinned": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "comment.set",
+            "comment": "c5",
+            "removed": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.commentUpdate",
+              "schema": 1,
+              "payload": {
+                "comment": "c5",
+                "removed": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "comment.set",
+            "comment": "c99",
+            "pinned": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.commentUpdate",
+              "schema": 1,
+              "payload": {
+                "comment": "c99",
+                "pinned": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "comment.add",
+            "user": "onlooker",
+            "text": "Gorgeous light",
+            "reply": "Thanks!",
+            "by": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.comment",
+              "schema": 1,
+              "payload": {
+                "user": "onlooker",
+                "text": "Gorgeous light",
+                "reply": "Thanks!",
+                "by": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "comment.add",
+            "user": "onlooker",
+            "text": " "
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.comment",
+              "schema": 1,
+              "payload": {
+                "user": "onlooker",
+                "text": " "
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "message.add",
+            "user": "pen_pal",
+            "text": "Hello from far away"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.message",
+              "schema": 1,
+              "payload": {
+                "user": "pen_pal",
+                "text": "Hello from far away"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "message.add",
+            "user": "pen_pal",
+            "text": " "
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.message",
+              "schema": 1,
+              "payload": {
+                "user": "pen_pal",
+                "text": " "
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "message.reply",
+            "message": "m14",
+            "text": "Thank you so much!",
+            "by": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.reply",
+              "schema": 1,
+              "payload": {
+                "message": "m14",
+                "text": "Thank you so much!",
+                "by": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "message.reply",
+            "message": "m99",
+            "text": "Hi"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.reply",
+              "schema": 1,
+              "payload": {
+                "message": "m99",
+                "text": "Hi"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m13",
+            "answer": "accept"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m13",
+                "answer": "accept"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m13",
+            "answer": "accept"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m13",
+                "answer": "accept"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m15",
+            "answer": "counter",
+            "priceCents": 8000,
+            "text": "Could you do $80?",
+            "by": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m15",
+                "answer": "counter",
+                "priceCents": 8000,
+                "text": "Could you do $80?",
+                "by": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m17",
+            "answer": "decline"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m17",
+                "answer": "decline"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m18",
+            "answer": "maybe"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m18",
+                "answer": "maybe"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m16",
+            "answer": "accept"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m16",
+                "answer": "accept"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m19",
+            "answer": "accept"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m19",
+                "answer": "accept"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "request.answer",
+            "request": "m22",
+            "answer": "accept"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.answer",
+              "schema": 1,
+              "payload": {
+                "request": "m22",
+                "answer": "accept"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "request.move",
+            "request": "m16",
+            "callAt": "2026-01-04T20:30"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.move",
+              "schema": 1,
+              "payload": {
+                "request": "m16",
+                "callAt": "2026-01-04T20:30"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.move",
+            "request": "m16",
+            "callAt": "2026-01-04T20:30"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.move",
+              "schema": 1,
+              "payload": {
+                "request": "m16",
+                "callAt": "2026-01-04T20:30"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "request.move",
+            "request": "m20",
+            "cancel": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.move",
+              "schema": 1,
+              "payload": {
+                "request": "m20",
+                "cancel": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.move",
+            "request": "m16",
+            "callAt": "2025-01-01T10:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.move",
+              "schema": 1,
+              "payload": {
+                "request": "m16",
+                "callAt": "2025-01-01T10:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fan.dm",
+            "to": "blue_hour",
+            "text": "Want a custom of your own?",
+            "by": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.dm",
+              "schema": 1,
+              "payload": {
+                "to": "blue_hour",
+                "text": "Want a custom of your own?",
+                "by": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fan.dm",
+            "to": "nobody_here",
+            "text": "Hi"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.dm",
+              "schema": 1,
+              "payload": {
+                "to": "nobody_here",
+                "text": "Hi"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fan.block",
+            "user": "satin_walrus70"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.block",
+              "schema": 1,
+              "payload": {
+                "user": "satin_walrus70"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fan.block",
+            "user": "nobody_here"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.block",
+              "schema": 1,
+              "payload": {
+                "user": "nobody_here"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fan.rename",
+            "user": "jt_moon",
+            "to": "jt.moon"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.fanRename",
+              "schema": 1,
+              "payload": {
+                "user": "jt_moon",
+                "to": "jt.moon"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fan.rename",
+            "user": "jt_moon",
+            "to": "jt.moon"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fanRename",
+              "schema": 1,
+              "payload": {
+                "user": "jt_moon",
+                "to": "jt.moon"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fan.rename",
+            "user": "nobody_here",
+            "to": "x_y"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fanRename",
+              "schema": 1,
+              "payload": {
+                "user": "nobody_here",
+                "to": "x_y"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fan.person",
+            "user": "harbor_light",
+            "who": "Jo"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.fanPerson",
+              "schema": 1,
+              "payload": {
+                "user": "harbor_light",
+                "who": "Jo"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fan.person",
+            "user": "harbor_light",
+            "who": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fanPerson",
+              "schema": 1,
+              "payload": {
+                "user": "harbor_light",
+                "who": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fan.person",
+            "user": "harbor_light",
+            "who": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fanPerson",
+              "schema": 1,
+              "payload": {
+                "user": "harbor_light",
+                "who": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fans.focus",
+            "item": "m22",
+            "solo": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.focus",
+              "schema": 1,
+              "payload": {
+                "item": "m22",
+                "solo": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fans.draft",
+            "item": "m22",
+            "text": "We'd love to!",
+            "by": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.draft",
+              "schema": 1,
+              "payload": {
+                "item": "m22",
+                "text": "We'd love to!",
+                "by": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fans.draft",
+            "item": "m14",
+            "text": "Again?"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.draft",
+              "schema": 1,
+              "payload": {
+                "item": "m14",
+                "text": "Again?"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "already answered",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fans.focus",
+            "clear": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.focus",
+              "schema": 1,
+              "payload": {
+                "clear": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fans.focus",
+            "item": "nothing_here"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.focus",
+              "schema": 1,
+              "payload": {
+                "item": "nothing_here"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.offer",
+            "user": "northern_d",
+            "kind": "photos",
+            "priceCents": 4000,
+            "by": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.offer",
+              "schema": 1,
+              "payload": {
+                "user": "northern_d",
+                "kind": "photos",
+                "priceCents": 4000,
+                "by": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "request.offer",
+            "user": "northern_d",
+            "kind": "videoCall",
+            "priceCents": 4000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.offer",
+              "schema": 1,
+              "payload": {
+                "user": "northern_d",
+                "kind": "videoCall",
+                "priceCents": 4000
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.offer",
+            "user": "nobody_here",
+            "kind": "photos",
+            "priceCents": 4000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.offer",
+              "schema": 1,
+              "payload": {
+                "user": "nobody_here",
+                "kind": "photos",
+                "priceCents": 4000
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.offer",
+            "user": "satin_walrus70",
+            "kind": "photos",
+            "priceCents": 4000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.offer",
+              "schema": 1,
+              "payload": {
+                "user": "satin_walrus70",
+                "kind": "photos",
+                "priceCents": 4000
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.offer",
+            "user": "northern_d",
+            "kind": "photos",
+            "priceCents": 5000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.offer",
+              "schema": 1,
+              "payload": {
+                "user": "northern_d",
+                "kind": "photos",
+                "priceCents": 5000
+              }
+            }
+          ],
+          "role": "model",
+          "note": "already open",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "Film rainy_sunday's photos"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "Film rainy_sunday's photos"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "event.add",
+            "title": "Shoot the photo set for rainy_sunday",
+            "at": "2026-01-03T10:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "schedule.add",
+              "schema": 1,
+              "payload": {
+                "title": "Shoot the photo set for rainy_sunday",
+                "at": "2026-01-03T10:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "rainy_sunday custom photos",
+            "kind": "photos"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "rainy_sunday custom photos",
+                "kind": "photos"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "request.deliver",
+            "request": "m13"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.deliver",
+              "schema": 1,
+              "payload": {
+                "request": "m13"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "paid; the to-dos close; the project is the fan's",
+          "expect": "ok",
+          "differs": "the thread is closed through story.update, which notes when it was touched; v1 set the status directly",
+          "v2expect": "ok",
+          "v2seen": {
+            "threads": [
+              {
+                "title": "Film rainy_sunday's photos",
+                "detail": "",
+                "status": "done",
+                "kind": "thread",
+                "at": "2026-01-02T09:00:00",
+                "touched": "2026-01-02T09:00:00"
+              }
+            ]
+          },
+          "observe": [
+            "outlets",
+            "projects",
+            "threads",
+            "plans"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "request.deliver",
+            "request": "m17"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.deliver",
+              "schema": 1,
+              "payload": {
+                "request": "m17"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "kind": "video",
+            "title": "For samwise",
+            "by": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "kind": "video",
+                "title": "For samwise",
+                "by": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "For samwise",
+            "to": "samwise_k",
+            "via": "message",
+            "from": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "For samwise",
+                "to": "samwise_k",
+                "via": "message",
+                "from": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "sent to the fan who ordered it: delivered",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "request.deliver",
+            "request": "m16"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.deliver",
+              "schema": 1,
+              "payload": {
+                "request": "m16"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the call is not until tomorrow",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-04T20:30:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-04T20:30:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "request.deliver",
+            "request": "m16",
+            "minutes": 20
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.deliver",
+              "schema": 1,
+              "payload": {
+                "request": "m16",
+                "minutes": 20
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "request.deliver",
+            "request": "m19",
+            "minutes": 500
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.deliver",
+              "schema": 1,
+              "payload": {
+                "request": "m19",
+                "minutes": 500
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "request.deliver",
+            "request": "m19"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.deliver",
+              "schema": 1,
+              "payload": {
+                "request": "m19"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a meetup is paid in person",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 4320
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 4320
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "answers, follow-ups, expiries",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        }
+      ]
+    }
+  ]
+}
