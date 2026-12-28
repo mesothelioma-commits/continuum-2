@@ -87,6 +87,51 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the engine says a text came → forbidden
 - only the engine says they met → forbidden
 
+## bed 1.0.0
+
+Arousal over an intimate scene, orgasms and recovery, and each person's profile of what works for them.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, meter ^1.0.0
+- Works with: touch ^1.0.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: on, current
+- Selectors: config, profile, state
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `bed.config` | 1 | owner, system | The pack's options: on, who decides climaxes (mixed, player or body), discover (the player finds out profiles as they show), and whether the player's own arousal is shown. |
+| `bed.profile` | 1 | owner, player, system | Someone's profile: speed (quick, average, slow; "" none), comesFrom, fast, slow (acts, families or words), multiple, recovery (minutes; "" none), moves and tells (each may start with a stage: "warm:", "worked:", "close:", "edge:"), likes, noes, talk; or clear it. By the campaign or by hand. |
+| `bed.reveal` | 1 | owner, player, system | The player found out a line of someone's profile (or, with no text, all of it). |
+| `bed.pass` | 1 | system | After a turn: arousal rises with what each person is doing, orgasms are noted, and what each wants next is chosen (the engine). |
+
+- `bed.config` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"climax":{"type":"string","enum":["mixed","player","body"]},"discover":{"type":"boolean"},"playerArousal":{"type":"boolean"}},"additionalProperties":false}`
+- `bed.profile` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"clear":{"type":"boolean","const":true},"speed":{"anyOf":[{"type":"string","enum":["quick","average","slow"]},{"type":"string","const":""}]},"comesFrom":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":400}}]},"fast":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":400}}]},"slow":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":400}}]},"multiple":{"type":"boolean"},"recovery":{"anyOf":[{"type":"number","minimum":0,"maximum":240},{"type":"string","const":""}]},"moves":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":400}}]},"tells":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":400}}]},"likes":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":400}}]},"noes":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":400}}]},"talk":{"type":"string","maxLength":300}},"required":["who"],"additionalProperties":false}`
+- `bed.reveal` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","minLength":1,"maxLength":400}},"required":["who"],"additionalProperties":false}`
+- `bed.pass` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `bed.configured` | The pack's options. |
+| `bed.profiled` | Someone's profile (null: cleared). |
+| `bed.revealed` | Profile lines the player has found out. |
+| `bed.passed` | Where everyone stands after a turn. |
+
+- `bed.configured` data: `{"type":"object","properties":{"on":{"type":"boolean"},"climax":{"type":"string","enum":["mixed","player","body"]},"discover":{"type":"boolean"},"playerArousal":{"type":"boolean"}},"additionalProperties":false}`
+- `bed.profiled` data: `{"type":"object","properties":{"who":{"type":"string"},"profile":{"anyOf":[{"type":"object","properties":{"speed":{"type":"string","enum":["quick","average","slow"]},"comesFrom":{"maxItems":12,"type":"array","items":{"type":"string","maxLength":60}},"fast":{"maxItems":12,"type":"array","items":{"type":"string","maxLength":60}},"slow":{"maxItems":12,"type":"array","items":{"type":"string","maxLength":60}},"multiple":{"type":"boolean"},"recovery":{"type":"number","minimum":0,"maximum":240},"moves":{"maxItems":16,"type":"array","items":{"type":"string","maxLength":200}},"tells":{"maxItems":16,"type":"array","items":{"type":"string","maxLength":200}},"likes":{"maxItems":16,"type":"array","items":{"type":"string","maxLength":200}},"noes":{"maxItems":16,"type":"array","items":{"type":"string","maxLength":200}},"talk":{"type":"string","maxLength":300}},"additionalProperties":false},{"type":"null"}]}},"required":["who","profile"],"additionalProperties":false}`
+- `bed.revealed` data: `{"type":"object","properties":{"who":{"type":"string"},"lines":{"type":"array","items":{"type":"string"}}},"required":["who","lines"],"additionalProperties":false}`
+- `bed.passed` data: `{"type":"object","properties":{"lastAt":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"seen":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"came":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"current":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"shown":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","items":{"type":"string"}}},"revealed":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","items":{"type":"string"}}}},"required":["lastAt","seen","came","current","shown","revealed"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the pack is on, in discover mode → ok
+- Robin's profile → ok
+- not a speed → invalid
+- a profile is the campaign's → forbidden
+- found out → ok
+- only the engine passes a turn → forbidden
+
 ## calendar 1.0.0
 
 The city's public events, recurring and one-off. A model adds one-off or weekly ones; festivals and when things happen are the world's.
@@ -227,6 +272,7 @@ What worn things cover and how, layer by layer; who is known to be naked; home-w
 | --- | --- | --- | --- |
 | `clothing.wear` | 1 | owner, player, system, model | Say how a worn thing is worn: open or shut, see-through or not, and which parts of the body it covers (empty: as its name suggests). It is the story's own now, not a pick. |
 | `clothing.strip` | 1 | owner, player, system, model | Someone takes off everything they wear (a shower, bed), leaving it where they are; keep: words for what stays on (earrings). |
+| `clothing.bare` | 1 | system | Whatever covers a zone of someone comes off or open (oral sex and intercourse cannot happen through underwear): a robe, dress, outer layer or top opens; the rest is left where they are (the engine, from touch). |
 | `clothing.prefer` | 1 | owner, player, system | What someone chooses to wear at home: "lingerie", or words for the clothes; clear: no choice. By hand or the campaign. |
 | `clothing.config` | 1 | owner, system | Switch outfit picking on or off, and automatic picking (the Outfits pack). |
 | `clothing.pick` | 1 | owner, player, system | An outfit for someone, by the outfit writer or by hand: 1 to 12 pieces, each a name (made up) or a thing they own (taken from where it is kept). replace: take off what they have on first (picks go back; their own clothes are put away). naked: known to be wearing nothing. |
@@ -237,6 +283,7 @@ What worn things cover and how, layer by layer; who is known to be naked; home-w
 
 - `clothing.wear` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"open":{"type":"boolean"},"sheer":{"type":"boolean"},"covers":{"anyOf":[{"maxItems":9,"type":"array","items":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet"]}},{"type":"string","const":""}]}},"required":["item"],"additionalProperties":false}`
 - `clothing.strip` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"keep":{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":60}}},"required":["who"],"additionalProperties":false}`
+- `clothing.bare` payload: `{"type":"object","properties":{"who":{"type":"string"},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet"]}},"required":["who","zone"],"additionalProperties":false}`
 - `clothing.prefer` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"home":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"note":{"type":"string","maxLength":200},"clear":{"type":"boolean","const":true}},"required":["who"],"additionalProperties":false}`
 - `clothing.config` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
 - `clothing.pick` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"wear":{"maxItems":12,"type":"array","items":{"anyOf":[{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":120},"detail":{"type":"string","maxLength":200}},"required":["name"],"additionalProperties":false},{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120}},"required":["item"],"additionalProperties":false}]}},"replace":{"type":"boolean","const":true},"naked":{"type":"boolean","const":true}},"required":["who"],"additionalProperties":false}`
@@ -278,6 +325,7 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - nothing usable for Robin this time → ok
 - the story shows the shirt → ok
 - Robin is known to be naked → ok
+- only touch bares a zone → forbidden
 - only the engine forgets clothing details → forbidden
 
 ## consent 1.0.0
@@ -869,6 +917,44 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a rule needs a line → invalid
 - only the engine passes time → forbidden
 
+## physique 1.0.0
+
+Body measurements, what someone's body has, and the campaign's physical settings.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: knowledge ^1.0.0, meter ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: values, anatomy
+- Selectors: of, all, config
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `physique.measure` | 1 | owner, player, system | Someone's measurements: values (field: number; "" removes it) or one field and value, in a unit (mm, cm, m, in, ft for lengths; kg, lb for weight; mm and kg if not said). By the campaign or by hand. |
+| `physique.anatomy` | 1 | owner, player, system | What someone's body has (penis, vulva, breasts); "" to read it from the story again. By the campaign or by hand. |
+| `physique.config` | 1 | owner, system | Physical settings: the meter and level that mean erect (arousal, 50), and how explicit intimate scenes are written ("" for the engine's plain default). By the campaign or by hand. |
+
+- `physique.measure` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"values":{"type":"object","propertyNames":{"type":"string","minLength":1,"maxLength":30},"additionalProperties":{"anyOf":[{"type":"number"},{"type":"string","const":""}]}},"field":{"type":"string","minLength":1,"maxLength":30},"value":{"anyOf":[{"type":"number"},{"type":"string","const":""}]},"unit":{"type":"string","minLength":1,"maxLength":4}},"required":["who"],"additionalProperties":false}`
+- `physique.anatomy` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"has":{"anyOf":[{"maxItems":3,"type":"array","items":{"type":"string","enum":["penis","vulva","breasts"]}},{"type":"string","const":""}]}},"required":["who","has"],"additionalProperties":false}`
+- `physique.config` payload: `{"type":"object","properties":{"erectMeter":{"type":"string","minLength":1,"maxLength":48},"erectAt":{"type":"number"},"intimateNote":{"type":"string","maxLength":2000}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `physique.set` | Someone's body, as it now is. |
+| `physique.configured` | Physical settings. |
+
+- `physique.set` data: `{"type":"object","properties":{"who":{"type":"string"},"body":{"type":"object","properties":{"values":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number","exclusiveMinimum":0}},"anatomy":{"type":"array","items":{"type":"string","enum":["penis","vulva","breasts"]}}},"required":["values"],"additionalProperties":false}},"required":["who","body"],"additionalProperties":false}`
+- `physique.configured` data: `{"type":"object","properties":{"erectMeter":{"type":"string","maxLength":48},"erectAt":{"type":"number"},"intimateNote":{"type":"string","maxLength":2000}},"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin is 5 ft 6 → ok
+- not a body field → invalid
+- measurements are the campaign's → forbidden
+- Robin's anatomy, by hand → ok
+- erect at 60 → ok
+
 ## place 1.0.0
 
 Named places and which place each actor is in.
@@ -1285,3 +1371,56 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a timer needs minutes → invalid
 - taken out of the oven → ok
 - no such timer → not_found
+
+## touch 1.0.0
+
+Who is touching whom and how, for how long, and the sex acts two people are in, with position and props.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
+- Works with: clothing ^1.0.0, posture ^1.0.0, physique ^1.0.0, consent ^1.0.0, relation ^1.0.0, meter ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: contacts, acts
+- Selectors: contacts, acts, inAny
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `touch.set` | 1 | owner, player, system, model | Two people in contact (a: the one doing it, whose hand it is, who sits on the lap): hug, kiss, hold-hands, hand-waist, hand-breast, hand-penis, lap, side-by-side, cuddle, touch, oral, intercourse, hand-pussy. minutes: how long (its usual length if not said; from a model, at least that). |
+| `touch.end` | 1 | owner, player, system, model | Contact ends: a's with b (with anyone if b is not given), of one kind or all; the act it belonged to ends too. |
+| `touch.act` | 1 | owner, player, system, model | Two people are in a sex act (a: the one penetrating, using the mouth or the hands; b: the one receiving; swapped if the bodies only fit the other way), from the catalog entry (spec: act, position, mods); minutes as for contact. A new act between the same two replaces the old one. |
+| `touch.stop` | 1 | owner, player, system, model | They stop the act (b left out: everything a is doing with anyone), and its contact ends. |
+| `touch.expire` | 1 | system | Contact and acts whose time is up end (the engine, as the clock moves). |
+| `touch.settle` | 1 | system | After a turn: contact and acts need both people in the same place; moving to another room ends contact, except held hands (the engine). |
+
+- `touch.set` payload: `{"type":"object","properties":{"a":{"type":"string","minLength":1,"maxLength":120},"b":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["hug","kiss","hold-hands","hand-waist","hand-breast","hand-penis","lap","side-by-side","cuddle","touch","oral","intercourse","hand-pussy"]},"minutes":{"type":"number","minimum":1,"maximum":600}},"required":["a","b","kind"],"additionalProperties":false}`
+- `touch.end` payload: `{"type":"object","properties":{"a":{"type":"string","minLength":1,"maxLength":120},"b":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["hug","kiss","hold-hands","hand-waist","hand-breast","hand-penis","lap","side-by-side","cuddle","touch","oral","intercourse","hand-pussy"]}},"required":["a"],"additionalProperties":false}`
+- `touch.act` payload: `{"type":"object","properties":{"a":{"type":"string","minLength":1,"maxLength":120},"b":{"type":"string","minLength":1,"maxLength":120},"spec":{"type":"object","properties":{"act":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":64},"label":{"type":"string","minLength":1,"maxLength":80},"family":{"type":"string","enum":["penetration","oral","hands","rub","breasts","mutual","watch"]},"contact":{"type":"string","enum":["hug","kiss","hold-hands","hand-waist","hand-breast","hand-penis","lap","side-by-side","cuddle","touch","oral","intercourse","hand-pussy"]},"needs":{"type":"object","properties":{"a":{"maxItems":3,"type":"array","items":{"type":"string","enum":["penis","vulva","breasts"]}},"b":{"maxItems":3,"type":"array","items":{"type":"string","enum":["penis","vulva","breasts"]}}},"additionalProperties":false}},"required":["id","label","family"],"additionalProperties":false},"position":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":64},"label":{"type":"string","minLength":1,"maxLength":80},"fits":{"minItems":1,"type":"array","items":{"type":"string","enum":["penetration","oral","hands","rub","breasts","mutual","watch"]}},"a":{"type":"object","properties":{"pose":{"type":"string","enum":["standing","walking","seated","seated upright","reclining","lying down","kneeling","crouching","leaning forward","on all fours","straddling"]},"facing":{"type":"string","enum":["toward","away","side-on"]}},"additionalProperties":false},"b":{"type":"object","properties":{"pose":{"type":"string","enum":["standing","walking","seated","seated upright","reclining","lying down","kneeling","crouching","leaning forward","on all fours","straddling"]},"facing":{"type":"string","enum":["toward","away","side-on"]}},"additionalProperties":false}},"required":["id","label","fits"],"additionalProperties":false},"mods":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":64},"label":{"type":"string","minLength":1,"maxLength":80},"gives":{"type":"string","enum":["penis","vulva","breasts"]}},"required":["id","label"],"additionalProperties":false}}},"required":["act"],"additionalProperties":false},"minutes":{"type":"number","minimum":1,"maximum":600}},"required":["a","b","spec"],"additionalProperties":false}`
+- `touch.stop` payload: `{"type":"object","properties":{"a":{"type":"string","minLength":1,"maxLength":120},"b":{"type":"string","minLength":1,"maxLength":120}},"required":["a"],"additionalProperties":false}`
+- `touch.expire` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+- `touch.settle` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `touch.contact_set` | Two people are in contact until a time. |
+| `touch.act_set` | Two people are in an act until a time. |
+| `touch.placed` | Where contact is happening, as first seen after a turn. |
+| `touch.ended` | Contact and acts ended. |
+
+- `touch.contact_set` data: `{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"string"},"kind":{"type":"string","enum":["hug","kiss","hold-hands","hand-waist","hand-breast","hand-penis","lap","side-by-side","cuddle","touch","oral","intercourse","hand-pussy"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"place":{"type":["string","null"]}},"required":["a","b","kind","at","until","place"],"additionalProperties":false}`
+- `touch.act_set` data: `{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"string"},"act":{"type":"string"},"label":{"type":"string"},"family":{"type":"string","enum":["penetration","oral","hands","rub","breasts","mutual","watch"]},"contact":{"anyOf":[{"type":"string","enum":["hug","kiss","hold-hands","hand-waist","hand-breast","hand-penis","lap","side-by-side","cuddle","touch","oral","intercourse","hand-pussy"]},{"type":"null"}]},"position":{"anyOf":[{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":64},"label":{"type":"string","minLength":1,"maxLength":80}},"required":["id","label"],"additionalProperties":false},{"type":"null"}]},"mods":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":64},"label":{"type":"string","minLength":1,"maxLength":80}},"required":["id","label"],"additionalProperties":false}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["a","b","act","label","family","contact","position","mods","at","until"],"additionalProperties":false}`
+- `touch.placed` data: `{"type":"object","properties":{"placed":{"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"place":{"type":"string"}},"required":["key","place"],"additionalProperties":false}}},"required":["placed"],"additionalProperties":false}`
+- `touch.ended` data: `{"type":"object","properties":{"contacts":{"type":"array","items":{"type":"string"}},"acts":{"type":"array","items":{"type":"string"}}},"required":["contacts","acts"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Contact and acts whose time is up end.
+- Hook on `clock.set`: Contact and acts whose time is up end.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a hug → ok
+- not when apart → refused
+- the hug ends → ok
+- an act needs two → refused
+- they stop → ok
+- only the engine ends what has run out → forbidden
+- only the engine settles a turn → forbidden

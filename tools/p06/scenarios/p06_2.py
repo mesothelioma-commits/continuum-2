@@ -798,3 +798,136 @@ fluids_ = [
 ]
 family('fluids', ['fluid.set', 'fluid.release'], fluids_)
 print('ok 5b')
+
+# ---------------------------------------------------------------- intimacy: body, touch, acts, arousal
+def body_set(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('body.set', who=who, **kw), [V('physique.measure', {'who': who, **kw})], src=src, **ex)
+def anatomy(who, has, src='user', **kw):
+    return S(L('anatomy.set', who=who, has=has), [V('physique.anatomy', {'who': who, 'has': '' if has is None else has})], src=src, **kw)
+def phys(src='user', **kw):
+    ex = split(kw)
+    return S(L('physical.config', **kw), [V('physique.config', kw)], src=src, **ex)
+def contact(a, b, kind, src='user', **kw):
+    ex = split(kw)
+    return S(L('contact.set', a=a, b=b, kind=kind, **kw), [V('touch.set', {'a': a, 'b': b, 'kind': kind, **kw})], src=src, **ex)
+def uncontact(a, src='user', **kw):
+    ex = split(kw)
+    return S(L('contact.end', a=a, **kw), [V('touch.end', {'a': a, **kw})], src=src, **ex)
+def act(a, b, spec, src='user', **kw):
+    ex = split(kw)
+    return S(L('act.set', a=a, b=b, spec=spec, **kw), [V('touch.act', {'a': a, 'b': b, 'spec': spec, **kw})], src=src, **ex)
+def unact(a, src='user', **kw):
+    ex = split(kw)
+    return S(L('act.end', a=a, **kw), [V('touch.stop', {'a': a, **kw})], src=src, **ex)
+def turn(**kw): return S({'op': '@turn'}, [V('touch.settle', {}), V('bed.pass', {})], src='campaign', **kw)
+def bcfg(src='user', **kw):
+    ex = split(kw)
+    return S(L('bed.config', **kw), [V('bed.config', kw)], src=src, **ex)
+def bprof(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('bed.profile', who=who, **kw), [V('bed.profile', {'who': who, **kw})], src=src, **ex)
+def breveal(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('bed.reveal', who=who, **kw), [V('bed.reveal', {'who': who, **kw})], src=src, **ex)
+def stance_set(who, what, st, src='user', **kw): return S(L('stance.set', who=who, what=what, stance=st), [V('consent.stance', {'who': who, 'what': what, 'stance': st})], src=src, **kw)
+
+BJ = {'act': {'id': 'blowjob', 'label': 'Blowjob', 'family': 'oral', 'contact': 'oral', 'needs': {'b': ['penis']}},
+      'position': {'id': 'kneeling', 'label': 'Kneeling', 'fits': ['oral'], 'a': {'pose': 'kneeling', 'facing': 'toward'}, 'b': {'pose': 'standing'}}}
+CUNNI = {'act': {'id': 'cunnilingus', 'label': 'Going down', 'family': 'oral', 'contact': 'oral', 'needs': {'b': ['vulva']}}}
+TWO_PENIS = {'act': {'id': 'frot', 'label': 'Frot', 'family': 'rub', 'needs': {'a': ['penis'], 'b': ['penis']}}}
+WATCH = {'act': {'id': 'show', 'label': 'Watching', 'family': 'watch'}}
+FINGER = {'act': {'id': 'fingering', 'label': 'Fingering', 'family': 'hands', 'contact': 'hand-pussy', 'needs': {'b': ['vulva']}}}
+BADPOS = {'act': CUNNI['act'], 'position': {'id': 'standing', 'label': 'Standing', 'fits': ['penetration']}}
+BO2, PH, CO, AC, PE, IT, BD = ['bodies'], ['physical'], ['contacts'], ['acts'], ['people'], ['items'], ['bed']
+intimacy = [
+    {'name': 'bodies: measurements in any unit, anatomy, physical settings', 'steps': [
+        char('Sam', player=True), char('Robin'),
+        body_set('Robin', values={'height': 66, 'bust': 36, 'waist': 28}, unit='in', expect='ok'),
+        body_set('Sam', field='erectLength', value=15, unit='cm', expect='ok'),
+        body_set('Sam', field='weight', value=180, unit='lb', expect='ok', observe=BO2),
+        body_set('Robin', field='wingspan', value=2, expect='refused'),
+        body_set('Robin', field='height', value=-3, expect='refused'),
+        body_set('Robin', field='height', value=5, unit='yd', expect='refused'),
+        body_set('Robin', src='model', field='height', value=1700, expect='refused'),
+        body_set('Robin', values={'waist': ''}, expect='ok', observe=BO2),
+        anatomy('Sam', ['penis'], expect='ok'),
+        anatomy('Robin', ['vulva', 'breasts', 'vulva'], expect='ok', observe=BO2),
+        anatomy('Robin', ['tail'], expect='refused'),
+        anatomy('Robin', ['vulva'], src='model', expect='refused'),
+        anatomy('Robin', None, expect='ok', observe=BO2, note='read from the story again'),
+        phys(erectMeter='arousal', erectAt=40, intimateNote='Write it plainly.', expect='ok', observe=PH),
+        phys(src='model', erectAt=10, expect='refused'),
+        phys(intimateNote='', expect='ok', observe=PH),
+    ]},
+    {'name': 'touch and acts: lengths, bodies that fit, limits, clothes, rooms', 'steps': [
+        place('Bedroom'), place('Lounge'), place('Garden'), char('Sam', 'Bedroom', player=True), char('Robin', 'Bedroom'), char('Jo', 'Garden'),
+        item('Jeans', wornBy='Sam'), item('Panties', wornBy='Robin'), item('Dress', wornBy='Robin'),
+        anatomy('Sam', ['penis'], expect='ok'), anatomy('Robin', ['vulva', 'breasts'], expect='ok'),
+        contact('Sam', 'Robin', 'hug', src='model', expect='ok'),
+        contact('Sam', 'Robin', 'kiss', minutes=1, src='model', expect='ok', note='a model\'s at least the usual 3'),
+        contact('Robin', 'Sam', 'hand-waist', minutes=2, expect='ok', observe=CO),
+        contact('Sam', 'Jo', 'hug', expect='refused'),
+        contact('Sam', 'Sam', 'hug', expect='refused'),
+        contact('Sam', 'Robin', 'wrestle', expect='refused'),
+        contact('Robin', 'Sam', 'oral', expect='ok', observe=CO + IT, note='Sam\'s jeans come off'),
+        adv(4, expect='ok', observe=CO),
+        uncontact('Sam', kind='hug', src='model', expect='ok', observe=CO),
+        contact('Sam', 'Robin', 'hold-hands', expect='ok'),
+        turn(expect='ok', observe=CO),
+        move('Sam', 'Lounge', expect='ok'), move('Robin', 'Lounge', expect='ok'),
+        turn(expect='ok', observe=CO, note='held hands go along; the rest ends'),
+        uncontact('Sam', expect='ok'),
+        act('Sam', 'Robin', BJ, src='model', expect='ok', observe=AC + CO + PE + IT, note='the bodies fit the other way: Robin goes down on Sam'),
+        act('Sam', 'Robin', TWO_PENIS, expect='refused'),
+        act('Sam', 'Robin', BADPOS, expect='refused'),
+        act('Robin', 'Jo', FINGER, expect='refused', note='apart'),
+        act('Sam', 'Sam', CUNNI, expect='refused'),
+        act('Sam', 'Robin', CUNNI, minutes=20, src='model', expect='ok', observe=AC + CO + IT, note='replaces the blowjob; the dress opens, the panties come off'),
+        unact('Sam', src='model', expect='ok', observe=AC + CO),
+        unact('Nobody', expect='refused'),
+        uncontact('Nobody', src='model', expect='refused'),
+        stance_set('Robin', 'cunnilingus', 'hard limit', expect='ok'),
+        act('Sam', 'Robin', CUNNI, src='model', expect='refused', note='over Robin\'s limit'),
+        act('Sam', 'Robin', CUNNI, expect='ok', note='by hand it is recorded'),
+        act('Robin', 'Sam', WATCH, expect='ok', observe=AC),
+        act('Jo', 'Sam', WATCH, expect='refused', note='Jo is not there'),
+        adv(30, expect='ok', observe=AC + CO),
+    ]},
+    {'name': 'arousal over a scene: pace, orgasms, recovery, discovery', 'steps': [
+        place('Bedroom'), char('Sam', 'Bedroom', player=True), char('Robin', 'Bedroom'), char('Jo', 'Bedroom'),
+        anatomy('Robin', ['vulva', 'breasts'], expect='ok'), anatomy('Jo', ['vulva'], expect='ok'),
+        mdef('Arousal', id='arousal', expect='ok'),
+        bcfg(on=True, discover=True, expect='ok'),
+        bcfg(src='model', on=False, expect='refused'),
+        bcfg(climax='random', expect='refused'),
+        bprof('Robin', speed='quick', comesFrom='oral', moves='warm: kiss my neck; close: slower; edge: don\'t stop', tells=['close: breath catches'], likes='hair pulled gently', noes='no biting', talk='quiet', multiple=True, expect='ok'),
+        bprof('Sam', recovery=20, expect='ok'),
+        bprof('Jo', comesFrom=['penetration'], speed='slow', expect='ok', observe=BD),
+        bprof('Robin', src='model', speed='slow', expect='refused'),
+        bprof('Robin', speed='glacial', expect='refused'),
+        bprof('Robin', recovery=500, expect='ok', differs='a recovery past 240 minutes is refused (v1 set it to 240)', v2expect='refused'),
+        bprof('Robin', recovery=240, expect='ok'),
+        mset('arousal', 25, 'Robin', expect='ok'), mset('arousal', 10, 'Sam', expect='ok'), mset('arousal', 85, 'Jo', expect='ok'),
+        turn(expect='ok', observe=BD + ME),
+        act('Sam', 'Robin', CUNNI, minutes=60, expect='ok'),
+        act('Robin', 'Jo', FINGER, minutes=60, expect='ok'),
+        adv(10, expect='ok'),
+        turn(expect='ok', observe=BD + ME, note='Jo cannot come from fingers: 89 at most'),
+        adv(10, expect='ok'),
+        turn(expect='ok', observe=BD + ME),
+        mset('arousal', 40, 'Robin', expect='ok'),
+        turn(expect='ok', observe=BD + ME, note='Robin came, and with multiple stays worked up'),
+        mset('arousal', 90, 'Sam', expect='ok'), turn(expect='ok'),
+        mset('arousal', 20, 'Sam', expect='ok'), turn(expect='ok', observe=BD + ME, note='Sam came'),
+        adv(10, expect='ok'), turn(expect='ok', observe=ME, note='Sam is recovering'),
+        adv(15, expect='ok'), turn(expect='ok', observe=ME),
+        breveal('Robin', text='likes it slow', expect='ok'),
+        breveal('Robin', src='model', expect='refused'),
+        breveal('Jo', expect='ok', observe=BD),
+        bprof('Jo', clear=True, expect='ok', observe=BD),
+        adv(60, expect='ok'), turn(expect='ok', observe=BD + ME, note='the acts ran out'),
+    ]},
+]
+family('intimacy', ['body.set', 'anatomy.set', 'physical.config', 'contact.set', 'contact.end', 'act.set', 'act.end', 'bed.config', 'bed.profile', 'bed.reveal'], intimacy)
+print('ok 5c')

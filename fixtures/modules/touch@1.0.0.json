@@ -1,0 +1,410 @@
+{
+  "module": "touch",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "touch",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a hug",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "touch.set",
+          "schema": 1,
+          "payload": {
+            "a": "Sam",
+            "b": "Robin",
+            "kind": "hug"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "touch.contact_set",
+            "data": {
+              "a": "touch-2",
+              "b": "touch-3",
+              "kind": "hug",
+              "at": "2026-01-01T09:00:00",
+              "until": "2026-01-01T09:05:00",
+              "place": null
+            }
+          }
+        ],
+        "affected": [
+          "touch-2",
+          "touch-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "touch-2": {
+                "id": "touch-2",
+                "name": "Sam"
+              },
+              "touch-3": {
+                "id": "touch-3",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "touch-1": {
+                "id": "touch-1",
+                "name": "Lounge",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "touch-2": "touch-1",
+              "touch-3": "touch-1"
+            },
+            "doors": {},
+            "map": null
+          },
+          "touch": {
+            "contacts": {
+              "touch-2+touch-3:hug": {
+                "a": "touch-2",
+                "b": "touch-3",
+                "kind": "hug",
+                "at": "2026-01-01T09:00:00",
+                "until": "2026-01-01T09:05:00",
+                "place": null
+              }
+            },
+            "acts": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not when apart",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "touch.set",
+          "schema": 1,
+          "payload": {
+            "a": "Sam",
+            "b": "Robin",
+            "kind": "hug"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.b"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the hug ends",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "touch.end",
+          "schema": 1,
+          "payload": {
+            "a": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "touch-1": {
+                "id": "touch-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "touch": {
+            "contacts": {},
+            "acts": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "an act needs two",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "touch.act",
+          "schema": 1,
+          "payload": {
+            "a": "Sam",
+            "b": "Sam",
+            "spec": {
+              "act": {
+                "id": "kissing",
+                "label": "Kissing",
+                "family": "mutual"
+              }
+            }
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.b"
+          }
+        ]
+      }
+    },
+    {
+      "name": "they stop",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "touch.stop",
+          "schema": 1,
+          "payload": {
+            "a": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "touch-1": {
+                "id": "touch-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "touch": {
+            "contacts": {},
+            "acts": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine ends what has run out",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "touch.expire",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine settles a turn",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "touch.settle",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

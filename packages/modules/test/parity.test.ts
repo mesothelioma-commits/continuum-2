@@ -20,6 +20,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
+    { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -139,6 +140,11 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             on: m.on.kind === 'actor' ? aname(m.on.id) : r.select<{ name: string } | null>(m.on.kind, 'get', m.on.id)?.name ?? m.on.id, what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt,
             ...(m.drops ? { drops: m.drops, fluid: `${aname(m.fluid!.who)} ${m.fluid!.kind}`, wet: markWet(r, m) } : {}),
         }))),
+        contacts: () => sortJson(r.select<Array<{ a: string; b: string; kind: string; until: string }>>('touch', 'contacts').map(c => ({ a: aname(c.a), b: aname(c.b), kind: c.kind, until: c.until }))),
+        acts: () => sortJson(r.select<Array<{ a: string; b: string; act: string; label: string; family: string; contact: string | null; position: unknown; mods: unknown[]; until: string }>>('touch', 'acts').map(x => ({ a: aname(x.a), b: aname(x.b), act: x.act, label: x.label, family: x.family, contact: x.contact, position: x.position, mods: x.mods, until: x.until }))),
+        bodies: () => Object.fromEntries(Object.entries(r.select<Record<string, { values: Record<string, number>; anatomy?: string[] }>>('physique', 'all')).map(([k, b]) => [aname(k), { values: Object.fromEntries(Object.entries(b.values).sort()), ...(b.anatomy ? { anatomy: b.anatomy } : {}) }]).sort()),
+        physical: () => r.select('physique', 'config'),
+        bed: () => { const b = r.select<{ config: unknown; profiles: Record<string, unknown>; came: Record<string, string>; current: Record<string, string>; revealed: Record<string, string[]> }>('bed', 'state'); const by = <T>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [aname(k), v]).sort()); return { config: b.config, profiles: by(b.profiles), came: by(b.came), current: by(b.current), revealed: by(b.revealed) }; },
         fluids: () => Object.fromEntries(Object.entries(r.select<Record<string, Record<string, unknown>>>('fluid', 'all')).map(([k, v]) => [aname(k), v]).sort()),
         fluidLog: () => r.select<Array<{ who: string; kind: string; ml: number; stated: boolean }>>('fluid', 'log').map(x => ({ who: aname(x.who), kind: x.kind, ml: x.ml, stated: x.stated })),
         cycles: () => sortJson(r.select<Array<{ id: string; owner: string; name: string; length: number; day1: string | null; phases: unknown[]; private: boolean }>>('cycle', 'all').map(c => ({

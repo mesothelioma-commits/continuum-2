@@ -9,3 +9,8 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | Cups, food and the like are put down within 30 minutes (phones, bags and keys stay) | src/state/ops.js setDownHeld | item | open |
 | A thread nobody touched in 30 story days is dropped (missions and goals stay) | src/state/ops.js settleHands | objectives (P06.4) | open |
 | After a night or most of a day, yesterday's clothes go back to the person's bedroom (jewelry and glasses stay); only with upkeep set | src/state/body.js offscreenUpkeep | body / clothing | open |
+| Seeing is knowing: after each turn, body facts someone can plainly see (zone uncovered, lit, in view) become known to them | src/state/physical.js sightPass | knowledge (P07) | open |
+| Feeling is knowing: a touching hand learns the body facts of the zone it touches (not those one can only see) | src/state/physical.js touchReveal | knowledge (P07) | open |
+| "Has felt" facts from measurements on contact (grip, hug height, waist, lap) | src/state/physical.js learnFromContact, contactNotes | knowledge (P07) | open |
+| Positions relative to someone end when the two are no longer in the same place | src/state/physical.js physicalPass | posture | open |
+| The prompt's notes of clothes taken off automatically for oral sex or intercourse | src/state/physical.js bareHips (s.autoUndress) | prompt (P08) | open |

@@ -1218,6 +1218,31 @@
       }
     },
     {
+      "name": "only touch bares a zone",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clothing.bare",
+          "schema": 1,
+          "payload": {
+            "who": "x",
+            "zone": "hips"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
       "name": "only the engine forgets clothing details",
       "role": "owner",
       "setup": [

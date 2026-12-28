@@ -26,11 +26,15 @@ import { meter } from './meter.ts';
 import { mark } from './mark.ts';
 import { cycle } from './cycle.ts';
 import { fluid, expectedMl, markWet } from './fluid.ts';
+import { physique } from './physique.ts';
+import { touch } from './touch.ts';
+import { bed } from './bed.ts';
 import { love } from './love.ts';
-import { consent, willingness } from './consent.ts';
+import { consent } from './consent.ts';
+import { willingness } from './willing.ts';
 import { op } from './shared.ts';
 
-export { actor, clock, clock200, item, item200, place100, place110, place120, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, op };
+export { actor, clock, clock200, item, item200, place100, place110, place120, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, op };
 export * as when from './when.ts';
 export * as space from './space.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
@@ -53,7 +57,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, place100, place110, place120, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, place100, place110, place120, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [

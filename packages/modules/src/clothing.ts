@@ -135,6 +135,15 @@ export const clothing: ModuleDef<State> = {
                 return { events: [], proposals: off.map(it => op('item.move', { item: it.id, to, ...(it.tentative ? { tentative: false } : {}) })) };
             },
         },
+        'clothing.bare': {
+            summary: 'Whatever covers a zone of someone comes off or open (oral sex and intercourse cannot happen through underwear): a robe, dress, outer layer or top opens; the rest is left where they are (the engine, from touch).',
+            schema: 1, payload: z.strictObject({ who: z.string(), zone: z.enum(ZONES) }), permissions: ['system'],
+            plan: (c: Ctx, p: { who: string; zone: Zone }) => {
+                const to = toPlace(placeOf(c, p.who));
+                const hit = wornBy(c, p.who).filter(it => coverage(c.state.garments[it.id], it).zones.includes(p.zone));
+                return { events: [], proposals: hit.map(it => (['robe', 'dress', 'outer', 'top'].includes(layerOf(it) ?? '') ? op('item.update', { item: it.id, open: true }) : op('item.move', { item: it.id, to, ...(it.tentative ? { tentative: false } : {}) }))) };
+            },
+        },
         'clothing.prefer': {
             summary: 'What someone chooses to wear at home: "lingerie", or words for the clothes; clear: no choice. By hand or the campaign.',
             schema: 1, payload: z.strictObject({ who: Ref, home: z.union([z.string(), z.array(z.string())]).optional(), note: Text(200).optional(), clear: z.literal(true).optional() }),
@@ -319,7 +328,8 @@ export const clothing: ModuleDef<State> = {
             { name: 'nothing usable for Robin this time', setup: robin, ops: [op('clothing.tried', { who: 'Robin' })], expect: 'ok' as const },
             { name: 'the story shows the shirt', setup: [...robin, op('clothing.pick', { who: 'Robin', wear: [{ name: 'Grey shirt' }] })], ops: [op('clothing.shown', { item: 'Grey shirt' })], expect: 'ok' as const },
             { name: 'Robin is known to be naked', role: 'system' as const, setup: robin, ops: [op('clothing.mark', { who: 'Robin', bare: true })], expect: 'ok' as const },
-            { name: 'only the engine forgets clothing details', setup: dressed, ops: [op('clothing.forget', { item: 'robe' })], expect: 'forbidden' as const },
+            { name: 'only touch bares a zone', ops: [op('clothing.bare', { who: 'x', zone: 'hips' })], expect: 'forbidden' },
+        { name: 'only the engine forgets clothing details', setup: dressed, ops: [op('clothing.forget', { item: 'robe' })], expect: 'forbidden' as const },
         ];
     })(),
 };

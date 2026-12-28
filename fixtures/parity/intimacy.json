@@ -1,0 +1,1275 @@
+{
+  "family": "intimacy",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "8fab60b58f4736eb",
+  "recorded": [
+    {
+      "name": "bodies: measurements in any unit, anatomy, physical settings",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bodies": {
+              "Robin": {
+                "values": {
+                  "bust": 914.4,
+                  "height": 1676.4,
+                  "waist": 711.2
+                }
+              },
+              "Sam": {
+                "values": {
+                  "erectLength": 150,
+                  "weight": 81.6
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown body field \"wingspan\" (known: height, weight, chest, bust, underbust, waist, hips, thigh, arm, inseam, handLength, palmWidth, fingerLoop, thighWidth, thighDepth, flaccidLength, flaccidCirc, erectLength, erectCirc)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "height must be a positive number"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "height: unit must be one of mm, cm, m, in, ft"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"body.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bodies": {
+              "Robin": {
+                "values": {
+                  "bust": 914.4,
+                  "height": 1676.4
+                }
+              },
+              "Sam": {
+                "values": {
+                  "erectLength": 150,
+                  "weight": 81.6
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bodies": {
+              "Robin": {
+                "values": {
+                  "bust": 914.4,
+                  "height": 1676.4
+                },
+                "anatomy": [
+                  "vulva",
+                  "breasts"
+                ]
+              },
+              "Sam": {
+                "values": {
+                  "erectLength": 150,
+                  "weight": 81.6
+                },
+                "anatomy": [
+                  "penis"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "has must list: penis, vulva, breasts"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"anatomy.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bodies": {
+              "Robin": {
+                "values": {
+                  "bust": 914.4,
+                  "height": 1676.4
+                }
+              },
+              "Sam": {
+                "values": {
+                  "erectLength": 150,
+                  "weight": 81.6
+                },
+                "anatomy": [
+                  "penis"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "physical": {
+              "erectMeter": "arousal",
+              "erectAt": 40,
+              "intimateNote": "Write it plainly."
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"physical.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "physical": {
+              "erectMeter": "arousal",
+              "erectAt": 40
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "touch and acts: lengths, bodies that fit, limits, clothes, rooms",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "contacts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "hand-waist",
+                "until": "2026-01-01T09:02:00"
+              },
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "hug",
+                "until": "2026-01-01T09:05:00"
+              },
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "kiss",
+                "until": "2026-01-01T09:03:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "They are not in the same place"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Contact needs two people"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kind must be one of: hug, kiss, hold-hands, hand-waist, hand-breast, hand-penis, lap, side-by-side, cuddle, touch, oral, intercourse, hand-pussy"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "contacts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "hand-waist",
+                "until": "2026-01-01T09:02:00"
+              },
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "oral",
+                "until": "2026-01-01T09:10:00"
+              },
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "hug",
+                "until": "2026-01-01T09:05:00"
+              },
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "kiss",
+                "until": "2026-01-01T09:03:00"
+              }
+            ],
+            "items": [
+              {
+                "name": "Dress",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Jeans",
+                "holder": "place:Bedroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Panties",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "contacts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "oral",
+                "until": "2026-01-01T09:10:00"
+              },
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "hug",
+                "until": "2026-01-01T09:05:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "contacts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "oral",
+                "until": "2026-01-01T09:10:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "contacts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "oral",
+                "until": "2026-01-01T09:10:00"
+              },
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "hold-hands",
+                "until": "2026-01-01T09:24:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "contacts": [
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "hold-hands",
+                "until": "2026-01-01T09:24:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "acts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "act": "blowjob",
+                "label": "Blowjob",
+                "family": "oral",
+                "contact": "oral",
+                "position": {
+                  "id": "kneeling",
+                  "label": "Kneeling"
+                },
+                "mods": [],
+                "until": "2026-01-01T09:14:00"
+              }
+            ],
+            "contacts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "oral",
+                "until": "2026-01-01T09:14:00"
+              }
+            ],
+            "people": {
+              "Jo": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "kneeling",
+                "facing": "toward",
+                "distance": "touching",
+                "to": "Sam"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "standing",
+                "distance": "touching",
+                "to": "Robin"
+              }
+            },
+            "items": [
+              {
+                "name": "Dress",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Jeans",
+                "holder": "place:Bedroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Panties",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Frot needs Robin to have a penis, and the story says otherwise"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Standing is not a position for Going down"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "They are not in the same place"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "An act needs two people (someone alone: no act.set)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "acts": [
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "act": "cunnilingus",
+                "label": "Going down",
+                "family": "oral",
+                "contact": "oral",
+                "position": null,
+                "mods": [],
+                "until": "2026-01-01T09:24:00"
+              }
+            ],
+            "contacts": [
+              {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "oral",
+                "until": "2026-01-01T09:24:00"
+              }
+            ],
+            "items": [
+              {
+                "name": "Dress",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1,
+                "open": true
+              },
+              {
+                "name": "Jeans",
+                "holder": "place:Bedroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Panties",
+                "holder": "place:Lounge",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "acts": [],
+            "contacts": []
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Going down is over Robin's limit; it did not happen (only the player can record it by hand)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "acts": [
+              {
+                "a": "Robin",
+                "b": "Sam",
+                "act": "show",
+                "label": "Watching",
+                "family": "watch",
+                "contact": null,
+                "position": null,
+                "mods": [],
+                "until": "2026-01-01T09:19:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "They are not in the same place"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "acts": [],
+            "contacts": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "arousal over a scene: pace, orgasms, recovery, discovery",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"bed.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "climax must be mixed, player or body"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Jo": {
+                  "speed": "slow",
+                  "comesFrom": [
+                    "penetration"
+                  ]
+                },
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet"
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {},
+              "current": {},
+              "revealed": {}
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"bed.profile\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "speed must be quick, average or slow"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Jo": {
+                  "speed": "slow",
+                  "comesFrom": [
+                    "penetration"
+                  ]
+                },
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {},
+              "current": {},
+              "revealed": {}
+            },
+            "meters": {
+              "Jo": {
+                "arousal": 85
+              },
+              "Robin": {
+                "arousal": 25
+              },
+              "Sam": {
+                "arousal": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Jo": {
+                  "speed": "slow",
+                  "comesFrom": [
+                    "penetration"
+                  ]
+                },
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {},
+              "current": {},
+              "revealed": {
+                "Robin": [
+                  "hair pulled gently",
+                  "no biting",
+                  "quiet"
+                ]
+              }
+            },
+            "meters": {
+              "Jo": {
+                "arousal": 89
+              },
+              "Robin": {
+                "arousal": 60.1
+              },
+              "Sam": {
+                "arousal": 16
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Jo": {
+                  "speed": "slow",
+                  "comesFrom": [
+                    "penetration"
+                  ]
+                },
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {},
+              "current": {
+                "Robin": "don't stop"
+              },
+              "revealed": {
+                "Robin": [
+                  "hair pulled gently",
+                  "no biting",
+                  "quiet",
+                  "don't stop"
+                ]
+              }
+            },
+            "meters": {
+              "Jo": {
+                "arousal": 89
+              },
+              "Robin": {
+                "arousal": 95.2
+              },
+              "Sam": {
+                "arousal": 22
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Jo": {
+                  "speed": "slow",
+                  "comesFrom": [
+                    "penetration"
+                  ]
+                },
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {
+                "Robin": "2026-01-01T09:20:00"
+              },
+              "current": {},
+              "revealed": {
+                "Robin": [
+                  "hair pulled gently",
+                  "no biting",
+                  "quiet",
+                  "don't stop"
+                ]
+              }
+            },
+            "meters": {
+              "Jo": {
+                "arousal": 89
+              },
+              "Robin": {
+                "arousal": 60
+              },
+              "Sam": {
+                "arousal": 22
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Jo": {
+                  "speed": "slow",
+                  "comesFrom": [
+                    "penetration"
+                  ]
+                },
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {
+                "Robin": "2026-01-01T09:20:00",
+                "Sam": "2026-01-01T09:20:00"
+              },
+              "current": {},
+              "revealed": {
+                "Robin": [
+                  "hair pulled gently",
+                  "no biting",
+                  "quiet",
+                  "don't stop"
+                ]
+              }
+            },
+            "meters": {
+              "Jo": {
+                "arousal": 89
+              },
+              "Robin": {
+                "arousal": 60
+              },
+              "Sam": {
+                "arousal": 20
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Jo": {
+                "arousal": 89
+              },
+              "Robin": {
+                "arousal": 95.1
+              },
+              "Sam": {
+                "arousal": 20
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Jo": {
+                "arousal": 89
+              },
+              "Robin": {
+                "arousal": 100
+              },
+              "Sam": {
+                "arousal": 29
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"bed.reveal\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Jo": {
+                  "speed": "slow",
+                  "comesFrom": [
+                    "penetration"
+                  ]
+                },
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {
+                "Robin": "2026-01-01T09:20:00",
+                "Sam": "2026-01-01T09:20:00"
+              },
+              "current": {
+                "Robin": "don't stop"
+              },
+              "revealed": {
+                "Jo": [],
+                "Robin": [
+                  "hair pulled gently",
+                  "no biting",
+                  "quiet",
+                  "don't stop",
+                  "likes it slow"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {
+                "Robin": "2026-01-01T09:20:00",
+                "Sam": "2026-01-01T09:20:00"
+              },
+              "current": {
+                "Robin": "don't stop"
+              },
+              "revealed": {
+                "Jo": [],
+                "Robin": [
+                  "hair pulled gently",
+                  "no biting",
+                  "quiet",
+                  "don't stop",
+                  "likes it slow"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bed": {
+              "config": {
+                "on": true,
+                "discover": true
+              },
+              "profiles": {
+                "Robin": {
+                  "speed": "quick",
+                  "comesFrom": [
+                    "oral"
+                  ],
+                  "moves": [
+                    "warm: kiss my neck",
+                    "close: slower",
+                    "edge: don't stop"
+                  ],
+                  "tells": [
+                    "close: breath catches"
+                  ],
+                  "likes": [
+                    "hair pulled gently"
+                  ],
+                  "noes": [
+                    "no biting"
+                  ],
+                  "multiple": true,
+                  "talk": "quiet",
+                  "recovery": 240
+                },
+                "Sam": {
+                  "recovery": 20
+                }
+              },
+              "came": {
+                "Robin": "2026-01-01T09:20:00",
+                "Sam": "2026-01-01T09:20:00"
+              },
+              "current": {
+                "Robin": "don't stop"
+              },
+              "revealed": {
+                "Jo": [],
+                "Robin": [
+                  "hair pulled gently",
+                  "no biting",
+                  "quiet",
+                  "don't stop",
+                  "likes it slow"
+                ]
+              }
+            },
+            "meters": {
+              "Jo": {
+                "arousal": 89
+              },
+              "Robin": {
+                "arousal": 100
+              },
+              "Sam": {
+                "arousal": 29
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

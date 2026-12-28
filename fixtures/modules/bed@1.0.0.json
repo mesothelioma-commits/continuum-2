@@ -1,0 +1,372 @@
+{
+  "module": "bed",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "bed",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "meter",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the pack is on, in discover mode",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "bed.config",
+          "schema": 1,
+          "payload": {
+            "on": true,
+            "discover": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "bed.configured",
+            "data": {
+              "on": true,
+              "discover": true
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "bed": {
+            "config": {
+              "on": true,
+              "discover": true
+            },
+            "profiles": {},
+            "lastAt": null,
+            "seen": {},
+            "came": {},
+            "current": {},
+            "shown": {},
+            "revealed": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin's profile",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "bed.profile",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "speed": "slow",
+            "comesFrom": "oral",
+            "moves": "close: slower; edge: don't stop",
+            "multiple": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "bed.profiled",
+            "data": {
+              "who": "bed-1",
+              "profile": {
+                "speed": "slow",
+                "comesFrom": [
+                  "oral"
+                ],
+                "moves": [
+                  "close: slower",
+                  "edge: don't stop"
+                ],
+                "multiple": true
+              }
+            }
+          }
+        ],
+        "affected": [
+          "bed-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "bed-1": {
+                "id": "bed-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "bed": {
+            "config": {},
+            "profiles": {
+              "bed-1": {
+                "speed": "slow",
+                "comesFrom": [
+                  "oral"
+                ],
+                "multiple": true,
+                "moves": [
+                  "close: slower",
+                  "edge: don't stop"
+                ]
+              }
+            },
+            "lastAt": null,
+            "seen": {},
+            "came": {},
+            "current": {},
+            "shown": {},
+            "revealed": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not a speed",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "bed.profile",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "speed": "glacial"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.speed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a profile is the campaign's",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "bed.profile",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "multiple": true
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "found out",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "bed.reveal",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "text": "likes it slow"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "bed.revealed",
+            "data": {
+              "who": "bed-1",
+              "lines": [
+                "likes it slow"
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "bed-1": {
+                "id": "bed-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "bed": {
+            "config": {},
+            "profiles": {},
+            "lastAt": null,
+            "seen": {},
+            "came": {},
+            "current": {},
+            "shown": {},
+            "revealed": {
+              "bed-1": [
+                "likes it slow"
+              ]
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine passes a turn",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "bed.pass",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

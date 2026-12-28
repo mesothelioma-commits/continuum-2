@@ -1,0 +1,300 @@
+{
+  "module": "physique",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "physique",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin is 5 ft 6",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "physique.measure",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "field": "height",
+            "value": 66,
+            "unit": "in"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "physique.set",
+            "data": {
+              "who": "physique-1",
+              "body": {
+                "values": {
+                  "height": 1676.4
+                }
+              }
+            }
+          }
+        ],
+        "affected": [
+          "physique-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "physique-1": {
+                "id": "physique-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "physique": {
+            "bodies": {
+              "physique-1": {
+                "values": {
+                  "height": 1676.4
+                }
+              }
+            },
+            "config": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not a body field",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "physique.measure",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "field": "wingspan",
+            "value": 2
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.field"
+          }
+        ]
+      }
+    },
+    {
+      "name": "measurements are the campaign's",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "physique.measure",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "field": "height",
+            "value": 1700
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin's anatomy, by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "physique.anatomy",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "has": [
+              "vulva",
+              "breasts"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "physique.set",
+            "data": {
+              "who": "physique-1",
+              "body": {
+                "values": {},
+                "anatomy": [
+                  "vulva",
+                  "breasts"
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [
+          "physique-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "physique-1": {
+                "id": "physique-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "physique": {
+            "bodies": {
+              "physique-1": {
+                "values": {},
+                "anatomy": [
+                  "vulva",
+                  "breasts"
+                ]
+              }
+            },
+            "config": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "erect at 60",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "physique.config",
+          "schema": 1,
+          "payload": {
+            "erectAt": 60
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "physique.configured",
+            "data": {
+              "erectAt": 60
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "physique": {
+            "bodies": {},
+            "config": {
+              "erectAt": 60
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    }
+  ]
+}

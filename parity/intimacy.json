@@ -1,0 +1,2688 @@
+{
+  "family": "intimacy",
+  "ops": [
+    "body.set",
+    "anatomy.set",
+    "physical.config",
+    "contact.set",
+    "contact.end",
+    "act.set",
+    "act.end",
+    "bed.config",
+    "bed.profile",
+    "bed.reveal"
+  ],
+  "scenarios": [
+    {
+      "name": "bodies: measurements in any unit, anatomy, physical settings",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "values": {
+              "height": 66,
+              "bust": 36,
+              "waist": 28
+            },
+            "unit": "in"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "values": {
+                  "height": 66,
+                  "bust": 36,
+                  "waist": 28
+                },
+                "unit": "in"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Sam",
+            "field": "erectLength",
+            "value": 15,
+            "unit": "cm"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "field": "erectLength",
+                "value": 15,
+                "unit": "cm"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Sam",
+            "field": "weight",
+            "value": 180,
+            "unit": "lb"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "field": "weight",
+                "value": 180,
+                "unit": "lb"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bodies"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "field": "wingspan",
+            "value": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "field": "wingspan",
+                "value": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "field": "height",
+            "value": -3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "field": "height",
+                "value": -3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "field": "height",
+            "value": 5,
+            "unit": "yd"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "field": "height",
+                "value": 5,
+                "unit": "yd"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "field": "height",
+            "value": 1700
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "field": "height",
+                "value": 1700
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "body.set",
+            "who": "Robin",
+            "values": {
+              "waist": ""
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.measure",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "values": {
+                  "waist": ""
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bodies"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Sam",
+            "has": [
+              "penis"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "has": [
+                  "penis"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Robin",
+            "has": [
+              "vulva",
+              "breasts",
+              "vulva"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "has": [
+                  "vulva",
+                  "breasts",
+                  "vulva"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bodies"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Robin",
+            "has": [
+              "tail"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "has": [
+                  "tail"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Robin",
+            "has": [
+              "vulva"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "has": [
+                  "vulva"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Robin",
+            "has": null
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "has": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "read from the story again",
+          "expect": "ok",
+          "observe": [
+            "bodies"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "physical.config",
+            "erectMeter": "arousal",
+            "erectAt": 40,
+            "intimateNote": "Write it plainly."
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.config",
+              "schema": 1,
+              "payload": {
+                "erectMeter": "arousal",
+                "erectAt": 40,
+                "intimateNote": "Write it plainly."
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "physical"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "physical.config",
+            "erectAt": 10
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "physique.config",
+              "schema": 1,
+              "payload": {
+                "erectAt": 10
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "physical.config",
+            "intimateNote": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.config",
+              "schema": 1,
+              "payload": {
+                "intimateNote": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "physical"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "touch and acts: lengths, bodies that fit, limits, clothes, rooms",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Garden"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Garden"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Bedroom",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Garden"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Garden"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Jeans",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jeans",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Panties",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Panties",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Dress",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Dress",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Sam",
+            "has": [
+              "penis"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "has": [
+                  "penis"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Robin",
+            "has": [
+              "vulva",
+              "breasts"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "has": [
+                  "vulva",
+                  "breasts"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Sam",
+            "b": "Robin",
+            "kind": "hug"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "hug"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Sam",
+            "b": "Robin",
+            "kind": "kiss",
+            "minutes": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "kiss",
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a model's at least the usual 3",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Robin",
+            "b": "Sam",
+            "kind": "hand-waist",
+            "minutes": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "hand-waist",
+                "minutes": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "contacts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Sam",
+            "b": "Jo",
+            "kind": "hug"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Jo",
+                "kind": "hug"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Sam",
+            "b": "Sam",
+            "kind": "hug"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Sam",
+                "kind": "hug"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Sam",
+            "b": "Robin",
+            "kind": "wrestle"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "wrestle"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Robin",
+            "b": "Sam",
+            "kind": "oral"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Sam",
+                "kind": "oral"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Sam's jeans come off",
+          "expect": "ok",
+          "observe": [
+            "contacts",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 4
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 4
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "contacts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.end",
+            "a": "Sam",
+            "kind": "hug"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.end",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "kind": "hug"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "contacts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Sam",
+            "b": "Robin",
+            "kind": "hold-hands"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "kind": "hold-hands"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "contacts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "held hands go along; the rest ends",
+          "expect": "ok",
+          "observe": [
+            "contacts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.end",
+            "a": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.end",
+              "schema": 1,
+              "payload": {
+                "a": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Robin",
+            "spec": {
+              "act": {
+                "id": "blowjob",
+                "label": "Blowjob",
+                "family": "oral",
+                "contact": "oral",
+                "needs": {
+                  "b": [
+                    "penis"
+                  ]
+                }
+              },
+              "position": {
+                "id": "kneeling",
+                "label": "Kneeling",
+                "fits": [
+                  "oral"
+                ],
+                "a": {
+                  "pose": "kneeling",
+                  "facing": "toward"
+                },
+                "b": {
+                  "pose": "standing"
+                }
+              }
+            }
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "spec": {
+                  "act": {
+                    "id": "blowjob",
+                    "label": "Blowjob",
+                    "family": "oral",
+                    "contact": "oral",
+                    "needs": {
+                      "b": [
+                        "penis"
+                      ]
+                    }
+                  },
+                  "position": {
+                    "id": "kneeling",
+                    "label": "Kneeling",
+                    "fits": [
+                      "oral"
+                    ],
+                    "a": {
+                      "pose": "kneeling",
+                      "facing": "toward"
+                    },
+                    "b": {
+                      "pose": "standing"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the bodies fit the other way: Robin goes down on Sam",
+          "expect": "ok",
+          "observe": [
+            "acts",
+            "contacts",
+            "people",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Robin",
+            "spec": {
+              "act": {
+                "id": "frot",
+                "label": "Frot",
+                "family": "rub",
+                "needs": {
+                  "a": [
+                    "penis"
+                  ],
+                  "b": [
+                    "penis"
+                  ]
+                }
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "spec": {
+                  "act": {
+                    "id": "frot",
+                    "label": "Frot",
+                    "family": "rub",
+                    "needs": {
+                      "a": [
+                        "penis"
+                      ],
+                      "b": [
+                        "penis"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Robin",
+            "spec": {
+              "act": {
+                "id": "cunnilingus",
+                "label": "Going down",
+                "family": "oral",
+                "contact": "oral",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              },
+              "position": {
+                "id": "standing",
+                "label": "Standing",
+                "fits": [
+                  "penetration"
+                ]
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "spec": {
+                  "act": {
+                    "id": "cunnilingus",
+                    "label": "Going down",
+                    "family": "oral",
+                    "contact": "oral",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  },
+                  "position": {
+                    "id": "standing",
+                    "label": "Standing",
+                    "fits": [
+                      "penetration"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Robin",
+            "b": "Jo",
+            "spec": {
+              "act": {
+                "id": "fingering",
+                "label": "Fingering",
+                "family": "hands",
+                "contact": "hand-pussy",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Jo",
+                "spec": {
+                  "act": {
+                    "id": "fingering",
+                    "label": "Fingering",
+                    "family": "hands",
+                    "contact": "hand-pussy",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "apart",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Sam",
+            "spec": {
+              "act": {
+                "id": "cunnilingus",
+                "label": "Going down",
+                "family": "oral",
+                "contact": "oral",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Sam",
+                "spec": {
+                  "act": {
+                    "id": "cunnilingus",
+                    "label": "Going down",
+                    "family": "oral",
+                    "contact": "oral",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Robin",
+            "spec": {
+              "act": {
+                "id": "cunnilingus",
+                "label": "Going down",
+                "family": "oral",
+                "contact": "oral",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              }
+            },
+            "minutes": 20
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "spec": {
+                  "act": {
+                    "id": "cunnilingus",
+                    "label": "Going down",
+                    "family": "oral",
+                    "contact": "oral",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  }
+                },
+                "minutes": 20
+              }
+            }
+          ],
+          "role": "model",
+          "note": "replaces the blowjob; the dress opens, the panties come off",
+          "expect": "ok",
+          "observe": [
+            "acts",
+            "contacts",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "act.end",
+            "a": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.stop",
+              "schema": 1,
+              "payload": {
+                "a": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "acts",
+            "contacts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "act.end",
+            "a": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.stop",
+              "schema": 1,
+              "payload": {
+                "a": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "contact.end",
+            "a": "Nobody"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.end",
+              "schema": 1,
+              "payload": {
+                "a": "Nobody"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Robin",
+            "what": "cunnilingus",
+            "stance": "hard limit"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "what": "cunnilingus",
+                "stance": "hard limit"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Robin",
+            "spec": {
+              "act": {
+                "id": "cunnilingus",
+                "label": "Going down",
+                "family": "oral",
+                "contact": "oral",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              }
+            }
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "spec": {
+                  "act": {
+                    "id": "cunnilingus",
+                    "label": "Going down",
+                    "family": "oral",
+                    "contact": "oral",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "note": "over Robin's limit",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Robin",
+            "spec": {
+              "act": {
+                "id": "cunnilingus",
+                "label": "Going down",
+                "family": "oral",
+                "contact": "oral",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "spec": {
+                  "act": {
+                    "id": "cunnilingus",
+                    "label": "Going down",
+                    "family": "oral",
+                    "contact": "oral",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "by hand it is recorded",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Robin",
+            "b": "Sam",
+            "spec": {
+              "act": {
+                "id": "show",
+                "label": "Watching",
+                "family": "watch"
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Sam",
+                "spec": {
+                  "act": {
+                    "id": "show",
+                    "label": "Watching",
+                    "family": "watch"
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "acts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Jo",
+            "b": "Sam",
+            "spec": {
+              "act": {
+                "id": "show",
+                "label": "Watching",
+                "family": "watch"
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Jo",
+                "b": "Sam",
+                "spec": {
+                  "act": {
+                    "id": "show",
+                    "label": "Watching",
+                    "family": "watch"
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Jo is not there",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "acts",
+            "contacts"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "arousal over a scene: pace, orgasms, recovery, discovery",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Bedroom",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Robin",
+            "has": [
+              "vulva",
+              "breasts"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "has": [
+                  "vulva",
+                  "breasts"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "anatomy.set",
+            "who": "Jo",
+            "has": [
+              "vulva"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "physique.anatomy",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "has": [
+                  "vulva"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Arousal",
+            "id": "arousal"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Arousal",
+                "id": "arousal"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bed.config",
+            "on": true,
+            "discover": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.config",
+              "schema": 1,
+              "payload": {
+                "on": true,
+                "discover": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bed.config",
+            "on": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "bed.config",
+              "schema": 1,
+              "payload": {
+                "on": false
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bed.config",
+            "climax": "random"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.config",
+              "schema": 1,
+              "payload": {
+                "climax": "random"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Robin",
+            "speed": "quick",
+            "comesFrom": "oral",
+            "moves": "warm: kiss my neck; close: slower; edge: don't stop",
+            "tells": [
+              "close: breath catches"
+            ],
+            "likes": "hair pulled gently",
+            "noes": "no biting",
+            "talk": "quiet",
+            "multiple": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "speed": "quick",
+                "comesFrom": "oral",
+                "moves": "warm: kiss my neck; close: slower; edge: don't stop",
+                "tells": [
+                  "close: breath catches"
+                ],
+                "likes": "hair pulled gently",
+                "noes": "no biting",
+                "talk": "quiet",
+                "multiple": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Sam",
+            "recovery": 20
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "recovery": 20
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Jo",
+            "comesFrom": [
+              "penetration"
+            ],
+            "speed": "slow"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "comesFrom": [
+                  "penetration"
+                ],
+                "speed": "slow"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bed"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Robin",
+            "speed": "slow"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "speed": "slow"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Robin",
+            "speed": "glacial"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "speed": "glacial"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Robin",
+            "recovery": 500
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "recovery": 500
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "a recovery past 240 minutes is refused (v1 set it to 240)",
+          "v2expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Robin",
+            "recovery": 240
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "recovery": 240
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "arousal",
+            "value": 25,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "arousal",
+                "value": 25,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "arousal",
+            "value": 10,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "arousal",
+                "value": 10,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "arousal",
+            "value": 85,
+            "owner": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "arousal",
+                "value": 85,
+                "owner": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "bed",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Sam",
+            "b": "Robin",
+            "spec": {
+              "act": {
+                "id": "cunnilingus",
+                "label": "Going down",
+                "family": "oral",
+                "contact": "oral",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              }
+            },
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Sam",
+                "b": "Robin",
+                "spec": {
+                  "act": {
+                    "id": "cunnilingus",
+                    "label": "Going down",
+                    "family": "oral",
+                    "contact": "oral",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  }
+                },
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "act.set",
+            "a": "Robin",
+            "b": "Jo",
+            "spec": {
+              "act": {
+                "id": "fingering",
+                "label": "Fingering",
+                "family": "hands",
+                "contact": "hand-pussy",
+                "needs": {
+                  "b": [
+                    "vulva"
+                  ]
+                }
+              }
+            },
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.act",
+              "schema": 1,
+              "payload": {
+                "a": "Robin",
+                "b": "Jo",
+                "spec": {
+                  "act": {
+                    "id": "fingering",
+                    "label": "Fingering",
+                    "family": "hands",
+                    "contact": "hand-pussy",
+                    "needs": {
+                      "b": [
+                        "vulva"
+                      ]
+                    }
+                  }
+                },
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Jo cannot come from fingers: 89 at most",
+          "expect": "ok",
+          "observe": [
+            "bed",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "bed",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "arousal",
+            "value": 40,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "arousal",
+                "value": 40,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Robin came, and with multiple stays worked up",
+          "expect": "ok",
+          "observe": [
+            "bed",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "arousal",
+            "value": 90,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "arousal",
+                "value": 90,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "arousal",
+            "value": 20,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "arousal",
+                "value": 20,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Sam came",
+          "expect": "ok",
+          "observe": [
+            "bed",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Sam is recovering",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 15
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 15
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "bed.reveal",
+            "who": "Robin",
+            "text": "likes it slow"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.reveal",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "text": "likes it slow"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "bed.reveal",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "bed.reveal",
+              "schema": 1,
+              "payload": {
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "bed.reveal",
+            "who": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.reveal",
+              "schema": 1,
+              "payload": {
+                "who": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bed"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "bed.profile",
+            "who": "Jo",
+            "clear": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "bed.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "clear": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bed"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "the acts ran out",
+          "expect": "ok",
+          "observe": [
+            "bed",
+            "meters"
+          ]
+        }
+      ]
+    }
+  ]
+}

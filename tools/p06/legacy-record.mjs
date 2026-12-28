@@ -36,6 +36,7 @@ const life = await load('src/state/life.js');
 const bonds = await load('src/state/bonds.js');
 const body = await load('src/state/body.js');
 const fluids = await load('src/state/fluids.js');
+const bedjs = await load('src/state/bed.js');
 const stances = await load('src/state/stances.js');
 const { dealStatus } = await load('src/state/ops.js');
 
@@ -119,6 +120,18 @@ const OBSERVE = {
     upkeep: s => s.upkeep ?? null,
     marks: s => sortJson(Object.values(s.marks ?? {}).map(m => ({ on: body.targetName(s, m.on), what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt,
         ...(m.drops ? { drops: m.drops, fluid: `${byName(s.characters, m.fluid.who)} ${m.fluid.kind}`, wet: fluids.markWet(s, m) } : {}) }))),
+    contacts: s => sortJson(Object.values(s.contacts ?? {}).map(c => ({ a: byName(s.characters, c.a), b: byName(s.characters, c.b), kind: c.kind, until: c.until }))),
+    acts: s => sortJson(Object.values(s.acts ?? {}).map(x => ({ a: byName(s.characters, x.a), b: byName(s.characters, x.b), act: x.act, label: x.label, family: x.family, contact: x.contact, position: x.position, mods: x.mods, until: x.until }))),
+    bodies: s => Object.fromEntries(Object.entries(s.bodies ?? {}).map(([k, b]) => [byName(s.characters, k), {
+        values: Object.fromEntries(Object.entries(b).filter(([f]) => !['anatomy', 'nude', 'nudeAt'].includes(f)).sort()), ...(b.anatomy ? { anatomy: b.anatomy } : {}),
+    }]).sort()),
+    physical: s => s.physical ?? {},
+    bed: s => ({
+        config: s.bed?.config ?? {}, profiles: Object.fromEntries(Object.entries(s.bed?.profiles ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+        came: Object.fromEntries(Object.entries(s.bed?.came ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+        current: Object.fromEntries(Object.entries(s.bed?.current ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+        revealed: Object.fromEntries(Object.entries(s.bed?.revealed ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    }),
     fluids: s => Object.fromEntries(Object.entries(s.fluids ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
     fluidLog: s => (s.fluidLog ?? []).map(x => ({ who: byName(s.characters, x.who), kind: x.kind, ml: x.ml, stated: x.stated })),
     cycles: s => sortJson(Object.values(s.cycles ?? {}).map(c => ({ owner: byName(s.characters, c.owner), name: c.name, length: c.length, day1: c.day1, phases: c.phases, private: c.private,
@@ -178,7 +191,8 @@ for (const family of files) {
     const scenarios = spec.scenarios.map(sc => {
         const s = emptyState();
         const steps = sc.steps.map((st, n) => {
-            const r = applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
+            // "@turn": the passes that run after each message's operations (touch, then arousal).
+            const r = st.legacy.op === '@turn' ? (physical.physicalPass(s), bedjs.bedPass(s), { ok: true }) : applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
             const outcome = r.ok ? { ok: true } : { ok: false, code: r.code, reason: r.reason };
             if (st.expect && (st.expect === 'ok') !== r.ok) throw new Error(`${family} / ${sc.name} step ${n + 1}: legacy ${r.ok ? 'accepted' : `refused (${r.reason})`}, scenario says ${st.expect}`);
             return { ...outcome, ...(st.observe || st.ask ? { seen: observe(s, st.observe ?? [], st.ask) } : {}) };

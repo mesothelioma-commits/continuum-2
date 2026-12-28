@@ -101,6 +101,16 @@ MAP = {
     'cycle.start': ('cycle@1.0.0', 'cycle.start', 'yes', 'body'),
     'fluid.set': ('fluid@1.0.0', 'fluid.set', 'no', 'fluids'),
     'fluid.release': ('fluid@1.0.0', 'fluid.release', 'yes', 'fluids'),
+    'body.set': ('physique@1.0.0', 'physique.measure', 'no', 'intimacy'),
+    'anatomy.set': ('physique@1.0.0', 'physique.anatomy', 'no', 'intimacy'),
+    'physical.config': ('physique@1.0.0', 'physique.config', 'no', 'intimacy'),
+    'contact.set': ('touch@1.0.0', 'touch.set', 'yes', 'intimacy'),
+    'contact.end': ('touch@1.0.0', 'touch.end', 'yes', 'intimacy'),
+    'act.set': ('touch@1.0.0', 'touch.act', 'yes', 'intimacy'),
+    'act.end': ('touch@1.0.0', 'touch.stop', 'yes', 'intimacy'),
+    'bed.config': ('bed@1.0.0', 'bed.config', 'no', 'intimacy'),
+    'bed.profile': ('bed@1.0.0', 'bed.profile', 'no', 'intimacy'),
+    'bed.reveal': ('bed@1.0.0', 'bed.reveal', 'no', 'intimacy'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -136,6 +146,10 @@ REDESIGNED = {
     'mark.add': 'ids are the engine\'s; a name two people or things share is refused',
     'cycle.set': 'day1 must be a time; naming a cycle that does not exist is refused (v1 made a new one); ids are the engine\'s',
     'fluid.set': 'numbers must be numbers (v1 also read "12" as 12)',
+    'body.set': 'numbers must be numbers (v1 also read "12" as 12)',
+    'contact.set': 'two people a model puts in contact while apart are refused with the reason (v1 moved the player); minutes out of 1 to 600 are refused, not moved into range; what touch teaches (felt body facts) is knowledge\'s (evidence/P06/follow-ups.md)',
+    'act.set': 'as contact.set; the catalog entry (spec) is checked by its schema',
+    'bed.profile': 'a recovery past 240 minutes is refused (v1 set it to 240)',
 }
 
 # Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.
