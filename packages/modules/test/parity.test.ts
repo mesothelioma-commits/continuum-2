@@ -23,7 +23,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
     { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.0.0' },
     { id: 'rules', version: '1.0.0' }, { id: 'voice', version: '1.0.0' }, { id: 'skill', version: '1.0.0' }, { id: 'habit', version: '1.0.0' }, { id: 'notes', version: '1.0.0' }, { id: 'game', version: '1.0.0' },
-    { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' },
+    { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' }, { id: 'profile', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -231,6 +231,16 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             return sortJson(r.select<Array<Record<string, any>>>('goal', 'goals').map(({ id: _id, ...g }) => ({ ...g, who: aname(g['who']), ...(g['needs'] ? { needs: needs(g['needs']) } : {}), ...(g['alternatives'] ? { alternatives: g['alternatives'].map((a: Record<string, any>) => ({ ...a, needs: needs(a['needs']) })) } : {}) })));
         },
         away: () => r.select<Array<Record<string, any>>>('goal', 'away').map(({ id: _id, account: _a, items: _i, wears: _w, ...e }) => ({ ...e, who: aname(e['who']), where: pname(e['where']), with: e['with'].map(aname), knownBy: e['knownBy'].map(aname) })),
+        profiles: () => {
+            const x = r.select<{ npc: Record<string, any>; npcs: Record<string, unknown>; people: Record<string, any>; persons: Record<string, unknown>; persona: Record<string, any>; personas: Record<string, unknown> }>('profile', 'state');
+            const byWho = (m: Record<string, unknown> | undefined) => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [aname(k), v]).sort()) : null);
+            return {
+                npc: { on: !!x.npc['on'], auto: !!x.npc['auto'], skip: (x.npc['skip'] ?? []).map(aname).sort(), tried: byWho(x.npc['tried']) }, npcs: byWho(x.npcs),
+                people: { on: !!x.people['on'], auto: !!x.people['auto'], tried: byWho(x.people['tried']) }, persons: byWho(x.persons),
+                persona: { on: !!x.persona['on'], auto: !!x.persona['auto'], canon: (x.persona['canon'] ?? []).map(aname).sort(), tried: byWho(x.persona['tried']), suggestions: (x.persona['suggestions'] ?? []).map((g: Record<string, string>) => ({ ...g, who: aname(g['who']!) })) },
+                personas: byWho(x.personas),
+            };
+        },
         details: () => Object.fromEntries(actors.map(a => {
             const d = r.select<Record<string, string> | null>('person', 'get', a.id);
             return [a.name, { ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, d?.[k] ?? ''])), profile: d?.['profile'] ?? null }];

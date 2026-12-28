@@ -1,0 +1,962 @@
+{
+  "family": "profiles",
+  "ops": [
+    "npc.config",
+    "npc.profile",
+    "npc.tried",
+    "person.config",
+    "person.set",
+    "person.tried",
+    "persona.config",
+    "persona.set",
+    "persona.tried",
+    "persona.suggest",
+    "persona.answer"
+  ],
+  "scenarios": [
+    {
+      "name": "NPC profiles, people and personalities",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "npc.config",
+            "on": true,
+            "auto": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.npcConfig",
+              "schema": 1,
+              "payload": {
+                "on": true,
+                "auto": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "npc.config",
+            "on": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.npcConfig",
+              "schema": 1,
+              "payload": {
+                "on": false
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ari",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ari"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Ari",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "npc.profile",
+            "who": "Ari",
+            "age": 31,
+            "gender": "nonbinary",
+            "pronouns": "they/them",
+            "job": "florist  and   baker",
+            "conflicts": [
+              "owes her sister money",
+              ""
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.npc",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "age": 31,
+                "gender": "nonbinary",
+                "pronouns": "they/them",
+                "job": "florist  and   baker",
+                "conflicts": [
+                  "owes her sister money",
+                  ""
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "npc.profile",
+            "who": "Ari",
+            "age": 12
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.npc",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "age": 12
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "npc.profile",
+            "who": "Ari",
+            "age": 40
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.npc",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "age": 40
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "npc.tried",
+            "who": "Ari"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.npcTried",
+              "schema": 1,
+              "payload": {
+                "who": "Ari"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "npc.tried",
+            "who": "Ari"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.npcTried",
+              "schema": 1,
+              "payload": {
+                "who": "Ari"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "npc.profile",
+            "who": "Ari",
+            "clear": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.npc",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "clear": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "person.config",
+            "on": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.peopleConfig",
+              "schema": 1,
+              "payload": {
+                "on": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "person.config",
+            "on": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.peopleConfig",
+              "schema": 1,
+              "payload": {
+                "on": false
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "person.set",
+            "who": "Robin",
+            "age": 31,
+            "pronouns": "she/her",
+            "looks": "tall, freckles",
+            "assumed": [
+              "looks"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.person",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "age": 31,
+                "pronouns": "she/her",
+                "looks": "tall, freckles",
+                "assumed": [
+                  "looks"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "set by the player: no longer assumed",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "person.set",
+            "who": "Robin",
+            "by": "model",
+            "gender": "woman",
+            "assumed": [
+              "gender"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.person",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "by": "model",
+                "gender": "woman",
+                "assumed": [
+                  "gender"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "person.set",
+            "who": "Robin",
+            "notAssumed": [
+              "gender"
+            ],
+            "clear": [
+              "looks"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.person",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "notAssumed": [
+                  "gender"
+                ],
+                "clear": [
+                  "looks"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "person.set",
+            "who": "Robin",
+            "gender": "other"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.person",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "gender": "other"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "person.set",
+            "who": "Robin",
+            "age": 15
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.person",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "age": 15
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "person.set",
+            "who": "Robin",
+            "age": 30
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.person",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "age": 30
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "person.tried",
+            "who": "Ari"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.personTried",
+              "schema": 1,
+              "payload": {
+                "who": "Ari"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.suggest",
+            "who": "Robin",
+            "change": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.suggest",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "change": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the pack is off",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.config",
+            "on": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.personaConfig",
+              "schema": 1,
+              "payload": {
+                "on": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "who is there now is the campaign's",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.config",
+            "on": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.personaConfig",
+              "schema": 1,
+              "payload": {
+                "on": false
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.set",
+            "who": "Robin",
+            "core": {
+              "belief": "people leave",
+              "attachment": "anxious"
+            },
+            "contradictions": [
+              "warm but guarded",
+              "tidy but always late"
+            ],
+            "situations": {
+              "stressed": "cleans",
+              "hurt": "goes quiet",
+              "conflict": "jokes",
+              "jealous": "withdraws"
+            },
+            "history": [
+              "grew up by the sea"
+            ],
+            "growth": {
+              "toward": "trusting people"
+            },
+            "new": [
+              "core.belief",
+              "growth.nowhere"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.persona",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "core": {
+                  "belief": "people leave",
+                  "attachment": "anxious"
+                },
+                "contradictions": [
+                  "warm but guarded",
+                  "tidy but always late"
+                ],
+                "situations": {
+                  "stressed": "cleans",
+                  "hurt": "goes quiet",
+                  "conflict": "jokes",
+                  "jealous": "withdraws"
+                },
+                "history": [
+                  "grew up by the sea"
+                ],
+                "growth": {
+                  "toward": "trusting people"
+                },
+                "new": [
+                  "core.belief",
+                  "growth.nowhere"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.set",
+            "who": "Sam",
+            "core": {
+              "belief": ""
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.persona",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "core": {
+                  "belief": ""
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.set",
+            "who": "Robin",
+            "history": [
+              "x"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.persona",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "history": [
+                  "x"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.tried",
+            "who": "Ari"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.personaTried",
+              "schema": 1,
+              "payload": {
+                "who": "Ari"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.suggest",
+            "who": "Robin",
+            "change": "Trusts Sam now",
+            "why": "he kept his word"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.suggest",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "change": "Trusts Sam now",
+                "why": "he kept his word"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.suggest",
+            "who": "Robin",
+            "change": "trusts sam now"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.suggest",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "change": "trusts sam now"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same once",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.suggest",
+            "who": "Robin",
+            "change": "laughs more"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.suggest",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "change": "laughs more"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "persona.suggest",
+            "who": "Ari",
+            "change": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.suggest",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "change": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "no personality yet",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.suggest",
+            "who": "Robin",
+            "change": ""
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.suggest",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "change": ""
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.answer",
+            "suggestion": "ps1",
+            "answer": "accept"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.answer",
+              "schema": 1,
+              "payload": {
+                "suggestion": "ps1",
+                "answer": "accept"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.answer",
+            "suggestion": "ps2",
+            "answer": "maybe"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.answer",
+              "schema": 1,
+              "payload": {
+                "suggestion": "ps2",
+                "answer": "maybe"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.answer",
+            "suggestion": "ps2",
+            "answer": "dismiss"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "profile.answer",
+              "schema": 1,
+              "payload": {
+                "suggestion": "ps2",
+                "answer": "dismiss"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.answer",
+            "suggestion": "ps2",
+            "answer": "accept",
+            "text": "laughs at Sam's jokes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.answer",
+              "schema": 1,
+              "payload": {
+                "suggestion": "ps2",
+                "answer": "accept",
+                "text": "laughs at Sam's jokes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "persona.answer",
+            "suggestion": "ps2",
+            "answer": "dismiss"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.answer",
+              "schema": 1,
+              "payload": {
+                "suggestion": "ps2",
+                "answer": "dismiss"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.set",
+            "who": "Robin",
+            "clear": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.persona",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "clear": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "profiles"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -384,4 +384,49 @@ goals_ = [
     ]},
 ]
 family('goals', ['goal.set', 'offscreen.add', 'offscreen.reveal'], goals_)
+
+PR = ['profiles']
+PERSONA = {'core': {'belief': 'people leave', 'attachment': 'anxious'}, 'contradictions': ['warm but guarded', 'tidy but always late'], 'situations': {'stressed': 'cleans', 'hurt': 'goes quiet', 'conflict': 'jokes', 'jealous': 'withdraws'}, 'history': ['grew up by the sea'], 'growth': {'toward': 'trusting people'}, 'new': ['core.belief', 'growth.nowhere']}
+profiles_ = [
+    {'name': 'NPC profiles, people and personalities', 'steps': [
+        place('Home'), cadd('Robin', location='Home'), cadd('Sam', location='Home', player=True),
+        pair('npc.config', 'profile.npcConfig', on=True, auto=True, expect='ok', observe=PR),
+        pair('npc.config', 'profile.npcConfig', src='model', on=False, expect='refused'),
+        cadd('Ari', location='Home'),
+        pair('npc.profile', 'profile.npc', who='Ari', age=31, gender='nonbinary', pronouns='they/them', job='florist  and   baker', conflicts=['owes her sister money', ''], expect='ok', observe=PR),
+        pair('npc.profile', 'profile.npc', who='Ari', age=12, expect='refused'),
+        pair('npc.profile', 'profile.npc', src='model', who='Ari', age=40, expect='refused'),
+        pair('npc.tried', 'profile.npcTried', who='Ari', expect='ok'),
+        pair('npc.tried', 'profile.npcTried', who='Ari', expect='ok', observe=PR),
+        pair('npc.profile', 'profile.npc', who='Ari', clear=True, expect='ok', observe=PR),
+        pair('person.config', 'profile.peopleConfig', on=True, expect='ok'),
+        pair('person.config', 'profile.peopleConfig', src='model', on=False, expect='refused'),
+        pair('person.set', 'profile.person', who='Robin', age=31, pronouns='she/her', looks='tall, freckles', assumed=['looks'], expect='ok', observe=PR, note='set by the player: no longer assumed'),
+        pair('person.set', 'profile.person', who='Robin', by='model', gender='woman', assumed=['gender'], expect='ok', observe=PR),
+        pair('person.set', 'profile.person', who='Robin', notAssumed=['gender'], clear=['looks'], expect='ok', observe=PR),
+        pair('person.set', 'profile.person', who='Robin', gender='other', expect='refused'),
+        pair('person.set', 'profile.person', who='Robin', age=15, expect='refused'),
+        pair('person.set', 'profile.person', src='model', who='Robin', age=30, expect='refused'),
+        pair('person.tried', 'profile.personTried', who='Ari', expect='ok', observe=PR),
+        pair('persona.suggest', 'profile.suggest', src='model', who='Robin', change='x', expect='refused', note='the pack is off'),
+        pair('persona.config', 'profile.personaConfig', on=True, expect='ok', observe=PR, note='who is there now is the campaign\'s'),
+        pair('persona.config', 'profile.personaConfig', src='model', on=False, expect='refused'),
+        S(L('persona.set', who='Robin', **PERSONA), [V('profile.persona', {'who': 'Robin', **PERSONA})], expect='ok', observe=PR),
+        pair('persona.set', 'profile.persona', who='Sam', core={'belief': ''}, expect='refused'),
+        pair('persona.set', 'profile.persona', src='model', who='Robin', history=['x'], expect='refused'),
+        pair('persona.tried', 'profile.personaTried', who='Ari', expect='ok', observe=PR),
+        pair('persona.suggest', 'profile.suggest', src='model', who='Robin', change='Trusts Sam now', why='he kept his word', expect='ok', observe=PR),
+        pair('persona.suggest', 'profile.suggest', src='model', who='Robin', change='trusts sam now', expect='ok', observe=PR, note='the same once'),
+        pair('persona.suggest', 'profile.suggest', src='model', who='Robin', change='laughs more', expect='ok'),
+        pair('persona.suggest', 'profile.suggest', src='model', who='Ari', change='x', expect='refused', note='no personality yet'),
+        pair('persona.suggest', 'profile.suggest', src='model', who='Robin', change='', expect='refused'),
+        pair('persona.answer', 'profile.answer', suggestion='ps1', answer='accept', expect='ok', observe=PR),
+        pair('persona.answer', 'profile.answer', suggestion='ps2', answer='maybe', expect='refused'),
+        pair('persona.answer', 'profile.answer', src='model', suggestion='ps2', answer='dismiss', expect='refused'),
+        pair('persona.answer', 'profile.answer', suggestion='ps2', answer='accept', text='laughs at Sam\'s jokes', expect='ok', observe=PR),
+        pair('persona.answer', 'profile.answer', suggestion='ps2', answer='dismiss', expect='refused'),
+        pair('persona.set', 'profile.persona', who='Robin', clear=True, expect='ok', observe=PR),
+    ]},
+]
+family('profiles', ['npc.config', 'npc.profile', 'npc.tried', 'person.config', 'person.set', 'person.tried', 'persona.config', 'persona.set', 'persona.tried', 'persona.suggest', 'persona.answer'], profiles_)
 print('ok people')

@@ -207,6 +207,16 @@ const OBSERVE = {
         return sortJson(Object.values(s.goals ?? {}).map(({ id, ...g }) => ({ ...g, who: byName(s.characters, g.who), ...(g.needs ? { needs: needs(g.needs) } : {}), ...(g.alternatives ? { alternatives: g.alternatives.map(a => ({ ...a, needs: needs(a.needs) })) } : {}) })));
     },
     away: s => (s.absences ?? []).map(({ id, account, items, wears, ...e }) => ({ ...e, who: byName(s.characters, e.who), where: byName(s.places, e.where), with: e.with.map(w => byName(s.characters, w)), knownBy: e.knownBy.map(w => byName(s.characters, w)) })),
+    profiles: s => {
+        const byWho = m => (m ? Object.fromEntries(Object.entries(m).map(([k, v]) => [byName(s.characters, k), v]).sort()) : null);
+        const n = s.npcConf ?? {}, p = s.peopleConf ?? {}, q = s.personaConf ?? {};
+        return {
+            npc: { on: !!n.on, auto: !!n.auto, skip: (n.skip ?? []).map(k => byName(s.characters, k)).sort(), tried: byWho(n.tried) }, npcs: byWho(s.npcs ?? {}),
+            people: { on: !!p.on, auto: !!p.auto, tried: byWho(p.tried) }, persons: byWho(s.people ?? {}),
+            persona: { on: !!q.on, auto: !!q.auto, canon: (q.canon ?? []).map(k => byName(s.characters, k)).sort(), tried: byWho(q.tried), suggestions: (q.suggestions ?? []).map(g => ({ ...g, who: byName(s.characters, g.who) })) },
+            personas: byWho(s.personas ?? {}),
+        };
+    },
     details: s => Object.fromEntries(Object.values(s.characters).map(c => [c.name, {
         ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, c[k] ?? ''])), profile: c.profile ?? null,
     }]).sort()),

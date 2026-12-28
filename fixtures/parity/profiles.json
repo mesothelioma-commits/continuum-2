@@ -1,0 +1,1082 @@
+{
+  "family": "profiles",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "438afa31eb66f79f",
+  "recorded": [
+    {
+      "name": "NPC profiles, people and personalities",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": null
+              },
+              "npcs": {},
+              "people": {
+                "on": false,
+                "auto": false,
+                "tried": null
+              },
+              "persons": {},
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"npc.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": null
+              },
+              "npcs": {
+                "Ari": {
+                  "age": 31,
+                  "gender": "nonbinary",
+                  "pronouns": "they/them",
+                  "job": "florist and baker",
+                  "conflicts": [
+                    "owes her sister money"
+                  ],
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "people": {
+                "on": false,
+                "auto": false,
+                "tried": null
+              },
+              "persons": {},
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "age must be 18–110"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"npc.profile\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {
+                "Ari": {
+                  "age": 31,
+                  "gender": "nonbinary",
+                  "pronouns": "they/them",
+                  "job": "florist and baker",
+                  "conflicts": [
+                    "owes her sister money"
+                  ],
+                  "at": "2026-01-01T09:00:00"
+                }
+              },
+              "people": {
+                "on": false,
+                "auto": false,
+                "tried": null
+              },
+              "persons": {},
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": false,
+                "auto": false,
+                "tried": null
+              },
+              "persons": {},
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"person.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "looks": "you"
+                  },
+                  "pronouns": "she/her",
+                  "looks": "tall, freckles",
+                  "assumed": []
+                }
+              },
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "looks": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "looks": "tall, freckles",
+                  "assumed": [
+                    "gender"
+                  ],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "gender must be woman, man, nonbinary"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "age must be 18 to 120"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"person.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": false,
+                "auto": false,
+                "canon": [],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "The Personalities pack is off"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"persona.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": null,
+                "suggestions": []
+              },
+              "personas": {
+                "Robin": {
+                  "core": {
+                    "attachment": "anxious",
+                    "belief": "people leave"
+                  },
+                  "contradictions": [
+                    "warm but guarded",
+                    "tidy but always late"
+                  ],
+                  "situations": {
+                    "stressed": "cleans",
+                    "hurt": "goes quiet",
+                    "conflict": "jokes",
+                    "jealous": "withdraws"
+                  },
+                  "history": [
+                    "grew up by the sea"
+                  ],
+                  "growth": {
+                    "toward": "trusting people"
+                  },
+                  "new": [
+                    "core.belief"
+                  ],
+                  "changes": [],
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "A personality needs at least one part"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"persona.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": {
+                  "Ari": 1
+                },
+                "suggestions": []
+              },
+              "personas": {
+                "Robin": {
+                  "core": {
+                    "attachment": "anxious",
+                    "belief": "people leave"
+                  },
+                  "contradictions": [
+                    "warm but guarded",
+                    "tidy but always late"
+                  ],
+                  "situations": {
+                    "stressed": "cleans",
+                    "hurt": "goes quiet",
+                    "conflict": "jokes",
+                    "jealous": "withdraws"
+                  },
+                  "history": [
+                    "grew up by the sea"
+                  ],
+                  "growth": {
+                    "toward": "trusting people"
+                  },
+                  "new": [
+                    "core.belief"
+                  ],
+                  "changes": [],
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": {
+                  "Ari": 1
+                },
+                "suggestions": [
+                  {
+                    "id": "ps1",
+                    "who": "Robin",
+                    "change": "Trusts Sam now",
+                    "why": "he kept his word",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                ]
+              },
+              "personas": {
+                "Robin": {
+                  "core": {
+                    "attachment": "anxious",
+                    "belief": "people leave"
+                  },
+                  "contradictions": [
+                    "warm but guarded",
+                    "tidy but always late"
+                  ],
+                  "situations": {
+                    "stressed": "cleans",
+                    "hurt": "goes quiet",
+                    "conflict": "jokes",
+                    "jealous": "withdraws"
+                  },
+                  "history": [
+                    "grew up by the sea"
+                  ],
+                  "growth": {
+                    "toward": "trusting people"
+                  },
+                  "new": [
+                    "core.belief"
+                  ],
+                  "changes": [],
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": {
+                  "Ari": 1
+                },
+                "suggestions": [
+                  {
+                    "id": "ps1",
+                    "who": "Robin",
+                    "change": "Trusts Sam now",
+                    "why": "he kept his word",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                ]
+              },
+              "personas": {
+                "Robin": {
+                  "core": {
+                    "attachment": "anxious",
+                    "belief": "people leave"
+                  },
+                  "contradictions": [
+                    "warm but guarded",
+                    "tidy but always late"
+                  ],
+                  "situations": {
+                    "stressed": "cleans",
+                    "hurt": "goes quiet",
+                    "conflict": "jokes",
+                    "jealous": "withdraws"
+                  },
+                  "history": [
+                    "grew up by the sea"
+                  ],
+                  "growth": {
+                    "toward": "trusting people"
+                  },
+                  "new": [
+                    "core.belief"
+                  ],
+                  "changes": [],
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Ari has no personality to change yet"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say what changed"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": {
+                  "Ari": 1
+                },
+                "suggestions": [
+                  {
+                    "id": "ps2",
+                    "who": "Robin",
+                    "change": "laughs more",
+                    "why": "",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                ]
+              },
+              "personas": {
+                "Robin": {
+                  "core": {
+                    "attachment": "anxious",
+                    "belief": "people leave"
+                  },
+                  "contradictions": [
+                    "warm but guarded",
+                    "tidy but always late"
+                  ],
+                  "situations": {
+                    "stressed": "cleans",
+                    "hurt": "goes quiet",
+                    "conflict": "jokes",
+                    "jealous": "withdraws"
+                  },
+                  "history": [
+                    "grew up by the sea"
+                  ],
+                  "growth": {
+                    "toward": "trusting people"
+                  },
+                  "new": [
+                    "core.belief"
+                  ],
+                  "changes": [
+                    {
+                      "text": "Trusts Sam now",
+                      "at": "2026-01-01T09:00:00"
+                    }
+                  ],
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "answer is accept or dismiss"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"persona.answer\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": {
+                  "Ari": 1
+                },
+                "suggestions": []
+              },
+              "personas": {
+                "Robin": {
+                  "core": {
+                    "attachment": "anxious",
+                    "belief": "people leave"
+                  },
+                  "contradictions": [
+                    "warm but guarded",
+                    "tidy but always late"
+                  ],
+                  "situations": {
+                    "stressed": "cleans",
+                    "hurt": "goes quiet",
+                    "conflict": "jokes",
+                    "jealous": "withdraws"
+                  },
+                  "history": [
+                    "grew up by the sea"
+                  ],
+                  "growth": {
+                    "toward": "trusting people"
+                  },
+                  "new": [
+                    "core.belief"
+                  ],
+                  "changes": [
+                    {
+                      "text": "Trusts Sam now",
+                      "at": "2026-01-01T09:00:00"
+                    },
+                    {
+                      "text": "laughs at Sam's jokes",
+                      "at": "2026-01-01T09:00:00"
+                    }
+                  ],
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That suggestion is gone"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "profiles": {
+              "npc": {
+                "on": true,
+                "auto": true,
+                "skip": [
+                  "Robin",
+                  "Sam"
+                ],
+                "tried": {
+                  "Ari": 2
+                }
+              },
+              "npcs": {},
+              "people": {
+                "on": true,
+                "auto": false,
+                "tried": {
+                  "Ari": "2026-01-01T09:00:00",
+                  "Robin": "2026-01-01T09:00:00"
+                }
+              },
+              "persons": {
+                "Robin": {
+                  "age": 31,
+                  "by": {
+                    "age": "you",
+                    "pronouns": "you",
+                    "gender": "model"
+                  },
+                  "pronouns": "she/her",
+                  "assumed": [],
+                  "gender": "woman"
+                }
+              },
+              "persona": {
+                "on": true,
+                "auto": false,
+                "canon": [
+                  "Ari",
+                  "Robin"
+                ],
+                "tried": {
+                  "Ari": 1
+                },
+                "suggestions": []
+              },
+              "personas": {}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

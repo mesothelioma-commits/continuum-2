@@ -1,0 +1,1215 @@
+{
+  "module": "profile",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "profile",
+      "version": "1.0.0"
+    },
+    {
+      "id": "scene",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "switch the NPC pack on",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "profile.npcConfig",
+          "schema": 1,
+          "payload": {
+            "on": true,
+            "auto": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "npc",
+              "conf": {
+                "on": true,
+                "auto": true,
+                "skip": []
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {
+              "on": true,
+              "auto": true,
+              "skip": []
+            },
+            "npcs": {},
+            "people": {},
+            "persons": {},
+            "persona": {},
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin's NPC profile",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.npc",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "age": 31,
+            "job": "florist",
+            "conflicts": [
+              "owes her sister money"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.npcSet",
+            "data": {
+              "who": "profile-1",
+              "profile": {
+                "age": 31,
+                "job": "florist",
+                "conflicts": [
+                  "owes her sister money"
+                ],
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "profile-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {
+              "profile-1": {
+                "age": 31,
+                "job": "florist",
+                "conflicts": [
+                  "owes her sister money"
+                ],
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "people": {},
+            "persons": {},
+            "persona": {},
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not the story's to write",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.npc",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "age": 31
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "an NPC is an adult",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.npc",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "age": 12
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.age"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the writer gave up",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.npcTried",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "npc",
+              "conf": {
+                "tried": {
+                  "profile-1": 1
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {
+              "tried": {
+                "profile-1": 1
+              }
+            },
+            "npcs": {},
+            "people": {},
+            "persons": {},
+            "persona": {},
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "switch the people pack on",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "profile.peopleConfig",
+          "schema": 1,
+          "payload": {
+            "on": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "people",
+              "conf": {
+                "on": true
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {
+              "on": true
+            },
+            "persons": {},
+            "persona": {},
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin's pronouns, as the player set them",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.person",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "pronouns": "she/her",
+            "age": 31
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.personSet",
+            "data": {
+              "who": "profile-1",
+              "person": {
+                "age": 31,
+                "by": {
+                  "age": "you",
+                  "pronouns": "you"
+                },
+                "pronouns": "she/her",
+                "assumed": []
+              }
+            }
+          },
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "people",
+              "conf": {
+                "tried": {
+                  "profile-1": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [
+          "profile-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {
+              "tried": {
+                "profile-1": "2026-01-01T09:00:00"
+              }
+            },
+            "persons": {
+              "profile-1": {
+                "age": 31,
+                "pronouns": "she/her",
+                "by": {
+                  "age": "you",
+                  "pronouns": "you"
+                },
+                "assumed": []
+              }
+            },
+            "persona": {},
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing usable",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.personTried",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "people",
+              "conf": {
+                "tried": {
+                  "profile-1": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {
+              "tried": {
+                "profile-1": "2026-01-01T09:00:00"
+              }
+            },
+            "persons": {},
+            "persona": {},
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "switch personalities on",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "profile.personaConfig",
+          "schema": 1,
+          "payload": {
+            "on": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "persona",
+              "conf": {
+                "canon": [],
+                "on": true
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {},
+            "persons": {},
+            "persona": {
+              "canon": [],
+              "on": true
+            },
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin's personality",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.persona",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "core": {
+              "belief": "people leave"
+            },
+            "contradictions": [
+              "warm but guarded",
+              "tidy but late"
+            ],
+            "situations": {
+              "stressed": "cleans",
+              "hurt": "goes quiet",
+              "conflict": "jokes",
+              "jealous": "withdraws"
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.personaSet",
+            "data": {
+              "who": "profile-1",
+              "persona": {
+                "core": {
+                  "belief": "people leave"
+                },
+                "contradictions": [
+                  "warm but guarded",
+                  "tidy but late"
+                ],
+                "situations": {
+                  "stressed": "cleans",
+                  "hurt": "goes quiet",
+                  "conflict": "jokes",
+                  "jealous": "withdraws"
+                },
+                "history": [],
+                "growth": {},
+                "changes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "profile-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {},
+            "persons": {},
+            "persona": {},
+            "personas": {
+              "profile-1": {
+                "core": {
+                  "belief": "people leave"
+                },
+                "contradictions": [
+                  "warm but guarded",
+                  "tidy but late"
+                ],
+                "situations": {
+                  "stressed": "cleans",
+                  "hurt": "goes quiet",
+                  "conflict": "jokes",
+                  "jealous": "withdraws"
+                },
+                "history": [],
+                "growth": {},
+                "changes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a build that came back unusable",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.personaTried",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "persona",
+              "conf": {
+                "tried": {
+                  "profile-1": 1
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {},
+            "persons": {},
+            "persona": {
+              "tried": {
+                "profile-1": 1
+              }
+            },
+            "personas": {}
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "the story suggests a change",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "profile.personaConfig",
+          "schema": 1,
+          "payload": {
+            "on": true
+          }
+        },
+        {
+          "kind": "profile.persona",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "core": {
+              "belief": "people leave"
+            },
+            "contradictions": [
+              "warm but guarded",
+              "tidy but late"
+            ],
+            "situations": {
+              "stressed": "cleans",
+              "hurt": "goes quiet",
+              "conflict": "jokes",
+              "jealous": "withdraws"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.suggest",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "change": "trusts Sam now"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "persona",
+              "conf": {
+                "canon": [
+                  "profile-1"
+                ],
+                "on": true,
+                "seq": 1,
+                "suggestions": [
+                  {
+                    "id": "ps1",
+                    "who": "profile-1",
+                    "change": "trusts Sam now",
+                    "why": "",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {},
+            "persons": {},
+            "persona": {
+              "canon": [
+                "profile-1"
+              ],
+              "on": true,
+              "seq": 1,
+              "suggestions": [
+                {
+                  "id": "ps1",
+                  "who": "profile-1",
+                  "change": "trusts Sam now",
+                  "why": "",
+                  "at": "2026-01-01T09:00:00"
+                }
+              ]
+            },
+            "personas": {
+              "profile-1": {
+                "core": {
+                  "belief": "people leave"
+                },
+                "contradictions": [
+                  "warm but guarded",
+                  "tidy but late"
+                ],
+                "situations": {
+                  "stressed": "cleans",
+                  "hurt": "goes quiet",
+                  "conflict": "jokes",
+                  "jealous": "withdraws"
+                },
+                "history": [],
+                "growth": {},
+                "changes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "the player accepts it",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "profile.personaConfig",
+          "schema": 1,
+          "payload": {
+            "on": true
+          }
+        },
+        {
+          "kind": "profile.persona",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "core": {
+              "belief": "people leave"
+            },
+            "contradictions": [
+              "warm but guarded",
+              "tidy but late"
+            ],
+            "situations": {
+              "stressed": "cleans",
+              "hurt": "goes quiet",
+              "conflict": "jokes",
+              "jealous": "withdraws"
+            }
+          }
+        },
+        {
+          "kind": "profile.suggest",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "change": "trusts Sam now"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "profile.answer",
+          "schema": 1,
+          "payload": {
+            "suggestion": "ps1",
+            "answer": "accept"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "profile.personaSet",
+            "data": {
+              "who": "profile-1",
+              "persona": {
+                "core": {
+                  "belief": "people leave"
+                },
+                "contradictions": [
+                  "warm but guarded",
+                  "tidy but late"
+                ],
+                "situations": {
+                  "stressed": "cleans",
+                  "hurt": "goes quiet",
+                  "conflict": "jokes",
+                  "jealous": "withdraws"
+                },
+                "history": [],
+                "growth": {},
+                "changes": [
+                  {
+                    "text": "trusts Sam now",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                ],
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          {
+            "type": "profile.conf",
+            "data": {
+              "key": "persona",
+              "conf": {
+                "canon": [
+                  "profile-1"
+                ],
+                "on": true,
+                "seq": 1,
+                "suggestions": []
+              }
+            }
+          }
+        ],
+        "affected": [
+          "profile-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "profile-1": {
+                "id": "profile-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "profile": {
+            "npc": {},
+            "npcs": {},
+            "people": {},
+            "persons": {},
+            "persona": {
+              "canon": [
+                "profile-1"
+              ],
+              "on": true,
+              "seq": 1,
+              "suggestions": []
+            },
+            "personas": {
+              "profile-1": {
+                "core": {
+                  "belief": "people leave"
+                },
+                "contradictions": [
+                  "warm but guarded",
+                  "tidy but late"
+                ],
+                "situations": {
+                  "stressed": "cleans",
+                  "hurt": "goes quiet",
+                  "conflict": "jokes",
+                  "jealous": "withdraws"
+                },
+                "history": [],
+                "growth": {},
+                "changes": [
+                  {
+                    "text": "trusts Sam now",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                ],
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    }
+  ]
+}

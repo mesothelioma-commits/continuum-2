@@ -179,6 +179,17 @@ MAP = {
     'goal.set': ('goal@1.0.0', 'goal.set', 'yes', 'goals'),
     'offscreen.add': ('goal@1.0.0', 'goal.offscreen', 'no', 'goals'),
     'offscreen.reveal': ('goal@1.0.0', 'goal.reveal', 'yes', 'goals'),
+    'npc.config': ('profile@1.0.0', 'profile.npcConfig', 'no', 'profiles'),
+    'npc.profile': ('profile@1.0.0', 'profile.npc', 'no', 'profiles'),
+    'npc.tried': ('profile@1.0.0', 'profile.npcTried', 'no', 'profiles'),
+    'person.config': ('profile@1.0.0', 'profile.peopleConfig', 'no', 'profiles'),
+    'person.set': ('profile@1.0.0', 'profile.person', 'no', 'profiles'),
+    'person.tried': ('profile@1.0.0', 'profile.personTried', 'no', 'profiles'),
+    'persona.config': ('profile@1.0.0', 'profile.personaConfig', 'no', 'profiles'),
+    'persona.set': ('profile@1.0.0', 'profile.persona', 'no', 'profiles'),
+    'persona.tried': ('profile@1.0.0', 'profile.personaTried', 'no', 'profiles'),
+    'persona.suggest': ('profile@1.0.0', 'profile.suggest', 'yes', 'profiles'),
+    'persona.answer': ('profile@1.0.0', 'profile.answer', 'no', 'profiles'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {

@@ -2064,6 +2064,72 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - not a choice → invalid
 - nobody by that name → not_found
 
+## profile 1.0.0
+
+What the profile writers fill in for made-up people (NPC profiles, age, gender, pronouns and looks, personalities), and their packs' switches.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, scene ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state, npc, person, persona
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `profile.npcConfig` | 1 | owner, player, system | The NPC pack's switches (on, auto). Whoever is in the story when it goes on is the campaign's. |
+| `profile.npc` | 1 | owner, player, system | An NPC's profile: age (18–110), gender, pronouns, from, home, job, ties, conflicts; clear: true removes it. By hand or the NPC writer. |
+| `profile.npcTried` | 1 | owner, player, system | The NPC writer gave up on someone after a bad answer (counts tries). |
+| `profile.peopleConfig` | 1 | owner, player, system | The people pack's switches (on, auto). |
+| `profile.person` | 1 | owner, player, system | Someone's age (18–120), gender (woman, man, nonbinary), pronouns and looks, as set by the player (by: you), the story or the people check; which are only assumed or not; clear: fields to take out. Never from tracking. |
+| `profile.personTried` | 1 | owner, player, system | The people check found nothing usable: wait before asking again. |
+| `profile.personaConfig` | 1 | owner, player, system | The personalities pack's switches (on, auto). When it first goes on, the people already there (not the player, nobody with an NPC profile) are the campaign's own. |
+| `profile.persona` | 1 | owner, player, system | A personality: core (traits, values, attachment, belief), contradictions, situations (stressed, hurt, conflict, jealous, secure, strangers, drunk, center, sad), history, growth (toward, milestone, risk), and which parts are new; clear: true removes it. Built or written by hand. |
+| `profile.personaTried` | 1 | owner, player, system | A build came back unusable (two tries per person, then it stops trying). |
+| `profile.suggest` | 1 | owner, player, system, model | Something in the story shifted how someone feels or acts for good: a suggested change to their personality, waiting for the player. |
+| `profile.answer` | 1 | owner, player, system | The player's answer to a suggested change (accept or dismiss); an accepted change, in their words if given, is kept as one of the latest eight. |
+
+- `profile.npcConfig` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
+- `profile.npc` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"clear":{"type":"boolean"},"age":{"type":"number"},"gender":{"type":"string","maxLength":400},"pronouns":{"type":"string","maxLength":400},"from":{"type":"string","maxLength":400},"home":{"type":"string","maxLength":400},"job":{"type":"string","maxLength":400},"ties":{"type":"string","maxLength":1000},"conflicts":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who"],"additionalProperties":false}`
+- `profile.npcTried` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `profile.peopleConfig` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
+- `profile.person` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":20},"age":{"anyOf":[{"type":"number"},{"type":"string","const":""}]},"gender":{"type":"string","maxLength":40},"pronouns":{"type":"string","maxLength":400},"looks":{"type":"string","maxLength":4000},"clear":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"assumed":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"notAssumed":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who"],"additionalProperties":false}`
+- `profile.personTried` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `profile.personaConfig` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
+- `profile.persona` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"clear":{"type":"boolean"},"core":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","maxLength":4000}},"contradictions":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"situations":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","maxLength":4000}},"history":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"growth":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","maxLength":4000}},"new":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who"],"additionalProperties":false}`
+- `profile.personaTried` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `profile.suggest` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"change":{"type":"string","maxLength":4000},"why":{"type":"string","maxLength":4000}},"required":["who","change"],"additionalProperties":false}`
+- `profile.answer` payload: `{"type":"object","properties":{"suggestion":{"type":"string","maxLength":40},"answer":{"type":"string","maxLength":20},"text":{"type":"string","maxLength":4000}},"required":["suggestion","answer"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `profile.conf` | A pack's switches and bookkeeping are as given. |
+| `profile.npcSet` | An NPC profile is as given (null: removed). |
+| `profile.personSet` | Someone's age, gender, pronouns and looks are as given. |
+| `profile.personaSet` | A personality is as given (null: removed). |
+
+- `profile.conf` data: `{"type":"object","properties":{"key":{"type":"string","enum":["npc","people","persona"]},"conf":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}},"required":["key","conf"],"additionalProperties":false}`
+- `profile.npcSet` data: `{"type":"object","properties":{"who":{"type":"string"},"profile":{"anyOf":[{"type":"object","properties":{"age":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"gender":{"type":"string"},"pronouns":{"type":"string"},"from":{"type":"string"},"home":{"type":"string"},"job":{"type":"string"},"ties":{"type":"string"},"conflicts":{"maxItems":6,"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["at"],"additionalProperties":false},{"type":"null"}]}},"required":["who","profile"],"additionalProperties":false}`
+- `profile.personSet` data: `{"type":"object","properties":{"who":{"type":"string"},"person":{"type":"object","properties":{"age":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"gender":{"type":"string","enum":["woman","man","nonbinary"]},"pronouns":{"type":"string"},"looks":{"type":"string"},"by":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","enum":["story","model","you"]}},"assumed":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}},"required":["who","person"],"additionalProperties":false}`
+- `profile.personaSet` data: `{"type":"object","properties":{"who":{"type":"string"},"persona":{"anyOf":[{"type":"object","properties":{"core":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"contradictions":{"maxItems":4,"type":"array","items":{"type":"string"}},"situations":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"history":{"maxItems":5,"type":"array","items":{"type":"string"}},"growth":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"new":{"maxItems":40,"type":"array","items":{"type":"string"}},"changes":{"maxItems":8,"type":"array","items":{"type":"object","properties":{"text":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["text","at"],"additionalProperties":false}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["core","contradictions","situations","history","growth","changes","at"],"additionalProperties":false},{"type":"null"}]}},"required":["who","persona"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- switch the NPC pack on → ok
+- Robin's NPC profile → ok
+- not the story's to write → forbidden
+- an NPC is an adult → refused
+- the writer gave up → ok
+- switch the people pack on → ok
+- Robin's pronouns, as the player set them → ok
+- nothing usable → ok
+- switch personalities on → ok
+- Robin's personality → ok
+- a build that came back unusable → ok
+- the story suggests a change → ok
+- the player accepts it → ok
+
 ## relation 1.0.0
 
 How one person stands towards another (a summary, and values such as trust), and what two people are to each other: a status on the campaign's track and the firsts they have shared.
