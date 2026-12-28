@@ -65,3 +65,37 @@ Each rebuilt operation is proved against the frozen legacy engine, not only by i
 4. `python -I tools/p06/register.py --write` marks the operations parity-verified in `registers/operations.csv` (target command, model permission, tests, preserved or redesigned and why); it refuses an operation without both an accepted and a refused step.
 
 Never record again to make a failing v2 step pass: change v2, or write the difference into the scenario with the reason.
+
+## As built (P06.2)
+
+Time, health, relationships, privacy and communication, rebuilt from the legacy engine:
+
+| Module | Version | Does | Legacy operations |
+| --- | --- | --- | --- |
+| clock | 2.0.0 | The story's date and time; a model moves it at most a day at once, and not while it is paused; `clock.set` records where it came from | clock.advance, clock.set, clock.pause |
+| schedule | 1.0.0 | Things planned for a time; each becomes due once, when the clock reaches it | event.add, event.set |
+| calendar | 1.0.0 | The city's public events, recurring and one-off | calendar.add, calendar.set |
+| timer | 1.0.0 | Kitchen timers: running, done, left too long | timer.start, timer.stop |
+| await | 1.0.0 | Replies people are waiting for and when each comes (waking or office hours); a wait ends with the reply or a meeting | await.add, await.done |
+| environment | 1.0.0 | Weather, the world's climate, and light by place (switched for a visit until the scene moves on) | climate.set, weather.set, light.set |
+| knowledge | 1.0.0 | Facts and who knows them (told, overheard through an open door, or not), facts for one scene, beliefs (wrong or confirmed) | fact.add, fact.reveal, fact.set, fact.remove, fact.change, belief.set, belief.drop, belief.confirm |
+| privacy | 1.0.0 | What of someone may be shown or recorded | privacy.set |
+| memory | 1.0.0 | Memories by weight; pinned and archived, by hand and by age | memory.add, memory.set, memory.remove, memory.policy |
+| relation | 1.0.0 | How one person stands towards another; statuses on the campaign's track; kept statuses; firsts | rel.set, rel.add, rel.status, rel.keep, milestone.config, milestone.add, milestone.remove |
+| love | 1.0.0 | Love languages | love.config, love.set |
+| consent | 1.0.0 | Agreements and answers, limits, stances, pushing after a no, standing go-aheads, how willing someone is | deal.propose, deal.respond, deal.withdraw, deal.terms, deal.close, deal.reopen, limit.set, limit.remove, stance.set, stance.shift, push.record, permit.add, permit.use, permit.end |
+| text | 1.0.0 | Phone texts, arriving later, read; a reply ends a wait | text.add, text.read |
+| meter | 1.0.0 | Numbers the campaign defines (hunger, arousal), drifting back over time, and upkeep in skipped time | meter.define, meter.add, meter.set, upkeep.config |
+| mark | 1.0.0 | Marks on people, things and rooms until cleaned off or faded | mark.add, mark.clear |
+| cycle | 1.0.0 | Repeating calendars on a person, with phases | cycle.set, cycle.start |
+| fluid | 1.0.0 | Body fluid profiles and releases that land as marks | fluid.set, fluid.release |
+| physique | 1.0.0 | Measurements in any unit, anatomy, physical settings | body.set, anatomy.set, physical.config |
+| touch | 1.0.0 | Contact and its usual lengths, sex acts checked against bodies and limits, with positions; bares a zone through clothing | contact.set, contact.end, act.set, act.end |
+| bed | 1.0.0 | Arousal over a scene after each turn, orgasms and recovery, profiles, discovery | bed.config, bed.profile, bed.reveal |
+| substance | 1.0.0 | Substances coming on and clearing, bands after tolerance, after-effects, supply drawn from the nearest stash | substance.define, substance.use, substance.stock, substance.set, substance.config, substance.profile |
+
+clothing 1.0.0 gained `clothing.bare` (engine only), which touch proposes. Helper files that modules share without importing each other: `when.ts` (times), `words.ts` (names), `willing.ts` (willingness, from consent and relation selectors), `anatomy.ts` (bodies, from physique, knowledge and meter selectors).
+
+Consequences of time happen once. A module that reacts to time has a hook on `clock.advanced` or `clock.set` that proposes a system operation (`schedule.tick`, `meter.pass`, `mark.expire`, `touch.expire`, `substance.pass`; timers are read against the clock and need none); the proposal is planned with the clock change and recorded in the same batch, so a replay reduces the recorded events and never runs the hook again. After-turn passes (`touch.settle`, `bed.pass`) are system operations too; the parity scenarios run them as an `@turn` step, against v1's `physicalPass` and `bedPass`. Private knowledge is per person: a fact is known by the people it was told to, overheard by, or revealed to, and never leaks to the others.
+
+Legacy behaviour not yet owned by a v2 module (sight and touch revealing facts, the prompt's lines, the tracker's guides) is listed in `evidence/P06/follow-ups.md`, each with the phase that owns it; P06.5 checks none is left unowned.

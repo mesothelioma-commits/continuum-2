@@ -51,5 +51,18 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | spatial | scene.set, pos.set | 5 | 83 | An unknown scene place is refused, not made up; a model's walk through a locked door and a take from beyond a seat's reach are refused at once (v1 held them for Review in the tracker) |
 | inventory | item.add, item.move, item.set, item.lend, item.return, item.split, item.merge, item.remove | 5 | 96 | A model naming a thing the story already has is refused with that thing as the candidate (v1 moved it silently) |
 | clothing | wear.set, wear.off, outfit.prefer, outfit.config, outfit.pick, outfit.tried, outfit.shown | 4 | 60 | None |
+| time | clock.advance, clock.set, clock.pause, event.add, event.set, timer.start, timer.stop | 4 | 69 | Advancing nought minutes, setting the clock before the story began and a 0-minute timer are refused (v1 accepted or adjusted them) |
+| waiting | await.add, await.done | 2 | 32 | v1's signed shift, which put some 8 AM replies before 8, is fixed |
+| calendar | calendar.add, calendar.set, climate.set | 3 | 29 | An unknown place, a model naming a new day, and a chance of rain over 1 are refused (v1 dropped, ignored or clamped them) |
+| environment | weather.set, light.set | 2 | 22 | None |
+| knowledge | fact.add, fact.reveal, fact.set, fact.remove, fact.change, belief.set, belief.drop, belief.confirm, privacy.set | 4 | 87 | A model's core tag is refused (v1 dropped it silently) |
+| memory | memory.add, memory.set, memory.remove, memory.policy | 1 | 32 | None |
+| relationships | rel.set, rel.add, rel.status, rel.keep, milestone.config, milestone.add, milestone.remove, love.config, love.set | 2 | 50 | A since or a milestone time that is not a time is refused |
+| consent | deal.*, limit.set, limit.remove, stance.set, stance.shift, push.record, permit.add, permit.use, permit.end | 3 | 87 | A model can never mark a cancelled agreement done (v1 allowed it on replay) |
+| texting | text.add, text.read | 1 | 19 | A text over 600 characters is refused, not cut |
+| body | meter.define, meter.add, meter.set, upkeep.config, mark.add, mark.clear, cycle.set, cycle.start | 4 | 87 | Naming a cycle that does not exist is refused (v1 made a new one) |
+| fluids | fluid.set, fluid.release | 1 | 27 | None |
+| intimacy | body.set, anatomy.set, physical.config, contact.set, contact.end, act.set, act.end, bed.config, bed.profile, bed.reveal | 3 | 102 | A recovery past 240 minutes, and a model's touch between people apart, are refused (v1 clamped it, or moved the player) |
+| substances | substance.define, substance.use, substance.stock, substance.set, substance.config, substance.profile | 2 | 67 | Levels are substance's own, not also meters |
 
 Also redesigned on purpose: a name two records share never picks one (v1 guessed by who was near), and ids are the engine's (v1 accepted an id field).
