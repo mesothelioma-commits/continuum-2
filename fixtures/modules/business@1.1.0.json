@@ -1,0 +1,536 @@
+{
+  "module": "business",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "business",
+      "version": "1.1.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "money",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a tattoo studio",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell",
+            "kind": "tattoo studio",
+            "handle": "inkwell.ink",
+            "person": "Mara"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "business.added",
+            "data": {
+              "id": "business-1",
+              "name": "Inkwell",
+              "kind": "tattoo studio",
+              "handle": "@inkwell.ink",
+              "person": "Mara",
+              "about": "",
+              "place": null,
+              "knownBy": "all",
+              "client": null,
+              "tiers": [],
+              "referrals": 0,
+              "perks": [],
+              "bought": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "business": {
+            "businesses": {
+              "business-1": {
+                "id": "business-1",
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell.ink",
+                "person": "Mara",
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "one of each",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "inkwell"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.name"
+          }
+        ]
+      }
+    },
+    {
+      "name": "perks are not the story's",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell",
+            "tiers": [
+              {
+                "at": 3,
+                "text": "a free touch-up",
+                "pct": 100
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story names the artist",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "business.update",
+          "schema": 1,
+          "payload": {
+            "business": "Inkwell",
+            "person": "Mara"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "business.changed",
+            "data": {
+              "id": "business-1",
+              "name": "Inkwell",
+              "kind": "business",
+              "handle": null,
+              "person": "Mara",
+              "about": "",
+              "place": null,
+              "knownBy": "all",
+              "client": null,
+              "tiers": [],
+              "referrals": 0,
+              "perks": [],
+              "bought": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "business": {
+            "businesses": {
+              "business-1": {
+                "id": "business-1",
+                "name": "Inkwell",
+                "kind": "business",
+                "handle": null,
+                "person": "Mara",
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the person",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "business.update",
+          "schema": 1,
+          "payload": {
+            "business": "Inkwell",
+            "about": "Fine-line work"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a tattoo, paid",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking",
+            "cents": 50000
+          }
+        },
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "business.buy",
+          "schema": 1,
+          "payload": {
+            "business": "Inkwell",
+            "what": "a small rose",
+            "priceCents": 18000,
+            "account": "Checking"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "business.bought",
+            "data": {
+              "id": "business-2",
+              "name": "Inkwell",
+              "kind": "business",
+              "handle": null,
+              "person": null,
+              "about": "",
+              "place": null,
+              "knownBy": "all",
+              "client": null,
+              "tiers": [],
+              "referrals": 0,
+              "perks": [],
+              "bought": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "what": "a small rose",
+                  "priceCents": 18000,
+                  "paidCents": 18000,
+                  "perk": null
+                }
+              ]
+            }
+          },
+          {
+            "type": "money.paid",
+            "data": {
+              "accounts": {
+                "business-1": {
+                  "id": "business-1",
+                  "name": "Checking",
+                  "owner": null,
+                  "cents": 32000,
+                  "key": "checking"
+                }
+              },
+              "ledger": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "account": "business-1",
+                  "cents": -18000,
+                  "memo": "Inkwell: a small rose"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "business": {
+            "businesses": {
+              "business-2": {
+                "id": "business-2",
+                "name": "Inkwell",
+                "kind": "business",
+                "handle": null,
+                "person": null,
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a small rose",
+                    "priceCents": 18000,
+                    "paidCents": 18000,
+                    "perk": null
+                  }
+                ]
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "business-1": {
+                "id": "business-1",
+                "name": "Checking",
+                "owner": null,
+                "cents": 32000,
+                "key": "checking"
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "business-1",
+                "cents": -18000,
+                "memo": "Inkwell: a small rose"
+              }
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "who pays",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "business.buy",
+          "schema": 1,
+          "payload": {
+            "business": "Inkwell",
+            "what": "a small rose",
+            "priceCents": 18000
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.account"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine counts referrals",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "business.add",
+          "schema": 1,
+          "payload": {
+            "name": "Inkwell"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "business.referred",
+          "schema": 1,
+          "payload": {
+            "business": "x1",
+            "count": 1,
+            "at": "2026-01-01T09:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

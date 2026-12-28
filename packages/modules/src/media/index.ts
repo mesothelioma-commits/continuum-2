@@ -23,6 +23,8 @@ import { AUTOPILOT } from './autopilot.ts';
 import { DEALS, dealsBusy, runDeals } from './deals.ts';
 import { KIT_BUY } from './kitbuy.ts';
 import { SHOOT, shootPass } from './shoot.ts';
+import { REFERRALS, referralPass, referralsBusy } from './referrals.ts';
+import { SERVICES } from './services.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
@@ -38,7 +40,7 @@ export const media: ModuleDef<State> = {
     id: 'media', version: '1.0.0', engine: '^1.0.0',
     summary: 'The creator\'s business: platforms with fees, holds and payouts; projects from idea to release; sales; the gallery of photos, videos and clips and every copy.',
     requires: { actor: '^1.0.0', clock: '^2.0.0', place: '^1.2.0' },
-    optional: { story: '^1.0.0', schedule: '^1.0.0', scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0', prices: '^1.0.0', business: '^1.0.0', meter: '^1.0.0' },
+    optional: { story: '^1.0.0', schedule: '^1.0.0', scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0', prices: '^1.0.0', business: '^1.1.0', meter: '^1.0.0' },
     state: State, initial: INITIAL,
     commands: {
         'media.outlet': cmd('A platform or channel: name, registered, handle, feePct (0–100), holdHours (how long a sale is held), settleHour (0–23: paid out daily then; else as each sale clears), minPayoutCents, payoutAccount, priceCents (a video\'s price), detail, metrics, suggested (prices that are only the platform\'s suggestion: price, sub). By the campaign or by hand.',
@@ -131,15 +133,22 @@ export const media: ModuleDef<State> = {
             ['id', 'off', 'name', 'describe', 'direction', 'beats', 'length', 'wardrobe', 'props', 'cast', 'weights', 'tags', 'group'], SHOOT['shoot.concept'], HAND),
         'media.shootScoring': cmd('A campaign or pack: how the score weighs its parts (weights: light, angles, beats, moments, retakes, editing, thumb, length; scaled to 100), or the defaults (no weights).', ['weights'], SHOOT['shoot.scoring'], HAND),
         'media.shootDrop': cmd('By hand: a plan taken away (footage stays in the gallery).', ['shoot'], SHOOT['shoot.drop'], HAND),
+        'media.tag': cmd('They name a business in a reply to a fan (item: a comment or message id) or on a release (project). The business is not told; some of the people who now know go there, and count as referrals.', ['business', 'project', 'item'], REFERRALS['business.tag']),
+        'media.serviceList': cmd('From the world\'s history: a service run in another story of the same world (name, kind, owners, ownersKnown, about, place, subCents, ppv, menu, stamp; outlet or business: its own there). chat: the story it comes from. One run here is never listed.',
+            ['name', 'outlet', 'business', 'stamp', 'kind', 'owners', 'ownersKnown', 'about', 'place', 'subCents', 'ppv', 'menu', 'chat'], SERVICES['service.list'], HAND),
+        'media.use': cmd('Someone uses a service (action: subscribe, unsubscribe, buy, tip, message, request, book; by; service; cents; text; kind; item). One run here takes effect here; another story\'s is kept as a use, paid now for a subscription, a purchase or a tip.',
+            ['action', 'by', 'service', 'cents', 'text', 'kind', 'item', 'minutes', 'when', 'who'], SERVICES['service.use']),
+        'media.serviceReply': cmd('From the story that runs a service: its owners\' answer, as a text to the one who used it (to, text; cents: what they pay for it).', ['to', 'text', 'service', 'cents', 'kind'], SERVICES['service.reply'], HAND),
+        'media.localFans': cmd('By hand or the app: residents of the world may find the story\'s sites from now (or from) on; off: they do not.', ['from', 'off'], SERVICES['service.locals'], HAND),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
-            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); runBank(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); runDeals(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
+            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); runBank(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); referralPass(w, p.to); runDeals(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
         },
     },
     events: { 'media.changed': { summary: 'Outlets, projects or the gallery changed (by record).', data: z.record(z.string(), z.unknown()), reduce: (s, d: Record<string, unknown>) => applyPatch(s, d) } },
     selectors: {
         state: s => s, outlets: s => Object.values(s.outlets), projects: s => Object.values(s.projects), media: s => Object.values(s.media),
-        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null || s.browsing !== null || s.watching !== null || postBusy(s) || dealsBusy(s),
+        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null || s.browsing !== null || s.watching !== null || postBusy(s) || dealsBusy(s) || referralsBusy(s) || (s.localFansFrom !== null && Object.values(s.outlets).some(o => o.fans)),
     },
     hooks: [
         { on: 'clock.advanced', summary: 'Held sales clear as time passes.', react: (c, d: { minutes: number }) => { if (d.minutes <= 0 || !c.read.select<boolean>('media', 'busy')) return []; const to = c.read.select<string>('clock', 'at'); return [op('media.pass', { from: addMinutes(to, -d.minutes), to })]; } },
@@ -236,6 +245,11 @@ export const media: ModuleDef<State> = {
         { name: 'a kind of video', ops: [op('media.shootConcept', { id: 'cook-along', name: 'Cook-along', beats: ['{a} sets out the pans', '{b} tastes'] })], expect: 'ok' },
         { name: 'light counts double', ops: [op('media.shootScoring', { weights: { light: 2, angles: 1 } })], expect: 'ok' },
         { name: 'nothing planned to drop', ops: [op('media.shootDrop', { shoot: 'Morning routine' })], expect: 'not_found' },
+        { name: 'no businesses in this story', ops: [op('media.tag', { business: 'Inkwell', project: 'Tea' })], expect: 'refused' },
+        { name: 'a site from another story', ops: [op('media.serviceList', { name: '@rosebud on FanHub', kind: 'subscription site', owners: ['Mara'], subCents: 999 })], expect: 'ok' },
+        { name: 'nobody uses it', ops: [op('media.use', { action: 'subscribe', service: '@rosebud' })], expect: 'refused' },
+        { name: 'an answer from the other story', setup: [op('actor.create', { name: 'Sam' })], ops: [op('media.serviceReply', { to: 'Sam', text: 'Thanks for subscribing!', service: '@rosebud on FanHub' })], expect: 'ok' },
+        { name: 'locals may find the site', ops: [op('media.localFans', {})], expect: 'ok' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

@@ -138,6 +138,10 @@ MAP = {
     'order.set': ('order@1.0.0', 'order.update', 'yes', 'orders'),
     'business.add': ('business@1.0.0', 'business.add', 'yes', 'businesses'),
     'business.set': ('business@1.0.0', 'business.update', 'yes', 'businesses'),
+    'business.tag': ('media@1.0.0', 'media.tag', 'yes', 'services'),
+    'service.list': ('media@1.0.0', 'media.serviceList', 'no', 'services'),
+    'service.use': ('media@1.0.0', 'media.use', 'yes', 'services'),
+    'service.reply': ('media@1.0.0', 'media.serviceReply', 'no', 'services'),
     'business.buy': ('business@1.0.0', 'business.buy', 'yes', 'businesses'),
     'gear.define': ('gear@1.0.0', 'gear.define', 'no', 'gear'),
     'gear.fit': ('gear@1.0.0', 'gear.fit', 'no', 'gear'),
@@ -280,6 +284,8 @@ MAP = {
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
+    'business.tag': 'a media command: the tag lives with the comment, message or release, and the people it reaches with the media; the business module only counts those who came (business@1.1.0 business.referred: perks unlock, the client gets a text)',
+    'service.list': 'the story a listing came from is a field (chat), not v1\'s hidden _chat',
     'place.add': 'v2 ids are the engine\'s (no id field); opening hours are the hours module\'s (hours.set, parity family hours)',
     'place.set': 'opening hours are the hours module\'s (hours.set, parity family hours)',
     'door.set': 'the place is always named (v1 fell back to the scene\'s)',

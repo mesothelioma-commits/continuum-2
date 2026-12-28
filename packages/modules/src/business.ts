@@ -177,3 +177,39 @@ export const business: ModuleDef<State> = {
         { name: 'who pays', setup: [op('business.add', { name: 'Inkwell' })], ops: [op('business.buy', { business: 'Inkwell', what: 'a small rose', priceCents: 18000 })], expect: 'refused' },
     ],
 };
+
+/**
+ * 1.1.0: people a business's client sent its way came in (the media module counts them: fans told its name, viewers of
+ * a release that tags it). Each is a referral; a perk tier reached unlocks, and the business texts its client, the way
+ * a shop would (Continuum Next 0.99.160 simulateBusinesses and textClient).
+ */
+export const business110: ModuleDef<State> = {
+    ...business, version: '1.1.0',
+    optional: { ...business.optional, text: '^1.0.0' },
+    commands: {
+        ...business.commands,
+        'business.referred': {
+            summary: 'People the client sent came in (count, at): referrals, and any perk tier reached unlocks with a text to the client (the engine).',
+            schema: 1, payload: z.strictObject({ business: z.string().min(1), count: z.number().int().min(1).max(10000), at: z.string().regex(STAMP) }), permissions: ['system'],
+            plan: (c: Ctx, p: { business: string; count: number; at: string }) => {
+                const old = c.state.businesses[p.business];
+                if (!old) return no('payload.business', `no business ${p.business}`, 'not_found');
+                const b: Business = structuredClone(old);
+                const before = b.referrals;
+                b.referrals += p.count;
+                const proposals: Operation[] = [];
+                for (const tier of b.tiers) {
+                    if (tier.at > before && tier.at <= b.referrals && !b.perks.some(x => x.at === tier.at)) {
+                        b.perks.push({ at: tier.at, text: tier.text, pct: tier.pct, uses: tier.uses ?? 1, unlocked: p.at });
+                        const client = b.client ? c.read.select<{ name: string } | null>('actor', 'get', b.client) : null;
+                        if (client && c.read.has('text')) proposals.push(op('text.add', { from: b.person ? `${b.person} (${b.name})` : b.name, to: client.name, at: p.at,
+                            text: `Hey, ${tier.at} people have booked with me now saying they saw my work on you in your videos. Thank you 🖤 So ${tier.text} is yours, just mention it next time you come in.` }));
+                    }
+                }
+                return { events: [{ type: 'business.changed', data: b }], proposals };
+            },
+        },
+    },
+    examples: [...business.examples, { name: 'only the engine counts referrals', setup: [op('business.add', { name: 'Inkwell' })], ops: [op('business.referred', { business: 'x1', count: 1, at: '2026-01-01T09:00:00' })], expect: 'forbidden' }],
+    migration: { summary: 'Up from 1.0.0: the same businesses; business.referred is new (the media module counts referrals). Down: the same.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+};

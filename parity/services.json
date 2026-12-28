@@ -1,0 +1,1770 @@
+{
+  "family": "services",
+  "ops": [
+    "service.list",
+    "service.use",
+    "service.reply",
+    "business.tag"
+  ],
+  "scenarios": [
+    {
+      "name": "services across stories, and businesses named to fans",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbor",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbor",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "parent": "Harbor",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "parent": "Harbor",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Inkwell Studio",
+            "parent": "Harbor"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Inkwell Studio",
+                "parent": "Harbor"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bakery",
+            "parent": "Harbor"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bakery",
+                "parent": "Harbor"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Flat",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Flat"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Flat"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Mara",
+            "location": "Inkwell Studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Mara"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Mara",
+                "to": "Inkwell Studio"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 10000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 10000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Mara checking",
+            "owner": "Mara",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Mara checking",
+                "owner": "Mara",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Nina Hale",
+            "age": 34,
+            "job": "baker",
+            "home": "Flat",
+            "work": "Bakery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Nina Hale",
+                "age": 34,
+                "job": "baker",
+                "home": "Flat",
+                "work": "Bakery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Theo Marsh",
+            "age": 41,
+            "job": "ferry pilot",
+            "home": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Theo Marsh",
+                "age": 41,
+                "job": "ferry pilot",
+                "home": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Pip Young",
+            "age": 19,
+            "job": "student"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Pip Young",
+                "age": 19,
+                "job": "student"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite",
+            "handle": "@samrobin",
+            "registered": true,
+            "metrics": {
+              "followers": 900,
+              "subscribers": 200
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite",
+                "handle": "@samrobin",
+                "registered": true,
+                "metrics": {
+                  "followers": 900,
+                  "subscribers": 200
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Fansite",
+            "discovery": 200,
+            "subPriceCents": 999
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "discovery": 200,
+                "subPriceCents": 999
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Fansite",
+            "commentRate": 0.05
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "commentRate": 0.05
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Inkwell",
+            "kind": "tattoo studio",
+            "handle": "inkwell.ink",
+            "person": "Mara",
+            "owner": "Mara",
+            "client": "Sam",
+            "place": "Inkwell Studio",
+            "askConvert": 0.9,
+            "viewerRate": 0.05,
+            "tiers": [
+              {
+                "at": 1,
+                "text": "a free touch-up",
+                "pct": 100
+              },
+              {
+                "at": 4,
+                "text": "20% off the next piece",
+                "pct": 20
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "inkwell.ink",
+                "person": "Mara",
+                "owner": "Mara",
+                "client": "Sam",
+                "place": "Inkwell Studio",
+                "askConvert": 0.9,
+                "viewerRate": 0.05,
+                "tiers": [
+                  {
+                    "at": 1,
+                    "text": "a free touch-up",
+                    "pct": 100
+                  },
+                  {
+                    "at": 4,
+                    "text": "20% off the next piece",
+                    "pct": 20
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Corner Bakery",
+            "kind": "bakery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Corner Bakery",
+                "kind": "bakery"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "service.list",
+            "name": "@rosebud on FanHub"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.serviceList",
+              "schema": 1,
+              "payload": {
+                "name": "@rosebud on FanHub"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.list",
+            "name": " "
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceList",
+              "schema": 1,
+              "payload": {
+                "name": " "
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.list",
+            "name": "@rosebud on FanHub",
+            "kind": "subscription site",
+            "owners": [
+              "Ana",
+              "Lee"
+            ],
+            "about": "slow mornings",
+            "subCents": 1299,
+            "ppv": [
+              {
+                "title": "Rain",
+                "cents": 800
+              },
+              {
+                "title": "Sunday",
+                "cents": 1200
+              }
+            ],
+            "menu": {
+              "video": {
+                "min": 3000,
+                "max": 9000
+              }
+            },
+            "stamp": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceList",
+              "schema": 1,
+              "payload": {
+                "name": "@rosebud on FanHub",
+                "kind": "subscription site",
+                "owners": [
+                  "Ana",
+                  "Lee"
+                ],
+                "about": "slow mornings",
+                "subCents": 1299,
+                "ppv": [
+                  {
+                    "title": "Rain",
+                    "cents": 800
+                  },
+                  {
+                    "title": "Sunday",
+                    "cents": 1200
+                  }
+                ],
+                "menu": {
+                  "video": {
+                    "min": 3000,
+                    "max": 9000
+                  }
+                },
+                "stamp": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "services"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.list",
+            "name": "@rosebud on FanHub",
+            "kind": "old listing",
+            "stamp": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceList",
+              "schema": 1,
+              "payload": {
+                "name": "@rosebud on FanHub",
+                "kind": "old listing",
+                "stamp": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "an older listing does not replace a newer one",
+          "expect": "ok",
+          "observe": [
+            "services"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.list",
+            "name": "Fansite",
+            "kind": "ours"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceList",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite",
+                "kind": "ours"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "run here: never listed",
+          "expect": "ok",
+          "observe": [
+            "services"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.list",
+            "name": "Harbor Massage",
+            "kind": "business",
+            "owners": [
+              "Kim"
+            ],
+            "ownersKnown": true,
+            "place": "Harbor"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceList",
+              "schema": 1,
+              "payload": {
+                "name": "Harbor Massage",
+                "kind": "business",
+                "owners": [
+                  "Kim"
+                ],
+                "ownersKnown": true,
+                "place": "Harbor"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "stare",
+            "by": "Sam",
+            "service": "@rosebud"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "stare",
+                "by": "Sam",
+                "service": "@rosebud"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "subscribe",
+            "service": "@rosebud"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "subscribe",
+                "service": "@rosebud"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "subscribe",
+            "by": "Sam",
+            "service": "Nowhere"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "subscribe",
+                "by": "Sam",
+                "service": "Nowhere"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "subscribe",
+            "by": "Sam",
+            "service": "@rosebud"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "subscribe",
+                "by": "Sam",
+                "service": "@rosebud"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "another story's site: paid now",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "buy",
+            "by": "Sam",
+            "service": "@rosebud on fanhub",
+            "item": "rain"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "buy",
+                "by": "Sam",
+                "service": "@rosebud on fanhub",
+                "item": "rain"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "request",
+            "by": "Robin",
+            "service": "@rosebud",
+            "kind": "video",
+            "cents": 5000,
+            "text": "a hello video"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "request",
+                "by": "Robin",
+                "service": "@rosebud",
+                "kind": "video",
+                "cents": 5000,
+                "text": "a hello video"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "paid when delivered",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "tip",
+            "by": "Sam",
+            "service": "@rosebud",
+            "cents": "lots"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "tip",
+                "by": "Sam",
+                "service": "@rosebud",
+                "cents": "lots"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "book",
+            "by": "Sam",
+            "service": "Harbor Massage",
+            "cents": 6000,
+            "text": "Friday at 5?"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "book",
+                "by": "Sam",
+                "service": "Harbor Massage",
+                "cents": 6000,
+                "text": "Friday at 5?"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Harbor Walk",
+            "participants": [
+              "Sam",
+              "Robin"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Harbor Walk",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Harbor Walk",
+            "outlet": "Fansite",
+            "access": "ppv",
+            "priceCents": 900
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Harbor Walk",
+                "outlet": "Fansite",
+                "access": "ppv",
+                "priceCents": 900
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "subscribe",
+            "by": "Mara",
+            "service": "@samrobin on Fansite",
+            "text": "hi neighbours"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "subscribe",
+                "by": "Mara",
+                "service": "@samrobin on Fansite",
+                "text": "hi neighbours"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "run here: a subscriber and a message",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "buy",
+            "by": "Mara",
+            "service": "Fansite",
+            "item": "harbor"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "buy",
+                "by": "Mara",
+                "service": "Fansite",
+                "item": "harbor"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "tip",
+            "by": "Mara",
+            "service": "fansite",
+            "cents": 1500
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "tip",
+                "by": "Mara",
+                "service": "fansite",
+                "cents": 1500
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "tip",
+            "by": "Mara",
+            "service": "fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "tip",
+                "by": "Mara",
+                "service": "fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "request",
+            "by": "Mara",
+            "service": "Fansite",
+            "kind": "videoCall",
+            "cents": 400,
+            "minutes": 200
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "request",
+                "by": "Mara",
+                "service": "Fansite",
+                "kind": "videoCall",
+                "cents": 400,
+                "minutes": 200
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "request",
+            "by": "Mara",
+            "service": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "request",
+                "by": "Mara",
+                "service": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "message",
+            "by": "Mara",
+            "service": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "message",
+                "by": "Mara",
+                "service": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "unsubscribe",
+            "by": "Mara",
+            "service": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "unsubscribe",
+                "by": "Mara",
+                "service": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "book",
+            "by": "Sam",
+            "service": "Inkwell",
+            "cents": 12000,
+            "text": "a small swallow"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "book",
+                "by": "Sam",
+                "service": "Inkwell",
+                "cents": 12000,
+                "text": "a small swallow"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a business owned here: its owner hears of it and is paid",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "message",
+            "by": "Robin",
+            "service": "inkwell.ink",
+            "text": "do you do colour?"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "message",
+                "by": "Robin",
+                "service": "inkwell.ink",
+                "text": "do you do colour?"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a business is found by its name",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "message",
+            "by": "Robin",
+            "service": "inkwell",
+            "text": "do you do colour?"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "message",
+                "by": "Robin",
+                "service": "inkwell",
+                "text": "do you do colour?"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "services",
+            "outlets",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.use",
+            "action": "tip",
+            "by": "Sam",
+            "service": "Corner Bakery",
+            "cents": 500
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.use",
+              "schema": 1,
+              "payload": {
+                "action": "tip",
+                "by": "Sam",
+                "service": "Corner Bakery",
+                "cents": 500
+              }
+            }
+          ],
+          "role": "model",
+          "note": "nobody here owns it",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.reply",
+            "to": "Sam",
+            "text": "Thanks!",
+            "service": "@rosebud"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.serviceReply",
+              "schema": 1,
+              "payload": {
+                "to": "Sam",
+                "text": "Thanks!",
+                "service": "@rosebud"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.reply",
+            "to": " ",
+            "text": "Thanks!",
+            "service": "@rosebud"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceReply",
+              "schema": 1,
+              "payload": {
+                "to": " ",
+                "text": "Thanks!",
+                "service": "@rosebud"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.reply",
+            "to": "Sam",
+            "text": " ",
+            "service": "@rosebud"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceReply",
+              "schema": 1,
+              "payload": {
+                "to": "Sam",
+                "text": " ",
+                "service": "@rosebud"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "service.reply",
+            "to": "Sam",
+            "text": "Welcome aboard!",
+            "service": "@rosebud"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceReply",
+              "schema": 1,
+              "payload": {
+                "to": "Sam",
+                "text": "Welcome aboard!",
+                "service": "@rosebud"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.reply",
+            "to": "Robin",
+            "text": "Your video is ready",
+            "service": "@rosebud on FanHub",
+            "cents": 5000,
+            "kind": "custom video"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceReply",
+              "schema": 1,
+              "payload": {
+                "to": "Robin",
+                "text": "Your video is ready",
+                "service": "@rosebud on FanHub",
+                "cents": 5000,
+                "kind": "custom video"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "service.reply",
+            "to": "Quinn from upstairs",
+            "text": "See you Friday",
+            "service": "Harbor Massage",
+            "cents": 6000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.serviceReply",
+              "schema": 1,
+              "payload": {
+                "to": "Quinn from upstairs",
+                "text": "See you Friday",
+                "service": "Harbor Massage",
+                "cents": 6000
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a name from the other story is kept as written",
+          "expect": "ok",
+          "observe": [
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Nowhere",
+            "project": "Harbor Walk"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Nowhere",
+                "project": "Harbor Walk"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "item": "zz9"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "item": "zz9"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Unposted"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Unposted"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "project": "Unposted"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "project": "Unposted"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "project": "Harbor Walk"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "project": "Harbor Walk"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "named on the release",
+          "expect": "ok",
+          "observe": [
+            "referrals",
+            "businesses",
+            "texts",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "@inkwell.ink",
+            "project": "Harbor Walk"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "@inkwell.ink",
+                "project": "Harbor Walk"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1440
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1440
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "comments come in",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@localFans"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.localFans",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "services"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "item": "c1"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "item": "c1"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a fan asked: told, and decides now",
+          "expect": "ok",
+          "observe": [
+            "referrals",
+            "businesses",
+            "texts",
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "item": "c2"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "item": "c2"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "item": "c3"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "item": "c3"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "item": "c4"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "item": "c4"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "item": "m16"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "item": "m16"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "referrals",
+            "businesses",
+            "texts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Inkwell",
+            "item": "c1"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "item": "c1"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.tag",
+            "business": "Corner Bakery",
+            "item": "c5"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.tag",
+              "schema": 1,
+              "payload": {
+                "business": "Corner Bakery",
+                "item": "c5"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "referrals",
+            "businesses",
+            "texts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 28800
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 28800
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "weeks pass: people go, perks unlock, locals write in",
+          "expect": "ok",
+          "observe": [
+            "referrals",
+            "businesses",
+            "texts",
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 57600
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 57600
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a second perk",
+          "expect": "ok",
+          "observe": [
+            "referrals",
+            "businesses",
+            "texts",
+            "outlets"
+          ]
+        }
+      ]
+    }
+  ]
+}

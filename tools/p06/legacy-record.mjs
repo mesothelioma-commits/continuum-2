@@ -214,7 +214,8 @@ const OBSERVE = {
     outlets: s => Object.fromEntries(Object.values(s.outlets ?? {}).map(({ id: _id, ...o }) => [o.name, { ...o, payoutAccount: o.payoutAccount === null ? null : s.accounts?.[o.payoutAccount]?.name ?? `?${o.payoutAccount}`, receipts: o.receipts.map(x => ({ ...x, project: pt(s, x.project) })),
         ...(o.promos ? { promos: o.promos.map(x => (x.project === undefined ? x : { ...x, project: pt(s, x.project) })) } : {}), ...(o.promoSkipped ? { promoSkipped: o.promoSkipped.map(x => ({ ...x, project: pt(s, x.project) })) } : {}),
         ...(o.adSkipped ? { adSkipped: o.adSkipped.map(x => ({ ...x, project: pt(s, x.project) })) } : {}), ...(o.ads?.account ? { ads: { ...o.ads, account: s.accounts?.[o.ads.account]?.name ?? `?${o.ads.account}` } } : {}),
-        ...(o.comments ? { comments: o.comments.map(x => ({ ...x, project: pt(s, x.project) })) } : {}), ...(o.pastComments ? { pastComments: o.pastComments.map(x => ({ ...x, project: pt(s, x.project) })) } : {}),
+        ...(o.comments ? { comments: o.comments.map(x => ({ ...x, project: pt(s, x.project), ...(x.tags ? { tags: x.tags.map(b => s.businesses?.[b]?.name ?? `?${b}`) } : {}) })) } : {}),
+        ...(o.inbox?.some(x => x.tags || x.local) ? { inbox: o.inbox.map(x => ({ ...x, ...(x.tags ? { tags: x.tags.map(b => s.businesses?.[b]?.name ?? `?${b}`) } : {}), ...(x.local ? { local: s.residents?.[x.local]?.name ?? `?${x.local}` } : {}) })) } : {}), ...(o.pastComments ? { pastComments: o.pastComments.map(x => ({ ...x, project: pt(s, x.project) })) } : {}),
         ...(o.shows ? { shows: o.shows.map(x => ({ ...x, who: x.who.map(w => byName(s.characters, w)) })) } : {}),
         ...(o.fans?.people ? { fans: { ...o.fans, people: Object.fromEntries(Object.entries(o.fans.people).map(([k, v]) => [k, byName(s.characters, v)])) } } : {}) }]).sort()),
     socials: s => s.socials ?? {},
@@ -236,9 +237,13 @@ const OBSERVE = {
             room: x.room ? s.places?.[x.room]?.name ?? `?${x.room}` : null, ...(x.edit ? { edit: { ...x.edit, by: nm(x.edit.by) } } : {}) })).sort((a, b) => `${a.title}|${a.at}`.localeCompare(`${b.title}|${b.at}`));
         return { shoots: list, on: s.shootOn ? s.shoots?.[s.shootOn]?.title ?? `?${s.shootOn}` : null, concepts: s.shootConcepts ?? {}, scoring: s.shootScoring ?? null };
     },
+    services: s => ({ services: s.services ?? {}, uses: s.serviceUses ?? [], localFansFrom: s.localFansFrom ?? null,
+        customers: Object.fromEntries(Object.values(s.businesses ?? {}).filter(b => b.customers?.length).map(b => [b.name, b.customers])) }),
+    referrals: s => Object.fromEntries(Object.values(s.businesses ?? {}).filter(b => b.tags?.length || b.leads?.length).map(b => [b.name, { told: b.told,
+        tags: b.tags.map(x => ({ ...x, outlet: s.outlets?.[x.outlet]?.name ?? `?${x.outlet}`, project: x.project ? pt(s, x.project) : null })), leads: b.leads }])),
     screen: s => { const on = x => (x ? { ...x, outlet: s.outlets?.[x.outlet]?.name ?? `?${x.outlet}`, who: x.who.map(w => byName(s.characters, w)) } : null); return { browsing: on(s.browsing), watching: on(s.watching) }; },
     live: s => (s.live ? { ...s.live, outlet: s.outlets?.[s.live.outlet]?.name ?? `?${s.live.outlet}`, who: s.live.who.map(w => byName(s.characters, w)) } : null),
-    projects: s => Object.fromEntries(Object.values(s.projects ?? {}).map(({ id: _id, ...p }) => [p.title, { ...p, ...(p.sponsor ? { sponsor: s.sponsors?.[s.sponsorDeals?.[p.sponsor]?.sponsor]?.name ?? `?${p.sponsor}` } : {}), ...(p.custom ? { custom: { ...p.custom, outlet: s.outlets?.[p.custom.outlet]?.name ?? `?${p.custom.outlet}` } } : {}), participants: p.participants.map(w => byName(s.characters, w)), ...(p.captured ? { captured: Object.fromEntries(Object.entries(p.captured).map(([k, v]) => [s.characters[k]?.name ?? `?${k}`, v]).sort()) } : {}), deal: p.deal === null ? null : s.deals?.[p.deal]?.title ?? `?${p.deal}`, release: p.release ? { ...p.release, outlet: s.outlets?.[p.release.outlet]?.name ?? `?${p.release.outlet}` } : null }]).sort()),
+    projects: s => Object.fromEntries(Object.values(s.projects ?? {}).map(({ id: _id, ...p }) => [p.title, { ...p, ...(p.sponsor ? { sponsor: s.sponsors?.[s.sponsorDeals?.[p.sponsor]?.sponsor]?.name ?? `?${p.sponsor}` } : {}), ...(p.custom ? { custom: { ...p.custom, outlet: s.outlets?.[p.custom.outlet]?.name ?? `?${p.custom.outlet}` } } : {}), participants: p.participants.map(w => byName(s.characters, w)), ...(p.captured ? { captured: Object.fromEntries(Object.entries(p.captured).map(([k, v]) => [s.characters[k]?.name ?? `?${k}`, v]).sort()) } : {}), deal: p.deal === null ? null : s.deals?.[p.deal]?.title ?? `?${p.deal}`, release: p.release ? { ...p.release, ...(p.release.tags ? { tags: p.release.tags.map(b => s.businesses?.[b]?.name ?? `?${b}`) } : {}), outlet: s.outlets?.[p.release.outlet]?.name ?? `?${p.release.outlet}` } : null }]).sort()),
     cameras: s => {
         const who = x => (x == null ? x : s.characters[x]?.name ?? `?${x}`), pl = x => (x == null ? x : s.places[x]?.name ?? `?${x}`);
         return Object.fromEntries(Object.values(s.cameras ?? {}).map(({ id: _id, ...c }) => [c.name, { ...c, place: pl(c.place), holder: who(c.holder), target: who(c.target), project: c.project === null ? null : s.projects?.[c.project]?.title ?? `?${c.project}`,
@@ -340,6 +345,7 @@ for (const family of files) {
                 : st.legacy.op === '@campaign' ? (s.ruleDefs = structuredClone(st.legacy.rules ?? []), s.capacityWhen = structuredClone(st.legacy.capacity ?? null), s.macroDefs = structuredClone(st.legacy.macros ?? []), { ok: true })
                 : st.legacy.op === '@rules' ? (runRules(s), { ok: true })
                 : st.legacy.op === '@encounters' ? (encounters.encounterPass(s), { ok: true })
+                : st.legacy.op === '@localFans' ? (s.localFansFrom = s.clock.now, { ok: true })
                 : st.legacy.op === '@cameras' ? (mediajs.cameraPass(s), shootjs.shootPass(s, LEGACY_OPS), { ok: true })
                 : applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
             const outcome = r.ok ? { ok: true } : { ok: false, code: r.code, reason: r.reason };

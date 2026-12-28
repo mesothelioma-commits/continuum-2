@@ -21,7 +21,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.1.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
-    { id: 'money', version: '1.1.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.1.0' },
+    { id: 'money', version: '1.1.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.1.0' }, { id: 'gear', version: '1.1.0' },
     { id: 'rules', version: '1.0.0' }, { id: 'voice', version: '1.0.0' }, { id: 'skill', version: '1.0.0' }, { id: 'habit', version: '1.0.0' }, { id: 'notes', version: '1.0.0' }, { id: 'game', version: '1.0.0' },
     { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' }, { id: 'profile', version: '1.0.0' }, { id: 'story', version: '1.0.0' }, { id: 'city', version: '1.0.0' }, { id: 'travel', version: '1.0.0' }, { id: 'floorplan', version: '1.0.0' }, { id: 'hours', version: '1.0.0' }, { id: 'encounter', version: '1.0.0' }, { id: 'media', version: '1.0.0' },
 ];
@@ -237,7 +237,8 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'outlets').map(({ id: _id, seed: _seed, ...o }) => [o['name'], { ...o, payoutAccount: o['payoutAccount'] === null ? null : accts[o['payoutAccount']] ?? `?${o['payoutAccount']}`, receipts: o['receipts'].map((x: any) => ({ ...x, project: ptitle(x.project) })),
                 ...(o['promos'] ? { promos: o['promos'].map((x: any) => (x.project === undefined ? x : { ...x, project: ptitle(x.project) })) } : {}), ...(o['promoSkipped'] ? { promoSkipped: o['promoSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}),
                 ...(o['adSkipped'] ? { adSkipped: o['adSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['ads']?.account ? { ads: { ...o['ads'], account: accts[o['ads'].account] ?? `?${o['ads'].account}` } } : {}),
-                ...(o['comments'] ? { comments: o['comments'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['pastComments'] ? { pastComments: o['pastComments'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}),
+                ...(o['comments'] ? { comments: o['comments'].map((x: any) => ({ ...x, project: ptitle(x.project), ...(x.tags ? { tags: x.tags.map((b: string) => r.select<{ name: string } | null>('business', 'get', b)?.name ?? `?${b}`) } : {}) })) } : {}),
+                ...(o['inbox']?.some((x: any) => x.tags || x.local) ? { inbox: o['inbox'].map((x: any) => ({ ...x, ...(x.tags ? { tags: x.tags.map((b: string) => r.select<{ name: string } | null>('business', 'get', b)?.name ?? `?${b}`) } : {}), ...(x.local ? { local: r.select<{ name: string } | null>('resident', 'get', x.local)?.name ?? `?${x.local}` } : {}) })) } : {}),
                 ...(o['shows'] ? { shows: o['shows'].map((x: any) => ({ ...x, who: x.who.map(aname) })) } : {}),
                 ...(o['fans']?.people ? { fans: { ...o['fans'], people: Object.fromEntries(Object.entries(o['fans'].people).map(([k, v]) => [k, aname(v as string)])) } } : {}) }]).sort());
         },
@@ -273,6 +274,18 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
                 room: x.room ? r.select<{ name: string } | null>('place', 'get', x.room)?.name ?? `?${x.room}` : null, ...(x.edit ? { edit: { ...x.edit, by: aname(x.edit.by) } } : {}) })).sort((a, b) => `${a.title}|${a.at}`.localeCompare(`${b.title}|${b.at}`));
             return { shoots: list, on: st['shootOn'] ? st['shoots'][st['shootOn']]?.title ?? `?${st['shootOn']}` : null, concepts: st['shootConcepts'], scoring: st['shootScoring'] };
         },
+        services: () => {
+            const st = r.select<Record<string, any>>('media', 'state');
+            return { services: st['services'], uses: st['serviceUses'], localFansFrom: st['localFansFrom'],
+                customers: Object.fromEntries(Object.entries(st['bizCustomers'] as Record<string, unknown[]>).filter(([, v]) => v.length).map(([k, v]) => [r.select<{ name: string } | null>('business', 'get', k)?.name ?? `?${k}`, v])) };
+        },
+        referrals: () => {
+            const st = r.select<Record<string, any>>('media', 'state');
+            const on = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
+            const pt = (id: string) => r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`;
+            return Object.fromEntries(Object.entries(st['bizRefs'] as Record<string, any>).filter(([, x]) => x.tags.length || x.leads.length).map(([k, x]) => [r.select<{ name: string } | null>('business', 'get', k)?.name ?? `?${k}`,
+                { told: x.told, tags: x.tags.map((g: any) => ({ ...g, outlet: on(g.outlet), project: g.project ? pt(g.project) : null })), leads: x.leads }]));
+        },
         screen: () => {
             const st = r.select<Record<string, any>>('media', 'state');
             const on = (x: any) => (x ? { ...x, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === x.outlet)?.name ?? `?${x.outlet}`, who: x.who.map(aname) } : null);
@@ -285,7 +298,7 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         projects: () => {
             const oname = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
             const dname = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; name: string }>>('consent', 'deals').find(d => d.id === id)?.name ?? `?${id}`);
-            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, seed: _seed, ...p }) => [p['title'], { ...p, ...(p['sponsor'] ? { sponsor: (() => { const st = r.select<Record<string, any>>('media', 'state'); const d = st['sponsorDeals'][p['sponsor']]; return d ? st['sponsors'][d.sponsor]?.name ?? '?' : `?${p['sponsor']}`; })() } : {}), ...(p['custom'] ? { custom: { ...p['custom'], outlet: oname(p['custom'].outlet) } } : {}), participants: p['participants'].map(aname), ...(p['captured'] ? { captured: Object.fromEntries(Object.entries(p['captured'] as object).map(([k, v]) => [aname(k), v]).sort()) } : {}), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
+            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, seed: _seed, ...p }) => [p['title'], { ...p, ...(p['sponsor'] ? { sponsor: (() => { const st = r.select<Record<string, any>>('media', 'state'); const d = st['sponsorDeals'][p['sponsor']]; return d ? st['sponsors'][d.sponsor]?.name ?? '?' : `?${p['sponsor']}`; })() } : {}), ...(p['custom'] ? { custom: { ...p['custom'], outlet: oname(p['custom'].outlet) } } : {}), participants: p['participants'].map(aname), ...(p['captured'] ? { captured: Object.fromEntries(Object.entries(p['captured'] as object).map(([k, v]) => [aname(k), v]).sort()) } : {}), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], ...(p['release'].tags ? { tags: p['release'].tags.map((b: string) => r.select<{ name: string } | null>('business', 'get', b)?.name ?? `?${b}`) } : {}), outlet: oname(p['release'].outlet) } : null }]).sort());
         },
         cameras: () => {
             const who = (x: string | null | undefined) => (x == null ? x : aname(x));

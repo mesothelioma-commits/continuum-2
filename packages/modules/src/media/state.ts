@@ -55,7 +55,7 @@ export const Outlet = z.strictObject({
 });
 export type Outlet = z.infer<typeof Outlet>;
 export const Asset = z.strictObject({ kind: z.string(), label: z.string(), at: Time, detail: z.string() });
-export const Release = z.strictObject({ outlet: z.string(), at: Time, access: z.enum(ACCESS), priceCents: z.number().int(), title: z.string() });
+export const Release = z.strictObject({ outlet: z.string(), at: Time, access: z.enum(ACCESS), priceCents: z.number().int(), title: z.string(), tags: z.array(z.string()).optional() });
 export const Project = z.strictObject({
     id: z.string(), title: z.string().min(1).max(120), stage: z.enum(STAGES), kind: z.string(), participants: z.array(z.string()), deal: z.string().nullable(),
     recording: z.boolean(), recordingSince: Time.nullable(), assets: z.array(Asset).max(100), release: Release.nullable(), sales: z.number().int(), grossCents: z.number().int(),
@@ -116,9 +116,17 @@ export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), pro
     kitOffers: z.record(z.string(), z.record(z.string(), z.strictObject({ role: z.enum(['camera', 'audio', 'light']), grade: z.number().int().min(1).max(10) }))),
     kitPending: z.array(z.strictObject({ name: z.string(), owner: z.string(), role: z.enum(['camera', 'audio', 'light']), grade: z.number().int(), cents: z.number().int(), at: Time })),
     sponsors: z.record(z.string(), Sponsor), sponsorDeals: z.record(z.string(), Deal),
+    bizRefs: z.record(z.string(), z.strictObject({ seed: z.string(), told: z.number().int(),
+        tags: z.array(z.strictObject({ at: Time, outlet: z.string(), item: z.string().nullable(), project: z.string().nullable(), views0: z.number(), seen: z.number().int() })),
+        leads: z.array(z.strictObject({ user: z.string().nullable(), goAt: Time, done: z.boolean() })) })),
+    services: z.record(z.string(), z.strictObject({ id: z.string(), name: z.string(), kind: z.string(), owners: z.array(z.string()), ownersKnown: z.boolean(), about: z.string(), place: z.string().nullable(),
+        subCents: z.number().nullable(), ppv: z.array(z.unknown()), menu: z.unknown(), chat: z.string().nullable(), stamp: z.number(), since: Time })),
+    serviceUses: z.array(z.strictObject({ at: Time, service: z.string(), by: z.string(), action: z.string(), text: z.string(), cents: z.number().int().optional(), kind: z.string().optional() })),
+    bizCustomers: z.record(z.string(), z.array(z.strictObject({ at: Time, by: z.string(), action: z.string(), text: z.string(), cents: z.number().int().optional() }))),
+    localFansFrom: Time.nullable(),
     shoots: z.record(z.string(), Shoot), shootOn: z.string().nullable(), shootConcepts: z.record(z.string(), ShootConcept), shootScoring: z.strictObject({ weights: Weights }).nullable(),
     platformDefs: z.record(z.string(), z.record(z.string(), z.unknown())), platformConfig: z.strictObject({ speed: z.number(), fees: z.number(), fans: z.number() }).optional(),
     browsing: z.strictObject({ outlet: z.string(), search: z.string(), page: z.number().int(), at: Time, who: z.array(z.string()) }).nullable(),
     watching: z.strictObject({ outlet: z.string(), video: z.record(z.string(), z.unknown()), who: z.array(z.string()), since: Time, until: Time }).nullable() });
 export type State = z.infer<typeof State>;
-export const INITIAL: State = { outlets: {}, projects: {}, media: {}, kit: {}, cameras: {}, socials: {}, live: null, platformDefs: {}, browsing: null, watching: null, postPlans: {}, postBanks: {}, kitOffers: {}, kitPending: [], sponsors: {}, sponsorDeals: {}, shoots: {}, shootOn: null, shootConcepts: {}, shootScoring: null };
+export const INITIAL: State = { outlets: {}, projects: {}, media: {}, kit: {}, cameras: {}, socials: {}, live: null, platformDefs: {}, browsing: null, watching: null, postPlans: {}, postBanks: {}, kitOffers: {}, kitPending: [], sponsors: {}, sponsorDeals: {}, bizRefs: {}, services: {}, serviceUses: [], bizCustomers: {}, localFansFrom: null, shoots: {}, shootOn: null, shootConcepts: {}, shootScoring: null };

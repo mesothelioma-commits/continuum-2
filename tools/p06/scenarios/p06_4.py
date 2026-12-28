@@ -1325,4 +1325,84 @@ shoot_ = [
     ]},
 ]
 family('shoot', ['shoot.plan', 'shoot.start', 'shoot.beat', 'shoot.mark', 'shoot.retake', 'shoot.ooc', 'shoot.offscript', 'shoot.wrap', 'shoot.edit', 'shoot.concept', 'shoot.scoring', 'shoot.drop'], shoot_)
+
+def biz_(name, src='user', **kw):
+    ex = split(kw)
+    return S(L('business.add', name=name, **kw), [V('business.add', {'name': name, **kw})], src=src, **ex)
+def localfans_(**kw):
+    """What v1 does when a chat begins (localFansFrom: residents may find its sites from then on); v2: media.localFans."""
+    return S({'op': '@localFans'}, [V('media.localFans', {})], src='user', **kw)
+SV = ['services', 'outlets', 'texts', 'accounts']
+RF = ['referrals', 'businesses', 'texts']
+services_ = [
+    {'name': 'services across stories, and businesses named to fans', 'steps': [
+        place('Harbor', kind='district'), place('Flat', 'Harbor', kind='apartment'), place('Inkwell Studio', 'Harbor'), place('Bakery', 'Harbor'),
+        cadd('Sam', location='Flat', player=True), cadd('Robin', location='Flat'), cadd('Mara', location='Inkwell Studio'),
+        gx('account.add', 'money.account', name='Checking', owner='Sam', cents=10000, expect='ok'),
+        gx('account.add', 'money.account', name='Mara checking', owner='Mara', cents=0, expect='ok'),
+        pair('resident.add', 'resident.add', name='Nina Hale', age=34, job='baker', home='Flat', work='Bakery', expect='ok'),
+        pair('resident.add', 'resident.add', name='Theo Marsh', age=41, job='ferry pilot', home='Flat', expect='ok'),
+        pair('resident.add', 'resident.add', name='Pip Young', age=19, job='student', expect='ok'),
+        M('outlet.add', 'media.outlet', name='Fansite', handle='@samrobin', registered=True, metrics={'followers': 900, 'subscribers': 200}, expect='ok'),
+        M('audience.config', 'media.audience', outlet='Fansite', discovery=200, subPriceCents=999, expect='ok'),
+        M('fans.config', 'media.fans', outlet='Fansite', commentRate=0.05, expect='ok'),
+        biz_('Inkwell', kind='tattoo studio', handle='inkwell.ink', person='Mara', owner='Mara', client='Sam', place='Inkwell Studio', askConvert=0.9, viewerRate=0.05,
+             tiers=[{'at': 1, 'text': 'a free touch-up', 'pct': 100}, {'at': 4, 'text': '20% off the next piece', 'pct': 20}], expect='ok'),
+        biz_('Corner Bakery', kind='bakery', expect='ok'),
+        M('service.list', 'media.serviceList', src='model', name='@rosebud on FanHub', expect='refused'),
+        M('service.list', 'media.serviceList', name=' ', expect='refused'),
+        M('service.list', 'media.serviceList', name='@rosebud on FanHub', kind='subscription site', owners=['Ana', 'Lee'], about='slow mornings', subCents=1299,
+          ppv=[{'title': 'Rain', 'cents': 800}, {'title': 'Sunday', 'cents': 1200}], menu={'video': {'min': 3000, 'max': 9000}}, stamp=5, expect='ok', observe=['services']),
+        M('service.list', 'media.serviceList', name='@rosebud on FanHub', kind='old listing', stamp=2, expect='ok', observe=['services'], note='an older listing does not replace a newer one'),
+        M('service.list', 'media.serviceList', name='Fansite', kind='ours', expect='ok', observe=['services'], note='run here: never listed'),
+        M('service.list', 'media.serviceList', name='Harbor Massage', kind='business', owners=['Kim'], ownersKnown=True, place='Harbor', expect='ok'),
+        M('service.use', 'media.use', src='model', action='stare', by='Sam', service='@rosebud', expect='refused'),
+        M('service.use', 'media.use', src='model', action='subscribe', service='@rosebud', expect='refused'),
+        M('service.use', 'media.use', src='model', action='subscribe', by='Sam', service='Nowhere', expect='refused'),
+        M('service.use', 'media.use', src='model', action='subscribe', by='Sam', service='@rosebud', expect='ok', observe=SV, note='another story\'s site: paid now'),
+        M('service.use', 'media.use', src='model', action='buy', by='Sam', service='@rosebud on fanhub', item='rain', expect='ok', observe=SV),
+        M('service.use', 'media.use', src='model', action='request', by='Robin', service='@rosebud', kind='video', cents=5000, text='a hello video', expect='ok', observe=SV, note='paid when delivered'),
+        M('service.use', 'media.use', src='model', action='tip', by='Sam', service='@rosebud', cents='lots', expect='refused'),
+        M('service.use', 'media.use', src='model', action='book', by='Sam', service='Harbor Massage', cents=6000, text='Friday at 5?', expect='ok', observe=SV),
+        M('project.add', 'media.project', src='model', title='Harbor Walk', participants=['Sam', 'Robin'], expect='ok'),
+        M('project.release', 'media.release', src='model', project='Harbor Walk', outlet='Fansite', access='ppv', priceCents=900, expect='ok'),
+        M('service.use', 'media.use', src='model', action='subscribe', by='Mara', service='@samrobin on Fansite', text='hi neighbours', expect='ok', observe=SV, note='run here: a subscriber and a message'),
+        M('service.use', 'media.use', src='model', action='buy', by='Mara', service='Fansite', item='harbor', expect='ok', observe=SV),
+        M('service.use', 'media.use', src='model', action='tip', by='Mara', service='fansite', cents=1500, expect='ok', observe=SV),
+        M('service.use', 'media.use', src='model', action='tip', by='Mara', service='fansite', expect='refused'),
+        M('service.use', 'media.use', src='model', action='request', by='Mara', service='Fansite', kind='videoCall', cents=400, minutes=200, expect='ok', observe=SV),
+        M('service.use', 'media.use', src='model', action='request', by='Mara', service='Fansite', expect='refused'),
+        M('service.use', 'media.use', src='model', action='message', by='Mara', service='Fansite', expect='refused'),
+        M('service.use', 'media.use', src='model', action='unsubscribe', by='Mara', service='Fansite', expect='ok', observe=['outlets']),
+        M('service.use', 'media.use', src='model', action='book', by='Sam', service='Inkwell', cents=12000, text='a small swallow', expect='ok', observe=SV, note='a business owned here: its owner hears of it and is paid'),
+        M('service.use', 'media.use', src='model', action='message', by='Robin', service='inkwell.ink', text='do you do colour?', expect='refused', note='a business is found by its name'),
+        M('service.use', 'media.use', src='model', action='message', by='Robin', service='inkwell', text='do you do colour?', expect='ok', observe=SV),
+        M('service.use', 'media.use', src='model', action='tip', by='Sam', service='Corner Bakery', cents=500, expect='refused', note='nobody here owns it'),
+        M('service.reply', 'media.serviceReply', src='model', to='Sam', text='Thanks!', service='@rosebud', expect='refused'),
+        M('service.reply', 'media.serviceReply', to=' ', text='Thanks!', service='@rosebud', expect='refused'),
+        M('service.reply', 'media.serviceReply', to='Sam', text=' ', service='@rosebud', expect='refused'),
+        M('service.reply', 'media.serviceReply', to='Sam', text='Welcome aboard!', service='@rosebud', expect='ok', observe=['texts', 'accounts']),
+        M('service.reply', 'media.serviceReply', to='Robin', text='Your video is ready', service='@rosebud on FanHub', cents=5000, kind='custom video', expect='ok', observe=['texts', 'accounts']),
+        M('service.reply', 'media.serviceReply', to='Quinn from upstairs', text='See you Friday', service='Harbor Massage', cents=6000, expect='ok', observe=['texts', 'accounts'], note='a name from the other story is kept as written'),
+        M('business.tag', 'media.tag', src='model', business='Nowhere', project='Harbor Walk', expect='refused'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', expect='refused'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', item='zz9', expect='refused'),
+        M('project.add', 'media.project', src='model', title='Unposted', expect='ok'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', project='Unposted', expect='refused'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', project='Harbor Walk', expect='ok', observe=RF + ['projects'], note='named on the release'),
+        M('business.tag', 'media.tag', src='model', business='@inkwell.ink', project='Harbor Walk', expect='refused'),
+        adv(60 * 24, expect='ok', observe=['outlets'], note='comments come in'),
+        localfans_(expect='ok', observe=['services']),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', item='c1', expect='ok', observe=RF + ['outlets'], note='a fan asked: told, and decides now'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', item='c2', expect='ok'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', item='c3', expect='ok'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', item='c4', expect='ok'),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', item='m16', expect='ok', observe=RF),
+        M('business.tag', 'media.tag', src='model', business='Inkwell', item='c1', expect='refused'),
+        M('business.tag', 'media.tag', src='model', business='Corner Bakery', item='c5', expect='ok', observe=RF),
+        adv(60 * 24 * 20, expect='ok', observe=RF + ['outlets', 'accounts'], note='weeks pass: people go, perks unlock, locals write in'),
+        adv(60 * 24 * 40, expect='ok', observe=RF + ['outlets'], note='a second perk'),
+    ]},
+]
+family('services', ['service.list', 'service.use', 'service.reply', 'business.tag'], services_)
 print('ok people')
