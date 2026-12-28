@@ -881,10 +881,15 @@
           "id": "P09.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Two campaigns share a public closure while its private cause stays private",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P09/P09.5.md",
+            "evidence/P09/P09.5-tests.txt",
+            "evidence/P09/P09.5-mutants.txt",
+            "evidence/P09/P09.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "0ae732041d7826a23470d1010695a31d243c2bbe"
         }
       ],
       "rollback": "Pause world workers and replay from last consistent watermark"
