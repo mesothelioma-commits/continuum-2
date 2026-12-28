@@ -1,0 +1,28 @@
+commit d7c2e0ed977108cd55903bf08907c9870374fdd6, reference 67383a69bcd762fcce3e435f8f2b3c081781d5ff
+audience: 1 scenarios, 39 steps, 3 legacy operations
+autopilot: 1 scenarios, 18 steps, 1 legacy operations
+cameras: 1 scenarios, 44 steps, 1 legacy operations
+characters: 3 scenarios, 46 steps, 5 legacy operations
+encounters: 1 scenarios, 41 steps, 2 legacy operations
+fans: 1 scenarios, 74 steps, 16 legacy operations
+gallery: 1 scenarios, 41 steps, 6 legacy operations
+goals: 1 scenarios, 35 steps, 3 legacy operations
+hours: 1 scenarios, 22 steps, 1 legacy operations
+marketing: 1 scenarios, 56 steps, 7 legacy operations
+outlets: 1 scenarios, 59 steps, 10 legacy operations
+personality: 1 scenarios, 34 steps, 7 legacy operations
+plans: 1 scenarios, 23 steps, 1 legacy operations
+platforms: 1 scenarios, 62 steps, 9 legacy operations
+postplan: 1 scenarios, 33 steps, 2 legacy operations
+profiles: 1 scenarios, 42 steps, 11 legacy operations
+residents: 1 scenarios, 31 steps, 5 legacy operations
+rules: 3 scenarios, 53 steps, 3 legacy operations
+services: 1 scenarios, 69 steps, 4 legacy operations
+shoot: 1 scenarios, 84 steps, 12 legacy operations
+skills: 1 scenarios, 33 steps, 6 legacy operations
+sponsors: 1 scenarios, 61 steps, 8 legacy operations
+stories: 2 scenarios, 41 steps, 3 legacy operations
+travel: 2 scenarios, 47 steps, 2 legacy operations
+words: 1 scenarios, 31 steps, 5 legacy operations
+world: 2 scenarios, 29 steps, 4 legacy operations
+legacy-record: 0 problems

@@ -1,0 +1,13 @@
+Planted bugs for P06.4 (tools/p05/mutants.py, Node 24.24.0: each run applies one bug, runs the whole suite and restores the file).
+
+commit add3b1308fe8e4611dc8b9cebc0ada60c4e81d27
+CAUGHT  a referral perk unlocks without the text to its client
+    by: P06 parity: services matches the legacy engine step by step
+MISSED  a release tag counts views from before it
+    (no test failed: the scenario tagged the release before anyone had watched it, so earlier views were 0 either way)
+
+commit bd138168ffaaaa6e753f377fa7d94aacf7090252 (the services scenario now tags the release after a day of views)
+CAUGHT  a release tag counts views from before it
+    by: P06 parity: services matches the legacy engine step by step
+
+2/2 caught at bd138168ffaaaa6e753f377fa7d94aacf7090252.

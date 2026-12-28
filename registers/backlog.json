@@ -609,10 +609,15 @@
           "id": "P06.4",
           "action": "Implement creator systems, media references, objectives, habits, skills, games and remaining packs",
           "accept": "every operation has a test route",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P06/P06.4.md",
+            "evidence/P06/P06.4-tests.txt",
+            "evidence/P06/P06.4-legacy.txt",
+            "evidence/P06/P06.4-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "d7c2e0ed977108cd55903bf08907c9870374fdd6"
         },
         {
           "id": "P06.5",

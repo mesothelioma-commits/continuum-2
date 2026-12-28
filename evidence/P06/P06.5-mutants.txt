@@ -1,0 +1,9 @@
+Planted bugs for P06.5 (tools/p05/mutants.py, Node 24.24.0: each run applies one bug, runs the whole suite and restores the file).
+
+commit add3b1308fe8e4611dc8b9cebc0ada60c4e81d27
+CAUGHT  a put-away cup is set down
+    by: P06 parity: timepass matches the legacy engine step by step
+CAUGHT  a mission is dropped for age
+    by: P06 parity: timepass matches the legacy engine step by step
+
+2/2 caught.
