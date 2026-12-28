@@ -793,6 +793,44 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the engine drops gear → forbidden
 - only the engine ages gear → forbidden
 
+## goal 1.0.0
+
+What people want, and what they did off-screen (with what anyone can see afterwards).
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0, scene ^1.0.0
+- Works with: item ^2.0.0, money ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: goals
+- Selectors: state, goals, away
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `goal.set` | 1 | owner, player, system, model | Set or change a goal (goal: its id or title; or who and title for a new one): kind, motive, priority 1–5, deadline, at (an appointment's time), needs (cents, minutes, place, items, with, buys, visible, private), alternatives, auto (the world or a hand only), abandonIf, status (open, done, abandoned, postponed) and why. The story never sets the player's character's goals. |
+| `goal.offscreen` | 1 | owner, player, system | Something someone did off-screen (from–to): what, where, with whom, what it cost (checked against their own accounts), what they bought (they carry it back) or changed into, what anyone can see afterwards, private. Never the player's character, someone in the scene now, or someone busy then. |
+| `goal.reveal` | 1 | owner, player, system, model | Someone is told (or finds out) what happened off-screen (entry: its id; or who: their latest time away): they know it all from now on (to: who learns it; the player's character if not said). |
+
+- `goal.set` payload: `{"type":"object","properties":{"goal":{"type":"string","maxLength":200},"who":{"type":"string","minLength":1,"maxLength":120},"title":{"type":"string","maxLength":4000},"kind":{"type":"string","maxLength":40},"motive":{"type":"string","maxLength":4000},"priority":{"type":"number"},"deadline":{"type":"string","maxLength":40},"at":{"type":"string","maxLength":40},"needs":{"type":"object","properties":{"cents":{"type":"number"},"minutes":{"type":"number"},"place":{"type":"string","maxLength":200},"items":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"with":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"buys":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"visible":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"private":{"type":"boolean"}},"additionalProperties":false},"alternatives":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"title":{"type":"string","maxLength":4000},"needs":{"type":"object","properties":{"cents":{"type":"number"},"minutes":{"type":"number"},"place":{"type":"string","maxLength":200},"items":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"with":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"buys":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"visible":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"private":{"type":"boolean"}},"additionalProperties":false}},"required":["title"],"additionalProperties":false}},"auto":{"type":"boolean"},"abandonIf":{"anyOf":[{"type":"boolean","const":false},{"type":"object","properties":{"after":{"type":"string","maxLength":40},"text":{"type":"string","maxLength":4000}},"additionalProperties":false}]},"status":{"type":"string","maxLength":40},"why":{"type":"string","maxLength":4000}},"additionalProperties":false}`
+- `goal.offscreen` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","maxLength":40},"to":{"type":"string","maxLength":40},"what":{"type":"string","maxLength":4000},"where":{"type":"string","maxLength":200},"with":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"cents":{"type":"number"},"buys":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"wears":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"visible":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"private":{"type":"boolean"},"goal":{"type":"string","maxLength":200}},"required":["who","from","to","what"],"additionalProperties":false}`
+- `goal.reveal` payload: `{"type":"object","properties":{"entry":{"type":"string","maxLength":80},"who":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `goal.set` | A goal is as given. |
+| `goal.away` | An off-screen entry is as given (new, or someone learned it). |
+
+- `goal.set` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":160},"kind":{"type":"string","enum":["ambition","need","promise","appointment","social","money","project","contact"]},"priority":{"type":"integer","minimum":1,"maximum":5},"status":{"type":"string","enum":["open","done","abandoned"]},"at":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"history":{"maxItems":100,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string"},"to":{"type":"string"},"why":{"type":"string"}},"required":["at","from","to","why"],"additionalProperties":false}},"motive":{"type":"string","maxLength":200},"deadline":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"needs":{"type":"object","properties":{"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"minutes":{"type":"integer","minimum":5,"maximum":1440},"place":{"type":"string"},"items":{"maxItems":8,"type":"array","items":{"type":"string"}},"with":{"maxItems":8,"type":"array","items":{"type":"string"}},"buys":{"maxItems":8,"type":"array","items":{"type":"string"}},"visible":{"maxItems":6,"type":"array","items":{"type":"string"}},"private":{"type":"boolean","const":true}},"additionalProperties":false},"alternatives":{"maxItems":4,"type":"array","items":{"type":"object","properties":{"title":{"type":"string","maxLength":160},"needs":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}},"required":["title","needs"],"additionalProperties":false}},"auto":{"type":"boolean"},"abandonIf":{"anyOf":[{"type":"object","properties":{"after":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"text":{"type":"string","maxLength":160}},"required":["after","text"],"additionalProperties":false},{"type":"null"}]},"lastWhy":{"type":"string","maxLength":200},"postponed":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["id","who","title","kind","priority","status","at","history"],"additionalProperties":false}`
+- `goal.away` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"what":{"type":"string","maxLength":160},"where":{"type":["string","null"]},"with":{"maxItems":8,"type":"array","items":{"type":"string"}},"cents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"account":{"type":"string"},"items":{"type":"array","items":{"type":"string"}},"wears":{"type":"array","items":{"type":"string"}},"visible":{"maxItems":6,"type":"array","items":{"type":"string"}},"private":{"type":"boolean"},"knownBy":{"type":"array","items":{"type":"string"}},"goal":{"type":"string"}},"required":["id","who","from","to","what","where","with","visible","private","knownBy"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin wants to open a bakery → ok
+- the player's goals are the player's → refused
+- Robin went to the market off-screen → ok
+- not the story's to write → forbidden
+- Robin tells Sam → ok
+
 ## habit 1.0.0
 
 What people do most weeks, and when they did it; a time skip counts as ordinary life.
@@ -2081,6 +2119,55 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - their first kiss → ok
 - taken back out → ok
 
+## resident 1.0.0
+
+The people who live in the world, in the scene or not, and the general population they are met from.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.1.0, clock ^2.0.0, place ^1.2.0
+- Works with: person ^1.0.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: residents
+- Selectors: state, all, get, forName
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `resident.add` | 1 | owner, player, system, model | Someone who lives in the world: name, age, about, looks, manner, job, home, work, routine (days "mon-fri", from–to "09:00", place, doing) and ties. The story adds people it introduces who could be met again. |
+| `resident.update` | 1 | owner, player, system, model | Change a resident: name and any field. The story may not change their routine, ties or profile (about). |
+| `resident.note` | 1 | owner, player, system, model | Something noticeable that happened to or about a resident: they remember it, and so does the world (from: another story, with its time). |
+| `resident.population` | 1 | owner, system | How many people live in the city beyond the named residents (0–10,000,000), and the seed they come from. By the world or by hand. |
+| `resident.meet` | 1 | owner, system | Someone from the population is met and becomes a resident: n, which stranger (the next not yet met if not given); as, what was seen of them before ("the barista at the cafe"); name, if the story already named them. By the world or by hand. |
+| `resident.walkIn` | 1 | system | A resident walked into the scene as someone new: they start with the record's looks and who they are (the engine). |
+
+- `resident.add` payload: `{"type":"object","properties":{"name":{"type":"string","maxLength":400},"inWorld":{"type":"boolean"},"about":{"type":"string","maxLength":4000},"look":{"type":"string","maxLength":4000},"manner":{"type":"string","maxLength":4000},"job":{"type":"string","maxLength":4000},"age":{"type":"number"},"home":{"type":"string","maxLength":200},"work":{"type":"string","maxLength":200},"routine":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"days":{"type":"string","maxLength":80},"from":{"type":"string","maxLength":10},"to":{"type":"string","maxLength":10},"place":{"type":"string","maxLength":200},"doing":{"type":"string","maxLength":400}},"required":["from","to"],"additionalProperties":false}},"ties":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":400},"text":{"type":"string","maxLength":1000}},"required":["to","text"],"additionalProperties":false}}},"required":["name"],"additionalProperties":false}`
+- `resident.update` payload: `{"type":"object","properties":{"resident":{"type":"string","minLength":1,"maxLength":200},"name":{"type":"string","maxLength":400},"about":{"type":"string","maxLength":4000},"look":{"type":"string","maxLength":4000},"manner":{"type":"string","maxLength":4000},"job":{"type":"string","maxLength":4000},"age":{"type":"number"},"home":{"type":"string","maxLength":200},"work":{"type":"string","maxLength":200},"routine":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"days":{"type":"string","maxLength":80},"from":{"type":"string","maxLength":10},"to":{"type":"string","maxLength":10},"place":{"type":"string","maxLength":200},"doing":{"type":"string","maxLength":400}},"required":["from","to"],"additionalProperties":false}},"ties":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":400},"text":{"type":"string","maxLength":1000}},"required":["to","text"],"additionalProperties":false}}},"required":["resident"],"additionalProperties":false}`
+- `resident.note` payload: `{"type":"object","properties":{"resident":{"type":"string","minLength":1,"maxLength":200},"text":{"type":"string","maxLength":4000},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","maxLength":120}},"required":["resident","text"],"additionalProperties":false}`
+- `resident.population` payload: `{"type":"object","properties":{"count":{"type":"number"},"seed":{"type":"string","maxLength":120}},"required":["count"],"additionalProperties":false}`
+- `resident.meet` payload: `{"type":"object","properties":{"n":{"type":"number"},"name":{"type":"string","maxLength":400},"as":{"type":"string","maxLength":4000}},"additionalProperties":false}`
+- `resident.walkIn` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1}},"required":["actor"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `resident.set` | A resident's record is as given. |
+| `resident.populated` | The population is as given. |
+
+- `resident.set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":80},"age":{"anyOf":[{"type":"integer","minimum":0,"maximum":120},{"type":"null"}]},"about":{"type":"string","maxLength":500},"look":{"type":"string","maxLength":200},"manner":{"type":"string","maxLength":200},"job":{"type":"string","maxLength":120},"home":{"type":["string","null"]},"work":{"type":["string","null"]},"routine":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"days":{"maxItems":7,"type":"array","items":{"type":"integer","minimum":0,"maximum":6}},"from":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"to":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"place":{"type":["string","null"]},"doing":{"type":"string","maxLength":80}},"required":["days","from","to","place","doing"],"additionalProperties":false}},"ties":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":80},"text":{"type":"string","maxLength":160}},"required":["to","text"],"additionalProperties":false}},"notes":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"text":{"type":"string","maxLength":300},"from":{"type":"string","maxLength":120}},"required":["at","text"],"additionalProperties":false}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"inWorld":{"type":"boolean","const":true},"story":{"type":"boolean","const":true},"from":{"type":"object","properties":{"population":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["population"],"additionalProperties":false}},"required":["id","name","age","about","look","manner","job","home","work","routine","ties","notes","at"],"additionalProperties":false}`
+- `resident.populated` data: `{"type":"object","properties":{"count":{"type":"integer","minimum":0,"maximum":10000000},"seed":{"type":"string","maxLength":120},"met":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"required":["count","seed","met"],"additionalProperties":false}`
+
+- Hook on `actor.created`: A resident who walks into the scene keeps their record's looks and who they are.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Nina lives in the world → ok
+- routine times look like 09:00 → refused
+- the story may not rewrite a routine → refused
+- something happened to Nina → ok
+- a city of thousands → ok
+- the barista, met → ok
+- the story adds residents, not strangers from the count → forbidden
+- only the engine walks a resident in → forbidden
+
 ## rules 1.0.0
 
 A campaign's rules: when a condition holds, do something once; while it holds, tell the story something. And when someone cannot give a sober yes.
@@ -2467,6 +2554,66 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - they stop → ok
 - only the engine ends what has run out → forbidden
 - only the engine settles a turn → forbidden
+
+## trait 1.0.0
+
+Who someone is, as it changes slowly: traits in groups, core and learned personality, and drives.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state, traitsOf, drivesOf
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `trait.set` | 1 | owner, player, system, model | A trait in a group (Traits if not said): its value, whether others know it (shared), words that bring it up, and the body area where it shows (zone: by the campaign or by hand). |
+| `trait.remove` | 1 | owner, player, system | Take a trait out of its group. |
+| `trait.core` | 1 | owner, player, system | A core trait (changed later only through review): its words, or remove: true. By the world or by hand. |
+| `trait.rules` | 1 | owner, player, system | How much evidence a lasting change takes: threshold pieces, on days separate days, within window days (1–365 each). By the world or by hand. |
+| `trait.evidence` | 1 | owner, player, system, model | Someone acted more (dir 1) or less (dir -1) a certain way. A learned trait moves after enough of it; a core trait waits for review. |
+| `trait.drive` | 1 | owner, player, system | A drive (what pulls at someone): its name, level (0–100, 30 if new), how much it grows an hour (-20–20), the floor it never falls below, and what they do about it. remove: true takes it out. By the campaign or by hand. |
+| `trait.shift` | 1 | owner, player, system, model | A drive is fed (negative delta) or stirred up (positive) by what happened, never below its floor; the story moves one at most 50 at a time. |
+| `trait.pass` | 1 | system | Time passes: drives grow or fade toward their limits (the engine, when the clock moves). |
+
+- `trait.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"group":{"type":"string","maxLength":400},"name":{"type":"string","maxLength":400},"value":{"type":"string","maxLength":4000},"keys":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"zone":{"type":"string","maxLength":40},"shared":{"type":"boolean"}},"required":["who","name","value"],"additionalProperties":false}`
+- `trait.remove` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"group":{"type":"string","maxLength":400},"name":{"type":"string","maxLength":400}},"required":["who","group","name"],"additionalProperties":false}`
+- `trait.core` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"trait":{"type":"string","maxLength":400},"text":{"type":"string","maxLength":4000},"remove":{"type":"boolean"}},"required":["who","trait"],"additionalProperties":false}`
+- `trait.rules` payload: `{"type":"object","properties":{"threshold":{"type":"number"},"days":{"type":"number"},"window":{"type":"number"}},"additionalProperties":false}`
+- `trait.evidence` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"trait":{"type":"string","maxLength":400},"dir":{"type":"number"},"why":{"type":"string","maxLength":4000}},"required":["who","trait"],"additionalProperties":false}`
+- `trait.drive` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"drive":{"type":"string","maxLength":200},"name":{"type":"string","maxLength":200},"remove":{"type":"boolean"},"level":{"type":"number"},"grow":{"type":"number"},"floor":{"type":"number"},"act":{"type":"string","maxLength":4000}},"required":["who"],"additionalProperties":false}`
+- `trait.shift` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"drive":{"type":"string","maxLength":200},"delta":{"type":"number"},"why":{"type":"string","maxLength":4000}},"required":["who","drive","delta"],"additionalProperties":false}`
+- `trait.pass` payload: `{"type":"object","properties":{"minutes":{"type":"integer","minimum":1,"maximum":9007199254740991}},"required":["minutes"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `trait.set` | A trait is as given (null: taken out). |
+| `trait.developed` | Someone's personality is as given. |
+| `trait.rulesSet` | How much evidence a lasting change takes. |
+| `trait.driveSet` | A drive is as given (null: taken out). |
+
+- `trait.set` data: `{"type":"object","properties":{"who":{"type":"string"},"group":{"type":"string"},"name":{"type":"string"},"trait":{"anyOf":[{"type":"object","properties":{"value":{"type":"string","maxLength":200},"shared":{"type":"boolean"},"keys":{"maxItems":30,"type":"array","items":{"type":"string","maxLength":200}},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet"]}},"required":["value","shared"],"additionalProperties":false},{"type":"null"}]}},"required":["who","group","name","trait"],"additionalProperties":false}`
+- `trait.developed` data: `{"type":"object","properties":{"who":{"type":"string"},"dev":{"type":"object","properties":{"core":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","maxLength":160}},"learned":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"level":{"type":"integer","minimum":-3,"maximum":3},"evidence":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"dir":{"anyOf":[{"type":"number","const":1},{"type":"number","const":-1}]},"why":{"type":"string","maxLength":200}},"required":["at","dir","why"],"additionalProperties":false}},"history":{"maxItems":100,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"number"},"to":{"type":"number"},"why":{"type":"string"},"reversal":{"type":"boolean","const":true}},"required":["at","from","to","why"],"additionalProperties":false}}},"required":["level","evidence","history"],"additionalProperties":false}},"review":{"maxItems":100,"type":"array","items":{"type":"object","properties":{"trait":{"type":"string"},"dir":{"anyOf":[{"type":"number","const":1},{"type":"number","const":-1}]},"why":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"n":{"type":"integer","minimum":1,"maximum":9007199254740991}},"required":["trait","dir","why","at","n"],"additionalProperties":false}}},"required":["core","learned","review"],"additionalProperties":false}},"required":["who","dev"],"additionalProperties":false}`
+- `trait.rulesSet` data: `{"type":"object","properties":{"threshold":{"type":"integer","minimum":1,"maximum":365},"days":{"type":"integer","minimum":1,"maximum":365},"window":{"type":"integer","minimum":1,"maximum":365}},"required":["threshold","days","window"],"additionalProperties":false}`
+- `trait.driveSet` data: `{"type":"object","properties":{"who":{"type":"string"},"id":{"type":"string"},"drive":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","maxLength":60},"level":{"type":"number","minimum":0,"maximum":100},"grow":{"type":"number","minimum":-20,"maximum":20},"act":{"type":"string","maxLength":200},"floor":{"type":"number","minimum":0,"maximum":100},"why":{"type":"string","maxLength":200}},"required":["id","name","level","grow","act","floor"],"additionalProperties":false},{"type":"null"}]}},"required":["who","id","drive"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Drives grow or fade with time.
+- Hook on `clock.set`: Drives grow or fade with time.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin likes green tea → ok
+- where a trait shows is not the story's → refused
+- no such trait → not_found
+- a core trait → ok
+- not the story's to set → forbidden
+- evidence of confidence → ok
+- it takes three on two days → ok
+- Robin wants to travel → ok
+- a postcard stirs it up → ok
+- only the engine passes time → forbidden
 
 ## voice 1.0.0
 

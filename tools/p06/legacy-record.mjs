@@ -197,6 +197,16 @@ const OBSERVE = {
     tries: s => (s.taskLog ?? []).map(x => ({ at: x.at, task: x.task, who: x.who === 'shop' ? 'shop' : byName(s.characters, x.who), result: x.result })),
     habits: s => sortJson(Object.values(s.habits ?? {}).map(h => ({ ...Object.fromEntries(Object.entries(h).filter(([k]) => k !== 'id').sort()), who: byName(s.characters, h.who), place: byName(s.places, h.place), log: (s.habitLog?.[h.id] ?? []).map(t => (t.length === 16 ? `${t}:00` : t)) }))), // v1 wrote a skipped habit's time without seconds
     games: s => { const g = s.games?.[s.games.length - 1]; return { last: g ? { ...g, winners: g.winners.map(w => byName(s.characters, w)) } : null, tally: Object.fromEntries(Object.entries(s.gameTally ?? {}).map(([k, n]) => [byName(s.characters, k), n]).sort()) }; },
+    residents: s => sortJson(Object.values(s.residents ?? {}).map(({ id, ...x }) => ({ ...x, home: byName(s.places, x.home), work: byName(s.places, x.work), routine: x.routine.map(y => ({ ...y, place: byName(s.places, y.place) })) }))),
+    population: s => (s.population ? { count: s.population.count, seed: s.population.seed, met: Object.fromEntries(Object.entries(s.population.met ?? {}).map(([n, id]) => [n, byName(s.residents, id)])) } : null),
+    traits: s => Object.fromEntries(Object.entries(s.traits ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    development: s => ({ people: Object.fromEntries(Object.entries(s.development ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()), rules: s.traitRules ?? null }),
+    drives: s => Object.fromEntries(Object.entries(s.drives ?? {}).filter(([, v]) => Object.keys(v).length).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    goals: s => {
+        const needs = n => (n ? { ...n, ...(n.place ? { place: byName(s.places, n.place) } : {}), ...(n.with ? { with: n.with.map(w => byName(s.characters, w)) } : {}) } : n);
+        return sortJson(Object.values(s.goals ?? {}).map(({ id, ...g }) => ({ ...g, who: byName(s.characters, g.who), ...(g.needs ? { needs: needs(g.needs) } : {}), ...(g.alternatives ? { alternatives: g.alternatives.map(a => ({ ...a, needs: needs(a.needs) })) } : {}) })));
+    },
+    away: s => (s.absences ?? []).map(({ id, account, items, wears, ...e }) => ({ ...e, who: byName(s.characters, e.who), where: byName(s.places, e.where), with: e.with.map(w => byName(s.characters, w)), knownBy: e.knownBy.map(w => byName(s.characters, w)) })),
     details: s => Object.fromEntries(Object.values(s.characters).map(c => [c.name, {
         ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, c[k] ?? ''])), profile: c.profile ?? null,
     }]).sort()),

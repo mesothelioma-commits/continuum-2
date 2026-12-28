@@ -29,10 +29,13 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | Skilled jobs that use up gear stats and wear gear (task.define, task.do consumes, wear) | src/state/gear.js TASK_OPS, useUp | skill 1.0.0 (P06.4); wear by miles or days needs a gear command (gear 1.1.0, P08) | done but miles/days wear |
 | Gear in the prompt: news, parts due, low fuel, readiness | src/state/gear.js gearLines | prompt (P08) | open |
 | A model's scene summary that has someone naked ("finds Robin naked") takes their clothes off, as a posture or look does (person.set) | src/state/ops.js scene.set, physical.js undressIfNaked | scene with person (P06.4) | open |
-| A resident walking into the scene keeps their record's looks and who they are | src/state/ops.js char.add residentFor | residents (P06.4) | open |
+| A resident walking into the scene keeps their record's looks and who they are | src/state/ops.js char.add residentFor | resident 1.0.0 (P06.4) | done (the story's own words on arrival win: a recorded difference) |
 | The rule pass after each turn (rules.run for each rule, up to four passes while rules fire, rules.failed for a refused one) and rule notes and closing lines in the prompt (ruleNotes, ruleClosing) | src/rules.js runRules, activeNotes, activeClosing; src/history.js | turn pipeline (P07) | open |
 | Rule conditions on threads, projects, outlets, cast, pack options, scene stage and shoots | src/rules.js test | rules 1.1.0 with those modules (P06.4 media, narrative) | open |
 | A yes given while impaired needs a sober re-check (consent reads rules' capacity: impaired()) | src/state/ops.js deal.respond | consent 1.1.0 (P08) | open |
 | Translating a v1 campaign's rules, capacity and happenings (v1 operations) into v2 operations | src/campaign.js | campaign import (P08) | open |
 | Dealing a hand (draw, hold'em, high card, dice) with the table's button | src/state/games.js dealHand | table button (P10) | open |
 | Voice sheet, narration and the tic check in the prompt and the style monitor | src/state/voice.js voiceLines, narrationLine; src/style.js | turn pipeline (P07) | open |
+| The goal planner: options from free time, money, things, hours and travel, others' consent as questions; runGoals acts on auto goals for people away from the scene in the tick; goal conflicts and abandonIf | src/state/goals.js decide, runGoals, goalConflicts | goal 1.1.0 (P07 with the tick) | open |
+| Where a resident's routine puts them now, and their lines in the prompt | src/state/residents.js routineNow, residentKnown | turn pipeline (P07) | open |
+| Trait, drive, personality and habit lines in the prompt (traits by zone in view, drive strength words, learned levels) | src/state/body.js, bonds.js bondLines, goals.js, life.js habitNow | turn pipeline (P07) | open |

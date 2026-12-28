@@ -1,0 +1,516 @@
+{
+  "family": "goals",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "24b0dc31b5f854a7",
+  "recorded": [
+    {
+      "name": "goals and the off-screen ledger",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "goals": [
+              {
+                "who": "Robin",
+                "title": "open a bakery",
+                "kind": "ambition",
+                "priority": 5,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [],
+                "motive": "her gran's recipes",
+                "deadline": "2026-06-01T23:59:00",
+                "needs": {
+                  "cents": 500000,
+                  "minutes": 5,
+                  "place": "Market",
+                  "with": [
+                    "Ari"
+                  ]
+                },
+                "alternatives": [
+                  {
+                    "title": "sell at the market",
+                    "needs": {
+                      "place": "Market"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "goals": [
+              {
+                "who": "Robin",
+                "title": "open a bakery",
+                "kind": "ambition",
+                "priority": 2,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [],
+                "motive": "her gran's recipes",
+                "deadline": "2026-06-01T23:59:00",
+                "needs": {
+                  "cents": 500000,
+                  "minutes": 5,
+                  "place": "Market",
+                  "with": [
+                    "Ari"
+                  ]
+                },
+                "alternatives": [
+                  {
+                    "title": "sell at the market",
+                    "needs": {
+                      "place": "Market"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The player's character's goals are the player's"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "goals": [
+              {
+                "who": "Robin",
+                "title": "open a bakery",
+                "kind": "ambition",
+                "priority": 2,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [],
+                "motive": "her gran's recipes",
+                "deadline": "2026-06-01T23:59:00",
+                "needs": {
+                  "cents": 500000,
+                  "minutes": 5,
+                  "place": "Market",
+                  "with": [
+                    "Ari"
+                  ]
+                },
+                "alternatives": [
+                  {
+                    "title": "sell at the market",
+                    "needs": {
+                      "place": "Market"
+                    }
+                  }
+                ]
+              },
+              {
+                "who": "Sam",
+                "title": "win the race",
+                "kind": "promise",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The player's character's goals are the player's"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kind must be one of ambition, need, promise, appointment, social, money, project, contact"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "deadline must look like 2026-10-05T18:00"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Only the world or a hand lets the engine act on a goal"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown goal \"nothing\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "goals": [
+              {
+                "who": "Robin",
+                "title": "gym with Ari",
+                "kind": "appointment",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T18:00:00",
+                "history": [],
+                "needs": {
+                  "minutes": 90
+                },
+                "auto": true,
+                "abandonIf": {
+                  "after": "2026-01-02T23:59:00",
+                  "text": "if it rains"
+                }
+              },
+              {
+                "who": "Robin",
+                "title": "open a bakery",
+                "kind": "ambition",
+                "priority": 2,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [],
+                "motive": "her gran's recipes",
+                "deadline": "2026-06-01T23:59:00",
+                "needs": {
+                  "cents": 500000,
+                  "minutes": 5,
+                  "place": "Market",
+                  "with": [
+                    "Ari"
+                  ]
+                },
+                "alternatives": [
+                  {
+                    "title": "sell at the market",
+                    "needs": {
+                      "place": "Market"
+                    }
+                  }
+                ]
+              },
+              {
+                "who": "Sam",
+                "title": "win the race",
+                "kind": "promise",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "goals": [
+              {
+                "who": "Robin",
+                "title": "gym with Ari",
+                "kind": "appointment",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T18:00:00",
+                "history": [],
+                "needs": {
+                  "minutes": 90
+                },
+                "auto": true,
+                "abandonIf": {
+                  "after": "2026-01-02T23:59:00",
+                  "text": "if it rains"
+                }
+              },
+              {
+                "who": "Robin",
+                "title": "open a bakery",
+                "kind": "ambition",
+                "priority": 2,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "from": "open",
+                    "to": "postponed",
+                    "why": "no money yet"
+                  }
+                ],
+                "motive": "her gran's recipes",
+                "deadline": "2026-06-01T23:59:00",
+                "needs": {
+                  "cents": 500000,
+                  "minutes": 5,
+                  "place": "Market",
+                  "with": [
+                    "Ari"
+                  ]
+                },
+                "alternatives": [
+                  {
+                    "title": "sell at the market",
+                    "needs": {
+                      "place": "Market"
+                    }
+                  }
+                ],
+                "lastWhy": "no money yet",
+                "postponed": 1
+              },
+              {
+                "who": "Sam",
+                "title": "win the race",
+                "kind": "promise",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "status must be one of open, done, abandoned, postponed"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "away": [
+              {
+                "who": "Robin",
+                "from": "2026-01-01T10:00:00",
+                "to": "2026-01-01T11:00:00",
+                "what": "went to the market",
+                "where": "Market",
+                "with": [
+                  "Ari"
+                ],
+                "visible": [
+                  "basket of plums (new)"
+                ],
+                "private": false,
+                "knownBy": []
+              }
+            ],
+            "items": [
+              {
+                "name": "basket of plums",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Robin already went to the market (10:00 AM-11:00 AM)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Robin has gym with Ari at 6:00 PM"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The player's character is never off-screen: the player plays them"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Ari is in the scene now"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "to must be after from"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Robin cannot pay 50.00 (not enough in their own accounts)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "away": [
+              {
+                "who": "Robin",
+                "from": "2026-01-01T10:00:00",
+                "to": "2026-01-01T11:00:00",
+                "what": "went to the market",
+                "where": "Market",
+                "with": [
+                  "Ari"
+                ],
+                "visible": [
+                  "basket of plums (new)"
+                ],
+                "private": false,
+                "knownBy": []
+              },
+              {
+                "who": "Robin",
+                "from": "2026-01-01T13:00:00",
+                "to": "2026-01-01T14:00:00",
+                "what": "changed at the gym",
+                "where": "Gym",
+                "with": [],
+                "visible": [],
+                "private": true,
+                "knownBy": []
+              }
+            ],
+            "items": [
+              {
+                "name": "basket of plums",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1
+              },
+              {
+                "name": "Grey coat",
+                "holder": "place:Gym",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "track suit",
+                "holder": "worn:Robin",
+                "owner": "Robin",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"offscreen.add\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nothing off-screen to tell"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "away": [
+              {
+                "who": "Robin",
+                "from": "2026-01-01T10:00:00",
+                "to": "2026-01-01T11:00:00",
+                "what": "went to the market",
+                "where": "Market",
+                "with": [
+                  "Ari"
+                ],
+                "visible": [
+                  "basket of plums (new)"
+                ],
+                "private": false,
+                "knownBy": []
+              },
+              {
+                "who": "Robin",
+                "from": "2026-01-01T13:00:00",
+                "to": "2026-01-01T14:00:00",
+                "what": "changed at the gym",
+                "where": "Gym",
+                "with": [],
+                "visible": [],
+                "private": true,
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "away": [
+              {
+                "who": "Robin",
+                "from": "2026-01-01T10:00:00",
+                "to": "2026-01-01T11:00:00",
+                "what": "went to the market",
+                "where": "Market",
+                "with": [
+                  "Ari"
+                ],
+                "visible": [
+                  "basket of plums (new)"
+                ],
+                "private": false,
+                "knownBy": []
+              },
+              {
+                "who": "Robin",
+                "from": "2026-01-01T13:00:00",
+                "to": "2026-01-01T14:00:00",
+                "what": "changed at the gym",
+                "where": "Gym",
+                "with": [],
+                "visible": [],
+                "private": true,
+                "knownBy": [
+                  "Sam",
+                  "Ari"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown off-screen entry \"nope\""
+        }
+      ]
+    }
+  ]
+}

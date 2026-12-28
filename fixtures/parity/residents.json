@@ -1,0 +1,774 @@
+{
+  "family": "residents",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "a2ebab6f0970a48b",
+  "recorded": [
+    {
+      "name": "residents and the population",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Nina Hale",
+                "age": 34,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [
+                  {
+                    "days": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6
+                    ],
+                    "from": "06:00",
+                    "to": "14:00",
+                    "place": "Bakery",
+                    "doing": "baking"
+                  }
+                ],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Nina Hale",
+                "age": 34,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [
+                  {
+                    "days": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6
+                    ],
+                    "from": "06:00",
+                    "to": "14:00",
+                    "place": "Bakery",
+                    "doing": "baking"
+                  }
+                ],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Resident \"nina hale\" already exists"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "name is required"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "routine times look like \"09:00\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "days must look like \"mon-fri\" or \"sat,sun\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Harbour Lane\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "ties.text is required"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Nina Hale",
+                "age": 34,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [
+                  {
+                    "days": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6
+                    ],
+                    "from": "06:00",
+                    "to": "14:00",
+                    "place": "Bakery",
+                    "doing": "baking"
+                  }
+                ],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              },
+              {
+                "name": "Pim",
+                "age": 120,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Nina Hale",
+                "age": 35,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "head baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [
+                  {
+                    "days": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6
+                    ],
+                    "from": "06:00",
+                    "to": "14:00",
+                    "place": "Bakery",
+                    "doing": "baking"
+                  }
+                ],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              },
+              {
+                "name": "Pim",
+                "age": 120,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A resident's routine, ties and profile are set by the world or by hand"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Nina Hale-Ross",
+                "age": 35,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "head baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              },
+              {
+                "name": "Pim",
+                "age": 120,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown resident \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Nina Hale-Ross",
+                "age": 35,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "head baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Her shop flooded."
+                  }
+                ],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              },
+              {
+                "name": "Pim",
+                "age": 120,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Nina Hale-Ross",
+                "age": 35,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "head baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Her shop flooded."
+                  }
+                ],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              },
+              {
+                "name": "Pim",
+                "age": 120,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "text is required"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown resident \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No population is set (population.set)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "population": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {}
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "count must be 0 to 10000000"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"population.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Bellamy Kettle",
+                "age": 67,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "bartender",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "First seen as the barista at the cafe"
+                  }
+                ],
+                "at": "2026-01-01T09:00:00",
+                "inWorld": true,
+                "from": {
+                  "population": 0
+                }
+              },
+              {
+                "name": "Nina Hale-Ross",
+                "age": 35,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "head baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Her shop flooded."
+                  }
+                ],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              },
+              {
+                "name": "Pim",
+                "age": 120,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ],
+            "population": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {
+                "0": "Bellamy Kettle"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "residents": [
+              {
+                "name": "Bellamy Kettle",
+                "age": 67,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "bartender",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "First seen as the barista at the cafe"
+                  }
+                ],
+                "at": "2026-01-01T09:00:00",
+                "inWorld": true,
+                "from": {
+                  "population": 0
+                }
+              },
+              {
+                "name": "Nina Hale-Ross",
+                "age": 35,
+                "about": "runs the bakery",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "job": "head baker",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Her shop flooded."
+                  }
+                ],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Ola Brandt",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "courier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "story": true
+              },
+              {
+                "name": "Pim",
+                "age": 120,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "name": "Tove",
+                "age": 37,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "mail carrier",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00",
+                "inWorld": true,
+                "from": {
+                  "population": 7
+                }
+              }
+            ],
+            "population": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {
+                "0": "Bellamy Kettle",
+                "7": "Tove"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "population": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {
+                "0": "Bellamy Kettle",
+                "7": "Tove"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "n must be 0 to 39999"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"population.meet\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Nina Hale-Ross": {
+                "posture": "",
+                "appearance": "35. flour on her sleeves.",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "head baker. runs the bakery. Manner: brisk.",
+                "visual": "",
+                "profile": null
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Nina Hale-Ross": {
+                "posture": "",
+                "appearance": "35. flour on her sleeves.",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "head baker. runs the bakery. Manner: brisk.",
+                "visual": "",
+                "profile": null
+              },
+              "Ola Brandt": {
+                "posture": "",
+                "appearance": "in a hi-vis vest",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "courier.",
+                "visual": "",
+                "profile": null
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

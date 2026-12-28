@@ -1,0 +1,679 @@
+{
+  "module": "trait",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "trait",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin likes green tea",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "group": "Likes",
+            "name": "tea",
+            "value": "green tea, no sugar",
+            "keys": [
+              "tea"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "trait.set",
+            "data": {
+              "who": "trait-1",
+              "group": "Likes",
+              "name": "tea",
+              "trait": {
+                "value": "green tea, no sugar",
+                "shared": false,
+                "keys": [
+                  "tea"
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [
+          "trait-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "trait-1": {
+                "id": "trait-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "trait": {
+            "traits": {
+              "trait-1": {
+                "Likes": {
+                  "tea": {
+                    "value": "green tea, no sugar",
+                    "shared": false,
+                    "keys": [
+                      "tea"
+                    ]
+                  }
+                }
+              }
+            },
+            "dev": {},
+            "rules": null,
+            "drives": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "where a trait shows is not the story's",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "group": "Body",
+            "name": "tattoo",
+            "value": "a swallow",
+            "zone": "back"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.zone"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no such trait",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.remove",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "group": "Likes",
+            "name": "tea"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.name"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a core trait",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.core",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "trait": "patient",
+            "text": "waits people out"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "trait.developed",
+            "data": {
+              "who": "trait-1",
+              "dev": {
+                "core": {
+                  "patient": "waits people out"
+                },
+                "learned": {},
+                "review": []
+              }
+            }
+          }
+        ],
+        "affected": [
+          "trait-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "trait-1": {
+                "id": "trait-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "trait": {
+            "traits": {},
+            "dev": {
+              "trait-1": {
+                "core": {
+                  "patient": "waits people out"
+                },
+                "learned": {},
+                "review": []
+              }
+            },
+            "rules": null,
+            "drives": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not the story's to set",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.core",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "trait": "patient"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "evidence of confidence",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.evidence",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "trait": "confident",
+            "dir": 1,
+            "why": "spoke up at the meeting"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "trait.developed",
+            "data": {
+              "who": "trait-1",
+              "dev": {
+                "core": {},
+                "learned": {
+                  "confident": {
+                    "level": 0,
+                    "evidence": [
+                      {
+                        "at": "2026-01-01T09:00:00",
+                        "dir": 1,
+                        "why": "spoke up at the meeting"
+                      }
+                    ],
+                    "history": []
+                  }
+                },
+                "review": []
+              }
+            }
+          }
+        ],
+        "affected": [
+          "trait-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "trait-1": {
+                "id": "trait-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "trait": {
+            "traits": {},
+            "dev": {
+              "trait-1": {
+                "core": {},
+                "learned": {
+                  "confident": {
+                    "level": 0,
+                    "evidence": [
+                      {
+                        "at": "2026-01-01T09:00:00",
+                        "dir": 1,
+                        "why": "spoke up at the meeting"
+                      }
+                    ],
+                    "history": []
+                  }
+                },
+                "review": []
+              }
+            },
+            "rules": null,
+            "drives": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "it takes three on two days",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "trait.rules",
+          "schema": 1,
+          "payload": {
+            "threshold": 3,
+            "days": 2,
+            "window": 30
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "trait.rulesSet",
+            "data": {
+              "threshold": 3,
+              "days": 2,
+              "window": 30
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "trait": {
+            "traits": {},
+            "dev": {},
+            "rules": {
+              "threshold": 3,
+              "days": 2,
+              "window": 30
+            },
+            "drives": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin wants to travel",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.drive",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "drive": "wanderlust",
+            "level": 40,
+            "grow": 0.5,
+            "act": "looks at flights"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "trait.driveSet",
+            "data": {
+              "who": "trait-1",
+              "id": "wanderlust",
+              "drive": {
+                "id": "wanderlust",
+                "name": "wanderlust",
+                "level": 40,
+                "grow": 0.5,
+                "act": "looks at flights",
+                "floor": 0
+              }
+            }
+          }
+        ],
+        "affected": [
+          "trait-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "trait-1": {
+                "id": "trait-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "trait": {
+            "traits": {},
+            "dev": {},
+            "rules": null,
+            "drives": {
+              "trait-1": {
+                "wanderlust": {
+                  "id": "wanderlust",
+                  "name": "wanderlust",
+                  "level": 40,
+                  "grow": 0.5,
+                  "act": "looks at flights",
+                  "floor": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a postcard stirs it up",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "trait.drive",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "drive": "wanderlust"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "trait.shift",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "drive": "wanderlust",
+            "delta": 10,
+            "why": "a postcard"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "trait.driveSet",
+            "data": {
+              "who": "trait-1",
+              "id": "wanderlust",
+              "drive": {
+                "id": "wanderlust",
+                "name": "wanderlust",
+                "level": 40,
+                "grow": 0,
+                "act": "",
+                "floor": 0,
+                "why": "a postcard"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "trait-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "trait-1": {
+                "id": "trait-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "trait": {
+            "traits": {},
+            "dev": {},
+            "rules": null,
+            "drives": {
+              "trait-1": {
+                "wanderlust": {
+                  "id": "wanderlust",
+                  "name": "wanderlust",
+                  "level": 40,
+                  "grow": 0,
+                  "act": "",
+                  "floor": 0,
+                  "why": "a postcard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine passes time",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "trait.pass",
+          "schema": 1,
+          "payload": {
+            "minutes": 60
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

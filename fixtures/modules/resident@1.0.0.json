@@ -1,0 +1,593 @@
+{
+  "module": "resident",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.1.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "resident",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Nina lives in the world",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "resident.add",
+          "schema": 1,
+          "payload": {
+            "name": "Nina Hale",
+            "age": 34,
+            "job": "baker",
+            "look": "flour on her sleeves",
+            "routine": [
+              {
+                "days": "mon-sat",
+                "from": "06:00",
+                "to": "14:00",
+                "doing": "baking"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "resident.set",
+            "data": {
+              "id": "resident-1",
+              "name": "Nina Hale",
+              "age": 34,
+              "about": "",
+              "look": "flour on her sleeves",
+              "manner": "",
+              "job": "baker",
+              "home": null,
+              "work": null,
+              "routine": [
+                {
+                  "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "from": "06:00",
+                  "to": "14:00",
+                  "place": null,
+                  "doing": "baking"
+                }
+              ],
+              "ties": [],
+              "notes": [],
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "resident": {
+            "residents": {
+              "resident-1": {
+                "id": "resident-1",
+                "name": "Nina Hale",
+                "age": 34,
+                "about": "",
+                "look": "flour on her sleeves",
+                "manner": "",
+                "job": "baker",
+                "home": null,
+                "work": null,
+                "routine": [
+                  {
+                    "days": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6
+                    ],
+                    "from": "06:00",
+                    "to": "14:00",
+                    "place": null,
+                    "doing": "baking"
+                  }
+                ],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "population": null
+          }
+        }
+      }
+    },
+    {
+      "name": "routine times look like 09:00",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "resident.add",
+          "schema": 1,
+          "payload": {
+            "name": "Ola",
+            "routine": [
+              {
+                "from": "6am",
+                "to": "2pm"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.routine.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story may not rewrite a routine",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "resident.add",
+          "schema": 1,
+          "payload": {
+            "name": "Nina Hale",
+            "age": 34,
+            "job": "baker",
+            "look": "flour on her sleeves",
+            "routine": [
+              {
+                "days": "mon-sat",
+                "from": "06:00",
+                "to": "14:00",
+                "doing": "baking"
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "resident.update",
+          "schema": 1,
+          "payload": {
+            "resident": "Nina",
+            "routine": []
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "something happened to Nina",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "resident.add",
+          "schema": 1,
+          "payload": {
+            "name": "Nina Hale",
+            "age": 34,
+            "job": "baker",
+            "look": "flour on her sleeves",
+            "routine": [
+              {
+                "days": "mon-sat",
+                "from": "06:00",
+                "to": "14:00",
+                "doing": "baking"
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "resident.note",
+          "schema": 1,
+          "payload": {
+            "resident": "Nina",
+            "text": "Her shop flooded."
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "resident.set",
+            "data": {
+              "id": "resident-1",
+              "name": "Nina Hale",
+              "age": 34,
+              "about": "",
+              "look": "flour on her sleeves",
+              "manner": "",
+              "job": "baker",
+              "home": null,
+              "work": null,
+              "routine": [
+                {
+                  "days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "from": "06:00",
+                  "to": "14:00",
+                  "place": null,
+                  "doing": "baking"
+                }
+              ],
+              "ties": [],
+              "notes": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "Her shop flooded."
+                }
+              ],
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "resident": {
+            "residents": {
+              "resident-1": {
+                "id": "resident-1",
+                "name": "Nina Hale",
+                "age": 34,
+                "about": "",
+                "look": "flour on her sleeves",
+                "manner": "",
+                "job": "baker",
+                "home": null,
+                "work": null,
+                "routine": [
+                  {
+                    "days": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6
+                    ],
+                    "from": "06:00",
+                    "to": "14:00",
+                    "place": null,
+                    "doing": "baking"
+                  }
+                ],
+                "ties": [],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Her shop flooded."
+                  }
+                ],
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "population": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a city of thousands",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "resident.population",
+          "schema": 1,
+          "payload": {
+            "count": 40000,
+            "seed": "harbour"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "resident.populated",
+            "data": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {}
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "resident": {
+            "residents": {},
+            "population": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the barista, met",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "resident.population",
+          "schema": 1,
+          "payload": {
+            "count": 40000,
+            "seed": "harbour"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "resident.meet",
+          "schema": 1,
+          "payload": {
+            "as": "the barista at the cafe"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "resident.set",
+            "data": {
+              "id": "resident-1",
+              "name": "Bellamy Kettle",
+              "age": 67,
+              "about": "",
+              "look": "",
+              "manner": "",
+              "job": "bartender",
+              "home": null,
+              "work": null,
+              "routine": [],
+              "ties": [],
+              "notes": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "text": "First seen as the barista at the cafe"
+                }
+              ],
+              "at": "2026-01-01T09:00:00",
+              "inWorld": true,
+              "from": {
+                "population": 0
+              }
+            }
+          },
+          {
+            "type": "resident.populated",
+            "data": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {
+                "0": "resident-1"
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "resident": {
+            "residents": {
+              "resident-1": {
+                "id": "resident-1",
+                "name": "Bellamy Kettle",
+                "age": 67,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "bartender",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "First seen as the barista at the cafe"
+                  }
+                ],
+                "at": "2026-01-01T09:00:00",
+                "inWorld": true,
+                "from": {
+                  "population": 0
+                }
+              }
+            },
+            "population": {
+              "count": 40000,
+              "seed": "harbour",
+              "met": {
+                "0": "resident-1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the story adds residents, not strangers from the count",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "resident.population",
+          "schema": 1,
+          "payload": {
+            "count": 400
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "resident.meet",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine walks a resident in",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "resident.walkIn",
+          "schema": 1,
+          "payload": {
+            "actor": "x1"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

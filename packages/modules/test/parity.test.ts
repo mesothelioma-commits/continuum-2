@@ -23,6 +23,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
     { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.0.0' },
     { id: 'rules', version: '1.0.0' }, { id: 'voice', version: '1.0.0' }, { id: 'skill', version: '1.0.0' }, { id: 'habit', version: '1.0.0' }, { id: 'notes', version: '1.0.0' }, { id: 'game', version: '1.0.0' },
+    { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -220,6 +221,16 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         tries: () => r.select<{ tries: Array<{ at: string; task: string; who: string; result: string }> }>('skill', 'state').tries.map(x => ({ at: x.at, task: x.task, who: x.who === 'shop' ? 'shop' : aname(x.who), result: x.result })),
         habits: () => { const x = r.select<{ habits: Record<string, Record<string, unknown> & { id: string; who: string; place: string | null }>; log: Record<string, string[]> }>('habit', 'state'); return sortJson(Object.values(x.habits).map(h => ({ ...Object.fromEntries(Object.entries(h).filter(([k]) => k !== 'id').sort()), who: aname(h.who), place: pname(h.place), log: x.log[h.id] ?? [] }))); },
         games: () => { const last = r.select<{ winners: string[] } & Record<string, unknown> | null>('game', 'last'); return { last: last ? { ...last, winners: last.winners.map(aname) } : null, tally: Object.fromEntries(Object.entries(r.select<Record<string, number>>('game', 'tally')).map(([k, n]) => [aname(k), n]).sort()) }; },
+        residents: () => sortJson(r.select<Array<Record<string, any>>>('resident', 'all').map(({ id: _id, ...x }) => ({ ...x, home: pname(x['home']), work: pname(x['work']), routine: x['routine'].map((y: Record<string, any>) => ({ ...y, place: pname(y['place']) })) }))),
+        population: () => { const p = r.select<{ population: { count: number; seed: string; met: Record<string, string> } | null }>('resident', 'state').population; return p ? { count: p.count, seed: p.seed, met: Object.fromEntries(Object.entries(p.met).map(([n, id]) => [n, r.select<{ name: string }>('resident', 'get', id).name])) } : null; },
+        traits: () => Object.fromEntries(Object.entries(r.select<{ traits: Record<string, unknown> }>('trait', 'state').traits).map(([k, v]) => [aname(k), v]).sort()),
+        development: () => { const x = r.select<{ dev: Record<string, unknown>; rules: unknown }>('trait', 'state'); return { people: Object.fromEntries(Object.entries(x.dev).map(([k, v]) => [aname(k), v]).sort()), rules: x.rules }; },
+        drives: () => Object.fromEntries(Object.entries(r.select<{ drives: Record<string, Record<string, unknown>> }>('trait', 'state').drives).filter(([, v]) => Object.keys(v).length).map(([k, v]) => [aname(k), v]).sort()),
+        goals: () => {
+            const needs = (n: Record<string, any> | undefined) => (n ? { ...n, ...(n['place'] ? { place: pname(n['place']) } : {}), ...(n['with'] ? { with: n['with'].map(aname) } : {}) } : n);
+            return sortJson(r.select<Array<Record<string, any>>>('goal', 'goals').map(({ id: _id, ...g }) => ({ ...g, who: aname(g['who']), ...(g['needs'] ? { needs: needs(g['needs']) } : {}), ...(g['alternatives'] ? { alternatives: g['alternatives'].map((a: Record<string, any>) => ({ ...a, needs: needs(a['needs']) })) } : {}) })));
+        },
+        away: () => r.select<Array<Record<string, any>>>('goal', 'away').map(({ id: _id, account: _a, items: _i, wears: _w, ...e }) => ({ ...e, who: aname(e['who']), where: pname(e['where']), with: e['with'].map(aname), knownBy: e['knownBy'].map(aname) })),
         details: () => Object.fromEntries(actors.map(a => {
             const d = r.select<Record<string, string> | null>('person', 'get', a.id);
             return [a.name, { ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, d?.[k] ?? ''])), profile: d?.['profile'] ?? null }];

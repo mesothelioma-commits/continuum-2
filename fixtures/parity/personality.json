@@ -1,0 +1,549 @@
+{
+  "family": "personality",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "c506c8e2f6ab85b0",
+  "recorded": [
+    {
+      "name": "traits, personality and drives",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "traits": {
+              "Robin": {
+                "Likes": {
+                  "tea": {
+                    "value": "green tea, no sugar",
+                    "shared": false,
+                    "keys": [
+                      "tea",
+                      "kettle"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "traits": {
+              "Robin": {
+                "Likes": {
+                  "tea": {
+                    "value": "green tea, no sugar",
+                    "shared": false,
+                    "keys": [
+                      "tea",
+                      "kettle"
+                    ]
+                  }
+                },
+                "Body": {
+                  "tattoo": {
+                    "value": "a swallow",
+                    "shared": true,
+                    "zone": "back"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "traits": {
+              "Robin": {
+                "Likes": {
+                  "tea": {
+                    "value": "green tea, no sugar",
+                    "shared": false,
+                    "keys": [
+                      "tea",
+                      "kettle"
+                    ]
+                  }
+                },
+                "Body": {
+                  "tattoo": {
+                    "value": "a faded swallow",
+                    "shared": true,
+                    "zone": "back"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "Where a trait shows on the body is set by the campaign or by hand"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "zone must be one of: head, chest, waist, hips, back, arms, hands, legs, feet"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "traits": {
+              "Robin": {
+                "Likes": {
+                  "tea": {
+                    "value": "green tea, no sugar",
+                    "shared": false,
+                    "keys": [
+                      "tea",
+                      "kettle"
+                    ]
+                  }
+                },
+                "Body": {
+                  "tattoo": {
+                    "value": "a faded swallow",
+                    "shared": true,
+                    "zone": "back"
+                  }
+                }
+              },
+              "Sam": {
+                "Traits": {
+                  "hobby": {
+                    "value": "climbing",
+                    "shared": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "traits": {
+              "Robin": {
+                "Body": {
+                  "tattoo": {
+                    "value": "a faded swallow",
+                    "shared": true,
+                    "zone": "back"
+                  }
+                }
+              },
+              "Sam": {
+                "Traits": {
+                  "hobby": {
+                    "value": "climbing",
+                    "shared": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "No trait \"tea\" in Likes"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "development": {
+              "people": {
+                "Robin": {
+                  "core": {
+                    "patient": "waits people out"
+                  },
+                  "learned": {},
+                  "review": []
+                }
+              },
+              "rules": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"trait.core\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "development": {
+              "people": {
+                "Robin": {
+                  "core": {
+                    "patient": "waits people out"
+                  },
+                  "learned": {},
+                  "review": [
+                    {
+                      "trait": "patient",
+                      "dir": -1,
+                      "why": "snapped at Sam",
+                      "at": "2026-01-01T09:00:00",
+                      "n": 1
+                    }
+                  ]
+                }
+              },
+              "rules": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "development": {
+              "people": {
+                "Robin": {
+                  "core": {
+                    "patient": "waits people out"
+                  },
+                  "learned": {},
+                  "review": [
+                    {
+                      "trait": "patient",
+                      "dir": -1,
+                      "why": "snapped at Sam",
+                      "at": "2026-01-01T09:00:00",
+                      "n": 2
+                    }
+                  ]
+                }
+              },
+              "rules": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "development": {
+              "people": {
+                "Robin": {
+                  "core": {
+                    "patient": "waits people out"
+                  },
+                  "learned": {},
+                  "review": [
+                    {
+                      "trait": "patient",
+                      "dir": -1,
+                      "why": "snapped at Sam",
+                      "at": "2026-01-01T09:00:00",
+                      "n": 2
+                    }
+                  ]
+                }
+              },
+              "rules": {
+                "threshold": 2,
+                "days": 2,
+                "window": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"trait.rules\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "development": {
+              "people": {
+                "Robin": {
+                  "core": {
+                    "patient": "waits people out"
+                  },
+                  "learned": {
+                    "confident": {
+                      "level": 0,
+                      "evidence": [
+                        {
+                          "at": "2026-01-01T09:00:00",
+                          "dir": 1,
+                          "why": "spoke up"
+                        },
+                        {
+                          "at": "2026-01-01T09:00:00",
+                          "dir": 1,
+                          "why": "spoke up again"
+                        }
+                      ],
+                      "history": []
+                    }
+                  },
+                  "review": [
+                    {
+                      "trait": "patient",
+                      "dir": -1,
+                      "why": "snapped at Sam",
+                      "at": "2026-01-01T09:00:00",
+                      "n": 2
+                    }
+                  ]
+                }
+              },
+              "rules": {
+                "threshold": 2,
+                "days": 2,
+                "window": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "development": {
+              "people": {
+                "Robin": {
+                  "core": {
+                    "patient": "waits people out"
+                  },
+                  "learned": {
+                    "confident": {
+                      "level": 1,
+                      "evidence": [],
+                      "history": [
+                        {
+                          "at": "2026-01-02T09:00:00",
+                          "from": 0,
+                          "to": 1,
+                          "why": "led the meeting"
+                        }
+                      ]
+                    }
+                  },
+                  "review": [
+                    {
+                      "trait": "patient",
+                      "dir": -1,
+                      "why": "snapped at Sam",
+                      "at": "2026-01-01T09:00:00",
+                      "n": 2
+                    }
+                  ]
+                }
+              },
+              "rules": {
+                "threshold": 2,
+                "days": 2,
+                "window": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "trait is required"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "development": {
+              "people": {
+                "Robin": {
+                  "core": {},
+                  "learned": {
+                    "confident": {
+                      "level": 1,
+                      "evidence": [],
+                      "history": [
+                        {
+                          "at": "2026-01-02T09:00:00",
+                          "from": 0,
+                          "to": 1,
+                          "why": "led the meeting"
+                        }
+                      ]
+                    }
+                  },
+                  "review": []
+                }
+              },
+              "rules": {
+                "threshold": 2,
+                "days": 2,
+                "window": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "drives": {
+              "Robin": {
+                "wander-lust": {
+                  "id": "wander-lust",
+                  "name": "wander lust",
+                  "level": 40,
+                  "grow": 0.5,
+                  "act": "looks at flights",
+                  "floor": 10
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"drive.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing drive"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "drives": {
+              "Robin": {
+                "wander-lust": {
+                  "id": "wander-lust",
+                  "name": "wander lust",
+                  "level": 40,
+                  "grow": 0.5,
+                  "act": "looks at flights",
+                  "floor": 10
+                }
+              },
+              "Sam": {
+                "rest": {
+                  "id": "rest",
+                  "name": "rest",
+                  "level": 100,
+                  "grow": 20,
+                  "act": "",
+                  "floor": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "drives": {
+              "Robin": {
+                "wander-lust": {
+                  "id": "wander-lust",
+                  "name": "wander lust",
+                  "level": 41,
+                  "grow": 0.5,
+                  "act": "looks at flights",
+                  "floor": 10
+                }
+              },
+              "Sam": {
+                "rest": {
+                  "id": "rest",
+                  "name": "rest",
+                  "level": 100,
+                  "grow": 20,
+                  "act": "",
+                  "floor": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "drives": {
+              "Robin": {
+                "wander-lust": {
+                  "id": "wander-lust",
+                  "name": "wander lust",
+                  "level": 10,
+                  "grow": 0.5,
+                  "act": "looks at flights",
+                  "floor": 10,
+                  "why": "a long weekend away"
+                }
+              },
+              "Sam": {
+                "rest": {
+                  "id": "rest",
+                  "name": "rest",
+                  "level": 100,
+                  "grow": 20,
+                  "act": "",
+                  "floor": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "A drive moves at most 50 at a time"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing delta"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Robin has no drive \"hunger\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "drives": {
+              "Robin": {
+                "wander-lust": {
+                  "id": "wander-lust",
+                  "name": "wander lust",
+                  "level": 10,
+                  "grow": 0.5,
+                  "act": "looks at flights",
+                  "floor": 10,
+                  "why": "a long weekend away"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

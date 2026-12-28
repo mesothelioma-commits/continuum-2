@@ -1,0 +1,782 @@
+{
+  "family": "residents",
+  "ops": [
+    "resident.add",
+    "resident.set",
+    "resident.note",
+    "population.set",
+    "population.meet"
+  ],
+  "scenarios": [
+    {
+      "name": "residents and the population",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Town"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Town"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bakery",
+            "parent": "Town"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bakery",
+                "parent": "Town"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "parent": "Town"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "parent": "Town"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Nina Hale",
+            "age": 34,
+            "job": "baker",
+            "look": "flour on her sleeves",
+            "manner": "brisk",
+            "about": "runs the bakery",
+            "home": "Flat",
+            "work": "Bakery",
+            "routine": [
+              {
+                "days": "mon-sat",
+                "from": "06:00",
+                "to": "14:00",
+                "place": "Bakery",
+                "doing": "baking"
+              }
+            ],
+            "ties": [
+              {
+                "to": "Sam",
+                "text": "old school friend"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Nina Hale",
+                "age": 34,
+                "job": "baker",
+                "look": "flour on her sleeves",
+                "manner": "brisk",
+                "about": "runs the bakery",
+                "home": "Flat",
+                "work": "Bakery",
+                "routine": [
+                  {
+                    "days": "mon-sat",
+                    "from": "06:00",
+                    "to": "14:00",
+                    "place": "Bakery",
+                    "doing": "baking"
+                  }
+                ],
+                "ties": [
+                  {
+                    "to": "Sam",
+                    "text": "old school friend"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Ola Brandt",
+            "job": "courier"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Ola Brandt",
+                "job": "courier"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "nina hale"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "nina hale"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Pim",
+            "routine": [
+              {
+                "from": "6am",
+                "to": "2pm"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Pim",
+                "routine": [
+                  {
+                    "from": "6am",
+                    "to": "2pm"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Pim",
+            "routine": [
+              {
+                "days": "someday",
+                "from": "06:00",
+                "to": "07:00"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Pim",
+                "routine": [
+                  {
+                    "days": "someday",
+                    "from": "06:00",
+                    "to": "07:00"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Pim",
+            "home": "Harbour Lane"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Pim",
+                "home": "Harbour Lane"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Pim",
+            "ties": [
+              {
+                "to": "Sam"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Pim",
+                "ties": [
+                  {
+                    "to": "Sam"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Pim",
+            "age": 300
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Pim",
+                "age": 300
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "age kept within 0-120",
+          "expect": "ok",
+          "observe": [
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "resident.set",
+            "resident": "Nina",
+            "job": "head baker",
+            "age": 35
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "resident.update",
+              "schema": 1,
+              "payload": {
+                "resident": "Nina",
+                "job": "head baker",
+                "age": 35
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "resident.set",
+            "resident": "Nina",
+            "about": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "resident.update",
+              "schema": 1,
+              "payload": {
+                "resident": "Nina",
+                "about": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.set",
+            "resident": "Nina Hale",
+            "name": "Nina Hale-Ross",
+            "routine": []
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.update",
+              "schema": 1,
+              "payload": {
+                "resident": "Nina Hale",
+                "name": "Nina Hale-Ross",
+                "routine": []
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "resident.set",
+            "resident": "Nobody",
+            "job": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.update",
+              "schema": 1,
+              "payload": {
+                "resident": "Nobody",
+                "job": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.note",
+            "resident": "Nina",
+            "text": "Her shop flooded."
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "resident.note",
+              "schema": 1,
+              "payload": {
+                "resident": "Nina",
+                "text": "Her shop flooded."
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "resident.note",
+            "resident": "Nina",
+            "text": "Her shop flooded."
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "resident.note",
+              "schema": 1,
+              "payload": {
+                "resident": "Nina",
+                "text": "Her shop flooded."
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same note once",
+          "expect": "ok",
+          "observe": [
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "resident.note",
+            "resident": "Nina",
+            "text": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.note",
+              "schema": 1,
+              "payload": {
+                "resident": "Nina",
+                "text": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "resident.note",
+            "resident": "Nobody",
+            "text": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.note",
+              "schema": 1,
+              "payload": {
+                "resident": "Nobody",
+                "text": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "population.meet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.meet",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "note": "no population yet",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "population.set",
+            "count": 40000,
+            "seed": "harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.population",
+              "schema": 1,
+              "payload": {
+                "count": 40000,
+                "seed": "harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "population"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "population.set",
+            "count": -1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.population",
+              "schema": 1,
+              "payload": {
+                "count": -1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "population.set",
+            "count": 5
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "resident.population",
+              "schema": 1,
+              "payload": {
+                "count": 5
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "population.meet",
+            "as": "the barista at the cafe"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.meet",
+              "schema": 1,
+              "payload": {
+                "as": "the barista at the cafe"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "residents",
+            "population"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "population.meet",
+            "n": 7,
+            "name": "Tove"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.meet",
+              "schema": 1,
+              "payload": {
+                "n": 7,
+                "name": "Tove"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "residents",
+            "population"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "population.meet",
+            "n": 7
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.meet",
+              "schema": 1,
+              "payload": {
+                "n": 7
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "met already",
+          "expect": "ok",
+          "observe": [
+            "population"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "population.meet",
+            "n": 50000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.meet",
+              "schema": 1,
+              "payload": {
+                "n": 50000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "population.meet"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "resident.meet",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Nina Hale-Ross",
+            "location": "Bakery"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Nina Hale-Ross"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Nina Hale-Ross",
+                "to": "Bakery"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a resident walks in with her record's looks",
+          "expect": "ok",
+          "observe": [
+            "details"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ola Brandt",
+            "location": "Town",
+            "appearance": "in a hi-vis vest"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ola Brandt"
+              }
+            },
+            {
+              "kind": "person.set",
+              "schema": 1,
+              "payload": {
+                "who": "Ola Brandt",
+                "appearance": "in a hi-vis vest"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Ola Brandt",
+                "to": "Town"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "differs": "v1 keeps the record's looks over what the story writes on arrival; v2 takes the story's words",
+          "v2expect": "ok",
+          "v2seen": {
+            "details": {
+              "Nina Hale-Ross": {
+                "posture": "",
+                "appearance": "35. flour on her sleeves.",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "head baker. runs the bakery. Manner: brisk.",
+                "visual": "",
+                "profile": null
+              },
+              "Ola Brandt": {
+                "posture": "",
+                "appearance": "in a hi-vis vest",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "courier.",
+                "visual": "",
+                "profile": null
+              }
+            }
+          },
+          "observe": [
+            "details"
+          ]
+        }
+      ]
+    }
+  ]
+}

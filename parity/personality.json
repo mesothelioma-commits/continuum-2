@@ -1,0 +1,864 @@
+{
+  "family": "personality",
+  "ops": [
+    "trait.set",
+    "trait.remove",
+    "trait.core",
+    "trait.rules",
+    "trait.evidence",
+    "drive.set",
+    "drive.shift"
+  ],
+  "scenarios": [
+    {
+      "name": "traits, personality and drives",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "trait.set",
+            "who": "Robin",
+            "group": "Likes",
+            "name": "tea",
+            "value": "green tea, no sugar",
+            "keys": [
+              "Tea",
+              "kettle"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "group": "Likes",
+                "name": "tea",
+                "value": "green tea, no sugar",
+                "keys": [
+                  "Tea",
+                  "kettle"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "traits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.set",
+            "who": "Robin",
+            "group": "Body",
+            "name": "tattoo",
+            "value": "a swallow",
+            "zone": "back",
+            "shared": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "group": "Body",
+                "name": "tattoo",
+                "value": "a swallow",
+                "zone": "back",
+                "shared": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "traits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.set",
+            "who": "Robin",
+            "group": "Body",
+            "name": "tattoo",
+            "value": "a faded swallow"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "group": "Body",
+                "name": "tattoo",
+                "value": "a faded swallow"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "keeps its zone and keys",
+          "expect": "ok",
+          "observe": [
+            "traits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.set",
+            "who": "Robin",
+            "group": "Body",
+            "name": "scar",
+            "value": "x",
+            "zone": "back"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "group": "Body",
+                "name": "scar",
+                "value": "x",
+                "zone": "back"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "trait.set",
+            "who": "Robin",
+            "group": "Body",
+            "name": "scar",
+            "value": "x",
+            "zone": "elbow"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "group": "Body",
+                "name": "scar",
+                "value": "x",
+                "zone": "elbow"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "trait.set",
+            "who": "Nobody",
+            "name": "x",
+            "value": "y"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.set",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "name": "x",
+                "value": "y"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "trait.set",
+            "who": "Sam",
+            "name": "hobby",
+            "value": "climbing"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "name": "hobby",
+                "value": "climbing"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Traits if no group",
+          "expect": "ok",
+          "observe": [
+            "traits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.remove",
+            "who": "Robin",
+            "group": "Likes",
+            "name": "tea"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.remove",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "group": "Likes",
+                "name": "tea"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "traits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.remove",
+            "who": "Robin",
+            "group": "Likes",
+            "name": "tea"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.remove",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "group": "Likes",
+                "name": "tea"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "trait.core",
+            "who": "Robin",
+            "trait": "Patient",
+            "text": "waits people out"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.core",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "Patient",
+                "text": "waits people out"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "development"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.core",
+            "who": "Robin",
+            "trait": "patient",
+            "text": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.core",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "patient",
+                "text": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "trait.evidence",
+            "who": "Robin",
+            "trait": "patient",
+            "dir": -1,
+            "why": "snapped at Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.evidence",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "patient",
+                "dir": -1,
+                "why": "snapped at Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a core trait waits for review",
+          "expect": "ok",
+          "observe": [
+            "development"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.evidence",
+            "who": "Robin",
+            "trait": "patient",
+            "dir": -1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.evidence",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "patient",
+                "dir": -1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "development"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.rules",
+            "threshold": 2,
+            "days": 2,
+            "window": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.rules",
+              "schema": 1,
+              "payload": {
+                "threshold": 2,
+                "days": 2,
+                "window": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "development"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.rules",
+            "threshold": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.rules",
+              "schema": 1,
+              "payload": {
+                "threshold": 1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "trait.evidence",
+            "who": "Robin",
+            "trait": "confident",
+            "dir": 1,
+            "why": "spoke up"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.evidence",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "confident",
+                "dir": 1,
+                "why": "spoke up"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "trait.evidence",
+            "who": "Robin",
+            "trait": "confident",
+            "dir": 1,
+            "why": "spoke up again"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.evidence",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "confident",
+                "dir": 1,
+                "why": "spoke up again"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "two pieces on one day: not yet",
+          "expect": "ok",
+          "observe": [
+            "development"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1440
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1440
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "trait.evidence",
+            "who": "Robin",
+            "trait": "confident",
+            "dir": 1,
+            "why": "led the meeting"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.evidence",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "confident",
+                "dir": 1,
+                "why": "led the meeting"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a second day: it moves",
+          "expect": "ok",
+          "observe": [
+            "development"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "trait.evidence",
+            "who": "Robin",
+            "trait": ""
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.evidence",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": ""
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "trait.core",
+            "who": "Robin",
+            "trait": "patient",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.core",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "trait": "patient",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "development"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "drive.set",
+            "who": "Robin",
+            "drive": "Wander Lust",
+            "level": 40,
+            "grow": 0.5,
+            "floor": 10,
+            "act": "looks at flights"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.drive",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "drive": "Wander Lust",
+                "level": 40,
+                "grow": 0.5,
+                "floor": 10,
+                "act": "looks at flights"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "drives"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "drive.set",
+            "who": "Robin",
+            "drive": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.drive",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "drive": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "drive.set",
+            "who": "Robin",
+            "drive": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.drive",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "drive": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "drive.set",
+            "who": "Sam",
+            "drive": "rest",
+            "level": 150,
+            "grow": 40
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.drive",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "drive": "rest",
+                "level": 150,
+                "grow": 40
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "kept within range",
+          "expect": "ok",
+          "observe": [
+            "drives"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 120
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 120
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "drives grow with time",
+          "expect": "ok",
+          "observe": [
+            "drives"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "drive.shift",
+            "who": "Robin",
+            "drive": "wander lust",
+            "delta": -45,
+            "why": "a long weekend away"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "drive": "wander lust",
+                "delta": -45,
+                "why": "a long weekend away"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "never below the floor",
+          "expect": "ok",
+          "observe": [
+            "drives"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "drive.shift",
+            "who": "Robin",
+            "drive": "wander-lust",
+            "delta": 60
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "drive": "wander-lust",
+                "delta": 60
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "drive.shift",
+            "who": "Robin",
+            "drive": "wander-lust",
+            "delta": 0
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "drive": "wander-lust",
+                "delta": 0
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "drive.shift",
+            "who": "Robin",
+            "drive": "hunger",
+            "delta": 5
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "trait.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "drive": "hunger",
+                "delta": 5
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "drive.set",
+            "who": "Sam",
+            "drive": "rest",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "trait.drive",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "drive": "rest",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "drives"
+          ]
+        }
+      ]
+    }
+  ]
+}

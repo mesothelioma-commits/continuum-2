@@ -262,4 +262,126 @@ skills_ = [
     ]},
 ]
 family('skills', ['skill.set', 'skill.practice', 'task.define', 'task.do', 'habit.set', 'habit.done'], skills_)
+
+# ---- residents, personality, goals ----
+def pair(lop, v2kind, /, src='user', **kw):
+    """A legacy operation and a v2 command with the same fields under another name."""
+    ex = split(kw)
+    return S(L(lop, **kw), [V(v2kind, kw)], src=src, **ex)
+RS = ['residents']
+residents_ = [
+    {'name': 'residents and the population', 'steps': [
+        place('Town'), place('Bakery', parent='Town'), place('Flat', parent='Town'),
+        pair('resident.add', 'resident.add', name='Nina Hale', age=34, job='baker', look='flour on her sleeves', manner='brisk', about='runs the bakery', home='Flat', work='Bakery',
+             routine=[{'days': 'mon-sat', 'from': '06:00', 'to': '14:00', 'place': 'Bakery', 'doing': 'baking'}], ties=[{'to': 'Sam', 'text': 'old school friend'}], expect='ok', observe=RS),
+        pair('resident.add', 'resident.add', src='model', name='Ola Brandt', job='courier', expect='ok', observe=RS),
+        pair('resident.add', 'resident.add', name='nina hale', expect='refused'),
+        pair('resident.add', 'resident.add', name='', expect='refused'),
+        pair('resident.add', 'resident.add', name='Pim', routine=[{'from': '6am', 'to': '2pm'}], expect='refused'),
+        pair('resident.add', 'resident.add', name='Pim', routine=[{'days': 'someday', 'from': '06:00', 'to': '07:00'}], expect='refused'),
+        pair('resident.add', 'resident.add', name='Pim', home='Harbour Lane', expect='refused'),
+        pair('resident.add', 'resident.add', name='Pim', ties=[{'to': 'Sam'}], expect='refused'),
+        pair('resident.add', 'resident.add', name='Pim', age=300, expect='ok', observe=RS, note='age kept within 0-120'),
+        S(L('resident.set', resident='Nina', job='head baker', age=35), [V('resident.update', {'resident': 'Nina', 'job': 'head baker', 'age': 35})], src='model', expect='ok', observe=RS),
+        S(L('resident.set', resident='Nina', about='x'), [V('resident.update', {'resident': 'Nina', 'about': 'x'})], src='model', expect='refused'),
+        S(L('resident.set', resident='Nina Hale', name='Nina Hale-Ross', routine=[]), [V('resident.update', {'resident': 'Nina Hale', 'name': 'Nina Hale-Ross', 'routine': []})], expect='ok', observe=RS),
+        S(L('resident.set', resident='Nobody', job='x'), [V('resident.update', {'resident': 'Nobody', 'job': 'x'})], expect='refused'),
+        pair('resident.note', 'resident.note', src='model', resident='Nina', text='Her shop flooded.', expect='ok', observe=RS),
+        pair('resident.note', 'resident.note', src='model', resident='Nina', text='Her shop flooded.', expect='ok', observe=RS, note='the same note once'),
+        pair('resident.note', 'resident.note', resident='Nina', text='', expect='refused'),
+        pair('resident.note', 'resident.note', resident='Nobody', text='x', expect='refused'),
+        S(L('population.meet'), [V('resident.meet', {})], expect='refused', note='no population yet'),
+        S(L('population.set', count=40000, seed='harbour'), [V('resident.population', {'count': 40000, 'seed': 'harbour'})], expect='ok', observe=['population']),
+        S(L('population.set', count=-1), [V('resident.population', {'count': -1})], expect='refused'),
+        S(L('population.set', count=5), [V('resident.population', {'count': 5})], src='model', expect='refused'),
+        S(L('population.meet', **{'as': 'the barista at the cafe'}), [V('resident.meet', {'as': 'the barista at the cafe'})], expect='ok', observe=RS + ['population']),
+        S(L('population.meet', n=7, name='Tove'), [V('resident.meet', {'n': 7, 'name': 'Tove'})], expect='ok', observe=RS + ['population']),
+        S(L('population.meet', n=7), [V('resident.meet', {'n': 7})], expect='ok', observe=['population'], note='met already'),
+        S(L('population.meet', n=50000), [V('resident.meet', {'n': 50000})], expect='refused'),
+        S(L('population.meet'), [V('resident.meet', {})], src='model', expect='refused'),
+        cadd('Nina Hale-Ross', location='Bakery', expect='ok', observe=PD, note='a resident walks in with her record\'s looks'),
+        cadd('Ola Brandt', src='model', location='Town', appearance='in a hi-vis vest', expect='ok', observe=PD, differs='v1 keeps the record\'s looks over what the story writes on arrival; v2 takes the story\'s words', v2expect='ok',
+             v2seen={'details': {'Nina Hale-Ross': {'posture': '', 'appearance': '35. flour on her sleeves.', 'mood': '', 'activity': '', 'notes': '', 'description': 'head baker. runs the bakery. Manner: brisk.', 'visual': '', 'profile': None},
+                                 'Ola Brandt': {'posture': '', 'appearance': 'in a hi-vis vest', 'mood': '', 'activity': '', 'notes': '', 'description': 'courier.', 'visual': '', 'profile': None}}}),
+    ]},
+]
+family('residents', ['resident.add', 'resident.set', 'resident.note', 'population.set', 'population.meet'], residents_)
+
+TR = ['traits']
+personality_ = [
+    {'name': 'traits, personality and drives', 'steps': [
+        place('Home'), cadd('Robin', location='Home'), cadd('Sam', location='Home', player=True),
+        pair('trait.set', 'trait.set', src='model', who='Robin', group='Likes', name='tea', value='green tea, no sugar', keys=['Tea', 'kettle'], expect='ok', observe=TR),
+        pair('trait.set', 'trait.set', who='Robin', group='Body', name='tattoo', value='a swallow', zone='back', shared=True, expect='ok', observe=TR),
+        pair('trait.set', 'trait.set', src='model', who='Robin', group='Body', name='tattoo', value='a faded swallow', expect='ok', observe=TR, note='keeps its zone and keys'),
+        pair('trait.set', 'trait.set', src='model', who='Robin', group='Body', name='scar', value='x', zone='back', expect='refused'),
+        pair('trait.set', 'trait.set', who='Robin', group='Body', name='scar', value='x', zone='elbow', expect='refused'),
+        pair('trait.set', 'trait.set', who='Nobody', name='x', value='y', expect='refused'),
+        pair('trait.set', 'trait.set', who='Sam', name='hobby', value='climbing', expect='ok', observe=TR, note='Traits if no group'),
+        pair('trait.remove', 'trait.remove', who='Robin', group='Likes', name='tea', expect='ok', observe=TR),
+        pair('trait.remove', 'trait.remove', who='Robin', group='Likes', name='tea', expect='refused'),
+        pair('trait.core', 'trait.core', who='Robin', trait='Patient', text='waits people out', expect='ok', observe=['development']),
+        pair('trait.core', 'trait.core', src='model', who='Robin', trait='patient', text='x', expect='refused'),
+        pair('trait.evidence', 'trait.evidence', src='model', who='Robin', trait='patient', dir=-1, why='snapped at Sam', expect='ok', observe=['development'], note='a core trait waits for review'),
+        pair('trait.evidence', 'trait.evidence', src='model', who='Robin', trait='patient', dir=-1, expect='ok', observe=['development']),
+        pair('trait.rules', 'trait.rules', threshold=2, days=2, window=10, expect='ok', observe=['development']),
+        pair('trait.rules', 'trait.rules', src='model', threshold=1, expect='refused'),
+        pair('trait.evidence', 'trait.evidence', src='model', who='Robin', trait='confident', dir=1, why='spoke up', expect='ok'),
+        pair('trait.evidence', 'trait.evidence', src='model', who='Robin', trait='confident', dir=1, why='spoke up again', expect='ok', observe=['development'], note='two pieces on one day: not yet'),
+        adv(60 * 24, expect='ok'),
+        pair('trait.evidence', 'trait.evidence', src='model', who='Robin', trait='confident', dir=1, why='led the meeting', expect='ok', observe=['development'], note='a second day: it moves'),
+        pair('trait.evidence', 'trait.evidence', src='model', who='Robin', trait='', expect='refused'),
+        S(L('trait.core', who='Robin', trait='patient', remove=True), [V('trait.core', {'who': 'Robin', 'trait': 'patient', 'remove': True})], expect='ok', observe=['development']),
+        S(L('drive.set', who='Robin', drive='Wander Lust', level=40, grow=0.5, floor=10, act='looks at flights'), [V('trait.drive', {'who': 'Robin', 'drive': 'Wander Lust', 'level': 40, 'grow': 0.5, 'floor': 10, 'act': 'looks at flights'})], expect='ok', observe=['drives']),
+        S(L('drive.set', who='Robin', drive='x'), [V('trait.drive', {'who': 'Robin', 'drive': 'x'})], src='model', expect='refused'),
+        S(L('drive.set', who='Robin', drive=''), [V('trait.drive', {'who': 'Robin', 'drive': ''})], expect='refused'),
+        S(L('drive.set', who='Sam', drive='rest', level=150, grow=40), [V('trait.drive', {'who': 'Sam', 'drive': 'rest', 'level': 150, 'grow': 40})], expect='ok', observe=['drives'], note='kept within range'),
+        adv(120, expect='ok', observe=['drives'], note='drives grow with time'),
+        S(L('drive.shift', who='Robin', drive='wander lust', delta=-45, why='a long weekend away'), [V('trait.shift', {'who': 'Robin', 'drive': 'wander lust', 'delta': -45, 'why': 'a long weekend away'})], src='model', expect='ok', observe=['drives'], note='never below the floor'),
+        S(L('drive.shift', who='Robin', drive='wander-lust', delta=60), [V('trait.shift', {'who': 'Robin', 'drive': 'wander-lust', 'delta': 60})], src='model', expect='refused'),
+        S(L('drive.shift', who='Robin', drive='wander-lust', delta=0), [V('trait.shift', {'who': 'Robin', 'drive': 'wander-lust', 'delta': 0})], src='model', expect='refused'),
+        S(L('drive.shift', who='Robin', drive='hunger', delta=5), [V('trait.shift', {'who': 'Robin', 'drive': 'hunger', 'delta': 5})], src='model', expect='refused'),
+        S(L('drive.set', who='Sam', drive='rest', remove=True), [V('trait.drive', {'who': 'Sam', 'drive': 'rest', 'remove': True})], expect='ok', observe=['drives']),
+    ]},
+]
+family('personality', ['trait.set', 'trait.remove', 'trait.core', 'trait.rules', 'trait.evidence', 'drive.set', 'drive.shift'], personality_)
+
+GO = ['goals']
+goals_ = [
+    {'name': 'goals and the off-screen ledger', 'steps': [
+        place('Town'), place('Home', parent='Town'), place('Market', parent='Town'), place('Gym', parent='Town'),
+        cadd('Robin', location='Town'), cadd('Sam', location='Home', player=True), cadd('Ari', location='Home'),
+        pair('goal.set', 'goal.set', src='model', who='Robin', title='open a bakery', kind='ambition', motive='her gran\'s recipes', priority=9, deadline='2026-06-01', needs={'cents': 500000, 'place': 'Market', 'with': ['Ari'], 'minutes': 2}, alternatives=[{'title': 'sell at the market', 'needs': {'place': 'Market'}}], expect='ok', observe=GO),
+        pair('goal.set', 'goal.set', src='model', who='Robin', title='Open a bakery', priority=2, expect='ok', observe=GO, note='the same open goal'),
+        pair('goal.set', 'goal.set', src='model', who='Sam', title='win the race', expect='refused'),
+        pair('goal.set', 'goal.set', who='Sam', title='win the race', kind='promise', expect='ok', observe=GO),
+        pair('goal.set', 'goal.set', src='model', goal='win the race', priority=1, expect='refused'),
+        pair('goal.set', 'goal.set', src='model', who='Robin', title='x', kind='dream', expect='refused'),
+        pair('goal.set', 'goal.set', src='model', who='Robin', title='x', deadline='next week', expect='refused'),
+        pair('goal.set', 'goal.set', src='model', who='Robin', title='x', auto=True, expect='refused'),
+        pair('goal.set', 'goal.set', src='model', goal='nothing', expect='refused'),
+        pair('goal.set', 'goal.set', who='Robin', title='gym with Ari', kind='appointment', at='2026-01-01T18:00', needs={'minutes': 90}, auto=True, abandonIf={'after': '2026-01-02', 'text': 'if it rains'}, expect='ok', observe=GO),
+        pair('goal.set', 'goal.set', src='model', goal='Open a bakery', status='postponed', why='no money yet', expect='ok', observe=GO),
+        pair('goal.set', 'goal.set', src='model', goal='Open a bakery', status='someday', expect='refused'),
+        S(L('offscreen.add', who='Robin', **{'from': '2026-01-01T10:00', 'to': '2026-01-01T11:00'}, what='went to the market', where='Market', buys=['basket of plums'], **{'with': ['Ari']}),
+          [V('goal.offscreen', {'who': 'Robin', 'from': '2026-01-01T10:00', 'to': '2026-01-01T11:00', 'what': 'went to the market', 'where': 'Market', 'buys': ['basket of plums'], 'with': ['Ari']})], expect='ok', observe=['away', 'items']),
+        S(L('offscreen.add', who='Robin', **{'from': '2026-01-01T10:30', 'to': '2026-01-01T12:00'}, what='x'), [V('goal.offscreen', {'who': 'Robin', 'from': '2026-01-01T10:30', 'to': '2026-01-01T12:00', 'what': 'x'})], expect='refused', note='already away then'),
+        S(L('offscreen.add', who='Robin', **{'from': '2026-01-01T17:30', 'to': '2026-01-01T18:30'}, what='x'), [V('goal.offscreen', {'who': 'Robin', 'from': '2026-01-01T17:30', 'to': '2026-01-01T18:30', 'what': 'x'})], expect='refused', note='the gym appointment'),
+        S(L('offscreen.add', who='Sam', **{'from': '2026-01-01T07:00', 'to': '2026-01-01T08:00'}, what='x'), [V('goal.offscreen', {'who': 'Sam', 'from': '2026-01-01T07:00', 'to': '2026-01-01T08:00', 'what': 'x'})], expect='refused'),
+        S(L('offscreen.add', who='Ari', **{'from': '2026-01-01T08:00', 'to': '2026-01-01T10:00'}, what='x'), [V('goal.offscreen', {'who': 'Ari', 'from': '2026-01-01T08:00', 'to': '2026-01-01T10:00', 'what': 'x'})], expect='refused', note='Ari is in the scene now'),
+        S(L('offscreen.add', who='Robin', **{'from': '2026-01-01T13:00', 'to': '2026-01-01T12:00'}, what='x'), [V('goal.offscreen', {'who': 'Robin', 'from': '2026-01-01T13:00', 'to': '2026-01-01T12:00', 'what': 'x'})], expect='refused'),
+        S(L('offscreen.add', who='Robin', **{'from': '2026-01-01T13:00', 'to': '2026-01-01T14:00'}, what='x', cents=5000), [V('goal.offscreen', {'who': 'Robin', 'from': '2026-01-01T13:00', 'to': '2026-01-01T14:00', 'what': 'x', 'cents': 5000})], expect='refused', note='cannot pay'),
+        item('Grey coat', wornBy='Robin'),
+        S(L('offscreen.add', who='Robin', **{'from': '2026-01-01T13:00', 'to': '2026-01-01T14:00'}, what='changed at the gym', where='Gym', wears=['track suit'], private=True),
+          [V('goal.offscreen', {'who': 'Robin', 'from': '2026-01-01T13:00', 'to': '2026-01-01T14:00', 'what': 'changed at the gym', 'where': 'Gym', 'wears': ['track suit'], 'private': True})], expect='ok', observe=['away', 'items']),
+        S(L('offscreen.add', who='Robin', **{'from': '2026-01-01T15:00', 'to': '2026-01-01T16:00'}, what='x'), [V('goal.offscreen', {'who': 'Robin', 'from': '2026-01-01T15:00', 'to': '2026-01-01T16:00', 'what': 'x'})], src='model', expect='refused'),
+        S(L('offscreen.reveal', who='Robin'), [V('goal.reveal', {'who': 'Robin'})], src='model', expect='refused', note='nothing finished yet'),
+        pair('goal.set', 'goal.set', goal='gym with Ari', auto=False, expect='ok', note='the off-screen planner is a follow-up'),
+        adv(60 * 6, expect='ok'),
+        S(L('offscreen.reveal', who='Robin'), [V('goal.reveal', {'who': 'Robin'})], src='model', expect='ok', observe=['away'], note='Sam learns the latest'),
+        S(L('offscreen.reveal', who='Robin', to='Ari'), [V('goal.reveal', {'who': 'Robin', 'to': 'Ari'})], src='model', expect='ok', observe=['away']),
+        S(L('offscreen.reveal', entry='nope'), [V('goal.reveal', {'entry': 'nope'})], expect='refused'),
+    ]},
+]
+family('goals', ['goal.set', 'offscreen.add', 'offscreen.reveal'], goals_)
 print('ok people')
