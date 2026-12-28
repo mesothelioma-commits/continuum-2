@@ -1,7 +1,7 @@
 {
   "family": "profiles",
   "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
-  "scenarios": "438afa31eb66f79f",
+  "scenarios": "02ca170e1fdc9060",
   "recorded": [
     {
       "name": "NPC profiles, people and personalities",
@@ -1075,6 +1075,21 @@
               "personas": {}
             }
           }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
         }
       ]
     }

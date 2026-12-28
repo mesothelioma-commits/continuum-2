@@ -426,6 +426,9 @@ profiles_ = [
         pair('persona.answer', 'profile.answer', suggestion='ps2', answer='accept', text='laughs at Sam\'s jokes', expect='ok', observe=PR),
         pair('persona.answer', 'profile.answer', suggestion='ps2', answer='dismiss', expect='refused'),
         pair('persona.set', 'profile.persona', who='Robin', clear=True, expect='ok', observe=PR),
+        pair('npc.tried', 'profile.npcTried', who='Nobody', expect='refused'),
+        pair('person.tried', 'profile.personTried', who='Nobody', expect='refused'),
+        pair('persona.tried', 'profile.personaTried', who='Nobody', expect='refused'),
     ]},
 ]
 family('profiles', ['npc.config', 'npc.profile', 'npc.tried', 'person.config', 'person.set', 'person.tried', 'persona.config', 'persona.set', 'persona.tried', 'persona.suggest', 'persona.answer'], profiles_)

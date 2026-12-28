@@ -955,6 +955,60 @@
           "observe": [
             "profiles"
           ]
+        },
+        {
+          "legacy": {
+            "op": "npc.tried",
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.npcTried",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "person.tried",
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.personTried",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "persona.tried",
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "profile.personaTried",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
         }
       ]
     }
