@@ -20,9 +20,12 @@ import { environment } from './environment.ts';
 import { knowledge } from './knowledge.ts';
 import { memory } from './memory.ts';
 import { privacy } from './privacy.ts';
+import { relation } from './relation.ts';
+import { love } from './love.ts';
+import { consent, willingness } from './consent.ts';
 import { op } from './shared.ts';
 
-export { actor, clock, clock200, item, item200, place100, place110, place120, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, op };
+export { actor, clock, clock200, item, item200, place100, place110, place120, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, op };
 export * as when from './when.ts';
 export * as space from './space.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
@@ -45,7 +48,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, place100, place110, place120, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, place100, place110, place120, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [

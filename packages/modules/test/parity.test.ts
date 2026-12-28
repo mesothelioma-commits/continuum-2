@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { changeBundle, plan, reduceEvent, runtime, type Bundle, type ModuleEvent, type Operation, type Role, type World } from '@cn2/core';
-import { CATALOG, space, when } from '../src/index.ts';
+import { CATALOG, space, when, willingness } from '../src/index.ts';
 
 const ROOT = new URL('../../../', import.meta.url);
 export const P06_BUNDLE: Bundle = [
@@ -18,6 +18,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.0.0' },
     { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
+    { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -124,6 +125,22 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         })),
         memoryPolicy: () => r.select('memory', 'policy'),
         privacy: () => Object.fromEntries(Object.entries(r.select<Record<string, unknown>>('privacy', 'all')).map(([k, v]) => [aname(k), v]).sort()),
+        relationships: () => Object.fromEntries(r.select<Array<{ from: string; to: string; summary: string; values: Record<string, number> }>>('relation', 'ties').map(x => [`${aname(x.from)}>${aname(x.to)}`, { summary: x.summary, values: x.values }]).sort()),
+        bonds: () => Object.fromEntries(r.select<Array<{ a: string; b: string; status: string; since: string | null; because?: string; dropped?: string[]; firsts: unknown[] }>>('relation', 'pairs').map(p => [[aname(p.a), aname(p.b)].sort().join('+'), {
+            status: p.status, since: p.since, ...(p.because ? { because: p.because } : {}), ...(p.dropped?.length ? { dropped: p.dropped } : {}), firsts: p.firsts, statuses: r.select('relation', 'statuses', p.a, p.b),
+        }]).sort()),
+        track: () => r.select('relation', 'track'),
+        love: () => ({ on: r.select<boolean>('love', 'on'), people: Object.fromEntries(Object.entries(r.select<Record<string, unknown>>('love', 'all')).map(([k, v]) => [aname(k), v]).sort()) }),
+        deals: () => sortJson(r.select<Array<{ id: string; name: string; by: string; parties: string[]; terms: string[]; responses: Record<string, { answer: string; note: string }> }>>('consent', 'deals').map(d => ({
+            title: d.name, by: aname(d.by), parties: d.parties.map(x => aname(x)).sort(), status: r.select<string>('consent', 'status', d.id), terms: d.terms,
+            answers: Object.fromEntries(Object.entries(d.responses).map(([k, v]) => [aname(k), v.note ? `${v.answer}: ${v.note}` : v.answer]).sort()),
+        }))),
+        limits: () => sortJson(r.select<Array<{ who: string; name: string; firm: boolean }>>('consent', 'limits').map(l => ({ who: aname(l.who), text: l.name, firm: l.firm }))),
+        stances: () => Object.fromEntries(actors.map(a => [a.name, sortJson(r.select<Array<{ what: string; stance: string; act: string | null; words: string[]; note: string; shifts: Array<{ from: string; to: string; why: string }> }>>('consent', 'stances', a.id).map(x => ({
+            what: x.what, stance: x.stance, act: x.act, words: x.words, note: x.note, shifts: x.shifts.map(y => ({ from: y.from, to: y.to, why: y.why })),
+        })))]).filter(([, v]) => (v as unknown[]).length).sort()),
+        pushes: () => r.select<Array<{ who: string; by: string; what: string; n: number; hard: boolean; ends: boolean }>>('consent', 'pushes').map(p => ({ who: aname(p.who), by: aname(p.by), what: p.what, n: p.n, hard: p.hard, ends: p.ends })),
+        permits: () => sortJson(r.select<Array<{ who: string; from: string; name: string; every: number; uses: number; lastUsed: string | null }>>('consent', 'permits').map(x => ({ who: aname(x.who), from: aname(x.from), what: x.name, every: x.every, uses: x.uses, lastUsed: x.lastUsed }))),
     };
     function at() { return r.select<string>('clock', 'at'); }
     function waits(chosen: boolean) {
@@ -152,6 +169,7 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
                         : q['q'] === 'go' ? space.canTraverse(r, who, find(places, q['to']!)).answer
                             : q['q'] === 'hands' ? space.freeHands(r, who).free
                                 : q['q'] === 'light' ? space.lightAt(r, find(places, q['place']!))
+                                    : q['q'] === 'willing' ? (({ answer, score }) => ({ answer, score }))(willingness(r, who, find(actors, q['by']!), q['what']!, { how: q['how'] as 'ask' | 'narrate' }))
                                     : space.availableSeats(r, find(places, q['place']!)).free;
             return { ...q, answer };
         });

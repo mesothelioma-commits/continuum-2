@@ -1,0 +1,2103 @@
+{
+  "family": "consent",
+  "ops": [
+    "deal.propose",
+    "deal.respond",
+    "deal.withdraw",
+    "deal.terms",
+    "deal.close",
+    "deal.reopen",
+    "limit.set",
+    "limit.remove",
+    "stance.set",
+    "stance.shift",
+    "push.record",
+    "permit.add",
+    "permit.use",
+    "permit.end"
+  ],
+  "scenarios": [
+    {
+      "name": "agreements: answers, terms, done, cancelled and proposed again",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Lee"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Lee"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.propose",
+            "title": "Road trip",
+            "by": "Robin",
+            "terms": [
+              "Sam drives"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.propose",
+              "schema": 1,
+              "payload": {
+                "title": "Road trip",
+                "by": "Robin",
+                "terms": [
+                  "Sam drives"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "note": "with those present",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.propose",
+            "title": "road trip",
+            "by": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.propose",
+              "schema": 1,
+              "payload": {
+                "title": "road trip",
+                "by": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already open",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.propose",
+            "title": "Solo hike",
+            "by": "Lee"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.propose",
+              "schema": 1,
+              "payload": {
+                "title": "Solo hike",
+                "by": "Lee"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nobody is with Lee",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.propose",
+            "title": "Dinner",
+            "by": "Robin",
+            "with": [
+              "Nobody"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.propose",
+              "schema": 1,
+              "payload": {
+                "title": "Dinner",
+                "by": "Robin",
+                "with": [
+                  "Nobody"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Sam",
+            "answer": "yes"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Sam",
+                "answer": "yes"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Jo",
+            "answer": "maybe"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Jo",
+                "answer": "maybe"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "if we are back by Sunday",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Jo",
+            "answer": "perhaps"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Jo",
+                "answer": "perhaps"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Lee",
+            "answer": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Lee",
+                "answer": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Lee joins in",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.close",
+            "deal": "Road trip",
+            "status": "done"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.close",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "Jo has not said yes",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.terms",
+            "deal": "Road trip",
+            "by": "Jo",
+            "add": [
+              "Back by Sunday"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.terms",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "by": "Jo",
+                "add": [
+                  "Back by Sunday"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "note": "everyone else answers again",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.terms",
+            "deal": "Road trip"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.terms",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing to change",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Robin",
+            "answer": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Robin",
+                "answer": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Sam",
+            "answer": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Sam",
+                "answer": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Lee",
+            "answer": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Lee",
+                "answer": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.close",
+            "deal": "Road trip",
+            "status": "finished"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.close",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "status": "finished"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.close",
+            "deal": "Road trip",
+            "status": "done"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.close",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Sam",
+            "answer": "no"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Sam",
+                "answer": "no"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "done: propose it again",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.reopen",
+            "deal": "Road trip"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.reopen",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by hand only",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.reopen",
+            "deal": "Road trip"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.reopen",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.reopen",
+            "deal": "Road trip"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.reopen",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "not closed",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.close",
+            "deal": "Road trip",
+            "status": "cancelled"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.close",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "status": "cancelled"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.propose",
+            "title": "Road trip",
+            "by": "Robin",
+            "with": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.propose",
+              "schema": 1,
+              "payload": {
+                "title": "Road trip",
+                "by": "Robin",
+                "with": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "proposed again",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Road trip",
+            "who": "Sam",
+            "answer": "no"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Sam",
+                "answer": "no"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the new one takes the answer",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.reopen",
+            "deal": "Road trip"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.reopen",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the newest is not closed",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.withdraw",
+            "deal": "Road trip",
+            "who": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.withdraw",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Jo is not part of it",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.withdraw",
+            "deal": "Road trip",
+            "who": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.withdraw",
+              "schema": 1,
+              "payload": {
+                "deal": "Road trip",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "deals"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "deal.withdraw",
+            "deal": "Bake sale",
+            "who": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.withdraw",
+              "schema": 1,
+              "payload": {
+                "deal": "Bake sale",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.propose",
+            "title": "Movie night",
+            "by": "Sam",
+            "with": [
+              "Robin"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.propose",
+              "schema": 1,
+              "payload": {
+                "title": "Movie night",
+                "by": "Sam",
+                "with": [
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Movie night",
+            "who": "Robin",
+            "answer": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Movie night",
+                "who": "Robin",
+                "answer": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.close",
+            "deal": "Movie night",
+            "status": "cancelled"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.close",
+              "schema": 1,
+              "payload": {
+                "deal": "Movie night",
+                "status": "cancelled"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.close",
+            "deal": "Movie night",
+            "status": "done"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.close",
+              "schema": 1,
+              "payload": {
+                "deal": "Movie night",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "differs": "v1 let a model mark a cancelled agreement done when the story was replayed from the start; v2 always refuses it (reopen it first)",
+          "v2expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "limits, stances and how willing someone is; pushing after a no",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "limit.set",
+            "who": "Sam",
+            "text": "No filming"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.limit",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "No filming"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "limit.set",
+            "who": "Sam",
+            "text": "no filming",
+            "firm": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.limit",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "no filming",
+                "firm": false
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the same words: now soft",
+          "expect": "ok",
+          "observe": [
+            "limits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "limit.set",
+            "who": "Nobody",
+            "text": "No filming"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.limit",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "text": "No filming"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "limit.remove",
+            "limit": "no filming"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.unlimit",
+              "schema": 1,
+              "payload": {
+                "limit": "no filming"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "limit.remove",
+            "limit": "Nothing at all"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.unlimit",
+              "schema": 1,
+              "payload": {
+                "limit": "Nothing at all"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "limit.remove",
+            "limit": "No filming"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.unlimit",
+              "schema": 1,
+              "payload": {
+                "limit": "No filming"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "limits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "what": "dancing",
+            "stance": "enjoys",
+            "words": [
+              "dance"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "what": "dancing",
+                "stance": "enjoys",
+                "words": [
+                  "dance"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "in the kitchen",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "what": "being filmed",
+            "stance": "limit"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "what": "being filmed",
+                "stance": "limit"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a hard limit",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "what": "karaoke",
+            "stance": "meh"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "what": "karaoke",
+                "stance": "meh"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "what": "",
+            "stance": "enjoys"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "what": "",
+                "stance": "enjoys"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "what": "karaoke",
+            "stance": "loves"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "what": "karaoke",
+                "stance": "loves"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "what": "Dancing",
+            "stance": "loves"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "what": "Dancing",
+                "stance": "loves"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the same thing: words and note stay",
+          "expect": "ok",
+          "observe": [
+            "stances"
+          ],
+          "ask": [
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "dance",
+              "how": "ask"
+            },
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "being filmed",
+              "how": "ask"
+            },
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "karaoke",
+              "how": "narrate"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "stance.shift",
+            "who": "Sam",
+            "stance": "dance",
+            "toward": "no",
+            "why": "sore feet"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "stance": "dance",
+                "toward": "no",
+                "why": "sore feet"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "stance.shift",
+            "who": "Sam",
+            "stance": "dance",
+            "toward": "no",
+            "why": "still sore"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "stance": "dance",
+                "toward": "no",
+                "why": "still sore"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "once a day",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.shift",
+            "who": "Sam",
+            "stance": "being filmed",
+            "toward": "yes",
+            "why": "curious"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "stance": "being filmed",
+                "toward": "yes",
+                "why": "curious"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a hard limit needs an agreement",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.shift",
+            "who": "Sam",
+            "stance": "knitting",
+            "toward": "yes",
+            "why": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "stance": "knitting",
+                "toward": "yes",
+                "why": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.shift",
+            "who": "Sam",
+            "stance": "dance",
+            "toward": "maybe",
+            "why": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "stance": "dance",
+                "toward": "maybe",
+                "why": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "what": "cooking",
+            "stance": "strongly dislikes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "what": "cooking",
+                "stance": "strongly dislikes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "stance.shift",
+            "who": "Sam",
+            "stance": "cooking",
+            "toward": "no",
+            "why": "burnt the pasta"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "stance": "cooking",
+                "toward": "no",
+                "why": "burnt the pasta"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "only a person makes a hard limit",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "deal.propose",
+            "title": "Film the dance",
+            "by": "Robin",
+            "with": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.propose",
+              "schema": 1,
+              "payload": {
+                "title": "Film the dance",
+                "by": "Robin",
+                "with": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "deal.respond",
+            "deal": "Film the dance",
+            "who": "Sam",
+            "answer": "yes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.respond",
+              "schema": 1,
+              "payload": {
+                "deal": "Film the dance",
+                "who": "Sam",
+                "answer": "yes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "stance.shift",
+            "who": "Sam",
+            "stance": "being filmed",
+            "toward": "yes",
+            "why": "agreed to try it",
+            "deal": "film-the-dance"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.shift",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "stance": "being filmed",
+                "toward": "yes",
+                "why": "agreed to try it",
+                "deal": "Film the dance"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "stances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "limit.set",
+            "who": "Sam",
+            "text": "No tickling"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.limit",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "text": "No tickling"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "rel.set",
+            "from": "Sam",
+            "to": "Robin",
+            "values": {
+              "trust": 90
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.set",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "values": {
+                  "trust": 90
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "tickling",
+              "how": "ask"
+            },
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "cooking",
+              "how": "ask"
+            },
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "dancing",
+              "how": "ask"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "push.record",
+            "who": "Sam",
+            "by": "Robin",
+            "what": "tickling"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.push",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "by": "Robin",
+                "what": "tickling"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "relationships",
+            "pushes"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "push.record",
+            "who": "Sam",
+            "by": "Robin",
+            "what": "tickling"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.push",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "by": "Robin",
+                "what": "tickling"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "push.record",
+            "who": "Sam",
+            "by": "Robin",
+            "what": "a dance"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.push",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "by": "Robin",
+                "what": "a dance"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "relationships",
+            "pushes"
+          ],
+          "ask": [
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "dancing",
+              "how": "ask"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "push.record",
+            "who": "Sam",
+            "by": "Sam",
+            "what": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.push",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "by": "Sam",
+                "what": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "push.record",
+            "who": "Sam",
+            "by": "Robin",
+            "what": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.push",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "by": "Robin",
+                "what": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 780
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 780
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "dancing",
+              "how": "ask"
+            },
+            {
+              "q": "willing",
+              "who": "Sam",
+              "by": "Robin",
+              "what": "film the dance",
+              "how": "ask"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "remove": "dance"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "remove": "dance"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "remove": true,
+            "what": "knitting"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "remove": true,
+                "what": "knitting"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "stance.set",
+            "who": "Sam",
+            "remove": true,
+            "what": "cooking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.stance",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "remove": true,
+                "what": "cooking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "stances"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "standing go-aheads",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "permit.add",
+            "who": "Robin",
+            "from": "Sam",
+            "what": "photograph Sam whenever",
+            "every": 12
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.permit",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "photograph Sam whenever",
+                "every": 12
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "permits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "permit.add",
+            "who": "Sam",
+            "from": "Robin",
+            "what": "film Sam at practice"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.permit",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Robin",
+                "what": "film Sam at practice"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "who and from swapped: it names its own holder",
+          "expect": "ok",
+          "observe": [
+            "permits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "permit.add",
+            "who": "Robin",
+            "from": "Sam",
+            "what": "Photograph Sam whenever"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.permit",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "Photograph Sam whenever"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the same words again: nothing new",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "permit.add",
+            "who": "Sam",
+            "from": "Sam",
+            "what": "nap"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.permit",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Sam",
+                "what": "nap"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "permit.add",
+            "who": "Robin",
+            "from": "Sam",
+            "what": "cook",
+            "every": 1000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.permit",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "cook",
+                "every": 1000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "permit.add",
+            "who": "Robin",
+            "from": "Sam",
+            "what": "photograph Sam any time",
+            "permit": "photograph Sam whenever",
+            "every": 6
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.permit",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "photograph Sam any time",
+                "permit": "photograph Sam whenever",
+                "every": 6
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "permit.add",
+            "who": "Jo",
+            "from": "Sam",
+            "what": "photograph Sam any time",
+            "permit": "photograph Sam any time"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.permit",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "from": "Sam",
+                "what": "photograph Sam any time",
+                "permit": "photograph Sam any time"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "between other people",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "permit.use",
+            "permit": "photograph Sam any time"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.use",
+              "schema": 1,
+              "payload": {
+                "permit": "photograph Sam any time"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "permits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "permit.use",
+            "permit": "nothing at all"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.use",
+              "schema": 1,
+              "payload": {
+                "permit": "nothing at all"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "permit.end",
+            "permit": "film Sam at practice"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "consent.revoke",
+              "schema": 1,
+              "payload": {
+                "permit": "film Sam at practice"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "permit.end",
+            "permit": "film Sam at practice"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "consent.revoke",
+              "schema": 1,
+              "payload": {
+                "permit": "film Sam at practice"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

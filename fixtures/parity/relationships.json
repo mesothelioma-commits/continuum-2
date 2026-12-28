@@ -1,0 +1,529 @@
+{
+  "family": "relationships",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "51b3d6093b6cddae",
+  "recorded": [
+    {
+      "name": "how people stand towards each other; statuses on the campaign's track; kept statuses; firsts",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "relationships": {
+              "Sam>Robin": {
+                "summary": "Old friends from school",
+                "values": {
+                  "trust": 70,
+                  "attraction": 20
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A relationship needs two different characters"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "trust out of range (-100–100)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "relationships": {
+              "Robin>Sam": {
+                "summary": "",
+                "values": {
+                  "trust": 10
+                }
+              },
+              "Sam>Robin": {
+                "summary": "Old friends from school",
+                "values": {
+                  "trust": 100,
+                  "attraction": 20
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "delta out of range (-200–200)"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing key"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "relationships": {
+              "Robin>Sam": {
+                "summary": "",
+                "values": {
+                  "trust": 10
+                }
+              },
+              "Sam>Robin": {
+                "summary": "",
+                "values": {
+                  "trust": 100,
+                  "attraction": 20
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Robin+Sam": {
+                "status": "close friends",
+                "since": "2026-01-01T09:00:00",
+                "firsts": [],
+                "statuses": [
+                  "close friends"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "track": {
+              "track": [
+                "friends",
+                "best friends",
+                "attraction recognized",
+                "dating",
+                "partners",
+                "broken up"
+              ],
+              "watch": [
+                "first kiss"
+              ],
+              "keep": [
+                "best friends"
+              ],
+              "aliases": {
+                "bffs": "best friends"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"milestone.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Robin+Sam": {
+                "status": "best friends",
+                "since": "2026-01-01T09:00:00",
+                "firsts": [],
+                "statuses": [
+                  "best friends"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That is already their status"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Status must be one of: friends, best friends, attraction recognized, dating, partners, broken up"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say what in the story changed it (\"because\")"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Too big a step: from \"best friends\" the next status is \"attraction recognized\" (use declared:true only if both said it outright)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Robin+Sam": {
+                "status": "partners",
+                "since": "2026-01-01T09:00:00",
+                "because": "both said I love you",
+                "firsts": [],
+                "statuses": [
+                  "best friends",
+                  "partners"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Robin+Sam": {
+                "status": "broken up",
+                "since": "2026-01-01T09:00:00",
+                "because": "the fight",
+                "firsts": [],
+                "statuses": [
+                  "best friends",
+                  "broken up"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Robin+Sam": {
+                "status": "broken up",
+                "since": "2026-01-01T09:00:00",
+                "because": "the fight",
+                "dropped": [
+                  "best friends"
+                ],
+                "firsts": [],
+                "statuses": [
+                  "broken up"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That status is already dropped"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"dating\" is not a status that stays (kept: best friends)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say what in the story changed it (\"because\")"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Robin+Sam": {
+                "status": "broken up",
+                "since": "2026-01-01T09:00:00",
+                "because": "the fight",
+                "firsts": [],
+                "statuses": [
+                  "best friends",
+                  "broken up"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Jo+Robin": {
+                "status": "friends",
+                "since": "2025-06-01T12:00:00",
+                "firsts": [],
+                "statuses": [
+                  "friends"
+                ]
+              },
+              "Jo+Sam": {
+                "status": "friends",
+                "since": null,
+                "firsts": [],
+                "statuses": [
+                  "friends"
+                ]
+              },
+              "Robin+Sam": {
+                "status": "broken up",
+                "since": "2026-01-01T09:00:00",
+                "because": "the fight",
+                "firsts": [],
+                "statuses": [
+                  "best friends",
+                  "broken up"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "That milestone is already recorded"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "Past history is set by the campaign or by hand"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A milestone cannot be in the future"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Jo+Robin": {
+                "status": "friends",
+                "since": "2025-06-01T12:00:00",
+                "firsts": [],
+                "statuses": [
+                  "friends"
+                ]
+              },
+              "Jo+Sam": {
+                "status": "friends",
+                "since": null,
+                "firsts": [],
+                "statuses": [
+                  "friends"
+                ]
+              },
+              "Robin+Sam": {
+                "status": "broken up",
+                "since": "2026-01-01T09:00:00",
+                "because": "the fight",
+                "firsts": [
+                  {
+                    "what": "first kiss",
+                    "at": "2026-01-01T09:00:00",
+                    "when": "",
+                    "before": false
+                  },
+                  {
+                    "what": "met at school",
+                    "at": null,
+                    "when": "years ago",
+                    "before": true
+                  },
+                  {
+                    "what": "first fight",
+                    "at": "2026-01-01T08:00:00",
+                    "when": "",
+                    "before": false
+                  }
+                ],
+                "statuses": [
+                  "best friends",
+                  "broken up"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A milestone needs two different people"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"milestone.remove\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No milestone \"first fight\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "bonds": {
+              "Jo+Robin": {
+                "status": "friends",
+                "since": "2025-06-01T12:00:00",
+                "firsts": [],
+                "statuses": [
+                  "friends"
+                ]
+              },
+              "Jo+Sam": {
+                "status": "friends",
+                "since": null,
+                "firsts": [
+                  {
+                    "what": "first coffee",
+                    "at": "2026-01-01T09:00:00",
+                    "when": "",
+                    "before": false
+                  }
+                ],
+                "statuses": [
+                  "friends"
+                ]
+              },
+              "Robin+Sam": {
+                "status": "broken up",
+                "since": "2026-01-01T09:00:00",
+                "because": "the fight",
+                "firsts": [
+                  {
+                    "what": "first kiss",
+                    "at": "2026-01-01T09:00:00",
+                    "when": "",
+                    "before": false
+                  },
+                  {
+                    "what": "met at school",
+                    "at": null,
+                    "when": "years ago",
+                    "before": true
+                  }
+                ],
+                "statuses": [
+                  "best friends",
+                  "broken up"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "love languages",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"love.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "love": {
+              "on": true,
+              "people": {
+                "Robin": {
+                  "receives": [
+                    "touch",
+                    "time"
+                  ],
+                  "gives": [
+                    "service",
+                    "gifts"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"love.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "receives: \"money\" is not a love language (words of affirmation, quality time, acts of service, gifts, physical touch)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Give receives, gives or both"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "love": {
+              "on": true,
+              "people": {
+                "Robin": {
+                  "receives": [
+                    "touch",
+                    "time"
+                  ],
+                  "gives": [
+                    "words"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "love": {
+              "on": true,
+              "people": {}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

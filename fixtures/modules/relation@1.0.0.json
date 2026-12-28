@@ -1,0 +1,851 @@
+{
+  "module": "relation",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "relation",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Sam trusts Robin",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.set",
+          "schema": 1,
+          "payload": {
+            "from": "Sam",
+            "to": "Robin",
+            "summary": "Old friends",
+            "values": {
+              "trust": 70
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "relation.tie_set",
+            "data": {
+              "from": "relation-1",
+              "to": "relation-2",
+              "summary": "Old friends",
+              "values": {
+                "trust": 70
+              },
+              "valuesAt": {
+                "trust": "2026-01-01T09:00:00"
+              },
+              "summaryAt": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "relation-1",
+          "relation-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "relation-1": {
+                "id": "relation-1",
+                "name": "Sam"
+              },
+              "relation-2": {
+                "id": "relation-2",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "relation": {
+            "ties": {
+              "relation-1>relation-2": {
+                "from": "relation-1",
+                "to": "relation-2",
+                "summary": "Old friends",
+                "summaryAt": "2026-01-01T09:00:00",
+                "values": {
+                  "trust": 70
+                },
+                "valuesAt": {
+                  "trust": "2026-01-01T09:00:00"
+                }
+              }
+            },
+            "pairs": {},
+            "track": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody stands towards themselves",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.set",
+          "schema": 1,
+          "payload": {
+            "from": "Sam",
+            "to": "Sam",
+            "summary": "x"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.to"
+          }
+        ]
+      }
+    },
+    {
+      "name": "trust grows",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.add",
+          "schema": 1,
+          "payload": {
+            "from": "Sam",
+            "to": "Robin",
+            "key": "trust",
+            "delta": 5
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "relation.tie_set",
+            "data": {
+              "from": "relation-1",
+              "to": "relation-2",
+              "summary": "",
+              "values": {
+                "trust": 5
+              },
+              "valuesAt": {
+                "trust": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "relation-1",
+          "relation-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "relation-1": {
+                "id": "relation-1",
+                "name": "Sam"
+              },
+              "relation-2": {
+                "id": "relation-2",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "relation": {
+            "ties": {
+              "relation-1>relation-2": {
+                "from": "relation-1",
+                "to": "relation-2",
+                "summary": "",
+                "values": {
+                  "trust": 5
+                },
+                "valuesAt": {
+                  "trust": "2026-01-01T09:00:00"
+                }
+              }
+            },
+            "pairs": {},
+            "track": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine adjusts after a push",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "relation.adjust",
+          "schema": 1,
+          "payload": {
+            "from": "a",
+            "to": "b",
+            "changes": [
+              {
+                "key": "trust",
+                "delta": -4,
+                "base": 50
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "best friends",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "relation.track",
+          "schema": 1,
+          "payload": {
+            "track": [
+              "friends",
+              "best friends",
+              "dating"
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.status",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "best friends"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "relation.pair_set",
+            "data": {
+              "key": "relation-1+relation-2",
+              "a": "relation-1",
+              "b": "relation-2",
+              "status": "best friends",
+              "since": "2026-01-01T09:00:00",
+              "firsts": []
+            }
+          }
+        ],
+        "affected": [
+          "relation-1",
+          "relation-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "relation-1": {
+                "id": "relation-1",
+                "name": "Sam"
+              },
+              "relation-2": {
+                "id": "relation-2",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "relation": {
+            "ties": {},
+            "pairs": {
+              "relation-1+relation-2": {
+                "key": "relation-1+relation-2",
+                "a": "relation-1",
+                "b": "relation-2",
+                "status": "best friends",
+                "since": "2026-01-01T09:00:00",
+                "firsts": []
+              }
+            },
+            "track": {
+              "track": [
+                "friends",
+                "best friends",
+                "dating"
+              ],
+              "watch": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot rush it",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "relation.track",
+          "schema": 1,
+          "payload": {
+            "track": [
+              "friends",
+              "best friends",
+              "dating"
+            ]
+          }
+        },
+        {
+          "kind": "relation.status",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "friends"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.status",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "dating",
+            "because": "a kiss"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.status"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the friendship itself ends",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "relation.track",
+          "schema": 1,
+          "payload": {
+            "track": [
+              "friends",
+              "best friends",
+              "dating"
+            ],
+            "keep": [
+              "best friends"
+            ]
+          }
+        },
+        {
+          "kind": "relation.status",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "dating"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.keep",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "best friends",
+            "keep": false
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "relation.pair_set",
+            "data": {
+              "key": "relation-1+relation-2",
+              "a": "relation-1",
+              "b": "relation-2",
+              "status": "dating",
+              "since": "2026-01-01T09:00:00",
+              "firsts": [],
+              "dropped": [
+                "best friends"
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "relation-1",
+          "relation-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "relation-1": {
+                "id": "relation-1",
+                "name": "Sam"
+              },
+              "relation-2": {
+                "id": "relation-2",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "relation": {
+            "ties": {},
+            "pairs": {
+              "relation-1+relation-2": {
+                "key": "relation-1+relation-2",
+                "a": "relation-1",
+                "b": "relation-2",
+                "status": "dating",
+                "since": "2026-01-01T09:00:00",
+                "dropped": [
+                  "best friends"
+                ],
+                "firsts": []
+              }
+            },
+            "track": {
+              "track": [
+                "friends",
+                "best friends",
+                "dating"
+              ],
+              "keep": [
+                "best friends"
+              ],
+              "watch": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the track is the campaign's",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "relation.track",
+          "schema": 1,
+          "payload": {
+            "track": [
+              "strangers"
+            ]
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "their first kiss",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.first",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first kiss"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "relation.pair_set",
+            "data": {
+              "key": "relation-1+relation-2",
+              "a": "relation-1",
+              "b": "relation-2",
+              "status": "",
+              "since": null,
+              "firsts": [
+                {
+                  "what": "first kiss",
+                  "at": "2026-01-01T09:00:00",
+                  "when": "",
+                  "before": false
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "relation-1",
+          "relation-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "relation-1": {
+                "id": "relation-1",
+                "name": "Sam"
+              },
+              "relation-2": {
+                "id": "relation-2",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "relation": {
+            "ties": {},
+            "pairs": {
+              "relation-1+relation-2": {
+                "key": "relation-1+relation-2",
+                "a": "relation-1",
+                "b": "relation-2",
+                "status": "",
+                "since": null,
+                "firsts": [
+                  {
+                    "what": "first kiss",
+                    "at": "2026-01-01T09:00:00",
+                    "when": "",
+                    "before": false
+                  }
+                ]
+              }
+            },
+            "track": null
+          }
+        }
+      }
+    },
+    {
+      "name": "taken back out",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "relation.first",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first kiss"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "relation.unfirst",
+          "schema": 1,
+          "payload": {
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "First kiss"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "relation.pair_set",
+            "data": {
+              "key": "relation-1+relation-2",
+              "a": "relation-1",
+              "b": "relation-2",
+              "status": "",
+              "since": null,
+              "firsts": []
+            }
+          }
+        ],
+        "affected": [
+          "relation-1",
+          "relation-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "relation-1": {
+                "id": "relation-1",
+                "name": "Sam"
+              },
+              "relation-2": {
+                "id": "relation-2",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "relation": {
+            "ties": {},
+            "pairs": {
+              "relation-1+relation-2": {
+                "key": "relation-1+relation-2",
+                "a": "relation-1",
+                "b": "relation-2",
+                "status": "",
+                "since": null,
+                "firsts": []
+              }
+            },
+            "track": null
+          }
+        }
+      }
+    }
+  ]
+}

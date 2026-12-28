@@ -66,6 +66,29 @@ MAP = {
     'memory.set': ('memory@1.0.0', 'memory.update', 'no', 'memory'),
     'memory.remove': ('memory@1.0.0', 'memory.remove', 'no', 'memory'),
     'memory.policy': ('memory@1.0.0', 'memory.policy', 'no', 'memory'),
+    'rel.set': ('relation@1.0.0', 'relation.set', 'yes', 'relationships'),
+    'rel.add': ('relation@1.0.0', 'relation.add', 'yes', 'relationships'),
+    'rel.status': ('relation@1.0.0', 'relation.status', 'yes', 'relationships'),
+    'rel.keep': ('relation@1.0.0', 'relation.keep', 'yes', 'relationships'),
+    'milestone.config': ('relation@1.0.0', 'relation.track', 'no', 'relationships'),
+    'milestone.add': ('relation@1.0.0', 'relation.first', 'yes', 'relationships'),
+    'milestone.remove': ('relation@1.0.0', 'relation.unfirst', 'no', 'relationships'),
+    'love.config': ('love@1.0.0', 'love.config', 'no', 'relationships'),
+    'love.set': ('love@1.0.0', 'love.set', 'no', 'relationships'),
+    'deal.propose': ('consent@1.0.0', 'consent.propose', 'yes', 'consent'),
+    'deal.respond': ('consent@1.0.0', 'consent.respond', 'yes', 'consent'),
+    'deal.withdraw': ('consent@1.0.0', 'consent.withdraw', 'yes', 'consent'),
+    'deal.terms': ('consent@1.0.0', 'consent.terms', 'yes', 'consent'),
+    'deal.close': ('consent@1.0.0', 'consent.close', 'yes', 'consent'),
+    'deal.reopen': ('consent@1.0.0', 'consent.reopen', 'no', 'consent'),
+    'limit.set': ('consent@1.0.0', 'consent.limit', 'yes', 'consent'),
+    'limit.remove': ('consent@1.0.0', 'consent.unlimit', 'no', 'consent'),
+    'stance.set': ('consent@1.0.0', 'consent.stance', 'no', 'consent'),
+    'stance.shift': ('consent@1.0.0', 'consent.shift', 'yes', 'consent'),
+    'push.record': ('consent@1.0.0', 'consent.push', 'yes', 'consent'),
+    'permit.add': ('consent@1.0.0', 'consent.permit', 'yes', 'consent'),
+    'permit.use': ('consent@1.0.0', 'consent.use', 'yes', 'consent'),
+    'permit.end': ('consent@1.0.0', 'consent.revoke', 'yes', 'consent'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -89,6 +112,12 @@ REDESIGNED = {
     'fact.reveal': 'a fact is found by its id or its words (v1: by id only)',
     'belief.set': 'words two beliefs share never pick one',
     'memory.add': 'ids are the engine\'s; a memory is found by its id or its words',
+    'rel.status': 'the two people are always named as a pair (between); a since that is not a time is refused',
+    'milestone.add': 'a time that is not a time is refused',
+    'deal.propose': 'ids are the engine\'s; an agreement is found by its title or "Title [id]"',
+    'deal.close': 'a model can never mark a cancelled agreement done (v1 allowed it when the story was replayed); no yes is yet checked against a capacity rule (rules come in P06.4)',
+    'stance.set': 'ids are the engine\'s',
+    'permit.add': 'ids are the engine\'s',
 }
 
 def coverage():

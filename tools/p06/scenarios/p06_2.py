@@ -409,3 +409,206 @@ memories = [
 ]
 family('memory', ['memory.add', 'memory.set', 'memory.remove', 'memory.policy'], memories)
 print('ok 2')
+
+# ---------------------------------------------------------------- relationships, love, consent
+def rel_set(frm, to, src='user', **kw):
+    ex = split(kw)
+    return S(L('rel.set', **{'from': frm}, to=to, **kw), [V('relation.set', {'from': frm, 'to': to, **kw})], src=src, **ex)
+def rel_add(frm, to, key, delta, src='user', **kw):
+    return S(L('rel.add', **{'from': frm}, to=to, key=key, delta=delta), [V('relation.add', {'from': frm, 'to': to, 'key': key, 'delta': delta})], src=src, **kw)
+def status(a, b, st, src='user', **kw):
+    ex = split(kw)
+    return S(L('rel.status', between=[a, b], status=st, **kw), [V('relation.status', {'between': [a, b], 'status': st, **kw})], src=src, **ex)
+def keep(a, b, st, src='user', **kw):
+    ex = split(kw)
+    return S(L('rel.keep', between=[a, b], status=st, **kw), [V('relation.keep', {'between': [a, b], 'status': st, **kw})], src=src, **ex)
+def track(src='user', **kw):
+    ex = split(kw)
+    return S(L('milestone.config', **kw), [V('relation.track', kw)], src=src, **ex)
+def first(a, b, what, src='user', **kw):
+    ex = split(kw)
+    return S(L('milestone.add', between=[a, b], what=what, **kw), [V('relation.first', {'between': [a, b], 'what': what, **kw})], src=src, **ex)
+def unfirst(a, b, what, src='user', **kw): return S(L('milestone.remove', between=[a, b], what=what), [V('relation.unfirst', {'between': [a, b], 'what': what})], src=src, **kw)
+def love_on(on, src='user', **kw): return same('love.config', 'love.config', {'on': on}, src, **kw)
+def love_set(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('love.set', who=who, **kw), [V('love.set', {'who': who, **kw})], src=src, **ex)
+
+RE, BO, TR, LO = ['relationships'], ['bonds'], ['track'], ['love']
+TRACK = ['friends', 'best friends', 'attraction recognized', 'dating', 'partners', 'broken up']
+relationships = [
+    {'name': 'how people stand towards each other; statuses on the campaign\'s track; kept statuses; firsts', 'steps': [
+        char('Sam', player=True), char('Robin'), char('Jo'),
+        rel_set('Sam', 'Robin', summary='Old friends from school', values={'trust': 70, 'attraction': 20}, expect='ok', observe=RE),
+        rel_set('Sam', 'Sam', summary='x', expect='refused'),
+        rel_set('Sam', 'Robin', values={'trust': 150}, expect='refused'),
+        rel_set('Nobody', 'Robin', summary='x', expect='refused'),
+        rel_add('Robin', 'Sam', 'trust', 10, src='model', expect='ok'),
+        rel_add('Sam', 'Robin', 'trust', 50, src='model', expect='ok', observe=RE, note='stays within 100'),
+        rel_add('Sam', 'Robin', 'trust', 300, expect='refused'),
+        rel_add('Sam', 'Robin', '', 5, expect='refused'),
+        rel_set('Sam', 'Robin', summary='', expect='ok', observe=RE),
+        status('Sam', 'Robin', 'close friends', expect='ok', observe=BO, note='no track yet: any status'),
+        track(track=TRACK, keep=['best friends'], watch=['first kiss'], aliases={'BFFs': 'best friends'}, expect='ok', observe=TR),
+        track(src='model', track=['strangers'], expect='refused'),
+        status('Sam', 'Robin', 'bffs', expect='ok', observe=BO, note='another name for best friends'),
+        status('Sam', 'Robin', 'Best Friends', expect='refused', note='already'),
+        status('Sam', 'Robin', 'enemies', expect='refused', note='not on the track'),
+        status('Sam', 'Robin', 'dating', src='model', expect='refused', note='a model says why'),
+        status('Sam', 'Robin', 'dating', src='model', because='a kiss', expect='refused', note='too big a step'),
+        status('Sam', 'Robin', 'attraction recognized', src='model', because='a long look', expect='ok'),
+        status('Sam', 'Robin', 'partners', src='model', because='both said I love you', declared=True, expect='ok', observe=BO, note='best friends still holds'),
+        status('Sam', 'Robin', 'broken up', src='model', because='the fight', expect='ok', observe=BO),
+        keep('Sam', 'Robin', 'best friends', keep=False, expect='ok', observe=BO),
+        keep('Sam', 'Robin', 'best friends', keep=False, expect='refused', note='already dropped'),
+        keep('Sam', 'Robin', 'dating', expect='refused', note='not a status that stays'),
+        keep('Sam', 'Robin', 'best friends', src='model', expect='refused', note='a model says why'),
+        keep('Robin', 'Sam', 'BFFs', src='model', because='they made up', expect='ok', observe=BO),
+        S(L('rel.status', between=['Sam', 'Jo'], status='friends', since=None), [V('relation.status', {'between': ['Sam', 'Jo'], 'status': 'friends', 'since': ''})], expect='ok', note='long-standing, date unknown'),
+        status('Jo', 'Robin', 'friends', since='2025-06-01T12:00:00', expect='ok', observe=BO),
+        first('Sam', 'Robin', 'first kiss', src='model', expect='ok'),
+        first('Robin', 'Sam', 'First kiss', expect='refused', note='already recorded'),
+        first('Sam', 'Robin', 'first date', src='model', before=True, expect='refused'),
+        first('Sam', 'Robin', 'met at school', before=True, when='years ago', expect='ok'),
+        first('Sam', 'Robin', 'first trip', at='2026-01-02T09:00:00', expect='refused', note='in the future'),
+        first('Sam', 'Robin', 'first fight', at='2026-01-01T08:00:00', expect='ok', observe=BO),
+        first('Sam', 'Sam', 'first nap', expect='refused'),
+        unfirst('Sam', 'Robin', 'first fight', src='model', expect='refused'),
+        unfirst('Sam', 'Robin', 'First fight', expect='ok'),
+        unfirst('Sam', 'Robin', 'first fight', expect='refused'),
+        first('Sam', 'Jo', 'first coffee', expect='ok', observe=BO),
+    ]},
+    {'name': 'love languages', 'steps': [
+        char('Robin'),
+        love_on(True, expect='ok'),
+        love_on(False, src='model', expect='refused'),
+        love_set('Robin', receives='touch, quality time', gives=['acts of service', 'gifts'], expect='ok', observe=LO),
+        love_set('Robin', src='model', gives='gifts', expect='refused'),
+        love_set('Robin', receives='money', expect='refused'),
+        love_set('Robin', expect='refused', note='nothing given'),
+        love_set('Robin', gives='words then praise', expect='ok', observe=LO, note='the same language once'),
+        love_set('Robin', clear=True, expect='ok', observe=LO),
+    ]},
+]
+family('relationships', ['rel.set', 'rel.add', 'rel.status', 'rel.keep', 'milestone.config', 'milestone.add', 'milestone.remove', 'love.config', 'love.set'], relationships)
+
+def propose(title, by, src='user', **kw):
+    ex = split(kw)
+    return S(L('deal.propose', title=title, by=by, **kw), [V('consent.propose', {'title': title, 'by': by, **kw})], src=src, **ex)
+def respond(deal, who, answer, src='user', **kw):
+    ex = split(kw)
+    return S(L('deal.respond', deal=deal, who=who, answer=answer, **kw), [V('consent.respond', {'deal': deal, 'who': who, 'answer': answer, **kw})], src=src, **ex)
+def withdraw(deal, who, src='user', **kw): return S(L('deal.withdraw', deal=deal, who=who), [V('consent.withdraw', {'deal': deal, 'who': who})], src=src, **kw)
+def terms(deal, src='user', **kw):
+    ex = split(kw)
+    return S(L('deal.terms', deal=deal, **kw), [V('consent.terms', {'deal': deal, **kw})], src=src, **ex)
+def close(deal, st, src='user', **kw): return S(L('deal.close', deal=deal, status=st), [V('consent.close', {'deal': deal, 'status': st})], src=src, **kw)
+def reopen(deal, src='user', **kw): return S(L('deal.reopen', deal=deal), [V('consent.reopen', {'deal': deal})], src=src, **kw)
+def limit(who, text_, src='user', **kw):
+    ex = split(kw)
+    return S(L('limit.set', who=who, text=text_, **kw), [V('consent.limit', {'who': who, 'text': text_, **kw})], src=src, **ex)
+def unlimit(ref, src='user', **kw): return S(L('limit.remove', limit=ref), [V('consent.unlimit', {'limit': ref})], src=src, **kw)
+def stance(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('stance.set', who=who, **kw), [V('consent.stance', {'who': who, **kw})], src=src, **ex)
+def shift(who, st, toward, why, src='user', legacy_deal=None, **kw):
+    ex = split(kw)
+    lg = L('stance.shift', who=who, stance=st, toward=toward, why=why, **kw)
+    if legacy_deal: lg['deal'] = legacy_deal
+    return S(lg, [V('consent.shift', {'who': who, 'stance': st, 'toward': toward, 'why': why, **kw})], src=src, **ex)
+def push(who, by, what, src='user', **kw): return S(L('push.record', who=who, by=by, what=what), [V('consent.push', {'who': who, 'by': by, 'what': what})], src=src, **kw)
+def permit(who, frm, what, src='user', **kw):
+    ex = split(kw)
+    return S(L('permit.add', who=who, **{'from': frm}, what=what, **kw), [V('consent.permit', {'who': who, 'from': frm, 'what': what, **kw})], src=src, **ex)
+def puse(ref, src='user', **kw): return S(L('permit.use', permit=ref), [V('consent.use', {'permit': ref})], src=src, **kw)
+def pend(ref, src='user', **kw): return S(L('permit.end', permit=ref), [V('consent.revoke', {'permit': ref})], src=src, **kw)
+def willing(who, by, what, how='ask'): return {'q': 'willing', 'who': who, 'by': by, 'what': what, 'how': how}
+
+DE, LI2, ST, PU, PE2 = ['deals'], ['limits'], ['stances'], ['pushes'], ['permits']
+consent = [
+    {'name': 'agreements: answers, terms, done, cancelled and proposed again', 'steps': [
+        place('Lounge'), char('Sam', 'Lounge', player=True), char('Robin', 'Lounge'), char('Jo', 'Lounge'), char('Lee'),
+        propose('Road trip', 'Robin', src='model', terms=['Sam drives'], expect='ok', observe=DE, note='with those present'),
+        propose('road trip', 'Sam', expect='refused', note='already open'),
+        propose('Solo hike', 'Lee', expect='refused', note='nobody is with Lee'),
+        propose('Dinner', 'Robin', **{'with': ['Nobody']}, expect='refused'),
+        respond('Road trip', 'Sam', 'yes', src='model', expect='ok'),
+        respond('Road trip', 'Jo', 'maybe', note='if we are back by Sunday', expect='ok', observe=DE),
+        respond('Road trip', 'Jo', 'perhaps', expect='refused'),
+        respond('Road trip', 'Lee', 'yes', expect='ok', note='Lee joins in'),
+        close('Road trip', 'done', src='model', expect='refused', note='Jo has not said yes'),
+        terms('Road trip', by='Jo', add=['Back by Sunday'], src='model', expect='ok', observe=DE, note='everyone else answers again'),
+        terms('Road trip', expect='refused', note='nothing to change'),
+        respond('Road trip', 'Robin', 'yes', expect='ok'), respond('Road trip', 'Sam', 'yes', expect='ok'), respond('Road trip', 'Lee', 'yes', expect='ok', observe=DE),
+        close('Road trip', 'finished', expect='refused'),
+        close('Road trip', 'done', src='model', expect='ok', observe=DE),
+        respond('Road trip', 'Sam', 'no', expect='refused', note='done: propose it again'),
+        reopen('Road trip', src='model', expect='refused', note='by hand only'),
+        reopen('Road trip', expect='ok', observe=DE),
+        reopen('Road trip', expect='refused', note='not closed'),
+        close('Road trip', 'cancelled', expect='ok'),
+        propose('Road trip', 'Robin', **{'with': ['Sam']}, expect='ok', note='proposed again'),
+        respond('Road trip', 'Sam', 'no', expect='ok', observe=DE, note='the new one takes the answer'),
+        reopen('Road trip', expect='refused', note='the newest is not closed'),
+        withdraw('Road trip', 'Jo', expect='refused', note='Jo is not part of it'),
+        withdraw('Road trip', 'Robin', expect='ok', observe=DE),
+        withdraw('Bake sale', 'Robin', expect='refused'),
+        propose('Movie night', 'Sam', **{'with': ['Robin']}, expect='ok'),
+        respond('Movie night', 'Robin', 'yes', expect='ok'),
+        close('Movie night', 'cancelled', expect='ok'),
+        close('Movie night', 'done', src='model', expect='ok', differs='v1 let a model mark a cancelled agreement done when the story was replayed from the start; v2 always refuses it (reopen it first)', v2expect='refused'),
+    ]},
+    {'name': 'limits, stances and how willing someone is; pushing after a no', 'steps': [
+        place('Lounge'), char('Sam', 'Lounge', player=True), char('Robin', 'Lounge'),
+        limit('Sam', 'No filming', src='model', expect='ok'),
+        limit('Sam', 'no filming', firm=False, expect='ok', observe=LI2, note='the same words: now soft'),
+        limit('Nobody', 'No filming', expect='refused'),
+        unlimit('no filming', src='model', expect='refused'),
+        unlimit('Nothing at all', expect='refused'),
+        unlimit('No filming', expect='ok', observe=LI2),
+        stance('Sam', what='dancing', stance='enjoys', words=['dance'], note='in the kitchen', expect='ok'),
+        stance('Sam', what='being filmed', stance='limit', expect='ok', note='a hard limit'),
+        stance('Sam', what='karaoke', stance='meh', expect='refused'),
+        stance('Sam', what='', stance='enjoys', expect='refused'),
+        stance('Sam', src='model', what='karaoke', stance='loves', expect='refused'),
+        stance('Sam', what='Dancing', stance='loves', expect='ok', observe=ST, ask=[willing('Sam', 'Robin', 'dance'), willing('Sam', 'Robin', 'being filmed'), willing('Sam', 'Robin', 'karaoke', 'narrate')], note='the same thing: words and note stay'),
+        shift('Sam', 'dance', 'no', 'sore feet', src='model', expect='ok'),
+        shift('Sam', 'dance', 'no', 'still sore', src='model', expect='refused', note='once a day'),
+        shift('Sam', 'being filmed', 'yes', 'curious', expect='refused', note='a hard limit needs an agreement'),
+        shift('Sam', 'knitting', 'yes', 'x', expect='refused'),
+        shift('Sam', 'dance', 'maybe', 'x', expect='refused'),
+        stance('Sam', what='cooking', stance='strongly dislikes', expect='ok'),
+        shift('Sam', 'cooking', 'no', 'burnt the pasta', src='model', expect='refused', note='only a person makes a hard limit'),
+        propose('Film the dance', 'Robin', **{'with': ['Sam']}, expect='ok'),
+        respond('Film the dance', 'Sam', 'yes', expect='ok'),
+        shift('Sam', 'being filmed', 'yes', 'agreed to try it', src='model', deal='Film the dance', legacy_deal='film-the-dance', expect='ok', observe=ST),
+        limit('Sam', 'No tickling', expect='ok'),
+        rel_set('Sam', 'Robin', values={'trust': 90}, expect='ok', observe=[], ask=[willing('Sam', 'Robin', 'tickling'), willing('Sam', 'Robin', 'cooking'), willing('Sam', 'Robin', 'dancing')]),
+        push('Sam', 'Robin', 'tickling', src='model', expect='ok', observe=RE + PU),
+        push('Sam', 'Robin', 'tickling', src='model', expect='ok'),
+        push('Sam', 'Robin', 'a dance', src='model', expect='ok', observe=RE + PU, ask=[willing('Sam', 'Robin', 'dancing')]),
+        push('Sam', 'Sam', 'x', expect='refused'),
+        push('Sam', 'Robin', '', expect='refused'),
+        adv(13 * 60, expect='ok', observe=[], ask=[willing('Sam', 'Robin', 'dancing'), willing('Sam', 'Robin', 'film the dance')]),
+        stance('Sam', remove='dance', expect='ok'),
+        stance('Sam', remove=True, what='knitting', expect='refused'),
+        stance('Sam', remove=True, what='cooking', expect='ok', observe=ST),
+    ]},
+    {'name': 'standing go-aheads', 'steps': [
+        char('Sam', player=True), char('Robin'), char('Jo'),
+        permit('Robin', 'Sam', 'photograph Sam whenever', every=12, src='model', expect='ok', observe=PE2),
+        permit('Sam', 'Robin', 'film Sam at practice', src='model', expect='ok', observe=PE2, note='who and from swapped: it names its own holder'),
+        permit('Robin', 'Sam', 'Photograph Sam whenever', expect='ok', note='the same words again: nothing new'),
+        permit('Sam', 'Sam', 'nap', expect='refused'),
+        permit('Robin', 'Sam', 'cook', every=1000, expect='refused'),
+        permit('Robin', 'Sam', 'photograph Sam any time', permit='photograph Sam whenever', every=6, expect='ok'),
+        permit('Jo', 'Sam', 'photograph Sam any time', permit='photograph Sam any time', expect='refused', note='between other people'),
+        adv(60, expect='ok'),
+        puse('photograph Sam any time', src='model', expect='ok', observe=PE2),
+        puse('nothing at all', expect='refused'),
+        pend('film Sam at practice', src='model', expect='ok'),
+        pend('film Sam at practice', expect='refused', observe=None),
+    ]},
+]
+family('consent', ['deal.propose', 'deal.respond', 'deal.withdraw', 'deal.terms', 'deal.close', 'deal.reopen', 'limit.set', 'limit.remove', 'stance.set', 'stance.shift', 'push.record', 'permit.add', 'permit.use', 'permit.end'], consent)
+print('ok 3')

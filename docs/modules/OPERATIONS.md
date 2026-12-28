@@ -276,6 +276,88 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Robin is known to be naked → ok
 - only the engine forgets clothing details → forbidden
 
+## consent 1.0.0
+
+Agreements and their answers, people's limits and stances, pushing after a no, standing go-aheads, and how willing someone is right now.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: place ^1.2.0, relation ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: deals
+- Selectors: state, deals, status, limits, stances, pushes, permits
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `consent.propose` | 1 | owner, player, system, model | Someone (by) proposes something to others (with: names, or "present": those where they are, as when not said), with terms. |
+| `consent.respond` | 1 | owner, player, system, model | Someone answers a proposal: yes, no or maybe, with a note. |
+| `consent.withdraw` | 1 | owner, player, system, model | Someone who is part of a proposal withdraws from it. |
+| `consent.terms` | 1 | owner, player, system, model | Terms added or taken out (by: who changed them, who agrees to them); everyone else answers again. |
+| `consent.close` | 1 | owner, player, system, model | A proposal is done (carried out: a model needs everyone's yes first, and never a cancelled one) or cancelled. |
+| `consent.reopen` | 1 | owner, player, system | Open a closed proposal again, by hand (not while another with its title is open). |
+| `consent.limit` | 1 | owner, player, system, model | One of someone's limits, in their words: firm (the default) or soft. The same words again only change firm. |
+| `consent.unlimit` | 1 | owner, player, system | A limit no longer holds (by its id or its words), by hand. |
+| `consent.stance` | 1 | owner, player, system | How someone feels about doing something (what, up to 80 characters): hard limit, strongly dislikes, dislikes, neutral, enjoys, loves, favorite; the act it stands for, other words for it, a note; or remove one. By the campaign or by hand. |
+| `consent.shift` | 1 | owner, player, system, model | A stance moves one step (toward yes: more willing; no: less), at most once a day, for what happened (why). A hard limit moves only with an open agreement they said yes to (deal); only a person or the campaign makes something a hard limit. |
+| `consent.push` | 1 | owner, player, system, model | Someone (by) pushed again after another (who) said no: trust falls and resentment grows, more with each push in twelve hours and twice as much over a hard limit; at the third they end the scene. |
+| `consent.permit` | 1 | owner, player, system, model | A standing go-ahead: someone (who) may do something (what) without asking the one who gave it (from); every: story hours (1–720, 24 if not said) after which an unused one is brought up; permit: one to reword between the same two. |
+| `consent.use` | 1 | owner, player, system, model | A standing go-ahead was just used. |
+| `consent.revoke` | 1 | owner, player, system, model | The one who gave a standing go-ahead takes it back. |
+
+- `consent.propose` payload: `{"type":"object","properties":{"title":{"type":"string","minLength":1,"maxLength":200},"by":{"type":"string","minLength":1,"maxLength":120},"with":{"anyOf":[{"type":"string","const":"present"},{"type":"string","minLength":1,"maxLength":120},{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"terms":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}]}},"required":["title","by"],"additionalProperties":false}`
+- `consent.respond` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120},"answer":{"type":"string","enum":["yes","no","maybe"]},"note":{"type":"string","maxLength":300}},"required":["deal","who","answer"],"additionalProperties":false}`
+- `consent.withdraw` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120},"note":{"type":"string","maxLength":300}},"required":["deal","who"],"additionalProperties":false}`
+- `consent.terms` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","minLength":1,"maxLength":120},"add":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}]},"remove":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}]}},"required":["deal"],"additionalProperties":false}`
+- `consent.close` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"status":{"type":"string","enum":["done","cancelled"]}},"required":["deal","status"],"additionalProperties":false}`
+- `consent.reopen` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120}},"required":["deal"],"additionalProperties":false}`
+- `consent.limit` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","minLength":1,"maxLength":300},"firm":{"type":"boolean"}},"required":["who","text"],"additionalProperties":false}`
+- `consent.unlimit` payload: `{"type":"object","properties":{"limit":{"type":"string","minLength":1,"maxLength":120}},"required":["limit"],"additionalProperties":false}`
+- `consent.stance` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","maxLength":80},"stance":{"type":"string","maxLength":40},"act":{"type":"string","maxLength":60},"words":{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":40}},"note":{"type":"string","maxLength":200},"remove":{"anyOf":[{"type":"boolean","const":true},{"type":"string","minLength":1,"maxLength":80}]}},"required":["who"],"additionalProperties":false}`
+- `consent.shift` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"stance":{"type":"string","minLength":1,"maxLength":120},"toward":{"type":"string","enum":["yes","no"]},"why":{"type":"string","minLength":1,"maxLength":200},"deal":{"type":"string","minLength":1,"maxLength":120}},"required":["who","stance","toward","why"],"additionalProperties":false}`
+- `consent.push` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","minLength":1,"maxLength":120}},"required":["who","by","what"],"additionalProperties":false}`
+- `consent.permit` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","minLength":1,"maxLength":300},"every":{"type":"number","minimum":1,"maximum":720},"permit":{"type":"string","minLength":1,"maxLength":120}},"required":["who","from","what"],"additionalProperties":false}`
+- `consent.use` payload: `{"type":"object","properties":{"permit":{"type":"string","minLength":1,"maxLength":120}},"required":["permit"],"additionalProperties":false}`
+- `consent.revoke` payload: `{"type":"object","properties":{"permit":{"type":"string","minLength":1,"maxLength":120}},"required":["permit"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `consent.deal_set` | A proposal, as it now stands. |
+| `consent.limit_set` | A limit, as it now stands. |
+| `consent.limit_removed` | A limit no longer holds. |
+| `consent.stance_set` | Someone's stance on something, as it now stands. |
+| `consent.stance_removed` | A stance was taken away. |
+| `consent.pushed` | Someone pushed after a no. |
+| `consent.permit_set` | A standing go-ahead, as it now stands. |
+| `consent.permit_removed` | A standing go-ahead was taken back. |
+
+- `consent.deal_set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":200},"by":{"type":"string"},"parties":{"minItems":2,"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"closed":{"anyOf":[{"type":"string","enum":["done","cancelled"]},{"type":"null"}]},"terms":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":200}},"responses":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"answer":{"type":"string","enum":["pending","yes","no","maybe","withdrawn"]},"at":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"impaired":{"type":"boolean"},"note":{"type":"string","maxLength":300}},"required":["answer","at","impaired","note"],"additionalProperties":false}},"history":{"maxItems":30,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":["string","null"]},"what":{"type":"string"}},"required":["at","who","what"],"additionalProperties":false}}},"required":["id","name","by","parties","at","closed","terms","responses","history"],"additionalProperties":false}`
+- `consent.limit_set` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":300},"firm":{"type":"boolean"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","who","name","firm","at"],"additionalProperties":false}`
+- `consent.limit_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `consent.stance_set` data: `{"type":"object","properties":{"who":{"type":"string"},"stance":{"type":"object","properties":{"id":{"type":"string"},"what":{"type":"string","minLength":1,"maxLength":80},"stance":{"type":"string","enum":["hard limit","strongly dislikes","dislikes","neutral","enjoys","loves","favorite"]},"act":{"anyOf":[{"type":"string","maxLength":60},{"type":"null"}]},"words":{"maxItems":12,"type":"array","items":{"type":"string","maxLength":40}},"note":{"type":"string","maxLength":200},"shifts":{"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","enum":["hard limit","strongly dislikes","dislikes","neutral","enjoys","loves","favorite"]},"to":{"type":"string","enum":["hard limit","strongly dislikes","dislikes","neutral","enjoys","loves","favorite"]},"why":{"type":"string","maxLength":200}},"required":["at","from","to","why"],"additionalProperties":false}}},"required":["id","what","stance","act","words","note","shifts"],"additionalProperties":false}},"required":["who","stance"],"additionalProperties":false}`
+- `consent.stance_removed` data: `{"type":"object","properties":{"who":{"type":"string"},"id":{"type":"string"}},"required":["who","id"],"additionalProperties":false}`
+- `consent.pushed` data: `{"type":"object","properties":{"who":{"type":"string"},"by":{"type":"string"},"what":{"type":"string","maxLength":120},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"n":{"type":"integer","minimum":1,"maximum":9007199254740991},"hard":{"type":"boolean"},"ends":{"type":"boolean"}},"required":["who","by","what","at","n","hard","ends"],"additionalProperties":false}`
+- `consent.permit_set` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"from":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":300},"every":{"type":"number","minimum":1,"maximum":720},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"lastUsed":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"uses":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["id","who","from","name","every","at","lastUsed","uses"],"additionalProperties":false}`
+- `consent.permit_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin proposes a trip to Sam → ok
+- a proposal needs two → refused
+- Sam says yes → ok
+- Sam backs out → ok
+- new terms → ok
+- a model cannot call it done before everyone said yes → refused
+- reopened by hand → ok
+- a firm limit → ok
+- the limit is lifted, by hand → ok
+- Sam enjoys dancing → ok
+- it moves a step → ok
+- Robin pushed after a no → ok
+- Robin may photograph Sam whenever → ok
+- used → ok
+- taken back → ok
+
 ## environment 1.0.0
 
 The weather now, the world's climate, and how light each place is.
@@ -520,6 +602,42 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - it was true → ok
 - a wrong belief is not confirmed → refused
 - only the engine ends scene facts → forbidden
+
+## love 1.0.0
+
+Love languages: what makes each person feel loved, and how they show it.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: receives, gives
+- Selectors: on, of, all
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `love.config` | 1 | owner, system | Turn the love-languages pack on or off. |
+| `love.set` | 1 | owner, player, system | Someone's love languages: receives and gives (a list, or text like "touch, time"), or clear them. By the campaign or by hand. |
+
+- `love.config` payload: `{"type":"object","properties":{"on":{"type":"boolean"}},"required":["on"],"additionalProperties":false}`
+- `love.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"receives":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":10,"type":"array","items":{"type":"string","maxLength":40}}]},"gives":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":10,"type":"array","items":{"type":"string","maxLength":40}}]},"clear":{"type":"boolean","const":true}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `love.switched` | The pack is on or off. |
+| `love.set` | Someone's love languages (null: cleared). |
+
+- `love.switched` data: `{"type":"object","properties":{"on":{"type":"boolean"}},"required":["on"],"additionalProperties":false}`
+- `love.set` data: `{"type":"object","properties":{"who":{"type":"string"},"langs":{"anyOf":[{"type":"object","properties":{"receives":{"maxItems":5,"type":"array","items":{"type":"string","enum":["words","time","service","gifts","touch"]}},"gives":{"maxItems":5,"type":"array","items":{"type":"string","enum":["words","time","service","gifts","touch"]}}},"additionalProperties":false},{"type":"null"}]}},"required":["who","langs"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the pack is on → ok
+- Robin feels loved through touch, then time → ok
+- not a love language → invalid
+- never from a model → forbidden
+- cleared → ok
 
 ## memory 1.0.0
 
@@ -780,6 +898,61 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a model says why → refused
 - not a choice → invalid
 - nobody by that name → not_found
+
+## relation 1.0.0
+
+How one person stands towards another (a summary, and values such as trust), and what two people are to each other: a status on the campaign's track and the firsts they have shared.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: ties, pairs
+- Selectors: tie, ties, pair, pairs, track, statuses
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `relation.set` | 1 | owner, player, system, model | How one person (from) stands towards another (to): a summary ("" clears) and values from -100 to 100 (trust, attraction…). |
+| `relation.add` | 1 | owner, player, system, model | Move one value of how one person stands towards another by delta (-200 to 200); it stays within -100 to 100. |
+| `relation.adjust` | 1 | system | Move values of how one person stands towards another, each from its own starting point when not yet set (the engine, after a push). |
+| `relation.status` | 1 | owner, player, system, model | What two people are to each other now, on the campaign's track (if it has one). since: when ("" not known; now if not said). A model says what changed it (because) and moves one step at a time unless both said it outright (declared). |
+| `relation.keep` | 1 | owner, player, system, model | A status the campaign keeps (best friends) ends on its own, or holds again (keep). A model says what changed it (because). |
+| `relation.track` | 1 | owner, system | The campaign's track of statuses (in order), statuses that stay once reached (keep), firsts to watch for, and other names for statuses (aliases). By hand or the campaign. |
+| `relation.first` | 1 | owner, player, system, model | Something two people did for the first time: what, when (at, a time not in the future; now if not said; when: in words), or before the story began (before, by hand or the campaign). |
+| `relation.unfirst` | 1 | owner, player, system | Take a milestone back out, by hand. |
+
+- `relation.set` payload: `{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"summary":{"type":"string","maxLength":600},"values":{"type":"object","propertyNames":{"type":"string","minLength":1,"maxLength":40},"additionalProperties":{"type":"number","minimum":-100,"maximum":100}}},"required":["from","to"],"additionalProperties":false}`
+- `relation.add` payload: `{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"key":{"type":"string","minLength":1,"maxLength":40},"delta":{"type":"number","minimum":-200,"maximum":200}},"required":["from","to","key","delta"],"additionalProperties":false}`
+- `relation.adjust` payload: `{"type":"object","properties":{"from":{"type":"string"},"to":{"type":"string"},"changes":{"minItems":1,"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"delta":{"type":"number"},"base":{"type":"number"}},"required":["key","delta","base"],"additionalProperties":false}}},"required":["from","to","changes"],"additionalProperties":false}`
+- `relation.status` payload: `{"type":"object","properties":{"between":{"type":"array","prefixItems":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","minLength":1,"maxLength":120}],"items":false,"minItems":2,"maxItems":2},"status":{"type":"string","minLength":1,"maxLength":200},"since":{"anyOf":[{"type":"string","minLength":1,"maxLength":40},{"type":"string","const":""}]},"because":{"type":"string","maxLength":300},"declared":{"type":"boolean"}},"required":["between","status"],"additionalProperties":false}`
+- `relation.keep` payload: `{"type":"object","properties":{"between":{"type":"array","prefixItems":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","minLength":1,"maxLength":120}],"items":false,"minItems":2,"maxItems":2},"status":{"type":"string","minLength":1,"maxLength":200},"keep":{"type":"boolean"},"because":{"type":"string","maxLength":300}},"required":["between","status"],"additionalProperties":false}`
+- `relation.track` payload: `{"type":"object","properties":{"track":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":80}},"keep":{"maxItems":10,"type":"array","items":{"type":"string","minLength":1,"maxLength":80}},"watch":{"maxItems":30,"type":"array","items":{"type":"string","minLength":1,"maxLength":200}},"aliases":{"type":"object","propertyNames":{"type":"string","minLength":1,"maxLength":80},"additionalProperties":{"type":"string","minLength":1,"maxLength":80}}},"additionalProperties":false}`
+- `relation.first` payload: `{"type":"object","properties":{"between":{"type":"array","prefixItems":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","minLength":1,"maxLength":120}],"items":false,"minItems":2,"maxItems":2},"what":{"type":"string","minLength":1,"maxLength":200},"at":{"type":"string","minLength":1,"maxLength":40},"when":{"type":"string","maxLength":80},"before":{"type":"boolean"}},"required":["between","what"],"additionalProperties":false}`
+- `relation.unfirst` payload: `{"type":"object","properties":{"between":{"type":"array","prefixItems":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","minLength":1,"maxLength":120}],"items":false,"minItems":2,"maxItems":2},"what":{"type":"string","minLength":1,"maxLength":200}},"required":["between","what"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `relation.tie_set` | How one person stands towards another, as it now stands. |
+| `relation.pair_set` | What two people are to each other, as it now stands. |
+| `relation.track_set` | The campaign's track of statuses. |
+
+- `relation.tie_set` data: `{"type":"object","properties":{"from":{"type":"string"},"to":{"type":"string"},"summary":{"type":"string","maxLength":600},"summaryAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"values":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number","minimum":-100,"maximum":100}},"valuesAt":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}}},"required":["from","to","summary","values","valuesAt"],"additionalProperties":false}`
+- `relation.pair_set` data: `{"type":"object","properties":{"key":{"type":"string"},"a":{"type":"string"},"b":{"type":"string"},"status":{"type":"string","maxLength":80},"since":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"because":{"type":"string","maxLength":300},"dropped":{"type":"array","items":{"type":"string"}},"firsts":{"type":"array","items":{"type":"object","properties":{"what":{"type":"string","minLength":1,"maxLength":200},"at":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"when":{"type":"string","maxLength":80},"before":{"type":"boolean"}},"required":["what","at","when","before"],"additionalProperties":false}}},"required":["key","a","b","status","since","firsts"],"additionalProperties":false}`
+- `relation.track_set` data: `{"type":"object","properties":{"track":{"maxItems":20,"type":"array","items":{"type":"string"}},"keep":{"maxItems":10,"type":"array","items":{"type":"string"}},"watch":{"maxItems":30,"type":"array","items":{"type":"string"}},"aliases":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"required":["track","watch"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Sam trusts Robin → ok
+- nobody stands towards themselves → refused
+- trust grows → ok
+- only the engine adjusts after a push → forbidden
+- best friends → ok
+- a model cannot rush it → refused
+- the friendship itself ends → ok
+- the track is the campaign's → forbidden
+- their first kiss → ok
+- taken back out → ok
 
 ## scene 1.0.0
 

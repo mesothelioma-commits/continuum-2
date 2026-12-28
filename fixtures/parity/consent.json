@@ -1,0 +1,891 @@
+{
+  "family": "consent",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "72a8652acfc37804",
+  "recorded": [
+    {
+      "name": "agreements: answers, terms, done, cancelled and proposed again",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "pending",
+                "terms": [
+                  "Sam drives"
+                ],
+                "answers": {
+                  "Jo": "pending",
+                  "Robin": "yes",
+                  "Sam": "pending"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That proposal is already open"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "A proposal needs at least two people"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "pending",
+                "terms": [
+                  "Sam drives"
+                ],
+                "answers": {
+                  "Jo": "maybe",
+                  "Robin": "yes",
+                  "Sam": "yes"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "answer must be yes, no or maybe"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Not everyone has agreed yet (Jo); an agreement is done only once it has been carried out"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Lee",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "pending",
+                "terms": [
+                  "Sam drives",
+                  "Back by Sunday"
+                ],
+                "answers": {
+                  "Jo": "yes",
+                  "Lee": "pending",
+                  "Robin": "pending",
+                  "Sam": "pending"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "deal.terms needs add or remove"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Lee",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "agreed",
+                "terms": [
+                  "Sam drives",
+                  "Back by Sunday"
+                ],
+                "answers": {
+                  "Jo": "yes",
+                  "Lee": "yes",
+                  "Robin": "yes",
+                  "Sam": "yes"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "status must be done or cancelled"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Lee",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "done",
+                "terms": [
+                  "Sam drives",
+                  "Back by Sunday"
+                ],
+                "answers": {
+                  "Jo": "yes",
+                  "Lee": "yes",
+                  "Robin": "yes",
+                  "Sam": "yes"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Road trip\" is done: propose it again for a new answer"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"deal.reopen\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Lee",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "agreed",
+                "terms": [
+                  "Sam drives",
+                  "Back by Sunday"
+                ],
+                "answers": {
+                  "Jo": "yes",
+                  "Lee": "yes",
+                  "Robin": "yes",
+                  "Sam": "yes"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Road trip\" is not closed (Road trip [road-trip] is open): nothing to reopen"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Lee",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "cancelled",
+                "terms": [
+                  "Sam drives",
+                  "Back by Sunday"
+                ],
+                "answers": {
+                  "Jo": "yes",
+                  "Lee": "yes",
+                  "Robin": "yes",
+                  "Sam": "yes"
+                }
+              },
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "declined",
+                "terms": [],
+                "answers": {
+                  "Robin": "yes",
+                  "Sam": "no"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Road trip\" is not closed (Road trip [road-trip-2] is open): nothing to reopen"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Jo is not part of \"Road trip\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "deals": [
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Jo",
+                  "Lee",
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "cancelled",
+                "terms": [
+                  "Sam drives",
+                  "Back by Sunday"
+                ],
+                "answers": {
+                  "Jo": "yes",
+                  "Lee": "yes",
+                  "Robin": "yes",
+                  "Sam": "yes"
+                }
+              },
+              {
+                "title": "Road trip",
+                "by": "Robin",
+                "parties": [
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "withdrawn",
+                "terms": [],
+                "answers": {
+                  "Robin": "withdrawn",
+                  "Sam": "no"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown proposal \"Bake sale\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "limits, stances and how willing someone is; pushing after a no",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "limits": [
+              {
+                "who": "Sam",
+                "text": "No filming",
+                "firm": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"limit.remove\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown limit \"Nothing at all\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "limits": []
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "stance must be one of: hard limit, strongly dislikes, dislikes, neutral, enjoys, loves, favorite"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "what: the act or topic, up to 80 characters"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"stance.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "stances": {
+              "Sam": [
+                {
+                  "what": "being filmed",
+                  "stance": "hard limit",
+                  "act": null,
+                  "words": [],
+                  "note": "",
+                  "shifts": []
+                },
+                {
+                  "what": "Dancing",
+                  "stance": "loves",
+                  "act": null,
+                  "words": [
+                    "dance"
+                  ],
+                  "note": "",
+                  "shifts": []
+                }
+              ]
+            },
+            "answers": [
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "dance",
+                "how": "ask",
+                "answer": {
+                  "answer": "yes",
+                  "score": 70
+                }
+              },
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "being filmed",
+                "how": "ask",
+                "answer": {
+                  "answer": "no",
+                  "score": -100
+                }
+              },
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "karaoke",
+                "how": "narrate",
+                "answer": {
+                  "answer": "not now",
+                  "score": -10
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sam's stance on Dancing already changed in the last day"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A hard limit changes only with an open agreement they said a sober yes to (deal)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sam has no stance on \"knitting\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "toward: \"yes\" (more willing) or \"no\" (less)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Only the campaign or the player makes something a hard limit"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "stances": {
+              "Sam": [
+                {
+                  "what": "being filmed",
+                  "stance": "strongly dislikes",
+                  "act": null,
+                  "words": [],
+                  "note": "",
+                  "shifts": [
+                    {
+                      "from": "hard limit",
+                      "to": "strongly dislikes",
+                      "why": "agreed to try it"
+                    }
+                  ]
+                },
+                {
+                  "what": "cooking",
+                  "stance": "strongly dislikes",
+                  "act": null,
+                  "words": [],
+                  "note": "",
+                  "shifts": []
+                },
+                {
+                  "what": "Dancing",
+                  "stance": "enjoys",
+                  "act": null,
+                  "words": [
+                    "dance"
+                  ],
+                  "note": "",
+                  "shifts": [
+                    {
+                      "from": "loves",
+                      "to": "enjoys",
+                      "why": "sore feet"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "tickling",
+                "how": "ask",
+                "answer": {
+                  "answer": "no",
+                  "score": -100
+                }
+              },
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "cooking",
+                "how": "ask",
+                "answer": {
+                  "answer": "no",
+                  "score": -47
+                }
+              },
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "dancing",
+                "how": "ask",
+                "answer": {
+                  "answer": "yes",
+                  "score": 53
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "relationships": {
+              "Sam>Robin": {
+                "summary": "",
+                "values": {
+                  "trust": 82,
+                  "resentment": 10
+                }
+              }
+            },
+            "pushes": [
+              {
+                "who": "Sam",
+                "by": "Robin",
+                "what": "tickling",
+                "n": 1,
+                "hard": true,
+                "ends": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "relationships": {
+              "Sam>Robin": {
+                "summary": "",
+                "values": {
+                  "trust": 58,
+                  "resentment": 40,
+                  "emotional safety": 26
+                }
+              }
+            },
+            "pushes": [
+              {
+                "who": "Sam",
+                "by": "Robin",
+                "what": "tickling",
+                "n": 1,
+                "hard": true,
+                "ends": false
+              },
+              {
+                "who": "Sam",
+                "by": "Robin",
+                "what": "tickling",
+                "n": 2,
+                "hard": true,
+                "ends": false
+              },
+              {
+                "who": "Sam",
+                "by": "Robin",
+                "what": "a dance",
+                "n": 3,
+                "hard": false,
+                "ends": true
+              }
+            ],
+            "answers": [
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "dancing",
+                "how": "ask",
+                "answer": {
+                  "answer": "no",
+                  "score": -42
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A push is by one person on another"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "what: what they pushed for, up to 120 characters"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "dancing",
+                "how": "ask",
+                "answer": {
+                  "answer": "yes",
+                  "score": 33
+                }
+              },
+              {
+                "q": "willing",
+                "who": "Sam",
+                "by": "Robin",
+                "what": "film the dance",
+                "how": "ask",
+                "answer": {
+                  "answer": "yes",
+                  "score": 100
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sam has no stance on \"knitting\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "stances": {
+              "Sam": [
+                {
+                  "what": "being filmed",
+                  "stance": "strongly dislikes",
+                  "act": null,
+                  "words": [],
+                  "note": "",
+                  "shifts": [
+                    {
+                      "from": "hard limit",
+                      "to": "strongly dislikes",
+                      "why": "agreed to try it"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "standing go-aheads",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "permits": [
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "photograph Sam whenever",
+                "every": 12,
+                "uses": 0,
+                "lastUsed": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "permits": [
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "film Sam at practice",
+                "every": 24,
+                "uses": 0,
+                "lastUsed": null
+              },
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "photograph Sam whenever",
+                "every": 12,
+                "uses": 0,
+                "lastUsed": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A go-ahead is given by one person to another"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "every: 1 to 720 hours"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "That go-ahead is between other people"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "permits": [
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "film Sam at practice",
+                "every": 24,
+                "uses": 0,
+                "lastUsed": null
+              },
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "what": "photograph Sam any time",
+                "every": 6,
+                "uses": 1,
+                "lastUsed": "2026-01-01T10:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No standing go-ahead \"nothing at all\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No standing go-ahead \"film Sam at practice\""
+        }
+      ]
+    }
+  ]
+}

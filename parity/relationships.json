@@ -1,0 +1,1354 @@
+{
+  "family": "relationships",
+  "ops": [
+    "rel.set",
+    "rel.add",
+    "rel.status",
+    "rel.keep",
+    "milestone.config",
+    "milestone.add",
+    "milestone.remove",
+    "love.config",
+    "love.set"
+  ],
+  "scenarios": [
+    {
+      "name": "how people stand towards each other; statuses on the campaign's track; kept statuses; firsts",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "rel.set",
+            "from": "Sam",
+            "to": "Robin",
+            "summary": "Old friends from school",
+            "values": {
+              "trust": 70,
+              "attraction": 20
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.set",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "summary": "Old friends from school",
+                "values": {
+                  "trust": 70,
+                  "attraction": 20
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "relationships"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.set",
+            "from": "Sam",
+            "to": "Sam",
+            "summary": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.set",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Sam",
+                "summary": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.set",
+            "from": "Sam",
+            "to": "Robin",
+            "values": {
+              "trust": 150
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.set",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "values": {
+                  "trust": 150
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.set",
+            "from": "Nobody",
+            "to": "Robin",
+            "summary": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.set",
+              "schema": 1,
+              "payload": {
+                "from": "Nobody",
+                "to": "Robin",
+                "summary": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.add",
+            "from": "Robin",
+            "to": "Sam",
+            "key": "trust",
+            "delta": 10
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.add",
+              "schema": 1,
+              "payload": {
+                "from": "Robin",
+                "to": "Sam",
+                "key": "trust",
+                "delta": 10
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "rel.add",
+            "from": "Sam",
+            "to": "Robin",
+            "key": "trust",
+            "delta": 50
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "key": "trust",
+                "delta": 50
+              }
+            }
+          ],
+          "role": "model",
+          "note": "stays within 100",
+          "expect": "ok",
+          "observe": [
+            "relationships"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.add",
+            "from": "Sam",
+            "to": "Robin",
+            "key": "trust",
+            "delta": 300
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "key": "trust",
+                "delta": 300
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.add",
+            "from": "Sam",
+            "to": "Robin",
+            "key": "",
+            "delta": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "key": "",
+                "delta": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.set",
+            "from": "Sam",
+            "to": "Robin",
+            "summary": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.set",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "summary": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "relationships"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "close friends"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "close friends"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no track yet: any status",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "milestone.config",
+            "track": [
+              "friends",
+              "best friends",
+              "attraction recognized",
+              "dating",
+              "partners",
+              "broken up"
+            ],
+            "keep": [
+              "best friends"
+            ],
+            "watch": [
+              "first kiss"
+            ],
+            "aliases": {
+              "BFFs": "best friends"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.track",
+              "schema": 1,
+              "payload": {
+                "track": [
+                  "friends",
+                  "best friends",
+                  "attraction recognized",
+                  "dating",
+                  "partners",
+                  "broken up"
+                ],
+                "keep": [
+                  "best friends"
+                ],
+                "watch": [
+                  "first kiss"
+                ],
+                "aliases": {
+                  "BFFs": "best friends"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "track"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "milestone.config",
+            "track": [
+              "strangers"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.track",
+              "schema": 1,
+              "payload": {
+                "track": [
+                  "strangers"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "bffs"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "bffs"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "another name for best friends",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "Best Friends"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "Best Friends"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "enemies"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "enemies"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "not on the track",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "dating"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "dating"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a model says why",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "dating",
+            "because": "a kiss"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "dating",
+                "because": "a kiss"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "too big a step",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "attraction recognized",
+            "because": "a long look"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "attraction recognized",
+                "because": "a long look"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "partners",
+            "because": "both said I love you",
+            "declared": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "partners",
+                "because": "both said I love you",
+                "declared": true
+              }
+            }
+          ],
+          "role": "model",
+          "note": "best friends still holds",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "broken up",
+            "because": "the fight"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "broken up",
+                "because": "the fight"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.keep",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "best friends",
+            "keep": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.keep",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "best friends",
+                "keep": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.keep",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "best friends",
+            "keep": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.keep",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "best friends",
+                "keep": false
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already dropped",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.keep",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "dating"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.keep",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "dating"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "not a status that stays",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.keep",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "status": "best friends"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.keep",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "status": "best friends"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a model says why",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rel.keep",
+            "between": [
+              "Robin",
+              "Sam"
+            ],
+            "status": "BFFs",
+            "because": "they made up"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.keep",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Robin",
+                  "Sam"
+                ],
+                "status": "BFFs",
+                "because": "they made up"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Sam",
+              "Jo"
+            ],
+            "status": "friends",
+            "since": null
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Jo"
+                ],
+                "status": "friends",
+                "since": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "long-standing, date unknown",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "rel.status",
+            "between": [
+              "Jo",
+              "Robin"
+            ],
+            "status": "friends",
+            "since": "2025-06-01T12:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.status",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Jo",
+                  "Robin"
+                ],
+                "status": "friends",
+                "since": "2025-06-01T12:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first kiss"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "first kiss"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Robin",
+              "Sam"
+            ],
+            "what": "First kiss"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Robin",
+                  "Sam"
+                ],
+                "what": "First kiss"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already recorded",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first date",
+            "before": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "first date",
+                "before": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "met at school",
+            "before": true,
+            "when": "years ago"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "met at school",
+                "before": true,
+                "when": "years ago"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first trip",
+            "at": "2026-01-02T09:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "first trip",
+                "at": "2026-01-02T09:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "in the future",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first fight",
+            "at": "2026-01-01T08:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "first fight",
+                "at": "2026-01-01T08:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Sam",
+              "Sam"
+            ],
+            "what": "first nap"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Sam"
+                ],
+                "what": "first nap"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "milestone.remove",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first fight"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "relation.unfirst",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "first fight"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "milestone.remove",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "First fight"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.unfirst",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "First fight"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "milestone.remove",
+            "between": [
+              "Sam",
+              "Robin"
+            ],
+            "what": "first fight"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.unfirst",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Robin"
+                ],
+                "what": "first fight"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "milestone.add",
+            "between": [
+              "Sam",
+              "Jo"
+            ],
+            "what": "first coffee"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "relation.first",
+              "schema": 1,
+              "payload": {
+                "between": [
+                  "Sam",
+                  "Jo"
+                ],
+                "what": "first coffee"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "bonds"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "love languages",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "love.config",
+            "on": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "love.config",
+              "schema": 1,
+              "payload": {
+                "on": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "love.config",
+            "on": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "love.config",
+              "schema": 1,
+              "payload": {
+                "on": false
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "love.set",
+            "who": "Robin",
+            "receives": "touch, quality time",
+            "gives": [
+              "acts of service",
+              "gifts"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "love.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "receives": "touch, quality time",
+                "gives": [
+                  "acts of service",
+                  "gifts"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "love"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "love.set",
+            "who": "Robin",
+            "gives": "gifts"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "love.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "gives": "gifts"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "love.set",
+            "who": "Robin",
+            "receives": "money"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "love.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "receives": "money"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "love.set",
+            "who": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "love.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing given",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "love.set",
+            "who": "Robin",
+            "gives": "words then praise"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "love.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "gives": "words then praise"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the same language once",
+          "expect": "ok",
+          "observe": [
+            "love"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "love.set",
+            "who": "Robin",
+            "clear": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "love.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "clear": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "love"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -33,6 +33,9 @@ const space = await load('src/state/space.js');
 const physical = await load('src/state/physical.js');
 const { diffMinutes } = await load('src/clock.js');
 const life = await load('src/state/life.js');
+const bonds = await load('src/state/bonds.js');
+const stances = await load('src/state/stances.js');
+const { dealStatus } = await load('src/state/ops.js');
 
 // ---- an observation of the legacy state, by names (ids differ between engines) ----
 const byName = (table, id) => (id == null ? null : table?.[id]?.name ?? `?${id}`);
@@ -102,6 +105,23 @@ const OBSERVE = {
     })),
     memoryPolicy: s => s.memoryPolicy ?? null,
     privacy: s => Object.fromEntries(Object.entries(s.privacy ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    // ---- P06.2 relationships ----
+    relationships: s => Object.fromEntries(Object.values(s.relationships).map(x => [`${byName(s.characters, x.from)}>${byName(s.characters, x.to)}`, { summary: x.summary, values: x.values }]).sort()),
+    bonds: s => Object.fromEntries(Object.values(s.bonds ?? {}).map(p => [[byName(s.characters, p.a), byName(s.characters, p.b)].sort().join('+'), {
+        status: p.status, since: p.since ?? null, ...(p.because ? { because: p.because } : {}), ...(p.dropped?.length ? { dropped: p.dropped } : {}), firsts: p.firsts, statuses: bonds.statusesOf(s, p),
+    }]).sort()),
+    track: s => s.bondConfig ?? null,
+    love: s => ({ on: !!s.loveConf?.on, people: Object.fromEntries(Object.entries(s.love ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()) }),
+    deals: s => sortJson(Object.values(s.deals ?? {}).map(d => ({
+        title: d.title, by: byName(s.characters, d.by), parties: d.parties.map(x => byName(s.characters, x)).sort(), status: dealStatus(d), terms: d.terms,
+        answers: Object.fromEntries(Object.entries(d.responses).map(([k, v]) => [byName(s.characters, k), v.note ? `${v.answer}: ${v.note}` : v.answer]).sort()),
+    }))),
+    limits: s => sortJson(Object.values(s.limits ?? {}).map(l => ({ who: byName(s.characters, l.who), text: l.text, firm: l.firm }))),
+    stances: s => Object.fromEntries(Object.entries(s.stances ?? {}).map(([k, v]) => [byName(s.characters, k), sortJson(Object.values(v).map(x => ({
+        what: x.what, stance: x.stance, act: x.act, words: x.words, note: x.note, shifts: x.shifts.map(y => ({ from: y.from, to: y.to, why: y.why })),
+    })))]).filter(([, v]) => v.length).sort()),
+    pushes: s => (s.pushes ?? []).map(p => ({ who: byName(s.characters, p.who), by: byName(s.characters, p.by), what: p.what, n: p.n, hard: p.hard, ends: p.ends })),
+    permits: s => sortJson(Object.values(s.permits ?? {}).map(x => ({ who: byName(s.characters, x.who), from: byName(s.characters, x.from), what: x.what, every: x.every, uses: x.uses ?? 0, lastUsed: x.lastUsed }))),
 };
 function waits(s, chosen) {
     return sortJson(Object.values(s.awaits ?? {}).map(w => ({
@@ -126,6 +146,7 @@ const ASK = {
     hands: (s, q) => space.freeHands(s, idOf(s.characters, q.who)).free,
     seats: (s, q) => space.availableSeats(s, idOf(s.places, q.place)).free,
     light: (s, q) => physical.lightAt(s, idOf(s.places, q.place)),
+    willing: (s, q) => (({ answer, score }) => ({ answer, score }))(stances.willingness(s, idOf(s.characters, q.who), idOf(s.characters, q.by), q.what, { how: q.how })),
 };
 
 export function observe(s, keys, asks) {
