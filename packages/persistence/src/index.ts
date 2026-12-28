@@ -8,8 +8,10 @@ import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type {
     Accounts, AccountRecord, AttemptStatus, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
+    Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
     PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState,
 } from '@cn2/application';
+import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
 import type { Message, StoryEvent, StoryRole } from '@cn2/contracts';
 import { MIGRATIONS, type Migration } from './migrations.ts';
@@ -34,6 +36,8 @@ export type Store = StorageProbe & Readonly<{
     history: History;
     turns: Turns;
     jobs: Jobs;
+    admins: Admins & { set(accountId: string, admin: boolean): boolean };
+    models: ModelStore;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
     migrate(now: Date): number[];
     version(): number;
@@ -72,7 +76,10 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     const story = (r: Row | undefined): StoryRecord | null => r ? { id: String(r['id']), ownerId: String(r['owner_id']), title: String(r['title']), createdAt: String(r['created_at']) } : null;
 
     const accounts: Accounts = {
-        create: a => { run('INSERT INTO accounts (id, name, password_hash, auth_epoch, disabled, created_at) VALUES (?, ?, ?, ?, ?, ?)', a.id, a.name, a.passwordHash, a.authEpoch, a.disabled ? 1 : 0, a.createdAt); },
+        create: a => { run('INSERT INTO accounts (id, name, password_hash, auth_epoch, disabled, created_at) VALUES (?, ?, ?, ?, ?, ?)', a.id, a.name, a.passwordHash, a.authEpoch, a.disabled ? 1 : 0, a.createdAt);
+            // The first account runs the installation (migration 7); the rest are made administrators by name (admin.ts).
+            if (version() >= 7) run('UPDATE accounts SET admin = 1 WHERE id = ? AND (SELECT COUNT(*) FROM accounts) = 1', a.id);
+        },
         byName: name => account(one('SELECT * FROM accounts WHERE name = ?', name)),
         byId: id => account(one('SELECT * FROM accounts WHERE id = ?', id)),
     };
@@ -362,8 +369,52 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             decision === 'retry' ? 'queued' : 'failed', decision === 'retry' ? 'retried by the owner' : 'marked failed by the owner', new Date().toISOString(), workKey).changes === 1),
     };
 
+    // ---- model connections, limits and calls (P08.1) ----
+    const setting = <T>(key: string, none: T): T => { const r = one('SELECT value FROM model_settings WHERE key = ?', key); return r ? JSON.parse(String(r['value'])) as T : none; };
+    const putSetting = (key: string, value: unknown) => { run('INSERT INTO model_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value)); };
+    const spentOn = (day: string, storyId: string | null, lane: string | null): Spending => {
+        const r = one(`SELECT COUNT(*) AS calls, COALESCE(SUM(CASE WHEN state = 'settled' THEN cost_micros END), 0) AS cost,
+            COALESCE(SUM(CASE WHEN state <> 'reserved' AND cost_micros IS NULL THEN 1 ELSE 0 END), 0) AS unknown,
+            COALESCE(SUM(CASE WHEN state = 'reserved' OR cost_micros IS NULL THEN estimate_micros END), 0) AS reserved
+            FROM model_calls WHERE day = ? AND (? IS NULL OR story_id = ?) AND (? IS NULL OR lane = ?)`, day, storyId, storyId, lane, lane)!;
+        return { calls: Number(r['calls']), costMicros: Number(r['cost']), unknownCost: Number(r['unknown']), reservedMicros: Number(r['reserved']) };
+    };
+    const models: ModelStore = {
+        connections: () => all('SELECT body FROM model_connections ORDER BY id').map(r => JSON.parse(String(r['body'])) as Connection),
+        putConnection: c => { run('INSERT INTO model_connections (id, body) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET body = excluded.body', c.id, JSON.stringify(c)); },
+        deleteConnection: id => tx(() => {
+            putSetting('assignments', setting<Assignment[]>('assignments', []).filter(a => a.connectionId !== id));
+            return run('DELETE FROM model_connections WHERE id = ?', id).changes === 1;
+        }),
+        assignments: () => setting<Assignment[]>('assignments', []),
+        setAssignments: list => putSetting('assignments', list),
+        limits: () => setting<Limit[]>('limits', []),
+        setLimits: list => putSetting('limits', list),
+        paused: () => setting<Pause>('paused', 'off'),
+        setPaused: x => putSetting('paused', x),
+        reserve: r => tx(() => {
+            for (const l of setting<Limit[]>('limits', [])) {
+                if (l.scope !== 'all' && l.scope !== r.storyId) continue;
+                if (l.lane === 'background' && r.lane !== 'background') continue;
+                const why = limitProblem(l, spentOn(r.day, l.scope === 'all' ? null : l.scope, l.lane === 'all' ? null : l.lane), r.estimateMicros);
+                if (why) return { ok: false as const, limit: l, why };
+            }
+            run("INSERT INTO model_calls (id, day, story_id, attempt_id, purpose, lane, connection, model, started_at, state, estimate_micros) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'reserved', ?)",
+                r.id, r.day, r.storyId, r.attemptId, r.purpose, r.lane, r.connection, r.model, r.startedAt, r.estimateMicros);
+            return { ok: true as const };
+        }),
+        settle: c => { run("UPDATE model_calls SET state = 'settled', cost_micros = ?, receipt = ? WHERE id = ? AND state = 'reserved'", c.costMicros, JSON.stringify(c), c.id); },
+        recover: () => Number(run("UPDATE model_calls SET state = 'lost' WHERE state = 'reserved'").changes),
+        receipts: (storyId, limit) => all('SELECT receipt FROM model_calls WHERE receipt IS NOT NULL AND (? IS NULL OR story_id = ?) ORDER BY started_at DESC, rowid DESC LIMIT ?', storyId, storyId, limit).map(r => JSON.parse(String(r['receipt'])) as CallReceipt),
+        spent: (day, storyId) => ({ all: spentOn(day, storyId, null), background: spentOn(day, storyId, 'background') }),
+    };
+    const admins: Store['admins'] = {
+        isAdmin: id => one('SELECT admin FROM accounts WHERE id = ? AND disabled = 0', id)?.['admin'] === 1,
+        set: (id, admin) => run('UPDATE accounts SET admin = ? WHERE id = ?', admin ? 1 : 0, id).changes === 1,
+    };
+
     return {
-        file, accounts, sessions, stories, history, turns, jobs, version,
+        file, accounts, sessions, stories, history, turns, jobs, admins, models, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -420,5 +471,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, ids, clock };
+    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, admins: store.admins, models: store.models, ids, clock };
 }

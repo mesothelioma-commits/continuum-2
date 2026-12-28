@@ -9,6 +9,7 @@ import { workOnce } from '@cn2/application';
 import { mockProvider } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
 import { buildApp } from './app.ts';
+import { fileSecrets } from './secrets.ts';
 
 const BUILD = process.env['CN2_BUILD'] ?? 'dev';
 delete process.env['CN2_BUILD']; // set by the image, not a setting
@@ -37,6 +38,8 @@ try {
 }
 
 const ports = portsOf(store, { next: randomUUID }, { now: () => new Date() });
+store.models.recover(); // calls a stopped server left: their cost stays unknown
+const secrets = fileSecrets(join(config.dataDir, 'model-keys.json'));
 
 // The worker runs inside the server for now (one process, one writer): it wakes after each turn and every few seconds.
 const workerStop = new AbortController();
@@ -52,7 +55,7 @@ const tick = setInterval(() => void wake(), 5_000);
 
 const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
-    ports,
+    ports, secrets,
     onCommitted: () => wake(),
     providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],
     webRoot: config.webRoot ?? join(import.meta.dirname, '..', '..', 'web', 'dist'),

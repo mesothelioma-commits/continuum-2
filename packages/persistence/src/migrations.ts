@@ -146,4 +146,19 @@ UPDATE derivations SET source_revision = (
 WHERE kind = 'turn-note';
 CREATE INDEX attempts_command ON attempts(story_id, command_id);
 ` },
+    {
+        // P08.1: model connections (never their keys), what each purpose uses, the owner's limits and pause, and one row
+        // per model call, from its reservation to its receipt. The account made first runs the installation.
+        id: 7, name: 'model connections, limits and calls', sql: `
+ALTER TABLE accounts ADD COLUMN admin INTEGER NOT NULL DEFAULT 0 CHECK (admin IN (0, 1));
+UPDATE accounts SET admin = 1 WHERE id = (SELECT id FROM accounts ORDER BY created_at, rowid LIMIT 1);
+CREATE TABLE model_connections (id TEXT PRIMARY KEY, body TEXT NOT NULL) STRICT;
+CREATE TABLE model_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
+CREATE TABLE model_calls (
+  id TEXT PRIMARY KEY, day TEXT NOT NULL, story_id TEXT, attempt_id TEXT, purpose TEXT NOT NULL, lane TEXT NOT NULL CHECK (lane IN ('core', 'background')),
+  connection TEXT NOT NULL, model TEXT NOT NULL, started_at TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('reserved', 'settled', 'lost')),
+  estimate_micros INTEGER, cost_micros INTEGER, receipt TEXT) STRICT;
+CREATE INDEX model_calls_day ON model_calls(day, story_id);
+CREATE INDEX model_calls_story ON model_calls(story_id, started_at);
+` },
 ];

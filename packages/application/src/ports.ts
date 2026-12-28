@@ -1,6 +1,7 @@
 // The ports use cases need. Adapters implement them; use cases never reach past them.
 import type { EventBody, HistoryEvent, State } from '@cn2/core';
 import type { StoryEvent, StoryRole } from '@cn2/contracts';
+import type { Admins, ModelStore } from './models.ts';
 
 export interface Clock { now(): Date }
 export interface Ids { next(): string }
@@ -188,4 +189,4 @@ export interface Jobs {
  */
 export type Derivation = Readonly<{ workKey: string; kind: string; branchId: string; ofSeq: number; text: string; sourceRevision: string | null }>;
 
-export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; ids: Ids; clock: Clock }>;
+export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

@@ -1,0 +1,88 @@
+// P08.1: AI connections over HTTP. Only an administrator sees or changes them; a key goes in and never comes out.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openStore, portsOf } from '@cn2/persistence';
+import { fakeClock } from '@cn2/testkit';
+import { buildApp } from '../src/app.ts';
+import { hashPassword } from '../src/auth.ts';
+import { fileSecrets } from '../src/secrets.ts';
+
+const KEY = 'sk-CANARY-9d1f';
+async function world() {
+    const dir = mkdtempSync(join(tmpdir(), 'cn2-mod-')), clock = fakeClock();
+    const store = openStore(join(dir, 'c.sqlite'));
+    store.migrate(clock.now());
+    for (const name of ['Alex', 'Blair']) store.accounts.create({ id: crypto.randomUUID(), name, passwordHash: await hashPassword(`${name} long password`), authEpoch: 1, disabled: false, createdAt: clock.now().toISOString() });
+    const logs: string[] = [];
+    const secrets = fileSecrets(join(dir, 'model-keys.json'));
+    const app = buildApp({ build: 'test', storage: store, logStream: { write: l => { logs.push(l); } }, ports: portsOf(store, { next: () => crypto.randomUUID() }, clock), secrets });
+    const as = async (name: string) => {
+        const r = await app.inject({ method: 'POST', url: '/api/v2/sessions', payload: { name, password: `${name} long password` } });
+        const headers = { cookie: String(r.headers['set-cookie']).split(';')[0]!, 'x-cn2-csrf': r.json().csrf as string };
+        return (method: 'GET' | 'PUT' | 'POST' | 'DELETE', url: string, payload?: object) => app.inject({ method, url: `/api/v2${url}`, headers, ...(payload ? { payload } : {}) });
+    };
+    return { app, store, logs, secrets, dir, alex: await as('Alex'), blair: await as('Blair') };
+}
+const CONN = { id: 'main', name: 'Main', adapter: 'openai', kind: 'api', baseUrl: 'https://ai.example/v1', model: 'm-1', contextTokens: 32000, maxOutput: 2000, prices: null };
+
+test('P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing', async () => {
+    const w = await world();
+    const tries: Array<['PUT' | 'DELETE' | 'GET', string, object?]> = [
+        ['GET', '/admin/models'], ['GET', '/admin/models/calls'], ['PUT', '/admin/models/connections', { connection: CONN, key: KEY }], ['PUT', '/admin/models/assignments', { assignments: [] }],
+        ['PUT', '/admin/models/limits', { limits: [] }], ['PUT', '/admin/models/pause', { paused: 'off' }], ['PUT', '/admin/models/limits', { nonsense: 1 }], ['DELETE', '/admin/models/connections/main'],
+    ];
+    await w.alex('PUT', '/admin/models/limits', { limits: [{ id: 'day', scope: 'all', lane: 'all', calls: 5, costMicros: null }] });
+    for (const [m, u, b] of tries) assert.equal((await w.blair(m, u, b)).statusCode, 403, `${m} ${u}`);
+    assert.equal((await w.app.inject({ method: 'GET', url: '/api/v2/admin/models' })).statusCode, 401);
+    const s = (await w.alex('GET', '/admin/models')).json();
+    assert.deepEqual([s.connections, s.limits.length], [[], 1], 'the limit was not lifted');
+});
+
+test('P08.1 a key is kept in its own file and appears in no answer, log or database', async () => {
+    const w = await world();
+    const bodies: string[] = [];
+    const go = async (...a: Parameters<typeof w.alex>) => { const r = await w.alex(...a); bodies.push(r.body); return r; };
+    const saved = await go('PUT', '/admin/models/connections', { connection: CONN, key: KEY });
+    assert.equal(saved.statusCode, 200, saved.body);
+    assert.equal(saved.json().hasKey, true);
+    assert.equal(w.secrets.get('main'), KEY);
+    await go('PUT', '/admin/models/assignments', { assignments: [{ purpose: '*', connectionId: 'main' }] });
+    await go('PUT', '/admin/models/connections', { connection: { ...CONN, name: 'Renamed' } });
+    assert.equal(w.secrets.get('main'), KEY, 'leaving the key out keeps it');
+    const moved = await go('PUT', '/admin/models/connections', { connection: { ...CONN, baseUrl: 'https://elsewhere.example/v1' } });
+    assert.equal(moved.statusCode, 422, 'a key does not follow a connection to another address');
+    assert.equal((await go('PUT', '/admin/models/connections', { connection: { ...CONN, extra: { api_key: KEY } } })).statusCode, 422);
+    await go('GET', '/admin/models');
+    await go('GET', '/admin/models/calls');
+    bodies.push((await w.app.inject({ method: 'GET', url: '/api/v2/capabilities' })).body, w.logs.join('\n'), readFileSync(join(w.dir, 'c.sqlite')).toString('latin1'), readFileSync(join(w.dir, 'c.sqlite-wal')).toString('latin1'));
+    for (const b of bodies) assert.equal(b.includes('CANARY'), false);
+    assert.equal((await go('DELETE', '/admin/models/connections/main')).statusCode, 200);
+    assert.equal(fileSecrets(join(w.dir, 'model-keys.json')).has('main'), false, 'the key goes with its connection');
+    assert.deepEqual((await go('GET', '/admin/models')).json().assignments, []);
+    assert.equal((await go('DELETE', '/admin/models/connections/main')).statusCode, 404);
+});
+
+test('P08.1 what a connection may be', async () => {
+    const w = await world();
+    const status = async (c: object, key?: string) => (await w.alex('PUT', '/admin/models/connections', { connection: { ...CONN, ...c }, ...(key ? { key } : {}) })).statusCode;
+    assert.equal(await status({ baseUrl: 'file:///etc/passwd' }), 422);
+    assert.equal(await status({ baseUrl: 'http://ai.example/v1' }), 422, 'a provider over plain http');
+    assert.equal(await status({ baseUrl: 'http://192.168.1.5:11434', kind: 'local', adapter: 'ollama' }), 200);
+    assert.equal(await status({ baseUrl: 'https://user:pass@ai.example' }), 422);
+    assert.equal(await status({ baseUrl: 'https://ai.example/v1?key=1' }), 422);
+    assert.equal(await status({ maxOutput: 32000 }), 422);
+    assert.equal(await status({}, 'a\nb'), 422);
+    assert.equal(await status({ adapter: 'other' }), 400);
+    assert.equal((await w.alex('PUT', '/admin/models/assignments', { assignments: [{ purpose: '*', connectionId: 'nope' }] })).statusCode, 422);
+    assert.equal((await w.alex('PUT', '/admin/models/limits', { limits: [{ id: 'a', scope: 'all', lane: 'all', calls: null, costMicros: null }] })).statusCode, 422);
+});
+
+test('P08.1 a story\'s calls are shown to its members only', async () => {
+    const w = await world();
+    const id = (await w.alex('POST', '/stories', { title: 'Tea' })).json().id;
+    assert.deepEqual((await w.alex('GET', `/stories/${id}/calls`)).json(), { calls: [] });
+    assert.equal((await w.blair('GET', `/stories/${id}/calls`)).statusCode, 404);
+});

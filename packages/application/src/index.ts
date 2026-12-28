@@ -11,6 +11,7 @@ import type { Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, Provider, RevisionRecord, StoredEvent } from './ports.ts';
 
 export type * from './ports.ts';
+export * from './models.ts';
 export type { Context } from '@cn2/core';
 
 /** The signed-in account behind a request, or null. Sessions die with their expiry, a changed epoch, or a disabled account. */

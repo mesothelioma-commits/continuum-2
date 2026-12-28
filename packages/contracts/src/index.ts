@@ -131,3 +131,35 @@ export type StoryEvent =
     | { type: 'committed'; data: { attemptId: string; head: string; messages: Message[] } }
     | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: 'interrupted' | 'failed' | 'stale' } }
     | { type: 'changed'; data: { branchId: string; head: string } };
+
+// ---- AI connections (P08.1). Administrators only; a key is written, never read back. ----------------------------
+
+/** An extra field sent to the provider with every request: plain settings only. */
+const Setting: z.ZodType<unknown> = z.lazy(() => z.union([z.string().max(2000), z.number(), z.boolean(), z.null(), z.array(Setting).max(50), z.record(z.string().max(80), Setting)]));
+export const ModelConnection = z.strictObject({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+    name: z.string().trim().min(1).max(80),
+    adapter: z.enum(['openai', 'anthropic', 'ollama']),
+    kind: z.enum(['api', 'local']),
+    baseUrl: z.string().min(1).max(500),
+    model: z.string().trim().min(1).max(200),
+    contextTokens: z.number().int().min(1000).max(10_000_000),
+    maxOutput: z.number().int().min(100).max(1_000_000),
+    /** Millionths of a dollar per million tokens; null when not known. */
+    prices: z.strictObject({ input: z.number().int().min(0).max(1e12), output: z.number().int().min(0).max(1e12) }).nullable(),
+    extra: z.record(z.string().max(80), Setting).default({}),
+    enabled: z.boolean().default(true),
+});
+export const SaveConnection = z.strictObject({ connection: ModelConnection, key: z.string().max(4000).optional() });
+export const ModelPurpose = z.string().regex(/^(\*|[a-z][a-z-]{0,39})$/);
+export const AssignModels = z.strictObject({ assignments: z.array(z.strictObject({ purpose: ModelPurpose, connectionId: z.string().max(40), model: z.string().trim().min(1).max(200).nullable().default(null) })).max(60) });
+export const SpendingLimit = z.strictObject({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+    /** 'all' stories together, or one story's id. */
+    scope: z.union([z.literal('all'), Id]),
+    lane: z.enum(['all', 'background']),
+    calls: z.number().int().min(0).max(1_000_000).nullable(),
+    costMicros: z.number().int().min(0).max(1e12).nullable(),
+});
+export const SetLimits = z.strictObject({ limits: z.array(SpendingLimit).max(100) });
+export const PauseModels = z.strictObject({ paused: z.enum(['off', 'background', 'all']) });

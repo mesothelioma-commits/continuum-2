@@ -8,9 +8,11 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type ChangeResult, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
+import { memorySecrets } from './secrets.ts';
+import { modelRoutes } from './model-routes.ts';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
 
 export type AppDeps = Readonly<{
@@ -18,6 +20,8 @@ export type AppDeps = Readonly<{
     storage: StorageProbe;
     ports: Ports;
     providers?: readonly Provider[];
+    /** Where provider keys are kept (main.ts: a file beside the database). */
+    secrets?: Secrets;
     logLevel?: string;
     trustProxy?: boolean;
     publicOrigin?: string | null;
@@ -329,6 +333,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'forked': { const out: ForkReceipt = { branchId: r.branchId, head: headText(r.head, r.branchId), duplicate: r.duplicate }; return reply.code(r.duplicate ? 200 : 201).send(out); }
         }
     });
+
+    modelRoutes(app, { ports: p, admin: { admins: p.admins, models: p.models, secrets: deps.secrets ?? memorySecrets(), clock: p.clock }, contextFor, fail });
 
     if (deps.webRoot && existsSync(deps.webRoot)) {
         void app.register(fastifyStatic, { root: deps.webRoot, prefix: '/', wildcard: false, index: ['index.html'] });

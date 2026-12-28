@@ -59,6 +59,11 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | POST /stories/{id}/commands/preview | `expectedHead`, `ops` | The planned events and a single-use `token` (10 minutes); nothing written to the story |
 | POST /stories/{id}/commands/apply | `token` | Commits exactly the previewed events, once, if the head has not moved; otherwise 412 or 422 |
 | POST /stories/{id}/modules | `action` (`install`, `update`, `disable`, `rollback`), `modules` (`id`, optional `version`) | The whole new module set is checked and committed as one event, or 422 with the reasons; owners only |
+| GET /admin/models | | AI connections (whether each has a key, never the key), what each purpose uses, limits, the pause and today's spending; administrators only, 403 to others, as every `/admin` route |
+| PUT /admin/models/connections | `connection`, optional `key` | Adds or changes a connection. No `key` keeps the one there; `""` removes it; a new address needs the key again |
+| DELETE /admin/models/connections/{id} | | Removes the connection, its key and what used it |
+| PUT /admin/models/assignments, limits, pause | `assignments`, `limits` or `paused` | Replaces the list, or sets the pause (`off`, `background`, `all`) |
+| GET /admin/models/calls, GET /stories/{id}/calls | | Receipts of the last 200 model calls: all of them (administrators), or one story's (its members) |
 | GET /modules | | Every module version this build can run, and the base bundle |
 
 Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).

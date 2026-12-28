@@ -37,3 +37,9 @@ export { mayShow, visibleTo, type Viewer, type Visible } from './memory/view.ts'
 export { localEmbedder, retrieve, words, type Embedder, type Hit, type Options, type Query, type Retrieval } from './memory/retrieve.ts';
 export { SummaryCache, consolidate, consolidationPrompt, intersect, type Revoked, type Sentence, type Summary } from './memory/consolidate.ts';
 export { memoryContext, type Line, type MemoryContext } from './memory/context.ts';
+
+// The model gateway (P08.1): adapters, normalized receipts, spending limits, deterministic doubles.
+export { gateway, pick, retryAfter, callError, BREAK_AFTER, MAX_RETRIES, REST_MS, type GatewayDeps } from './gateway/gateway.ts';
+export { ADAPTERS, frames, type Adapter, type Piece, type Wire } from './gateway/adapters.ts';
+export { costMicros, endings, estimateTokens, finishKind, mergeUsage, usageOf, verdict } from './gateway/signals.ts';
+export { scripted, type Answers, type Double, type Scripted } from './gateway/doubles.ts';
