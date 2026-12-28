@@ -102,7 +102,9 @@
               }
             },
             "projects": {},
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -173,7 +175,8 @@
                   "grossCents": 0,
                   "notes": "",
                   "script": "",
-                  "at": "2026-01-01T09:00:00"
+                  "at": "2026-01-01T09:00:00",
+                  "seed": "beach-day"
                 }
               }
             }
@@ -210,10 +213,13 @@
                 "grossCents": 0,
                 "notes": "",
                 "script": "",
-                "at": "2026-01-01T09:00:00"
+                "at": "2026-01-01T09:00:00",
+                "seed": "beach-day"
               }
             },
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -303,7 +309,8 @@
                   "grossCents": 0,
                   "notes": "",
                   "script": "",
-                  "at": "2026-01-01T09:00:00"
+                  "at": "2026-01-01T09:00:00",
+                  "seed": "beach-day"
                 }
               }
             }
@@ -365,10 +372,13 @@
                 "grossCents": 0,
                 "notes": "",
                 "script": "",
-                "at": "2026-01-01T09:00:00"
+                "at": "2026-01-01T09:00:00",
+                "seed": "beach-day"
               }
             },
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -496,7 +506,9 @@
                   }
                 ]
               }
-            }
+            },
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -621,7 +633,9 @@
               }
             },
             "projects": {},
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -723,7 +737,9 @@
               }
             },
             "projects": {},
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -812,7 +828,8 @@
                   "grossCents": 0,
                   "notes": "",
                   "script": "a walk, a swim",
-                  "at": "2026-01-01T09:00:00"
+                  "at": "2026-01-01T09:00:00",
+                  "seed": "beach-day"
                 }
               }
             }
@@ -849,10 +866,13 @@
                 "grossCents": 0,
                 "notes": "",
                 "script": "a walk, a swim",
-                "at": "2026-01-01T09:00:00"
+                "at": "2026-01-01T09:00:00",
+                "seed": "beach-day"
               }
             },
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -908,7 +928,8 @@
                   "grossCents": 0,
                   "notes": "",
                   "script": "",
-                  "at": "2026-01-01T09:00:00"
+                  "at": "2026-01-01T09:00:00",
+                  "seed": "beach-day"
                 }
               }
             }
@@ -945,10 +966,13 @@
                 "grossCents": 0,
                 "notes": "",
                 "script": "",
-                "at": "2026-01-01T09:00:00"
+                "at": "2026-01-01T09:00:00",
+                "seed": "beach-day"
               }
             },
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -1012,7 +1036,8 @@
                   "grossCents": 0,
                   "notes": "",
                   "script": "",
-                  "at": "2026-01-01T09:00:00"
+                  "at": "2026-01-01T09:00:00",
+                  "seed": "beach-day"
                 }
               }
             }
@@ -1056,10 +1081,13 @@
                 "grossCents": 0,
                 "notes": "",
                 "script": "",
-                "at": "2026-01-01T09:00:00"
+                "at": "2026-01-01T09:00:00",
+                "seed": "beach-day"
               }
             },
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -1178,7 +1206,9 @@
               }
             },
             "projects": {},
-            "media": {}
+            "media": {},
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -1313,7 +1343,9 @@
                   }
                 ]
               }
-            }
+            },
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -1472,7 +1504,9 @@
                   }
                 ]
               }
-            }
+            },
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -1678,7 +1712,9 @@
                   }
                 ]
               }
-            }
+            },
+            "kit": {},
+            "cameras": {}
           },
           "place": {
             "places": {},
@@ -1687,6 +1723,416 @@
             "map": null
           }
         }
+      }
+    },
+    {
+      "name": "a slow-burning audience",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.audience",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "discovery": 50,
+            "halfLife": 72
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "audience": {
+                    "discovery": 50,
+                    "reach": 0.5,
+                    "halfLife": 72,
+                    "followRate": 0.03,
+                    "subRate": 0.008,
+                    "buyRate": 0.004,
+                    "churn": 0.15,
+                    "variance": 0.35,
+                    "subPriceCents": 0,
+                    "subReach": 0,
+                    "subRateSubs": null,
+                    "subBuyRate": null,
+                    "churnPerPost": 0,
+                    "churnFloor": null,
+                    "churnIdle": null,
+                    "promoViews": 0,
+                    "promoHalfLife": 24,
+                    "promoFatigue": 0,
+                    "crowding": 0.5,
+                    "followerFatigue": 0.5,
+                    "subFatigue": 0,
+                    "ppvFatigue": 0
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 50,
+                  "reach": 0.5,
+                  "halfLife": 72,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                }
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a strong video",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "media.project",
+          "schema": 1,
+          "payload": {
+            "title": "Beach day"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.quality",
+          "schema": 1,
+          "payload": {
+            "project": "Beach day",
+            "quality": 7
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "projects": {
+                "media-1": {
+                  "id": "media-1",
+                  "title": "Beach day",
+                  "stage": "idea",
+                  "kind": "video",
+                  "participants": [],
+                  "deal": null,
+                  "recording": false,
+                  "recordingSince": null,
+                  "assets": [],
+                  "release": null,
+                  "sales": 0,
+                  "grossCents": 0,
+                  "notes": "",
+                  "script": "",
+                  "at": "2026-01-01T09:00:00",
+                  "seed": "beach-day",
+                  "quality": 7
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {
+              "media-1": {
+                "id": "media-1",
+                "title": "Beach day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "seed": "beach-day",
+                "quality": 7
+              }
+            },
+            "media": {},
+            "kit": {},
+            "cameras": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the story never grades gear",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.kit",
+          "schema": 1,
+          "payload": {
+            "item": "Camera",
+            "role": "camera",
+            "grade": 8
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a phone on the shelf, rolling",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.camera",
+          "schema": 1,
+          "payload": {
+            "camera": "Phone",
+            "place": "Kitchen",
+            "target": "Sam",
+            "on": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "cameras": {
+                "media-3": {
+                  "id": "media-3",
+                  "name": "Phone",
+                  "place": "media-1",
+                  "holder": null,
+                  "target": "media-2",
+                  "shot": "wide",
+                  "on": true,
+                  "project": null,
+                  "since": "2026-01-01T09:00:00",
+                  "aimedAt": "2026-01-01T09:00:00",
+                  "startedIn": "media-1"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "media-2": {
+                "id": "media-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {
+              "media-3": {
+                "id": "media-3",
+                "name": "Phone",
+                "place": "media-1",
+                "holder": null,
+                "target": "media-2",
+                "shot": "wide",
+                "on": true,
+                "project": null,
+                "since": "2026-01-01T09:00:00",
+                "aimedAt": "2026-01-01T09:00:00",
+                "startedIn": "media-1"
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Kitchen",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine runs the camera pass",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.cameras",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
       }
     },
     {

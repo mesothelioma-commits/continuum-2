@@ -28,7 +28,7 @@ export function lookup<T extends { id: string; name?: string; title?: string }>(
 }
 /** A short id from words, unique in a table (v1's newId), for ids inside one record. */
 export function localId(table: Readonly<Record<string, unknown>>, words: string): string {
-    const base = String(words).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'x';
+    const base = String(words || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'x';
     let id = base;
     for (let n = 2; Object.hasOwn(table, id); n++) id = `${base}-${n}`;
     return id;

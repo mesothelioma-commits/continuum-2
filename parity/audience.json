@@ -1,0 +1,910 @@
+{
+  "family": "audience",
+  "ops": [
+    "audience.config",
+    "project.quality",
+    "kit.set"
+  ],
+  "scenarios": [
+    {
+      "name": "releases find an audience; subscribers renew",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Camera",
+            "carriedBy": "Sam",
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Camera",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Mic",
+            "carriedBy": "Sam",
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Mic",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite",
+            "feePct": 20,
+            "holdHours": 24,
+            "payoutAccount": "Checking",
+            "priceCents": 1500,
+            "registered": true,
+            "metrics": {
+              "followers": 200,
+              "subscribers": 40
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite",
+                "feePct": 20,
+                "holdHours": 24,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "registered": true,
+                "metrics": {
+                  "followers": 200,
+                  "subscribers": 40
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Clips",
+            "priceCents": 900
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Clips",
+                "priceCents": 900
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Fansite",
+            "discovery": 400,
+            "halfLife": 24,
+            "subReach": 0.6,
+            "subPriceCents": 999,
+            "churnPerPost": 0.02,
+            "churnFloor": 0.05,
+            "churnIdle": 0.3,
+            "ppvFatigue": 0.5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "discovery": 400,
+                "halfLife": 24,
+                "subReach": 0.6,
+                "subPriceCents": 999,
+                "churnPerPost": 0.02,
+                "churnFloor": 0.05,
+                "churnIdle": 0.3,
+                "ppvFatigue": 0.5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Fansite",
+            "discovery": 10
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "discovery": 10
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Nowhere",
+            "discovery": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Nowhere",
+                "discovery": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Fansite",
+            "reach": -1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "reach": -1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Fansite",
+            "halfLife": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "halfLife": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Clips"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Clips"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "audience.config",
+            "outlet": "Clips",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.audience",
+              "schema": 1,
+              "payload": {
+                "outlet": "Clips",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "kit.set",
+            "item": "Camera",
+            "role": "camera",
+            "grade": 8
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.kit",
+              "schema": 1,
+              "payload": {
+                "item": "Camera",
+                "role": "camera",
+                "grade": 8
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "kit"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "kit.set",
+            "item": "Mic",
+            "role": "audio",
+            "grade": 6
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.kit",
+              "schema": 1,
+              "payload": {
+                "item": "Mic",
+                "role": "audio",
+                "grade": 6
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "kit.set",
+            "item": "Mic",
+            "role": "voice",
+            "grade": 6
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.kit",
+              "schema": 1,
+              "payload": {
+                "item": "Mic",
+                "role": "voice",
+                "grade": 6
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.set",
+            "item": "Mic",
+            "role": "audio",
+            "grade": 11
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.kit",
+              "schema": 1,
+              "payload": {
+                "item": "Mic",
+                "role": "audio",
+                "grade": 11
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.set",
+            "item": "Tripod",
+            "role": "light",
+            "grade": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.kit",
+              "schema": 1,
+              "payload": {
+                "item": "Tripod",
+                "role": "light",
+                "grade": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.set",
+            "item": "Mic",
+            "role": "audio",
+            "grade": 9
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.kit",
+              "schema": 1,
+              "payload": {
+                "item": "Mic",
+                "role": "audio",
+                "grade": 9
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Beach Day"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Beach Day"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Night Swim"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Night Swim"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Kitchen"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Kitchen"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.quality",
+            "project": "Beach Day",
+            "quality": 7
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.quality",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "quality": 7
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the gear adds its points",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.quality",
+            "project": "Beach Day",
+            "quality": 9
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.quality",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "quality": 9
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.quality",
+            "project": "Night Swim",
+            "quality": 9.5,
+            "gear": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.quality",
+              "schema": 1,
+              "payload": {
+                "project": "Night Swim",
+                "quality": 9.5,
+                "gear": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.quality",
+            "project": "Night Swim",
+            "quality": 11
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.quality",
+              "schema": 1,
+              "payload": {
+                "project": "Night Swim",
+                "quality": 11
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.quality",
+            "project": "Nope",
+            "quality": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.quality",
+              "schema": 1,
+              "payload": {
+                "project": "Nope",
+                "quality": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Beach Day",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.quality",
+            "project": "Beach Day",
+            "quality": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.quality",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "quality": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 360
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 360
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Night Swim",
+            "outlet": "Fansite",
+            "access": "subscribers"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Night Swim",
+                "outlet": "Fansite",
+                "access": "subscribers"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1800
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1800
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "projects",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Kitchen",
+            "outlet": "Fansite",
+            "priceCents": 1200
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Kitchen",
+                "outlet": "Fansite",
+                "priceCents": 1200
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a third release in a week: fewer strangers, subscribers buy less",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 5760
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 5760
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "projects",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 44640
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 44640
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "renewals, with churn",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "projects",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 89280
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 89280
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two more renewals with nothing new for subscribers",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "projects",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "kit.set",
+            "item": "Camera",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.kit",
+              "schema": 1,
+              "payload": {
+                "item": "Camera",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "kit"
+          ]
+        }
+      ]
+    }
+  ]
+}

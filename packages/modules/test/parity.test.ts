@@ -239,8 +239,17 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         projects: () => {
             const oname = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
             const dname = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; name: string }>>('consent', 'deals').find(d => d.id === id)?.name ?? `?${id}`);
-            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, ...p }) => [p['title'], { ...p, participants: p['participants'].map(aname), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
+            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, seed: _seed, ...p }) => [p['title'], { ...p, participants: p['participants'].map(aname), ...(p['captured'] ? { captured: Object.fromEntries(Object.entries(p['captured'] as object).map(([k, v]) => [aname(k), v]).sort()) } : {}), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
         },
+        cameras: () => {
+            const who = (x: string | null | undefined) => (x == null ? x : aname(x));
+            const pl = (x: string | null | undefined) => (x == null ? x : r.select<{ name: string } | null>('place', 'get', x)?.name ?? `?${x}`);
+            const ptitle = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`);
+            return Object.fromEntries((Object.values(r.select<Record<string, any>>('media', 'state')['cameras']) as Array<Record<string, any>>).map(({ id: _id, ...c }) => [c['name'], { ...c, place: pl(c['place']), holder: who(c['holder']), target: who(c['target']), project: ptitle(c['project']),
+                ...(c['startedIn'] !== undefined ? { startedIn: pl(c['startedIn']) } : {}), ...(c['readied'] ? { readied: { ...c['readied'], shows: c['readied'].shows.map(who) } } : {}),
+                ...(c['photos'] ? { photos: c['photos'].map((p: any) => ({ ...p, people: p.people.map(who), bare: Object.fromEntries(Object.entries(p.bare).map(([k, v]) => [who(k), v])) })) } : {}) }]).sort());
+        },
+        kit: () => Object.fromEntries(Object.entries(r.select<Record<string, unknown>>('media', 'state')['kit'] as Record<string, object>).map(([id, k]) => [r.select<{ name: string } | null>('item', 'get', id)?.name ?? `?${id}`, k]).sort()),
         gallery: () => {
             const iname = (id: string | null) => (id === null ? null : r.select<{ name: string } | null>('item', 'get', id)?.name ?? `?${id}`);
             const who = (x: string | null) => (x !== null && r.select<boolean>('actor', 'exists', x) ? aname(x) : x);

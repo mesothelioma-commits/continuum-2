@@ -7,12 +7,31 @@ const Time = z.string().regex(STAMP);
 export const STAGES = ['idea', 'planned', 'recording', 'recorded', 'editing', 'ready', 'released', 'archived'] as const;
 export const ACCESS = ['ppv', 'subscribers', 'free'] as const;
 
+// Rates are per view; see audience.ts and v1 src/state/media.js for each key.
+export const AUDIENCE_DEFAULTS = {
+    discovery: 30, reach: 0.5, halfLife: 36, followRate: 0.03, subRate: 0.008, buyRate: 0.004, churn: 0.15, variance: 0.35, subPriceCents: 0,
+    subReach: 0, subRateSubs: null, subBuyRate: null, churnPerPost: 0, churnFloor: null, churnIdle: null, promoViews: 0, promoHalfLife: 24, promoFatigue: 0,
+    crowding: 0.5, followerFatigue: 0.5, subFatigue: 0, ppvFatigue: 0,
+} as { discovery: number; reach: number; halfLife: number; followRate: number; subRate: number; buyRate: number; churn: number; variance: number; subPriceCents: number;
+    subReach: number; subRateSubs: number | null; subBuyRate: number | null; churnPerPost: number; churnFloor: number | null; churnIdle: number | null; promoViews: number; promoHalfLife: number; promoFatigue: number;
+    crowding: number; followerFatigue: number; subFatigue: number; ppvFatigue: number };
+export const KIT_ROLES = { camera: { max: 5, base: 3, label: 'camera' }, audio: { max: 4, base: 2, label: 'audio' }, light: { max: 3, base: 3, label: 'lighting' } } as const;
+/** A wave of views: a release's, or a promotion's (promo, with the post's site and conversion). */
+export const Wave = z.strictObject({
+    at: Time, total: z.number(), subTotal: z.number(), subBuy: z.number().optional(), views: z.number(), followers: z.number(), subs: z.number(), buys: z.number(), done: z.boolean(),
+    half: z.number().optional(), promo: z.literal(true).optional(), ad: z.boolean().optional(), conv: z.strictObject({ follow: z.number(), sub: z.number(), buy: z.number() }).optional(),
+    grossCents: z.number().optional(), adCarry: z.number().optional(), acct: z.string().optional(), project: z.string().optional(), site: z.string().optional(), by: z.string().optional(), text: z.string().optional(),
+    cm: z.number().optional(), cmn: z.number().optional(),
+});
+export type Wave = z.infer<typeof Wave>;
+export const Cohort = z.strictObject({ next: Time, n: z.number().int(), carry: z.number().optional() });
 export const Receipt = z.strictObject({ project: z.string().nullable(), count: z.number().int(), gross: z.number().int(), net: z.number().int(), at: Time, maturesAt: Time, paid: z.union([z.literal(false), Time]), memo: z.string() });
 export const Outlet = z.strictObject({
     id: z.string(), name: z.string().min(1).max(80), registered: z.boolean(), registeredAt: Time.optional(), handle: z.string(), feePct: z.number(), holdHours: z.number(), settleHour: z.number().nullable(),
     minPayoutCents: z.number().int(), payoutAccount: z.string().nullable(), priceCents: z.number().int(), metrics: z.record(z.string(), z.number()), receipts: z.array(Receipt).max(500),
     grossCents: z.number().int(), paidCents: z.number().int(), detail: z.string(), suggested: z.array(z.enum(['price', 'sub'])).optional(), autoPromote: z.array(z.string()).optional(),
-    kind: z.string().optional(), audience: z.record(z.string(), z.number().nullable()).optional(),
+    kind: z.string().optional(), audience: z.record(z.string(), z.number().nullable()).optional(), cohorts: z.array(Cohort).optional(), promos: z.array(Wave).max(200).optional(),
+    tube: z.record(z.string(), z.number()).optional(), fans: z.record(z.string(), z.unknown()).optional(),
 });
 export type Outlet = z.infer<typeof Outlet>;
 export const Asset = z.strictObject({ kind: z.string(), label: z.string(), at: Time, detail: z.string() });
@@ -22,6 +41,7 @@ export const Project = z.strictObject({
     recording: z.boolean(), recordingSince: Time.nullable(), assets: z.array(Asset).max(100), release: Release.nullable(), sales: z.number().int(), grossCents: z.number().int(),
     notes: z.string(), script: z.string(), at: Time, priceCents: z.number().int().optional(), access: z.enum(ACCESS).optional(), quality: z.number().optional(), gear: z.number().optional(),
     custom: z.strictObject({ user: z.string(), at: Time }).optional(), views: z.number().int().optional(),
+    seed: z.string().optional(), wave: Wave.optional(), captured: z.record(z.string(), z.strictObject({ face: z.boolean(), bare: z.array(z.string()) })).optional(), lowLight: z.literal(true).optional(), newSubs: z.number().int().optional(), adCents: z.number().int().optional(),
 });
 export type Project = z.infer<typeof Project>;
 export const MEDIA_KINDS = ['photo', 'video', 'audio'] as const;
@@ -35,6 +55,14 @@ export const Media = z.strictObject({
     minutes: z.number().int().nullable(), detail: z.string(), copies: z.array(Copy), log: z.array(z.strictObject({ at: Time, text: z.string() })).max(40),
 });
 export type Media = z.infer<typeof Media>;
-export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), projects: z.record(z.string(), Project), media: z.record(z.string(), Media) });
+export const Camera = z.strictObject({
+    id: z.string(), name: z.string().min(1).max(60), place: z.string().nullable(), holder: z.string().nullable(), target: z.string().nullable(), shot: z.enum(['wide', 'medium', 'close', 'selfie', 'pov']),
+    on: z.boolean(), project: z.string().nullable(), since: Time.nullable(), aimedAt: Time.optional(), startedIn: z.string().nullable().optional(),
+    readied: z.strictObject({ at: Time, shows: z.array(z.string()) }).optional(),
+    photos: z.array(z.strictObject({ at: Time, people: z.array(z.string()), bare: z.record(z.string(), z.array(z.string())) })).max(20).optional(),
+});
+export type Camera = z.infer<typeof Camera>;
+export const Kit = z.strictObject({ role: z.enum(['camera', 'audio', 'light']), grade: z.number().int().min(1).max(10), cents: z.number().int().optional(), at: Time });
+export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), projects: z.record(z.string(), Project), media: z.record(z.string(), Media), kit: z.record(z.string(), Kit), cameras: z.record(z.string(), Camera) });
 export type State = z.infer<typeof State>;
-export const INITIAL: State = { outlets: {}, projects: {}, media: {} };
+export const INITIAL: State = { outlets: {}, projects: {}, media: {}, kit: {}, cameras: {} };

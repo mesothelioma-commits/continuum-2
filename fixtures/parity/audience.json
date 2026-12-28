@@ -1,0 +1,2070 @@
+{
+  "family": "audience",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "df34a6c35ed0b43d",
+  "recorded": [
+    {
+      "name": "releases find an audience; subscribers renew",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 200,
+                  "subscribers": 40
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 400,
+                  "reach": 0.5,
+                  "halfLife": 24,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0.6,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0.02,
+                  "churnFloor": 0.05,
+                  "churnIdle": 0.3,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0.5
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"audience.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown outlet \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "reach must be a number ≥ 0"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "halfLife must be more than 0"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 200,
+                  "subscribers": 40
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 400,
+                  "reach": 0.5,
+                  "halfLife": 24,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0.6,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0.02,
+                  "churnFloor": 0.05,
+                  "churnIdle": 0.3,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0.5
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "kit": {
+              "Camera": {
+                "role": "camera",
+                "grade": 8,
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kit role is one of: camera, audio, light"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kit grade must be 1–10"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown item \"Tripod\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"kit.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "quality must be 2–8"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "quality must be 0–10"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown project \"Nope\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 0,
+                  "followers": 0,
+                  "subs": 0,
+                  "buys": 0,
+                  "done": false
+                }
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Quality is fixed once released"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 202,
+                  "subscribers": 40,
+                  "views": 73
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 400,
+                  "reach": 0.5,
+                  "halfLife": 24,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0.6,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0.02,
+                  "churnFloor": 0.05,
+                  "churnIdle": 0.3,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0.5
+                }
+              }
+            },
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 73.50585615278389,
+                  "followers": 2.06198245831186,
+                  "subs": 0.5498619888831627,
+                  "buys": 0.2940234246111356,
+                  "done": false
+                },
+                "views": 73
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 73.50585615278389,
+                  "followers": 2.06198245831186,
+                  "subs": 0.5498619888831627,
+                  "buys": 0.2940234246111356,
+                  "done": false
+                },
+                "views": 73
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T15:00:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Night Swim"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2,
+                "wave": {
+                  "at": "2026-01-01T15:00:00",
+                  "total": 410,
+                  "subTotal": 35,
+                  "subBuy": 0.6666666666666666,
+                  "views": 0,
+                  "followers": 0,
+                  "subs": 0,
+                  "buys": 0,
+                  "done": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 215,
+                  "subscribers": 43,
+                  "views": 555
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": false,
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": "Beach Day",
+                    "count": 1,
+                    "gross": 1500,
+                    "net": 1200,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": false,
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": false,
+                    "memo": "new subscriptions"
+                  }
+                ],
+                "grossCents": 4497,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 400,
+                  "reach": 0.5,
+                  "halfLife": 24,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0.6,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0.02,
+                  "churnFloor": 0.05,
+                  "churnIdle": 0.3,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0.5
+                },
+                "cohorts": [
+                  {
+                    "next": "2026-02-01T21:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-01T21:00:00",
+                    "n": 1
+                  }
+                ]
+              }
+            },
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 1,
+                "grossCents": 1500,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 298.6583335459075,
+                  "followers": 8.377948057911173,
+                  "subs": 2.234119482109646,
+                  "buys": 1.1946333341836302,
+                  "done": false,
+                  "grossCents": 3498
+                },
+                "views": 298,
+                "newSubs": 2
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T15:00:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Night Swim"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2,
+                "wave": {
+                  "at": "2026-01-01T15:00:00",
+                  "total": 410,
+                  "subTotal": 35,
+                  "subBuy": 0.6666666666666666,
+                  "views": 257.9005476060485,
+                  "followers": 7.128487046189656,
+                  "subs": 1.9009298789839084,
+                  "buys": 0,
+                  "done": false,
+                  "grossCents": 999
+                },
+                "views": 257,
+                "newSubs": 1
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 1,
+                "grossCents": 1500,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 298.6583335459075,
+                  "followers": 8.377948057911173,
+                  "subs": 2.234119482109646,
+                  "buys": 1.1946333341836302,
+                  "done": false,
+                  "grossCents": 3498
+                },
+                "views": 298,
+                "newSubs": 2
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-02T21:00:00",
+                  "access": "ppv",
+                  "priceCents": 1200,
+                  "title": "Kitchen"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "wave": {
+                  "at": "2026-01-02T21:00:00",
+                  "total": 309,
+                  "subTotal": 26,
+                  "subBuy": 0.6666666666666666,
+                  "views": 0,
+                  "followers": 0,
+                  "subs": 0,
+                  "buys": 0,
+                  "done": false
+                }
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T15:00:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Night Swim"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2,
+                "wave": {
+                  "at": "2026-01-01T15:00:00",
+                  "total": 410,
+                  "subTotal": 35,
+                  "subBuy": 0.6666666666666666,
+                  "views": 257.9005476060485,
+                  "followers": 7.128487046189656,
+                  "subs": 1.9009298789839084,
+                  "buys": 0,
+                  "done": false,
+                  "grossCents": 999
+                },
+                "views": 257,
+                "newSubs": 1
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 231,
+                  "subscribers": 48,
+                  "views": 1198
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": "Beach Day",
+                    "count": 1,
+                    "gross": 1500,
+                    "net": 1200,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": false,
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": false,
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": false,
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": "Kitchen",
+                    "count": 1,
+                    "gross": 1200,
+                    "net": 960,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": false,
+                    "memo": "purchases"
+                  }
+                ],
+                "grossCents": 10692,
+                "paidCents": 3597,
+                "detail": "",
+                "audience": {
+                  "discovery": 400,
+                  "reach": 0.5,
+                  "halfLife": 24,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0.6,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0.02,
+                  "churnFloor": 0.05,
+                  "churnIdle": 0.3,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0.5
+                },
+                "cohorts": [
+                  {
+                    "next": "2026-02-01T21:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-01T21:00:00",
+                    "n": 1
+                  },
+                  {
+                    "next": "2026-02-05T21:00:00",
+                    "n": 1
+                  },
+                  {
+                    "next": "2026-02-05T21:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-05T21:00:00",
+                    "n": 2
+                  }
+                ]
+              }
+            },
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 1,
+                "grossCents": 1500,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 451.7911458466192,
+                  "followers": 12.67362175361945,
+                  "subs": 3.379632467631853,
+                  "buys": 1.8071645833864771,
+                  "done": false,
+                  "grossCents": 4497
+                },
+                "views": 451,
+                "newSubs": 3
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-02T21:00:00",
+                  "access": "ppv",
+                  "priceCents": 1200,
+                  "title": "Kitchen"
+                },
+                "sales": 1,
+                "grossCents": 1200,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "wave": {
+                  "at": "2026-01-02T21:00:00",
+                  "total": 309,
+                  "subTotal": 26,
+                  "subBuy": 0.6666666666666666,
+                  "views": 314.0625,
+                  "followers": 8.690624999999999,
+                  "subs": 2.3175,
+                  "buys": 1.22375,
+                  "done": false,
+                  "grossCents": 3198
+                },
+                "views": 314,
+                "newSubs": 2
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T15:00:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Night Swim"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2,
+                "wave": {
+                  "at": "2026-01-01T15:00:00",
+                  "total": 410,
+                  "subTotal": 35,
+                  "subBuy": 0.6666666666666666,
+                  "views": 433.306284225378,
+                  "followers": 11.976780440386854,
+                  "subs": 3.193808117436494,
+                  "buys": 0,
+                  "done": false,
+                  "grossCents": 2997
+                },
+                "views": 433,
+                "newSubs": 3
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 3597
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 233,
+                  "subscribers": 48,
+                  "views": 1239
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": "Beach Day",
+                    "count": 1,
+                    "gross": 1500,
+                    "net": 1200,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": "Kitchen",
+                    "count": 1,
+                    "gross": 1200,
+                    "net": 960,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  }
+                ],
+                "grossCents": 18684,
+                "paidCents": 8552,
+                "detail": "",
+                "audience": {
+                  "discovery": 400,
+                  "reach": 0.5,
+                  "halfLife": 24,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0.6,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0.02,
+                  "churnFloor": 0.05,
+                  "churnIdle": 0.3,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0.5
+                },
+                "cohorts": [
+                  {
+                    "next": "2026-03-03T21:00:00",
+                    "n": 2,
+                    "carry": 0.6
+                  },
+                  {
+                    "next": "2026-03-03T21:00:00",
+                    "n": 1,
+                    "carry": 0.3
+                  },
+                  {
+                    "next": "2026-03-07T21:00:00",
+                    "n": 1,
+                    "carry": 0.3
+                  },
+                  {
+                    "next": "2026-03-07T21:00:00",
+                    "n": 2,
+                    "carry": 0.6
+                  },
+                  {
+                    "next": "2026-03-07T21:00:00",
+                    "n": 2,
+                    "carry": 0.6
+                  }
+                ]
+              }
+            },
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 1,
+                "grossCents": 1500,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 461.99999999524607,
+                  "followers": 12.959999999866646,
+                  "subs": 3.4559999999644386,
+                  "buys": 1.8479999999809846,
+                  "done": true,
+                  "grossCents": 4497
+                },
+                "views": 461,
+                "newSubs": 3
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-02T21:00:00",
+                  "access": "ppv",
+                  "priceCents": 1200,
+                  "title": "Kitchen"
+                },
+                "sales": 1,
+                "grossCents": 1200,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "wave": {
+                  "at": "2026-01-02T21:00:00",
+                  "total": 309,
+                  "subTotal": 26,
+                  "subBuy": 0.6666666666666666,
+                  "views": 334.9999999902502,
+                  "followers": 9.269999999730206,
+                  "subs": 2.4719999999280553,
+                  "buys": 1.305333333295343,
+                  "done": true,
+                  "grossCents": 3198
+                },
+                "views": 334,
+                "newSubs": 2
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T15:00:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Night Swim"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2,
+                "wave": {
+                  "at": "2026-01-01T15:00:00",
+                  "total": 410,
+                  "subTotal": 35,
+                  "subBuy": 0.6666666666666666,
+                  "views": 444.9999999945547,
+                  "followers": 12.299999999849488,
+                  "subs": 3.2799999999598635,
+                  "buys": 0,
+                  "done": true,
+                  "grossCents": 2997
+                },
+                "views": 444,
+                "newSubs": 3
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 8552
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 233,
+                  "subscribers": 45,
+                  "views": 1239
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": "Beach Day",
+                    "count": 1,
+                    "gross": 1500,
+                    "net": 1200,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-01-02T21:00:00",
+                    "maturesAt": "2026-01-03T21:00:00",
+                    "paid": "2026-01-03T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "new subscriptions"
+                  },
+                  {
+                    "project": "Kitchen",
+                    "count": 1,
+                    "gross": 1200,
+                    "net": 960,
+                    "at": "2026-01-06T21:00:00",
+                    "maturesAt": "2026-01-07T21:00:00",
+                    "paid": "2026-01-07T21:00:00",
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": "2026-02-07T21:00:00",
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": "2026-02-07T21:00:00",
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": "2026-02-07T21:00:00",
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": "2026-02-07T21:00:00",
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1998,
+                    "net": 1598,
+                    "at": "2026-02-06T21:00:00",
+                    "maturesAt": "2026-02-07T21:00:00",
+                    "paid": "2026-02-07T21:00:00",
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 999,
+                    "net": 799,
+                    "at": "2026-04-09T21:00:00",
+                    "maturesAt": "2026-04-10T21:00:00",
+                    "paid": false,
+                    "memo": "renewals"
+                  }
+                ],
+                "grossCents": 28674,
+                "paidCents": 14944,
+                "detail": "",
+                "audience": {
+                  "discovery": 400,
+                  "reach": 0.5,
+                  "halfLife": 24,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0.6,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0.02,
+                  "churnFloor": 0.05,
+                  "churnIdle": 0.3,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0.5
+                },
+                "cohorts": [
+                  {
+                    "next": "2026-05-02T21:00:00",
+                    "n": 1,
+                    "carry": 0.49999999999999994
+                  },
+                  {
+                    "next": "2026-05-02T21:00:00",
+                    "n": 1,
+                    "carry": 0.8999999999999999
+                  },
+                  {
+                    "next": "2026-05-06T21:00:00",
+                    "n": 1,
+                    "carry": 0.8999999999999999
+                  },
+                  {
+                    "next": "2026-05-06T21:00:00",
+                    "n": 1,
+                    "carry": 0.49999999999999994
+                  },
+                  {
+                    "next": "2026-05-06T21:00:00",
+                    "n": 1,
+                    "carry": 0.49999999999999994
+                  }
+                ]
+              }
+            },
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1500,
+                  "title": "Beach Day"
+                },
+                "sales": 1,
+                "grossCents": 1500,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 7.6,
+                "gear": 5.6,
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 432,
+                  "subTotal": 30,
+                  "subBuy": 1,
+                  "views": 461.99999999524607,
+                  "followers": 12.959999999866646,
+                  "subs": 3.4559999999644386,
+                  "buys": 1.8479999999809846,
+                  "done": true,
+                  "grossCents": 4497
+                },
+                "views": 461,
+                "newSubs": 3
+              },
+              "Kitchen": {
+                "title": "Kitchen",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-02T21:00:00",
+                  "access": "ppv",
+                  "priceCents": 1200,
+                  "title": "Kitchen"
+                },
+                "sales": 1,
+                "grossCents": 1200,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "wave": {
+                  "at": "2026-01-02T21:00:00",
+                  "total": 309,
+                  "subTotal": 26,
+                  "subBuy": 0.6666666666666666,
+                  "views": 334.9999999902502,
+                  "followers": 9.269999999730206,
+                  "subs": 2.4719999999280553,
+                  "buys": 1.305333333295343,
+                  "done": true,
+                  "grossCents": 3198
+                },
+                "views": 334,
+                "newSubs": 2
+              },
+              "Night Swim": {
+                "title": "Night Swim",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T15:00:00",
+                  "access": "subscribers",
+                  "priceCents": 0,
+                  "title": "Night Swim"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "quality": 9.5,
+                "gear": 2,
+                "wave": {
+                  "at": "2026-01-01T15:00:00",
+                  "total": 410,
+                  "subTotal": 35,
+                  "subBuy": 0.6666666666666666,
+                  "views": 444.9999999945547,
+                  "followers": 12.299999999849488,
+                  "subs": 3.2799999999598635,
+                  "buys": 0,
+                  "done": true,
+                  "grossCents": 2997
+                },
+                "views": 444,
+                "newSubs": 3
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 14944
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "kit": {
+              "Mic": {
+                "role": "audio",
+                "grade": 6,
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

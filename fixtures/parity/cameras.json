@@ -1,0 +1,1662 @@
+{
+  "family": "cameras",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "a2ffb551054fd313",
+  "recorded": [
+    {
+      "name": "framing, takes, stills and clips",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:00:00",
+                "readied": {
+                  "at": "2026-01-01T09:00:00",
+                  "shows": [
+                    "Robin"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": true,
+                "project": "Bedroom tape",
+                "since": "2026-01-01T09:00:00",
+                "aimedAt": "2026-01-01T09:00:00",
+                "startedIn": "Bedroom"
+              }
+            },
+            "projects": {
+              "Bedroom tape": {
+                "title": "Bedroom tape",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:00:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Bedroom tape": {
+                "title": "Bedroom tape",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:00:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "captured": {
+                  "Robin": {
+                    "face": true,
+                    "bare": [
+                      "chest",
+                      "waist",
+                      "back"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Bedroom tape": {
+                "title": "Bedroom tape",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:00:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "captured": {
+                  "Ola": {
+                    "face": false,
+                    "bare": [
+                      "hips"
+                    ]
+                  },
+                  "Robin": {
+                    "face": true,
+                    "bare": [
+                      "chest",
+                      "waist",
+                      "back"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Bedroom tape": {
+                "title": "Bedroom tape",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:00:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "captured": {
+                  "Ola": {
+                    "face": false,
+                    "bare": [
+                      "hips"
+                    ]
+                  },
+                  "Robin": {
+                    "face": true,
+                    "bare": [
+                      "chest",
+                      "waist",
+                      "back"
+                    ]
+                  }
+                },
+                "lowLight": true
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            },
+            "projects": {
+              "Bedroom tape": {
+                "title": "Bedroom tape",
+                "stage": "recorded",
+                "kind": "video",
+                "participants": [
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:20:00",
+                    "detail": "20 min; on camera: Robin (face visible; bare: chest, waist, back), Ola (face not shown; bare: hips); low light"
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Bedroom tape — Take 1",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "channel",
+                "project": "Bedroom tape",
+                "minutes": 20,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Tripod",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Recorded on Tripod"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "shot must be one of: wide, medium, close, selfie, pov"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown project \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown camera \"Ghost\""
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing camera"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "close",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            },
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Bedroom tape — Take 1",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "channel",
+                "project": "Bedroom tape",
+                "minutes": 20,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Tripod",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Recorded on Tripod"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Photo of Robin, 9:20 AM",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Bedroom tape — Take 1",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "channel",
+                "project": "Bedroom tape",
+                "minutes": 20,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Tripod",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Recorded on Tripod"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Everyone",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Photo of Robin, 9:20 AM",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Ola",
+                "shot": "wide",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "readied": {
+                  "at": "2026-01-01T09:20:00",
+                  "shows": [
+                    "Sam",
+                    "Ola"
+                  ]
+                }
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "wide",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "readied": {
+                  "at": "2026-01-01T09:20:00",
+                  "shows": [
+                    "Sam",
+                    "Ola"
+                  ]
+                }
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "wide",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00"
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "wide",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            },
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Bedroom tape — Take 1",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "channel",
+                "project": "Bedroom tape",
+                "minutes": 20,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Tripod",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Recorded on Tripod"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Everyone",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Photo of Robin, 9:20 AM",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "video",
+                "title": "Video of Sam and Ola, 9:35 AM",
+                "at": "2026-01-01T09:35:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Sam",
+                  "Ola"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": 15,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Handycam",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:35:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:35:00",
+                    "text": "Recorded on Handycam"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00"
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "selfie",
+                "on": true,
+                "project": null,
+                "since": "2026-01-01T09:35:00",
+                "aimedAt": "2026-01-01T09:35:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ],
+                "startedIn": "Bedroom"
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00"
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "selfie",
+                "on": true,
+                "project": null,
+                "since": "2026-01-01T09:35:00",
+                "aimedAt": "2026-01-01T09:35:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ],
+                "startedIn": "Bedroom"
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00"
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "selfie",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ],
+                "startedIn": "Bedroom"
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Bedroom",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": "Bedroom tape",
+                "since": null,
+                "aimedAt": "2026-01-01T09:20:00",
+                "startedIn": "Bedroom"
+              }
+            },
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Bedroom tape — Take 1",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "channel",
+                "project": "Bedroom tape",
+                "minutes": 20,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Tripod",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Recorded on Tripod"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Everyone",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Photo of Robin, 9:20 AM",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "video",
+                "title": "Video of Sam and Ola, 9:35 AM",
+                "at": "2026-01-01T09:35:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Sam",
+                  "Ola"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": 15,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Handycam",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:35:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:35:00",
+                    "text": "Recorded on Handycam"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Bedroom tape\" is already released. A new recording is a new project: project.add it first"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00"
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "selfie",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ],
+                "startedIn": "Bedroom"
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Hall",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": true,
+                "project": null,
+                "since": "2026-01-01T09:35:00",
+                "aimedAt": "2026-01-01T09:35:00",
+                "startedIn": "Hall"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00"
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "selfie",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ],
+                "startedIn": "Bedroom"
+              },
+              "Tripod": {
+                "name": "Tripod",
+                "place": "Hall",
+                "holder": null,
+                "target": "Robin",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:40:00",
+                "startedIn": "Hall"
+              }
+            },
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Bedroom tape — Take 1",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "channel",
+                "project": "Bedroom tape",
+                "minutes": 20,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Tripod",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Fansite",
+                    "holder": null,
+                    "at": "2026-01-01T09:35:00",
+                    "online": true,
+                    "public": true,
+                    "via": "uploaded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Recorded on Tripod"
+                  },
+                  {
+                    "at": "2026-01-01T09:35:00",
+                    "text": "Uploaded to Fansite (online), public"
+                  }
+                ]
+              },
+              {
+                "kind": "video",
+                "title": "Empty hall",
+                "at": "2026-01-01T09:40:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": 5,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Tripod",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:40:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:40:00",
+                    "text": "Recorded on Tripod"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Everyone",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Ola"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Photo of Robin, 9:20 AM",
+                "at": "2026-01-01T09:20:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:20:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "video",
+                "title": "Video of Sam and Ola, 9:35 AM",
+                "at": "2026-01-01T09:35:00",
+                "by": [
+                  "Robin"
+                ],
+                "shows": [
+                  "Sam",
+                  "Ola"
+                ],
+                "purpose": "private",
+                "project": null,
+                "minutes": 15,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Handycam",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:35:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:35:00",
+                    "text": "Recorded on Handycam"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cameras": {
+              "Handycam": {
+                "name": "Handycam",
+                "place": null,
+                "holder": "Robin",
+                "target": "Sam",
+                "shot": "medium",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00"
+              },
+              "Sam's phone": {
+                "name": "Sam's phone",
+                "place": null,
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "selfie",
+                "on": false,
+                "project": null,
+                "since": null,
+                "aimedAt": "2026-01-01T09:35:00",
+                "photos": [
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest"
+                      ]
+                    }
+                  },
+                  {
+                    "at": "2026-01-01T09:20:00",
+                    "people": [
+                      "Robin",
+                      "Ola"
+                    ],
+                    "bare": {
+                      "Robin": [
+                        "chest",
+                        "waist",
+                        "back"
+                      ],
+                      "Ola": [
+                        "hips",
+                        "legs"
+                      ]
+                    }
+                  }
+                ],
+                "startedIn": "Bedroom"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

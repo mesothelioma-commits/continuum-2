@@ -11,6 +11,8 @@ import { INITIAL, State } from './state.ts';
 import { applyPatch, run } from './core.ts';
 import { PRODUCTION, settleOutlets } from './production.ts';
 import { GALLERY } from './gallery.ts';
+import { AUDIENCE, audienceBusy, simulateAudience } from './audience.ts';
+import { SHOTS, cameraPass, cameraSet } from './cameras.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number()])).max(200), z.record(z.string(), z.unknown())]);
@@ -25,8 +27,8 @@ const cmd = (summary: string, names: string[], body: Body, permissions: readonly
 export const media: ModuleDef<State> = {
     id: 'media', version: '1.0.0', engine: '^1.0.0',
     summary: 'The creator\'s business: platforms with fees, holds and payouts; projects from idea to release; sales; the gallery of photos, videos and clips and every copy.',
-    requires: { actor: '^1.0.0', clock: '^2.0.0' },
-    optional: { scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0' },
+    requires: { actor: '^1.0.0', clock: '^2.0.0', place: '^1.2.0' },
+    optional: { scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0' },
     state: State, initial: INITIAL,
     commands: {
         'media.outlet': cmd('A platform or channel: name, registered, handle, feePct (0–100), holdHours (how long a sale is held), settleHour (0–23: paid out daily then; else as each sale clears), minPayoutCents, payoutAccount, priceCents (a video\'s price), detail, metrics, suggested (prices that are only the platform\'s suggestion: price, sub). By the campaign or by hand.',
@@ -47,15 +49,22 @@ export const media: ModuleDef<State> = {
         'media.send': cmd('Sent to someone (via text, email, airdrop, message, cable, hand, cloud; text if not said) with a caption; by text it also shows in their texts.', ['media', 'to', 'via', 'from', 'caption'], GALLERY['media.send']),
         'media.upload': cmd('Uploaded to a site, a cloud folder or a server (public). Posting for sale is media.release.', ['media', 'to', 'public'], GALLERY['media.upload']),
         'media.delete': cmd('A copy deleted (from), or every copy (all).', ['media', 'all', 'from'], GALLERY['media.delete']),
+        'media.audience': cmd('A platform\'s audience model, by the campaign or by hand (off: none): discovery, reach, halfLife (hours), followRate, subRate, buyRate, churn, variance, subPriceCents, subReach, subRateSubs, subBuyRate, churnPerPost, churnFloor, churnIdle, promoViews, promoHalfLife, promoFatigue, crowding, followerFatigue, subFatigue, ppvFatigue (v1 media.js says what each does).',
+            ['outlet', 'off', 'discovery', 'reach', 'halfLife', 'followRate', 'subRate', 'buyRate', 'churn', 'variance', 'subPriceCents', 'subReach', 'subRateSubs', 'subBuyRate', 'churnPerPost', 'churnFloor', 'churnIdle', 'promoViews', 'promoHalfLife', 'promoFatigue', 'crowding', 'followerFatigue', 'subFatigue', 'ppvFatigue'], AUDIENCE['audience.config'], HAND),
+        'media.quality': cmd('How good a project turned out, before release: quality 0–10 (the story: 2–8, and the creator gear they own adds its points); gear: the gear points already counted (by hand).', ['project', 'quality', 'gear'], AUDIENCE['project.quality']),
+        'media.kit': cmd('By hand: an item they own is creator gear (role: camera, audio or light; grade 1–10), or no longer (off).', ['item', 'role', 'grade', 'off'], AUDIENCE['kit.set'], HAND),
+        'media.camera': cmd(`A camera (camera: its name; a phone is one too): placed (place) or held (holder), aimed (target, shot: ${SHOTS.join(', ')}), for a project, started (on: true) or stopped (on: false), a still (photo), or taken away (remove). A still or a clip with no project goes into the gallery (title).`,
+            ['camera', 'name', 'remove', 'on', 'photo', 'holder', 'target', 'place', 'shot', 'project', 'title'], (w, p) => cameraSet(w, p, PRODUCTION['project.record'])),
+        'media.cameras': { summary: 'After each turn: recording cameras log what their take captures; a handheld clip stops when its holder leaves (the engine).', schema: 1, payload: z.strictObject({}), permissions: ['system'], plan: (c: Ctx) => run(c, w => cameraPass(w)) },
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
-            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => settleOutlets(w, p.from, p.to)),
+            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); simulateAudience(w, p.from, p.to); }),
         },
     },
     events: { 'media.changed': { summary: 'Outlets, projects or the gallery changed (by record).', data: z.record(z.string(), z.unknown()), reduce: (s, d: Record<string, unknown>) => applyPatch(s, d) } },
     selectors: {
         state: s => s, outlets: s => Object.values(s.outlets), projects: s => Object.values(s.projects), media: s => Object.values(s.media),
-        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)),
+        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s),
     },
     hooks: [
         { on: 'clock.advanced', summary: 'Held sales clear as time passes.', react: (c, d: { minutes: number }) => { if (d.minutes <= 0 || !c.read.select<boolean>('media', 'busy')) return []; const to = c.read.select<string>('clock', 'at'); return [op('media.pass', { from: addMinutes(to, -d.minutes), to })]; } },
@@ -85,6 +94,11 @@ export const media: ModuleDef<State> = {
         { name: 'onto a thumb drive', setup: [op('actor.create', { name: 'Sam' }), op('media.add', { title: 'Sunset', by: 'Sam' })], ops: [op('media.copy', { media: 'Sunset', to: 'a thumb drive' })], expect: 'ok' },
         { name: 'nobody sends to themselves', setup: [op('actor.create', { name: 'Sam' }), op('media.add', { title: 'Sunset', by: 'Sam' })], ops: [op('media.send', { media: 'Sunset', to: 'Sam', via: 'airdrop' })], expect: 'refused' },
         { name: 'to the cloud', setup: [op('actor.create', { name: 'Sam' }), op('media.add', { title: 'Sunset', by: 'Sam' })], ops: [op('media.upload', { media: 'Sunset', to: 'Cloud folder' })], expect: 'ok' },
+        { name: 'a slow-burning audience', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.audience', { outlet: 'Fansite', discovery: 50, halfLife: 72 })], expect: 'ok' },
+        { name: 'a strong video', role: 'model', setup: [op('media.project', { title: 'Beach day' })], ops: [op('media.quality', { project: 'Beach day', quality: 7 })], expect: 'ok' },
+        { name: 'the story never grades gear', role: 'model', ops: [op('media.kit', { item: 'Camera', role: 'camera', grade: 8 })], expect: 'forbidden' },
+        { name: 'a phone on the shelf, rolling', setup: [op('place.create', { name: 'Kitchen' }, 2), op('actor.create', { name: 'Sam' })], ops: [op('media.camera', { camera: 'Phone', place: 'Kitchen', target: 'Sam', on: true })], expect: 'ok' },
+        { name: 'only the engine runs the camera pass', ops: [op('media.cameras', {})], expect: 'forbidden' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

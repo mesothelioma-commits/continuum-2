@@ -218,6 +218,10 @@ MAP = {
     'media.send': ('media@1.0.0', 'media.send', 'yes', 'gallery'),
     'media.upload': ('media@1.0.0', 'media.upload', 'yes', 'gallery'),
     'media.delete': ('media@1.0.0', 'media.delete', 'yes', 'gallery'),
+    'audience.config': ('media@1.0.0', 'media.audience', 'no', 'audience'),
+    'project.quality': ('media@1.0.0', 'media.quality', 'yes', 'audience'),
+    'kit.set': ('media@1.0.0', 'media.kit', 'no', 'audience'),
+    'camera.set': ('media@1.0.0', 'media.camera', 'yes', 'cameras'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {

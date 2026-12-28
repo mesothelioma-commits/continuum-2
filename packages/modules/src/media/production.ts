@@ -1,8 +1,12 @@
 // Productions and business (Continuum Next 0.99.160 src/state/production.js): outlets (platforms), projects (videos,
 // photo sets…), recording, releases, sales and payouts.
 import { ACCESS, STAGES, type Outlet, type Project } from './state.ts';
-import { type Work, fail, lookup, num, str } from './core.ts';
+import { type Work, fail, localId, lookup, num, str } from './core.ts';
+import { outletOf, projectOf, sameProject, saleRecord } from './sales.ts';
 import { GALLERY, addMedia } from './gallery.ts';
+import { startWave } from './audience.ts';
+import { captureNow, capturedText } from './cameras.ts';
+import { FANS } from './hooks.ts';
 import { addMinutes, diffMinutes, toMs, fromMs } from '../when.ts';
 
 const METRIC_KEYS = /^[a-z][a-z0-9 _-]{0,29}$/;
@@ -14,41 +18,12 @@ export function formatLong(t: string) {
     return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}, ${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-export function outletOf(w: Work, ref: unknown): Outlet {
-    const id = lookup(w.s.outlets, ref);
-    if (!id) return fail(`Unknown outlet "${ref}"`, 'payload.outlet', 'not_found');
-    return w.s.outlets[id]!;
-}
-export function projectOf(w: Work, ref: unknown): Project {
-    const id = lookup(w.s.projects, ref) ?? sameProject(w, ref);
-    if (!id) return fail(`Unknown project "${ref}"`, 'payload.project', 'not_found');
-    return w.s.projects[id]!;
-}
-// The tracker names one video several ways ("X", "X — take 1", "x-take-1"): the same unreleased project.
-const plain = (v: unknown, ref = false) => {
-    let t = String(v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\b(take|part|version)\s*\d+$/, '').trim();
-    if (ref) t = t.replace(/\s+\d+$/, '').trim();
-    return t;
-};
-function sameProject(w: Work, ref: unknown, { title = false } = {}): string | null {
-    const want = plain(ref, !title);
-    if (!want) return null;
-    const open = Object.values(w.s.projects).filter(p => p.stage !== 'released' && p.stage !== 'archived');
-    const hits = open.filter(p => plain(p.title) === want);
-    return hits.length ? hits.sort((a, b) => a.at.localeCompare(b.at))[0]!.id : null;
-}
 function dealOf(w: Work, ref: string): { id: string; name: string; parties: string[] } {
     const all = w.read.has('consent') ? w.read.select<Array<{ id: string; name: string; parties: string[] }>>('consent', 'deals') : [];
     const id = lookup(Object.fromEntries(all.map(d => [d.id, d])), ref);
     return all.find(d => d.id === id) ?? fail(`Unknown agreement "${ref}"`, 'payload.deal', 'not_found');
 }
 
-/** Keep at most 500 receipts, dropping only ones already paid, oldest first. */
-function trimReceipts(o: Outlet, max = 500) {
-    let over = o.receipts.length - max;
-    if (over <= 0) return;
-    o.receipts = o.receipts.filter(r => !(r.paid && over-- > 0));
-}
 /** Pay out matured receipts between two clock times (daily at the settle hour, or as each matures). */
 export function settleOutlets(w: Work, from: string, to: string) {
     for (const o of Object.values(w.s.outlets)) {
@@ -161,6 +136,7 @@ export const PRODUCTION = {
             id, title, stage, kind: str(op.kind, 'kind', 40) ?? 'video', participants: ([] as unknown[]).concat(op.participants ?? []).map(p => w.charId(p, 'payload.participants')),
             deal: op.deal ? dealOf(w, op.deal).id : null, recording: false, recordingSince: null, assets: [], release: null, sales: 0, grossCents: 0,
             notes: str(op.notes, 'notes', 600) ?? '', script: str(op.script, 'script', 1500) ?? '', at: w.now,
+            seed: localId(Object.fromEntries(Object.values(w.s.projects).map(x => [x.seed ?? x.id, 1])), title),
         };
         return id;
     },
@@ -204,15 +180,19 @@ export const PRODUCTION = {
             p.recording = true; p.recordingSince = w.now; p.stage = 'recording';
         } else {
             if (!p.recording) fail('Not recording');
+            captureNow(w, p);
             const mins = Math.max(0, Math.round(diffMinutes(p.recordingSince!, w.now)));
-            const devices: string[] = [];
+            const shot = Object.keys(p.captured ?? {});
+            const devices = Object.values(w.s.cameras).filter(c => c.project === p.id && c.on).map(c => c.name);
             const label = `Take ${p.assets.filter(a => a.kind === 'take').length + 1}`;
-            p.assets.push({ kind: 'take', label, at: w.now, detail: `${mins} min` });
+            p.assets.push({ kind: 'take', label, at: w.now, detail: `${mins} min${p.captured ? `; ${capturedText(w, p)}` : ''}` });
+            // The footage exists now, on the camera that shot it; for the channel, by everyone in it.
             try {
-                const saved = structuredClone(w.s.media);
-                try { addMedia(w, { kind: p.kind === 'photos' ? 'photo' : 'video', title: `${p.title} — ${label}`, project: p.id, shows: [], minutes: mins, on: devices[0] ?? 'the camera it was shot on', unheld: !devices.length }); }
-                catch (e) { w.s.media = saved; throw e; }
+                addMedia(w, { kind: p.kind === 'photos' ? 'photo' : 'video', title: `${p.title} — ${label}`, project: p.id, shows: shot, minutes: mins, on: devices[0] ?? 'the camera it was shot on', unheld: !devices.length });
+                for (const name of devices.slice(1)) { const m = Object.values(w.s.media).at(-1)!; GALLERY['media.copy'](w, { media: m.id, to: name }); }
             } catch { /* the take is logged either way */ }
+            delete p.captured; delete p.lowLight;
+            for (const c of Object.values(w.s.cameras)) if (c.project === p.id && c.on) { c.on = false; c.since = null; }
             p.recording = false; p.recordingSince = null; p.stage = 'recorded';
         }
     },
@@ -248,23 +228,11 @@ export const PRODUCTION = {
         p.stage = 'released';
         const take = Object.values(w.s.media).filter(m => m.project === p.id && m.copies.length).at(-1);
         if (take) { const saved = structuredClone(take); try { GALLERY['media.upload'](w, { media: take.id, to: o.name, public: true }); } catch { w.s.media[take.id] = saved; } }
+        startWave(w, p, o);
+        // The posting agent posts, and opted-in automatic ads run.
+        FANS.autoMarketing(w, o, p);
     },
-    'sale.record': (w: Work, op: In) => {
-        const p = op.project ? projectOf(w, op.project) : null;
-        const o = p?.release ? w.s.outlets[p.release.outlet] : outletOf(w, op.outlet);
-        if (!o) return fail('sale.record needs a released project or an outlet');
-        if (w.model && o.audience) fail(`Sales on ${o.name} come from the audience simulation`);
-        if (p && !p.release) fail(`"${p.title}" is not released yet`);
-        const count = Math.round(num(op.count ?? 1, 'count', 1, 1e6));
-        const price = op.priceCents != null ? Math.round(num(op.priceCents, 'priceCents', 0, 1e8)) : (p?.release?.priceCents ?? o.priceCents);
-        const gross = count * price;
-        if (gross <= 0) fail('Sale amount is zero');
-        const net = Math.round(gross * (100 - o.feePct) / 100);
-        o.receipts.push({ project: p?.id ?? null, count, gross, net, at: w.now, maturesAt: addMinutes(w.now, o.holdHours * 60), paid: false, memo: str(op.memo, 'memo', 120) ?? '' });
-        trimReceipts(o);
-        o.grossCents += gross;
-        if (p) { p.sales += count; p.grossCents += gross; }
-    },
+    'sale.record': (w: Work, op: In) => saleRecord(w, op),
     'outlet.payout': (w: Work, op: In) => {
         const o = outletOf(w, op.outlet);
         const due = o.receipts.filter(r => !r.paid && diffMinutes(r.maturesAt, w.now) >= 0);

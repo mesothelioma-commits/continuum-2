@@ -1,0 +1,999 @@
+{
+  "family": "cameras",
+  "ops": [
+    "camera.set"
+  ],
+  "scenarios": [
+    {
+      "name": "framing, takes, stills and clips",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "kind": "apartment"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "sort": "apartment"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hall",
+            "parent": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hall",
+                "parent": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Bedroom",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ola",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ola"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Ola",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Phone",
+            "carriedBy": "Sam",
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Phone",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Jeans",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jeans",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Sweater",
+            "wornBy": "Ola"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Sweater",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Ola"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fact.add",
+            "text": "Robin's tattoos: a rose on the left forearm, a swallow on the ribs"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "knowledge.add",
+              "schema": 1,
+              "payload": {
+                "text": "Robin's tattoos: a rose on the left forearm, a swallow on the ribs"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Bedroom tape",
+            "participants": [
+              "Robin"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Bedroom tape",
+                "participants": [
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "place": "Bedroom",
+            "target": "Robin",
+            "shot": "medium",
+            "project": "Bedroom tape"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "place": "Bedroom",
+                "target": "Robin",
+                "shot": "medium",
+                "project": "Bedroom tape"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "note": "starts the take",
+          "expect": "ok",
+          "observe": [
+            "cameras",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Robin in frame, chest bare",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Ola",
+            "to": "Robin",
+            "distance": "close",
+            "facing": "away"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Ola",
+                "to": "Robin",
+                "distance": "close",
+                "facing": "away"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Ola close to Robin: in a medium shot, face away",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "light.set",
+            "light": "dim",
+            "place": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.light",
+              "schema": 1,
+              "payload": {
+                "light": "dim",
+                "place": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 20
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 20
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "on": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "on": false
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the take, on the tripod",
+          "expect": "ok",
+          "observe": [
+            "cameras",
+            "projects",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "shot": "aerial"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "shot": "aerial"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "project": "Nope"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "project": "Nope"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Ghost",
+            "remove": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Ghost",
+                "remove": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": " "
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": " "
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "holder": "Nobody"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "holder": "Nobody"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "light.set",
+            "light": "lit",
+            "place": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "environment.light",
+              "schema": 1,
+              "payload": {
+                "light": "lit",
+                "place": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Sam's phone",
+            "holder": "Sam",
+            "target": "Robin",
+            "shot": "close",
+            "photo": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Sam's phone",
+                "holder": "Sam",
+                "target": "Robin",
+                "shot": "close",
+                "photo": true
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a still of Robin",
+          "expect": "ok",
+          "observe": [
+            "cameras",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Sam's phone",
+            "shot": "wide",
+            "photo": true,
+            "title": "Everyone"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Sam's phone",
+                "shot": "wide",
+                "photo": true,
+                "title": "Everyone"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Handycam",
+            "holder": "Robin",
+            "target": "Ola"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Handycam",
+                "holder": "Robin",
+                "target": "Ola"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "readied, never said to start",
+          "expect": "ok",
+          "observe": [
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "contact.set",
+            "a": "Ola",
+            "b": "Sam",
+            "kind": "hug"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "touch.set",
+              "schema": 1,
+              "payload": {
+                "a": "Ola",
+                "b": "Sam",
+                "kind": "hug"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Handycam",
+            "target": "Sam",
+            "shot": "medium"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Handycam",
+                "target": "Sam",
+                "shot": "medium"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 15
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 15
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Handycam",
+            "on": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Handycam",
+                "on": false
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the clip ran from when it was readied",
+          "expect": "ok",
+          "observe": [
+            "cameras",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Sam's phone",
+            "shot": "selfie",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Sam's phone",
+                "shot": "selfie",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@cameras"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "media.cameras",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "a handheld clip stops when its holder leaves the room",
+          "expect": "ok",
+          "observe": [
+            "cameras",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Bedroom tape",
+            "outlet": "Fansite"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Bedroom tape",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a released project",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "project": "",
+            "place": "Hall",
+            "on": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "project": "",
+                "place": "Hall",
+                "on": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cameras"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "on": false,
+            "title": "Empty hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "on": false,
+                "title": "Empty hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a clip with no project",
+          "expect": "ok",
+          "observe": [
+            "cameras",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "camera.set",
+            "camera": "Tripod",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.camera",
+              "schema": 1,
+              "payload": {
+                "camera": "Tripod",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cameras"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -764,4 +764,103 @@ gallery_ = [
     ]},
 ]
 family('gallery', ['media.add', 'media.set', 'media.copy', 'media.send', 'media.upload', 'media.delete'], gallery_)
+
+AU = ['outlets', 'projects']
+audience_ = [
+    {'name': 'releases find an audience; subscribers renew', 'steps': [
+        place('Home'), cadd('Sam', location='Home', player=True), cadd('Robin', location='Home'),
+        item('Camera', carriedBy='Sam', owner='Sam'), item('Mic', carriedBy='Sam', owner='Sam'),
+        gx('account.add', 'money.account', name='Checking', owner='Sam', cents=0, expect='ok'),
+        M('outlet.add', 'media.outlet', name='Fansite', feePct=20, holdHours=24, payoutAccount='Checking', priceCents=1500, registered=True, metrics={'followers': 200, 'subscribers': 40}, expect='ok'),
+        M('outlet.add', 'media.outlet', name='Clips', priceCents=900, expect='ok'),
+        M('audience.config', 'media.audience', outlet='Fansite', discovery=400, halfLife=24, subReach=0.6, subPriceCents=999, churnPerPost=0.02, churnFloor=0.05, churnIdle=0.3, ppvFatigue=0.5, expect='ok', observe=OU),
+        M('audience.config', 'media.audience', src='model', outlet='Fansite', discovery=10, expect='refused'),
+        M('audience.config', 'media.audience', outlet='Nowhere', discovery=10, expect='refused'),
+        M('audience.config', 'media.audience', outlet='Fansite', reach=-1, expect='refused'),
+        M('audience.config', 'media.audience', outlet='Fansite', halfLife=0, expect='refused'),
+        M('audience.config', 'media.audience', outlet='Clips', expect='ok'),
+        M('audience.config', 'media.audience', outlet='Clips', off=True, expect='ok', observe=OU),
+        M('kit.set', 'media.kit', item='Camera', role='camera', grade=8, expect='ok', observe=['kit']),
+        M('kit.set', 'media.kit', item='Mic', role='audio', grade=6, expect='ok'),
+        M('kit.set', 'media.kit', item='Mic', role='voice', grade=6, expect='refused'),
+        M('kit.set', 'media.kit', item='Mic', role='audio', grade=11, expect='refused'),
+        M('kit.set', 'media.kit', item='Tripod', role='light', grade=5, expect='refused'),
+        M('kit.set', 'media.kit', src='model', item='Mic', role='audio', grade=9, expect='refused'),
+        M('project.add', 'media.project', src='model', title='Beach Day', expect='ok'),
+        M('project.add', 'media.project', src='model', title='Night Swim', access='subscribers', expect='ok') if False else M('project.add', 'media.project', src='model', title='Night Swim', expect='ok'),
+        M('project.add', 'media.project', src='model', title='Kitchen', expect='ok'),
+        M('project.quality', 'media.quality', src='model', project='Beach Day', quality=7, expect='ok', observe=PR2, note='the gear adds its points'),
+        M('project.quality', 'media.quality', src='model', project='Beach Day', quality=9, expect='refused'),
+        M('project.quality', 'media.quality', project='Night Swim', quality=9.5, gear=2, expect='ok', observe=PR2),
+        M('project.quality', 'media.quality', project='Night Swim', quality=11, expect='refused'),
+        M('project.quality', 'media.quality', project='Nope', quality=5, expect='refused'),
+        M('project.release', 'media.release', src='model', project='Beach Day', outlet='Fansite', expect='ok', observe=PR2),
+        M('project.quality', 'media.quality', project='Beach Day', quality=5, expect='refused'),
+        adv(60 * 6, expect='ok', observe=AU),
+        M('project.release', 'media.release', project='Night Swim', outlet='Fansite', access='subscribers', expect='ok', observe=PR2),
+        adv(60 * 30, expect='ok', observe=AU + ['accounts']),
+        M('project.release', 'media.release', src='model', project='Kitchen', outlet='Fansite', priceCents=1200, expect='ok', observe=PR2, note='a third release in a week: fewer strangers, subscribers buy less'),
+        adv(60 * 24 * 4, expect='ok', observe=AU + ['accounts']),
+        adv(60 * 24 * 31, expect='ok', observe=AU + ['accounts'], note='renewals, with churn'),
+        adv(60 * 24 * 62, expect='ok', observe=AU + ['accounts'], note='two more renewals with nothing new for subscribers'),
+        M('kit.set', 'media.kit', item='Camera', off=True, expect='ok', observe=['kit']),
+    ]},
+]
+family('audience', ['audience.config', 'project.quality', 'kit.set'], audience_)
+
+def cpass(**kw): return S({'op': '@cameras'}, [V('media.cameras', {})], src='campaign', **kw)
+def wear_(item_, **kw):
+    ex = split(kw)
+    return S({'op': 'wear.set', 'item': item_, **kw}, [V('clothing.wear', {'item': item_, **kw})], src='user', **ex)
+def light_(lt, **kw): return S(L('light.set', light=lt, place='Bedroom'), [V('environment.light', {'light': lt, 'place': 'Bedroom'})], src='user', **kw)
+def fact_(text, **kw):
+    ex = split(kw)
+    return S(L('fact.add', text=text, **kw), [V('knowledge.add', {'text': text, **kw})], src='user', **ex)
+def contact_(a, b, kind, **kw):
+    ex = split(kw)
+    return S(L('contact.set', a=a, b=b, kind=kind, **kw), [V('touch.set', {'a': a, 'b': b, 'kind': kind, **kw})], src='user', **ex)
+CM = ['cameras']
+cameras_ = [
+    {'name': 'framing, takes, stills and clips', 'steps': [
+        place('Flat', kind='apartment'), place('Bedroom', 'Flat'), place('Hall', 'Flat'),
+        cadd('Sam', location='Bedroom', player=True), cadd('Robin', location='Bedroom'), cadd('Ola', location='Bedroom'),
+        item('Phone', carriedBy='Sam', owner='Sam'), item('Jeans', wornBy='Robin'), item('Sweater', wornBy='Ola'),
+        fact_("Robin's tattoos: a rose on the left forearm, a swallow on the ribs", expect='ok'),
+        M('outlet.add', 'media.outlet', name='Fansite', expect='ok'),
+        M('project.add', 'media.project', src='model', title='Bedroom tape', participants=['Robin'], expect='ok'),
+        M('camera.set', 'media.camera', src='model', camera='Tripod', place='Bedroom', target='Robin', shot='medium', project='Bedroom tape', expect='ok', observe=CM),
+        M('camera.set', 'media.camera', src='model', camera='Tripod', on=True, expect='ok', observe=CM + PR2, note='starts the take'),
+        cpass(expect='ok', observe=PR2, note='Robin in frame, chest bare'),
+        pos('Ola', to='Robin', distance='close', facing='away', expect='ok'),
+        cpass(expect='ok', observe=PR2, note='Ola close to Robin: in a medium shot, face away'),
+        light_('dim', expect='ok'),
+        cpass(expect='ok', observe=PR2),
+        adv(20, expect='ok'),
+        M('camera.set', 'media.camera', src='model', camera='Tripod', on=False, expect='ok', observe=CM + PR2 + GA, note='the take, on the tripod'),
+        M('camera.set', 'media.camera', src='model', camera='Tripod', shot='aerial', expect='refused'),
+        M('camera.set', 'media.camera', src='model', camera='Tripod', project='Nope', expect='refused'),
+        M('camera.set', 'media.camera', src='model', camera='Ghost', remove=True, expect='refused'),
+        M('camera.set', 'media.camera', src='model', camera=' ', expect='refused'),
+        M('camera.set', 'media.camera', src='model', camera='Tripod', holder='Nobody', expect='refused'),
+        light_('lit', expect='ok'),
+        M('camera.set', 'media.camera', src='model', camera="Sam's phone", holder='Sam', target='Robin', shot='close', photo=True, expect='ok', observe=CM + GA, note='a still of Robin'),
+        M('camera.set', 'media.camera', src='model', camera="Sam's phone", shot='wide', photo=True, title='Everyone', expect='ok', observe=GA),
+        M('camera.set', 'media.camera', src='model', camera='Handycam', holder='Robin', target='Ola', expect='ok', observe=CM, note='readied, never said to start'),
+        contact_('Ola', 'Sam', 'hug', expect='ok'),
+        M('camera.set', 'media.camera', src='model', camera='Handycam', target='Sam', shot='medium', expect='ok', observe=CM),
+        adv(15, expect='ok'),
+        M('camera.set', 'media.camera', src='model', camera='Handycam', on=False, expect='ok', observe=CM + GA, note='the clip ran from when it was readied'),
+        M('camera.set', 'media.camera', src='model', camera="Sam's phone", shot='selfie', on=True, expect='ok', observe=CM),
+        cpass(expect='ok', observe=CM),
+        move('Sam', 'Hall', expect='ok'),
+        cpass(expect='ok', observe=CM + GA, note='a handheld clip stops when its holder leaves the room'),
+        M('project.release', 'media.release', project='Bedroom tape', outlet='Fansite', expect='ok'),
+        M('camera.set', 'media.camera', src='model', camera='Tripod', on=True, expect='refused', note='a released project'),
+        M('camera.set', 'media.camera', camera='Tripod', project='', place='Hall', on=True, expect='ok', observe=CM),
+        adv(5, expect='ok'),
+        M('camera.set', 'media.camera', camera='Tripod', on=False, title='Empty hall', expect='ok', observe=CM + GA, note='a clip with no project'),
+        M('camera.set', 'media.camera', camera='Tripod', remove=True, expect='ok', observe=CM),
+    ]},
+]
+family('cameras', ['camera.set'], cameras_)
 print('ok people')
