@@ -35,6 +35,7 @@ const { diffMinutes } = await load('src/clock.js');
 const life = await load('src/state/life.js');
 const bonds = await load('src/state/bonds.js');
 const body = await load('src/state/body.js');
+const fluids = await load('src/state/fluids.js');
 const stances = await load('src/state/stances.js');
 const { dealStatus } = await load('src/state/ops.js');
 
@@ -116,7 +117,10 @@ const OBSERVE = {
     meterDefs: s => Object.values(s.meterDefs ?? {}).map(d => Object.fromEntries(Object.entries(d).sort())).sort((a, b) => a.id.localeCompare(b.id)),
     offscreen: s => s.offscreen?.text ?? null,
     upkeep: s => s.upkeep ?? null,
-    marks: s => sortJson(Object.values(s.marks ?? {}).map(m => ({ on: body.targetName(s, m.on), what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt }))),
+    marks: s => sortJson(Object.values(s.marks ?? {}).map(m => ({ on: body.targetName(s, m.on), what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt,
+        ...(m.drops ? { drops: m.drops, fluid: `${byName(s.characters, m.fluid.who)} ${m.fluid.kind}`, wet: fluids.markWet(s, m) } : {}) }))),
+    fluids: s => Object.fromEntries(Object.entries(s.fluids ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    fluidLog: s => (s.fluidLog ?? []).map(x => ({ who: byName(s.characters, x.who), kind: x.kind, ml: x.ml, stated: x.stated })),
     cycles: s => sortJson(Object.values(s.cycles ?? {}).map(c => ({ owner: byName(s.characters, c.owner), name: c.name, length: c.length, day1: c.day1, phases: c.phases, private: c.private,
         today: (x => ({ day: x?.day ?? 0, phase: x?.phase?.name ?? null }))(body.cyclePhase(s, c)) }))),
     texts: s => (s.texts ?? []).map(x => ({ from: s.characters[x.from]?.name ?? x.from, to: s.characters[x.to]?.name ?? x.to, text: x.text, at: x.at, read: x.read })),
@@ -155,6 +159,7 @@ const ASK = {
     hands: (s, q) => space.freeHands(s, idOf(s.characters, q.who)).free,
     seats: (s, q) => space.availableSeats(s, idOf(s.places, q.place)).free,
     light: (s, q) => physical.lightAt(s, idOf(s.places, q.place)),
+    expected: (s, q) => fluids.expectedMl(s, idOf(s.characters, q.who), q.kind),
     willing: (s, q) => (({ answer, score }) => ({ answer, score }))(stances.willingness(s, idOf(s.characters, q.who), idOf(s.characters, q.by), q.what, { how: q.how })),
 };
 

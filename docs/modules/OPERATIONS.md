@@ -450,6 +450,42 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the engine resets lights → forbidden
 - only the engine forgets lights → forbidden
 
+## fluid 1.0.0
+
+Body fluids with amounts: each person's profile per kind, and releases that land as marks keeping their millilitres.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, mark ^1.0.0
+- Works with: item ^2.0.0, place ^1.2.0, scene ^1.0.0, meter ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: who, kind, ml, at
+- Selectors: profile, profiles, all, log
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `fluid.set` | 1 | owner, player, system | Someone's profile for one kind (a short id: semen, squirt, leak): typical, low and high ml (standard amounts for squirt, climax-pee and leak), label, recoverHours, bladder, dryHours (3), dries, verb, often. By the campaign or by hand. |
+| `fluid.release` | 1 | owner, player, system, model | Someone releases a fluid onto a person, thing or place (where on it). ml only when the story states it; else it comes from their profile. |
+
+- `fluid.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","minLength":1,"maxLength":24},"typical":{"type":"number","minimum":0.1,"maximum":2000},"low":{"type":"number","minimum":0},"high":{"type":"number","maximum":5000},"label":{"type":"string","maxLength":40},"recoverHours":{"type":"number","minimum":0.5,"maximum":240},"bladder":{"type":"boolean"},"dryHours":{"type":"number","minimum":0.1,"maximum":72},"dries":{"type":"string","maxLength":40},"verb":{"type":"string","maxLength":40},"often":{"type":"string","maxLength":60}},"required":["who","kind"],"additionalProperties":false}`
+- `fluid.release` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","minLength":1,"maxLength":24},"on":{"type":"string","minLength":1,"maxLength":120},"where":{"type":"string","maxLength":200},"ml":{"type":"number","minimum":0.1,"maximum":5000},"clearedBy":{"anyOf":[{"type":"string","maxLength":40},{"maxItems":8,"type":"array","items":{"type":"string","maxLength":40}}]}},"required":["who","kind","on"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `fluid.profiled` | Someone's profile for one kind. |
+| `fluid.released` | Someone released a fluid: the amount and where it landed. |
+
+- `fluid.profiled` data: `{"type":"object","properties":{"who":{"type":"string"},"profile":{"type":"object","properties":{"kind":{"type":"string","pattern":"^[a-z][a-z0-9-]{1,23}$"},"typical":{"type":"number","minimum":0.1,"maximum":2000},"low":{"type":"number","minimum":0},"high":{"type":"number","maximum":5000},"label":{"type":"string","maxLength":40},"recoverHours":{"type":"number","minimum":0.5,"maximum":240},"bladder":{"type":"boolean","const":true},"dryHours":{"type":"number","minimum":0.1,"maximum":72},"dries":{"type":"string","maxLength":40},"verb":{"type":"string","maxLength":40},"often":{"type":"string","maxLength":60},"last":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]}},"required":["kind","typical","low","high","label","dryHours","last"],"additionalProperties":false}},"required":["who","profile"],"additionalProperties":false}`
+- `fluid.released` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":"string"},"kind":{"type":"string"},"ml":{"type":"number"},"on":{"type":"object","properties":{"kind":{"type":"string","enum":["actor","item","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},"where":{"type":"string"},"stated":{"type":"boolean"}},"required":["at","who","kind","ml","on","where","stated"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a standard squirt profile → ok
+- an unknown kind needs its amount → invalid
+- profiles are the campaign's → forbidden
+- onto Sam → ok
+- no such profile → not_found
+
 ## item 1.0.0
 
 Things: one live holder each (actor, place or container), an owner that moving never changes, no container inside itself.
@@ -693,10 +729,12 @@ Things on a person, a thing or a place until cleaned off or faded: what, where, 
 | --- | --- | --- | --- |
 | `mark.add` | 1 | owner, player, system, model | Something on someone or something (on), where on it, what clears it (wash if not said), and hours until it fades (none: until cleared). The same mark again is refreshed. |
 | `mark.clear` | 1 | owner, player, system, model | Marks cleaned off: one mark by its id, or those on someone or something, narrowed by what clears them (by), what, and where. Marks on a room that name the thing go too. |
+| `mark.fluid` | 1 | system | A fluid lands on someone or something: a mark that keeps the millilitres and dries (the fluid module, on a release). Inside someone it is gone after about six hours. |
 | `mark.expire` | 1 | system | Marks whose time is up fade (the engine, as the clock moves). |
 
 - `mark.add` payload: `{"type":"object","properties":{"on":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","minLength":1,"maxLength":160},"where":{"type":"string","maxLength":80},"clearedBy":{"anyOf":[{"type":"string","maxLength":40},{"type":"array","items":{"type":"string","maxLength":40}}]},"hours":{"type":"number"}},"required":["on","what"],"additionalProperties":false}`
 - `mark.clear` payload: `{"type":"object","properties":{"mark":{"type":"string","minLength":1,"maxLength":120},"on":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":40},"what":{"type":"string","maxLength":160},"where":{"type":"string","maxLength":200}},"additionalProperties":false}`
+- `mark.fluid` payload: `{"type":"object","properties":{"on":{"type":"object","properties":{"kind":{"type":"string","enum":["actor","item","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},"what":{"type":"string","minLength":1,"maxLength":160},"where":{"type":"string","maxLength":200},"clearedBy":{"maxItems":8,"type":"array","items":{"type":"string","maxLength":40}},"who":{"type":"string"},"kind":{"type":"string"},"ml":{"type":"number","exclusiveMinimum":0},"inside":{"type":"boolean"}},"required":["on","what","where","who","kind","ml","inside"],"additionalProperties":false}`
 - `mark.expire` payload: `{"type":"object","properties":{},"additionalProperties":false}`
 
 | Event | What |
@@ -704,7 +742,7 @@ Things on a person, a thing or a place until cleaned off or faded: what, where, 
 | `mark.set` | A mark, as it now is. |
 | `mark.cleared` | Marks are gone. |
 
-- `mark.set` data: `{"type":"object","properties":{"id":{"type":"string"},"on":{"type":"object","properties":{"kind":{"type":"string","enum":["actor","item","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},"what":{"type":"string","minLength":1,"maxLength":160},"where":{"type":"string","maxLength":200},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"clearedBy":{"maxItems":8,"type":"array","items":{"type":"string","maxLength":40}},"expiresAt":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]}},"required":["id","on","what","where","at","clearedBy","expiresAt"],"additionalProperties":false}`
+- `mark.set` data: `{"type":"object","properties":{"id":{"type":"string"},"on":{"type":"object","properties":{"kind":{"type":"string","enum":["actor","item","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},"what":{"type":"string","minLength":1,"maxLength":160},"where":{"type":"string","maxLength":200},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"clearedBy":{"maxItems":8,"type":"array","items":{"type":"string","maxLength":40}},"expiresAt":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"fluid":{"type":"object","properties":{"who":{"type":"string"},"kind":{"type":"string"}},"required":["who","kind"],"additionalProperties":false},"drops":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"ml":{"type":"number","exclusiveMinimum":0}},"required":["at","ml"],"additionalProperties":false}}},"required":["id","on","what","where","at","clearedBy","expiresAt"],"additionalProperties":false}`
 - `mark.cleared` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}}},"required":["ids"],"additionalProperties":false}`
 
 - Hook on `clock.advanced`: Marks whose time is up fade.
@@ -718,6 +756,7 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Sam showers → ok
 - which mark? → invalid
 - only the engine fades marks → forbidden
+- only a release lands a fluid → forbidden
 
 ## memory 1.0.0
 

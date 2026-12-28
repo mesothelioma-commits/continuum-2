@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { changeBundle, plan, reduceEvent, runtime, type Bundle, type ModuleEvent, type Operation, type Role, type World } from '@cn2/core';
-import { CATALOG, space, when, willingness } from '../src/index.ts';
+import { CATALOG, expectedMl, markWet, space, when, willingness } from '../src/index.ts';
 
 const ROOT = new URL('../../../', import.meta.url);
 export const P06_BUNDLE: Bundle = [
@@ -19,7 +19,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
-    { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' },
+    { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -135,9 +135,12 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         meterDefs: () => r.select<Array<{ id: string }>>('meter', 'defs').map(d => Object.fromEntries(Object.entries(d).sort())).sort((a, b) => String(a['id']).localeCompare(String(b['id']))),
         offscreen: () => r.select<{ text: string } | null>('meter', 'offscreen')?.text ?? null,
         upkeep: () => r.select('meter', 'upkeep'),
-        marks: () => sortJson(r.select<Array<{ on: { kind: string; id: string }; what: string; where: string; clearedBy: string[]; expiresAt: string | null }>>('mark', 'all').map(m => ({
+        marks: () => sortJson(r.select<Array<{ on: { kind: 'actor' | 'item' | 'place'; id: string }; what: string; where: string; clearedBy: string[]; expiresAt: string | null; drops?: Array<{ at: string; ml: number }>; fluid?: { who: string; kind: string } }>>('mark', 'all').map(m => ({
             on: m.on.kind === 'actor' ? aname(m.on.id) : r.select<{ name: string } | null>(m.on.kind, 'get', m.on.id)?.name ?? m.on.id, what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt,
+            ...(m.drops ? { drops: m.drops, fluid: `${aname(m.fluid!.who)} ${m.fluid!.kind}`, wet: markWet(r, m) } : {}),
         }))),
+        fluids: () => Object.fromEntries(Object.entries(r.select<Record<string, Record<string, unknown>>>('fluid', 'all')).map(([k, v]) => [aname(k), v]).sort()),
+        fluidLog: () => r.select<Array<{ who: string; kind: string; ml: number; stated: boolean }>>('fluid', 'log').map(x => ({ who: aname(x.who), kind: x.kind, ml: x.ml, stated: x.stated })),
         cycles: () => sortJson(r.select<Array<{ id: string; owner: string; name: string; length: number; day1: string | null; phases: unknown[]; private: boolean }>>('cycle', 'all').map(c => ({
             owner: aname(c.owner), name: c.name, length: c.length, day1: c.day1, phases: c.phases, private: c.private, today: (({ day, phase }: { day: number; phase: { name: string } | null }) => ({ day, phase: phase?.name ?? null }))(r.select('cycle', 'phase', c.id, r.select<string>('clock', 'at')) ?? { day: 0, phase: null }),
         }))),
@@ -183,6 +186,7 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
                         : q['q'] === 'go' ? space.canTraverse(r, who, find(places, q['to']!)).answer
                             : q['q'] === 'hands' ? space.freeHands(r, who).free
                                 : q['q'] === 'light' ? space.lightAt(r, find(places, q['place']!))
+                                    : q['q'] === 'expected' ? expectedMl(r, who, q['kind']!)
                                     : q['q'] === 'willing' ? (({ answer, score }) => ({ answer, score }))(willingness(r, who, find(actors, q['by']!), q['what']!, { how: q['how'] as 'ask' | 'narrate' }))
                                     : space.availableSeats(r, find(places, q['place']!)).free;
             return { ...q, answer };

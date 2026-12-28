@@ -5,13 +5,12 @@
 // Next 0.99.160 (src/state/body.js mark.add, mark.clear, expireMarks), except that the engine gives the ids and a name
 // two people or things share is refused.
 import { z } from 'zod';
-import type { ModuleDef, PlanCtx, Reader, Refusal } from '@cn2/core';
-import { Ref, Text, findPerson, no, op } from './shared.ts';
+import type { ModuleDef, PlanCtx, Reader } from '@cn2/core';
+import { On, Ref, Text, no, op, target } from './shared.ts';
 import { STAMP, addMinutes, diffMinutes } from './when.ts';
 
-const On = z.strictObject({ kind: z.enum(['actor', 'item', 'place']), id: z.string() });
-type On = z.infer<typeof On>;
-const Mark = z.strictObject({ id: z.string(), on: On, what: z.string().min(1).max(160), where: z.string().max(200), at: z.string().regex(STAMP), clearedBy: z.array(z.string().max(40)).max(8), expiresAt: z.string().regex(STAMP).nullable() });
+const Mark = z.strictObject({ id: z.string(), on: On, what: z.string().min(1).max(160), where: z.string().max(200), at: z.string().regex(STAMP), clearedBy: z.array(z.string().max(40)).max(8), expiresAt: z.string().regex(STAMP).nullable(),
+    fluid: z.strictObject({ who: z.string(), kind: z.string() }).optional(), drops: z.array(z.strictObject({ at: z.string().regex(STAMP), ml: z.number().positive() })).max(20).optional() });
 type Mark = z.infer<typeof Mark>;
 const State = z.strictObject({ marks: z.record(z.string(), Mark) });
 type State = z.infer<typeof State>;
@@ -19,22 +18,6 @@ type Ctx = PlanCtx<State>;
 const nowOf = (read: Reader) => read.select<string>('clock', 'at');
 const tags = (v: string | readonly string[]) => (typeof v === 'string' ? [v] : v).map(x => x.trim().toLowerCase()).filter(Boolean).slice(0, 8);
 
-/** A person (by name or first name), else a thing, else a place. */
-function target(read: Reader, ref: string): { on: On } | { refuse: Refusal } {
-    let ambiguous: { refuse: Refusal } | null = null;
-    const tries: Array<[On['kind'], () => { id: string } | { refuse: Refusal }]> = [
-        ['actor', () => findPerson(read, ref, 'payload.on')],
-        ['item', () => read.select('item', 'find', ref, 'payload.on')],
-        ['place', () => read.select('place', 'find', ref, 'payload.on')],
-    ];
-    for (const [kind, find] of tries) {
-        if (!read.has(kind)) continue;
-        const r = find();
-        if ('id' in r) return { on: { kind, id: r.id } };
-        if (r.refuse.code === 'ambiguous') ambiguous ??= r;
-    }
-    return ambiguous ?? no('payload.on', `unknown person, thing or place "${ref}"`, 'not_found');
-}
 const marksOn = (s: State, on: On) => Object.values(s.marks).filter(m => m.on.kind === on.kind && m.on.id === on.id);
 const nameOf = (read: Reader, on: On) => read.select<{ name: string } | null>(on.kind, 'get', on.id)?.name ?? on.id;
 
@@ -97,6 +80,19 @@ export const mark: ModuleDef<State> = {
                 return list.length ? { events: [{ type: 'mark.cleared', data: { ids: list.map(m => m.id) } }] } : {};
             },
         },
+        'mark.fluid': {
+            summary: 'A fluid lands on someone or something: a mark that keeps the millilitres and dries (the fluid module, on a release). Inside someone it is gone after about six hours.',
+            schema: 1,
+            payload: z.strictObject({ on: On, what: z.string().min(1).max(160), where: z.string().max(200), clearedBy: z.array(z.string().max(40)).max(8).optional(), who: z.string(), kind: z.string(), ml: z.number().positive(), inside: z.boolean() }),
+            permissions: ['system'],
+            plan: (c: Ctx, p: { on: On; what: string; where: string; clearedBy?: string[]; who: string; kind: string; ml: number; inside: boolean }) => {
+                const now = nowOf(c.read);
+                const had = marksOn(c.state, p.on).find(m => m.what.toLowerCase() === p.what.toLowerCase() && m.where.toLowerCase() === p.where.toLowerCase());
+                const base: Mark = had ?? { id: c.newId(), on: p.on, what: p.what, where: p.where, at: now, clearedBy: p.clearedBy ?? ['wash'], expiresAt: null };
+                const drops = [...(base.drops ?? []), { at: now, ml: p.ml }].slice(-20);
+                return { events: [{ type: 'mark.set', data: { ...base, at: now, fluid: { who: p.who, kind: p.kind }, drops, expiresAt: p.inside ? addMinutes(now, 6 * 60) : null } }] };
+            },
+        },
         'mark.expire': {
             summary: 'Marks whose time is up fade (the engine, as the clock moves).',
             schema: 1, payload: z.strictObject({}), permissions: ['system'],
@@ -131,5 +127,6 @@ export const mark: ModuleDef<State> = {
         { name: 'Sam showers', setup: [op('actor.create', { name: 'Sam' }), op('mark.add', { on: 'Sam', what: 'mud' })], ops: [op('mark.clear', { on: 'Sam', by: 'wash' })], expect: 'ok' },
         { name: 'which mark?', ops: [op('mark.clear', { what: 'mud' })], expect: 'invalid' },
         { name: 'only the engine fades marks', ops: [op('mark.expire', {})], expect: 'forbidden' },
+        { name: 'only a release lands a fluid', ops: [op('mark.fluid', { on: { kind: 'actor', id: 'x' }, what: 'sweat', where: '', who: 'x', kind: 'sweat', ml: 2, inside: false })], expect: 'forbidden' },
     ],
 };

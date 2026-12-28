@@ -1,0 +1,404 @@
+{
+  "module": "fluid",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "fluid",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "mark",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a standard squirt profile",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "fluid.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "kind": "squirt"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "fluid.profiled",
+            "data": {
+              "who": "fluid-1",
+              "profile": {
+                "kind": "squirt",
+                "typical": 60,
+                "low": 25,
+                "high": 150,
+                "label": "squirt",
+                "bladder": true,
+                "dryHours": 3,
+                "last": null
+              }
+            }
+          }
+        ],
+        "affected": [
+          "fluid-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "fluid-1": {
+                "id": "fluid-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "fluid": {
+            "profiles": {
+              "fluid-1": {
+                "squirt": {
+                  "kind": "squirt",
+                  "typical": 60,
+                  "low": 25,
+                  "high": 150,
+                  "label": "squirt",
+                  "bladder": true,
+                  "dryHours": 3,
+                  "last": null
+                }
+              }
+            },
+            "log": []
+          },
+          "item": {
+            "items": {}
+          },
+          "mark": {
+            "marks": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "an unknown kind needs its amount",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "fluid.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "kind": "sweat"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.typical"
+          }
+        ]
+      }
+    },
+    {
+      "name": "profiles are the campaign's",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "fluid.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "kind": "squirt"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "onto Sam",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "fluid.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "kind": "squirt"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "fluid.release",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "kind": "squirt",
+            "on": "Sam",
+            "where": "thighs"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "fluid.released",
+            "data": {
+              "at": "2026-01-01T09:00:00",
+              "who": "fluid-1",
+              "kind": "squirt",
+              "ml": 47,
+              "on": {
+                "kind": "actor",
+                "id": "fluid-2"
+              },
+              "where": "thighs",
+              "stated": false
+            }
+          },
+          {
+            "type": "mark.set",
+            "data": {
+              "id": "fluid-3",
+              "on": {
+                "kind": "actor",
+                "id": "fluid-2"
+              },
+              "what": "squirt",
+              "where": "thighs",
+              "at": "2026-01-01T09:00:00",
+              "clearedBy": [
+                "wash"
+              ],
+              "expiresAt": null,
+              "fluid": {
+                "who": "fluid-1",
+                "kind": "squirt"
+              },
+              "drops": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "ml": 47
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "fluid-1",
+          "fluid-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "fluid-1": {
+                "id": "fluid-1",
+                "name": "Robin"
+              },
+              "fluid-2": {
+                "id": "fluid-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "fluid": {
+            "profiles": {
+              "fluid-1": {
+                "squirt": {
+                  "kind": "squirt",
+                  "typical": 60,
+                  "low": 25,
+                  "high": 150,
+                  "label": "squirt",
+                  "bladder": true,
+                  "dryHours": 3,
+                  "last": "2026-01-01T09:00:00"
+                }
+              }
+            },
+            "log": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "who": "fluid-1",
+                "kind": "squirt",
+                "ml": 47,
+                "on": {
+                  "kind": "actor",
+                  "id": "fluid-2"
+                },
+                "where": "thighs",
+                "stated": false
+              }
+            ]
+          },
+          "item": {
+            "items": {}
+          },
+          "mark": {
+            "marks": {
+              "fluid-3": {
+                "id": "fluid-3",
+                "on": {
+                  "kind": "actor",
+                  "id": "fluid-2"
+                },
+                "what": "squirt",
+                "where": "thighs",
+                "at": "2026-01-01T09:00:00",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "fluid": {
+                  "who": "fluid-1",
+                  "kind": "squirt"
+                },
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 47
+                  }
+                ]
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no such profile",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "fluid.release",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "kind": "squirt",
+            "on": "Robin"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.kind"
+          }
+        ]
+      }
+    }
+  ]
+}

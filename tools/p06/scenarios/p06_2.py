@@ -758,3 +758,43 @@ body_ = [
 ]
 family('body', ['meter.define', 'meter.add', 'meter.set', 'upkeep.config', 'mark.add', 'mark.clear', 'cycle.set', 'cycle.start'], body_)
 print('ok 5a')
+
+# ---------------------------------------------------------------- fluids
+def fset(who, kind, src='user', **kw):
+    ex = split(kw)
+    return S(L('fluid.set', who=who, kind=kind, **kw), [V('fluid.set', {'who': who, 'kind': kind, **kw})], src=src, **ex)
+def frel(who, kind, on, src='user', **kw):
+    ex = split(kw)
+    return S(L('fluid.release', who=who, kind=kind, on=on, **kw), [V('fluid.release', {'who': who, 'kind': kind, 'on': on, **kw})], src=src, **ex)
+def expected(who, kind): return {'q': 'expected', 'who': who, 'kind': kind}
+FL, FG = ['fluids'], ['fluidLog']
+fluids_ = [
+    {'name': 'profiles, amounts from the profile, landing as marks that dry', 'steps': [
+        place('Bedroom'), char('Sam', 'Bedroom', player=True), char('Robin', 'Bedroom'),
+        item('Sheet', at='Bedroom'),
+        scene(location='Bedroom', expect='ok'),
+        fset('Robin', 'squirt', expect='ok', observe=FL, note='standard amounts'),
+        fset('Sam', 'semen', typical=4, recoverHours=24, label='cum', dries='dried and flaky', verb='comes', often='most times', dryHours=2, expect='ok', observe=FL),
+        fset('Robin', 'leak', typical=5, low=2, high=8, bladder=False, expect='ok', note='bladder stays: the standard leak is a bladder one'),
+        fset('Robin', 'sweat', expect='refused', note='typical is needed'),
+        fset('Robin', 'Squirt!', expect='refused'),
+        fset('Robin', 'squirt', typical=50, low=60, expect='refused'),
+        fset('Robin', 'squirt', typical=50, high=40, expect='refused'),
+        fset('Nobody', 'squirt', expect='refused'),
+        fset('Robin', 'squirt', src='model', expect='refused'),
+        frel('Robin', 'squirt', 'Sheet', where='middle', ml=80, src='model', expect='ok', observe=MK + FG + FL, ask=[expected('Robin', 'squirt'), expected('Sam', 'semen')]),
+        adv(60, expect='ok', observe=MK, ask=[expected('Sam', 'semen')]),
+        frel('Robin', 'squirt', 'Sheet', where='Middle', src='model', expect='ok', observe=MK + FG, note='the same spot adds up; the amount comes from the profile'),
+        frel('Sam', 'semen', 'Robin', where='inside her mouth', src='model', expect='ok', observe=MK + FG + FL),
+        adv(20, expect='ok', ask=[expected('Sam', 'semen')], note='soon after: much less'),
+        frel('Sam', 'semen', 'Robin', where='stomach', src='model', expect='ok', observe=MK + FG),
+        frel('Sam', 'semen', 'the duvet', expect='ok', observe=MK, note='not tracked: on the room'),
+        frel('Robin', 'semen', 'Sam', expect='refused', note='no such profile'),
+        frel('Robin', 'squirt', 'Sam', ml=9000, expect='refused'),
+        frel('Robin', 'squirt', 'x' * 70, expect='refused'),
+        mdef('Bladder', id='bladder', expect='ok'), mset('bladder', 90, 'Robin', expect='ok', ask=[expected('Robin', 'squirt'), expected('Robin', 'leak')], observe=[], note='a full bladder means more'),
+        adv(7 * 60, expect='ok', observe=MK, note='the inside one is gone; the rest dried'),
+    ]},
+]
+family('fluids', ['fluid.set', 'fluid.release'], fluids_)
+print('ok 5b')

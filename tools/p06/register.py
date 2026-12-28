@@ -99,6 +99,8 @@ MAP = {
     'mark.clear': ('mark@1.0.0', 'mark.clear', 'yes', 'body'),
     'cycle.set': ('cycle@1.0.0', 'cycle.set', 'no', 'body'),
     'cycle.start': ('cycle@1.0.0', 'cycle.start', 'yes', 'body'),
+    'fluid.set': ('fluid@1.0.0', 'fluid.set', 'no', 'fluids'),
+    'fluid.release': ('fluid@1.0.0', 'fluid.release', 'yes', 'fluids'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -133,6 +135,7 @@ REDESIGNED = {
     'upkeep.config': 'numbers must be numbers; changing clothes after a night is clothing\'s (see evidence/P06/follow-ups.md)',
     'mark.add': 'ids are the engine\'s; a name two people or things share is refused',
     'cycle.set': 'day1 must be a time; naming a cycle that does not exist is refused (v1 made a new one); ids are the engine\'s',
+    'fluid.set': 'numbers must be numbers (v1 also read "12" as 12)',
 }
 
 # Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.

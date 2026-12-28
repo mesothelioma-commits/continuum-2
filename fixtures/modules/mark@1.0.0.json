@@ -297,6 +297,39 @@
           }
         ]
       }
+    },
+    {
+      "name": "only a release lands a fluid",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "mark.fluid",
+          "schema": 1,
+          "payload": {
+            "on": {
+              "kind": "actor",
+              "id": "x"
+            },
+            "what": "sweat",
+            "where": "",
+            "who": "x",
+            "kind": "sweat",
+            "ml": 2,
+            "inside": false
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
     }
   ]
 }

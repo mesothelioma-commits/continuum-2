@@ -1,0 +1,709 @@
+{
+  "family": "fluids",
+  "ops": [
+    "fluid.set",
+    "fluid.release"
+  ],
+  "scenarios": [
+    {
+      "name": "profiles, amounts from the profile, landing as marks that dry",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Bedroom",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Sheet",
+            "at": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Sheet",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Bedroom"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Robin",
+            "kind": "squirt"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "standard amounts",
+          "expect": "ok",
+          "observe": [
+            "fluids"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Sam",
+            "kind": "semen",
+            "typical": 4,
+            "recoverHours": 24,
+            "label": "cum",
+            "dries": "dried and flaky",
+            "verb": "comes",
+            "often": "most times",
+            "dryHours": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "kind": "semen",
+                "typical": 4,
+                "recoverHours": 24,
+                "label": "cum",
+                "dries": "dried and flaky",
+                "verb": "comes",
+                "often": "most times",
+                "dryHours": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "fluids"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Robin",
+            "kind": "leak",
+            "typical": 5,
+            "low": 2,
+            "high": 8,
+            "bladder": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "leak",
+                "typical": 5,
+                "low": 2,
+                "high": 8,
+                "bladder": false
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "bladder stays: the standard leak is a bladder one",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Robin",
+            "kind": "sweat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "sweat"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "typical is needed",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Robin",
+            "kind": "Squirt!"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "Squirt!"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Robin",
+            "kind": "squirt",
+            "typical": 50,
+            "low": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt",
+                "typical": 50,
+                "low": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Robin",
+            "kind": "squirt",
+            "typical": 50,
+            "high": 40
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt",
+                "typical": 50,
+                "high": 40
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Nobody",
+            "kind": "squirt"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "kind": "squirt"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.set",
+            "who": "Robin",
+            "kind": "squirt"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "fluid.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Robin",
+            "kind": "squirt",
+            "on": "Sheet",
+            "where": "middle",
+            "ml": 80
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt",
+                "on": "Sheet",
+                "where": "middle",
+                "ml": 80
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "marks",
+            "fluidLog",
+            "fluids"
+          ],
+          "ask": [
+            {
+              "q": "expected",
+              "who": "Robin",
+              "kind": "squirt"
+            },
+            {
+              "q": "expected",
+              "who": "Sam",
+              "kind": "semen"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ],
+          "ask": [
+            {
+              "q": "expected",
+              "who": "Sam",
+              "kind": "semen"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Robin",
+            "kind": "squirt",
+            "on": "Sheet",
+            "where": "Middle"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt",
+                "on": "Sheet",
+                "where": "Middle"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same spot adds up; the amount comes from the profile",
+          "expect": "ok",
+          "observe": [
+            "marks",
+            "fluidLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Sam",
+            "kind": "semen",
+            "on": "Robin",
+            "where": "inside her mouth"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "kind": "semen",
+                "on": "Robin",
+                "where": "inside her mouth"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "marks",
+            "fluidLog",
+            "fluids"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 20
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 20
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "soon after: much less",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "expected",
+              "who": "Sam",
+              "kind": "semen"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Sam",
+            "kind": "semen",
+            "on": "Robin",
+            "where": "stomach"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "kind": "semen",
+                "on": "Robin",
+                "where": "stomach"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "marks",
+            "fluidLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Sam",
+            "kind": "semen",
+            "on": "the duvet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "kind": "semen",
+                "on": "the duvet"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "not tracked: on the room",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Robin",
+            "kind": "semen",
+            "on": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "semen",
+                "on": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no such profile",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Robin",
+            "kind": "squirt",
+            "on": "Sam",
+            "ml": 9000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt",
+                "on": "Sam",
+                "ml": 9000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "fluid.release",
+            "who": "Robin",
+            "kind": "squirt",
+            "on": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "fluid.release",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "kind": "squirt",
+                "on": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Bladder",
+            "id": "bladder"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Bladder",
+                "id": "bladder"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "bladder",
+            "value": 90,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "bladder",
+                "value": 90,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a full bladder means more",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "expected",
+              "who": "Robin",
+              "kind": "squirt"
+            },
+            {
+              "q": "expected",
+              "who": "Robin",
+              "kind": "leak"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 420
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 420
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the inside one is gone; the rest dried",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        }
+      ]
+    }
+  ]
+}

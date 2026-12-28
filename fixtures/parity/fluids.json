@@ -1,0 +1,698 @@
+{
+  "family": "fluids",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "46775c74aa1226bc",
+  "recorded": [
+    {
+      "name": "profiles, amounts from the profile, landing as marks that dry",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "fluids": {
+              "Robin": {
+                "squirt": {
+                  "kind": "squirt",
+                  "typical": 60,
+                  "low": 25,
+                  "high": 150,
+                  "label": "squirt",
+                  "bladder": true,
+                  "dryHours": 3,
+                  "last": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "fluids": {
+              "Robin": {
+                "squirt": {
+                  "kind": "squirt",
+                  "typical": 60,
+                  "low": 25,
+                  "high": 150,
+                  "label": "squirt",
+                  "bladder": true,
+                  "dryHours": 3,
+                  "last": null
+                }
+              },
+              "Sam": {
+                "semen": {
+                  "kind": "semen",
+                  "typical": 4,
+                  "low": 2.4,
+                  "high": 6,
+                  "label": "cum",
+                  "recoverHours": 24,
+                  "dryHours": 2,
+                  "dries": "dried and flaky",
+                  "verb": "comes",
+                  "often": "most times",
+                  "last": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "typical is needed for \"sweat\" (known kinds with standard amounts: squirt, climax-pee, leak)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "kind is a short id like semen, squirt, leak"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "low must be a number from 0 to 50"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "high must be a number from 50 to 5000"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"fluid.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Sheet",
+                "what": "squirt",
+                "where": "middle",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 80
+                  }
+                ],
+                "fluid": "Robin squirt",
+                "wet": {
+                  "total": 80,
+                  "wet": 80
+                }
+              }
+            ],
+            "fluidLog": [
+              {
+                "who": "Robin",
+                "kind": "squirt",
+                "ml": 80,
+                "stated": true
+              }
+            ],
+            "fluids": {
+              "Robin": {
+                "squirt": {
+                  "kind": "squirt",
+                  "typical": 60,
+                  "low": 25,
+                  "high": 150,
+                  "label": "squirt",
+                  "bladder": true,
+                  "dryHours": 3,
+                  "last": "2026-01-01T09:00:00"
+                },
+                "leak": {
+                  "kind": "leak",
+                  "typical": 5,
+                  "low": 2,
+                  "high": 8,
+                  "label": "leak",
+                  "dryHours": 3,
+                  "last": null
+                }
+              },
+              "Sam": {
+                "semen": {
+                  "kind": "semen",
+                  "typical": 4,
+                  "low": 2.4,
+                  "high": 6,
+                  "label": "cum",
+                  "recoverHours": 24,
+                  "dryHours": 2,
+                  "dries": "dried and flaky",
+                  "verb": "comes",
+                  "often": "most times",
+                  "last": null
+                }
+              }
+            },
+            "answers": [
+              {
+                "q": "expected",
+                "who": "Robin",
+                "kind": "squirt",
+                "answer": 47
+              },
+              {
+                "q": "expected",
+                "who": "Sam",
+                "kind": "semen",
+                "answer": 5.3
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Sheet",
+                "what": "squirt",
+                "where": "middle",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 80
+                  }
+                ],
+                "fluid": "Robin squirt",
+                "wet": {
+                  "total": 80,
+                  "wet": 53
+                }
+              }
+            ],
+            "answers": [
+              {
+                "q": "expected",
+                "who": "Sam",
+                "kind": "semen",
+                "answer": 3.5
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Sheet",
+                "what": "squirt",
+                "where": "middle",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 80
+                  },
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 58
+                  }
+                ],
+                "fluid": "Robin squirt",
+                "wet": {
+                  "total": 138,
+                  "wet": 111
+                }
+              }
+            ],
+            "fluidLog": [
+              {
+                "who": "Robin",
+                "kind": "squirt",
+                "ml": 80,
+                "stated": true
+              },
+              {
+                "who": "Robin",
+                "kind": "squirt",
+                "ml": 58,
+                "stated": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Robin",
+                "what": "cum",
+                "where": "inside her mouth",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": "2026-01-01T16:00:00",
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 3.5
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 3.5,
+                  "wet": 3.5
+                }
+              },
+              {
+                "on": "Sheet",
+                "what": "squirt",
+                "where": "middle",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 80
+                  },
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 58
+                  }
+                ],
+                "fluid": "Robin squirt",
+                "wet": {
+                  "total": 138,
+                  "wet": 111
+                }
+              }
+            ],
+            "fluidLog": [
+              {
+                "who": "Robin",
+                "kind": "squirt",
+                "ml": 80,
+                "stated": true
+              },
+              {
+                "who": "Robin",
+                "kind": "squirt",
+                "ml": 58,
+                "stated": false
+              },
+              {
+                "who": "Sam",
+                "kind": "semen",
+                "ml": 3.5,
+                "stated": false
+              }
+            ],
+            "fluids": {
+              "Robin": {
+                "squirt": {
+                  "kind": "squirt",
+                  "typical": 60,
+                  "low": 25,
+                  "high": 150,
+                  "label": "squirt",
+                  "bladder": true,
+                  "dryHours": 3,
+                  "last": "2026-01-01T10:00:00"
+                },
+                "leak": {
+                  "kind": "leak",
+                  "typical": 5,
+                  "low": 2,
+                  "high": 8,
+                  "label": "leak",
+                  "dryHours": 3,
+                  "last": null
+                }
+              },
+              "Sam": {
+                "semen": {
+                  "kind": "semen",
+                  "typical": 4,
+                  "low": 2.4,
+                  "high": 6,
+                  "label": "cum",
+                  "recoverHours": 24,
+                  "dryHours": 2,
+                  "dries": "dried and flaky",
+                  "verb": "comes",
+                  "often": "most times",
+                  "last": "2026-01-01T10:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "expected",
+                "who": "Sam",
+                "kind": "semen",
+                "answer": 2.7
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Robin",
+                "what": "cum",
+                "where": "inside her mouth",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": "2026-01-01T16:00:00",
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 3.5
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 3.5,
+                  "wet": 2.3
+                }
+              },
+              {
+                "on": "Robin",
+                "what": "cum",
+                "where": "stomach",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:20:00",
+                    "ml": 2.7
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 2.7,
+                  "wet": 2.7
+                }
+              },
+              {
+                "on": "Sheet",
+                "what": "squirt",
+                "where": "middle",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 80
+                  },
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 58
+                  }
+                ],
+                "fluid": "Robin squirt",
+                "wet": {
+                  "total": 138,
+                  "wet": 96
+                }
+              }
+            ],
+            "fluidLog": [
+              {
+                "who": "Robin",
+                "kind": "squirt",
+                "ml": 80,
+                "stated": true
+              },
+              {
+                "who": "Robin",
+                "kind": "squirt",
+                "ml": 58,
+                "stated": false
+              },
+              {
+                "who": "Sam",
+                "kind": "semen",
+                "ml": 3.5,
+                "stated": false
+              },
+              {
+                "who": "Sam",
+                "kind": "semen",
+                "ml": 2.7,
+                "stated": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Bedroom",
+                "what": "cum",
+                "where": "the duvet",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:20:00",
+                    "ml": 2.7
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 2.7,
+                  "wet": 2.7
+                }
+              },
+              {
+                "on": "Robin",
+                "what": "cum",
+                "where": "inside her mouth",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": "2026-01-01T16:00:00",
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 3.5
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 3.5,
+                  "wet": 2.3
+                }
+              },
+              {
+                "on": "Robin",
+                "what": "cum",
+                "where": "stomach",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:20:00",
+                    "ml": 2.7
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 2.7,
+                  "wet": 2.7
+                }
+              },
+              {
+                "on": "Sheet",
+                "what": "squirt",
+                "where": "middle",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 80
+                  },
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 58
+                  }
+                ],
+                "fluid": "Robin squirt",
+                "wet": {
+                  "total": 138,
+                  "wet": 96
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Robin has no \"semen\" profile"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "ml must be a number from 0.1 to 5000"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown person, item or place \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "answers": [
+              {
+                "q": "expected",
+                "who": "Robin",
+                "kind": "squirt",
+                "answer": 84
+              },
+              {
+                "q": "expected",
+                "who": "Robin",
+                "kind": "leak",
+                "answer": 5
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Bedroom",
+                "what": "cum",
+                "where": "the duvet",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:20:00",
+                    "ml": 2.7
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 2.7,
+                  "wet": 0
+                }
+              },
+              {
+                "on": "Robin",
+                "what": "cum",
+                "where": "stomach",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T10:20:00",
+                    "ml": 2.7
+                  }
+                ],
+                "fluid": "Sam semen",
+                "wet": {
+                  "total": 2.7,
+                  "wet": 0
+                }
+              },
+              {
+                "on": "Sheet",
+                "what": "squirt",
+                "where": "middle",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null,
+                "drops": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ml": 80
+                  },
+                  {
+                    "at": "2026-01-01T10:00:00",
+                    "ml": 58
+                  }
+                ],
+                "fluid": "Robin squirt",
+                "wet": {
+                  "total": 138,
+                  "wet": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

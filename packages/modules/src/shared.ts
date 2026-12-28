@@ -65,3 +65,23 @@ export function sameParty(read: Reader, a: Party, b: Party): boolean {
     if ('actor' in a && 'actor' in b) return a.actor === b.actor;
     return nameOf(read, a).toLowerCase() === nameOf(read, b).toLowerCase();
 }
+
+// ---- what a mark or a fluid lands on: a person, a thing, or a place ----
+export const On = z.strictObject({ kind: z.enum(['actor', 'item', 'place']), id: z.string() });
+export type On = z.infer<typeof On>;
+/** A person (by name or first name), else a thing, else a place. */
+export function target(read: Reader, ref: string): { on: On } | { refuse: Refusal } {
+    let ambiguous: { refuse: Refusal } | null = null;
+    const tries: Array<[On['kind'], () => { id: string } | { refuse: Refusal }]> = [
+        ['actor', () => findPerson(read, ref, 'payload.on')],
+        ['item', () => read.select('item', 'find', ref, 'payload.on')],
+        ['place', () => read.select('place', 'find', ref, 'payload.on')],
+    ];
+    for (const [kind, find] of tries) {
+        if (!read.has(kind)) continue;
+        const r = find();
+        if ('id' in r) return { on: { kind, id: r.id } };
+        if (r.refuse.code === 'ambiguous') ambiguous ??= r;
+    }
+    return ambiguous ?? no('payload.on', `unknown person, thing or place "${ref}"`, 'not_found');
+}
