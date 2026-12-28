@@ -149,3 +149,139 @@ money = [
 ]
 family('money', ['account.add', 'account.set', 'money.tx', 'debt.set', 'debt.remove', 'money.split', 'account.grow', 'bill.set'], money)
 print('ok 1')
+
+# ---- work ----
+def job(title, src='user', **kw):
+    ex = split(kw)
+    return S(L('job.add', title=title, **kw), [V('work.add', {'title': title, **kw})], src=src, **ex)
+def jset(ref, src='user', **kw):
+    ex = split(kw)
+    return S(L('job.set', job=ref, **kw), [V('work.update', {'job': ref, **kw})], src=src, **ex)
+def take(ref, who, src='user', **kw):
+    ex = split(kw)
+    return S(L('job.take', job=ref, who=who, **kw), [V('work.take', {'job': ref, 'who': who, **kw})], src=src, **ex)
+def leave(ref, who, src='user', **kw): return S(L('job.leave', job=ref, who=who), [V('work.leave', {'job': ref, 'who': who})], src=src, **kw)
+def shift(ref, who, src='user', **kw):
+    ex = split(kw)
+    return S(L('job.shift', job=ref, who=who, **kw), [V('work.shift', {'job': ref, 'who': who, **kw})], src=src, **ex)
+
+JB, WK, WO = ['jobs'], ['work'], ['wagesOwed']
+work = [
+    {'name': 'jobs, hiring, shifts and Friday payday', 'steps': [
+        place('Cafe'), char('Sam', 'Cafe', player=True), char('Robin'),
+        acct('Checking', owner='Sam', expect='ok'), acct('Robin savings', owner='Robin', expect='ok'),
+        job('Barista', place='Cafe', payCents=1600, shiftHours=6, schedule='weekday mornings', about='Espresso bar on the corner', expect='ok'),
+        job('barista', place='Cafe', expect='refused', note='that job exists'),
+        job('Dog walker', src='model', payCents=2000, payday='weekly', expect='ok'),
+        job('Mover', place='Nowhere', expect='refused'),
+        job('', expect='refused'),
+        jset('Dog walker', payCents=2200, shiftHours=30, expect='ok', note='at most 24 hours'),
+        jset('Nope', open=False, expect='refused', observe=JB),
+        take('Barista', 'Sam', expect='ok'),
+        take('Barista', 'Sam', expect='refused'),
+        take('Barista', 'Nobody', expect='refused'),
+        take('Dog walker', 'Sam', account='Nope', expect='refused'),
+        take('Dog walker', 'Robin', account='Robin savings', src='model', expect='ok', observe=WK),
+        shift('Barista', 'Sam', expect='ok', observe=AC + LG + WK, note='six hours, paid at once into checking'),
+        shift('Barista', 'Sam', src='model', hours=4.5, expect='ok'),
+        shift('Barista', 'Sam', hours=0, expect='ok', note='a quarter of an hour at least'),
+        shift('Dog walker', 'Sam', expect='refused'),
+        shift('Dog walker', 'Robin', hours=3, expect='ok'),
+        shift('Dog walker', 'Robin', expect='ok', observe=AC + WK, note='weekly: owed until Friday'),
+        cset('2026-01-02T18:00', expect='ok', observe=AC + LG + WK, note='Friday 5 PM pays'),
+        job('Barista', expect='ok', note='the same title somewhere else'),
+        jset('Barista', open=False, expect='refused', note='two are called that'),
+        leave('Barista', 'Sam', expect='refused', note='two are called that'),
+        leave('Dog walker', 'Robin', expect='ok'),
+        leave('Dog walker', 'Robin', expect='refused', observe=JB + WK),
+    ]},
+    {'name': 'pay with nowhere to go is kept, then paid', 'steps': [
+        char('Jo', player=True),
+        job('Courier', payCents=1500, expect='ok'),
+        take('Courier', 'Jo', expect='ok'),
+        shift('Courier', 'Jo', hours=2, expect='ok', observe=WK, note='no account: owed'),
+        leave('Courier', 'Jo', expect='ok', observe=WK + WO, note='kept for later'),
+        adv(60, expect='ok', observe=WO),
+        acct('Jo checking', owner='Jo', expect='ok'),
+        adv(60, expect='ok', observe=AC + LG + WO),
+        job('Night porter', payCents=1800, payday='weekly', expect='ok'),
+        take('Night porter', 'Jo', expect='ok'),
+        shift('Night porter', 'Jo', expect='ok'),
+        cset('2026-01-20T09:00', expect='ok', observe=AC + LG + WK, note='three Fridays: paid on the first'),
+    ]},
+]
+family('work', ['job.add', 'job.set', 'job.take', 'job.leave', 'job.shift'], work)
+
+# ---- prices ----
+def price(item, src='user', **kw):
+    ex = split(kw)
+    return S(L('price.set', item=item, **kw), [V('prices.set', {'item': item, **kw})], src=src, **ex)
+def offer(place_, item, src='user', **kw):
+    ex = split(kw)
+    return S(L('venue.offer', place=place_, item=item, **kw), [V('prices.offer', {'place': place_, 'item': item, **kw})], src=src, **ex)
+def level(place_, src='user', **kw):
+    ex = split(kw)
+    return S(L('venue.set', place=place_, **kw), [V('prices.level', {'place': place_, **kw})], src=src, **ex)
+
+PR, VN = ['prices'], ['venues']
+prices = [
+    {'name': 'prices around town and at venues', 'steps': [
+        place('Old town', kind='district'), place('Bar'), place('Cafe'),
+        price('Coffee', cents=450, expect='ok'),
+        price('Rent, one bedroom', cents=180000, per='month', note='a walk-up', where='Old town', expect='ok'),
+        price('Ferry', cents=325, per='sip', expect='refused'),
+        price('Ferry', cents=325, where='Nowhere', expect='refused'),
+        price('Ferry', cents=-5, expect='refused'),
+        price('', cents=100, expect='refused'),
+        price('coffee', src='model', cents=500, per='each', expect='ok', observe=PR, note='the same price, by another spelling'),
+        price('Rent, one bedroom', expect='ok', observe=PR, note='no amount: forgotten'),
+        offer('Bar', 'Pint', cents=800, note='$6 in happy hour', expect='ok'),
+        offer('Bar', 'pint', cents=850, expect='ok'),
+        offer('Bar', 'Nachos', src='model', cents=1200, expect='ok'),
+        offer('Nowhere', 'Pint', cents=800, expect='refused'),
+        offer('Bar', 'Pint', cents=-1, expect='refused'),
+        offer('Bar', 'Ring light', src='model', cents=9000, kit={'role': 'light', 'grade': 3}, expect='refused', note='gear grades are the world\'s (and the media modules\')'),
+        offer('Bar', 'Nachos', remove=True, expect='ok', observe=VN),
+        level('Bar', priceLevel='$$', expect='ok'),
+        level('Cafe', priceLevel='cheap', expect='refused'),
+        level('Nowhere', priceLevel='$', expect='refused'),
+        level('Cafe', src='model', priceLevel='$', expect='ok', observe=VN),
+        level('Cafe', priceLevel='', expect='ok', observe=VN),
+        level('Bar', expect='ok', note='nothing to change'),
+    ]},
+]
+family('prices', ['price.set', 'venue.offer', 'venue.set'], prices)
+
+# ---- orders ----
+def order(src='user', **kw):
+    ex = split(kw)
+    return S(L('order.add', **kw), [V('order.add', kw)], src=src, **ex)
+def oset(ref, src='user', **kw):
+    ex = split(kw)
+    return S(L('order.set', order=ref, **kw), [V('order.update', {'order': ref, **kw})], src=src, **ex)
+
+OR, IT = ['orders'], ['items']
+orders = [
+    {'name': 'orders arrive at their time, once', 'steps': [
+        place('Kitchen'), place('Hall'), char('Sam', 'Kitchen', player=True), scene(location='Kitchen', expect='ok'),
+        acct('Checking', owner='Sam', cents=10000, expect='ok'),
+        order(item='Pizza', arrives=1, **{'from': "Luigi's"}, cents=1800, account='Checking', expect='ok', observe=OR + AC + LG),
+        order(items=['Lamp', 'Bulbs'], arrives='2026-01-03T10:00', to='Hall', **{'from': 'Shop'}, expect='ok'),
+        order(items=[], expect='refused'),
+        order(item='Rug', arrives='2025-01-01T09:00', expect='refused', note='in the past'),
+        order(item='Rug', arrives='soon', expect='refused'),
+        order(item='Rug', to='Nowhere', expect='refused'),
+        order(item='Rug', cents=500, account='Nope', expect='refused'),
+        order(src='model', item='Socks', expect='ok', note='in 48 hours, here'),
+        oset('pizza', status='arrived', expect='refused', note='it arrives on its own'),
+        oset('lamp', arrives='2026-01-02T12:00', expect='ok'),
+        oset('nope', status='received', expect='refused'),
+        adv(60, expect='ok', observe=OR + IT),
+        oset('pizza', status='received', expect='ok'),
+        oset('pizza', arrives='2026-01-05T09:00', expect='refused', note='already here'),
+        cset('2026-01-03T09:00', expect='ok', observe=OR + IT, note='the lamp a day early, the socks on the hour'),
+        oset('socks', src='model', status='cancelled', expect='ok', observe=OR),
+    ]},
+]
+family('orders', ['order.add', 'order.set'], orders)
+print('ok 2')

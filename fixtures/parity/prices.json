@@ -1,0 +1,177 @@
+{
+  "family": "prices",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "85a25d6c6b93ced2",
+  "recorded": [
+    {
+      "name": "prices around town and at venues",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "per is one of each, hour, day, week, month, night, person"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "cents must be a whole number of cents"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "item is required"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "prices": [
+              {
+                "item": "coffee",
+                "cents": 500,
+                "per": "each",
+                "note": "",
+                "where": null
+              },
+              {
+                "item": "Rent, one bedroom",
+                "cents": 180000,
+                "per": "month",
+                "note": "",
+                "where": "Old town"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "prices": [
+              {
+                "item": "coffee",
+                "cents": 500,
+                "per": "each",
+                "note": "",
+                "where": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "cents must be a whole number of cents"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A gear grade is set by the world, not the story"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "venues": {
+              "Bar": {
+                "priceLevel": null,
+                "offers": {
+                  "pint": {
+                    "item": "pint",
+                    "cents": 850,
+                    "note": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "priceLevel is one of $, $$, $$$, $$$$"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "venues": {
+              "Bar": {
+                "priceLevel": "$$",
+                "offers": {
+                  "pint": {
+                    "item": "pint",
+                    "cents": 850,
+                    "note": ""
+                  }
+                }
+              },
+              "Cafe": {
+                "priceLevel": "$",
+                "offers": {}
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "venues": {
+              "Bar": {
+                "priceLevel": "$$",
+                "offers": {
+                  "pint": {
+                    "item": "pint",
+                    "cents": 850,
+                    "note": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

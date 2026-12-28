@@ -1,0 +1,696 @@
+{
+  "module": "work",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "money",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "work",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a barista job",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "Barista",
+            "payCents": 1600,
+            "shiftHours": 6
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "work.added",
+            "data": {
+              "jobs": {
+                "work-1": {
+                  "id": "work-1",
+                  "name": "Barista",
+                  "place": null,
+                  "payCents": 1600,
+                  "shiftHours": 6,
+                  "schedule": "",
+                  "about": "",
+                  "payday": "shift",
+                  "open": true,
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "work": {
+            "jobs": {
+              "work-1": {
+                "id": "work-1",
+                "name": "Barista",
+                "place": null,
+                "payCents": 1600,
+                "shiftHours": 6,
+                "schedule": "",
+                "about": "",
+                "payday": "shift",
+                "open": true,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "employment": {},
+            "wagesOwed": []
+          }
+        }
+      }
+    },
+    {
+      "name": "one posting each",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "Barista"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "barista"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.title"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the pay goes up",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "Barista",
+            "payCents": 1600
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "work.update",
+          "schema": 1,
+          "payload": {
+            "job": "Barista",
+            "payCents": 1800
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "work.changed",
+            "data": {
+              "jobs": {
+                "work-1": {
+                  "id": "work-1",
+                  "name": "Barista",
+                  "place": null,
+                  "payCents": 1800,
+                  "shiftHours": null,
+                  "schedule": "",
+                  "about": "",
+                  "payday": "shift",
+                  "open": true,
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "work": {
+            "jobs": {
+              "work-1": {
+                "id": "work-1",
+                "name": "Barista",
+                "place": null,
+                "payCents": 1800,
+                "shiftHours": null,
+                "schedule": "",
+                "about": "",
+                "payday": "shift",
+                "open": true,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "employment": {},
+            "wagesOwed": []
+          }
+        }
+      }
+    },
+    {
+      "name": "hired",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "Barista"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "work.take",
+          "schema": 1,
+          "payload": {
+            "job": "Barista",
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "work.hired",
+            "data": {
+              "employment": {
+                "work-1": [
+                  {
+                    "job": "work-2",
+                    "since": "2026-01-01T09:00:00",
+                    "account": null,
+                    "owed": 0,
+                    "shifts": 0
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "work-1": {
+                "id": "work-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "work": {
+            "jobs": {
+              "work-2": {
+                "id": "work-2",
+                "name": "Barista",
+                "place": null,
+                "payCents": 0,
+                "shiftHours": null,
+                "schedule": "",
+                "about": "",
+                "payday": "shift",
+                "open": true,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "employment": {
+              "work-1": [
+                {
+                  "job": "work-2",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 0
+                }
+              ]
+            },
+            "wagesOwed": []
+          }
+        }
+      }
+    },
+    {
+      "name": "a shift paid at once",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking",
+            "owner": "Sam"
+          }
+        },
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "Barista",
+            "payCents": 1600
+          }
+        },
+        {
+          "kind": "work.take",
+          "schema": 1,
+          "payload": {
+            "job": "Barista",
+            "who": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "work.shift",
+          "schema": 1,
+          "payload": {
+            "job": "Barista",
+            "who": "Sam",
+            "hours": 6
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "work.worked",
+            "data": {
+              "employment": {
+                "work-1": [
+                  {
+                    "job": "work-3",
+                    "since": "2026-01-01T09:00:00",
+                    "account": null,
+                    "owed": 0,
+                    "shifts": 1,
+                    "last": "2026-01-01T09:00:00"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "money.posted",
+            "data": {
+              "accounts": {
+                "work-2": {
+                  "id": "work-2",
+                  "name": "Checking",
+                  "owner": "work-1",
+                  "cents": 9600,
+                  "key": "checking"
+                }
+              },
+              "ledger": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "account": "work-2",
+                  "cents": 9600,
+                  "memo": "Barista: 6 h"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "work-1": {
+                "id": "work-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {
+              "work-2": {
+                "id": "work-2",
+                "name": "Checking",
+                "owner": "work-1",
+                "cents": 9600,
+                "key": "checking"
+              }
+            },
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "work-2",
+                "cents": 9600,
+                "memo": "Barista: 6 h"
+              }
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "work": {
+            "jobs": {
+              "work-3": {
+                "id": "work-3",
+                "name": "Barista",
+                "place": null,
+                "payCents": 1600,
+                "shiftHours": null,
+                "schedule": "",
+                "about": "",
+                "payday": "shift",
+                "open": true,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "employment": {
+              "work-1": [
+                {
+                  "job": "work-3",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 1,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ]
+            },
+            "wagesOwed": []
+          }
+        }
+      }
+    },
+    {
+      "name": "no shifts without the job",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "Barista"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "work.shift",
+          "schema": 1,
+          "payload": {
+            "job": "Barista",
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.job"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quitting",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "work.add",
+          "schema": 1,
+          "payload": {
+            "title": "Barista"
+          }
+        },
+        {
+          "kind": "work.take",
+          "schema": 1,
+          "payload": {
+            "job": "Barista",
+            "who": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "work.leave",
+          "schema": 1,
+          "payload": {
+            "job": "Barista",
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "work.left",
+            "data": {
+              "employment": {
+                "work-1": []
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "work-1": {
+                "id": "work-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "work": {
+            "jobs": {
+              "work-2": {
+                "id": "work-2",
+                "name": "Barista",
+                "place": null,
+                "payCents": 0,
+                "shiftHours": null,
+                "schedule": "",
+                "about": "",
+                "payday": "shift",
+                "open": true,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "employment": {
+              "work-1": []
+            },
+            "wagesOwed": []
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine runs payday",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "work.pass",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-01-09T09:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,489 @@
+{
+  "family": "work",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "12e00e5f7bd1c80b",
+  "recorded": [
+    {
+      "name": "jobs, hiring, shifts and Friday payday",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "That job already exists"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "title is required"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown job \"Nope\"",
+          "seen": {
+            "jobs": [
+              {
+                "title": "Barista",
+                "place": "Cafe",
+                "payCents": 1600,
+                "shiftHours": 6,
+                "schedule": "weekday mornings",
+                "about": "Espresso bar on the corner",
+                "payday": "shift",
+                "open": true
+              },
+              {
+                "title": "Dog walker",
+                "place": null,
+                "payCents": 2200,
+                "shiftHours": 24,
+                "schedule": "",
+                "about": "",
+                "payday": "weekly",
+                "open": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sam already works as Barista"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "work": {
+              "Robin": [
+                {
+                  "job": "Dog walker",
+                  "since": "2026-01-01T09:00:00",
+                  "account": "Robin savings",
+                  "owed": 0,
+                  "shifts": 0,
+                  "last": null
+                }
+              ],
+              "Sam": [
+                {
+                  "job": "Barista",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 0,
+                  "last": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 9600
+              },
+              {
+                "name": "Robin savings",
+                "owner": "Robin",
+                "cents": 0
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": 9600,
+                "memo": "Barista: 6 h"
+              }
+            ],
+            "work": {
+              "Robin": [
+                {
+                  "job": "Dog walker",
+                  "since": "2026-01-01T09:00:00",
+                  "account": "Robin savings",
+                  "owed": 0,
+                  "shifts": 0,
+                  "last": null
+                }
+              ],
+              "Sam": [
+                {
+                  "job": "Barista",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 1,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Sam does not work as Dog walker; job.take first"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 17200
+              },
+              {
+                "name": "Robin savings",
+                "owner": "Robin",
+                "cents": 0
+              }
+            ],
+            "work": {
+              "Robin": [
+                {
+                  "job": "Dog walker",
+                  "since": "2026-01-01T09:00:00",
+                  "account": "Robin savings",
+                  "owed": 59400,
+                  "shifts": 2,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ],
+              "Sam": [
+                {
+                  "job": "Barista",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 3,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 17200
+              },
+              {
+                "name": "Robin savings",
+                "owner": "Robin",
+                "cents": 59400
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": 9600,
+                "memo": "Barista: 6 h"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": 7200,
+                "memo": "Barista: 4.5 h"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": 400,
+                "memo": "Barista: 0.25 h"
+              },
+              {
+                "at": "2026-01-02T17:00:00",
+                "account": "Robin savings",
+                "cents": 59400,
+                "memo": "Payday: Dog walker"
+              }
+            ],
+            "work": {
+              "Robin": [
+                {
+                  "job": "Dog walker",
+                  "since": "2026-01-01T09:00:00",
+                  "account": "Robin savings",
+                  "owed": 0,
+                  "shifts": 2,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ],
+              "Sam": [
+                {
+                  "job": "Barista",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 3,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Barista\" is ambiguous (barista, barista-2)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Barista\" is ambiguous (barista, barista-2)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Robin does not work as Dog walker",
+          "seen": {
+            "jobs": [
+              {
+                "title": "Barista",
+                "place": "Cafe",
+                "payCents": 1600,
+                "shiftHours": 6,
+                "schedule": "weekday mornings",
+                "about": "Espresso bar on the corner",
+                "payday": "shift",
+                "open": true
+              },
+              {
+                "title": "Barista",
+                "place": null,
+                "payCents": 0,
+                "shiftHours": null,
+                "schedule": "",
+                "about": "",
+                "payday": "shift",
+                "open": true
+              },
+              {
+                "title": "Dog walker",
+                "place": null,
+                "payCents": 2200,
+                "shiftHours": 24,
+                "schedule": "",
+                "about": "",
+                "payday": "weekly",
+                "open": true
+              }
+            ],
+            "work": {
+              "Robin": [],
+              "Sam": [
+                {
+                  "job": "Barista",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 3,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "pay with nowhere to go is kept, then paid",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "work": {
+              "Jo": [
+                {
+                  "job": "Courier",
+                  "since": "2026-01-01T09:00:00",
+                  "account": null,
+                  "owed": 3000,
+                  "shifts": 1,
+                  "last": "2026-01-01T09:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "work": {
+              "Jo": []
+            },
+            "wagesOwed": [
+              {
+                "who": "Jo",
+                "title": "Courier",
+                "cents": 3000,
+                "since": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "wagesOwed": [
+              {
+                "who": "Jo",
+                "title": "Courier",
+                "cents": 3000,
+                "since": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Jo checking",
+                "owner": "Jo",
+                "cents": 3000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T11:00:00",
+                "account": "Jo checking",
+                "cents": 3000,
+                "memo": "Final pay: Courier"
+              }
+            ],
+            "wagesOwed": []
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "accounts": [
+              {
+                "name": "Jo checking",
+                "owner": "Jo",
+                "cents": 17400
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T11:00:00",
+                "account": "Jo checking",
+                "cents": 3000,
+                "memo": "Final pay: Courier"
+              },
+              {
+                "at": "2026-01-02T17:00:00",
+                "account": "Jo checking",
+                "cents": 14400,
+                "memo": "Payday: Night porter"
+              }
+            ],
+            "work": {
+              "Jo": [
+                {
+                  "job": "Night porter",
+                  "since": "2026-01-01T11:00:00",
+                  "account": null,
+                  "owed": 0,
+                  "shifts": 1,
+                  "last": "2026-01-01T11:00:00"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

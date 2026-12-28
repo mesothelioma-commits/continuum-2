@@ -1,0 +1,540 @@
+{
+  "family": "prices",
+  "ops": [
+    "price.set",
+    "venue.offer",
+    "venue.set"
+  ],
+  "scenarios": [
+    {
+      "name": "prices around town and at venues",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Old town",
+            "kind": "district"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Old town",
+                "sort": "district"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Cafe"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Cafe"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "Coffee",
+            "cents": 450
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "Coffee",
+                "cents": 450
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "Rent, one bedroom",
+            "cents": 180000,
+            "per": "month",
+            "where": "Old town"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "Rent, one bedroom",
+                "cents": 180000,
+                "per": "month",
+                "where": "Old town"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a walk-up",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "Ferry",
+            "cents": 325,
+            "per": "sip"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "Ferry",
+                "cents": 325,
+                "per": "sip"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "Ferry",
+            "cents": 325,
+            "where": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "Ferry",
+                "cents": 325,
+                "where": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "Ferry",
+            "cents": -5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "Ferry",
+                "cents": -5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "",
+            "cents": 100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "",
+                "cents": 100
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "coffee",
+            "cents": 500,
+            "per": "each"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "coffee",
+                "cents": 500,
+                "per": "each"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same price, by another spelling",
+          "expect": "ok",
+          "observe": [
+            "prices"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "price.set",
+            "item": "Rent, one bedroom"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.set",
+              "schema": 1,
+              "payload": {
+                "item": "Rent, one bedroom"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no amount: forgotten",
+          "expect": "ok",
+          "observe": [
+            "prices"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Bar",
+            "item": "Pint",
+            "cents": 800
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "item": "Pint",
+                "cents": 800
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "$6 in happy hour",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Bar",
+            "item": "pint",
+            "cents": 850
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "item": "pint",
+                "cents": 850
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Bar",
+            "item": "Nachos",
+            "cents": 1200
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "item": "Nachos",
+                "cents": 1200
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Nowhere",
+            "item": "Pint",
+            "cents": 800
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Nowhere",
+                "item": "Pint",
+                "cents": 800
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Bar",
+            "item": "Pint",
+            "cents": -1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "item": "Pint",
+                "cents": -1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Bar",
+            "item": "Ring light",
+            "cents": 9000,
+            "kit": {
+              "role": "light",
+              "grade": 3
+            }
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "item": "Ring light",
+                "cents": 9000,
+                "kit": {
+                  "role": "light",
+                  "grade": 3
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "note": "gear grades are the world's (and the media modules')",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Bar",
+            "item": "Nachos",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "item": "Nachos",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "venues"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "venue.set",
+            "place": "Bar",
+            "priceLevel": "$$"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.level",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "priceLevel": "$$"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.set",
+            "place": "Cafe",
+            "priceLevel": "cheap"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.level",
+              "schema": 1,
+              "payload": {
+                "place": "Cafe",
+                "priceLevel": "cheap"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "venue.set",
+            "place": "Nowhere",
+            "priceLevel": "$"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.level",
+              "schema": 1,
+              "payload": {
+                "place": "Nowhere",
+                "priceLevel": "$"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "venue.set",
+            "place": "Cafe",
+            "priceLevel": "$"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "prices.level",
+              "schema": 1,
+              "payload": {
+                "place": "Cafe",
+                "priceLevel": "$"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "venues"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "venue.set",
+            "place": "Cafe",
+            "priceLevel": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.level",
+              "schema": 1,
+              "payload": {
+                "place": "Cafe",
+                "priceLevel": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "venues"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "venue.set",
+            "place": "Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.level",
+              "schema": 1,
+              "payload": {
+                "place": "Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing to change",
+          "expect": "ok"
+        }
+      ]
+    }
+  ]
+}

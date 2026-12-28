@@ -1,0 +1,315 @@
+{
+  "module": "order",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "order",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a pizza in an hour",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "order.add",
+          "schema": 1,
+          "payload": {
+            "item": "Pizza",
+            "arrives": 1,
+            "to": "Kitchen",
+            "from": "Luigi's"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "order.added",
+            "data": {
+              "id": "order-2",
+              "name": "Pizza",
+              "items": [
+                "Pizza"
+              ],
+              "from": "Luigi's",
+              "cents": 0,
+              "arrives": "2026-01-01T10:00:00",
+              "to": "order-1",
+              "status": "ordered",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "order": {
+            "orders": {
+              "order-2": {
+                "id": "order-2",
+                "name": "Pizza",
+                "items": [
+                  "Pizza"
+                ],
+                "from": "Luigi's",
+                "cents": 0,
+                "arrives": "2026-01-01T10:00:00",
+                "to": "order-1",
+                "status": "ordered",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "order-1": {
+                "id": "order-1",
+                "name": "Kitchen",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "an order needs things",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "order.add",
+          "schema": 1,
+          "payload": {
+            "items": []
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.items"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not yesterday",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "order.add",
+          "schema": 1,
+          "payload": {
+            "item": "Pizza",
+            "arrives": "2025-12-31T09:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.arrives"
+          }
+        ]
+      }
+    },
+    {
+      "name": "it came",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen"
+          }
+        },
+        {
+          "kind": "order.add",
+          "schema": 1,
+          "payload": {
+            "item": "Pizza",
+            "arrives": 1,
+            "to": "Kitchen"
+          }
+        },
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 60
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "order.update",
+          "schema": 1,
+          "payload": {
+            "order": "Pizza",
+            "status": "received"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "order.changed",
+            "data": {
+              "id": "order-2",
+              "name": "Pizza",
+              "items": [
+                "Pizza"
+              ],
+              "from": "",
+              "cents": 0,
+              "arrives": "2026-01-01T10:00:00",
+              "to": "order-1",
+              "status": "received",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 60,
+            "paused": false
+          },
+          "item": {
+            "items": {
+              "order-3": {
+                "id": "order-3",
+                "name": "Pizza",
+                "sort": "delivery",
+                "detail": "Delivered from an order",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": {
+                  "kind": "place",
+                  "id": "order-1"
+                }
+              }
+            }
+          },
+          "order": {
+            "orders": {
+              "order-2": {
+                "id": "order-2",
+                "name": "Pizza",
+                "items": [
+                  "Pizza"
+                ],
+                "from": "",
+                "cents": 0,
+                "arrives": "2026-01-01T10:00:00",
+                "to": "order-1",
+                "status": "received",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "order-1": {
+                "id": "order-1",
+                "name": "Kitchen",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine delivers",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "order.deliver",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

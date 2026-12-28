@@ -21,7 +21,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
-    { id: 'money', version: '1.0.0' },
+    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -189,6 +189,18 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             account: acname(sp.account), shares: sp.shares.map(x => ({ to: acname(x.to), pct: x.pct })), reserveDays: sp.reserveDays, kept: sp.kept, at: sp.at,
             last: sp.last ? { at: sp.last.at, extra: sp.last.extra, reserve: sp.last.reserve, moved: sp.last.moved.map(m => ({ to: acname(m.to), cents: m.cents })) } : null,
         }))),
+        jobs: () => sortJson(r.select<Array<{ name: string; place: string | null; payCents: number; shiftHours: number | null; schedule: string; about: string; payday: string; open: boolean }>>('work', 'jobs').map(j => ({
+            title: j.name, place: pname(j.place), payCents: j.payCents, shiftHours: j.shiftHours, schedule: j.schedule, about: j.about, payday: j.payday, open: j.open,
+        }))),
+        work: () => Object.fromEntries(Object.entries(r.select<Record<string, Array<{ job: string; since: string; account: string | null; owed: number; shifts: number; last?: string }>>>('work', 'employment')).map(([who, l]) => [aname(who), l.map(e => ({
+            job: r.select<{ name: string } | null>('work', 'job', e.job)?.name ?? `?${e.job}`, since: e.since, account: e.account ? acname(e.account) : null, owed: e.owed, shifts: e.shifts, last: e.last ?? null,
+        }))]).sort()),
+        wagesOwed: () => r.select<Array<{ who: string; title: string; cents: number; since: string }>>('work', 'wagesOwed').map(w => ({ who: aname(w.who), title: w.title, cents: w.cents, since: w.since })),
+        prices: () => sortJson(r.select<Array<{ item: string; cents: number; per: string; note?: string; where?: string }>>('prices', 'all').map(p => ({ item: p.item, cents: p.cents, per: p.per, note: p.note ?? '', where: p.where ? pname(p.where) : null }))),
+        venues: () => Object.fromEntries(Object.entries(r.select<Record<string, { priceLevel?: string; offers: Record<string, { item: string; cents: number; note?: string }> }>>('prices', 'venues')).map(([place, v]) => [pname(place), {
+            priceLevel: v.priceLevel ?? null, offers: Object.fromEntries(Object.entries(v.offers).map(([k, o]) => [k, { item: o.item, cents: o.cents, note: o.note ?? '' }]).sort()),
+        }]).sort()),
+        orders: () => sortJson(r.select<Array<{ items: string[]; from: string; cents: number; arrives: string; to: string | null; status: string }>>('order', 'all').map(o => ({ items: o.items, from: o.from, cents: o.cents, arrives: o.arrives, to: pname(o.to), status: o.status }))),
         permits: () => sortJson(r.select<Array<{ who: string; from: string; name: string; every: number; uses: number; lastUsed: string | null }>>('consent', 'permits').map(x => ({ who: aname(x.who), from: aname(x.from), what: x.name, every: x.every, uses: x.uses, lastUsed: x.lastUsed }))),
     };
     function at() { return r.select<string>('clock', 'at'); }

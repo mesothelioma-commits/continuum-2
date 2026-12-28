@@ -168,6 +168,16 @@ const OBSERVE = {
         account: byName(s.accounts, sp.account), shares: sp.shares.map(x => ({ to: byName(s.accounts, x.to), pct: x.pct })), reserveDays: sp.reserveDays, kept: sp.kept, at: sp.at,
         last: sp.last ? { at: sp.last.at, extra: sp.last.extra, reserve: sp.last.reserve, moved: sp.last.moved.map(m => ({ to: byName(s.accounts, m.to), cents: m.cents })) } : null,
     }))),
+    jobs: s => sortJson(Object.values(s.jobs ?? {}).map(j => ({ title: j.title, place: byName(s.places, j.place), payCents: j.payCents, shiftHours: j.shiftHours, schedule: j.schedule, about: j.about, payday: j.payday, open: j.open }))),
+    work: s => Object.fromEntries(Object.entries(s.employment ?? {}).map(([who, l]) => [byName(s.characters, who), l.map(e => ({
+        job: s.jobs?.[e.job]?.title ?? `?${e.job}`, since: e.since, account: byName(s.accounts, e.account ?? null), owed: e.owed, shifts: e.shifts, last: e.last ?? null,
+    }))]).sort()),
+    wagesOwed: s => (s.wagesOwed ?? []).map(w => ({ who: byName(s.characters, w.who), title: w.title, cents: w.cents, since: w.since })),
+    prices: s => sortJson(Object.values(s.prices ?? {}).map(p => ({ item: p.item, cents: p.cents, per: p.per, note: p.note ?? '', where: byName(s.places, p.where ?? null) }))),
+    venues: s => Object.fromEntries(Object.values(s.places).filter(p => p.priceLevel || Object.keys(p.offers ?? {}).length).map(p => [p.name, {
+        priceLevel: p.priceLevel ?? null, offers: Object.fromEntries(Object.entries(p.offers ?? {}).map(([k, o]) => [k, { item: o.item, cents: o.cents, note: o.note ?? '' }]).sort()),
+    }]).sort()),
+    orders: s => sortJson(Object.values(s.orders ?? {}).map(o => ({ items: o.items, from: o.from, cents: o.cents, arrives: o.arrives, to: byName(s.places, o.to ?? null), status: o.status }))),
     permits: s => sortJson(Object.values(s.permits ?? {}).map(x => ({ who: byName(s.characters, x.who), from: byName(s.characters, x.from), what: x.what, every: x.every, uses: x.uses ?? 0, lastUsed: x.lastUsed }))),
 };
 function waits(s, chosen) {

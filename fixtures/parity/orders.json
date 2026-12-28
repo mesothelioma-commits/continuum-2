@@ -1,0 +1,269 @@
+{
+  "family": "orders",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "438fca8c80aaaac4",
+  "recorded": [
+    {
+      "name": "orders arrive at their time, once",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "orders": [
+              {
+                "items": [
+                  "Pizza"
+                ],
+                "from": "Luigi's",
+                "cents": 1800,
+                "arrives": "2026-01-01T10:00:00",
+                "to": "Kitchen",
+                "status": "ordered"
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 8200
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -1800,
+                "memo": "Order from Luigi's: Pizza"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "An order needs items"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Delivery cannot arrive in the past"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "arrives must be a time (YYYY-MM-DDTHH:MM) or hours from now"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Deliveries arrive on their own at the delivery time; change \"arrives\" instead"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown order \"nope\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "orders": [
+              {
+                "items": [
+                  "Lamp",
+                  "Bulbs"
+                ],
+                "from": "Shop",
+                "cents": 0,
+                "arrives": "2026-01-02T12:00:00",
+                "to": "Hall",
+                "status": "ordered"
+              },
+              {
+                "items": [
+                  "Pizza"
+                ],
+                "from": "Luigi's",
+                "cents": 1800,
+                "arrives": "2026-01-01T10:00:00",
+                "to": "Kitchen",
+                "status": "arrived"
+              },
+              {
+                "items": [
+                  "Socks"
+                ],
+                "from": "",
+                "cents": 0,
+                "arrives": "2026-01-03T09:00:00",
+                "to": "Kitchen",
+                "status": "ordered"
+              }
+            ],
+            "items": [
+              {
+                "name": "Pizza",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "delivery",
+                "detail": "Delivered from Luigi's"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already arrived"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "orders": [
+              {
+                "items": [
+                  "Lamp",
+                  "Bulbs"
+                ],
+                "from": "Shop",
+                "cents": 0,
+                "arrives": "2026-01-02T12:00:00",
+                "to": "Hall",
+                "status": "arrived"
+              },
+              {
+                "items": [
+                  "Pizza"
+                ],
+                "from": "Luigi's",
+                "cents": 1800,
+                "arrives": "2026-01-01T10:00:00",
+                "to": "Kitchen",
+                "status": "received"
+              },
+              {
+                "items": [
+                  "Socks"
+                ],
+                "from": "",
+                "cents": 0,
+                "arrives": "2026-01-03T09:00:00",
+                "to": "Kitchen",
+                "status": "arrived"
+              }
+            ],
+            "items": [
+              {
+                "name": "Bulbs",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1,
+                "sort": "delivery",
+                "detail": "Delivered from Shop"
+              },
+              {
+                "name": "Lamp",
+                "holder": "place:Hall",
+                "owner": null,
+                "qty": 1,
+                "sort": "delivery",
+                "detail": "Delivered from Shop"
+              },
+              {
+                "name": "Pizza",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "delivery",
+                "detail": "Delivered from Luigi's"
+              },
+              {
+                "name": "Socks",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "delivery",
+                "detail": "Delivered from an order"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "orders": [
+              {
+                "items": [
+                  "Lamp",
+                  "Bulbs"
+                ],
+                "from": "Shop",
+                "cents": 0,
+                "arrives": "2026-01-02T12:00:00",
+                "to": "Hall",
+                "status": "arrived"
+              },
+              {
+                "items": [
+                  "Pizza"
+                ],
+                "from": "Luigi's",
+                "cents": 1800,
+                "arrives": "2026-01-01T10:00:00",
+                "to": "Kitchen",
+                "status": "received"
+              },
+              {
+                "items": [
+                  "Socks"
+                ],
+                "from": "",
+                "cents": 0,
+                "arrives": "2026-01-03T09:00:00",
+                "to": "Kitchen",
+                "status": "cancelled"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

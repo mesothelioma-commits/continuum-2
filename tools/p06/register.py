@@ -126,6 +126,16 @@ MAP = {
     'money.split': ('money@1.0.0', 'money.split', 'no', 'money'),
     'account.grow': ('money@1.0.0', 'money.grow', 'no', 'money'),
     'bill.set': ('money@1.0.0', 'money.bill', 'no', 'money'),
+    'job.add': ('work@1.0.0', 'work.add', 'yes', 'work'),
+    'job.set': ('work@1.0.0', 'work.update', 'yes', 'work'),
+    'job.take': ('work@1.0.0', 'work.take', 'yes', 'work'),
+    'job.leave': ('work@1.0.0', 'work.leave', 'yes', 'work'),
+    'job.shift': ('work@1.0.0', 'work.shift', 'yes', 'work'),
+    'price.set': ('prices@1.0.0', 'prices.set', 'yes', 'prices'),
+    'venue.offer': ('prices@1.0.0', 'prices.offer', 'yes', 'prices'),
+    'venue.set': ('prices@1.0.0', 'prices.level', 'yes', 'prices'),
+    'order.add': ('order@1.0.0', 'order.add', 'yes', 'orders'),
+    'order.set': ('order@1.0.0', 'order.update', 'yes', 'orders'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -171,6 +181,9 @@ REDESIGNED = {
     'account.set': '"" clears the owner (v2 takes no nulls)',
     'debt.set': '"" clears the due time or owner and 0 the minimum (v2 takes no nulls); ids are the engine\'s',
     'bill.set': '"" clears the account, debt or owner (v2 takes no nulls); numbers must be numbers; ids are the engine\'s',
+    'job.add': 'ids are the engine\'s; pay goes through the money module (money.post), never written by work itself',
+    'venue.offer': 'a piece of creator gear on the list (kit: role and grade) belongs to the media modules (P06.4); numbers must be numbers',
+    'order.add': 'ids are the engine\'s; an order is found by its id or its first thing\'s name (v1: by id only); delivered things are made through the item module',
 }
 
 # Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.

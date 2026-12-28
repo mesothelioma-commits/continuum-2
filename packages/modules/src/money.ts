@@ -280,6 +280,19 @@ export const money: ModuleDef<State> = {
                 return emit('money.paid', b);
             },
         },
+        'money.post': {
+            summary: 'A line another part of the story posts (pay, a final paycheck): money into or out of an account at a time (now if not given), with no income-split bookkeeping. Rules and the engine only.',
+            schema: 1, payload: z.strictObject({ account: Ref, cents: z.number().int().min(-1e11).max(1e11), memo: Text(200), at: Time.optional() }),
+            permissions: ['system'],
+            plan: (c: Ctx, p: { account: string; cents: number; memo: string; at?: string }) => {
+                const f = findAccount(c.state, p.account, 'payload.account');
+                if ('refuse' in f) return f;
+                if (p.cents === 0) return no('payload.cents', 'the amount is zero', 'invalid');
+                const b = new Book(c.state, nowOf(c.read));
+                b.move(f.id, p.cents, p.memo, p.at ?? b.now);
+                return emit('money.posted', b);
+            },
+        },
         'money.debt': {
             summary: 'Set a debt (made if new): its balance, a minimum payment due (0: none; paying down the balance pays it first), when it is due ("": not due), whose it is ("": nobody).',
             schema: 1,
@@ -435,7 +448,7 @@ export const money: ModuleDef<State> = {
         },
     },
     events: Object.fromEntries(([
-        ['money.opened', 'An account was opened.'], ['money.updated', 'An account was changed by hand.'], ['money.paid', 'Money went in or out of an account.'],
+        ['money.opened', 'An account was opened.'], ['money.updated', 'An account was changed by hand.'], ['money.paid', 'Money went in or out of an account.'], ['money.posted', 'Another part of the story posted money to an account.'],
         ['money.debtSet', 'A debt was set.'], ['money.debtRemoved', 'A debt was forgotten.'], ['money.splitSet', 'An income split was set, and shared out what was there.'],
         ['money.growthSet', 'How an account grows was set.'], ['money.billSet', 'A recurring bill was set.'], ['money.passed', 'Time passed: bills came in, interest was paid, markets moved.'],
     ] as const).map(([type, summary]) => [type, { summary, data: Patch, reduce: (s: State, d: Patch) => apply(s, d) }])),
@@ -485,6 +498,7 @@ export const money: ModuleDef<State> = {
         { name: 'a debt paid off and forgotten', setup: [op('money.debt', { debt: 'Loan from Jo', cents: 2000 })], ops: [op('money.removeDebt', { debt: 'Loan from Jo' })], expect: 'ok' },
         { name: 'an investment account', setup: [op('money.account', { name: 'Brokerage', cents: 500000 })], ops: [op('money.grow', { account: 'Brokerage', kind: 'invest' })], expect: 'ok' },
         { name: 'interest has its limits', setup: [op('money.account', { name: 'Savings' })], ops: [op('money.grow', { account: 'Savings', kind: 'savings', apy: 40 })], expect: 'invalid' },
+        { name: 'only rules post lines', setup: [op('money.account', { name: 'Checking' })], ops: [op('money.post', { account: 'Checking', cents: 9600, memo: 'Barista: 6 h' })], expect: 'forbidden' },
         { name: 'only the engine runs time', ops: [op('money.pass', { from: '2026-01-01T09:00:00', to: '2026-02-01T09:00:00' })], expect: 'forbidden' },
     ],
 };

@@ -1,0 +1,476 @@
+{
+  "family": "orders",
+  "ops": [
+    "order.add",
+    "order.set"
+  ],
+  "scenarios": [
+    {
+      "name": "orders arrive at their time, once",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Kitchen",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 10000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 10000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "item": "Pizza",
+            "arrives": 1,
+            "from": "Luigi's",
+            "cents": 1800,
+            "account": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "item": "Pizza",
+                "arrives": 1,
+                "from": "Luigi's",
+                "cents": 1800,
+                "account": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "orders",
+            "accounts",
+            "ledger"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "items": [
+              "Lamp",
+              "Bulbs"
+            ],
+            "arrives": "2026-01-03T10:00",
+            "to": "Hall",
+            "from": "Shop"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "items": [
+                  "Lamp",
+                  "Bulbs"
+                ],
+                "arrives": "2026-01-03T10:00",
+                "to": "Hall",
+                "from": "Shop"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "items": []
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "items": []
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "item": "Rug",
+            "arrives": "2025-01-01T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "item": "Rug",
+                "arrives": "2025-01-01T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "in the past",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "item": "Rug",
+            "arrives": "soon"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "item": "Rug",
+                "arrives": "soon"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "item": "Rug",
+            "to": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "item": "Rug",
+                "to": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "item": "Rug",
+            "cents": 500,
+            "account": "Nope"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "item": "Rug",
+                "cents": 500,
+                "account": "Nope"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "order.add",
+            "item": "Socks"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "order.add",
+              "schema": 1,
+              "payload": {
+                "item": "Socks"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "in 48 hours, here",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "order.set",
+            "order": "pizza",
+            "status": "arrived"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.update",
+              "schema": 1,
+              "payload": {
+                "order": "pizza",
+                "status": "arrived"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "it arrives on its own",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "order.set",
+            "order": "lamp",
+            "arrives": "2026-01-02T12:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.update",
+              "schema": 1,
+              "payload": {
+                "order": "lamp",
+                "arrives": "2026-01-02T12:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "order.set",
+            "order": "nope",
+            "status": "received"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.update",
+              "schema": 1,
+              "payload": {
+                "order": "nope",
+                "status": "received"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "orders",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "order.set",
+            "order": "pizza",
+            "status": "received"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.update",
+              "schema": 1,
+              "payload": {
+                "order": "pizza",
+                "status": "received"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "order.set",
+            "order": "pizza",
+            "arrives": "2026-01-05T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "order.update",
+              "schema": 1,
+              "payload": {
+                "order": "pizza",
+                "arrives": "2026-01-05T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already here",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-03T09:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-03T09:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the lamp a day early, the socks on the hour",
+          "expect": "ok",
+          "observe": [
+            "orders",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "order.set",
+            "order": "socks",
+            "status": "cancelled"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "order.update",
+              "schema": 1,
+              "payload": {
+                "order": "socks",
+                "status": "cancelled"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "orders"
+          ]
+        }
+      ]
+    }
+  ]
+}

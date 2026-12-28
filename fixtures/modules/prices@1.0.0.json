@@ -1,0 +1,396 @@
+{
+  "module": "prices",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "prices",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a coffee around town",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "prices.set",
+          "schema": 1,
+          "payload": {
+            "item": "Coffee",
+            "cents": 450
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "prices.priced",
+            "data": {
+              "key": "coffee",
+              "price": {
+                "item": "Coffee",
+                "cents": 450,
+                "per": "each"
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "prices": {
+            "prices": {
+              "coffee": {
+                "item": "Coffee",
+                "cents": 450,
+                "per": "each"
+              }
+            },
+            "venues": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "rent is by the month",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "prices.set",
+          "schema": 1,
+          "payload": {
+            "item": "Rent, one bedroom",
+            "cents": 180000,
+            "per": "month"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "prices.priced",
+            "data": {
+              "key": "rent, one bedroom",
+              "price": {
+                "item": "Rent, one bedroom",
+                "cents": 180000,
+                "per": "month"
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "prices": {
+            "prices": {
+              "rent, one bedroom": {
+                "item": "Rent, one bedroom",
+                "cents": 180000,
+                "per": "month"
+              }
+            },
+            "venues": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "per what",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "prices.set",
+          "schema": 1,
+          "payload": {
+            "item": "Coffee",
+            "cents": 450,
+            "per": "sip"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.per"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a pint at the bar",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bar"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "prices.offer",
+          "schema": 1,
+          "payload": {
+            "place": "Bar",
+            "item": "Pint",
+            "cents": 800
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "prices.venue",
+            "data": {
+              "place": "prices-1",
+              "venue": {
+                "offers": {
+                  "pint": {
+                    "item": "Pint",
+                    "cents": 800
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "prices-1": {
+                "id": "prices-1",
+                "name": "Bar",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "prices": {
+            "prices": {},
+            "venues": {
+              "prices-1": {
+                "offers": {
+                  "pint": {
+                    "item": "Pint",
+                    "cents": 800
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "no such venue",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "prices.offer",
+          "schema": 1,
+          "payload": {
+            "place": "Bar",
+            "item": "Pint",
+            "cents": 800
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.place"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a fancy place",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bistro"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "prices.level",
+          "schema": 1,
+          "payload": {
+            "place": "Bistro",
+            "priceLevel": "$$$"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "prices.venue",
+            "data": {
+              "place": "prices-1",
+              "venue": {
+                "offers": {},
+                "priceLevel": "$$$"
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "prices-1": {
+                "id": "prices-1",
+                "name": "Bistro",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "prices": {
+            "prices": {},
+            "venues": {
+              "prices-1": {
+                "priceLevel": "$$$",
+                "offers": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "levels are dollar signs",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bistro"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "prices.level",
+          "schema": 1,
+          "payload": {
+            "place": "Bistro",
+            "priceLevel": "cheap"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.priceLevel"
+          }
+        ]
+      }
+    }
+  ]
+}

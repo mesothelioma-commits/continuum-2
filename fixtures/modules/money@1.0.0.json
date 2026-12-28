@@ -1007,6 +1007,40 @@
       }
     },
     {
+      "name": "only rules post lines",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "money.account",
+          "schema": 1,
+          "payload": {
+            "name": "Checking"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "money.post",
+          "schema": 1,
+          "payload": {
+            "account": "Checking",
+            "cents": 9600,
+            "memo": "Barista: 6 h"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
       "name": "only the engine runs time",
       "role": "owner",
       "setup": [],
