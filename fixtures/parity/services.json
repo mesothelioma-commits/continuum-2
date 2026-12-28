@@ -1,7 +1,7 @@
 {
   "family": "services",
   "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
-  "scenarios": "62e19a1e7dd04d79",
+  "scenarios": "792ee534ab5cfc56",
   "recorded": [
     {
       "name": "services across stories, and businesses named to fans",
@@ -2763,173 +2763,6 @@
         {
           "ok": true,
           "seen": {
-            "referrals": {
-              "Inkwell": {
-                "told": 0,
-                "tags": [
-                  {
-                    "at": "2026-01-01T09:00:00",
-                    "outlet": "Fansite",
-                    "item": null,
-                    "project": "Harbor Walk",
-                    "views0": 0,
-                    "seen": 0
-                  }
-                ],
-                "leads": []
-              }
-            },
-            "businesses": [
-              {
-                "name": "Corner Bakery",
-                "kind": "bakery",
-                "handle": null,
-                "person": null,
-                "about": "",
-                "place": null,
-                "knownBy": "all",
-                "client": "Sam",
-                "owner": null,
-                "askConvert": null,
-                "viewerRate": null,
-                "tiers": [],
-                "referrals": 0,
-                "perks": [],
-                "bought": []
-              },
-              {
-                "name": "Inkwell",
-                "kind": "tattoo studio",
-                "handle": "@inkwell.ink",
-                "person": "Mara",
-                "about": "",
-                "place": "Inkwell Studio",
-                "knownBy": "all",
-                "client": "Sam",
-                "owner": "Mara",
-                "askConvert": 0.9,
-                "viewerRate": 0.05,
-                "tiers": [
-                  {
-                    "at": 1,
-                    "text": "a free touch-up",
-                    "pct": 100
-                  },
-                  {
-                    "at": 4,
-                    "text": "20% off the next piece",
-                    "pct": 20
-                  }
-                ],
-                "referrals": 0,
-                "perks": [],
-                "bought": []
-              }
-            ],
-            "texts": [
-              {
-                "from": "Sam",
-                "to": "Mara",
-                "text": "Booking request for Inkwell: \"a small swallow\"",
-                "at": "2026-01-01T09:00:00",
-                "read": false
-              },
-              {
-                "from": "Robin",
-                "to": "Mara",
-                "text": "Message to Inkwell: \"do you do colour?\"",
-                "at": "2026-01-01T09:00:00",
-                "read": false
-              },
-              {
-                "from": "@rosebud on FanHub",
-                "to": "Sam",
-                "text": "Welcome aboard!",
-                "at": "2026-01-01T09:00:00",
-                "read": false
-              },
-              {
-                "from": "@rosebud on FanHub",
-                "to": "Robin",
-                "text": "Your video is ready",
-                "at": "2026-01-01T09:00:00",
-                "read": false
-              },
-              {
-                "from": "Harbor Massage",
-                "to": "Quinn from upstairs",
-                "text": "See you Friday",
-                "at": "2026-01-01T09:00:00",
-                "read": false
-              }
-            ],
-            "projects": {
-              "Harbor Walk": {
-                "title": "Harbor Walk",
-                "stage": "released",
-                "kind": "video",
-                "participants": [
-                  "Sam",
-                  "Robin"
-                ],
-                "deal": null,
-                "recording": false,
-                "recordingSince": null,
-                "assets": [],
-                "release": {
-                  "outlet": "Fansite",
-                  "at": "2026-01-01T09:00:00",
-                  "access": "ppv",
-                  "priceCents": 900,
-                  "title": "Harbor Walk",
-                  "tags": [
-                    "Inkwell"
-                  ]
-                },
-                "sales": 1,
-                "grossCents": 900,
-                "notes": "",
-                "script": "",
-                "at": "2026-01-01T09:00:00",
-                "wave": {
-                  "at": "2026-01-01T09:00:00",
-                  "total": 831,
-                  "subTotal": 0,
-                  "subBuy": 1,
-                  "views": 0,
-                  "followers": 0,
-                  "subs": 0,
-                  "buys": 0,
-                  "done": false
-                }
-              },
-              "Unposted": {
-                "title": "Unposted",
-                "stage": "idea",
-                "kind": "video",
-                "participants": [],
-                "deal": null,
-                "recording": false,
-                "recordingSince": null,
-                "assets": [],
-                "release": null,
-                "sales": 0,
-                "grossCents": 0,
-                "notes": "",
-                "script": "",
-                "at": "2026-01-01T09:00:00"
-              }
-            }
-          }
-        },
-        {
-          "ok": false,
-          "code": "conflict",
-          "reason": "Inkwell is already named on \"Harbor Walk\""
-        },
-        {
-          "ok": true,
-          "seen": {
             "outlets": {
               "Fansite": {
                 "name": "Fansite",
@@ -3431,8 +3264,239 @@
                   }
                 ]
               }
+            },
+            "projects": {
+              "Harbor Walk": {
+                "title": "Harbor Walk",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 900,
+                  "title": "Harbor Walk"
+                },
+                "sales": 2,
+                "grossCents": 1800,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 831,
+                  "subTotal": 0,
+                  "subBuy": 1,
+                  "views": 307.50280376868017,
+                  "followers": 9.225084113060404,
+                  "subs": 2.4600224301494413,
+                  "buys": 1.2300112150747207,
+                  "done": false,
+                  "cm": 15.37514018843401,
+                  "cmn": 15,
+                  "grossCents": 2898
+                },
+                "views": 307,
+                "newSubs": 2
+              },
+              "Unposted": {
+                "title": "Unposted",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
             }
           }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "referrals": {
+              "Inkwell": {
+                "told": 0,
+                "tags": [
+                  {
+                    "at": "2026-01-02T09:00:00",
+                    "outlet": "Fansite",
+                    "item": null,
+                    "project": "Harbor Walk",
+                    "views0": 307,
+                    "seen": 0
+                  }
+                ],
+                "leads": []
+              }
+            },
+            "businesses": [
+              {
+                "name": "Corner Bakery",
+                "kind": "bakery",
+                "handle": null,
+                "person": null,
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell.ink",
+                "person": "Mara",
+                "about": "",
+                "place": "Inkwell Studio",
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": "Mara",
+                "askConvert": 0.9,
+                "viewerRate": 0.05,
+                "tiers": [
+                  {
+                    "at": 1,
+                    "text": "a free touch-up",
+                    "pct": 100
+                  },
+                  {
+                    "at": 4,
+                    "text": "20% off the next piece",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              }
+            ],
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Mara",
+                "text": "Booking request for Inkwell: \"a small swallow\"",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Robin",
+                "to": "Mara",
+                "text": "Message to Inkwell: \"do you do colour?\"",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "@rosebud on FanHub",
+                "to": "Sam",
+                "text": "Welcome aboard!",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "@rosebud on FanHub",
+                "to": "Robin",
+                "text": "Your video is ready",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Harbor Massage",
+                "to": "Quinn from upstairs",
+                "text": "See you Friday",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "projects": {
+              "Harbor Walk": {
+                "title": "Harbor Walk",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 900,
+                  "title": "Harbor Walk",
+                  "tags": [
+                    "Inkwell"
+                  ]
+                },
+                "sales": 2,
+                "grossCents": 1800,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "wave": {
+                  "at": "2026-01-01T09:00:00",
+                  "total": 831,
+                  "subTotal": 0,
+                  "subBuy": 1,
+                  "views": 307.50280376868017,
+                  "followers": 9.225084113060404,
+                  "subs": 2.4600224301494413,
+                  "buys": 1.2300112150747207,
+                  "done": false,
+                  "cm": 15.37514018843401,
+                  "cmn": 15,
+                  "grossCents": 2898
+                },
+                "views": 307,
+                "newSubs": 2
+              },
+              "Unposted": {
+                "title": "Unposted",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Inkwell is already named on \"Harbor Walk\""
         },
         {
           "ok": true,
@@ -3548,15 +3612,15 @@
           "seen": {
             "referrals": {
               "Inkwell": {
-                "told": 16,
+                "told": 1,
                 "tags": [
                   {
-                    "at": "2026-01-01T09:00:00",
+                    "at": "2026-01-02T09:00:00",
                     "outlet": "Fansite",
                     "item": null,
                     "project": "Harbor Walk",
-                    "views0": 0,
-                    "seen": 15
+                    "views0": 307,
+                    "seen": 0
                   },
                   {
                     "at": "2026-01-02T09:00:00",
@@ -3568,81 +3632,6 @@
                   }
                 ],
                 "leads": [
-                  {
-                    "user": null,
-                    "goAt": "2026-02-04T10:20:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-23T12:25:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-25T18:38:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-08T19:01:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-20T01:04:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-10T14:55:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-13T21:34:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-27T14:39:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T12:08:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-01T18:53:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T07:08:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T08:50:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T01:07:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T16:42:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T03:46:00",
-                    "done": false
-                  },
                   {
                     "user": "patient_one75",
                     "goAt": "2026-01-16T20:05:00",
@@ -4256,15 +4245,15 @@
           "seen": {
             "referrals": {
               "Inkwell": {
-                "told": 20,
+                "told": 5,
                 "tags": [
                   {
-                    "at": "2026-01-01T09:00:00",
+                    "at": "2026-01-02T09:00:00",
                     "outlet": "Fansite",
                     "item": null,
                     "project": "Harbor Walk",
-                    "views0": 0,
-                    "seen": 15
+                    "views0": 307,
+                    "seen": 0
                   },
                   {
                     "at": "2026-01-02T09:00:00",
@@ -4308,81 +4297,6 @@
                   }
                 ],
                 "leads": [
-                  {
-                    "user": null,
-                    "goAt": "2026-02-04T10:20:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-23T12:25:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-25T18:38:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-08T19:01:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-20T01:04:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-10T14:55:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-13T21:34:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-27T14:39:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T12:08:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-01T18:53:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T07:08:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T08:50:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T01:07:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T16:42:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T03:46:00",
-                    "done": false
-                  },
                   {
                     "user": "patient_one75",
                     "goAt": "2026-01-16T20:05:00",
@@ -4507,15 +4421,15 @@
           "seen": {
             "referrals": {
               "Inkwell": {
-                "told": 20,
+                "told": 5,
                 "tags": [
                   {
-                    "at": "2026-01-01T09:00:00",
+                    "at": "2026-01-02T09:00:00",
                     "outlet": "Fansite",
                     "item": null,
                     "project": "Harbor Walk",
-                    "views0": 0,
-                    "seen": 15
+                    "views0": 307,
+                    "seen": 0
                   },
                   {
                     "at": "2026-01-02T09:00:00",
@@ -4559,81 +4473,6 @@
                   }
                 ],
                 "leads": [
-                  {
-                    "user": null,
-                    "goAt": "2026-02-04T10:20:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-23T12:25:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-25T18:38:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-08T19:01:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-20T01:04:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-10T14:55:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-13T21:34:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-27T14:39:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T12:08:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-01T18:53:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T07:08:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T08:50:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T01:07:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T16:42:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T03:46:00",
-                    "done": false
-                  },
                   {
                     "user": "patient_one75",
                     "goAt": "2026-01-16T20:05:00",
@@ -4773,15 +4612,15 @@
           "seen": {
             "referrals": {
               "Inkwell": {
-                "told": 46,
+                "told": 31,
                 "tags": [
                   {
-                    "at": "2026-01-01T09:00:00",
+                    "at": "2026-01-02T09:00:00",
                     "outlet": "Fansite",
                     "item": null,
                     "project": "Harbor Walk",
-                    "views0": 0,
-                    "seen": 41
+                    "views0": 307,
+                    "seen": 26
                   },
                   {
                     "at": "2026-01-02T09:00:00",
@@ -4826,81 +4665,6 @@
                 ],
                 "leads": [
                   {
-                    "user": null,
-                    "goAt": "2026-02-04T10:20:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-23T12:25:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-25T18:38:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-08T19:01:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-20T01:04:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-10T14:55:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-13T21:34:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-27T14:39:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T12:08:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-01T18:53:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T07:08:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T08:50:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T01:07:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T16:42:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T03:46:00",
-                    "done": false
-                  },
-                  {
                     "user": "patient_one75",
                     "goAt": "2026-01-16T20:05:00",
                     "done": true
@@ -4924,6 +4688,81 @@
                     "user": "minty",
                     "goAt": "2026-01-10T06:28:00",
                     "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-24T10:20:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-12T12:25:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-14T18:38:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-28T19:01:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-09T01:04:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-03-02T14:55:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-02T21:34:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-16T14:39:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-17T12:08:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-21T18:53:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-05T07:08:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-10T08:50:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-10T01:07:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-05T16:42:00",
+                    "done": false
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-17T03:46:00",
+                    "done": false
                   },
                   {
                     "user": null,
@@ -4978,81 +4817,6 @@
                   {
                     "user": null,
                     "goAt": "2026-02-24T02:00:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-02T15:58:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-07T01:33:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-24T04:44:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-11T18:35:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-01T04:11:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-29T11:14:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-02T17:36:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-27T02:26:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-05T14:59:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-16T02:33:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-17T06:58:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-14T06:55:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-31T16:46:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-05T00:15:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-03T22:43:00",
                     "done": false
                   }
                 ]
@@ -5120,19 +4884,12 @@
                     "pct": 20
                   }
                 ],
-                "referrals": 9,
+                "referrals": 3,
                 "perks": [
                   {
                     "at": 1,
                     "text": "a free touch-up",
                     "pct": 100,
-                    "uses": 1,
-                    "unlocked": "2026-01-22T09:00:00"
-                  },
-                  {
-                    "at": 4,
-                    "text": "20% off the next piece",
-                    "pct": 20,
                     "uses": 1,
                     "unlocked": "2026-01-22T09:00:00"
                   }
@@ -5180,13 +4937,6 @@
                 "from": "Mara (Inkwell)",
                 "to": "Sam",
                 "text": "Hey, 1 people have booked with me now saying they saw my work on you in your videos. Thank you 🖤 So a free touch-up is yours, just mention it next time you come in.",
-                "at": "2026-01-22T09:00:00",
-                "read": false
-              },
-              {
-                "from": "Mara (Inkwell)",
-                "to": "Sam",
-                "text": "Hey, 4 people have booked with me now saying they saw my work on you in your videos. Thank you 🖤 So 20% off the next piece is yours, just mention it next time you come in.",
                 "at": "2026-01-22T09:00:00",
                 "read": false
               }
@@ -6343,15 +6093,15 @@
           "seen": {
             "referrals": {
               "Inkwell": {
-                "told": 46,
+                "told": 31,
                 "tags": [
                   {
-                    "at": "2026-01-01T09:00:00",
+                    "at": "2026-01-02T09:00:00",
                     "outlet": "Fansite",
                     "item": null,
                     "project": "Harbor Walk",
-                    "views0": 0,
-                    "seen": 41
+                    "views0": 307,
+                    "seen": 26
                   },
                   {
                     "at": "2026-01-02T09:00:00",
@@ -6396,81 +6146,6 @@
                 ],
                 "leads": [
                   {
-                    "user": null,
-                    "goAt": "2026-02-04T10:20:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-23T12:25:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-25T18:38:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-08T19:01:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-20T01:04:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-10T14:55:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-13T21:34:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-27T14:39:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T12:08:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-01T18:53:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T07:08:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T08:50:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-21T01:07:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-16T16:42:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-28T03:46:00",
-                    "done": true
-                  },
-                  {
                     "user": "patient_one75",
                     "goAt": "2026-01-16T20:05:00",
                     "done": true
@@ -6493,6 +6168,81 @@
                   {
                     "user": "minty",
                     "goAt": "2026-01-10T06:28:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-24T10:20:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-12T12:25:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-14T18:38:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-28T19:01:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-09T01:04:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-03-02T14:55:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-02T21:34:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-16T14:39:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-17T12:08:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-21T18:53:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-05T07:08:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-10T08:50:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-10T01:07:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-05T16:42:00",
+                    "done": true
+                  },
+                  {
+                    "user": null,
+                    "goAt": "2026-02-17T03:46:00",
                     "done": true
                   },
                   {
@@ -6549,81 +6299,6 @@
                     "user": null,
                     "goAt": "2026-02-24T02:00:00",
                     "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-02T15:58:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-07T01:33:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-24T04:44:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-11T18:35:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-01T04:11:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-29T11:14:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-02T17:36:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-27T02:26:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-05T14:59:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-16T02:33:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-17T06:58:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-02-14T06:55:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-01-31T16:46:00",
-                    "done": true
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-05T00:15:00",
-                    "done": false
-                  },
-                  {
-                    "user": null,
-                    "goAt": "2026-03-03T22:43:00",
-                    "done": false
                   }
                 ]
               },
@@ -6690,7 +6365,7 @@
                     "pct": 20
                   }
                 ],
-                "referrals": 43,
+                "referrals": 30,
                 "perks": [
                   {
                     "at": 1,
@@ -6704,7 +6379,7 @@
                     "text": "20% off the next piece",
                     "pct": 20,
                     "uses": 1,
-                    "unlocked": "2026-01-22T09:00:00"
+                    "unlocked": "2026-03-03T09:00:00"
                   }
                 ],
                 "bought": []
@@ -6757,7 +6432,7 @@
                 "from": "Mara (Inkwell)",
                 "to": "Sam",
                 "text": "Hey, 4 people have booked with me now saying they saw my work on you in your videos. Thank you 🖤 So 20% off the next piece is yours, just mention it next time you come in.",
-                "at": "2026-01-22T09:00:00",
+                "at": "2026-03-03T09:00:00",
                 "read": false
               }
             ],

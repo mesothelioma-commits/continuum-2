@@ -1471,6 +1471,29 @@
         },
         {
           "legacy": {
+            "op": "clock.advance",
+            "minutes": 1440
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1440
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "comments come in; the release has been watched",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
             "op": "business.tag",
             "business": "Inkwell",
             "project": "Harbor Walk"
@@ -1487,7 +1510,7 @@
             }
           ],
           "role": "model",
-          "note": "named on the release",
+          "note": "named on the release: only views from now on count",
           "expect": "ok",
           "observe": [
             "referrals",
@@ -1515,28 +1538,6 @@
           ],
           "role": "model",
           "expect": "refused"
-        },
-        {
-          "legacy": {
-            "op": "clock.advance",
-            "minutes": 1440
-          },
-          "src": "user",
-          "v2": [
-            {
-              "kind": "clock.advance",
-              "schema": 1,
-              "payload": {
-                "minutes": 1440
-              }
-            }
-          ],
-          "role": "owner",
-          "note": "comments come in",
-          "expect": "ok",
-          "observe": [
-            "outlets"
-          ]
         },
         {
           "legacy": {
