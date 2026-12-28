@@ -256,6 +256,7 @@ MAP = {
     'live.end': ('media@1.0.0', 'media.liveEnd', 'yes', 'platforms'),
     'post.plan': ('media@1.0.0', 'media.schedule', 'no', 'postplan'),
     'post.bank': ('media@1.0.0', 'media.bank', 'no', 'postplan'),
+    'autopilot.set': ('media@1.0.0', 'media.autopilot', 'no', 'autopilot'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -315,6 +316,7 @@ REDESIGNED = {
     'travel': 'a vehicle\'s fuel, odometer and wear go through gear 1.1.0 (gear.drive); a part\'s failure draw is keyed on the destination\'s name as v1 made place ids',
     'encounter.config': 'the roll after each turn is encounter.pass (the engine\'s); a visit\'s key names the venue as v1 made place ids; ids are the engine\'s',
     'outlet.set': 'no settle hour is "" (v1: null); ids are the engine\'s',
+    'autopilot.set': 'a queue item\'s ops are kept as given, to run as v2 operations when the item goes through (the writer that fills and runs the queue is a follow-up)',
     'fan.person': 'the handle is linked to the person in media (fans.people) only; v1 also wrote a fan field on the character',
     'request.deliver': 'a meetup is paid in person through money.credit (shared out by the income split, as v1); the to-dos and plans for the work close through story.update and schedule.update',
     'ad.run': 'an ad is paid by a money.post proposal from the paying account; the balance is checked first, as v1 did',

@@ -1121,4 +1121,30 @@ postplan_ = [
     ]},
 ]
 family('postplan', ['post.plan', 'post.bank'], postplan_)
+
+AP = ['autopilot']
+QOPS = [{'op': 'tube.stop'}]
+autopilot_ = [
+    {'name': 'settings and records', 'steps': [
+        place('Home'), cadd('Sam', location='Home', player=True), cadd('Robin', location='Home'),
+        M('autopilot.set', 'media.autopilot', src='model', on=True, expect='refused'),
+        M('autopilot.set', 'media.autopilot', on=True, parts={'calls': 'ask', 'replies': False, 'promos': True, 'meetups': True}, maxCents=20000, voice='Robin', adId='boost', expect='ok', observe=AP),
+        M('autopilot.set', 'media.autopilot', parts={'meetups': 'auto'}, expect='refused'),
+        M('autopilot.set', 'media.autopilot', parts={'dancing': 'auto'}, expect='refused'),
+        M('autopilot.set', 'media.autopilot', parts='all', expect='refused'),
+        M('autopilot.set', 'media.autopilot', maxCents=-5, expect='refused'),
+        M('autopilot.set', 'media.autopilot', voice='Nobody', expect='refused'),
+        M('autopilot.set', 'media.autopilot', queue=[{'key': 'reply:c1', 'part': 'replies'}], expect='refused'),
+        M('autopilot.set', 'media.autopilot', queue=[{'key': 'deal:d1', 'part': 'deals', 'ops': [], 'choices': [{'label': 'Yes'}]}], expect='refused'),
+        M('autopilot.set', 'media.autopilot', queue=[{'key': 'reply:c1', 'part': 'replies', 'text': 'Answer two comments', 'ops': QOPS, 'tally': {'comments': 2}},
+                                                    {'key': 'deal:d1', 'part': 'deals', 'text': 'A sponsor offer', 'ops': [], 'ask': True, 'choices': [{'label': 'Yes', 'ops': QOPS}, {'label': 'No', 'ops': [], 'did': 'said no'}]},
+                                                    {'key': 'reply:c1', 'part': 'replies', 'ops': []}], expect='ok', observe=AP),
+        adv(30, expect='ok'),
+        M('autopilot.set', 'media.autopilot', drop='reply:c1', log='answered two comments', tally={'comments': 2, 'bogus': 4, 'earned': 'x'}, replied=True, expect='ok', observe=AP),
+        M('autopilot.set', 'media.autopilot', paused=True, promoted='p1', mentioned=True, drop=['deal:d1', 'other'], voice='', expect='ok', observe=AP),
+        M('autopilot.set', 'media.autopilot', on=False, paused=False, expect='ok', observe=AP),
+        M('autopilot.set', 'media.autopilot', on=True, expect='ok', observe=AP, note='a new since'),
+    ]},
+]
+family('autopilot', ['autopilot.set'], autopilot_)
 print('ok people')

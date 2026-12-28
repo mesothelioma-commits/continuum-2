@@ -86,6 +86,7 @@ export const Kit = z.strictObject({ role: z.enum(['camera', 'audio', 'light']), 
 export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), projects: z.record(z.string(), Project), media: z.record(z.string(), Media), kit: z.record(z.string(), Kit), cameras: z.record(z.string(), Camera), socials: z.record(z.string(), Social), live: Live.nullable(), fanSeq: z.number().int().optional(),
     postPlans: z.record(z.string(), z.strictObject({ outlet: z.string(), perWeek: z.number().int(), days: z.array(z.string()), time: z.string(), cast: z.array(z.string()), access: z.string().nullable(), at: Time })),
     postBanks: z.record(z.string(), z.array(z.string())),
+    autopilot: z.record(z.string(), z.unknown()).optional(),
     platformDefs: z.record(z.string(), z.record(z.string(), z.unknown())), platformConfig: z.strictObject({ speed: z.number(), fees: z.number(), fans: z.number() }).optional(),
     browsing: z.strictObject({ outlet: z.string(), search: z.string(), page: z.number().int(), at: Time, who: z.array(z.string()) }).nullable(),
     watching: z.strictObject({ outlet: z.string(), video: z.record(z.string(), z.unknown()), who: z.array(z.string()), since: Time, until: Time }).nullable() });

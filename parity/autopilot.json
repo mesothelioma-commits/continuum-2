@@ -1,0 +1,550 @@
+{
+  "family": "autopilot",
+  "ops": [
+    "autopilot.set"
+  ],
+  "scenarios": [
+    {
+      "name": "settings and records",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "on": true,
+            "parts": {
+              "calls": "ask",
+              "replies": false,
+              "promos": true,
+              "meetups": true
+            },
+            "maxCents": 20000,
+            "voice": "Robin",
+            "adId": "boost"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "on": true,
+                "parts": {
+                  "calls": "ask",
+                  "replies": false,
+                  "promos": true,
+                  "meetups": true
+                },
+                "maxCents": 20000,
+                "voice": "Robin",
+                "adId": "boost"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "autopilot"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "parts": {
+              "meetups": "auto"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "parts": {
+                  "meetups": "auto"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "parts": {
+              "dancing": "auto"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "parts": {
+                  "dancing": "auto"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "parts": "all"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "parts": "all"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "maxCents": -5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "maxCents": -5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "voice": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "voice": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "queue": [
+              {
+                "key": "reply:c1",
+                "part": "replies"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "queue": [
+                  {
+                    "key": "reply:c1",
+                    "part": "replies"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "queue": [
+              {
+                "key": "deal:d1",
+                "part": "deals",
+                "ops": [],
+                "choices": [
+                  {
+                    "label": "Yes"
+                  }
+                ]
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "queue": [
+                  {
+                    "key": "deal:d1",
+                    "part": "deals",
+                    "ops": [],
+                    "choices": [
+                      {
+                        "label": "Yes"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "queue": [
+              {
+                "key": "reply:c1",
+                "part": "replies",
+                "text": "Answer two comments",
+                "ops": [
+                  {
+                    "op": "tube.stop"
+                  }
+                ],
+                "tally": {
+                  "comments": 2
+                }
+              },
+              {
+                "key": "deal:d1",
+                "part": "deals",
+                "text": "A sponsor offer",
+                "ops": [],
+                "ask": true,
+                "choices": [
+                  {
+                    "label": "Yes",
+                    "ops": [
+                      {
+                        "op": "tube.stop"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "No",
+                    "ops": [],
+                    "did": "said no"
+                  }
+                ]
+              },
+              {
+                "key": "reply:c1",
+                "part": "replies",
+                "ops": []
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "queue": [
+                  {
+                    "key": "reply:c1",
+                    "part": "replies",
+                    "text": "Answer two comments",
+                    "ops": [
+                      {
+                        "op": "tube.stop"
+                      }
+                    ],
+                    "tally": {
+                      "comments": 2
+                    }
+                  },
+                  {
+                    "key": "deal:d1",
+                    "part": "deals",
+                    "text": "A sponsor offer",
+                    "ops": [],
+                    "ask": true,
+                    "choices": [
+                      {
+                        "label": "Yes",
+                        "ops": [
+                          {
+                            "op": "tube.stop"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "No",
+                        "ops": [],
+                        "did": "said no"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "reply:c1",
+                    "part": "replies",
+                    "ops": []
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "autopilot"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "drop": "reply:c1",
+            "log": "answered two comments",
+            "tally": {
+              "comments": 2,
+              "bogus": 4,
+              "earned": "x"
+            },
+            "replied": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "drop": "reply:c1",
+                "log": "answered two comments",
+                "tally": {
+                  "comments": 2,
+                  "bogus": 4,
+                  "earned": "x"
+                },
+                "replied": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "autopilot"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "paused": true,
+            "promoted": "p1",
+            "mentioned": true,
+            "drop": [
+              "deal:d1",
+              "other"
+            ],
+            "voice": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "paused": true,
+                "promoted": "p1",
+                "mentioned": true,
+                "drop": [
+                  "deal:d1",
+                  "other"
+                ],
+                "voice": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "autopilot"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "on": false,
+            "paused": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "on": false,
+                "paused": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "autopilot"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "autopilot.set",
+            "on": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.autopilot",
+              "schema": 1,
+              "payload": {
+                "on": true
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a new since",
+          "expect": "ok",
+          "observe": [
+            "autopilot"
+          ]
+        }
+      ]
+    }
+  ]
+}

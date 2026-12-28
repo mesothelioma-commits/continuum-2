@@ -254,6 +254,7 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             return { plans: Object.fromEntries(Object.values(st['postPlans'] as Record<string, any>).map(p => [on(p.outlet), { ...p, outlet: on(p.outlet), cast: p.cast.map(aname) }]).sort()),
                 banks: Object.fromEntries(Object.entries(st['postBanks'] as Record<string, string[]>).map(([k, v]) => [on(k), v.map(pt)]).sort()) };
         },
+        autopilot: () => { const a = r.select<Record<string, any>>('media', 'state')['autopilot']; return a ? { ...a, ...(a.voice ? { voice: aname(a.voice) } : {}) } : null; },
         screen: () => {
             const st = r.select<Record<string, any>>('media', 'state');
             const on = (x: any) => (x ? { ...x, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === x.outlet)?.name ?? `?${x.outlet}`, who: x.who.map(aname) } : null);

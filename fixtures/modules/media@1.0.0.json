@@ -5744,6 +5744,109 @@
       }
     },
     {
+      "name": "autopilot on, calls by asking",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.autopilot",
+          "schema": 1,
+          "payload": {
+            "on": true,
+            "parts": {
+              "calls": "ask"
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "autopilot": {
+                "since": "2026-01-01T09:00:00",
+                "on": true,
+                "parts": {
+                  "calls": "ask"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null,
+            "postPlans": {},
+            "postBanks": {},
+            "autopilot": {
+              "since": "2026-01-01T09:00:00",
+              "on": true,
+              "parts": {
+                "calls": "ask"
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "meetups are never automatic",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.autopilot",
+          "schema": 1,
+          "payload": {
+            "parts": {
+              "meetups": "auto"
+            }
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
       "name": "only the engine passes time",
       "role": "owner",
       "setup": [],

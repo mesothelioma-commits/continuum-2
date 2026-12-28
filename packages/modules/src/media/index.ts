@@ -19,6 +19,7 @@ import { FAN_OPS } from './fans.ts';
 import { TUBE, tubePass } from './tube.ts';
 import { PLATFORMS } from './platforms.ts';
 import { POSTPLAN, postBusy, runBank } from './postplan.ts';
+import { AUTOPILOT } from './autopilot.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
@@ -99,6 +100,8 @@ export const media: ModuleDef<State> = {
         'media.watchStop': cmd('They stop watching, or close the site.', [], TUBE['tube.stop']),
         'media.schedule': cmd('By hand: how many videos a week go up on a channel (perWeek, 0 for none), on which days (mon…sun), by what time (HH:MM), with whom (cast), with what access.', ['outlet', 'perWeek', 'days', 'time', 'cast', 'access'], POSTPLAN['post.plan'], HAND),
         'media.bank': cmd('By hand or Skip ahead: a finished video kept back for the posting schedule (remove: taken out); at each posting time still to do, the first goes up by itself.', ['outlet', 'project', 'remove'], POSTPLAN['post.bank'], HAND),
+        'media.autopilot': cmd('The phone: the fan page\'s autopilot (on, paused; parts: replies, requests, bigRequests, calls, meetups, promos, ads, deals, bills as auto, ask or off; maxCents; adId; voice) and its records (queue, drop, log, tally, replied, mentioned, promoted).',
+            ['on', 'paused', 'parts', 'maxCents', 'adId', 'voice', 'queue', 'drop', 'promoted', 'replied', 'mentioned', 'tally', 'log'], AUTOPILOT['autopilot.set'], HAND),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
             plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); runBank(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
@@ -177,6 +180,8 @@ export const media: ModuleDef<State> = {
         { name: 'three a week', setup: [op('actor.create', { name: 'Sam' }), op('media.outlet', { name: 'Fansite' })], ops: [op('media.schedule', { outlet: 'Fansite', perWeek: 3, cast: ['Sam'] })], expect: 'ok' },
         { name: 'two days for three videos', setup: [op('actor.create', { name: 'Sam' }), op('media.outlet', { name: 'Fansite' })], ops: [op('media.schedule', { outlet: 'Fansite', perWeek: 3, days: ['mon', 'fri'], cast: ['Sam'] })], expect: 'refused' },
         { name: 'filmed ahead', setup: [op('media.outlet', { name: 'Fansite' }), op('media.project', { title: 'Morning' })], ops: [op('media.bank', { outlet: 'Fansite', project: 'Morning' })], expect: 'ok' },
+        { name: 'autopilot on, calls by asking', ops: [op('media.autopilot', { on: true, parts: { calls: 'ask' } })], expect: 'ok' },
+        { name: 'meetups are never automatic', ops: [op('media.autopilot', { parts: { meetups: 'auto' } })], expect: 'refused' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

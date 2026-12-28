@@ -1,0 +1,320 @@
+{
+  "family": "autopilot",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "ef3f60f6a9149fc6",
+  "recorded": [
+    {
+      "name": "settings and records",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"autopilot.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "autopilot": {
+              "since": "2026-01-01T09:00:00",
+              "on": true,
+              "parts": {
+                "calls": "ask",
+                "replies": "off",
+                "promos": "auto",
+                "meetups": "ask"
+              },
+              "maxCents": 20000,
+              "adId": "boost",
+              "voice": "Robin"
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "meetups can be ask, off"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No autopilot part \"dancing\": replies, requests, bigRequests, calls, meetups, promos, ads, deals, bills"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "parts must be an object, e.g. {\"calls\": \"ask\"}"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "maxCents must be 0 or more"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A queue item needs key, part and ops"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "choices: [{ label, ops, did? }]"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "autopilot": {
+              "since": "2026-01-01T09:00:00",
+              "on": true,
+              "parts": {
+                "calls": "ask",
+                "replies": "off",
+                "promos": "auto",
+                "meetups": "ask"
+              },
+              "maxCents": 20000,
+              "adId": "boost",
+              "voice": "Robin",
+              "queue": [
+                {
+                  "id": "reply:c1",
+                  "part": "replies",
+                  "text": "Answer two comments",
+                  "ops": [
+                    {
+                      "op": "tube.stop"
+                    }
+                  ],
+                  "ask": false,
+                  "at": "2026-01-01T11:00:00",
+                  "added": "2026-01-01T09:00:00",
+                  "tally": {
+                    "comments": 2
+                  }
+                },
+                {
+                  "id": "deal:d1",
+                  "part": "deals",
+                  "text": "A sponsor offer",
+                  "ops": [],
+                  "ask": true,
+                  "choices": [
+                    {
+                      "label": "Yes",
+                      "did": "Yes",
+                      "ops": [
+                        {
+                          "op": "tube.stop"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "No",
+                      "did": "said no",
+                      "ops": []
+                    }
+                  ],
+                  "at": null,
+                  "added": "2026-01-01T09:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "autopilot": {
+              "since": "2026-01-01T09:00:00",
+              "on": true,
+              "parts": {
+                "calls": "ask",
+                "replies": "off",
+                "promos": "auto",
+                "meetups": "ask"
+              },
+              "maxCents": 20000,
+              "adId": "boost",
+              "voice": "Robin",
+              "queue": [
+                {
+                  "id": "deal:d1",
+                  "part": "deals",
+                  "text": "A sponsor offer",
+                  "ops": [],
+                  "ask": true,
+                  "choices": [
+                    {
+                      "label": "Yes",
+                      "did": "Yes",
+                      "ops": [
+                        {
+                          "op": "tube.stop"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "No",
+                      "did": "said no",
+                      "ops": []
+                    }
+                  ],
+                  "at": null,
+                  "added": "2026-01-01T09:00:00"
+                }
+              ],
+              "done": [
+                "reply:c1"
+              ],
+              "repliedAt": "2026-01-01T09:30:00",
+              "days": {
+                "2026-01-01": {
+                  "comments": 2
+                }
+              },
+              "log": [
+                {
+                  "at": "2026-01-01T09:30:00",
+                  "text": "answered two comments"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "autopilot": {
+              "since": "2026-01-01T09:00:00",
+              "on": true,
+              "parts": {
+                "calls": "ask",
+                "replies": "off",
+                "promos": "auto",
+                "meetups": "ask"
+              },
+              "maxCents": 20000,
+              "adId": "boost",
+              "voice": null,
+              "queue": [],
+              "done": [
+                "reply:c1",
+                "deal:d1",
+                "other",
+                "promo:p1"
+              ],
+              "repliedAt": "2026-01-01T09:30:00",
+              "days": {
+                "2026-01-01": {
+                  "comments": 2
+                }
+              },
+              "log": [
+                {
+                  "at": "2026-01-01T09:30:00",
+                  "text": "answered two comments"
+                }
+              ],
+              "paused": true,
+              "mentioned": "2026-01-01"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "autopilot": {
+              "since": "2026-01-01T09:00:00",
+              "on": false,
+              "parts": {
+                "calls": "ask",
+                "replies": "off",
+                "promos": "auto",
+                "meetups": "ask"
+              },
+              "maxCents": 20000,
+              "adId": "boost",
+              "voice": null,
+              "queue": [],
+              "done": [
+                "reply:c1",
+                "deal:d1",
+                "other",
+                "promo:p1"
+              ],
+              "repliedAt": "2026-01-01T09:30:00",
+              "days": {
+                "2026-01-01": {
+                  "comments": 2
+                }
+              },
+              "log": [
+                {
+                  "at": "2026-01-01T09:30:00",
+                  "text": "answered two comments"
+                }
+              ],
+              "paused": false,
+              "mentioned": "2026-01-01"
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "autopilot": {
+              "since": "2026-01-01T09:30:00",
+              "on": true,
+              "parts": {
+                "calls": "ask",
+                "replies": "off",
+                "promos": "auto",
+                "meetups": "ask"
+              },
+              "maxCents": 20000,
+              "adId": "boost",
+              "voice": null,
+              "queue": [],
+              "done": [
+                "reply:c1",
+                "deal:d1",
+                "other",
+                "promo:p1"
+              ],
+              "repliedAt": "2026-01-01T09:30:00",
+              "days": {
+                "2026-01-01": {
+                  "comments": 2
+                }
+              },
+              "log": [
+                {
+                  "at": "2026-01-01T09:30:00",
+                  "text": "answered two comments"
+                }
+              ],
+              "paused": false,
+              "mentioned": "2026-01-01"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
