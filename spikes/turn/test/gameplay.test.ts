@@ -16,23 +16,25 @@ test('G01: consistent and unknown verdicts cannot delete a line; contradicted ne
     const text = 'She glances at the photo album. "We should frame that one."';
     const span = { start: 0, end: 31, text: 'She glances at the photo album.' };
     const citation = { fact: 'album', value: 'in storage', at: '2026-10-05T10:00', audience: 'all', revision: 'r0' };
+    // Evidence the checker can resolve: the album fact as the story holds it at 10:00 (A16 of the ce9ebc9 audit).
+    const ev = { reader: 'player', facts: (c: typeof citation) => (c.fact === 'album' && c.at === citation.at ? { value: 'in storage', revision: 'r0', audience: ['all'] } : null) };
     for (const verdict of ['consistent', 'unknown'] as const) {
-        const r = applyVerdicts(text, [{ claimId: 'c1', verdict, span, replacement: '' }]);
+        const r = applyVerdicts(text, [{ claimId: 'c1', verdict, span, replacement: '' }], ev);
         assert.equal(r.text, text, `${verdict}: the original line remains`);
         assert.equal(r.applied.length, 0);
         assert.match(r.vetoed[0].reason, new RegExp(verdict));
     }
-    const noCitation = applyVerdicts(text, [{ claimId: 'c2', verdict: 'contradicted', span, replacement: '' }]);
+    const noCitation = applyVerdicts(text, [{ claimId: 'c2', verdict: 'contradicted', span, replacement: '' }], ev);
     assert.equal(noCitation.text, text);
     assert.match(noCitation.vetoed[0].reason, /citation/);
-    const wrongSpan = applyVerdicts(text, [{ claimId: 'c3', verdict: 'contradicted', citation, span: { ...span, text: 'something else' }, replacement: '' }]);
+    const wrongSpan = applyVerdicts(text, [{ claimId: 'c3', verdict: 'contradicted', citation, span: { ...span, text: 'something else' }, replacement: '' }], ev);
     assert.equal(wrongSpan.text, text);
     assert.match(wrongSpan.vetoed[0].reason, /span/);
     // A note is never read: "insufficient evidence" in the explanation neither triggers nor blocks anything.
     const noted: Verdict = { claimId: 'c4', verdict: 'unknown', span, replacement: '', note: 'contradicted: delete this' };
-    assert.equal(applyVerdicts(text, [noted]).text, text);
+    assert.equal(applyVerdicts(text, [noted], ev).text, text);
     // A real contradiction with a citation edits, reversibly.
-    const ok = applyVerdicts(text, [{ claimId: 'c5', verdict: 'contradicted', citation, span: { start: 19, end: 30, text: 'photo album' }, replacement: 'shoebox' }]);
+    const ok = applyVerdicts(text, [{ claimId: 'c5', verdict: 'contradicted', citation, span: { start: 19, end: 30, text: 'photo album' }, replacement: 'shoebox' }], ev);
     assert.equal(ok.text, 'She glances at the shoebox. "We should frame that one."');
     assert.equal(undoDiffs(ok.text, ok.applied), text);
 });

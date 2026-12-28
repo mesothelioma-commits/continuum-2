@@ -1094,6 +1094,74 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - draw a district and a street → ok
 - a district needs three points → invalid
 
+## place 1.3.0
+
+Places inside places, with a sort, seats, arm's reach and doors; which place each actor is in; the city map. A name is unique within its parent; a path ("South/Kitchen") names one.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: `{"type":"object","properties":{"arrivalPlace":{"type":"string","minLength":1,"maxLength":120}},"additionalProperties":false}`, default `{}`
+- Model sees: places.id, places.name, places.kind, places.parent, places.sort, places.seats, at, doors.id, doors.a, doors.b, doors.name, doors.kind, doors.state
+- Selectors: exists, get, all, placeOf, here, find, up, within, relation, doorOn, doors, map, pathOf
+- Migration from the previous version: Up: the places as they are (1.2.0 names are unique across the map, so unique in each parent too). Down: refused while two places share a name, which 1.2.0 does not allow.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `place.create` | 2 | owner, system, model | Add a place: a name no other place in the same parent has, and optionally the place it is in, its sort (room, apartment, city…), a description, seats, the places within arm's reach of it, and whether the player has yet to find it. |
+| `place.update` | 1 | owner, system, model | Change a place: name, kind, sort, description, the place it is in (never inside itself; empty: none), seats (empty: not set), reach, hidden. |
+| `place.remove` | 1 | owner, system | Remove a place nobody is in. The places in it move up to its parent; its doors go with it. |
+| `place.move` | 1 | owner, player, system, model | Move an actor to a place. A model cannot walk someone through a locked door or a window. |
+| `place.door` | 1 | owner, system, model | The door (or window, archway, gate, hatch) between two places: made when there is none, changed when there is, or removed. A model may open, shut or lock a door that exists, nothing more. |
+| `place.map` | 1 | owner, system | The city map: district outlines (by place), streets and traffic, in fictional coordinates. Each part given replaces that part. |
+
+- `place.create` payload: `{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":"string","minLength":1,"maxLength":120},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"seats":{"anyOf":[{"type":"integer","minimum":0,"maximum":50},{"type":"string","const":""}]},"reach":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"hidden":{"type":"boolean"}},"required":["name"],"additionalProperties":false}`
+- `place.update` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"seats":{"anyOf":[{"type":"integer","minimum":0,"maximum":50},{"type":"string","const":""}]},"reach":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"hidden":{"type":"boolean"}},"required":["place"],"additionalProperties":false}`
+- `place.remove` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120}},"required":["place"],"additionalProperties":false}`
+- `place.move` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120}},"required":["actor","to"],"additionalProperties":false}`
+- `place.door` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"state":{"type":"string","enum":["open","closed","locked"]},"kind":{"type":"string","enum":["door","window","archway","gate","hatch"]},"name":{"type":"string","maxLength":80},"see":{"type":"string","enum":["clear","opaque"]},"sound":{"type":"string","enum":["open","muffled","blocks"]},"remove":{"type":"boolean","const":true}},"required":["place","to"],"additionalProperties":false}`
+- `place.map` payload: `{"type":"object","properties":{"districts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"minItems":3,"maxItems":64,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}}},"streets":{"maxItems":200,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":60},"path":{"maxItems":200,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"kind":{"type":"string","enum":["street","avenue","alley","highway","path"]}},"required":["path"],"additionalProperties":false}},"traffic":{"type":"string","enum":["light","normal","heavy"]}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `place.created` | A place exists. |
+| `place.changed` | A place is now as given. |
+| `place.removed` | A place is gone: the places in it move up to its parent, and its doors and district outline go with it. |
+| `place.entered` | An actor is now in a place. |
+| `place.door_set` | A door is now as given. |
+| `place.door_removed` | A door is gone. |
+| `place.mapped` | The city map is now as given. |
+
+- `place.created` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":["string","null"]},"sort":{"type":"string"},"detail":{"type":"string"},"seats":{"type":"integer","minimum":0,"maximum":50},"reach":{"type":"array","items":{"type":"string"}},"hidden":{"type":"boolean","const":true}},"required":["id","name","kind","parent","sort","detail"],"additionalProperties":false}`
+- `place.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":["string","null"]},"sort":{"type":"string"},"detail":{"type":"string"},"seats":{"type":"integer","minimum":0,"maximum":50},"reach":{"type":"array","items":{"type":"string"}},"hidden":{"type":"boolean","const":true}},"required":["id","name","kind","parent","sort","detail"],"additionalProperties":false}`
+- `place.removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `place.entered` data: `{"type":"object","properties":{"actor":{"type":"string"},"place":{"type":"string"},"from":{"type":["string","null"]}},"required":["actor","place","from"],"additionalProperties":false}`
+- `place.door_set` data: `{"type":"object","properties":{"id":{"type":"string"},"a":{"type":"string"},"b":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["door","window","archway","gate","hatch"]},"state":{"type":"string","enum":["open","closed","locked"]},"see":{"type":"string","enum":["clear","opaque"]},"sound":{"type":"string","enum":["open","muffled","blocks"]}},"required":["id","a","b","name","kind","state","see","sound"],"additionalProperties":false}`
+- `place.door_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `place.mapped` data: `{"type":"object","properties":{"districts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}}},"streets":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"path":{"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"kind":{"type":"string"}},"required":["name","path","kind"],"additionalProperties":false}},"traffic":{"type":"string","enum":["light","normal","heavy"]}},"required":["districts","streets"],"additionalProperties":false}`
+
+- Hook on `actor.created`: With the arrivalPlace setting, a new actor starts in that place.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a bedroom in a flat → ok
+- two places in one parent cannot share a name → refused
+- a flat cannot go inside its own room → refused
+- a sofa that seats three, within reach of the coffee table → ok
+- remove a place nobody is in → ok
+- not while someone is there → refused
+- walk into the kitchen → ok
+- a bedroom door, then locked → ok
+- a model cannot add a door → refused
+- an archway has nothing to shut → refused
+- draw a district and a street → ok
+- a district needs three points → invalid
+- a kitchen in each of two houses → ok
+- two kitchens in one house cannot share a name → refused
+- a path names one of two kitchens → ok
+- a name two places share asks which → ambiguous
+
 ## posture 1.0.0
 
 Pose, legs, facing and distance relative to someone in the same place, and the seat someone is on (checked against how many it seats).

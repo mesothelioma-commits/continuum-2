@@ -80,7 +80,7 @@ test('fresh boot: an empty data folder, no AI secrets, no SillyTavern: ready, mi
         assert.deepEqual(await ready.json(), { status: 'ok', checks: { storage: { ok: true, detail: `schema version ${SCHEMA_VERSION}` } } });
         assert.equal((await fetch(`${b.base}/health/live`)).status, 200);
         const caps = await (await fetch(`${b.base}/api/v2/capabilities`)).text();
-        assert.deepEqual(JSON.parse(caps), { protocol: { major: 2, minor: 0 }, build: 'dev', providers: [] });
+        assert.deepEqual(JSON.parse(caps), { protocol: { major: 2, minor: 1, minMinor: 1 }, build: 'dev', providers: [] });
         assert.doesNotMatch(caps, /key|secret|token|password/i);
         const missing = await fetch(`${b.base}/api/v2/nothing`);
         assert.equal(missing.status, 404);
@@ -143,6 +143,10 @@ test('readiness reports storage trouble as 503, and an old page is told to reloa
     assert.equal(old.json().code, 'upgrade-required');
     const same = await app.inject({ url: '/api/v2/capabilities', headers: { 'x-cn2-protocol': '2.7' } });
     assert.equal(same.statusCode, 200);
+    // A 2.0 page cannot read heads that name their branch (ce9ebc9 audit A01): it is told to reload.
+    const before = await app.inject({ url: '/api/v2/capabilities', headers: { 'x-cn2-protocol': '2.0' } });
+    assert.equal(before.statusCode, 426);
+    assert.equal((await app.inject({ url: '/api/v2/capabilities', headers: { 'x-cn2-protocol': '2.1' } })).statusCode, 200);
     await app.close();
 });
 

@@ -3,6 +3,12 @@
 // city map. Each actor is in at most one place. How two places relate (same, near or apart) follows the legacy rules
 // (Continuum Next 0.99.160, src/state/space.js): a spot right in a room is that room; two rooms of one building are
 // near; places that share only a city are apart.
+//
+// Place 1.3.0 (ce9ebc9 audit A07, gameplay obligation G07): the same, except that a name is unique among the places in
+// one parent, not across the whole map, so two homes can each have a Kitchen. A place is named by its id, its name, or
+// a path of names ("South/Kitchen"); a name two places share is refused with each as a candidate, named by its path.
+// 1.2.0 keeps its rule for the histories recorded with it; updating migrates the places unchanged, and rolling back
+// is refused while two places share a name.
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx } from '@cn2/core';
 import { Ref, Text, findOne, no, op, same } from './shared.ts';
@@ -65,24 +71,53 @@ function doorOn(s: State, a: string, b: string): DoorRec | null {
     return null;
 }
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'door';
-const findPlace = (c: Ctx, ref: string, field: string) => findOne(c.state.places, ref, 'place', field);
-const nameTaken = (s: State, name: string, except?: string) => Object.values(s.places).some(p => p.id !== except && same(p.name, name));
+type Found = { id: string } | { refuse: ReturnType<typeof no>['refuse'] };
+type Rules = {
+    /** The place a reference names, or why not. */
+    find: (s: State, ref: string, field: string) => Found;
+    /** Another place (not `except`) already uses this name where a place in `parent` would go. */
+    taken: (s: State, name: string, parent: string | null, except?: string) => boolean;
+};
+/** A place's path of names from the outermost place in ("Bayside/Harbor View 804/Kitchen"). */
+export const pathOf = (s: State, id: string) => up(s, id).reverse().map(x => s.places[x]!.name).join('/');
+/** 1.2.0: names are unique across the map. */
+const GLOBAL: Rules = {
+    find: (s, ref, field) => findOne(s.places, ref, 'place', field),
+    taken: (s, name, _parent, except) => Object.values(s.places).some(p => p.id !== except && same(p.name, name)),
+};
+/** 1.3.0: names are unique among the places in one parent; a path of names picks one of several. */
+const SCOPED: Rules = {
+    find: (s, ref, field) => {
+        if (Object.hasOwn(s.places, ref)) return { id: ref };
+        const named = Object.values(s.places).filter(p => same(p.name, ref));
+        const parts = ref.split('/').map(x => x.trim()).filter(Boolean);
+        const hits = named.length || parts.length < 2 ? named : Object.values(s.places).filter(p => {
+            const chain = up(s, p.id);
+            return chain.length >= parts.length && parts.every((part, i) => same(s.places[chain[parts.length - 1 - i]!]!.name, part));
+        });
+        if (hits.length === 1) return { id: hits[0]!.id };
+        if (!hits.length) return { refuse: { code: 'not_found' as const, field, message: `no place called ${ref}` } };
+        const candidates = hits.map(h => ({ id: h.id, name: pathOf(s, h.id) })).sort((a, b) => a.name.localeCompare(b.name));
+        return { refuse: { code: 'ambiguous' as const, field, message: `${hits.length} places are called ${ref}: name one by its path (${candidates.map(x => x.name).join(', ')})`, candidates } };
+    },
+    taken: (s, name, parent, except) => Object.values(s.places).some(p => p.id !== except && p.parent === parent && same(p.name, name)),
+};
 
-function resolveAll(c: Ctx, refs: readonly string[], field: string): { ids: string[] } | { refuse: ReturnType<typeof no>['refuse'] } {
+function resolveAll(c: Ctx, rules: Rules, refs: readonly string[], field: string): { ids: string[] } | { refuse: ReturnType<typeof no>['refuse'] } {
     const ids: string[] = [];
-    for (const [i, r] of refs.entries()) { const f = findPlace(c, r, `${field}.${i}`); if ('refuse' in f) return f; ids.push(f.id); }
+    for (const [i, r] of refs.entries()) { const f = rules.find(c.state, r, `${field}.${i}`); if ('refuse' in f) return f; ids.push(f.id); }
     return { ids: [...new Set(ids)] };
 }
 
 const Extras = { seats: z.union([z.number().int().min(0).max(50), z.literal('')]).optional(), reach: z.array(Ref).max(20).optional(), hidden: z.boolean().optional() };
 type ExtrasIn = { seats?: number | ''; reach?: string[]; hidden?: boolean };
 /** Seats, reach and hidden, from a payload onto a record (legacy placeExtras). */
-function extras(c: Ctx, rec: PlaceRec, p: ExtrasIn): PlaceRec | { refuse: ReturnType<typeof no>['refuse'] } {
+function extras(c: Ctx, rules: Rules, rec: PlaceRec, p: ExtrasIn): PlaceRec | { refuse: ReturnType<typeof no>['refuse'] } {
     const out: PlaceRec = { ...rec };
     if (p.hidden !== undefined) { if (p.hidden) out.hidden = true; else delete out.hidden; }
     if (p.seats !== undefined) { if (p.seats === '') delete out.seats; else out.seats = p.seats; }
     if (p.reach !== undefined) {
-        const r = resolveAll(c, p.reach, 'payload.reach');
+        const r = resolveAll(c, rules, p.reach, 'payload.reach');
         if ('refuse' in r) return r;
         if (r.ids.includes(rec.id)) return no('payload.reach', 'a place is within reach of itself already');
         if (r.ids.length) out.reach = r.ids; else delete out.reach;
@@ -90,23 +125,31 @@ function extras(c: Ctx, rec: PlaceRec, p: ExtrasIn): PlaceRec | { refuse: Return
     return out;
 }
 
-export const place120: ModuleDef<State> = {
-    id: 'place', version: '1.2.0', engine: '^1.0.0',
-    summary: 'Places inside places, with a sort, seats, arm\'s reach and doors; which place each actor is in; the city map.',
+function placeModule(version: '1.2.0' | '1.3.0'): ModuleDef<State> {
+    const scoped = version === '1.3.0';
+    const rules = scoped ? SCOPED : GLOBAL;
+    const findPlace = (c: Ctx, ref: string, field: string) => rules.find(c.state, ref, field);
+    const nameTaken = (s: State, name: string, parent: string | null, except?: string) => rules.taken(s, name, parent, except);
+    const unique = scoped ? 'a name no other place in the same parent has' : 'a name no other place has';
+    return {
+    id: 'place', version, engine: '^1.0.0',
+    summary: scoped
+        ? 'Places inside places, with a sort, seats, arm\'s reach and doors; which place each actor is in; the city map. A name is unique within its parent; a path ("South/Kitchen") names one.'
+        : 'Places inside places, with a sort, seats, arm\'s reach and doors; which place each actor is in; the city map.',
     requires: { actor: '^1.0.0' },
     state: State, initial: { places: {}, at: {}, doors: {}, map: null },
     settings: { schema: Settings, defaults: {} },
     commands: {
         'place.create': {
-            summary: 'Add a place: a name no other place has, and optionally the place it is in, its sort (room, apartment, city…), a description, seats, the places within arm\'s reach of it, and whether the player has yet to find it.',
+            summary: `Add a place: ${unique}, and optionally the place it is in, its sort (room, apartment, city…), a description, seats, the places within arm's reach of it, and whether the player has yet to find it.`,
             schema: 2,
             payload: z.strictObject({ name: PlaceName, kind: Kind.optional(), parent: Ref.optional(), sort: Text(60).optional(), detail: Text(2000).optional(), ...Extras }),
             permissions: ['owner', 'system', 'model'],
             plan: (c: Ctx, p: { name: string; kind?: 'indoor' | 'outdoor'; parent?: string; sort?: string; detail?: string } & ExtrasIn) => {
-                if (nameTaken(c.state, p.name)) return no('payload.name', `a place called ${p.name} already exists`);
                 let parent: string | null = null;
                 if (p.parent) { const f = findPlace(c, p.parent, 'payload.parent'); if ('refuse' in f) return f; parent = f.id; }
-                const rec = extras(c, { id: c.newId(), name: p.name, kind: p.kind ?? 'indoor', parent, sort: p.sort ?? '', detail: p.detail ?? '' }, p);
+                if (nameTaken(c.state, p.name, parent)) return no('payload.name', scoped ? `a place called ${p.name} already exists ${parent ? `in ${c.state.places[parent]!.name}` : 'outside every place'}` : `a place called ${p.name} already exists`);
+                const rec = extras(c, rules, { id: c.newId(), name: p.name, kind: p.kind ?? 'indoor', parent, sort: p.sort ?? '', detail: p.detail ?? '' }, p);
                 if ('refuse' in rec) return rec;
                 return { events: [{ type: 'place.created', data: rec }] };
             },
@@ -120,7 +163,7 @@ export const place120: ModuleDef<State> = {
                 const f = findPlace(c, p.place, 'payload.place');
                 if ('refuse' in f) return f;
                 let rec: PlaceRec = { ...c.state.places[f.id]! };
-                if (p.name !== undefined) { if (nameTaken(c.state, p.name, f.id)) return no('payload.name', `a place called ${p.name} already exists`); rec.name = p.name; }
+                if (p.name !== undefined) rec.name = p.name;
                 if (p.kind !== undefined) rec.kind = p.kind;
                 if (p.sort !== undefined) rec.sort = p.sort;
                 if (p.detail !== undefined) rec.detail = p.detail;
@@ -130,7 +173,10 @@ export const place120: ModuleDef<State> = {
                     if (parent && up(c.state, parent).includes(f.id)) return no('payload.parent', 'a place cannot be inside itself');
                     rec.parent = parent;
                 }
-                const out = extras(c, rec, p);
+                if ((p.name !== undefined || p.parent !== undefined) && nameTaken(c.state, rec.name, rec.parent, f.id)) {
+                    return no(p.name !== undefined ? 'payload.name' : 'payload.parent', scoped && rec.parent ? `a place called ${rec.name} already exists in ${c.state.places[rec.parent]!.name}` : `a place called ${rec.name} already exists`);
+                }
+                const out = extras(c, rules, rec, p);
                 if ('refuse' in out) return out;
                 rec = out;
                 return { events: [{ type: 'place.changed', data: rec }] };
@@ -143,6 +189,12 @@ export const place120: ModuleDef<State> = {
                 const f = findPlace(c, p.place, 'payload.place');
                 if ('refuse' in f) return f;
                 if (Object.values(c.state.at).includes(f.id)) return no('payload.place', 'someone is still there');
+                if (scoped) {
+                    // The places in it move up to its parent: none may land beside a place of the same name.
+                    const gone = c.state.places[f.id]!;
+                    const clash = Object.values(c.state.places).find(k => k.parent === f.id && nameTaken({ ...c.state, places: Object.fromEntries(Object.entries(c.state.places).filter(([id]) => id !== f.id)) }, k.name, gone.parent, k.id));
+                    if (clash) return no('payload.place', `the ${clash.name} in it would move up beside another place called ${clash.name}: rename one first`);
+                }
                 return { events: [{ type: 'place.removed', data: { id: f.id } }] };
             },
         },
@@ -258,7 +310,7 @@ export const place120: ModuleDef<State> = {
         all: s => Object.values(s.places),
         placeOf: (s, actorId: string) => s.at[actorId] ?? null,
         here: (s, placeId: string) => Object.entries(s.at).filter(([, p]) => p === placeId).map(([a]) => a).sort(),
-        find: (s, ref: string, field: string) => findOne(s.places, ref, 'place', field),
+        find: (s, ref: string, field: string) => rules.find(s, ref, field),
         up: (s, id: string) => up(s, id),
         /** Is `id` the place `outer` or inside it? */
         within: (s, id: string, outer: string) => up(s, id).includes(outer),
@@ -266,6 +318,8 @@ export const place120: ModuleDef<State> = {
         doorOn: (s, a: string, b: string) => doorOn(s, a, b),
         doors: s => Object.values(s.doors),
         map: s => s.map,
+        /** The path of names that picks a place out ("South/Kitchen"); 1.3.0 on. */
+        ...(scoped ? { pathOf: (s: State, id: string) => (s.places[id] ? pathOf(s, id) : null) } : {}),
     },
     hooks: [{
         on: 'actor.created',
@@ -282,6 +336,7 @@ export const place120: ModuleDef<State> = {
         ...Object.values(s.places).filter(p => p.parent !== null && up(s, p.parent).includes(p.id)).map(p => `place ${p.id} is inside itself`),
         ...Object.values(s.places).flatMap(p => (p.reach ?? []).filter(r => !Object.hasOwn(s.places, r)).map(r => `place ${p.id} reaches unknown place ${r}`)),
         ...Object.values(s.doors).filter(d => !Object.hasOwn(s.places, d.a) || !Object.hasOwn(s.places, d.b)).map(d => `door ${d.id} joins an unknown place`),
+        ...(scoped ? Object.values(s.places).filter(p => rules.taken(s, p.name, p.parent, p.id)).map(p => `two places in ${p.parent ? s.places[p.parent]?.name ?? p.parent : 'no place'} are called ${p.name}`) : []),
     ],
     modelView: s => ({
         places: Object.values(s.places).filter(p => !p.hidden).map(p => ({ id: p.id, name: p.name, kind: p.kind, parent: p.parent, sort: p.sort, ...(p.seats !== undefined ? { seats: p.seats } : {}) })),
@@ -289,7 +344,16 @@ export const place120: ModuleDef<State> = {
         doors: Object.values(s.doors).map(d => ({ id: d.id, a: d.a, b: d.b, name: d.name, kind: d.kind, state: d.state })),
     }),
     modelFields: ['places.id', 'places.name', 'places.kind', 'places.parent', 'places.sort', 'places.seats', 'at', 'doors.id', 'doors.a', 'doors.b', 'doors.name', 'doors.kind', 'doors.state'],
-    migration: {
+    migration: scoped ? {
+        summary: 'Up: the places as they are (1.2.0 names are unique across the map, so unique in each parent too). Down: refused while two places share a name, which 1.2.0 does not allow.',
+        up: (prev: unknown) => structuredClone(prev),
+        down: (cur: unknown) => {
+            const s = cur as State;
+            const dup = Object.values(s.places).find(p => GLOBAL.taken(s, p.name, null, p.id));
+            if (dup) throw new Error(`two places are called ${dup.name}; place 1.2.0 needs every name to be different: rename one first`);
+            return structuredClone(cur);
+        },
+    } : {
         summary: 'Up: every place has no parent, no sort and no description; there are no doors and no map. Down: those are dropped.',
         up: (prev: unknown) => {
             const s = prev as { places: Record<string, { id: string; name: string; kind: 'indoor' | 'outdoor' }>; at: Record<string, string> };
@@ -302,7 +366,9 @@ export const place120: ModuleDef<State> = {
     },
     examples: [
         { name: 'a bedroom in a flat', setup: [op('place.create', { name: 'Flat 4', sort: 'apartment' }, 2)], ops: [op('place.create', { name: 'Bedroom', parent: 'Flat 4', sort: 'room' }, 2)], expect: 'ok' },
-        { name: 'two places cannot share a name', setup: [op('place.create', { name: 'Kitchen' }, 2)], ops: [op('place.create', { name: 'kitchen' }, 2)], expect: 'refused' },
+        scoped
+            ? { name: 'two places in one parent cannot share a name', setup: [op('place.create', { name: 'Kitchen' }, 2)], ops: [op('place.create', { name: 'kitchen' }, 2)], expect: 'refused' as const }
+            : { name: 'two places cannot share a name', setup: [op('place.create', { name: 'Kitchen' }, 2)], ops: [op('place.create', { name: 'kitchen' }, 2)], expect: 'refused' as const },
         { name: 'a flat cannot go inside its own room', setup: [op('place.create', { name: 'Flat 4' }, 2), op('place.create', { name: 'Bedroom', parent: 'Flat 4' }, 2)], ops: [op('place.update', { place: 'Flat 4', parent: 'Bedroom' })], expect: 'refused' },
         { name: 'a sofa that seats three, within reach of the coffee table', setup: [op('place.create', { name: 'Lounge' }, 2), op('place.create', { name: 'Coffee table', parent: 'Lounge' }, 2), op('place.create', { name: 'Sofa', parent: 'Lounge' }, 2)], ops: [op('place.update', { place: 'Sofa', seats: 3, reach: ['Coffee table'] })], expect: 'ok' },
         { name: 'remove a place nobody is in', setup: [op('place.create', { name: 'Shed' }, 2)], ops: [op('place.remove', { place: 'Shed' })], expect: 'ok' },
@@ -313,5 +379,15 @@ export const place120: ModuleDef<State> = {
         { name: 'an archway has nothing to shut', setup: [op('place.create', { name: 'Hall' }, 2), op('place.create', { name: 'Lounge' }, 2)], ops: [op('place.door', { place: 'Hall', to: 'Lounge', kind: 'archway', state: 'closed' })], expect: 'refused' },
         { name: 'draw a district and a street', setup: [op('place.create', { name: 'Old Town', sort: 'district' }, 2)], ops: [op('place.map', { districts: { 'Old Town': [[0, 0], [10, 0], [10, 10]] }, streets: [{ name: 'High Street', path: [[0, 5], [10, 5]] }], traffic: 'light' })], expect: 'ok' },
         { name: 'a district needs three points', setup: [op('place.create', { name: 'Old Town' }, 2)], ops: [op('place.map', { districts: { 'Old Town': [[0, 0], [1, 1]] } })], expect: 'invalid' },
+        ...(scoped ? [
+            { name: 'a kitchen in each of two houses', setup: [op('place.create', { name: 'North', sort: 'house' }, 2), op('place.create', { name: 'South', sort: 'house' }, 2), op('place.create', { name: 'Kitchen', parent: 'North' }, 2)], ops: [op('place.create', { name: 'Kitchen', parent: 'South' }, 2)], expect: 'ok' as const },
+            { name: 'two kitchens in one house cannot share a name', setup: [op('place.create', { name: 'North' }, 2), op('place.create', { name: 'Kitchen', parent: 'North' }, 2)], ops: [op('place.create', { name: 'kitchen', parent: 'North' }, 2)], expect: 'refused' as const },
+            { name: 'a path names one of two kitchens', setup: [op('actor.create', { name: 'Robin' }), op('place.create', { name: 'North' }, 2), op('place.create', { name: 'South' }, 2), op('place.create', { name: 'Kitchen', parent: 'North' }, 2), op('place.create', { name: 'Kitchen', parent: 'South' }, 2)], ops: [op('place.move', { actor: 'Robin', to: 'South/Kitchen' })], expect: 'ok' as const },
+            { name: 'a name two places share asks which', setup: [op('actor.create', { name: 'Robin' }), op('place.create', { name: 'North' }, 2), op('place.create', { name: 'South' }, 2), op('place.create', { name: 'Kitchen', parent: 'North' }, 2), op('place.create', { name: 'Kitchen', parent: 'South' }, 2)], ops: [op('place.move', { actor: 'Robin', to: 'Kitchen' })], expect: 'ambiguous' as const },
+        ] : []),
     ],
-};
+    };
+}
+
+export const place120 = placeModule('1.2.0');
+export const place130 = placeModule('1.3.0');

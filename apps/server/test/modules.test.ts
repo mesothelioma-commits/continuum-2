@@ -84,21 +84,22 @@ test('P05.5 gate: install, update, disable and roll back a dependency chain atom
         const cmd = (t: Tab, expectedHead: string, ops: unknown[]) => api(t, 'POST', `/stories/${story.id}/commands`, { commandId: crypto.randomUUID(), expectedHead, ops });
         let v = await view(A, story.id);
         assert.equal(installed(v), 'clock@1.0.0');
+        const at = (n: number) => `s${n}@${v.branch.id}`;
 
         // Broken requests: refused whole with reasons; nothing changes in either tab.
         const start = seen(v);
-        const lonely = await mods(A, { expectedHead: 's1', action: 'install', modules: [{ id: 'item' }] });
+        const lonely = await mods(A, { expectedHead: at(1), action: 'install', modules: [{ id: 'item' }] });
         assert.equal(lonely.status, 422);
         assert.deepEqual(lonely.body.problems.map((p: any) => p.code), ['missing_dependency', 'missing_dependency']);
-        assert.equal((await mods(A, { expectedHead: 's1', action: 'install', modules: [{ id: 'place', version: '7.0.0' }, { id: 'actor' }] })).status, 422);
-        assert.equal((await mods(A, { expectedHead: 's1', action: 'juggle', modules: [] })).status, 400);
-        assert.equal((await cmd(A, 's1', [op('actor.create', { name: 'Robin' })])).body.problems[0].code, 'not_installed');
+        assert.equal((await mods(A, { expectedHead: at(1), action: 'install', modules: [{ id: 'place', version: '7.0.0' }, { id: 'actor' }] })).status, 422);
+        assert.equal((await mods(A, { expectedHead: at(1), action: 'juggle', modules: [] })).status, 400);
+        assert.equal((await cmd(A, at(1), [op('actor.create', { name: 'Robin' })])).body.problems[0].code, 'not_installed');
         assert.equal(seen(await view(B, story.id)), start);
 
         // Both tabs change the modules on the same head: exactly one wins; the other is told the new head.
         const [ra, rb] = await Promise.all([
-            mods(A, { expectedHead: 's1', action: 'install', modules: [{ id: 'actor' }, { id: 'place' }, { id: 'item' }] }),
-            mods(B, { expectedHead: 's1', action: 'install', modules: [{ id: 'actor' }] }),
+            mods(A, { expectedHead: at(1), action: 'install', modules: [{ id: 'actor' }, { id: 'place' }, { id: 'item' }] }),
+            mods(B, { expectedHead: at(1), action: 'install', modules: [{ id: 'actor' }] }),
         ]);
         assert.deepEqual([ra.status, rb.status].sort(), [200, 412]);
         v = await view(B, story.id);

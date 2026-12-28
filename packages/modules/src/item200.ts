@@ -66,12 +66,18 @@ const inside = (items: State['items'], box: string, except: readonly string[] = 
 const handsUsed = (items: State['items'], who: string, except?: string) =>
     Object.values(items).filter(i => i.id !== except && i.holder?.kind === 'carried' && i.holder.id === who).reduce((n, i) => n + (i.inHand ?? 0), 0);
 
-/** Before item `id` goes in or on another: never inside itself, however deep, never too deep, and only if it fits. */
-function checkContainer(items: State['items'], id: string, h: Holder | null, qty: number | null, field: string): Refused | null {
+/**
+ * Before item `id` goes in or on another: never inside itself, however deep, never too deep, and only if it fits.
+ * `leaving` is a count taken out of a thing already in the same box by this change (a split), so the box is checked
+ * with its contents as they will be (ce9ebc9 audit A12).
+ */
+function checkContainer(items: State['items'], id: string, h: Holder | null, qty: number | null, field: string, leaving?: { from: string; qty: number }): Refused | null {
     if (h?.kind !== 'in' && h?.kind !== 'on') return null;
     const box = items[h.id]!;
     if (h.kind === 'in' && box.capacity !== undefined) {
-        const has = inside(items, box.id, [id]), adding = qty ?? items[id]?.qty ?? 1;
+        const src = leaving && items[leaving.from];
+        const freed = src && src.holder?.kind === 'in' && src.holder.id === box.id ? leaving.qty : 0;
+        const has = inside(items, box.id, [id]) - freed, adding = qty ?? items[id]?.qty ?? 1;
         if (has + adding > box.capacity) return no(field, `the ${box.name} holds ${box.capacity} and has ${has} in it: there is no room for ${adding} more`);
     }
     if (h.id === id) return no(field, `the ${box.name} cannot be ${h.kind} itself`);
@@ -93,11 +99,18 @@ function resolveTo(c: Ctx, to: To, field: string): { holder: Holder | null } | R
 
 type Moved = { item: string; from: Holder | null; to: Holder | null; hands?: 0 | 1 | 2; story?: true; tentative?: { from: Holder | null } | false; lent?: Lent | false };
 const moved = (d: Moved): PlanOutcome => ({ events: [{ type: 'item.moved', data: d }] });
-/** A model moving or lending a thing into someone's hands from beyond the reach of the seat they are on (legacy spaceBlock). */
+/**
+ * A model moving or lending a thing into the hands of someone who definitely cannot reach it: beyond the reach of the
+ * seat they are on (legacy spaceBlock), or somewhere else altogether. The decision is the answer alone; the plan, when
+ * there is one, only says how to get there. An unknown answer is allowed (the story may know more), and so is a
+ * change by hand (ce9ebc9 audit A06).
+ */
 function reachBlock(c: Ctx, who: string, item: string, field: string): Refused | null {
     if (c.role !== 'model') return null;
     const r = canReach(c.read, who, item);
-    return r.answer === 'no' && r.plan ? no(field, `${r.why}. If ${aname(c, who).split(' ')[0]} got up for it, say so first (${r.plan.join(', then ')})`) : null;
+    if (r.answer !== 'no') return null;
+    const first = aname(c, who).split(' ')[0];
+    return no(field, r.plan ? `${r.why}. If ${first} got up for it, say so first (${r.plan.join(', then ')})` : `${r.why}: ${first} cannot reach it from there. If ${first} went to it, say so first`);
 }
 /** A count without its number or plural, so "two beers" and "Beer" are the same thing (legacy thingKey). */
 const COUNT = /^(?:\d+|a|an|the|some|one|two|three|four|five|six|seven|eight|nine|ten|dozen|few|couple of|pair of)\s+/;
@@ -252,7 +265,7 @@ export const item200: ModuleDef<State> = {
                 const to = resolveTo(c, p.to, 'payload.to');
                 if ('refuse' in to) return to;
                 const id = c.newId();
-                const bad = checkContainer(c.state.items, id, to.holder, p.qty, 'payload.to');
+                const bad = checkContainer(c.state.items, id, to.holder, p.qty, 'payload.to', { from: it.id, qty: p.qty });
                 if (bad) return bad;
                 const part: ItemRec = { id, name: p.name ?? rec.name, sort: rec.sort, detail: rec.detail, condition: rec.condition, owner: rec.owner, qty: p.qty, holder: to.holder, ...(rec.unit ? { unit: rec.unit } : {}) };
                 return { events: [{ type: 'item.changed', data: { ...rec, qty: rec.qty - p.qty } }, { type: 'item.created', data: part }] };

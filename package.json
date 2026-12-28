@@ -16,7 +16,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
     "lint:imports": "depcruise --config .dependency-cruiser.cjs apps packages && node tools/check-boundaries.mjs",
-    "test": "node --test \"packages/*/test/**/*.test.ts\" \"apps/*/test/**/*.test.ts\" \"tools/test/*.test.ts\"",
+    "test": "node --test \"packages/*/test/**/*.test.ts\" \"apps/*/test/**/*.test.ts\" \"tools/test/*.test.ts\" \"spikes/*/test/*.test.ts\"",
     "check": "npm run typecheck && npm run lint:imports && npm run gen:modules && npm test",
     "gen:modules": "node tools/gen-modules.ts"
   },

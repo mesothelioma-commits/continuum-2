@@ -4,7 +4,7 @@
 // PostgreSQL. The world model is deliberately tiny: clock, where people are, events, threads, plans.
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
-import { applyVerdicts, type Diff, type Verdict } from './checker.ts';
+import { applyVerdicts, type Diff, type Fact, type Verdict } from './checker.ts';
 
 export type World = {
     clock: string; // naive local time, YYYY-MM-DDTHH:MM
@@ -154,12 +154,21 @@ export class Engine {
         this.db.prepare("DELETE FROM trace WHERE attempt_id = ? AND stage IN ('stage', 'check', 'refuse', 'repair', 'veto')").run(attemptId);
         let w = baseWorld, offset = 0, n = 0;
         const ops: CommittedOp[] = [], verdicts: Verdict[] = [];
+        // The facts as staged at each beat's time, which a citation must resolve to (all are public in this spike).
+        const facts = new Map<string, Fact>();
+        const record = (world: World) => {
+            const at = world.clock, fact = (name: string, value: string) => facts.set(`${name}@${at}`, { value, revision: base, audience: ['all'] });
+            fact('clock', world.clock);
+            for (const [who, where] of Object.entries(world.where)) fact(`where.${who}`, where);
+            for (const [id, e] of Object.entries(world.events)) fact(`event.${id}`, e.at);
+        };
         beats.forEach((beat, i) => {
             for (const op of beat.ops) {
                 const opId = `${attemptId}:${n++}`;
                 try { w = apply(w, op); ops.push({ ...op, opId, beat: i }); }
                 catch (e) { this.log(attemptId, 'refuse', { opId, op: op.op, reason: (e as Error).message }); }
             }
+            record(w);
             this.log(attemptId, 'stage', { beat: String(i), at: w.clock });
             beat.claims.forEach((c, k) => {
                 const at = beat.text.indexOf(c.match);
@@ -171,7 +180,7 @@ export class Engine {
             offset += beat.text.length + 1;
         });
         const original = beats.map(b => b.text).join(' ');
-        const checked = applyVerdicts(original, verdicts);
+        const checked = applyVerdicts(original, verdicts, { reader: 'player', facts: c => facts.get(`${c.fact}@${c.at}`) ?? null });
         for (const d of checked.applied) this.log(attemptId, 'repair', { claimId: d.claimId, before: d.before, after: d.after, cites: d.citation.fact });
         for (const v of checked.vetoed) this.log(attemptId, 'veto', v);
         this.crash('beforeCommit');

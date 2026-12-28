@@ -4,6 +4,7 @@
 // the owner's decision: work that may have been billed is never repeated automatically.
 import { effective } from '@cn2/core';
 import type { Derivation, JobRecord, Lease, Ports } from './ports.ts';
+import { stateAt } from './state.ts';
 
 export type Handler = (p: Ports, job: JobRecord, heartbeat: () => void, signal: AbortSignal) => Promise<{ derivation?: Derivation; reason?: string }>;
 export type WorkResult = 'idle' | 'completed' | 'failed' | 'lost';
@@ -14,7 +15,11 @@ export class LeaseLost extends Error {}
 export const IDEMPOTENT_KINDS = ['turn-note'] as const;
 
 export const handlers: Record<string, Handler> = {
-    /** A short note about a committed turn. Does nothing if the turn was undone or is not in the branch. */
+    /**
+     * A short note about a committed turn, written from the reply's revision active on the branch when it runs, and
+     * recording that revision (ce9ebc9 audit A11): an edit queues another note, and a reader can tell a note on replaced
+     * text from a current one. Does nothing if the turn was undone or is not in the branch.
+     */
     'turn-note': async (p, job) => {
         const { attemptId } = job.payload as { attemptId: string };
         if (!job.branchId) return { reason: 'no branch' };
@@ -22,8 +27,11 @@ export const handlers: Record<string, Handler> = {
         const { undone } = effective(events);
         const turn = events.find(e => e.body.type === 'turn.committed' && e.body.attemptId === attemptId);
         if (!turn || undone.has(turn.seq) || turn.body.type !== 'turn.committed') return { reason: 'superseded: the turn is not in the branch' };
-        const reply = p.history.revision(turn.body.reply.revision)?.text ?? '';
-        return { derivation: { workKey: job.workKey, kind: 'turn-note', branchId: job.branchId, ofSeq: turn.seq, text: `Turn at ${turn.seq}: ${reply.slice(0, 60)}` } };
+        const occurrence = turn.body.reply.occurrence;
+        const line = stateAt(p, job.branchId).lines.find(l => l.occurrence === occurrence);
+        if (!line) return { reason: 'superseded: the reply is not in the branch' };
+        const reply = p.history.revision(line.revision)?.text ?? '';
+        return { derivation: { workKey: job.workKey, kind: 'turn-note', branchId: job.branchId, ofSeq: turn.seq, text: `Turn at ${turn.seq}: ${reply.slice(0, 60)}`, sourceRevision: line.revision } };
     },
 };
 

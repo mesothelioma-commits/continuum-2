@@ -209,3 +209,54 @@ test('P05: two tabs update, disable and roll back the story\'s modules; a refuse
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await tab2.close();
 });
+
+// ---- the ce9ebc9 audit (evidence/audit-ce9ebc9) -----------------------------------------------------------------
+
+const storyIdOf = (page: Page) => /\/stories\/([0-9a-f-]{36})$/.exec(new URL(page.url()).pathname)![1]!;
+/** A request made by the signed-in page itself, with its session and CSRF token, as the app would. */
+async function pageApi(page: Page, method: string, path: string, body?: object) {
+    return page.evaluate(async ([m, p, b]) => {
+        const me = await (await fetch('/api/v2/me')).json() as { csrf: string };
+        const r = await fetch(`/api/v2${p}`, { method: m as string, headers: { 'x-cn2-csrf': me.csrf, 'x-cn2-protocol': '2.1', ...(b ? { 'content-type': 'application/json' } : {}) }, ...(b ? { body: JSON.stringify(b) } : {}) });
+        return { status: r.status, body: await r.json().catch(() => null) };
+    }, [method, path, body] as const);
+}
+
+test('A04: a turn this page sent but never saw finish gives its text back on the next load', async ({ page }) => {
+    await signIn(page, 'Alex');
+    await newStory(page, 'Harbor recover');
+    const id = storyIdOf(page);
+    // As if the page had sent a turn and closed before learning its fate, and the server never received it.
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [`cn2:sent:${id}`, JSON.stringify({ commandId: crypto.randomUUID(), text: 'The words I sent.' })] as const);
+    await page.reload();
+    await expect(page.getByLabel('Your turn')).toHaveValue('The words I sent.');
+    await expect(page.getByRole('alert')).toContainText('did not reach the story');
+    expect(await page.evaluate(k => localStorage.getItem(k), `cn2:sent:${id}`)).toBeNull();
+    // A turn that is saved leaves nothing to give back.
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expectCommittedOnce(page, 'The words I sent.');
+    await page.reload();
+    await expect(page.getByLabel('Your turn')).toHaveValue('');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('A01: a fork at the same point is a change an open tab notices: its next turn names the new branch', async ({ page }) => {
+    await signIn(page, 'Alex');
+    await newStory(page, 'Harbor fork');
+    const id = storyIdOf(page);
+    const tab2 = await page.context().newPage();
+    await tab2.goto(page.url());
+    await expect(tab2.getByRole('status')).toHaveText('');
+    const v = (await pageApi(page, 'GET', `/stories/${id}/view`)).body as { head: string; branch: { id: string } };
+    const fork = await pageApi(page, 'POST', `/stories/${id}/forks`, { commandId: crypto.randomUUID(), expectedHead: v.head, atSeq: 0, makeCurrent: true });
+    expect(fork.status).toBe(201);
+    const child = (fork.body as { branchId: string }).branchId;
+    expect(child).not.toBe(v.branch.id);
+    // Tab 2 was told the story changed and read it again: the turn it sends is planned on the child.
+    const sent = tab2.waitForRequest(r => r.url().endsWith(`/stories/${id}/turns`) && r.method() === 'POST');
+    await send(tab2, 'On the new branch.');
+    expect((await sent).postDataJSON().expectedHead).toBe(`s0@${child}`);
+    await expectCommittedOnce(tab2, 'On the new branch.');
+    await expect(tab2.getByRole('alert')).toHaveCount(0);
+    await tab2.close();
+});

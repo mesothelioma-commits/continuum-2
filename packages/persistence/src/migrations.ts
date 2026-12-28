@@ -132,4 +132,18 @@ CREATE TABLE previews (
   consumed_at TEXT) STRICT;
 CREATE INDEX previews_story ON previews(story_id);
 ` },
+    {
+        // The ce9ebc9 audit remediation. A08: a story's creation key is bound to a digest of its request (title and
+        // template); stories made before this keep a null digest and answer a repeated key as they always did. A11: a
+        // derived note records the revision it was written from; notes already written were written from the turn's
+        // reply as generated, which the turn event names.
+        id: 6, name: 'creation digests and note sources', sql: `
+ALTER TABLE stories ADD COLUMN create_digest TEXT;
+ALTER TABLE derivations ADD COLUMN source_revision TEXT;
+UPDATE derivations SET source_revision = (
+  SELECT json_extract(e.body, '$.reply.revision') FROM events e
+  WHERE e.branch_id = derivations.branch_id AND e.seq = derivations.of_seq AND e.type = 'turn.committed')
+WHERE kind = 'turn-note';
+CREATE INDEX attempts_command ON attempts(story_id, command_id);
+` },
 ];

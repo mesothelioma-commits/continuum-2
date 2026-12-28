@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { PROTOCOL, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt } from '@cn2/contracts';
-import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type ChangeResult, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
+import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type ChangeResult, type Context, type Ports, type Provider, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
@@ -67,9 +67,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         req.started = process.hrtime.bigint();
         reply.header('x-trace-id', req.id);
         reply.header('cache-control', 'no-store');
-        // A page from a build that speaks another protocol major is told to reload (ADR-0003 point 7).
+        // A page from a build outside the protocol range (another major, or a minor older than the oldest served) is told
+        // to reload (ADR-0003 point 7).
         const sent = req.headers['x-cn2-protocol'];
-        if (typeof sent === 'string' && req.url.startsWith('/api/v2/') && Number(sent.split('.')[0]) !== PROTOCOL.major) {
+        const [major, minor] = typeof sent === 'string' ? sent.split('.').map(Number) : [];
+        if (typeof sent === 'string' && req.url.startsWith('/api/v2/') && (major !== PROTOCOL.major || !(Number(minor) >= PROTOCOL_MIN_MINOR))) {
             return fail(reply, 'upgrade-required', 'This page is out of date. Reload to continue.');
         }
         const token = readCookie(req.headers.cookie, COOKIE);
@@ -109,7 +111,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         return reply.code(storage.ok ? 200 : 503).send(body);
     });
     app.get('/api/v2/capabilities', async (): Promise<Capabilities> => ({
-        protocol: { ...PROTOCOL }, build: deps.build,
+        protocol: { ...PROTOCOL, minMinor: PROTOCOL_MIN_MINOR }, build: deps.build,
         providers: (deps.providers ?? []).map(x => ({ id: x.id, kind: x.kind, available: true })),
     }));
 
@@ -154,7 +156,13 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const body = CreateStory.safeParse(req.body);
         const key = req.headers['idempotency-key'];
         if (!body.success || (key !== undefined && !Id.safeParse(key).success)) return fail(reply, 'malformed', 'A story needs a title.');
-        return reply.code(201).send(createStory(ctx, p, { title: body.data.title, template: body.data.template, createKey: typeof key === 'string' ? key : null }));
+        try {
+            return reply.code(201).send(createStory(ctx, p, { title: body.data.title, template: body.data.template, createKey: typeof key === 'string' ? key : null }));
+        } catch (e) {
+            // The same Idempotency-Key with another title or template (ce9ebc9 audit A08): nothing was created or changed.
+            if (e instanceof CreateConflict) return fail(reply, 'conflict', 'That Idempotency-Key was already used for a different story.');
+            throw e;
+        }
     });
     app.get<{ Params: { id: string } }>('/api/v2/stories/:id', async (req, reply) => {
         const ctx = contextFor(req, reply);
@@ -176,7 +184,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             .finally(() => running.delete(attemptId));
         running.set(attemptId, { ac, done });
     };
-    for (const u of p.turns.unfinished()) publish(u.storyId)(p.turns.discard(u.storyId, u.attemptId, 'interrupted')); // left by a stopped server
+    for (const u of p.turns.unfinished()) { const d = p.turns.discard(u.storyId, u.attemptId, 'interrupted'); if (d) publish(u.storyId)(d); } // left by a stopped server
     // Stopping: cancel running replies and wait until each is recorded as discarded, before storage closes.
     app.addHook('onClose', async () => {
         const all = [...running.values()];
@@ -203,14 +211,25 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
             case 'refused': return fail(reply, 'refused', r.reason);
             case 'busy': return reply.code(409).send({ ...errorBody('busy', 'A reply is being written.', String(req.id), true), attemptId: r.attemptId });
-            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head) });
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
             case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
             case 'accepted': {
                 if (r.event) { publish(req.params.id)(r.event); start(req.params.id, r.attemptId, body.data.text, provider); }
-                const receipt: TurnReceipt = { attemptId: r.attemptId, duplicate: r.duplicate };
+                const receipt: TurnReceipt = { attemptId: r.attemptId, duplicate: r.duplicate, status: r.status, reason: r.reason };
                 return reply.code(202).send(receipt);
             }
         }
+    });
+    // What became of one of the caller's turn commands (ce9ebc9 audit A04): a page that lost its answer, or a fresh
+    // one, asks before it decides whether the text it kept was sent.
+    app.get<{ Params: { id: string; commandId: string } }>('/api/v2/stories/:id/turns/:commandId', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!Id.safeParse(req.params.id).success || !Id.safeParse(req.params.commandId).success) return fail(reply, 'not-found', NOT_FOUND);
+        const r = turnStatus(ctx, p, req.params.id, req.params.commandId);
+        if (r.kind === 'not-found') return fail(reply, 'not-found', NOT_FOUND);
+        const out: TurnStatus = { attemptId: r.attemptId, status: r.status, reason: r.reason, playerText: r.playerText };
+        return out;
     });
     app.get<{ Params: { id: string }; Querystring: { after?: string } }>('/api/v2/stories/:id/events', async (req, reply) => {
         const ctx = contextFor(req, reply);
@@ -243,8 +262,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'refused': return refuse(reply, r.reason, r.problems);
             case 'busy': return fail(reply, 'busy', 'A reply is being written. Try again when it is saved.', true);
             case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
-            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(reply.request.id)), head: headText(r.head) });
-            case 'committed': { const receipt: ChangeReceipt = { head: headText(r.head), duplicate: r.duplicate }; return reply.send(receipt); }
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(reply.request.id)), head: headText(r.head, r.branchId) });
+            case 'committed': { const receipt: ChangeReceipt = { head: headText(r.head, r.branchId), duplicate: r.duplicate }; return reply.send(receipt); }
         }
     };
     type P = { Params: { id: string; occ?: string } };
@@ -277,8 +296,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
             case 'refused': return refuse(reply, r.reason, r.problems);
             case 'busy': return fail(reply, 'busy', 'A reply is being written. Try again when it is saved.', true);
-            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head) });
-            case 'preview': { const out: PreviewReceipt = { token: r.token, head: headText(r.head), events: r.events, affected: r.affected, expiresAt: r.expiresAt }; return out; }
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
+            case 'preview': { const out: PreviewReceipt = { token: r.token, head: headText(r.head, r.branchId), events: r.events, affected: r.affected, expiresAt: r.expiresAt }; return out; }
         }
     });
     app.get('/api/v2/modules', async (req, reply) => {
@@ -290,10 +309,10 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
         const occ = req.params.occ ?? '';
-        if (!Id.safeParse(req.params.id).success || !Id.safeParse(occ).success || !readStory(ctx, p, req.params.id)) return fail(reply, 'not-found', NOT_FOUND);
-        const revs = p.history.revisionsOf(occ);
-        const owned = revs.length > 0 && p.history.events(p.history.currentBranch(req.params.id).id).some(e => JSON.stringify(e.body).includes(occ));
-        return owned ? { revisions: revs.map(r => ({ id: r.id, text: r.text, source: r.source, createdAt: r.createdAt })) } : fail(reply, 'not-found', NOT_FOUND);
+        if (!Id.safeParse(req.params.id).success || !Id.safeParse(occ).success) return fail(reply, 'not-found', NOT_FOUND);
+        // The line's revisions as this branch's history names them (ce9ebc9 audit A10), not every branch's.
+        const revs = lineRevisions(ctx, p, req.params.id, occ);
+        return revs ? { revisions: revs.map(r => ({ id: r.id, text: r.text, source: r.source, createdAt: r.createdAt })) } : fail(reply, 'not-found', NOT_FOUND);
     });
     app.post<P>('/api/v2/stories/:id/forks', async (req, reply) => {
         const ctx = contextFor(req, reply);
@@ -302,9 +321,13 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
         if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
         const r = forkStory(ctx, p, req.params.id, body.data, publish);
-        if (r.kind === 'not-found') return fail(reply, 'not-found', NOT_FOUND);
-        if (r.kind === 'refused') return fail(reply, 'refused', r.reason);
-        return reply.code(201).send({ branchId: r.branchId, head: headText(r.head) });
+        switch (r.kind) {
+            case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
+            case 'refused': return fail(reply, 'refused', r.reason);
+            case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
+            case 'forked': { const out: ForkReceipt = { branchId: r.branchId, head: headText(r.head, r.branchId), duplicate: r.duplicate }; return reply.code(r.duplicate ? 200 : 201).send(out); }
+        }
     });
 
     if (deps.webRoot && existsSync(deps.webRoot)) {

@@ -30,7 +30,7 @@ function setup(f = file()) {
     return { store, clock, p, ctx, file: f };
 }
 type Env = ReturnType<typeof setup>;
-const head = (e: Env, storyId: string) => headText(e.p.history.currentBranch(storyId).head);
+const head = (e: Env, storyId: string) => { const b = e.p.history.currentBranch(storyId); return headText(b.head, b.id); };
 /** A whole turn without a provider: begin, one token, commit. */
 function turn(e: Env, storyId: string, said: string, reply: string, commandId = crypto.randomUUID()) {
     const r = sendTurn(e.ctx(), e.p, storyId, { commandId, expectedHead: head(e, storyId), text: said });
@@ -97,7 +97,7 @@ test('P04.1 a reimport matches lines by source id, never by text: equal lines st
     assert.equal(new Set(view.messages.map(m => m.id)).size, 3);
 
     // Edit one of the equal lines, then import the same bundle again (and one new line).
-    const l3 = e.p.history.mapped('bundle:test', 'L3')!;
+    const l3 = e.p.history.mapped(s.id, 'bundle:test', 'L3')!;
     editLine(e.ctx(), e.p, s.id, l3, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), text: 'Wait, please.' }, publish);
     const b = importLines(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), namespace: 'bundle:test', lines: [...lines, { sourceId: 'L4', role: 'reply', text: 'Robin waits.' }] }, publish);
     assert.equal(b.kind, 'committed'); assert.equal(b.imported, 1);
@@ -128,7 +128,7 @@ test('P04.1 events and revisions cannot be changed or deleted, and rows cannot c
     assert.equal(count(e.file, 'SELECT COUNT(*) AS n FROM revisions'), before);
     assert.equal(e.p.history.currentBranch(b.id).head, 0);
     // The reducer refuses an edit or deletion of a line that is not in the branch.
-    assert.equal(deleteLine(e.ctx(), e.p, b.id, occ, { commandId: crypto.randomUUID(), expectedHead: 's0' }, publish).kind, 'refused');
+    assert.equal(deleteLine(e.ctx(), e.p, b.id, occ, { commandId: crypto.randomUUID(), expectedHead: head(e, b.id) }, publish).kind, 'refused');
     e.store.close();
 });
 
@@ -156,16 +156,16 @@ INSERT INTO story_heads VALUES ('${story}', 4, 9);`);
     const backup = join(mkdtempSync(join(tmpdir(), 'cn2-bak-')), 'pre.sqlite');
     s.backup(backup);
     assert.equal(count(backup, 'SELECT COUNT(*) AS n FROM messages'), 4, 'the backup is the old schema, whole');
-    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4, 5], 'schema 3 to 4 (history), then 5 (previews)');
+    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4, 5, 6], 'schema 3 to 4 (history), then 5 (previews), then 6 (creation digests and note sources)');
     const clock = fakeClock('2026-06-01T09:00:00.000Z');
     const p = portsOf(s, seqIds(), clock);
     const ctx = testContext(ALEX, clock);
     const v = viewStory(ctx, p, story)!;
     assert.deepEqual(v.messages.map(m => [m.id, m.role, m.text]), [['msg-1', 'player', 'Hi.'], ['msg-2', 'reply', 'Hello.'], ['msg-3', 'player', 'Again.'], ['msg-4', 'reply', 'Hello.']]);
-    assert.equal(v.head, 's2');
+    assert.equal(v.head, `s2@${v.branch.id}`);
     assert.equal(v.lastEventId, 9, 'delivery numbering continues, so open pages never see an id twice');
     const again = sendTurn(ctx, p, story, { commandId: 'cmd-2', expectedHead: 's2', text: 'Again.' });
-    assert.deepEqual(again, { kind: 'accepted', attemptId: 'at2', duplicate: true, event: null }, 'an old turn command is still recognised');
+    assert.deepEqual(again, { kind: 'accepted', attemptId: 'at2', duplicate: true, event: null, status: 'committed', reason: null }, 'an old turn command is still recognised');
     s.close();
 });
 
@@ -179,12 +179,12 @@ test('P04.2 two matching requests yield one committed result; the same key with 
     const cmd = { commandId: crypto.randomUUID(), expectedHead: v.head, op: 'transfer' as const, item: mug.id, to: sam.id };
     const one = worldCommand(e.ctx(), e.p, s.id, cmd, publish);
     const two = worldCommand(e.ctx(), e.p, s.id, cmd, publish);
-    assert.deepEqual(one, { kind: 'committed', head: 2, duplicate: false });
-    assert.deepEqual(two, { kind: 'committed', head: 2, duplicate: true });
+    assert.deepEqual(one, { kind: 'committed', head: 2, duplicate: false, branchId: v.branch.id });
+    assert.deepEqual(two, { kind: 'committed', head: 2, duplicate: true, branchId: v.branch.id });
     assert.equal(e.p.history.currentBranch(s.id).head, 2);
     assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, { ...cmd, to: null }, publish), { kind: 'conflict' });
     // A fresh command against the old head is stale and changes nothing.
-    assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, { ...cmd, commandId: crypto.randomUUID() }, publish), { kind: 'stale', head: 2 });
+    assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, { ...cmd, commandId: crypto.randomUUID() }, publish), { kind: 'stale', head: 2, branchId: v.branch.id });
     assert.equal(count(e.file, 'SELECT COUNT(*) AS n FROM commands'), 1);
     e.store.close();
 });
@@ -194,7 +194,8 @@ test('P04.2 two connections racing on one head: exactly one commits, the other i
     const s = createStory(e.ctx(), e.p, { title: 'Race', createKey: null, template: 'mug' });
     const other = openStore(e.file);
     const p2 = portsOf(other, { next: () => crypto.randomUUID() }, e.clock);
-    const results = [e.p, p2].map(p => worldCommand(e.ctx(), p, s.id, { commandId: crypto.randomUUID(), expectedHead: 's1', op: 'advance', minutes: 5 }, publish));
+    const h = head(e, s.id);
+    const results = [e.p, p2].map(p => worldCommand(e.ctx(), p, s.id, { commandId: crypto.randomUUID(), expectedHead: h, op: 'advance', minutes: 5 }, publish));
     assert.deepEqual(results.map(r => r.kind).sort(), ['committed', 'stale']);
     assert.equal(worldView(stateAt(e.p, e.p.history.currentBranch(s.id).id)).minute, 5);
     other.close(); e.store.close();
@@ -208,7 +209,7 @@ test('P04.2 a turn and its background job commit together, or neither does (the 
     // Make the job insert fail: the whole turn commit rolls back (no event, lines, receipt or job).
     const db = new DatabaseSync(e.file);
     db.exec("CREATE TRIGGER fail_jobs BEFORE INSERT ON jobs BEGIN SELECT RAISE(ABORT, 'injected'); END");
-    const r = sendTurn(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: 's1', text: 'Again.' });
+    const r = sendTurn(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), text: 'Again.' });
     if (r.kind !== 'accepted') throw new Error(r.kind);
     const counts = () => ['events', 'occurrences', 'revisions', 'jobs'].map(t => count(e.file, `SELECT COUNT(*) AS n FROM ${t}`));
     const before = counts();
@@ -234,7 +235,7 @@ function randomHistory(e: Env, storyId: string, n: number, seed: number) {
     while (e.p.history.currentBranch(storyId).head < n) {
         const b = e.p.history.currentBranch(storyId);
         const st = stateAt(e.p, b.id, undefined, 'cold');
-        const h = headText(b.head);
+        const h = headText(b.head, b.id);
         const c = () => ({ commandId: crypto.randomUUID(), expectedHead: h });
         const ents = worldView(st).entities;
         const actors = ents.filter(x => x.kind === 'actor').map(x => x.id);
@@ -276,7 +277,7 @@ test('P04.3 cold replay, checkpoint rebuild and branch replay agree at every bou
         // Forks at several points, each continued differently; then a fork of a fork.
         for (const at of [0, 1, 37, 60, main.head]) {
             e.p.history.setCurrent(s.id, main.id);
-            const f = forkStory(e.ctx(), e.p, s.id, { atSeq: at, makeCurrent: true }, publish);
+            const f = forkStory(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), atSeq: at, makeCurrent: true }, publish);
             if (f.kind !== 'forked') throw new Error(f.kind);
             for (let k = 0; k <= at; k++) assert.equal(digest(stateAt(e.p, f.branchId, k)), mainStates.get(k), `fork at ${at} differs from its parent at ${k}`);
             randomHistory(e, s.id, at + 25, seed * 100 + at);
@@ -290,7 +291,7 @@ test('P04.3 cold replay, checkpoint rebuild and branch replay agree at every bou
             }
             for (let k = 0; k <= at + 25; k++) assert.equal(digest(stateAt(e.p, f.branchId, k)), digest(stateAt(e.p, f.branchId, k, 'cold')), `fork at ${at}: warm and cold differ at ${k}`);
             if (at === 37) {
-                const g = forkStory(e.ctx(), e.p, s.id, { atSeq: 50, makeCurrent: true }, publish);
+                const g = forkStory(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), atSeq: 50, makeCurrent: true }, publish);
                 if (g.kind !== 'forked') throw new Error();
                 for (let k = 0; k <= 50; k++) assert.equal(digest(stateAt(e.p, g.branchId, k)), digest(stateAt(e.p, f.branchId, k, 'cold')));
                 randomHistory(e, s.id, 70, 777);
@@ -335,7 +336,7 @@ test('P04.4 an expired lease is fenced: the old worker cannot finish, the new on
     assert.equal(b.fence, 3);
     // Worker A wakes up while B holds the job: its writes are refused and B's lease is untouched.
     const branchId = e.p.history.currentBranch(s.id).id;
-    assert.equal(e.p.jobs.finish(a, 'completed', null, { workKey: `turn-note:${attempt}`, kind: 'turn-note', branchId, ofSeq: 1, text: 'stale write' }), false);
+    assert.equal(e.p.jobs.finish(a, 'completed', null, { workKey: `turn-note:${attempt}`, kind: 'turn-note', branchId, ofSeq: 1, text: 'stale write', sourceRevision: null }), false);
     assert.equal(e.p.jobs.renew(a, e.clock.now(), 1000), false);
     assert.equal(e.p.jobs.get(`turn-note:${attempt}`)?.state, 'running');
     assert.equal(e.p.jobs.derivations(branchId).length, 0);
@@ -379,7 +380,7 @@ test('P04.4 cancelling a running job stops its heartbeat and refuses its result;
     const running = new Promise<void>(r => { started = r; });
     let release!: () => void;
     const gate = new Promise<void>(r => { release = r; });
-    const handlers: Record<string, Handler> = { 'turn-note': async (_p, job, heartbeat) => { beat = heartbeat; started(); await gate; heartbeat(); return { derivation: { workKey: job.workKey, kind: 'turn-note', branchId: job.branchId!, ofSeq: 1, text: 'should not be kept' } }; } };
+    const handlers: Record<string, Handler> = { 'turn-note': async (_p, job, heartbeat) => { beat = heartbeat; started(); await gate; heartbeat(); return { derivation: { workKey: job.workKey, kind: 'turn-note', branchId: job.branchId!, ofSeq: 1, sourceRevision: null, text: 'should not be kept' } }; } };
     const work = workOnce(e.p, 'w', { leaseMs: 10_000, handlers });
     assert.equal(await Promise.race([running.then(() => 'started'), work]), 'started', 'the note job was claimed');
     assert.equal(e.p.jobs.cancel(`turn-note:${attempt}`, 'the owner stopped it'), true);
@@ -414,7 +415,7 @@ test('P04.4 a crash at any write of a turn commit leaves no trace of it, and the
         const e = setup();
         const s = createStory(e.ctx(), e.p, { title: `Crash ${table}`, createKey: null, template: 'blank' });
         turn(e, s.id, 'One.', 'Uno.');
-        const r = sendTurn(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: 's1', text: 'Two.' });
+        const r = sendTurn(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), text: 'Two.' });
         if (r.kind !== 'accepted') throw new Error();
         e.p.turns.token(s.id, r.attemptId, 'Dos.');
         const before = tableCounts(e.file);
@@ -434,14 +435,15 @@ test('P04.4 a crash at any write of a world command leaves no trace, and its ret
     for (const [table, kind] of [['events', 'INSERT'], ['branches', 'UPDATE'], ['commands', 'INSERT'], ['story_events', 'INSERT']] as const) {
         const e = setup();
         const s = createStory(e.ctx(), e.p, { title: `Crash ${table}`, createKey: null, template: 'mug' });
-        const cmd = { commandId: crypto.randomUUID(), expectedHead: 's1', op: 'advance' as const, minutes: 15 };
+        const cmd = { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), op: 'advance' as const, minutes: 15 };
         const before = tableCounts(e.file);
         const undo = crashAt(e.file, table, kind);
         assert.throws(() => worldCommand(e.ctx(), e.p, s.id, cmd, publish), /crash/, `no crash at ${table}`);
         assert.deepEqual(tableCounts(e.file), before, `a crash at ${table} left rows behind`);
         undo();
-        assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, cmd, publish), { kind: 'committed', head: 2, duplicate: false });
-        assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, cmd, publish), { kind: 'committed', head: 2, duplicate: true });
+        const branchId = e.p.history.currentBranch(s.id).id;
+        assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, cmd, publish), { kind: 'committed', head: 2, duplicate: false, branchId });
+        assert.deepEqual(worldCommand(e.ctx(), e.p, s.id, cmd, publish), { kind: 'committed', head: 2, duplicate: true, branchId });
         assert.equal(worldView(stateAt(e.p, e.p.history.currentBranch(s.id).id)).minute, 15);
         e.store.close();
     }

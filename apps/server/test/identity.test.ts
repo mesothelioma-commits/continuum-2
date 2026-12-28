@@ -70,9 +70,12 @@ test('the same idempotency key creates one story; writes need the session\'s CSR
     const alex = await signIn(w, 'Alex'), blair = await signIn(w, 'Blair');
     const key = '11111111-1111-4111-8111-111111111111';
     const a = await post(w, '/api/v2/stories', alex, { title: 'One' }, { 'idempotency-key': key });
-    const b = await post(w, '/api/v2/stories', alex, { title: 'One again' }, { 'idempotency-key': key });
+    const b = await post(w, '/api/v2/stories', alex, { title: 'One' }, { 'idempotency-key': key });
     assert.equal(a.json().id, b.json().id);
     assert.equal(b.json().title, 'One');
+    const reused = await post(w, '/api/v2/stories', alex, { title: 'One again' }, { 'idempotency-key': key });
+    assert.equal(reused.statusCode, 409, 'the same key for another request is a conflict (ce9ebc9 audit A08)');
+    assert.equal((await post(w, '/api/v2/stories', alex, { title: 'One' }, { 'idempotency-key': key })).json().title, 'One', 'and the first story is unchanged');
     const c = await post(w, '/api/v2/stories', blair, { title: 'Blair\'s' }, { 'idempotency-key': key });
     assert.notEqual(c.json().id, a.json().id, 'keys are per account');
     assert.equal((await w.app.inject({ method: 'POST', url: '/api/v2/stories', payload: { title: 'x' }, headers: { cookie: alex.cookie } })).statusCode, 403, 'no CSRF token');

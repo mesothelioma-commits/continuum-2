@@ -281,14 +281,22 @@ export function modelView(rt: Runtime, world: World): Record<string, unknown> {
 
 export type Dormant = Readonly<Record<string, Readonly<{ version: string; slice: unknown }>>>;
 
-/** A slice carried from one version of a module to another through each version's migration, then checked. */
+/**
+ * A slice carried from one version of a module to another through each version's migration, then checked. A
+ * migration may refuse a slice it cannot carry (a rule the other version does not allow) by throwing: the change is
+ * then refused like any other invalid event, with that reason.
+ */
 export function migrate(cat: Catalog, id: string, slice: unknown, from: string, to: string): unknown {
     const versions = cat.versions(id);
     let s = slice;
+    const step = (v: string, way: 'up' | 'down') => {
+        try { s = cat.get(id, v)!.migration![way](s); }
+        catch (e) { throw e instanceof InvalidEvent ? e : new InvalidEvent(`${id} ${from} to ${to}: ${(e as Error).message}`); }
+    };
     if (compareVersions(from, to) < 0) {
-        for (const v of versions.filter(v => compareVersions(v, from) > 0 && compareVersions(v, to) <= 0)) s = cat.get(id, v)!.migration!.up(s);
+        for (const v of versions.filter(v => compareVersions(v, from) > 0 && compareVersions(v, to) <= 0)) step(v, 'up');
     } else {
-        for (const v of versions.filter(v => compareVersions(v, to) > 0 && compareVersions(v, from) <= 0).reverse()) s = cat.get(id, v)!.migration!.down(s);
+        for (const v of versions.filter(v => compareVersions(v, to) > 0 && compareVersions(v, from) <= 0).reverse()) step(v, 'down');
     }
     const parsed = cat.get(id, to)!.state.safeParse(s);
     if (!parsed.success) throw new InvalidEvent(`${id} ${from} to ${to}: migrated state does not match`);

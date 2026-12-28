@@ -33,7 +33,7 @@ function setup(f = file()) {
     return { store, clock, p, file: f, ctx: (who = ALEX) => testContext(who, clock) };
 }
 type Env = ReturnType<typeof setup>;
-const head = (e: Env, story: string) => headText(e.p.history.currentBranch(story).head);
+const head = (e: Env, story: string) => { const b = e.p.history.currentBranch(story); return headText(b.head, b.id); };
 /** Everything a request could write, as one comparable value. */
 function footprint(f: string) {
     const db = new DatabaseSync(f, { readOnly: true });
@@ -67,9 +67,10 @@ test('P05.2 malformed and stale requests write nothing, through run, preview and
         assert.equal(previewCommand(e.ctx(), e.p, s.id, { expectedHead: head(e, s.id), ops }).kind, 'refused');
     }
     const good = [op('clock.advance', { minutes: 5 })];
-    assert.deepEqual(runCommand(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: 's0', ops: good }, publish), { kind: 'stale', head: 1 });
-    assert.deepEqual(previewCommand(e.ctx(), e.p, s.id, { expectedHead: 's0', ops: good }), { kind: 'stale', head: 1 });
-    assert.deepEqual(runCommand(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: 'banana', ops: good }, publish), { kind: 'stale', head: 1 });
+    const branchId = e.p.history.currentBranch(s.id).id;
+    assert.deepEqual(runCommand(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: `s0@${branchId}`, ops: good }, publish), { kind: 'stale', head: 1, branchId });
+    assert.deepEqual(previewCommand(e.ctx(), e.p, s.id, { expectedHead: `s0@${branchId}`, ops: good }), { kind: 'stale', head: 1, branchId });
+    assert.deepEqual(runCommand(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: 'banana', ops: good }, publish), { kind: 'stale', head: 1, branchId });
     assert.deepEqual(footprint(e.file), before, 'nothing written by any refused or stale request');
     e.store.close();
 });
@@ -86,7 +87,7 @@ test('P05.2 a preview commits exactly what it showed, once, by its author, at it
     // The head moves first: the preview is stale; nothing is written and the preview is not used up.
     assert.equal(runCommand(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), expectedHead: head(e, s.id), ops: [op('clock.advance', { minutes: 1 })] }, publish).kind, 'committed');
     let before = footprint(e.file);
-    assert.deepEqual(applyPreview(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), token: pv.token }, publish), { kind: 'stale', head: 2 });
+    assert.deepEqual(applyPreview(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), token: pv.token }, publish), { kind: 'stale', head: 2, branchId: e.p.history.currentBranch(s.id).id });
     assert.deepEqual(footprint(e.file), before);
 
     const again = previewCommand(e.ctx(), e.p, s.id, { expectedHead: head(e, s.id), ops: [op('item.give', { item: 'mug', to: 'Sam' })] });
@@ -96,10 +97,10 @@ test('P05.2 a preview commits exactly what it showed, once, by its author, at it
     assert.equal(applyPreview(e.ctx(BLAKE), e.p, s.id, { commandId: crypto.randomUUID(), token: again.token }, publish).kind, 'refused');
     assert.deepEqual(footprint(e.file), before);
     const cmd = crypto.randomUUID();
-    assert.deepEqual(applyPreview(e.ctx(), e.p, s.id, { commandId: cmd, token: again.token }, publish), { kind: 'committed', head: 3, duplicate: false });
+    assert.deepEqual(applyPreview(e.ctx(), e.p, s.id, { commandId: cmd, token: again.token }, publish), { kind: 'committed', head: 3, duplicate: false, branchId: e.p.history.currentBranch(s.id).id });
     const body = e.p.history.events(e.p.history.currentBranch(s.id).id).at(-1)!.body;
     assert.deepEqual(body.type === 'module' && body.events, again.events, 'the committed events are the previewed ones, ids included');
-    assert.deepEqual(applyPreview(e.ctx(), e.p, s.id, { commandId: cmd, token: again.token }, publish), { kind: 'committed', head: 3, duplicate: true }, 'a retry gets the first result');
+    assert.deepEqual(applyPreview(e.ctx(), e.p, s.id, { commandId: cmd, token: again.token }, publish), { kind: 'committed', head: 3, duplicate: true, branchId: e.p.history.currentBranch(s.id).id }, 'a retry gets the first result');
     before = footprint(e.file);
     const twice = applyPreview(e.ctx(), e.p, s.id, { commandId: crypto.randomUUID(), token: again.token }, publish);
     assert.equal(twice.kind, 'refused');
@@ -215,7 +216,9 @@ test('P05.5 a schema-4 database (P04) upgrades in place and replays its stories 
     old.migrate(clock.now());
     old.accounts.create({ id: ALEX, name: 'Alex', passwordHash: 'x', authEpoch: 1, disabled: false, createdAt: clock.now().toISOString() });
     const p = portsOf(old, { next: () => crypto.randomUUID() }, clock);
-    const story = old.stories.create({ id: crypto.randomUUID(), ownerId: ALEX, title: 'Before modules', createdAt: clock.now().toISOString() }, null, crypto.randomUUID());
+    const made = old.stories.create({ id: crypto.randomUUID(), ownerId: ALEX, title: 'Before modules', createdAt: clock.now().toISOString() }, null, crypto.randomUUID());
+    if (made.kind === 'conflict') throw new Error('setup');
+    const story = made.story;
     const b = p.history.currentBranch(story.id);
     const ids = { robin: crypto.randomUUID(), sam: crypto.randomUUID(), mug: crypto.randomUUID() };
     const commit = (body: Parameters<typeof p.history.commit>[0]['body']) => p.history.commit({ branchId: b.id, expectedHead: p.history.currentBranch(story.id).head, eventId: crypto.randomUUID(), body, actorId: ALEX, now: clock.now().toISOString(), command: null });

@@ -2,8 +2,13 @@
 // with zod; OpenAPI is generated from these in a later ticket.
 import { z } from 'zod';
 
-/** The /api/v2 protocol range this build speaks (ADR-0003 point 7). Changes inside v2 are additive. */
-export const PROTOCOL = { major: 2, minor: 0 } as const;
+/**
+ * The /api/v2 protocol range this build speaks (ADR-0003 point 7). Changes inside v2 are additive. 2.1 (the ce9ebc9
+ * audit remediation): heads name their branch (`s<seq>@<branch>`), which a 2.0 page cannot read, so the oldest page
+ * served is 2.1 and an older one is told to reload (426).
+ */
+export const PROTOCOL = { major: 2, minor: 1 } as const;
+export const PROTOCOL_MIN_MINOR = 1;
 
 export const Id = z.uuid();
 export type Id = z.infer<typeof Id>;
@@ -27,7 +32,7 @@ export const ErrorBody = z.object({
 export type ErrorBody = z.infer<typeof ErrorBody>;
 
 export const Capabilities = z.object({
-    protocol: z.object({ major: z.number().int(), minor: z.number().int() }),
+    protocol: z.object({ major: z.number().int(), minor: z.number().int(), minMinor: z.number().int().optional() }),
     build: z.string(),
     providers: z.array(z.object({ id: z.string(), kind: z.enum(['mock', 'api', 'local']), available: z.boolean() })),
 });
@@ -57,13 +62,16 @@ export const StoryList = z.object({ stories: z.array(StorySummary) });
 export type StoryList = z.infer<typeof StoryList>;
 
 // Turns and the story event stream (P03.4, docs/TURN-CONTRACT.md, ADR-0003). The head names the latest committed
-// message; a turn names the head it expects. Streamed text is provisional until the committed event.
+// event and the branch it is on (`s<seq>@<branch>`, ce9ebc9 audit A01); a write names the head it expects, and a head
+// that is not the current branch's current one is stale (412, with the head to reload). Clients treat it as opaque.
+// A bare `s<seq>` from an older page is still understood, and is always stale. Streamed text is provisional until
+// the committed event.
 export const MessageRole = z.enum(['player', 'reply']);
 export const Message = z.object({ id: Id, role: MessageRole, text: z.string(), seq: z.number().int(), revision: Id.optional(), revisions: z.number().int().optional() });
 export type Message = z.infer<typeof Message>;
 export const Attempt = z.object({ attemptId: Id, commandId: Id, playerText: z.string(), text: z.string() });
 export type Attempt = z.infer<typeof Attempt>;
-export const Head = z.string().regex(/^s\d+$/);
+export const Head = z.string().regex(/^s\d+(@[0-9a-f-]{36})?$/);
 export const Entity = z.object({ id: z.string(), kind: z.enum(['actor', 'item']), name: z.string(), holder: z.string().nullable(), place: z.string().nullable() });
 /** The world as installed modules show it; minute is null without the clock module. */
 export const World = z.object({ minute: z.number().int().nullable(), entities: z.array(Entity), places: z.array(z.object({ id: z.string(), name: z.string(), kind: z.string().optional() })) });
@@ -86,7 +94,10 @@ export const EditLine = z.object({ ...change, text: z.string().trim().min(1).max
 export const RestoreRevision = z.object({ ...change, revision: Id });
 export const DeleteLine = z.object({ ...change });
 export const UndoEvent = z.object({ ...change, seq: z.number().int().min(1) });
-export const ForkBranch = z.object({ atSeq: z.number().int().min(0), makeCurrent: z.boolean().default(true) });
+/** A fork is a command like any other change (ce9ebc9 audit A02): a retry returns the branch the first request made. */
+export const ForkBranch = z.object({ ...change, atSeq: z.number().int().min(0), makeCurrent: z.boolean().default(true) });
+export const ForkReceipt = z.object({ branchId: Id, head: Head, duplicate: z.boolean() });
+export type ForkReceipt = z.infer<typeof ForkReceipt>;
 export const ChangeReceipt = z.object({ head: Head, duplicate: z.boolean() });
 
 // Module operations (P05). A batch is checked as a whole by the engine, which reports every failing index with a
@@ -106,8 +117,13 @@ export const ModuleCatalog = z.object({
 export type ModuleCatalog = z.infer<typeof ModuleCatalog>;
 export type ChangeReceipt = z.infer<typeof ChangeReceipt>;
 export type SendTurn = z.infer<typeof SendTurn>;
-export const TurnReceipt = z.object({ attemptId: Id, duplicate: z.boolean() });
+/** What became of a turn: running, committed, or discarded with its reason (ce9ebc9 audit A04). */
+export const TurnStatusName = z.enum(['running', 'committed', 'discarded']);
+export const TurnReceipt = z.object({ attemptId: Id, duplicate: z.boolean(), status: TurnStatusName, reason: z.string().nullable() });
 export type TurnReceipt = z.infer<typeof TurnReceipt>;
+/** GET /api/v2/stories/:id/turns/:commandId: one of the caller's turn commands, so a fresh page can recover its text. */
+export const TurnStatus = z.object({ attemptId: Id, status: TurnStatusName, reason: z.string().nullable(), playerText: z.string() });
+export type TurnStatus = z.infer<typeof TurnStatus>;
 
 export type StoryEvent =
     | { type: 'started'; data: { attemptId: string; commandId: string; playerText: string; head: string } }

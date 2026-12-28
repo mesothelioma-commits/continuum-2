@@ -73,27 +73,28 @@ test('P04.2 over HTTP: a resent command answers with the first result; the same 
         const tab: Tab = { base: () => b.base, ...s };
         const story = (await api(tab, 'POST', '/stories', { title: 'Receipts', template: 'mug' })).body;
         const v = await view(tab, story.id);
-        assert.equal(v.head, 's1');
+        const at = (n: number) => `s${n}@${v.branch.id}`;
+        assert.equal(v.head, at(1));
         const mug = v.world.entities.find((e: any) => e.name === 'mug'), sam = v.world.entities.find((e: any) => e.name === 'Sam');
-        const cmd = { commandId: crypto.randomUUID(), expectedHead: 's1', op: 'transfer', item: mug.id, to: sam.id };
+        const cmd = { commandId: crypto.randomUUID(), expectedHead: at(1), op: 'transfer', item: mug.id, to: sam.id };
         const [one, two] = await Promise.all([api(tab, 'POST', `/stories/${story.id}/world`, cmd), api(tab, 'POST', `/stories/${story.id}/world`, cmd)]);
         assert.deepEqual([one.status, two.status], [200, 200]);
-        assert.deepEqual([one.body.head, two.body.head], ['s2', 's2']);
+        assert.deepEqual([one.body.head, two.body.head], [at(2), at(2)]);
         assert.deepEqual([one.body.duplicate, two.body.duplicate].sort(), [false, true]);
         const clash = await api(tab, 'POST', `/stories/${story.id}/world`, { ...cmd, to: null });
         assert.equal(clash.status, 409); assert.equal(clash.body.code, 'conflict');
         const stale = await api(tab, 'POST', `/stories/${story.id}/world`, { ...cmd, commandId: crypto.randomUUID() });
-        assert.equal(stale.status, 412); assert.equal(stale.body.head, 's2');
+        assert.equal(stale.status, 412); assert.equal(stale.body.head, at(2));
         assert.equal((await api(tab, 'POST', `/stories/${story.id}/world`, { ...cmd, op: 'juggle' })).status, 400);
         // After a restart the receipt still answers.
         await stop(b);
         b = await boot(dir);
         const again = await api(tab, 'POST', `/stories/${story.id}/world`, cmd);
-        assert.equal(again.status, 200); assert.deepEqual(again.body, { head: 's2', duplicate: true });
+        assert.equal(again.status, 200); assert.deepEqual(again.body, { head: at(2), duplicate: true });
         // Another account cannot see or change it.
         await createAccount(dir, 'Blair');
         const other: Tab = { base: () => b.base, ...await signIn(b.base, 'Blair') };
-        assert.equal((await api(other, 'POST', `/stories/${story.id}/world`, { ...cmd, commandId: crypto.randomUUID(), expectedHead: 's2' })).status, 404);
+        assert.equal((await api(other, 'POST', `/stories/${story.id}/world`, { ...cmd, commandId: crypto.randomUUID(), expectedHead: at(2) })).status, 404);
     } finally { await stop(b); }
 });
 
@@ -105,6 +106,7 @@ test('P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill
     const A: Tab = { base: () => b.base, ...s }, B: Tab = { base: () => b.base, ...s };
     const story = (await api(A, 'POST', '/stories', { title: 'The mug', template: 'mug' })).body;
     const v0 = await view(A, story.id);
+    const at = (n: number) => `s${n}@${v0.branch.id}`;
     const id = (name: string) => v0.world.entities.find((e: any) => e.name === name).id;
     const [robin, sam, mug] = [id('Robin'), id('Sam'), id('mug')];
     const holder = (v: any) => v.world.entities.find((e: any) => e.id === mug).holder;
@@ -112,26 +114,26 @@ test('P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill
 
     // Both tabs act on the same head at once: exactly one wins; the loser is told the new head and changes nothing.
     const [ra, rb] = await Promise.all([
-        api(A, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: 's1', op: 'transfer', item: mug, to: sam }),
-        api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: 's1', op: 'advance', minutes: 30 }),
+        api(A, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: at(1), op: 'transfer', item: mug, to: sam }),
+        api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: at(1), op: 'advance', minutes: 30 }),
     ]);
     assert.deepEqual([ra.status, rb.status].sort(), [200, 412]);
     const loser = ra.status === 412 ? 'A' : 'B';
     // The loser reloads and does its change again on the new head.
     const v1 = await view(B, story.id);
-    assert.equal(v1.head, 's2');
+    assert.equal(v1.head, at(2));
     const redo = loser === 'A'
-        ? await api(A, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: 's2', op: 'transfer', item: mug, to: sam })
-        : await api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: 's2', op: 'advance', minutes: 30 });
+        ? await api(A, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: at(2), op: 'transfer', item: mug, to: sam })
+        : await api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: at(2), op: 'advance', minutes: 30 });
     assert.equal(redo.status, 200);
     // A turn from tab A; while it is being written, tab B's world command waits its turn (busy, nothing changed).
-    const turn = await api(A, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's3', text: 'Robin, where is the mug?' });
+    const turn = await api(A, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: at(3), text: 'Robin, where is the mug?' });
     assert.equal(turn.status, 202);
-    const busy = await api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: 's3', op: 'advance', minutes: 5 });
+    const busy = await api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: at(3), op: 'advance', minutes: 5 });
     assert.equal(busy.body.code, 'busy');
     const v2 = await settled(B, story.id);
-    assert.equal(v2.head, 's4');
-    const advance = { commandId: crypto.randomUUID(), expectedHead: 's4', op: 'advance', minutes: 15 };
+    assert.equal(v2.head, at(4));
+    const advance = { commandId: crypto.randomUUID(), expectedHead: at(4), op: 'advance', minutes: 15 };
     assert.equal((await api(B, 'POST', `/stories/${story.id}/world`, advance)).status, 200);
     const before = await view(A, story.id);
     assert.equal(holder(before), sam);
@@ -145,7 +147,7 @@ test('P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill
     assert.equal(seen(afterStop), seen(before));
 
     // A kill while a reply is being written: the unfinished reply is discarded, everything committed is kept.
-    const t2 = await api(B, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: 's5', text: 'Sam, keep it safe.' });
+    const t2 = await api(B, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: at(5), text: 'Sam, keep it safe.' });
     assert.equal(t2.status, 202);
     await new Promise(r => setTimeout(r, 120));
     assert.ok((await view(A, story.id)).attempt, 'the reply was mid-stream when the server was killed');
@@ -156,8 +158,8 @@ test('P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill
     assert.equal(seen(afterKillA), seen(before), 'one exact state: the committed history, nothing from the killed reply');
     assert.equal(seen(afterKillA), seen(afterKillB));
     // Old commands still answer from their receipts, and a stale tab is refused.
-    assert.deepEqual((await api(A, 'POST', `/stories/${story.id}/world`, advance)).body, { head: 's5', duplicate: true });
-    assert.equal((await api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: 's4', op: 'advance', minutes: 1 })).status, 412);
+    assert.deepEqual((await api(A, 'POST', `/stories/${story.id}/world`, advance)).body, { head: at(5), duplicate: true });
+    assert.equal((await api(B, 'POST', `/stories/${story.id}/world`, { commandId: crypto.randomUUID(), expectedHead: at(4), op: 'advance', minutes: 1 })).status, 412);
     // The turn's background note was written once, by the worker inside the server.
     await stop(b);
 

@@ -17,8 +17,10 @@ export type FixtureFile = z.infer<typeof FixtureFile>;
 
 /**
  * The bundle an example runs in: the base bundle with this module's version swapped in, and each module it requires
- * (or names as optional and the base has) at the newest catalog version its range allows, so the examples of a module
- * that needs newer neighbours still run. Modules in the bundle never change version otherwise.
+ * (or names as optional and the base has) at the oldest catalog version its range allows: the version it was written
+ * against, so the examples of a module that needs newer neighbours still run, and releasing a newer neighbour later
+ * (place 1.3.0, for one) never moves another module's recorded fixtures. Modules in the bundle never change version
+ * otherwise.
  */
 export function exampleBundle(cat: Catalog, def: ModuleDef) {
     const out = new Map(cat.base.filter(e => e.id !== def.id).map(e => [e.id, e.version]));
@@ -29,7 +31,7 @@ export function exampleBundle(cat: Catalog, def: ModuleDef) {
             const d = cat.get(id, version)!;
             for (const [dep, range] of [...Object.entries(d.requires ?? {}), ...Object.entries(d.optional ?? {}).filter(([k]) => out.has(k))]) {
                 if (out.has(dep) && satisfies(out.get(dep)!, range)) continue;
-                const best = cat.versions(dep).filter(v => satisfies(v, range)).at(-1);
+                const best = cat.versions(dep).find(v => satisfies(v, range));
                 if (best && best !== out.get(dep)) { out.set(dep, best); changed = true; }
             }
         }

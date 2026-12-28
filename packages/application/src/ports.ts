@@ -22,9 +22,16 @@ export interface Sessions {
     get(tokenHash: string): SessionRecord | null;
     delete(tokenHash: string): void;
 }
+/** A story's first event, written in the same transaction as the story (a template's starting world). */
+export type InitialEvent = Readonly<{ eventId: string; body: EventBody }>;
+export type CreateResult = { kind: 'created' | 'existing'; story: StoryRecord } | { kind: 'conflict' };
 export interface Stories {
-    /** Creates the story, its owner membership and its main branch in one transaction; a repeated key returns the first story. */
-    create(s: StoryRecord, createKey: string | null, mainBranchId: string): StoryRecord;
+    /**
+     * Creates the story, its owner membership, its main branch and its first event, if any, in one transaction. A
+     * repeated key with the same request digest returns the first story and writes nothing; the same key with another
+     * request is a conflict (ce9ebc9 audit A08).
+     */
+    create(s: StoryRecord, createKey: string | null, mainBranchId: string, initial?: InitialEvent | null, digest?: string): CreateResult;
     get(id: string): StoryRecord | null;
     role(storyId: string, accountId: string): StoryRole | null;
     listFor(accountId: string): Array<StoryRecord & { role: StoryRole }>;
@@ -75,6 +82,14 @@ export type CommitResult =
 /** A planned batch kept for a later apply (P05.2). Single use, bound to its principal, branch and head. */
 export type PreviewRecord = Readonly<{ token: string; storyId: string; branchId: string; principal: string; head: number; body: EventBody; createdAt: string; expiresAt: string; consumedAt: string | null }>;
 
+/** A fork as a command (ce9ebc9 audit A02): its receipt is kept on the source branch with the branch it made. */
+export type ForkCommit = Readonly<{ storyId: string; sourceId: string; expectedHead: number; atSeq: number; newId: string; now: string; command: CommandKey; makeCurrent: boolean }>;
+export type ForkResult =
+    | { kind: 'forked'; branch: BranchRecord; delivery: StoredEvent | null }
+    | { kind: 'duplicate'; branchId: string }
+    | { kind: 'conflict' }
+    | { kind: 'stale'; head: number };
+
 export interface History {
     currentBranch(storyId: string): BranchRecord;
     branch(id: string): BranchRecord | null;
@@ -89,11 +104,19 @@ export interface History {
     commit(c: Commit): CommitResult;
     /** A new branch whose history is the source's up to `atSeq`. */
     fork(sourceId: string, atSeq: number, newId: string, now: string): BranchRecord;
+    /**
+     * One transaction: the receipt on the source branch, the expected head, the new branch, the receipt, and, when it
+     * is made current, the switch and its 'changed' delivery. A retry returns the first branch and changes nothing.
+     */
+    forkCommand(c: ForkCommit): ForkResult;
     setCurrent(storyId: string, branchId: string): void;
     revision(id: string): RevisionRecord | null;
+    /** Every revision of a line in any branch. Not for display: a branch shows the revisions its own events name. */
     revisionsOf(occurrence: string): RevisionRecord[];
-    /** The target an import already created for a source id, if any. */
-    mapped(namespace: string, sourceId: string): string | null;
+    /** The given revisions, in one read (any order; unknown ids are left out). */
+    revisions(ids: readonly string[]): RevisionRecord[];
+    /** The target an import already created in this story for a source id, if any (ce9ebc9 audit A05). */
+    mapped(storyId: string, namespace: string, sourceId: string): string | null;
     /** Checkpoints carry a digest; one that fails it is ignored. */
     saveSnapshot(branchId: string, state: State, reducerVersion: number): void;
     /** The newest valid checkpoint at or before `seq` on this branch or, within the shared prefix, its ancestors. */
@@ -104,22 +127,32 @@ export interface History {
 
 export type StoredEvent = StoryEvent & { id: number };
 export type AttemptRecord = Readonly<{ attemptId: string; commandId: string; branchId: string; baseHead: number; playerText: string; text: string }>;
+export type AttemptStatus = 'running' | 'committed' | 'discarded';
+/** What became of a turn command (ce9ebc9 audit A04). */
+export type TurnState = Readonly<{ attemptId: string; status: AttemptStatus; reason: string | null; playerText: string }>;
 
 export interface Turns {
     running(storyId: string): AttemptRecord | null;
     lastEventId(storyId: string): number;
-    /** Records the attempt and its 'started' delivery, or explains why not. A known command returns its attempt. */
-    begin(storyId: string, a: { attemptId: string; command: CommandKey; expectedHead: number; playerText: string; now: string }):
+    /**
+     * Records the attempt and its 'started' delivery, or explains why not. The expected head names its branch: the
+     * receipt is looked up there first, and the turn starts only if that branch is current and at that head (a bare
+     * head, with no branch, is stale). A known command returns its attempt and what became of it.
+     */
+    begin(storyId: string, a: { attemptId: string; command: CommandKey; expectedHead: number; expectedBranch: string | null; playerText: string; now: string }):
         | { kind: 'started'; attemptId: string; event: StoredEvent }
-        | { kind: 'duplicate'; attemptId: string }
+        | { kind: 'duplicate'; attemptId: string; status: AttemptStatus; reason: string | null }
         | { kind: 'conflict' }
         | { kind: 'busy'; attemptId: string }
-        | { kind: 'stale'; head: number };
+        | { kind: 'stale'; head: number; branchId: string };
+    /** What became of this principal's turn command in this story, or null if there is none. */
+    status(storyId: string, principal: string, commandId: string): TurnState | null;
     token(storyId: string, attemptId: string, text: string): StoredEvent;
     /** Commits the turn as one history event (occurrences, revisions, outbox jobs) only if the branch head is still
      *  the attempt's base; otherwise discards it as stale. Returns the committed or discarded delivery. */
     commit(storyId: string, attemptId: string, ids: { event: string; player: string; playerRevision: string; reply: string; replyRevision: string }, now: string, jobs: readonly JobSpec[]): StoredEvent;
-    discard(storyId: string, attemptId: string, reason: 'interrupted' | 'failed' | 'stale'): StoredEvent;
+    /** Discards a running attempt and returns its delivery; an attempt already committed or discarded is left as it is (null, nothing announced). */
+    discard(storyId: string, attemptId: string, reason: 'interrupted' | 'failed' | 'stale'): StoredEvent | null;
     unfinished(): Array<{ storyId: string; attemptId: string }>;
     eventsAfter(storyId: string, after: number, limit: number): StoredEvent[];
     /** A delivery saying the branch changed (a fork made current), for open tabs to reload. */
@@ -148,7 +181,11 @@ export interface Jobs {
     derivations(branchId: string): Derivation[];
 }
 
-/** Data derived from history by background work (notes now; summaries and memories later). Never canonical: rebuilt from history. */
-export type Derivation = Readonly<{ workKey: string; kind: string; branchId: string; ofSeq: number; text: string }>;
+/**
+ * Data derived from history by background work (notes now; summaries and memories later). Never canonical: rebuilt
+ * from history. `sourceRevision` is the revision it was written from (null for kinds with none), so a reader can tell
+ * whether it still describes the active text (ce9ebc9 audit A11).
+ */
+export type Derivation = Readonly<{ workKey: string; kind: string; branchId: string; ofSeq: number; text: string; sourceRevision: string | null }>;
 
 export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; ids: Ids; clock: Clock }>;
