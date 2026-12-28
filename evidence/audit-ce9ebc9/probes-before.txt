@@ -1,0 +1,17 @@
+The audit's probes (audit-probes.mjs, split into its three parts), run unchanged at commit e849af60b9a55771aeb90e9db57f054cabc55035, node v24.24.0
+FAIL Independent destination {"kind":"committed","head":0,"duplicate":true,"imported":0}
+FAIL Duplicate input handled "UNIQUE constraint failed: identity_map.story_id, identity_map.namespace, identity_map.source_id"
+FAIL Old tab cannot write to new branch {"kind":"committed","head":1,"duplicate":false}
+FAIL Changed create payload leaves original blank {"same":true,"head":"s1"}
+FAIL Lost edit receipt after deletion {"kind":"not-found"}
+FAIL Parent revision count unchanged {"before":1,"after":2}
+FAIL Changed import identified {"kind":"committed","head":1,"duplicate":true,"imported":0}
+FAIL Duplicate fork creates one child 3
+FAIL Interrupted retry has terminal outcome or new attempt {"kind":"accepted","duplicate":true,"running":false}
+FAIL Publication failure cannot discard committed turn {"outcome":"discarded","events":["token","committed","discarded"],"saved":2}
+FAIL Delayed note uses active revision or is skipped ["Turn at 1: Original"]
+FAIL G07 kitchens in different homes "a place called Kitchen already exists"
+FAIL Split six into four plus two inside same box "the Box holds 6 and has 6 in it: there is no room for 2 more"
+FAIL Model cannot pick up a remote item when reach says no {"answer":{"answer":"no","why":"it is in Kitchen, and Jordan is in Harbor Gym"},"move":"accepted"}
+FAIL Spike undo adjacent deletes "BAC"
+FAIL Spike requires audience "BC"

@@ -1,0 +1,35 @@
+From ci.txt (clean checkout of dc8fe3c): the browser tests
+
+> @cn2/web@0.0.0 test:e2e
+> playwright test
+
+[WebServer] ../../node_modules/zod/v4/core/util.js (400:0): A comment
+[WebServer] 
+[WebServer] "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+[WebServer] 
+[WebServer] in "../../node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[WebServer] ../../node_modules/zod/v4/core/regexes.js (74:0): A comment
+[WebServer] 
+[WebServer] "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+[WebServer]  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+[WebServer]  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+[WebServer] 
+[WebServer] in "../../node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[WebServer] (node:41248) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+  ok  1 test\story.spec.ts:62:1 › a turn streams as unsaved text, then is saved once; the draft clears (5.4s)
+  ok  2 test\story.spec.ts:74:1 › a dropped network mid-reply: the panel says offline, reconnects, and shows the reply exactly once (4.6s)
+  ok  3 test\story.spec.ts:87:1 › a reload mid-reply resumes the same reply and saves it once (4.6s)
+  ok  4 test\story.spec.ts:97:1 › a second browser opened mid-reply follows the same reply, and both show it once (4.5s)
+  ok  5 test\story.spec.ts:110:1 › another account opening the story's address sees only "not found" (1.1s)
+  ok  6 test\story.spec.ts:119:1 › a draft written offline survives a reload and is sent once back online (4.7s)
+  ok  7 test\story.spec.ts:134:1 › axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming (2.6s)
+  ok  8 test\story.spec.ts:147:1 › P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload (2.3s)
+  ok  9 test\story.spec.ts:179:1 › P05: two tabs update, disable and roll back the story's modules; a refused change is explained and changes nothing (2.7s)
+  ok 10 test\story.spec.ts:225:1 › A04: a turn this page sent but never saw finish gives its text back on the next load (4.9s)
+  ok 11 test\story.spec.ts:243:1 › A01: a fork at the same point is a change an open tab notices: its next turn names the new branch (5.1s)
+
+  11 passed (54.9s)

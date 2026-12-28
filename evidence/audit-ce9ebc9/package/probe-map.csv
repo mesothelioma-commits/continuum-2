@@ -1,0 +1,17 @@
+ID,recorded result
+A05,"FAIL Independent destination {""kind"":""committed"",""head"":0,""duplicate"":true,""imported"":0}"
+A13,"FAIL Duplicate input handled ""UNIQUE constraint failed: identity_map.story_id, identity_map.namespace, identity_map.source_id"""
+A01,"FAIL Old tab cannot write to new branch {""kind"":""committed"",""head"":1,""duplicate"":false}"
+A08,"FAIL Changed create payload leaves original blank {""same"":true,""head"":""s1""}"
+A09,"FAIL Lost edit receipt after deletion {""kind"":""not-found""}"
+A10,"FAIL Parent revision count unchanged {""before"":1,""after"":2}"
+A14,"FAIL Changed import identified {""kind"":""committed"",""head"":1,""duplicate"":true,""imported"":0}"
+A02,FAIL Duplicate fork creates one child 3
+A04,"FAIL Interrupted retry has terminal outcome or new attempt {""kind"":""accepted"",""duplicate"":true,""running"":false}"
+A03,"FAIL Publication failure cannot discard committed turn {""outcome"":""discarded"",""events"":[""token"",""committed"",""discarded""],""saved"":2}"
+A11,"FAIL Delayed note uses active revision or is skipped [""Turn at 1: Original""]"
+A07,"FAIL G07 kitchens in different homes ""a place called Kitchen already exists"""
+A12,"FAIL Split six into four plus two inside same box ""the Box holds 6 and has 6 in it: there is no room for 2 more"""
+A06,"FAIL Model cannot pick up a remote item when reach says no {""answer"":{""answer"":""no"",""why"":""it is in Kitchen, and Jordan is in Harbor Gym""},""move"":""accepted""}"
+A15,"FAIL Spike undo adjacent deletes ""BAC"""
+A16,"FAIL Spike requires audience ""BC"""

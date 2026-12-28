@@ -40,19 +40,20 @@ Return 202 with a durable receipt, turn ID, current state and authorized event c
 
 ### As built (P04, P05)
 
-The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<seq>`, the branch head it was made against) and a `commandId`. A retry with the same id and body answers `{head, duplicate: true}`; the same id with a different body is 409; an old head is 412 with the current head; while a reply is being written a change is 409 `busy`.
+The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<seq>@<branch>`, the version it was made against: the branch and its head) and a `commandId`. Every response gives heads in this form; a bare `s<seq>` (protocol 2.0) is accepted on the wire but always answered as stale. A retry with the same id and body answers `{head, duplicate: true}` from the receipt, even if the line it changed was deleted or the story moved on since; the same id with a different body is 409; an old head is 412 with the current head; while a reply is being written a change is 409 `busy`.
 
 | Route | Body | Effect |
 | --- | --- | --- |
-| POST /stories | `title`, `template` (`blank` or `mug`) | A story with a main branch; `mug` adds Robin, Sam and a mug held by Robin |
+| POST /stories | `title`, `template` (`blank` or `mug`); optional `Idempotency-Key` header | A story with a main branch; `mug` adds Robin, Sam and a mug held by Robin, written with the story. The same key with the same body returns the first story; with another body, 409 and nothing changes |
 | GET /stories/{id}/view | | Branch, head, world (clock and entities), lines with their current revision, any running reply |
 | POST /stories/{id}/world | `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
 | POST /stories/{id}/lines/{line}/revisions | `text` | A new revision of the line |
-| GET /stories/{id}/lines/{line}/revisions | | Every revision of the line, oldest first |
-| POST /stories/{id}/lines/{line}/restore | `revision` | A new revision with an old revision's text |
+| GET /stories/{id}/lines/{line}/revisions | | Every revision of the line in the current branch, oldest first |
+| POST /stories/{id}/lines/{line}/restore | `revision` | A new revision with an old revision's text; a revision from another branch is refused |
 | POST /stories/{id}/lines/{line}/delete | | The line is hidden by an event (undoable) |
 | POST /stories/{id}/undo | `seq` | Undoes that event; aimed at an undo, redoes |
-| POST /stories/{id}/forks | `atSeq`, `makeCurrent` | A new branch from the current one; the parent is unchanged |
+| POST /stories/{id}/forks | `commandId`, `expectedHead`, `atSeq`, `makeCurrent` | A new branch from the current one; the parent is unchanged. Answers `{branchId, head, duplicate}`: 201 for a new branch, 200 for a retry (the same branch), 409 or 412 as other changes |
+| GET /stories/{id}/turns/{commandId} | | What became of a turn this account sent: `running`, `committed`, `discarded` (with the reason, such as `interrupted`), or 404 if the server never received it |
 
 | POST /stories/{id}/commands | `ops`: a list of module operations | One event with all their effects, or 422 with `problems` (code, input index, field, candidates) and nothing written |
 | POST /stories/{id}/commands/preview | `expectedHead`, `ops` | The planned events and a single-use `token` (10 minutes); nothing written to the story |
@@ -62,7 +63,7 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 
 Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).
 
-Open pages receive a `changed` event on the story's stream after each change and reload the view.
+Open pages receive a `changed` event on the story's stream after each change and reload the view. A turn's receipt carries `status` and `reason`; a page that reloads asks about the last turn it sent and gives its text back when the turn was interrupted or never arrived. The protocol is 2.1 (`GET /capabilities` gives `minMinor`); a page from a 2.0 build is told to reload (426), since it cannot read versioned heads.
 
 ## Clients and import
 

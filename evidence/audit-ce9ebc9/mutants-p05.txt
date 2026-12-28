@@ -1,0 +1,75 @@
+commit dc8fe3cbfcce37c96bfc0e02571840ed2a22cd8d, node v24.24.0
+
+CAUGHT  a module may write another module's state
+    by: P05.1 a module that writes another module's state is refused, and the world is untouched
+CAUGHT  reads of undeclared modules allowed
+    by: P05.1 reads and proposals are limited to declared dependencies
+CAUGHT  proposals to undeclared modules allowed
+    by: P05.1 reads and proposals are limited to declared dependencies
+CAUGHT  no cycle or depth limit for proposals
+    by: P05.1 hooks run in dependency order and their proposals go through the same checks; runaway chains are refused as cycles
+CAUGHT  extra top-level operation fields accepted
+    by: P05.2 a malformed batch is refused with every failing index, before anything is planned
+    by: P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields
+CAUGHT  explicit nulls not singled out
+    by: P05.2 a malformed batch is refused with every failing index, before anything is planned
+    by: P05.2 malformed and stale requests write nothing, through run, preview and apply alike
+    by: P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields
+    by: P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra
+CAUGHT  only the first failing index reported
+    by: P05.2 a malformed batch is refused with every failing index, before anything is planned
+    by: P05.2 malformed and stale requests write nothing, through run, preview and apply alike
+CAUGHT  invariants not checked when planning
+    by: P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written
+CAUGHT  dependency cycles not detected
+    by: P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules
+CAUGHT  conflicts ignored
+    by: P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules
+    by: P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched
+CAUGHT  dependency versions not checked
+    by: P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules
+CAUGHT  disabling deletes records
+    by: P05.1 bundle changes: disabling keeps records, enabling restores them, versions migrate up and down
+    by: P05.3 bundle changes in history: update with migration, record under the new version, roll back, disable and re-enable; replay agrees
+    by: P05.5 a dependency chain is installed, updated, disabled and rolled back atomically; every broken step changes nothing
+    by: P05.5 gate: install, update, disable and roll back a dependency chain atomically, in two tabs, through a restart and a kill
+CAUGHT  rollback skips down-migrations
+    by: A07 G07 an unresolved fact cannot be removed and says so; place 1.2.0 histories replay unchanged
+    by: P05.1 bundle changes: disabling keeps records, enabling restores them, versions migrate up and down
+    by: P05.3 bundle changes in history: update with migration, record under the new version, roll back, disable and re-enable; replay agrees
+    by: P05.5 a dependency chain is installed, updated, disabled and rolled back atomically; every broken step changes nothing
+    by: P05.5 gate: install, update, disable and roll back a dependency chain atomically, in two tabs, through a restart and a kill
+CAUGHT  a stale preview is stored
+    by: P05.2 malformed and stale requests write nothing, through run, preview and apply alike
+CAUGHT  a used preview can be applied again
+    by: P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again
+    by: P05.2 two connections apply the same preview at once: one event, never two
+    by: P05.5 gate: install, update, disable and roll back a dependency chain atomically, in two tabs, through a restart and a kill
+CAUGHT  the in-transaction preview guard is missing
+    by: P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again
+    by: P05.2 two connections apply the same preview at once: one event, never two
+    by: P05.5 gate: install, update, disable and roll back a dependency chain atomically, in two tabs, through a restart and a kill
+CAUGHT  anyone can apply a preview
+    by: P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again
+CAUGHT  a duplicate label picks the first match
+    by: P05.3 ambiguous-item control: two mugs; "the mug" is refused with both as candidates and nothing changes; an id works
+    by: P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra
+    by: P06 parity: inventory matches the legacy engine step by step
+    by: P06 parity: time matches the legacy engine step by step
+CAUGHT  a handoff passes through a wall
+    by: P05.3 no handoff through a wall; walk over and it works
+    by: P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra
+CAUGHT  a handoff changes the owner (reducer drift)
+    by: P05.3 golden handoff: Robin gives Sam the mug in the kitchen; one event; the owner stays Robin
+    by: P05.4 every example ends as it says, and recorded events replay into the recorded world
+    by: P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra
+CAUGHT  an operation is documented differently (doc drift)
+    by: P05.4 the committed operations reference is exactly what the definitions generate
+CAUGHT  the legacy adapter drops the receiver
+    by: P05.5 a schema-4 database (P04) upgrades in place and replays its stories exactly; old checkpoints are ignored
+    by: a correction replaces an earlier world event in place; time after it still applies
+    by: invalid events are refused: unknown item or actor, time backwards, undo of nothing, correcting a turn
+    by: the template, a transfer and time reduce to one state
+    by: undo reverses an event without rewriting it; undoing the undo redoes it
+
+22/22 caught

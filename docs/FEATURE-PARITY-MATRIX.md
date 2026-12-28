@@ -47,7 +47,7 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 
 | Family | Legacy operations | Scenarios | Steps | Deliberate differences |
 | --- | --- | --- | --- | --- |
-| geography | place.add, place.set, place.remove, door.set, map.set | 4 | 56 | An unknown street kind is refused, not turned into "street" |
+| geography | place.add, place.set, place.remove, door.set, map.set | 4 | 56 | An unknown street kind is refused, not turned into "street". Recorded with place 1.2.0 (one name per world, as v1); place 1.3.0 also allows equal names under different parents (audit A07, G07) |
 | spatial | scene.set, pos.set | 5 | 83 | An unknown scene place is refused, not made up; a model's walk through a locked door and a take from beyond a seat's reach are refused at once (v1 held them for Review in the tracker) |
 | inventory | item.add, item.move, item.set, item.lend, item.return, item.split, item.merge, item.remove | 5 | 96 | A model naming a thing the story already has is refused with that thing as the candidate (v1 moved it silently) |
 | clothing | wear.set, wear.off, outfit.prefer, outfit.config, outfit.pick, outfit.tried, outfit.shown | 4 | 60 | None |

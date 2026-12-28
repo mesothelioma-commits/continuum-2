@@ -1,0 +1,17 @@
+commit dc8fe3cbfcce37c96bfc0e02571840ed2a22cd8d, node v24.24.0; the audit's probes with call shapes adapted to the remediated API (see probes/*-adapted.mjs headers), run from a folder one level below the workspace root as the audit's were
+PASS Independent destination {"kind":"committed","head":1,"duplicate":false,"branchId":"cc2750c5-6b59-4cf2-a0b9-7f83d4647af2","imported":1,"rows":[{"sourceId":"1","outcome":"imported"}]}
+PASS Duplicate input handled {"kind":"committed","head":1,"duplicate":false,"branchId":"9bdb056f-060b-4be9-b081-1177b7b3a1fe","imported":1,"rows":[{"sourceId":"1","outcome":"imported"},{"sourceId":"1","outcome":"repeated"}]}
+PASS Old tab cannot write to new branch {"kind":"stale","head":0,"branchId":"01de7df0-053d-4fc3-aca4-3ea5ce63a001"}
+PASS Changed create payload leaves original blank {"same":false,"head":"s0@a6a052ec-7203-4d49-8769-661446fbef28"}
+PASS Lost edit receipt after deletion {"kind":"committed","head":2,"duplicate":true,"branchId":"a28b70e9-77d0-4d62-8446-8240946f6fc8"}
+PASS Parent revision count unchanged {"before":1,"after":1}
+PASS Changed import identified {"kind":"refused","reason":"1 of 1 rows cannot be imported as they are: 1 (changed)","rows":[{"sourceId":"1","outcome":"changed"}]}
+PASS Duplicate fork creates one child 2
+PASS Interrupted retry has terminal outcome or new attempt {"kind":"accepted","duplicate":true,"running":false}
+PASS Publication failure cannot discard committed turn {"outcome":"committed","events":["token","committed"],"saved":2}
+PASS Delayed note uses active revision or is skipped ["Turn at 1: Corrected"]
+PASS G07 kitchens in different homes "accepted"
+PASS Split six into four plus two inside same box "accepted"
+PASS Model cannot pick up a remote item when reach says no {"answer":{"answer":"no","why":"it is in Kitchen, and Jordan is in Harbor Gym"},"move":"it is in Kitchen, and Jordan is in Harbor Gym: Jordan cannot reach it from there. If Jordan went to it, say so first"}
+PASS Spike undo adjacent deletes "ABC"
+PASS Spike requires audience "ABC"

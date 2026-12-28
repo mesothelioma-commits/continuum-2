@@ -26,4 +26,4 @@ With the native app as the only client, v2 must say who owns a turn while severa
 
 ## Verification and rollback
 
-P03.3 (two accounts cannot read each other's stories), P03.4 (a reconnecting browser shows the same response once), P13.1 and P13.2 (tabs and devices agree), G06 and G10. Until code exists this record is a design decision; reverting it reopens P02.3.
+P03.3 (two accounts cannot read each other's stories), Audit ce9ebc9 (27 December 2026, [record](../evidence/audit-ce9ebc9/README.md)) found that a head naming only a sequence let a change made on a parent land in a child forked at the same sequence. Point 2's head is therefore a version, `s<seq>@<branch>`, frozen when a command is made; it widens the v2 protocol additively (2.1), and a 2.0 page is told to reload under point 7. Forks are commands with receipts like any other change. P03.4 (a reconnecting browser shows the same response once), P13.1 and P13.2 (tabs and devices agree), G06 and G10. Until code exists this record is a design decision; reverting it reopens P02.3.

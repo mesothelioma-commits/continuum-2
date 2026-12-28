@@ -18,6 +18,10 @@ S, M, L and XL describe relative engineering uncertainty. Split large tickets in
 - **P10–14, integrated beta candidate.** UI, group play, authoring, adapters and repeatable migration.
 - **P15–18, qualification.** Parity, endurance, independent review and reversible rollout. Promotion is a separate owner decision.
 
+## Audit ce9ebc9 (27 December 2026)
+
+An independent audit of commit ce9ebc9 reported 16 findings and two open gameplay obligations of closed phases (G06, G07). Phase 6 expansion was paused; each finding became a regression test and was fixed at dc8fe3c ([record](../evidence/audit-ce9ebc9/README.md)). The affected tickets were reopened and re-verified with their earlier evidence kept: P03.4 (A04), P04.1 (A05, A13, A14), P04.2 (A01, A02, A08, A09), P04.3 (A10), P04.4 (A03, A04, A11, G06), the P04.5 gate (repeated), P05.2 (A01), the P05.5 gate (G07 by place 1.3.0) and P06.1 (A06, A07, A12); P06.2 was checked again unchanged. A15 and A16 are fixed in the P02 spike and remain prerequisites of P08. Phase 6 resumes at P06.3.
+
 ## Quick index
 
 | Phase | Outcome | Needs | Lead | Size |

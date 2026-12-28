@@ -30,8 +30,9 @@ MUTANTS = [
     ('conflicts ignored', CORE, "if (t && satisfies(t.version, range)) problems.push({ code: 'conflict'", "if (false) problems.push({ code: 'conflict'"),
     ('dependency versions not checked', CORE, "else if (!satisfies(t.version, range)) problems.push({ code: 'version_mismatch'", "else if (false) problems.push({ code: 'version_mismatch'"),
     ('disabling deletes records', CORE, "for (const e of from) if (!next.has(e.id)) d[e.id] = { version: e.version, slice: world[e.id] };", ""),
-    ('rollback skips down-migrations', CORE, ".reverse()) s = cat.get(id, v)!.migration!.down(s);", ".reverse()) s = s;"),
-    ('a stale preview is stored', APP, "if (!/^s\\d+$/.test(c.expectedHead) || headSeq(c.expectedHead) !== b.head) return { kind: 'stale', head: b.head };", ""),
+    # The two below were moved to the code as it stands after the ce9ebc9 audit remediation (dc8fe3c); the bug planted is the same.
+    ('rollback skips down-migrations', CORE, ".reverse()) step(v, 'down');", ".reverse()) void v;"),
+    ('a stale preview is stored', APP, "    if (!fresh) return staleOf(b);\n    const r = planAtHead(p, b.id, c.ops, role);", "    const r = planAtHead(p, b.id, c.ops, role);"),
     ('a used preview can be applied again', APP, "gate: () => pr.consumedAt !== null ? 'That preview was already applied. Preview again.'", "gate: () => false ? ''"),
     ('the in-transaction preview guard is missing', STORE, "if (c.preview !== undefined && Number(", "if (false && Number("),
     ('anyone can apply a preview', APP, "if (!pr || pr.storyId !== storyId || pr.principal !== ctx.accountId)", "if (!pr || pr.storyId !== storyId)"),

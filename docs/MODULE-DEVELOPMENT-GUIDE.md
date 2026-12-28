@@ -66,6 +66,13 @@ Each rebuilt operation is proved against the frozen legacy engine, not only by i
 
 Never record again to make a failing v2 step pass: change v2, or write the difference into the scenario with the reason.
 
+## As built (audit ce9ebc9)
+
+- **place 1.3.0.** Names are unique among a place's children, not in the whole world: a Kitchen in North and a Kitchen in South are two places. A place can be named by its path (`South/Kitchen`); a bare name that fits more than one place is refused with the candidates by path. Renaming, moving and removing a place are refused if they would put two places with one name side by side. Up from 1.2.0 the state is unchanged; down to 1.2.0 is refused while two places share a name. place 1.2.0 (one name per world, as the legacy engine) is unchanged, and the parity scenarios stay on it.
+- **Migrations may refuse.** A migration that cannot carry a slice (a rule the other version does not allow) throws; the module change is then refused like any invalid event, with that reason.
+- **Example bundles.** Each module's generated fixture is run with the oldest version of each dependency its range allows, so a new release adds its own fixture and moves no other module's.
+- **item 2.0.0** answers that were already part of it are now enforced as the contract says: a definite "cannot reach" refuses a model's move even when no plan suggestion exists, and a split inside a full box counts what leaves it.
+
 ## As built (P06.2)
 
 Time, health, relationships, privacy and communication, rebuilt from the legacy engine:
