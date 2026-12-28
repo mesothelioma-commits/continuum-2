@@ -14,3 +14,6 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | "Has felt" facts from measurements on contact (grip, hug height, waist, lap) | src/state/physical.js learnFromContact, contactNotes | knowledge (P07) | open |
 | Positions relative to someone end when the two are no longer in the same place | src/state/physical.js physicalPass | posture | open |
 | The prompt's notes of clothes taken off automatically for oral sex or intercourse | src/state/physical.js bareHips (s.autoUndress) | prompt (P08) | open |
+| How someone is on a substance for the prompt: bands after tolerance, what is still coming on, mixes, after-effects, cravings for regulars, their profile | src/state/substances.js substanceReadings, substanceLines | prompt (P08); substance exports feltLevel | open |
+| What the tracker may report: forms and stashes | src/state/substances.js substanceGuide, stashGuide | tracker (P07) | open |
+| "About 4 drinks left" on a stash's label | src/state/substances.js stashLabel | web (P09) | open |

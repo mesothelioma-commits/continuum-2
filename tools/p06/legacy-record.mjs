@@ -114,8 +114,17 @@ const OBSERVE = {
         status: p.status, since: p.since ?? null, ...(p.because ? { because: p.because } : {}), ...(p.dropped?.length ? { dropped: p.dropped } : {}), firsts: p.firsts, statuses: bonds.statusesOf(s, p),
     }]).sort()),
     track: s => s.bondConfig ?? null,
-    meters: s => Object.fromEntries(Object.entries(s.meters ?? {}).map(([k, v]) => [k === 'world' ? 'world' : byName(s.characters, k), Object.fromEntries(Object.entries(v).sort())]).sort()),
-    meterDefs: s => Object.values(s.meterDefs ?? {}).map(d => Object.fromEntries(Object.entries(d).sort())).sort((a, b) => a.id.localeCompare(b.id)),
+    // v1 keeps substance levels as meters too; v2 keeps them in substance, so they are compared under substances.
+    meters: s => Object.fromEntries(Object.entries(s.meters ?? {}).map(([k, v]) => [k, Object.entries(v).filter(([m]) => !s.substances?.[m])]).filter(([k, v]) => v.length || !Object.keys(s.meters[k]).some(m => s.substances?.[m]))
+        .map(([k, v]) => [k === 'world' ? 'world' : byName(s.characters, k), Object.fromEntries(v.sort())]).sort()),
+    substances: s => ({
+        config: s.substanceConfig ?? {}, defs: Object.keys(s.substances ?? {}).sort(),
+        levels: Object.fromEntries(Object.entries(s.meters ?? {}).map(([k, v]) => [byName(s.characters, k), Object.fromEntries(Object.entries(v).filter(([m]) => s.substances?.[m]).sort())]).filter(([, v]) => Object.keys(v).length).sort()),
+        intake: Object.fromEntries(Object.entries(s.intake ?? {}).map(([k, v]) => [byName(s.characters, k), JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(v).sort())))]).sort()),
+        profiles: Object.fromEntries(Object.entries(s.substanceProfiles ?? {}).map(([k, v]) => [byName(s.characters, k), Object.fromEntries(Object.entries(v).sort())]).sort()),
+        stashes: Object.values(s.items).filter(i => i.stash).map(i => ({ name: i.name, substance: i.stash.substance, stash: i.stash.id, left: i.stash.left })).sort((a, b) => a.name.localeCompare(b.name) || a.left - b.left),
+    }),
+    meterDefs: s => Object.values(s.meterDefs ?? {}).filter(d => !d.substance).map(d => Object.fromEntries(Object.entries(d).sort())).sort((a, b) => a.id.localeCompare(b.id)),
     offscreen: s => s.offscreen?.text ?? null,
     upkeep: s => s.upkeep ?? null,
     marks: s => sortJson(Object.values(s.marks ?? {}).map(m => ({ on: body.targetName(s, m.on), what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt,

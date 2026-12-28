@@ -1302,6 +1302,76 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the engine ticks → forbidden
 - no such plan → not_found
 
+## substance 1.0.0
+
+Alcohol, cannabis and the like: how much is in someone, coming on and clearing over time, how it feels after tolerance, after-effects, cravings, and supply.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: meter ^1.0.0, item ^2.0.0, place ^1.2.0
+- Conflicts with: none
+- Settings: none
+- Model sees: substances, levels
+- Selectors: state, level, felt
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `substance.define` | 1 | owner, system | A substance: id, name, unit, max (20), describe, clearPerHour (steady, like alcohol) or halfLifeMin, bands (how it feels from a level up), forms (id, name, amount, onsetMin, effects on meters), after-effects by peak, tolerance, mixes, stashes (supply), cravings and dependentAt. By a pack, the campaign or by hand. |
+| `substance.use` | 1 | owner, player, system, model | The story shows someone drink, smoke or take something: a substance and a form (a form's id or name alone is enough), count of them (1). |
+| `substance.stock` | 1 | owner, player, system, model | Someone gets a bottle, a bag, a pack (a stash, by id or name): carried by who, or left at a place; count (1). |
+| `substance.link` | 1 | system | A stash bought is the thing just made (the engine, when the thing is created). |
+| `substance.set` | 1 | owner, player, system | A correction by hand: someone's level of a substance, their tolerance, when they last had some ("now" or a time), or clear it. |
+| `substance.config` | 1 | owner, system | How hard after-effects hit (afterScale: 0 none, 1 as defined, up to 3), and whether supply and cravings are tracked. |
+| `substance.profile` | 1 | owner, player, system | How someone is on a substance, in words ("" removes it). By the campaign or by hand. |
+| `substance.pass` | 1 | system | Time passed: doses come on, the body clears them, after-effects start and end, tolerance fades (the engine, as the clock moves). |
+
+- `substance.define` payload: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","minLength":1,"maxLength":60},"unit":{"type":"string","maxLength":20},"max":{"type":"number","minimum":1,"maximum":10000},"describe":{"type":"string","maxLength":300},"clearPerHour":{"type":"number","minimum":0.001,"maximum":10000},"halfLifeMin":{"type":"number","minimum":1,"maximum":100000},"bands":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"atLeast":{"type":"number","minimum":0,"maximum":10000},"text":{"type":"string","minLength":1,"maxLength":300}},"required":["atLeast","text"],"additionalProperties":false}},"forms":{"minItems":1,"maxItems":40,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","minLength":1,"maxLength":60},"amount":{"type":"number","minimum":0.01,"maximum":10000},"onsetMin":{"type":"number","minimum":0,"maximum":1440},"effects":{"type":"object","propertyNames":{"type":"string","maxLength":48},"additionalProperties":{"type":"number","minimum":-10000,"maximum":10000}}},"required":["id","name","amount"],"additionalProperties":false}},"after":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"peakAtLeast":{"type":"number","minimum":0,"maximum":10000},"hours":{"type":"number","minimum":0.1,"maximum":168},"text":{"type":"string","minLength":1,"maxLength":300}},"required":["peakAtLeast","hours","text"],"additionalProperties":false}},"tolerance":{"type":"object","properties":{"perUse":{"type":"number","minimum":0,"maximum":10},"max":{"type":"number","minimum":0,"maximum":10},"fadeDays":{"type":"number","minimum":0.5,"maximum":365},"text":{"type":"string","maxLength":200}},"required":["perUse"],"additionalProperties":false},"mixes":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"with":{"type":"string","minLength":1,"maxLength":48},"text":{"type":"string","minLength":1,"maxLength":300}},"required":["with","text"],"additionalProperties":false}},"stashes":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","minLength":1,"maxLength":60},"holds":{"type":"number","minimum":0.1,"maximum":10000},"forms":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":48}},"cents":{"type":"number","minimum":0,"maximum":10000000}},"required":["id","name","holds"],"additionalProperties":false}},"cravings":{"maxItems":10,"type":"array","items":{"type":"object","properties":{"afterHours":{"type":"number","minimum":0.25,"maximum":720},"text":{"type":"string","minLength":1,"maxLength":300}},"required":["afterHours","text"],"additionalProperties":false}},"dependentAt":{"type":"number","minimum":0,"maximum":10}},"required":["id","name","forms"],"additionalProperties":false}`
+- `substance.use` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"substance":{"type":"string","minLength":1,"maxLength":120},"form":{"type":"string","minLength":1,"maxLength":120},"count":{"type":"number","minimum":0.1,"maximum":50}},"required":["who"],"additionalProperties":false}`
+- `substance.stock` payload: `{"type":"object","properties":{"stash":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120},"at":{"type":"string","minLength":1,"maxLength":120},"count":{"type":"number","minimum":1,"maximum":20}},"required":["stash"],"additionalProperties":false}`
+- `substance.link` payload: `{"type":"object","properties":{"item":{"type":"string"},"name":{"type":"string"}},"required":["item","name"],"additionalProperties":false}`
+- `substance.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"substance":{"type":"string","minLength":1,"maxLength":120},"level":{"type":"number","minimum":0},"tolerance":{"type":"number","minimum":0},"lastUse":{"type":"string","minLength":1,"maxLength":40},"clear":{"type":"boolean","const":true}},"required":["who","substance"],"additionalProperties":false}`
+- `substance.config` payload: `{"type":"object","properties":{"afterScale":{"type":"number","minimum":0,"maximum":3},"supply":{"type":"boolean"},"cravings":{"type":"boolean"}},"additionalProperties":false}`
+- `substance.profile` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"substance":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","maxLength":500}},"required":["who","substance","text"],"additionalProperties":false}`
+- `substance.pass` payload: `{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `substance.defined` | A substance is defined. |
+| `substance.taken` | Someone's level and intake of a substance, as they now are. |
+| `substance.drawn` | What is left in a stash. |
+| `substance.ordered` | Stashes on their way to being things. |
+| `substance.linked` | A stash is this thing. |
+| `substance.configured` | Substance settings. |
+| `substance.profiled` | How someone is on each substance. |
+| `substance.passed` | Levels and intake after time passed. |
+
+- `substance.defined` data: `{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,47}$"},"name":{"type":"string","maxLength":60},"unit":{"type":"string","maxLength":20},"max":{"type":"number"},"describe":{"type":"string","maxLength":300},"clearPerHour":{"type":"number"},"halfLifeMin":{"type":"number"},"bands":{"type":"array","items":{"type":"object","properties":{"atLeast":{"type":"number"},"text":{"type":"string","maxLength":300}},"required":["atLeast","text"],"additionalProperties":false}},"forms":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,47}$"},"name":{"type":"string","maxLength":60},"amount":{"type":"number"},"onsetMin":{"type":"number"},"effects":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}}},"required":["id","name","amount","onsetMin"],"additionalProperties":false}},"after":{"type":"array","items":{"type":"object","properties":{"peakAtLeast":{"type":"number"},"hours":{"type":"number"},"text":{"type":"string"}},"required":["peakAtLeast","hours","text"],"additionalProperties":false}},"tolerance":{"anyOf":[{"type":"object","properties":{"perUse":{"type":"number"},"max":{"type":"number"},"fadeDays":{"type":"number"},"text":{"type":"string"}},"required":["perUse","max","fadeDays"],"additionalProperties":false},{"type":"null"}]},"mixes":{"type":"array","items":{"type":"object","properties":{"with":{"type":"string"},"text":{"type":"string"}},"required":["with","text"],"additionalProperties":false}},"stashes":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"holds":{"type":"number"},"forms":{"type":"array","items":{"type":"string"}},"cents":{"type":"number"}},"required":["id","name","holds","forms"],"additionalProperties":false}},"cravings":{"type":"array","items":{"type":"object","properties":{"afterHours":{"type":"number"},"text":{"type":"string"}},"required":["afterHours","text"],"additionalProperties":false}},"dependentAt":{"type":"number"}},"required":["id","name","unit","max","describe","bands","forms","after","tolerance","mixes","stashes","cravings"],"additionalProperties":false}`
+- `substance.taken` data: `{"type":"object","properties":{"who":{"type":"string"},"substance":{"type":"string"},"level":{"type":["number","null"]},"intake":{"type":"object","properties":{"pending":{"type":"array","items":{"type":"object","properties":{"amount":{"type":"number"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"onsetMin":{"type":"number"},"done":{"type":"number"},"form":{"type":"string"}},"required":["amount","at","onsetMin","done","form"],"additionalProperties":false}},"tol":{"type":"number"},"peak":{"type":"number"},"lastUse":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"tolNext":{"type":"array","items":{"type":"object","properties":{"gain":{"type":"number"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["gain","at"],"additionalProperties":false}},"after":{"type":"object","properties":{"text":{"type":"string"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["text","until","from"],"additionalProperties":false}},"required":["pending","tol","peak"],"additionalProperties":false}},"required":["who","substance","level","intake"],"additionalProperties":false}`
+- `substance.drawn` data: `{"type":"object","properties":{"item":{"type":"string"},"left":{"type":"number"}},"required":["item","left"],"additionalProperties":false}`
+- `substance.ordered` data: `{"type":"object","properties":{"waiting":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"substance":{"type":"string"},"stash":{"type":"string"},"holds":{"type":"number"}},"required":["name","substance","stash","holds"],"additionalProperties":false}}},"required":["waiting"],"additionalProperties":false}`
+- `substance.linked` data: `{"type":"object","properties":{"item":{"type":"string"},"at":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["item","at"],"additionalProperties":false}`
+- `substance.configured` data: `{"type":"object","properties":{"afterScale":{"type":"number","minimum":0,"maximum":3},"supply":{"type":"boolean"},"cravings":{"type":"boolean"}},"additionalProperties":false}`
+- `substance.profiled` data: `{"type":"object","properties":{"who":{"type":"string"},"profile":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"required":["who","profile"],"additionalProperties":false}`
+- `substance.passed` data: `{"type":"object","properties":{"levels":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}}},"intake":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"pending":{"type":"array","items":{"type":"object","properties":{"amount":{"type":"number"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"onsetMin":{"type":"number"},"done":{"type":"number"},"form":{"type":"string"}},"required":["amount","at","onsetMin","done","form"],"additionalProperties":false}},"tol":{"type":"number"},"peak":{"type":"number"},"lastUse":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"tolNext":{"type":"array","items":{"type":"object","properties":{"gain":{"type":"number"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["gain","at"],"additionalProperties":false}},"after":{"type":"object","properties":{"text":{"type":"string"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["text","until","from"],"additionalProperties":false}},"required":["pending","tol","peak"],"additionalProperties":false}}}},"required":["levels","intake"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Doses come on and clear as time passes.
+- Hook on `clock.set`: Doses come on and clear as time passes.
+- Hook on `item.created`: A stash bought becomes the thing made for it.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- alcohol → ok
+- clears one way or the other → invalid
+- the story cannot define substances → forbidden
+- a beer → ok
+- no such form → not_found
+- supply is off → refused
+- only the engine links stashes → forbidden
+- sober again, by hand → ok
+- hangovers off → ok
+- how Sam is drunk → ok
+- only the engine passes time → forbidden
+
 ## text 1.0.0
 
 Phone texts: who sent what to whom and when, and whether it has been read.

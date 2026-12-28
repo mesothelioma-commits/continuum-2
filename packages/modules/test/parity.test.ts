@@ -20,7 +20,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
-    { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' },
+    { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -135,6 +135,17 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         meters: () => Object.fromEntries(Object.entries(r.select<{ values: Record<string, Record<string, number>> }>('meter', 'state').values).map(([k, v]) => [k === 'world' ? 'world' : aname(k), Object.fromEntries(Object.entries(v).sort())]).sort()),
         meterDefs: () => r.select<Array<{ id: string }>>('meter', 'defs').map(d => Object.fromEntries(Object.entries(d).sort())).sort((a, b) => String(a['id']).localeCompare(String(b['id']))),
         offscreen: () => r.select<{ text: string } | null>('meter', 'offscreen')?.text ?? null,
+        substances: () => {
+            const x = r.select<{ config: unknown; defs: Record<string, unknown>; levels: Record<string, Record<string, number>>; intake: Record<string, Record<string, unknown>>; profiles: Record<string, Record<string, string>>; stashes: Record<string, { substance: string; stash: string; left: number }> }>('substance', 'state');
+            const sortObj = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).sort());
+            return {
+                config: x.config, defs: Object.keys(x.defs).sort(),
+                levels: Object.fromEntries(Object.entries(x.levels).map(([k, v]) => [aname(k), sortObj(v)]).filter(([, v]) => Object.keys(v as object).length).sort()),
+                intake: Object.fromEntries(Object.entries(x.intake).map(([k, v]) => [aname(k), JSON.parse(JSON.stringify(sortObj(v)))]).sort()),
+                profiles: Object.fromEntries(Object.entries(x.profiles).map(([k, v]) => [aname(k), sortObj(v)]).sort()),
+                stashes: Object.entries(x.stashes).map(([id, v]) => ({ name: r.select<{ name: string } | null>('item', 'get', id)?.name ?? id, substance: v.substance, stash: v.stash, left: v.left })).sort((a, b) => a.name.localeCompare(b.name) || a.left - b.left),
+            };
+        },
         upkeep: () => r.select('meter', 'upkeep'),
         marks: () => sortJson(r.select<Array<{ on: { kind: 'actor' | 'item' | 'place'; id: string }; what: string; where: string; clearedBy: string[]; expiresAt: string | null; drops?: Array<{ at: string; ml: number }>; fluid?: { who: string; kind: string } }>>('mark', 'all').map(m => ({
             on: m.on.kind === 'actor' ? aname(m.on.id) : r.select<{ name: string } | null>(m.on.kind, 'get', m.on.id)?.name ?? m.on.id, what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt,

@@ -931,3 +931,93 @@ intimacy = [
 ]
 family('intimacy', ['body.set', 'anatomy.set', 'physical.config', 'contact.set', 'contact.end', 'act.set', 'act.end', 'bed.config', 'bed.profile', 'bed.reveal'], intimacy)
 print('ok 5c')
+
+# ---------------------------------------------------------------- substances
+def sdef(src='user', **kw):
+    ex = split(kw)
+    return S(L('substance.define', **kw), [V('substance.define', kw)], src=src, **ex)
+def suse(who, src='model', **kw):
+    ex = split(kw)
+    return S(L('substance.use', who=who, **kw), [V('substance.use', {'who': who, **kw})], src=src, **ex)
+def sstock(stash, src='model', **kw):
+    ex = split(kw)
+    return S(L('substance.stock', stash=stash, **kw), [V('substance.stock', {'stash': stash, **kw})], src=src, **ex)
+def sset(who, sub, src='user', **kw):
+    ex = split(kw)
+    return S(L('substance.set', who=who, substance=sub, **kw), [V('substance.set', {'who': who, 'substance': sub, **kw})], src=src, **ex)
+def scfg(src='user', **kw):
+    ex = split(kw)
+    return S(L('substance.config', **kw), [V('substance.config', kw)], src=src, **ex)
+def sprof(who, sub, text, src='user', **kw): return S(L('substance.profile', who=who, substance=sub, text=text), [V('substance.profile', {'who': who, 'substance': sub, 'text': text})], src=src, **kw)
+
+ALCOHOL = dict(id='alcohol', name='Alcohol', unit='drinks', clearPerHour=1,
+    bands=[{'atLeast': 3, 'text': 'drunk'}, {'atLeast': 1, 'text': 'tipsy'}, {'atLeast': 6, 'text': 'very drunk'}],
+    forms=[{'id': 'beer', 'name': 'Beer', 'amount': 1}, {'id': 'shot', 'name': 'Shot', 'amount': 1}, {'id': 'wine', 'name': 'Glass of wine', 'amount': 1.5, 'effects': {'calm': 5}}],
+    after=[{'peakAtLeast': 4, 'hours': 8, 'text': 'hungover'}, {'peakAtLeast': 2, 'hours': 2, 'text': 'a bit dry'}],
+    tolerance={'perUse': 0.05, 'fadeDays': 14, 'text': 'holds it well'}, mixes=[{'with': 'cannabis', 'text': 'the room spins'}],
+    stashes=[{'id': 'six-pack', 'name': 'Six-pack', 'holds': 6, 'forms': ['beer']}, {'id': 'vodka', 'name': 'Bottle of vodka', 'holds': 16, 'forms': ['shot'], 'cents': 2400}])
+CANNABIS = dict(id='cannabis', name='Cannabis', halfLifeMin=120, bands=[{'atLeast': 0.5, 'text': 'high'}],
+    forms=[{'id': 'joint', 'name': 'Joint', 'amount': 1, 'onsetMin': 10, 'effects': {'calm': 10, 'nothing': 3}}, {'id': 'edible', 'name': 'Edible', 'amount': 2, 'onsetMin': 90}],
+    tolerance={'perUse': 0.1, 'max': 2}, cravings=[{'afterHours': 24, 'text': 'wants a smoke'}, {'afterHours': 4, 'text': 'thinks about a joint'}], dependentAt=0.3)
+SU = ['substances']
+substances = [
+    {'name': 'a night of drinks and edibles: coming on, clearing, after-effects, tolerance', 'steps': [
+        char('Sam', player=True), char('Robin'),
+        mdef('Calm', id='calm', expect='ok'),
+        sdef(**ALCOHOL, expect='ok'), sdef(**CANNABIS, expect='ok', observe=SU + MD),
+        sdef(src='model', **{**ALCOHOL, 'id': 'beer'}, expect='refused'),
+        sdef(**{**ALCOHOL, 'id': 'kratom', 'halfLifeMin': 60}, expect='refused', note='both ways of clearing'),
+        sdef(**{**CANNABIS, 'id': 'Weed!'}, expect='refused'),
+        sdef(**{**CANNABIS, 'id': 'weed', 'forms': []}, expect='refused'),
+        sdef(**{**CANNABIS, 'id': 'weed', 'dependentAt': None} if False else {k: v for k, v in {**CANNABIS, 'id': 'weed'}.items() if k != 'dependentAt'}, expect='refused', note='cravings need dependentAt'),
+        sdef(**{**ALCOHOL, 'id': 'cider', 'stashes': [{'id': 'jug', 'name': 'Jug', 'holds': 4, 'forms': ['pint']}]}, expect='refused'),
+        suse('Sam', form='beer', count=3, expect='ok'),
+        suse('Sam', form='Glass of wine', expect='ok', observe=SU + ME),
+        suse('Robin', substance='Cannabis', expect='ok', note='the first form, a joint'),
+        suse('Robin', form='edible', expect='ok', observe=SU + ME),
+        suse('Robin', form='pint', expect='refused'), suse('Robin', substance='kratom', expect='refused'),
+        suse('Robin', substance='alcohol', form='joint', expect='refused'),
+        suse('Robin', form='beer', count=0, expect='refused'), suse('Nobody', form='beer', expect='refused'),
+        adv(5, expect='ok', observe=SU), adv(30, expect='ok', observe=SU),
+        adv(120, expect='ok', observe=SU), adv(200, expect='ok', observe=SU),
+        adv(300, expect='ok', observe=SU + ME, note='Sam is hungover'),
+        suse('Sam', form='shot', expect='ok', observe=SU, note='a drink ends the hangover'),
+        adv(600, expect='ok', observe=SU),
+        adv(60 * 24 * 3, expect='ok', observe=SU, note='tolerance fades'),
+        sset('Sam', 'alcohol', level=2, expect='ok'),
+        sset('Sam', 'alcohol', level=50, expect='refused'),
+        sset('Sam', 'kratom', level=1, expect='refused'),
+        sset('Sam', 'kratom', tolerance=0.5, lastUse='now', expect='ok', note='not defined yet, by id'),
+        sset('Sam', 'alcohol', tolerance=1.5, expect='refused'),
+        sset('Sam', 'alcohol', src='model', level=0, expect='refused'),
+        sset('Sam', 'alcohol', lastUse='yesterday', expect='refused'),
+        sset('Robin', 'cannabis', tolerance=0.8, lastUse='2026-01-01T09:00:00', expect='ok', observe=SU),
+        sset('Robin', 'cannabis', clear=True, expect='ok', observe=SU),
+        scfg(afterScale=2, cravings=True, expect='ok'), scfg(afterScale=5, expect='refused'), scfg(src='model', supply=True, expect='refused'),
+        adv(240, expect='ok', observe=SU),
+        sprof('Sam', 'alcohol', 'gets loud and affectionate', expect='ok'),
+        sprof('Robin', 'kratom', 'quiet', expect='ok'),
+        sprof('Robin', 'Bad Id!', 'quiet', expect='refused'),
+        sprof('Robin', 'alcohol', 'quiet', src='model', expect='refused'),
+        sprof('Sam', 'alcohol', '', expect='ok', observe=SU),
+    ]},
+    {'name': 'supply: stocking up, and drinks drawn from the nearest stash', 'steps': [
+        place('Kitchen'), place('Lounge'), char('Sam', 'Kitchen', player=True), char('Robin', 'Kitchen'), char('Jo', 'Lounge'),
+        sdef(**ALCOHOL, expect='ok'),
+        sstock('six-pack', who='Robin', expect='refused', note='supply is off'),
+        scfg(supply=True, expect='ok'),
+        sstock('six-pack', who='Robin', expect='ok'),
+        sstock('Bottle of vodka', at='Kitchen', expect='ok'),
+        sstock('six-pack', who='Jo', count=2, expect='ok', observe=SU + IT),
+        sstock('keg', who='Jo', expect='refused'), sstock('six-pack', expect='refused'), sstock('six-pack', who='Nobody', expect='refused'),
+        suse('Sam', form='beer', count=2, expect='ok', observe=SU, note='from Robin\'s six-pack'),
+        suse('Sam', form='shot', count=3, expect='ok', observe=SU, note='from the bottle on the side'),
+        suse('Robin', form='beer', count=4, expect='ok', observe=SU + IT, note='the last of Robin\'s'),
+        suse('Sam', form='beer', expect='ok', observe=SU, note='none near: nothing drawn'),
+        move('Sam', 'Lounge', expect='ok'),
+        suse('Sam', form='beer', count=1.5, expect='ok', observe=SU),
+        suse('Jo', form='beer', count=8, expect='ok', observe=SU + IT),
+    ]},
+]
+family('substances', ['substance.define', 'substance.use', 'substance.stock', 'substance.set', 'substance.config', 'substance.profile'], substances)
+print('ok 5d')

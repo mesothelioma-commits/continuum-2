@@ -1,0 +1,706 @@
+{
+  "module": "substance",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "substance",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "alcohol",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "substance.define",
+          "schema": 1,
+          "payload": {
+            "id": "alcohol",
+            "name": "Alcohol",
+            "unit": "drinks",
+            "clearPerHour": 1,
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "substance.defined",
+            "data": {
+              "id": "alcohol",
+              "name": "Alcohol",
+              "unit": "drinks",
+              "max": 20,
+              "describe": "",
+              "clearPerHour": 1,
+              "bands": [],
+              "forms": {
+                "beer": {
+                  "id": "beer",
+                  "name": "Beer",
+                  "amount": 1,
+                  "onsetMin": 0
+                }
+              },
+              "after": [],
+              "tolerance": null,
+              "mixes": [],
+              "stashes": {},
+              "cravings": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "substance": {
+            "defs": {
+              "alcohol": {
+                "id": "alcohol",
+                "name": "Alcohol",
+                "unit": "drinks",
+                "max": 20,
+                "describe": "",
+                "clearPerHour": 1,
+                "bands": [],
+                "forms": {
+                  "beer": {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1,
+                    "onsetMin": 0
+                  }
+                },
+                "after": [],
+                "tolerance": null,
+                "mixes": [],
+                "stashes": {},
+                "cravings": []
+              }
+            },
+            "levels": {},
+            "intake": {},
+            "config": {},
+            "profiles": {},
+            "stashes": {},
+            "waiting": []
+          }
+        }
+      }
+    },
+    {
+      "name": "clears one way or the other",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "substance.define",
+          "schema": 1,
+          "payload": {
+            "id": "alcohol",
+            "name": "Alcohol",
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.clearPerHour"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story cannot define substances",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "substance.define",
+          "schema": 1,
+          "payload": {
+            "id": "alcohol",
+            "name": "Alcohol",
+            "clearPerHour": 1,
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a beer",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "substance.define",
+          "schema": 1,
+          "payload": {
+            "id": "alcohol",
+            "name": "Alcohol",
+            "clearPerHour": 1,
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "substance.use",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "form": "beer"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "substance.taken",
+            "data": {
+              "who": "substance-1",
+              "substance": "alcohol",
+              "level": 1,
+              "intake": {
+                "pending": [],
+                "tol": 0,
+                "peak": 1,
+                "lastUse": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "substance-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "substance-1": {
+                "id": "substance-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "substance": {
+            "defs": {
+              "alcohol": {
+                "id": "alcohol",
+                "name": "Alcohol",
+                "unit": "",
+                "max": 20,
+                "describe": "",
+                "clearPerHour": 1,
+                "bands": [],
+                "forms": {
+                  "beer": {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1,
+                    "onsetMin": 0
+                  }
+                },
+                "after": [],
+                "tolerance": null,
+                "mixes": [],
+                "stashes": {},
+                "cravings": []
+              }
+            },
+            "levels": {
+              "substance-1": {
+                "alcohol": 1
+              }
+            },
+            "intake": {
+              "substance-1": {
+                "alcohol": {
+                  "pending": [],
+                  "tol": 0,
+                  "peak": 1,
+                  "lastUse": "2026-01-01T09:00:00"
+                }
+              }
+            },
+            "config": {},
+            "profiles": {},
+            "stashes": {},
+            "waiting": []
+          }
+        }
+      }
+    },
+    {
+      "name": "no such form",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "substance.use",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "form": "beer"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.form"
+          }
+        ]
+      }
+    },
+    {
+      "name": "supply is off",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "substance.stock",
+          "schema": 1,
+          "payload": {
+            "stash": "six-pack",
+            "at": "Kitchen"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine links stashes",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "substance.link",
+          "schema": 1,
+          "payload": {
+            "item": "x",
+            "name": "x"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "sober again, by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "substance.define",
+          "schema": 1,
+          "payload": {
+            "id": "alcohol",
+            "name": "Alcohol",
+            "clearPerHour": 1,
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "substance.set",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "substance": "alcohol",
+            "clear": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "substance.taken",
+            "data": {
+              "who": "substance-1",
+              "substance": "alcohol",
+              "level": 0,
+              "intake": {
+                "pending": [],
+                "tol": 0,
+                "peak": 0
+              }
+            }
+          }
+        ],
+        "affected": [
+          "substance-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "substance-1": {
+                "id": "substance-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "substance": {
+            "defs": {
+              "alcohol": {
+                "id": "alcohol",
+                "name": "Alcohol",
+                "unit": "",
+                "max": 20,
+                "describe": "",
+                "clearPerHour": 1,
+                "bands": [],
+                "forms": {
+                  "beer": {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1,
+                    "onsetMin": 0
+                  }
+                },
+                "after": [],
+                "tolerance": null,
+                "mixes": [],
+                "stashes": {},
+                "cravings": []
+              }
+            },
+            "levels": {
+              "substance-1": {
+                "alcohol": 0
+              }
+            },
+            "intake": {
+              "substance-1": {
+                "alcohol": {
+                  "pending": [],
+                  "tol": 0,
+                  "peak": 0
+                }
+              }
+            },
+            "config": {},
+            "profiles": {},
+            "stashes": {},
+            "waiting": []
+          }
+        }
+      }
+    },
+    {
+      "name": "hangovers off",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "substance.config",
+          "schema": 1,
+          "payload": {
+            "afterScale": 0
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "substance.configured",
+            "data": {
+              "afterScale": 0
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "substance": {
+            "defs": {},
+            "levels": {},
+            "intake": {},
+            "config": {
+              "afterScale": 0
+            },
+            "profiles": {},
+            "stashes": {},
+            "waiting": []
+          }
+        }
+      }
+    },
+    {
+      "name": "how Sam is drunk",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "substance.profile",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "substance": "alcohol",
+            "text": "gets loud and affectionate"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "substance.profiled",
+            "data": {
+              "who": "substance-1",
+              "profile": {
+                "alcohol": "gets loud and affectionate"
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "substance-1": {
+                "id": "substance-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "substance": {
+            "defs": {},
+            "levels": {},
+            "intake": {},
+            "config": {},
+            "profiles": {
+              "substance-1": {
+                "alcohol": "gets loud and affectionate"
+              }
+            },
+            "stashes": {},
+            "waiting": []
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine passes time",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "substance.pass",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-01-01T10:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

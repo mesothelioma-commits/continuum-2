@@ -111,6 +111,12 @@ MAP = {
     'bed.config': ('bed@1.0.0', 'bed.config', 'no', 'intimacy'),
     'bed.profile': ('bed@1.0.0', 'bed.profile', 'no', 'intimacy'),
     'bed.reveal': ('bed@1.0.0', 'bed.reveal', 'no', 'intimacy'),
+    'substance.define': ('substance@1.0.0', 'substance.define', 'no', 'substances'),
+    'substance.use': ('substance@1.0.0', 'substance.use', 'yes', 'substances'),
+    'substance.stock': ('substance@1.0.0', 'substance.stock', 'yes', 'substances'),
+    'substance.set': ('substance@1.0.0', 'substance.set', 'no', 'substances'),
+    'substance.config': ('substance@1.0.0', 'substance.config', 'no', 'substances'),
+    'substance.profile': ('substance@1.0.0', 'substance.profile', 'no', 'substances'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -150,6 +156,8 @@ REDESIGNED = {
     'contact.set': 'two people a model puts in contact while apart are refused with the reason (v1 moved the player); minutes out of 1 to 600 are refused, not moved into range; what touch teaches (felt body facts) is knowledge\'s (evidence/P06/follow-ups.md)',
     'act.set': 'as contact.set; the catalog entry (spec) is checked by its schema',
     'bed.profile': 'a recovery past 240 minutes is refused (v1 set it to 240)',
+    'substance.define': 'levels are substance\'s own, not also a meter; numbers must be numbers',
+    'substance.set': 'lastUse is kept as a full time (v1 kept the text as typed)',
 }
 
 # Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.

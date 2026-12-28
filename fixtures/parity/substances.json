@@ -1,0 +1,1649 @@
+{
+  "family": "substances",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "38fb323ac19ea2ef",
+  "recorded": [
+    {
+      "name": "a night of drinks and edibles: coming on, clearing, after-effects, tolerance",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {},
+              "intake": {},
+              "profiles": {},
+              "stashes": []
+            },
+            "meterDefs": [
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "",
+                "hidden": false,
+                "id": "calm",
+                "max": 100,
+                "min": 0,
+                "name": "Calm",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"substance.define\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Give either clearPerHour (cleared at a steady rate, like alcohol) or halfLifeMin (half gone every so often)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "id: lowercase letters, digits and dashes"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "forms: at least one way to take it ({ id, name, amount })"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "cravings need dependentAt and tolerance: they come to regulars, whose tolerance shows it"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "stash jug: no form \"pint\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Sam": {
+                  "alcohol": 4.5
+                }
+              },
+              "intake": {
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4.5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            },
+            "meters": {
+              "Sam": {
+                "calm": 5
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Sam": {
+                  "alcohol": 4.5
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [
+                      {
+                        "amount": 1,
+                        "at": "2026-01-01T09:00:00",
+                        "onsetMin": 10,
+                        "done": 0,
+                        "form": "joint"
+                      },
+                      {
+                        "amount": 2,
+                        "at": "2026-01-01T09:00:00",
+                        "onsetMin": 90,
+                        "done": 0,
+                        "form": "edible"
+                      }
+                    ],
+                    "tol": 0,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4.5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            },
+            "meters": {
+              "Robin": {
+                "calm": 10
+              },
+              "Sam": {
+                "calm": 5
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown form \"pint\" (forms: beer, shot, wine, joint, edible)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown substance \"kratom\" (one of: alcohol, cannabis)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Alcohol has no form \"joint\" (one of: beer, shot, wine)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "count must be a number from 0.1 to 50"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0.59
+                },
+                "Sam": {
+                  "alcohol": 4.42
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [
+                      {
+                        "amount": 1,
+                        "at": "2026-01-01T09:00:00",
+                        "onsetMin": 10,
+                        "done": 0.5,
+                        "form": "joint"
+                      },
+                      {
+                        "amount": 2,
+                        "at": "2026-01-01T09:00:00",
+                        "onsetMin": 90,
+                        "done": 0.1111111111111111,
+                        "form": "edible"
+                      }
+                    ],
+                    "tol": 0,
+                    "peak": 0.61,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4.5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 1.52
+                },
+                "Sam": {
+                  "alcohol": 3.92
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [
+                      {
+                        "amount": 2,
+                        "at": "2026-01-01T09:00:00",
+                        "onsetMin": 90,
+                        "done": 0.7777777777777778,
+                        "form": "edible"
+                      }
+                    ],
+                    "tol": 0,
+                    "peak": 1.56,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4.5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 1.46
+                },
+                "Sam": {
+                  "alcohol": 1.92
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 2.19,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4.5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0.46
+                },
+                "Sam": {
+                  "alcohol": 0
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 2.19,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ],
+                    "after": {
+                      "text": "hungover",
+                      "until": "2026-01-01T21:30:00",
+                      "from": "2026-01-01T13:30:00"
+                    }
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 0
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.3,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.22,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [],
+                    "after": {
+                      "text": "hungover",
+                      "until": "2026-01-01T21:30:00",
+                      "from": "2026-01-01T13:30:00"
+                    }
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            },
+            "meters": {
+              "Robin": {
+                "calm": 10
+              },
+              "Sam": {
+                "calm": 5
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 1
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.3,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.22,
+                    "peak": 1,
+                    "lastUse": "2026-01-01T19:55:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.05,
+                        "at": "2026-01-01T19:55:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 0
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.29,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.27,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T19:55:00",
+                    "tolNext": []
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 0
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.25,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.23,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T19:55:00",
+                    "tolNext": []
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "level must be a number from 0 to 20"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown substance \"kratom\" (one of: alcohol, cannabis)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "tolerance must be a number from 0 to 1"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"substance.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "lastUse is \"now\" or a time like 2026-10-05T20:00"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 2
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.8,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.23,
+                    "peak": 2,
+                    "lastUse": "2026-01-01T19:55:00",
+                    "tolNext": []
+                  },
+                  "kratom": {
+                    "pending": [],
+                    "tol": 0.5,
+                    "peak": 0,
+                    "lastUse": "2026-01-05T05:55:00"
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {},
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 2
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.8,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.23,
+                    "peak": 2,
+                    "lastUse": "2026-01-01T19:55:00",
+                    "tolNext": []
+                  },
+                  "kratom": {
+                    "pending": [],
+                    "tol": 0.5,
+                    "peak": 0,
+                    "lastUse": "2026-01-05T05:55:00"
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "afterScale must be a number from 0 to 3"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"substance.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "afterScale": 2,
+                "cravings": true
+              },
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 0
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.79,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.23,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T19:55:00",
+                    "tolNext": [],
+                    "after": {
+                      "text": "a bit dry",
+                      "until": "2026-01-05T11:55:00",
+                      "from": "2026-01-05T07:55:00"
+                    }
+                  },
+                  "kratom": {
+                    "pending": [],
+                    "tol": 0.5,
+                    "peak": 0,
+                    "lastUse": "2026-01-05T05:55:00"
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": []
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown substance \"Bad Id!\" (one of: alcohol, cannabis)"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"substance.profile\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "afterScale": 2,
+                "cravings": true
+              },
+              "defs": [
+                "alcohol",
+                "cannabis"
+              ],
+              "levels": {
+                "Robin": {
+                  "cannabis": 0
+                },
+                "Sam": {
+                  "alcohol": 0
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "cannabis": {
+                    "pending": [],
+                    "tol": 0.79,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": []
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0.23,
+                    "peak": 0,
+                    "lastUse": "2026-01-01T19:55:00",
+                    "tolNext": [],
+                    "after": {
+                      "text": "a bit dry",
+                      "until": "2026-01-05T11:55:00",
+                      "from": "2026-01-05T07:55:00"
+                    }
+                  },
+                  "kratom": {
+                    "pending": [],
+                    "tol": 0.5,
+                    "peak": 0,
+                    "lastUse": "2026-01-05T05:55:00"
+                  }
+                }
+              },
+              "profiles": {
+                "Robin": {
+                  "kratom": "quiet"
+                },
+                "Sam": {}
+              },
+              "stashes": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "supply: stocking up, and drinks drawn from the nearest stash",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Supply is not tracked in this chat (switch it on in the pack’s options)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "supply": true
+              },
+              "defs": [
+                "alcohol"
+              ],
+              "levels": {},
+              "intake": {},
+              "profiles": {},
+              "stashes": [
+                {
+                  "name": "Bottle of vodka",
+                  "substance": "alcohol",
+                  "stash": "vodka",
+                  "left": 16
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                }
+              ]
+            },
+            "items": [
+              {
+                "name": "Bottle of vodka",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Jo",
+                "owner": "Jo",
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Jo",
+                "owner": "Jo",
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1,
+                "sort": "supply"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown stash \"keg\" (one of: six-pack, vodka)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Give who (it is with them) or at (a place)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "supply": true
+              },
+              "defs": [
+                "alcohol"
+              ],
+              "levels": {
+                "Sam": {
+                  "alcohol": 2
+                }
+              },
+              "intake": {
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 2,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": [
+                {
+                  "name": "Bottle of vodka",
+                  "substance": "alcohol",
+                  "stash": "vodka",
+                  "left": 16
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 4
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "supply": true
+              },
+              "defs": [
+                "alcohol"
+              ],
+              "levels": {
+                "Sam": {
+                  "alcohol": 5
+                }
+              },
+              "intake": {
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": [
+                {
+                  "name": "Bottle of vodka",
+                  "substance": "alcohol",
+                  "stash": "vodka",
+                  "left": 13
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 4
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "supply": true
+              },
+              "defs": [
+                "alcohol"
+              ],
+              "levels": {
+                "Robin": {
+                  "alcohol": 4
+                },
+                "Sam": {
+                  "alcohol": 5
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": [
+                {
+                  "name": "Bottle of vodka",
+                  "substance": "alcohol",
+                  "stash": "vodka",
+                  "left": 13
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 0
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                }
+              ]
+            },
+            "items": [
+              {
+                "name": "Bottle of vodka",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Jo",
+                "owner": "Jo",
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Jo",
+                "owner": "Jo",
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1,
+                "sort": "supply",
+                "condition": "empty"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "supply": true
+              },
+              "defs": [
+                "alcohol"
+              ],
+              "levels": {
+                "Robin": {
+                  "alcohol": 4
+                },
+                "Sam": {
+                  "alcohol": 6
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 6,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.05,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": [
+                {
+                  "name": "Bottle of vodka",
+                  "substance": "alcohol",
+                  "stash": "vodka",
+                  "left": 13
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 0
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "supply": true
+              },
+              "defs": [
+                "alcohol"
+              ],
+              "levels": {
+                "Robin": {
+                  "alcohol": 4
+                },
+                "Sam": {
+                  "alcohol": 7.5
+                }
+              },
+              "intake": {
+                "Robin": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 7.5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.05,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": [
+                {
+                  "name": "Bottle of vodka",
+                  "substance": "alcohol",
+                  "stash": "vodka",
+                  "left": 13
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 0
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 4.5
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 6
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "substances": {
+              "config": {
+                "supply": true
+              },
+              "defs": [
+                "alcohol"
+              ],
+              "levels": {
+                "Jo": {
+                  "alcohol": 8
+                },
+                "Robin": {
+                  "alcohol": 4
+                },
+                "Sam": {
+                  "alcohol": 7.5
+                }
+              },
+              "intake": {
+                "Jo": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 8,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.4,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Robin": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 4,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.2,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                },
+                "Sam": {
+                  "alcohol": {
+                    "pending": [],
+                    "tol": 0,
+                    "peak": 7.5,
+                    "lastUse": "2026-01-01T09:00:00",
+                    "tolNext": [
+                      {
+                        "gain": 0.1,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.15000000000000002,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.05,
+                        "at": "2026-01-01T09:00:00"
+                      },
+                      {
+                        "gain": 0.07500000000000001,
+                        "at": "2026-01-01T09:00:00"
+                      }
+                    ]
+                  }
+                }
+              },
+              "profiles": {},
+              "stashes": [
+                {
+                  "name": "Bottle of vodka",
+                  "substance": "alcohol",
+                  "stash": "vodka",
+                  "left": 13
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 0
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 0
+                },
+                {
+                  "name": "Six-pack",
+                  "substance": "alcohol",
+                  "stash": "six-pack",
+                  "left": 2.5
+                }
+              ]
+            },
+            "items": [
+              {
+                "name": "Bottle of vodka",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Jo",
+                "owner": "Jo",
+                "qty": 1,
+                "sort": "supply",
+                "condition": "empty"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Jo",
+                "owner": "Jo",
+                "qty": 1,
+                "sort": "supply"
+              },
+              {
+                "name": "Six-pack",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1,
+                "sort": "supply",
+                "condition": "empty"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

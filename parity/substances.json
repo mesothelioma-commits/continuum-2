@@ -1,0 +1,2551 @@
+{
+  "family": "substances",
+  "ops": [
+    "substance.define",
+    "substance.use",
+    "substance.stock",
+    "substance.set",
+    "substance.config",
+    "substance.profile"
+  ],
+  "scenarios": [
+    {
+      "name": "a night of drinks and edibles: coming on, clearing, after-effects, tolerance",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Calm",
+            "id": "calm"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Calm",
+                "id": "calm"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "alcohol",
+            "name": "Alcohol",
+            "unit": "drinks",
+            "clearPerHour": 1,
+            "bands": [
+              {
+                "atLeast": 3,
+                "text": "drunk"
+              },
+              {
+                "atLeast": 1,
+                "text": "tipsy"
+              },
+              {
+                "atLeast": 6,
+                "text": "very drunk"
+              }
+            ],
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              },
+              {
+                "id": "shot",
+                "name": "Shot",
+                "amount": 1
+              },
+              {
+                "id": "wine",
+                "name": "Glass of wine",
+                "amount": 1.5,
+                "effects": {
+                  "calm": 5
+                }
+              }
+            ],
+            "after": [
+              {
+                "peakAtLeast": 4,
+                "hours": 8,
+                "text": "hungover"
+              },
+              {
+                "peakAtLeast": 2,
+                "hours": 2,
+                "text": "a bit dry"
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.05,
+              "fadeDays": 14,
+              "text": "holds it well"
+            },
+            "mixes": [
+              {
+                "with": "cannabis",
+                "text": "the room spins"
+              }
+            ],
+            "stashes": [
+              {
+                "id": "six-pack",
+                "name": "Six-pack",
+                "holds": 6,
+                "forms": [
+                  "beer"
+                ]
+              },
+              {
+                "id": "vodka",
+                "name": "Bottle of vodka",
+                "holds": 16,
+                "forms": [
+                  "shot"
+                ],
+                "cents": 2400
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "alcohol",
+                "name": "Alcohol",
+                "unit": "drinks",
+                "clearPerHour": 1,
+                "bands": [
+                  {
+                    "atLeast": 3,
+                    "text": "drunk"
+                  },
+                  {
+                    "atLeast": 1,
+                    "text": "tipsy"
+                  },
+                  {
+                    "atLeast": 6,
+                    "text": "very drunk"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1
+                  },
+                  {
+                    "id": "shot",
+                    "name": "Shot",
+                    "amount": 1
+                  },
+                  {
+                    "id": "wine",
+                    "name": "Glass of wine",
+                    "amount": 1.5,
+                    "effects": {
+                      "calm": 5
+                    }
+                  }
+                ],
+                "after": [
+                  {
+                    "peakAtLeast": 4,
+                    "hours": 8,
+                    "text": "hungover"
+                  },
+                  {
+                    "peakAtLeast": 2,
+                    "hours": 2,
+                    "text": "a bit dry"
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.05,
+                  "fadeDays": 14,
+                  "text": "holds it well"
+                },
+                "mixes": [
+                  {
+                    "with": "cannabis",
+                    "text": "the room spins"
+                  }
+                ],
+                "stashes": [
+                  {
+                    "id": "six-pack",
+                    "name": "Six-pack",
+                    "holds": 6,
+                    "forms": [
+                      "beer"
+                    ]
+                  },
+                  {
+                    "id": "vodka",
+                    "name": "Bottle of vodka",
+                    "holds": 16,
+                    "forms": [
+                      "shot"
+                    ],
+                    "cents": 2400
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "cannabis",
+            "name": "Cannabis",
+            "halfLifeMin": 120,
+            "bands": [
+              {
+                "atLeast": 0.5,
+                "text": "high"
+              }
+            ],
+            "forms": [
+              {
+                "id": "joint",
+                "name": "Joint",
+                "amount": 1,
+                "onsetMin": 10,
+                "effects": {
+                  "calm": 10,
+                  "nothing": 3
+                }
+              },
+              {
+                "id": "edible",
+                "name": "Edible",
+                "amount": 2,
+                "onsetMin": 90
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.1,
+              "max": 2
+            },
+            "cravings": [
+              {
+                "afterHours": 24,
+                "text": "wants a smoke"
+              },
+              {
+                "afterHours": 4,
+                "text": "thinks about a joint"
+              }
+            ],
+            "dependentAt": 0.3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "cannabis",
+                "name": "Cannabis",
+                "halfLifeMin": 120,
+                "bands": [
+                  {
+                    "atLeast": 0.5,
+                    "text": "high"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "joint",
+                    "name": "Joint",
+                    "amount": 1,
+                    "onsetMin": 10,
+                    "effects": {
+                      "calm": 10,
+                      "nothing": 3
+                    }
+                  },
+                  {
+                    "id": "edible",
+                    "name": "Edible",
+                    "amount": 2,
+                    "onsetMin": 90
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.1,
+                  "max": 2
+                },
+                "cravings": [
+                  {
+                    "afterHours": 24,
+                    "text": "wants a smoke"
+                  },
+                  {
+                    "afterHours": 4,
+                    "text": "thinks about a joint"
+                  }
+                ],
+                "dependentAt": 0.3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances",
+            "meterDefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "beer",
+            "name": "Alcohol",
+            "unit": "drinks",
+            "clearPerHour": 1,
+            "bands": [
+              {
+                "atLeast": 3,
+                "text": "drunk"
+              },
+              {
+                "atLeast": 1,
+                "text": "tipsy"
+              },
+              {
+                "atLeast": 6,
+                "text": "very drunk"
+              }
+            ],
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              },
+              {
+                "id": "shot",
+                "name": "Shot",
+                "amount": 1
+              },
+              {
+                "id": "wine",
+                "name": "Glass of wine",
+                "amount": 1.5,
+                "effects": {
+                  "calm": 5
+                }
+              }
+            ],
+            "after": [
+              {
+                "peakAtLeast": 4,
+                "hours": 8,
+                "text": "hungover"
+              },
+              {
+                "peakAtLeast": 2,
+                "hours": 2,
+                "text": "a bit dry"
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.05,
+              "fadeDays": 14,
+              "text": "holds it well"
+            },
+            "mixes": [
+              {
+                "with": "cannabis",
+                "text": "the room spins"
+              }
+            ],
+            "stashes": [
+              {
+                "id": "six-pack",
+                "name": "Six-pack",
+                "holds": 6,
+                "forms": [
+                  "beer"
+                ]
+              },
+              {
+                "id": "vodka",
+                "name": "Bottle of vodka",
+                "holds": 16,
+                "forms": [
+                  "shot"
+                ],
+                "cents": 2400
+              }
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "beer",
+                "name": "Alcohol",
+                "unit": "drinks",
+                "clearPerHour": 1,
+                "bands": [
+                  {
+                    "atLeast": 3,
+                    "text": "drunk"
+                  },
+                  {
+                    "atLeast": 1,
+                    "text": "tipsy"
+                  },
+                  {
+                    "atLeast": 6,
+                    "text": "very drunk"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1
+                  },
+                  {
+                    "id": "shot",
+                    "name": "Shot",
+                    "amount": 1
+                  },
+                  {
+                    "id": "wine",
+                    "name": "Glass of wine",
+                    "amount": 1.5,
+                    "effects": {
+                      "calm": 5
+                    }
+                  }
+                ],
+                "after": [
+                  {
+                    "peakAtLeast": 4,
+                    "hours": 8,
+                    "text": "hungover"
+                  },
+                  {
+                    "peakAtLeast": 2,
+                    "hours": 2,
+                    "text": "a bit dry"
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.05,
+                  "fadeDays": 14,
+                  "text": "holds it well"
+                },
+                "mixes": [
+                  {
+                    "with": "cannabis",
+                    "text": "the room spins"
+                  }
+                ],
+                "stashes": [
+                  {
+                    "id": "six-pack",
+                    "name": "Six-pack",
+                    "holds": 6,
+                    "forms": [
+                      "beer"
+                    ]
+                  },
+                  {
+                    "id": "vodka",
+                    "name": "Bottle of vodka",
+                    "holds": 16,
+                    "forms": [
+                      "shot"
+                    ],
+                    "cents": 2400
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "kratom",
+            "name": "Alcohol",
+            "unit": "drinks",
+            "clearPerHour": 1,
+            "bands": [
+              {
+                "atLeast": 3,
+                "text": "drunk"
+              },
+              {
+                "atLeast": 1,
+                "text": "tipsy"
+              },
+              {
+                "atLeast": 6,
+                "text": "very drunk"
+              }
+            ],
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              },
+              {
+                "id": "shot",
+                "name": "Shot",
+                "amount": 1
+              },
+              {
+                "id": "wine",
+                "name": "Glass of wine",
+                "amount": 1.5,
+                "effects": {
+                  "calm": 5
+                }
+              }
+            ],
+            "after": [
+              {
+                "peakAtLeast": 4,
+                "hours": 8,
+                "text": "hungover"
+              },
+              {
+                "peakAtLeast": 2,
+                "hours": 2,
+                "text": "a bit dry"
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.05,
+              "fadeDays": 14,
+              "text": "holds it well"
+            },
+            "mixes": [
+              {
+                "with": "cannabis",
+                "text": "the room spins"
+              }
+            ],
+            "stashes": [
+              {
+                "id": "six-pack",
+                "name": "Six-pack",
+                "holds": 6,
+                "forms": [
+                  "beer"
+                ]
+              },
+              {
+                "id": "vodka",
+                "name": "Bottle of vodka",
+                "holds": 16,
+                "forms": [
+                  "shot"
+                ],
+                "cents": 2400
+              }
+            ],
+            "halfLifeMin": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "kratom",
+                "name": "Alcohol",
+                "unit": "drinks",
+                "clearPerHour": 1,
+                "bands": [
+                  {
+                    "atLeast": 3,
+                    "text": "drunk"
+                  },
+                  {
+                    "atLeast": 1,
+                    "text": "tipsy"
+                  },
+                  {
+                    "atLeast": 6,
+                    "text": "very drunk"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1
+                  },
+                  {
+                    "id": "shot",
+                    "name": "Shot",
+                    "amount": 1
+                  },
+                  {
+                    "id": "wine",
+                    "name": "Glass of wine",
+                    "amount": 1.5,
+                    "effects": {
+                      "calm": 5
+                    }
+                  }
+                ],
+                "after": [
+                  {
+                    "peakAtLeast": 4,
+                    "hours": 8,
+                    "text": "hungover"
+                  },
+                  {
+                    "peakAtLeast": 2,
+                    "hours": 2,
+                    "text": "a bit dry"
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.05,
+                  "fadeDays": 14,
+                  "text": "holds it well"
+                },
+                "mixes": [
+                  {
+                    "with": "cannabis",
+                    "text": "the room spins"
+                  }
+                ],
+                "stashes": [
+                  {
+                    "id": "six-pack",
+                    "name": "Six-pack",
+                    "holds": 6,
+                    "forms": [
+                      "beer"
+                    ]
+                  },
+                  {
+                    "id": "vodka",
+                    "name": "Bottle of vodka",
+                    "holds": 16,
+                    "forms": [
+                      "shot"
+                    ],
+                    "cents": 2400
+                  }
+                ],
+                "halfLifeMin": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "both ways of clearing",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "Weed!",
+            "name": "Cannabis",
+            "halfLifeMin": 120,
+            "bands": [
+              {
+                "atLeast": 0.5,
+                "text": "high"
+              }
+            ],
+            "forms": [
+              {
+                "id": "joint",
+                "name": "Joint",
+                "amount": 1,
+                "onsetMin": 10,
+                "effects": {
+                  "calm": 10,
+                  "nothing": 3
+                }
+              },
+              {
+                "id": "edible",
+                "name": "Edible",
+                "amount": 2,
+                "onsetMin": 90
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.1,
+              "max": 2
+            },
+            "cravings": [
+              {
+                "afterHours": 24,
+                "text": "wants a smoke"
+              },
+              {
+                "afterHours": 4,
+                "text": "thinks about a joint"
+              }
+            ],
+            "dependentAt": 0.3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "Weed!",
+                "name": "Cannabis",
+                "halfLifeMin": 120,
+                "bands": [
+                  {
+                    "atLeast": 0.5,
+                    "text": "high"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "joint",
+                    "name": "Joint",
+                    "amount": 1,
+                    "onsetMin": 10,
+                    "effects": {
+                      "calm": 10,
+                      "nothing": 3
+                    }
+                  },
+                  {
+                    "id": "edible",
+                    "name": "Edible",
+                    "amount": 2,
+                    "onsetMin": 90
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.1,
+                  "max": 2
+                },
+                "cravings": [
+                  {
+                    "afterHours": 24,
+                    "text": "wants a smoke"
+                  },
+                  {
+                    "afterHours": 4,
+                    "text": "thinks about a joint"
+                  }
+                ],
+                "dependentAt": 0.3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "weed",
+            "name": "Cannabis",
+            "halfLifeMin": 120,
+            "bands": [
+              {
+                "atLeast": 0.5,
+                "text": "high"
+              }
+            ],
+            "forms": [],
+            "tolerance": {
+              "perUse": 0.1,
+              "max": 2
+            },
+            "cravings": [
+              {
+                "afterHours": 24,
+                "text": "wants a smoke"
+              },
+              {
+                "afterHours": 4,
+                "text": "thinks about a joint"
+              }
+            ],
+            "dependentAt": 0.3
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "weed",
+                "name": "Cannabis",
+                "halfLifeMin": 120,
+                "bands": [
+                  {
+                    "atLeast": 0.5,
+                    "text": "high"
+                  }
+                ],
+                "forms": [],
+                "tolerance": {
+                  "perUse": 0.1,
+                  "max": 2
+                },
+                "cravings": [
+                  {
+                    "afterHours": 24,
+                    "text": "wants a smoke"
+                  },
+                  {
+                    "afterHours": 4,
+                    "text": "thinks about a joint"
+                  }
+                ],
+                "dependentAt": 0.3
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "weed",
+            "name": "Cannabis",
+            "halfLifeMin": 120,
+            "bands": [
+              {
+                "atLeast": 0.5,
+                "text": "high"
+              }
+            ],
+            "forms": [
+              {
+                "id": "joint",
+                "name": "Joint",
+                "amount": 1,
+                "onsetMin": 10,
+                "effects": {
+                  "calm": 10,
+                  "nothing": 3
+                }
+              },
+              {
+                "id": "edible",
+                "name": "Edible",
+                "amount": 2,
+                "onsetMin": 90
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.1,
+              "max": 2
+            },
+            "cravings": [
+              {
+                "afterHours": 24,
+                "text": "wants a smoke"
+              },
+              {
+                "afterHours": 4,
+                "text": "thinks about a joint"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "weed",
+                "name": "Cannabis",
+                "halfLifeMin": 120,
+                "bands": [
+                  {
+                    "atLeast": 0.5,
+                    "text": "high"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "joint",
+                    "name": "Joint",
+                    "amount": 1,
+                    "onsetMin": 10,
+                    "effects": {
+                      "calm": 10,
+                      "nothing": 3
+                    }
+                  },
+                  {
+                    "id": "edible",
+                    "name": "Edible",
+                    "amount": 2,
+                    "onsetMin": 90
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.1,
+                  "max": 2
+                },
+                "cravings": [
+                  {
+                    "afterHours": 24,
+                    "text": "wants a smoke"
+                  },
+                  {
+                    "afterHours": 4,
+                    "text": "thinks about a joint"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "cravings need dependentAt",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "cider",
+            "name": "Alcohol",
+            "unit": "drinks",
+            "clearPerHour": 1,
+            "bands": [
+              {
+                "atLeast": 3,
+                "text": "drunk"
+              },
+              {
+                "atLeast": 1,
+                "text": "tipsy"
+              },
+              {
+                "atLeast": 6,
+                "text": "very drunk"
+              }
+            ],
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              },
+              {
+                "id": "shot",
+                "name": "Shot",
+                "amount": 1
+              },
+              {
+                "id": "wine",
+                "name": "Glass of wine",
+                "amount": 1.5,
+                "effects": {
+                  "calm": 5
+                }
+              }
+            ],
+            "after": [
+              {
+                "peakAtLeast": 4,
+                "hours": 8,
+                "text": "hungover"
+              },
+              {
+                "peakAtLeast": 2,
+                "hours": 2,
+                "text": "a bit dry"
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.05,
+              "fadeDays": 14,
+              "text": "holds it well"
+            },
+            "mixes": [
+              {
+                "with": "cannabis",
+                "text": "the room spins"
+              }
+            ],
+            "stashes": [
+              {
+                "id": "jug",
+                "name": "Jug",
+                "holds": 4,
+                "forms": [
+                  "pint"
+                ]
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "cider",
+                "name": "Alcohol",
+                "unit": "drinks",
+                "clearPerHour": 1,
+                "bands": [
+                  {
+                    "atLeast": 3,
+                    "text": "drunk"
+                  },
+                  {
+                    "atLeast": 1,
+                    "text": "tipsy"
+                  },
+                  {
+                    "atLeast": 6,
+                    "text": "very drunk"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1
+                  },
+                  {
+                    "id": "shot",
+                    "name": "Shot",
+                    "amount": 1
+                  },
+                  {
+                    "id": "wine",
+                    "name": "Glass of wine",
+                    "amount": 1.5,
+                    "effects": {
+                      "calm": 5
+                    }
+                  }
+                ],
+                "after": [
+                  {
+                    "peakAtLeast": 4,
+                    "hours": 8,
+                    "text": "hungover"
+                  },
+                  {
+                    "peakAtLeast": 2,
+                    "hours": 2,
+                    "text": "a bit dry"
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.05,
+                  "fadeDays": 14,
+                  "text": "holds it well"
+                },
+                "mixes": [
+                  {
+                    "with": "cannabis",
+                    "text": "the room spins"
+                  }
+                ],
+                "stashes": [
+                  {
+                    "id": "jug",
+                    "name": "Jug",
+                    "holds": 4,
+                    "forms": [
+                      "pint"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Sam",
+            "form": "beer",
+            "count": 3
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "form": "beer",
+                "count": 3
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Sam",
+            "form": "Glass of wine"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "form": "Glass of wine"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "substances",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Robin",
+            "substance": "Cannabis"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "Cannabis"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the first form, a joint",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Robin",
+            "form": "edible"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "form": "edible"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "substances",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Robin",
+            "form": "pint"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "form": "pint"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Robin",
+            "substance": "kratom"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "kratom"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Robin",
+            "substance": "alcohol",
+            "form": "joint"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "alcohol",
+                "form": "joint"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Robin",
+            "form": "beer",
+            "count": 0
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "form": "beer",
+                "count": 0
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Nobody",
+            "form": "beer"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "form": "beer"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 120
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 120
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 200
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 200
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 300
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 300
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Sam is hungover",
+          "expect": "ok",
+          "observe": [
+            "substances",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Sam",
+            "form": "shot"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "form": "shot"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a drink ends the hangover",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 600
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 600
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 4320
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 4320
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "tolerance fades",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Sam",
+            "substance": "alcohol",
+            "level": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "alcohol",
+                "level": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Sam",
+            "substance": "alcohol",
+            "level": 50
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "alcohol",
+                "level": 50
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Sam",
+            "substance": "kratom",
+            "level": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "kratom",
+                "level": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Sam",
+            "substance": "kratom",
+            "tolerance": 0.5,
+            "lastUse": "now"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "kratom",
+                "tolerance": 0.5,
+                "lastUse": "now"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "not defined yet, by id",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Sam",
+            "substance": "alcohol",
+            "tolerance": 1.5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "alcohol",
+                "tolerance": 1.5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Sam",
+            "substance": "alcohol",
+            "level": 0
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "alcohol",
+                "level": 0
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Sam",
+            "substance": "alcohol",
+            "lastUse": "yesterday"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "alcohol",
+                "lastUse": "yesterday"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Robin",
+            "substance": "cannabis",
+            "tolerance": 0.8,
+            "lastUse": "2026-01-01T09:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "cannabis",
+                "tolerance": 0.8,
+                "lastUse": "2026-01-01T09:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.set",
+            "who": "Robin",
+            "substance": "cannabis",
+            "clear": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "cannabis",
+                "clear": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.config",
+            "afterScale": 2,
+            "cravings": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.config",
+              "schema": 1,
+              "payload": {
+                "afterScale": 2,
+                "cravings": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.config",
+            "afterScale": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.config",
+              "schema": 1,
+              "payload": {
+                "afterScale": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.config",
+            "supply": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.config",
+              "schema": 1,
+              "payload": {
+                "supply": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 240
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 240
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.profile",
+            "who": "Sam",
+            "substance": "alcohol",
+            "text": "gets loud and affectionate"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "alcohol",
+                "text": "gets loud and affectionate"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.profile",
+            "who": "Robin",
+            "substance": "kratom",
+            "text": "quiet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "kratom",
+                "text": "quiet"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.profile",
+            "who": "Robin",
+            "substance": "Bad Id!",
+            "text": "quiet"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "Bad Id!",
+                "text": "quiet"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.profile",
+            "who": "Robin",
+            "substance": "alcohol",
+            "text": "quiet"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "substance": "alcohol",
+                "text": "quiet"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.profile",
+            "who": "Sam",
+            "substance": "alcohol",
+            "text": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.profile",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "substance": "alcohol",
+                "text": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "supply: stocking up, and drinks drawn from the nearest stash",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Kitchen",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.define",
+            "id": "alcohol",
+            "name": "Alcohol",
+            "unit": "drinks",
+            "clearPerHour": 1,
+            "bands": [
+              {
+                "atLeast": 3,
+                "text": "drunk"
+              },
+              {
+                "atLeast": 1,
+                "text": "tipsy"
+              },
+              {
+                "atLeast": 6,
+                "text": "very drunk"
+              }
+            ],
+            "forms": [
+              {
+                "id": "beer",
+                "name": "Beer",
+                "amount": 1
+              },
+              {
+                "id": "shot",
+                "name": "Shot",
+                "amount": 1
+              },
+              {
+                "id": "wine",
+                "name": "Glass of wine",
+                "amount": 1.5,
+                "effects": {
+                  "calm": 5
+                }
+              }
+            ],
+            "after": [
+              {
+                "peakAtLeast": 4,
+                "hours": 8,
+                "text": "hungover"
+              },
+              {
+                "peakAtLeast": 2,
+                "hours": 2,
+                "text": "a bit dry"
+              }
+            ],
+            "tolerance": {
+              "perUse": 0.05,
+              "fadeDays": 14,
+              "text": "holds it well"
+            },
+            "mixes": [
+              {
+                "with": "cannabis",
+                "text": "the room spins"
+              }
+            ],
+            "stashes": [
+              {
+                "id": "six-pack",
+                "name": "Six-pack",
+                "holds": 6,
+                "forms": [
+                  "beer"
+                ]
+              },
+              {
+                "id": "vodka",
+                "name": "Bottle of vodka",
+                "holds": 16,
+                "forms": [
+                  "shot"
+                ],
+                "cents": 2400
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.define",
+              "schema": 1,
+              "payload": {
+                "id": "alcohol",
+                "name": "Alcohol",
+                "unit": "drinks",
+                "clearPerHour": 1,
+                "bands": [
+                  {
+                    "atLeast": 3,
+                    "text": "drunk"
+                  },
+                  {
+                    "atLeast": 1,
+                    "text": "tipsy"
+                  },
+                  {
+                    "atLeast": 6,
+                    "text": "very drunk"
+                  }
+                ],
+                "forms": [
+                  {
+                    "id": "beer",
+                    "name": "Beer",
+                    "amount": 1
+                  },
+                  {
+                    "id": "shot",
+                    "name": "Shot",
+                    "amount": 1
+                  },
+                  {
+                    "id": "wine",
+                    "name": "Glass of wine",
+                    "amount": 1.5,
+                    "effects": {
+                      "calm": 5
+                    }
+                  }
+                ],
+                "after": [
+                  {
+                    "peakAtLeast": 4,
+                    "hours": 8,
+                    "text": "hungover"
+                  },
+                  {
+                    "peakAtLeast": 2,
+                    "hours": 2,
+                    "text": "a bit dry"
+                  }
+                ],
+                "tolerance": {
+                  "perUse": 0.05,
+                  "fadeDays": 14,
+                  "text": "holds it well"
+                },
+                "mixes": [
+                  {
+                    "with": "cannabis",
+                    "text": "the room spins"
+                  }
+                ],
+                "stashes": [
+                  {
+                    "id": "six-pack",
+                    "name": "Six-pack",
+                    "holds": 6,
+                    "forms": [
+                      "beer"
+                    ]
+                  },
+                  {
+                    "id": "vodka",
+                    "name": "Bottle of vodka",
+                    "holds": 16,
+                    "forms": [
+                      "shot"
+                    ],
+                    "cents": 2400
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.stock",
+            "stash": "six-pack",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.stock",
+              "schema": 1,
+              "payload": {
+                "stash": "six-pack",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "supply is off",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.config",
+            "supply": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "substance.config",
+              "schema": 1,
+              "payload": {
+                "supply": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.stock",
+            "stash": "six-pack",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.stock",
+              "schema": 1,
+              "payload": {
+                "stash": "six-pack",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.stock",
+            "stash": "Bottle of vodka",
+            "at": "Kitchen"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.stock",
+              "schema": 1,
+              "payload": {
+                "stash": "Bottle of vodka",
+                "at": "Kitchen"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.stock",
+            "stash": "six-pack",
+            "who": "Jo",
+            "count": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.stock",
+              "schema": 1,
+              "payload": {
+                "stash": "six-pack",
+                "who": "Jo",
+                "count": 2
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "substances",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.stock",
+            "stash": "keg",
+            "who": "Jo"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.stock",
+              "schema": 1,
+              "payload": {
+                "stash": "keg",
+                "who": "Jo"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.stock",
+            "stash": "six-pack"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.stock",
+              "schema": 1,
+              "payload": {
+                "stash": "six-pack"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.stock",
+            "stash": "six-pack",
+            "who": "Nobody"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.stock",
+              "schema": 1,
+              "payload": {
+                "stash": "six-pack",
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Sam",
+            "form": "beer",
+            "count": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "form": "beer",
+                "count": 2
+              }
+            }
+          ],
+          "role": "model",
+          "note": "from Robin's six-pack",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Sam",
+            "form": "shot",
+            "count": 3
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "form": "shot",
+                "count": 3
+              }
+            }
+          ],
+          "role": "model",
+          "note": "from the bottle on the side",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Robin",
+            "form": "beer",
+            "count": 4
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "form": "beer",
+                "count": 4
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the last of Robin's",
+          "expect": "ok",
+          "observe": [
+            "substances",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Sam",
+            "form": "beer"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "form": "beer"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "none near: nothing drawn",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Sam",
+            "form": "beer",
+            "count": 1.5
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "form": "beer",
+                "count": 1.5
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "substances"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "substance.use",
+            "who": "Jo",
+            "form": "beer",
+            "count": 8
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "substance.use",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "form": "beer",
+                "count": 8
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "substances",
+            "items"
+          ]
+        }
+      ]
+    }
+  ]
+}
