@@ -195,6 +195,28 @@
       }
     },
     {
+      "name": "only the engine drops old threads",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "story.age",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
       "name": "no such thread",
       "role": "owner",
       "setup": [],

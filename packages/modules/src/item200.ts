@@ -7,7 +7,7 @@
 // already has is told to move that one instead of the engine guessing.
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, PlanOutcome } from '@cn2/core';
-import { Ref, Text, findOne, no, op, same } from './shared.ts';
+import { Ref, STAYS_ON, Text, findOne, no, op, same } from './shared.ts';
 import { canReach } from './space.ts';
 
 const MAX_NEST = 8;
@@ -475,4 +475,122 @@ export const item200: ModuleDef<State> = {
             { name: 'a jar that holds one', setup: [...robin, op('item.create', { name: 'jar', capacity: 1 }, 2), op('item.create', { name: 'coin', qty: 2 }, 2)], ops: [op('item.put', { item: 'coin', into: 'jar' })], expect: 'refused' as const },
         ];
     })(),
+};
+
+/**
+ * Item 2.1.0 (P06.5, legacy settleHands, setDownHeld, offscreenUpkeep): what time does to things people hold. Something
+ * carried (not put away) for 12 story hours is set down where its holder is; cups, food and the like within 30 minutes
+ * of being picked up (phones, bags and keys stay in hand). After a night or most of a day, yesterday's clothes go back to
+ * the person's bedroom (the meter module's upkeep decides when; glasses and jewelry stay on). Each move is stamped with
+ * its story time, so every module's moves count.
+ */
+const Time = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);
+const Since = z.strictObject({ movedAt: Time, heldAt: Time.optional() });
+const State210 = z.strictObject({ items: z.record(z.string(), ItemRec), since: z.record(z.string(), Since) });
+type State210 = z.infer<typeof State210>;
+const PUT_DOWN = /\b(soap|shampoo|conditioner|sponge|loofah|washcloth|lotion|lighter|tea|coffee|mug|cup|glass|drink|beer|wine|whiskey|vodka|shot|bottle|can|soda|water|juice|plate|bowl|sandwich|snack|toast|food|cushion|pillow|cards?|deck|pen|remote|towel|book|magazine)\b/i;
+const KEEP = /\b(phone|bag|purse|wallet|keys?|backpack|watch|vape|camera)\b/i;
+const mins = (a: string, b: string) => (Date.parse(`${b}Z`) - Date.parse(`${a}Z`)) / 60000;
+const placeOf = (read: PlanCtx<State>['read'], who: string): string | null => (read.has('place') ? read.select<string | null>('place', 'placeOf', who) : null);
+/** What the time pass sets down at `to`: carried for 12 hours, then cups and the like after 30 minutes. */
+function settling(s: State210, read: PlanCtx<State>['read'], to: string): Moved[] {
+    const out: Moved[] = [];
+    const gone = new Set<string>();
+    for (const it of Object.values(s.items)) {
+        const t = s.since[it.id];
+        if (it.holder?.kind !== 'carried' || it.pocketed || !t || mins(t.movedAt, to) < 12 * 60) continue;
+        const where = placeOf(read, it.holder.id);
+        out.push({ item: it.id, from: it.holder, to: where ? { kind: 'place', id: where } : null });
+        gone.add(it.id);
+    }
+    for (const it of Object.values(s.items)) {
+        // Put away (a pocket, a bag) stays, as for the 12 hours: v1 set it down too and left it marked put away.
+        if (gone.has(it.id) || it.holder?.kind !== 'carried' || it.pocketed || !PUT_DOWN.test(it.name) || KEEP.test(it.name)) continue;
+        const t = s.since[it.id];
+        if (t?.heldAt && mins(t.heldAt, to) < 30) continue;
+        const where = placeOf(read, it.holder.id);
+        if (where) out.push({ item: it.id, from: it.holder, to: { kind: 'place', id: where } });
+    }
+    return out;
+}
+/** Yesterday's clothes: each person's worn things (not glasses or jewelry) go to their bedroom, else where they are. */
+export function changingClothes(items: readonly ItemRec[], read: PlanCtx<State>['read']): Moved[] {
+    const places = read.has('place') ? read.select<Array<{ id: string; name: string }>>('place', 'all') : [];
+    const nm = (p: { name: string }) => p.name.toLowerCase().replace(/[’']/g, "'");
+    const beds = places.filter(p => /bedroom/i.test(p.name));
+    const out: Moved[] = [];
+    for (const a of read.select<Array<{ id: string; name: string }>>('actor', 'all')) {
+        const first = a.name.split(' ')[0]!.toLowerCase();
+        const bed = beds.find(p => nm(p).startsWith(`${first}'s`)) ?? beds.find(p => new RegExp(`\\b${first.replace(/[^a-z0-9]/g, '')}\\b`).test(nm(p)) && /'s bedroom/.test(nm(p)));
+        const where = bed?.id ?? placeOf(read, a.id);
+        for (const it of items) {
+            if (it.holder?.kind !== 'worn' || it.holder.id !== a.id || STAYS_ON.test(`${it.name} ${it.sort}`)) continue;
+            out.push({ item: it.id, from: it.holder, to: where ? { kind: 'place', id: where } : null });
+        }
+    }
+    return out;
+}
+const wrapReduce = <D>(r: (s: State, d: D) => State) => (s: State210, d: D): State210 => ({ ...r(s, d), since: s.since });
+const nowAt = (read: PlanCtx<State>['read']) => read.select<string>('clock', 'at');
+
+export const item210: ModuleDef<State210> = {
+    ...(item200 as unknown as ModuleDef<State210>), version: '2.1.0',
+    summary: 'Things carried, worn, in a place or in or on another thing; counts, units and capacity; hands; lending; tentative outfit picks; set down when held too long. Moving never changes the owner.',
+    requires: { ...item200.requires, clock: '^2.0.0' },
+    state: State210, initial: { items: {}, since: {} },
+    commands: {
+        ...(item200.commands as unknown as ModuleDef<State210>['commands']),
+        'item.stamp': {
+            summary: 'When things last moved, and when something carried was picked up (the engine, after each move).',
+            schema: 1, payload: z.strictObject({ items: z.array(z.string()).min(1).max(500) }), permissions: ['system'],
+            plan: (c: PlanCtx<State210>, p: { items: string[] }) => {
+                const at = nowAt(c.read);
+                const list = p.items.filter(id => c.state.items[id]).map(id => ({ id, held: c.state.items[id]!.holder?.kind === 'carried' }));
+                return list.length ? { events: [{ type: 'item.stamped', data: { at, items: list } }] } : {};
+            },
+        },
+        'item.settle': {
+            summary: 'Time passed: what was carried for 12 hours, and cups, food and the like after 30 minutes, are set down where their holder is (the engine).',
+            schema: 1, payload: z.strictObject({}), permissions: ['system'],
+            plan: (c: PlanCtx<State210>) => ({ events: settling(c.state, c.read, nowAt(c.read)).map(d => ({ type: 'item.moved', data: d })) }),
+        },
+        'item.changeClothes': {
+            summary: 'After a night or most of a day, yesterday\'s clothes go back to each person\'s bedroom (the engine, from the meter module\'s upkeep).',
+            schema: 1, payload: z.strictObject({}), permissions: ['system'],
+            plan: (c: PlanCtx<State210>) => ({ events: changingClothes(Object.values(c.state.items), c.read).map(d => ({ type: 'item.moved', data: d })) }),
+        },
+    },
+    events: {
+        ...Object.fromEntries(Object.entries(item200.events).map(([k, e]) => [k, { ...e, reduce: wrapReduce(e.reduce as (s: State, d: unknown) => State) }])),
+        'item.removed': { ...item200.events['item.removed']!, reduce: (s: State210, d: { id: string; contents: string[]; to: Holder | null }) => {
+            const next = (item200.events['item.removed']!.reduce as (s: State, d: unknown) => State)(s, d);
+            const since = { ...s.since }; delete since[d.id];
+            return { ...next, since };
+        } },
+        'item.stamped': {
+            summary: 'When things last moved.',
+            data: z.strictObject({ at: Time, items: z.array(z.strictObject({ id: z.string(), held: z.boolean() })) }),
+            reduce: (s: State210, d: { at: string; items: Array<{ id: string; held: boolean }> }) => ({ ...s, since: { ...s.since, ...Object.fromEntries(d.items.map(x => [x.id, x.held ? { movedAt: d.at, heldAt: d.at } : { movedAt: d.at }])) } }),
+            affected: (d: { items: Array<{ id: string }> }) => d.items.map(x => x.id),
+        },
+    } as unknown as ModuleDef<State210>['events'],
+    selectors: { ...(item200.selectors as unknown as ModuleDef<State210>['selectors']), state: (s: State210) => s, since: (s: State210, id: string) => s.since[id] ?? null },
+    hooks: [
+        ...(item200.hooks ?? []),
+        { on: 'item.created', summary: 'A new thing is stamped with the story time.', react: (_c, d: ItemRec) => [op('item.stamp', { items: [d.id] })] },
+        { on: 'item.moved', summary: 'A move is stamped with the story time.', react: (c, d: Moved) => (c.read.select('item', 'exists', d.item) ? [op('item.stamp', { items: [d.item] })] : []) },
+        { on: 'clock.advanced', summary: 'Things held too long are set down.', react: c => (settling(c.read.select<State210>('item', 'state'), c.read, nowAt(c.read)).length ? [op('item.settle', {})] : []) },
+    ],
+    modelView: item200.modelView as unknown as ModuleDef<State210>['modelView'],
+    migration: {
+        summary: 'Up from 2.0.0: the same things, none stamped yet (set down only once moved again). Down: the stamps are dropped.',
+        up: (prev: unknown) => ({ ...(structuredClone(prev) as State), since: {} }),
+        down: (cur: unknown) => { const { since: _s, ...rest } = structuredClone(cur) as State210; return rest; },
+    },
+    examples: [
+        ...(item200.examples as unknown as ModuleDef<State210>['examples']),
+        { name: 'only the engine sets things down', ops: [op('item.settle', {})], expect: 'forbidden' },
+        { name: 'only the engine stamps moves', ops: [op('item.stamp', { items: ['x1'] })], expect: 'forbidden' },
+        { name: 'only the engine changes their clothes', ops: [op('item.changeClothes', {})], expect: 'forbidden' },
+    ],
 };

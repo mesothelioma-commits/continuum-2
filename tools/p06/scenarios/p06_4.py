@@ -160,7 +160,6 @@ rules_ = [
         macro('shower', who='Nobody', expect='refused'),
     ]},
 ]
-family('rules', ['rule.set', 'capacity.set', 'macro'], rules_)
 
 def note(text, src='user', **kw): return S(L('notes.set', text=text), [V('notes.set', {'text': text})], src=src, **kw)
 def vset(who, src='user', **kw):
@@ -1405,4 +1404,91 @@ services_ = [
     ]},
 ]
 family('services', ['service.list', 'service.use', 'service.reply', 'business.tag'], services_)
+
+# ---------------------------------------------------------------- what time does to things held, clothes and threads (P06.5)
+def pocket_fixed():
+    """v1's things after the lighter scenario's last step, with the lighter still in Sam's pocket (see the step's differs)."""
+    import json, pathlib
+    fx = pathlib.Path(__file__).resolve().parents[3] / 'fixtures/parity/timepass.json'
+    if not fx.exists(): return {}
+    rec = json.loads(fx.read_text(encoding='utf-8'))['recorded']
+    if len(rec) < 2: return {}
+    steps = rec[1]['steps']
+    before = {i['name']: i for i in steps[-2]['seen']['items']}
+    return {'items': [dict(i, holder=before[i['name']]['holder']) if i['name'] == 'lighter' else i for i in steps[-1]['seen']['items']]}
+def upkeep_(src='user', **kw):
+    ex = split(kw)
+    return S(L('upkeep.config', **kw), [V('meter.upkeep', kw)], src=src, **ex)
+IT = ['items']
+timepass_ = [
+    {'name': 'set down, changed out of, dropped', 'steps': [
+        place("Robin's bedroom", kind='room'), place('Kitchen', kind='room'),
+        cadd('Robin', location='Kitchen', player=True), cadd('Sam', location='Kitchen'),
+        item('mug', carriedBy='Robin'), item('phone', carriedBy='Robin'), item('umbrella', carriedBy='Sam'), item('pocket notebook', carriedBy='Sam'),
+        imove('pocket notebook', carriedBy='Sam', hands=0, expect='ok', note='put away'),
+        item('jeans', wornBy='Robin'), item('reading glasses', wornBy='Robin'), item('shirt', wornBy='Sam'),
+        pair('thread.add', 'story.thread', src='model', title='Who sent the letter', kind='mystery', expect='ok'),
+        pair('thread.add', 'story.thread', src='model', title='The long con', kind='mission', expect='ok'),
+        adv(20, expect='ok', observe=IT, note='a mug held 20 minutes stays in hand'),
+        adv(15, expect='ok', observe=IT, note='after 30 minutes the mug is put down; the phone stays'),
+        adv(12 * 60, expect='ok', observe=IT, note='carried 12 hours: set down where they are (put away: stays)'),
+        adv(20 * 60, expect='ok', observe=IT + ['offscreen'], note='no upkeep set: nobody changes'),
+        upkeep_(rules=[], sleep={'after': 300, 'text': 'slept'}, expect='ok'),
+        imove('mug', carriedBy='Robin', hands=1, expect='ok'),
+        adv(20 * 60, expect='ok', observe=IT + ['offscreen'], note="a night: yesterday's clothes to the bedroom (glasses stay on)"),
+        item('scarf', wornBy='Sam'),
+        adv(60, expect='ok', observe=IT + ['offscreen'], note='an hour: nobody changes'),
+        pair('thread.set', 'story.update', src='model', thread='Who sent the letter', detail='a postmark from the coast', expect='ok', note='touched today'),
+        adv(29 * 24 * 60, expect='ok', observe=TH),
+        adv(2 * 24 * 60, expect='ok', observe=TH, note='30 days untouched: dropped (a mission stays)'),
+    ]},
+    {'name': 'a lighter put away stays put', 'steps': [
+        place('Kitchen', kind='room'), cadd('Sam', location='Kitchen', player=True),
+        item('lighter', carriedBy='Sam'), imove('lighter', carriedBy='Sam', hands=0, expect='ok', observe=IT),
+        adv(40, expect='ok', observe=IT, differs='v1 sets down a cup, lighter or book even once it is put away, and leaves it marked put away; v2 keeps what is put away, as v1 does for 12 hours', v2expect='ok', v2seen=pocket_fixed()),
+    ]},
+    {'name': 'facing someone who left', 'steps': [
+        place('Kitchen', kind='room'), place('Hall', kind='room'),
+        cadd('Robin', location='Kitchen', player=True), cadd('Sam', location='Kitchen'), cadd('Jo', location='Kitchen'),
+        pos('Robin', to='Sam', facing='toward', distance='close', expect='ok'),
+        pos('Jo', to='Sam', facing='side-on', expect='ok'),
+        pos('Sam', to='Robin', facing='toward', expect='ok'),
+        cmove('Sam', 'Hall', expect='ok'),
+        cmove('Jo', 'Hall', expect='ok'),
+        S({'op': '@turn'}, [V('touch.settle', {}), V('bed.pass', {})], src='campaign', expect='ok', observe=['people'], note='after the turn: nobody faces someone who is not there (Jo followed Sam)'),
+    ]},
+]
+# Rule conditions on threads, projects, outlets and shoots (rules, with story and media): added at P06.5.
+CONDS = [{'id': 'letter', 'when': {'thread': 'Who sent the letter', 'status': 'open'}, 'note': 'The letter is a mystery.'},
+         {'id': 'seller', 'when': {'project': 'Harbor Walk', 'stage': 'released', 'salesAtLeast': 2}, 'note': 'It sells.'},
+         {'id': 'popular', 'when': {'outlet': 'Fansite', 'registered': True, 'metric': 'followers', 'atLeast': 500}, 'note': 'Popular.'},
+         {'id': 'small', 'when': {'outlet': 'fansite', 'metric': 'followers', 'below': 500}, 'note': 'Small.'},
+         {'id': 'planned', 'when': {'shoot': 'planned'}, 'note': 'A shoot waits.'},
+         {'id': 'rolling', 'when': {'shoot': 'on'}, 'note': 'Rolling.'},
+         {'id': 'any', 'when': {'shoot': 'any'}, 'note': 'Shooting.'}]
+CIDS = [c['id'] for c in CONDS]
+CONDS1 = [{**c, 'then': [{'op': 'meter.add', 'meter': 'Hits', 'owner': 'Robin', 'delta': 1}]} for c in CONDS]
+CONDS2 = [{**c, 'then': [V('meter.add', {'meter': 'Hits', 'owner': 'Robin', 'delta': 1})]} for c in CONDS]
+rules_ += [
+    {'name': 'conditions on threads, projects, outlets and shoots', 'steps': [
+        place('Studio'), cadd('Robin', location='Studio', player=True), cadd('Sam', location='Studio'),
+        mdef('Hits', expect='ok'),
+        campaign(CONDS1, v2rules=CONDS2, expect='ok'),
+        rpass(CIDS, expect='ok', observe=['ruleLog'], note='none of them exists yet'),
+        pair('thread.add', 'story.thread', src='model', title='Who sent the letter', kind='mystery', expect='ok'),
+        M('outlet.add', 'media.outlet', name='Fansite', metrics={'followers': 120}, expect='ok'),
+        M('project.add', 'media.project', src='model', title='Harbor Walk', participants=['Robin', 'Sam'], expect='ok'),
+        rpass(CIDS, expect='ok', observe=['ruleLog'], note='an open thread; a small site'),
+        M('project.release', 'media.release', src='model', project='Harbor Walk', outlet='Fansite', handle='@rs', access='ppv', priceCents=900, expect='ok'),
+        M('sale.record', 'media.sale', src='model', project='Harbor Walk', count=3, expect='ok'),
+        M('outlet.metric', 'media.metric', outlet='Fansite', key='followers', value=900, expect='ok'),
+        M('shoot.plan', 'media.shootPlan', src='model', title='Quick one', expect='ok'),
+        rpass(CIDS, expect='ok', observe=['ruleLog'], note='released and selling; registered by posting, now popular; a plan waits'),
+        M('shoot.start', 'media.shootStart', src='model', expect='ok'),
+        pair('thread.set', 'story.update', src='model', thread='Who sent the letter', status='done', expect='ok'),
+        rpass(CIDS, expect='ok', observe=['ruleLog'], note='rolling'),
+    ]},
+]
+family('rules', ['rule.set', 'capacity.set', 'macro'], rules_)
+family('timepass', ['item.add', 'item.move', 'upkeep.config', 'clock.advance'], timepass_)
 print('ok people')

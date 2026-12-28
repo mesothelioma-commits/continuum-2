@@ -1,0 +1,513 @@
+{
+  "family": "timepass",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "dee6b5e8b4d0563e",
+  "recorded": [
+    {
+      "name": "set down, changed out of, dropped",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "jeans",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "mug",
+                "holder": "carried:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "phone",
+                "holder": "carried:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "pocket notebook",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              },
+              {
+                "name": "reading glasses",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "shirt",
+                "holder": "worn:Sam",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "umbrella",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "jeans",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "mug",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "phone",
+                "holder": "carried:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "pocket notebook",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              },
+              {
+                "name": "reading glasses",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "shirt",
+                "holder": "worn:Sam",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "umbrella",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "jeans",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "mug",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "phone",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "pocket notebook",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              },
+              {
+                "name": "reading glasses",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "shirt",
+                "holder": "worn:Sam",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "umbrella",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "jeans",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "mug",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "phone",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "pocket notebook",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              },
+              {
+                "name": "reading glasses",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "shirt",
+                "holder": "worn:Sam",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "umbrella",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              }
+            ],
+            "offscreen": null
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "jeans",
+                "holder": "place:Robin's bedroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "mug",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "phone",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "pocket notebook",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              },
+              {
+                "name": "reading glasses",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "shirt",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "umbrella",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              }
+            ],
+            "offscreen": "slept, changed clothes (what they wear now is whatever the story says)"
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "jeans",
+                "holder": "place:Robin's bedroom",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "mug",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "phone",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "pocket notebook",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              },
+              {
+                "name": "reading glasses",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "scarf",
+                "holder": "worn:Sam",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "shirt",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "umbrella",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              }
+            ],
+            "offscreen": "slept, changed clothes (what they wear now is whatever the story says)"
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "The long con",
+                "detail": "",
+                "status": "open",
+                "kind": "mission",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "a postmark from the coast",
+                "status": "open",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-03T14:35:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "threads": [
+              {
+                "title": "The long con",
+                "detail": "",
+                "status": "open",
+                "kind": "mission",
+                "at": "2026-01-01T09:00:00"
+              },
+              {
+                "title": "Who sent the letter",
+                "detail": "a postmark from the coast",
+                "status": "dropped",
+                "kind": "mystery",
+                "at": "2026-01-01T09:00:00",
+                "touched": "2026-01-03T14:35:00",
+                "droppedBy": "age"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a lighter put away stays put",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "lighter",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "items": [
+              {
+                "name": "lighter",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "facing someone who left",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Jo": {
+                "place": "Hall"
+              },
+              "Robin": {
+                "place": "Kitchen"
+              },
+              "Sam": {
+                "place": "Hall"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

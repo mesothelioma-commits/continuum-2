@@ -115,3 +115,22 @@ export const posture: ModuleDef<State> = {
         ];
     })(),
 };
+
+/**
+ * Posture 1.1.0 (P06.5, legacy physicalPass): a position relative to someone ends for both sides once the two are no
+ * longer in the same place. 1.0.0 ended only the mover's own; whoever faced the one who left kept facing nobody there.
+ */
+const towardGone = (c: { read: Ctx['read'] }, who: string) => {
+    const here = c.read.select<string | null>('place', 'placeOf', who);
+    return Object.entries(c.read.select<State>('posture', 'state').pos).filter(([a, p]) => a !== who && p.to === who && c.read.select<string | null>('place', 'placeOf', a) !== here).map(([a]) => op('posture.set', { who: a, to: '' }));
+};
+export const posture110: ModuleDef<State> = {
+    ...posture, version: '1.1.0',
+    selectors: { ...posture.selectors, state: s => s },
+    hooks: [
+        ...(posture.hooks ?? []),
+        { on: 'place.entered', summary: 'Whoever was positioned relative to the one who left is no longer.', react: (c, d: { actor: string }) => towardGone(c, d.actor) },
+        { on: 'place.left', summary: 'Whoever was positioned relative to the one who left is no longer.', react: (c, d: { actor: string }) => towardGone(c, d.actor) },
+    ],
+    migration: { summary: 'Up from 1.0.0: the same positions. Down: the same.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+};

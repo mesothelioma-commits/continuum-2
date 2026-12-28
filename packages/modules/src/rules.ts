@@ -12,7 +12,7 @@
 // - a rule's operations are v2 operations (a campaign's v1 operations are translated when it is imported, P08);
 // - rules.run checks one rule at a time, and the engine runs the pass (P07): a rule whose operations are refused is
 //   logged with rules.failed and stays as it was, where v1 applied what it could of them and logged the rest;
-// - condition kinds whose modules are not built yet (thread, project, outlet, cast, option, stage, shoot) do not hold
+// - condition kinds whose modules are not built yet (cast, option, stage: packs and narration) do not hold
 //   (evidence/P06/follow-ups.md owns them).
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, Reader } from '@cn2/core';
@@ -135,6 +135,38 @@ function test(r: Reader, c: Record<string, any>, owner: string | null): boolean 
         const d = lookup(r.select<Named[]>('consent', 'deals'), c['deal']);
         return !!d && (c['status'] === undefined || list(c['status']).includes(r.select<string>('consent', 'status', d.id)));
     }
+    if (c['thread']) {
+        if (!has(r, 'story')) return false;
+        const t = lookup(r.select<Array<{ id: string; title: string; status: string }>>('story', 'threads').map(x => ({ ...x, name: x.title })), c['thread']);
+        return !!t && (c['status'] === undefined || list(c['status']).includes(t.status));
+    }
+    if (c['project']) {
+        if (!has(r, 'media')) return false;
+        const p = lookup(r.select<Array<{ id: string; title: string; stage: string; recording: boolean; sales: number }>>('media', 'projects').map(x => ({ ...x, name: x.title })), c['project']);
+        if (!p) return false;
+        if (c['stage'] !== undefined && !list(c['stage']).includes(p.stage)) return false;
+        if (c['recording'] !== undefined && p.recording !== !!c['recording']) return false;
+        if (c['salesAtLeast'] !== undefined && p.sales < Number(c['salesAtLeast'])) return false;
+        return true;
+    }
+    if (c['outlet']) {
+        if (!has(r, 'media')) return false;
+        const o = lookup(r.select<Array<{ id: string; name: string; registered: boolean; metrics: Record<string, number> }>>('media', 'outlets'), c['outlet']);
+        if (!o) return false;
+        if (c['registered'] !== undefined && o.registered !== !!c['registered']) return false;
+        if (c['metric']) {
+            const v = o.metrics[String(c['metric'])] ?? 0;
+            if (c['atLeast'] !== undefined && v < Number(c['atLeast'])) return false;
+            if (c['below'] !== undefined && v >= Number(c['below'])) return false;
+        }
+        return true;
+    }
+    if (c['shoot']) {
+        if (!has(r, 'media')) return false;
+        const shoots = Object.values(r.select<{ shoots: Record<string, { status: string }> }>('media', 'state').shoots);
+        const on = shoots.some(x => x.status === 'active'), planned = shoots.some(x => x.status === 'planned');
+        return c['shoot'] === 'on' ? on : c['shoot'] === 'planned' ? planned : on || planned;
+    }
     if (c['fact']) return has(r, 'knowledge') && !!lookup(r.select<Named[]>('knowledge', 'facts'), c['fact']);
     if (c['char']) {
         const id = who(r, c['char'], owner);
@@ -226,7 +258,7 @@ export const impaired = (r: Reader, who: string) => { if (!r.has('rules')) retur
 
 const TARGETS = ['actor', 'person', 'place', 'scene', 'posture', 'item', 'clothing', 'clock', 'schedule', 'calendar', 'timer', 'awaiting', 'environment',
     'knowledge', 'memory', 'privacy', 'relation', 'text', 'meter', 'mark', 'cycle', 'fluid', 'physique', 'touch', 'bed', 'substance', 'love', 'consent',
-    'money', 'work', 'prices', 'order', 'business', 'gear'] as const;
+    'money', 'work', 'prices', 'order', 'business', 'gear', 'story', 'media'] as const;
 
 export const rules: ModuleDef<State> = {
     id: 'rules', version: '1.0.0', engine: '^1.0.0',

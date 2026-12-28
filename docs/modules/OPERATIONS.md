@@ -1273,6 +1273,98 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the bin bag goes; what was in it stays → ok
 - a jar that holds one → refused
 
+## item 2.1.0
+
+Things carried, worn, in a place or in or on another thing; counts, units and capacity; hands; lending; tentative outfit picks; set down when held too long. Moving never changes the owner.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, place ^1.2.0, clock ^2.0.0
+- Works with: clock >=1.0.0 <3.0.0, posture ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, name, holder, qty, unit, sort, condition
+- Selectors: exists, get, all, find, heldBy, carriedBy, wornBy, at, chain, state, since
+- Migration from the previous version: Up from 2.0.0: the same things, none stamped yet (set down only once moved again). Down: the stamps are dropped.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `item.create` | 2 | owner, system, model | Add a thing: where it is (carried, worn, in or on a thing, in a place, or nowhere), its owner, sort, description, condition, how many, the unit they are counted in, and how many it holds. |
+| `item.move` | 1 | owner, player, system, model | Move a thing (never changes its owner). hands: carried in one or two hands, or 0 for put away (a pocket, a bag). tentative: true marks an outfit pick (where it came from is kept), false confirms one; a model's move confirms it. |
+| `item.update` | 1 | owner, system, model | Change a thing: name, sort, description, condition, owner (empty: nobody), how many, unit (empty: none), how many it holds (empty: no limit), open or shut, or confirm an outfit pick (tentative: false). |
+| `item.lend` | 1 | owner, player, system, model | Someone lends a thing (by: the lender, else its owner) to someone else, who now carries it; it stays the owner's. until: the story minute it is due back. |
+| `item.return` | 1 | owner, player, system, model | A borrowed thing goes back to whoever lent it (carried by them, or left at a place). |
+| `item.split` | 1 | owner, player, system, model | Some of a stack goes elsewhere (two of the six beers): a new thing with that many, where it goes; the rest stays. |
+| `item.merge` | 1 | owner, player, system, model | Two stacks of the same thing, counted in the same unit, owned by the same person and lent to nobody, become one. |
+| `item.remove` | 1 | owner, system, model | A thing leaves the story. What was in or on it stays where it was (a worn jacket's pockets go to the wearer's hands); it must fit there. |
+| `item.give` | 1 | owner, player, system, model | Someone carrying or wearing a thing hands it to another person in the same place (carried). The owner does not change. |
+| `item.put` | 1 | owner, player, system, model | Put a thing inside another thing (a container), if it fits. Refused if the container is inside the thing. |
+| `item.drop` | 1 | owner, player, system, model | Whoever carries or wears a thing puts it down in the place they are in. |
+| `item.take` | 1 | owner, player, system, model | Someone picks up a thing lying in the place they are in. |
+| `item.stamp` | 1 | system | When things last moved, and when something carried was picked up (the engine, after each move). |
+| `item.settle` | 1 | system | Time passed: what was carried for 12 hours, and cups, food and the like after 30 minutes, are set down where their holder is (the engine). |
+| `item.changeClothes` | 1 | system | After a night or most of a day, yesterday's clothes go back to each person's bedroom (the engine, from the meter module's upkeep). |
+
+- `item.create` payload: `{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":120},"holder":{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place","nowhere"]},"ref":{"type":"string","minLength":1,"maxLength":120}},"required":["kind"],"additionalProperties":false},"owner":{"type":"string","minLength":1,"maxLength":120},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"condition":{"type":"string","maxLength":200},"qty":{"type":"number","minimum":0,"maximum":1000000},"unit":{"type":"string","maxLength":20},"capacity":{"type":"number","minimum":0,"maximum":1000000},"tentative":{"type":"boolean","const":true}},"required":["name"],"additionalProperties":false}`
+- `item.move` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place","nowhere"]},"ref":{"type":"string","minLength":1,"maxLength":120}},"required":["kind"],"additionalProperties":false},"hands":{"anyOf":[{"type":"number","const":0},{"type":"number","const":1},{"type":"number","const":2}]},"tentative":{"type":"boolean"}},"required":["item","to"],"additionalProperties":false}`
+- `item.update` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","minLength":1,"maxLength":120},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"condition":{"type":"string","maxLength":200},"owner":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]},"qty":{"type":"number","minimum":0,"maximum":1000000},"unit":{"type":"string","maxLength":20},"capacity":{"anyOf":[{"type":"number","minimum":0,"maximum":1000000},{"type":"string","const":""}]},"open":{"type":"boolean"},"tentative":{"type":"boolean","const":false}},"required":["item"],"additionalProperties":false}`
+- `item.lend` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","minLength":1,"maxLength":120},"until":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["item","to"],"additionalProperties":false}`
+- `item.return` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"at":{"type":"string","minLength":1,"maxLength":120}},"required":["item"],"additionalProperties":false}`
+- `item.split` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"qty":{"type":"integer","minimum":1,"maximum":1000000},"name":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place","nowhere"]},"ref":{"type":"string","minLength":1,"maxLength":120}},"required":["kind"],"additionalProperties":false}},"required":["item","qty","to"],"additionalProperties":false}`
+- `item.merge` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"into":{"type":"string","minLength":1,"maxLength":120}},"required":["item","into"],"additionalProperties":false}`
+- `item.remove` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120}},"required":["item"],"additionalProperties":false}`
+- `item.give` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120}},"required":["item","to"],"additionalProperties":false}`
+- `item.put` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"into":{"type":"string","minLength":1,"maxLength":120}},"required":["item","into"],"additionalProperties":false}`
+- `item.drop` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120}},"required":["item"],"additionalProperties":false}`
+- `item.take` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"actor":{"type":"string","minLength":1,"maxLength":120}},"required":["item","actor"],"additionalProperties":false}`
+- `item.stamp` payload: `{"type":"object","properties":{"items":{"minItems":1,"maxItems":500,"type":"array","items":{"type":"string"}}},"required":["items"],"additionalProperties":false}`
+- `item.settle` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+- `item.changeClothes` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `item.created` | A thing exists. |
+| `item.changed` | A thing is now as given (where it is does not change). |
+| `item.moved` | A thing has a new holder (or none). Out of anyone's hand unless hands says; no longer lent once back with the lender; story: a model moved it. |
+| `item.removed` | A thing is gone; what was in or on it now has its holder. |
+| `item.stamped` | When things last moved. |
+
+- `item.created` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"sort":{"type":"string"},"detail":{"type":"string"},"condition":{"type":"string"},"owner":{"type":["string","null"]},"qty":{"type":"number","minimum":0},"unit":{"type":"string"},"capacity":{"type":"number","minimum":0},"open":{"type":"boolean"},"holder":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]},"inHand":{"anyOf":[{"type":"number","const":1},{"type":"number","const":2}]},"pocketed":{"type":"boolean","const":true},"lent":{"type":"object","properties":{"to":{"type":"string"},"by":{"type":"string"},"since":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"until":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["to","by","since"],"additionalProperties":false},"tentative":{"type":"object","properties":{"from":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]}},"required":["from"],"additionalProperties":false}},"required":["id","name","sort","detail","condition","owner","qty","holder"],"additionalProperties":false}`
+- `item.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"sort":{"type":"string"},"detail":{"type":"string"},"condition":{"type":"string"},"owner":{"type":["string","null"]},"qty":{"type":"number","minimum":0},"unit":{"type":"string"},"capacity":{"type":"number","minimum":0},"open":{"type":"boolean"},"holder":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]},"inHand":{"anyOf":[{"type":"number","const":1},{"type":"number","const":2}]},"pocketed":{"type":"boolean","const":true},"lent":{"type":"object","properties":{"to":{"type":"string"},"by":{"type":"string"},"since":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"until":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["to","by","since"],"additionalProperties":false},"tentative":{"type":"object","properties":{"from":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]}},"required":["from"],"additionalProperties":false}},"required":["id","name","sort","detail","condition","owner","qty","holder"],"additionalProperties":false}`
+- `item.moved` data: `{"type":"object","properties":{"item":{"type":"string"},"from":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]},"to":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]},"hands":{"anyOf":[{"type":"number","const":0},{"type":"number","const":1},{"type":"number","const":2}]},"story":{"type":"boolean","const":true},"tentative":{"anyOf":[{"type":"object","properties":{"from":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]}},"required":["from"],"additionalProperties":false},{"type":"boolean","const":false}]},"lent":{"anyOf":[{"type":"object","properties":{"to":{"type":"string"},"by":{"type":"string"},"since":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]},"until":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["to","by","since"],"additionalProperties":false},{"type":"boolean","const":false}]}},"required":["item","from","to"],"additionalProperties":false}`
+- `item.removed` data: `{"type":"object","properties":{"id":{"type":"string"},"from":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]},"contents":{"type":"array","items":{"type":"string"}},"to":{"anyOf":[{"type":"object","properties":{"kind":{"type":"string","enum":["carried","worn","in","on","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},{"type":"null"}]}},"required":["id","from","contents","to"],"additionalProperties":false}`
+- `item.stamped` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"items":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"held":{"type":"boolean"}},"required":["id","held"],"additionalProperties":false}}},"required":["at","items"],"additionalProperties":false}`
+
+- Hook on `place.removed`: Things lying in a place that is removed are nowhere now.
+- Hook on `item.created`: A new thing is stamped with the story time.
+- Hook on `item.moved`: A move is stamped with the story time.
+- Hook on `clock.advanced`: Things held too long are set down.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a mug in Robin's hand → ok
+- a model naming a mug the story has is told to move it → refused
+- golden handoff: Robin gives Sam the mug in the kitchen; Robin still owns it → ok
+- no handoff through a wall → refused
+- ambiguous item: two mugs, refused with both as candidates → ambiguous
+- a box goes in a bag; the bag cannot then go in the box → refused
+- put a box in a bag → ok
+- drop the keys, then pick them up → ok
+- no pickup from another room → refused
+- the mug in both hands → ok
+- two hands are all anyone has → refused
+- the mug is chipped now → ok
+- Robin lends Sam the mug, and Sam gives it back → ok
+- nothing to return → refused
+- two of the six beers → ok
+- a split leaves some behind → refused
+- the beers go back with the others → ok
+- a mug and a beer are not the same thing → refused
+- the bin bag goes; what was in it stays → ok
+- a jar that holds one → refused
+- only the engine sets things down → forbidden
+- only the engine stamps moves → forbidden
+- only the engine changes their clothes → forbidden
+
 ## knowledge 1.0.0
 
 What is true in the story and who knows it, and what people believe (with certainty, source, and whether they are wrong).
@@ -1824,7 +1916,7 @@ Numbers the campaign defines for a person or the world (hunger, arousal, tension
 
 - Engine: ^1.0.0
 - Requires: clock ^2.0.0
-- Works with: actor ^1.0.0
+- Works with: actor ^1.0.0, item ^2.1.0
 - Conflicts with: none
 - Settings: none
 - Model sees: meters, values
@@ -2637,6 +2729,42 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - not a pose → invalid
 - facing someone in another place → refused
 
+## posture 1.1.0
+
+Pose, legs, facing and distance relative to someone in the same place, and the seat someone is on (checked against how many it seats).
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, place ^1.2.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: pose, legs, facing, distance, to, seat
+- Selectors: get, seatOf, seatedOn, state
+- Migration from the previous version: Up from 1.0.0: the same positions. Down: the same.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `posture.set` | 1 | owner, player, system, model | Set how someone is positioned. Each field given replaces it; an empty one clears it. Facing and distance need someone to be relative to (to), in the same place. Standing up leaves the seat; taking a seat sits them down. |
+
+- `posture.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"pose":{"anyOf":[{"type":"string","enum":["standing","walking","seated","seated upright","reclining","lying down","kneeling","crouching","leaning forward","on all fours","straddling"]},{"type":"string","const":""}]},"legs":{"anyOf":[{"type":"string","enum":["crossed","uncrossed","tucked","spread"]},{"type":"string","const":""}]},"facing":{"anyOf":[{"type":"string","enum":["toward","away","side-on"]},{"type":"string","const":""}]},"distance":{"anyOf":[{"type":"string","enum":["touching","close","near","apart","across the room"]},{"type":"string","const":""}]},"to":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]},"seat":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `posture.changed` | Someone is now positioned as given (an empty position: nothing known). |
+
+- `posture.changed` data: `{"type":"object","properties":{"who":{"type":"string"},"pos":{"type":"object","properties":{"pose":{"type":"string","enum":["standing","walking","seated","seated upright","reclining","lying down","kneeling","crouching","leaning forward","on all fours","straddling"]},"legs":{"type":"string","enum":["crossed","uncrossed","tucked","spread"]},"facing":{"type":"string","enum":["toward","away","side-on"]},"distance":{"type":"string","enum":["touching","close","near","apart","across the room"]},"to":{"type":"string"},"seat":{"type":"string"}},"additionalProperties":false}},"required":["who","pos"],"additionalProperties":false}`
+
+- Hook on `place.entered`: Only the pose survives a change of place: the seat, the legs and positions relative to others do not.
+- Hook on `place.entered`: Whoever was positioned relative to the one who left is no longer.
+- Hook on `place.left`: Whoever was positioned relative to the one who left is no longer.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin sits in the armchair, facing Sam → ok
+- the armchair seats one → refused
+- not a pose → invalid
+- facing someone in another place → refused
+
 ## prices 1.0.0
 
 What things cost: typical prices around town, prices established at a venue, and a venue's price level.
@@ -2884,7 +3012,7 @@ A campaign's rules: when a condition holds, do something once; while it holds, t
 
 - Engine: ^1.0.0
 - Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
-- Works with: person >=1.0.0, scene >=1.0.0, posture >=1.0.0, item >=1.0.0, clothing >=1.0.0, schedule >=1.0.0, calendar >=1.0.0, timer >=1.0.0, awaiting >=1.0.0, environment >=1.0.0, knowledge >=1.0.0, memory >=1.0.0, privacy >=1.0.0, relation >=1.0.0, text >=1.0.0, meter >=1.0.0, mark >=1.0.0, cycle >=1.0.0, fluid >=1.0.0, physique >=1.0.0, touch >=1.0.0, bed >=1.0.0, substance >=1.0.0, love >=1.0.0, consent >=1.0.0, money >=1.0.0, work >=1.0.0, prices >=1.0.0, order >=1.0.0, business >=1.0.0, gear >=1.0.0
+- Works with: person >=1.0.0, scene >=1.0.0, posture >=1.0.0, item >=1.0.0, clothing >=1.0.0, schedule >=1.0.0, calendar >=1.0.0, timer >=1.0.0, awaiting >=1.0.0, environment >=1.0.0, knowledge >=1.0.0, memory >=1.0.0, privacy >=1.0.0, relation >=1.0.0, text >=1.0.0, meter >=1.0.0, mark >=1.0.0, cycle >=1.0.0, fluid >=1.0.0, physique >=1.0.0, touch >=1.0.0, bed >=1.0.0, substance >=1.0.0, love >=1.0.0, consent >=1.0.0, money >=1.0.0, work >=1.0.0, prices >=1.0.0, order >=1.0.0, business >=1.0.0, gear >=1.0.0, story >=1.0.0, media >=1.0.0
 - Conflicts with: none
 - Settings: none
 - Model sees: 
@@ -3082,31 +3210,36 @@ The story's open threads, and continuity slips noticed in replies.
 - Conflicts with: none
 - Settings: none
 - Model sees: threads
-- Selectors: threads, slips
+- Selectors: state, threads, slips
 
 | Operation | Schema | Who | What |
 | --- | --- | --- | --- |
 | `story.thread` | 1 | owner, player, system, model | A new open thread: title, detail, kind (thread if not said). One with the same title may not be open already. |
 | `story.update` | 1 | owner, player, system, model | Change a thread (by its id or title): status (open, done, dropped), detail ("" clears it), title. |
 | `story.slip` | 1 | owner, player, system, model | A continuity slip in a reply: what it said and what is true; find: the exact wrong words, fix: what replaces them (fixed: already fixed); whole: the reply as a whole. The same slip once; the latest twenty are kept. |
+| `story.age` | 1 | system | Time passed: open threads nobody touched in 30 story days are dropped (missions and goals stay). The engine. |
 
 - `story.thread` payload: `{"type":"object","properties":{"title":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"detail":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"kind":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]}},"required":["title"],"additionalProperties":false}`
 - `story.update` payload: `{"type":"object","properties":{"thread":{"type":"string","minLength":1,"maxLength":400},"status":{"type":"string","maxLength":40},"detail":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"title":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]}},"required":["thread"],"additionalProperties":false}`
 - `story.slip` payload: `{"type":"object","properties":{"said":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"truth":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"find":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"fix":{"anyOf":[{"type":"string","maxLength":10000},{"type":"number"}]},"fixed":{"type":"boolean"},"whole":{"type":"boolean"}},"required":["said","truth"],"additionalProperties":false}`
+- `story.age` payload: `{"type":"object","properties":{},"additionalProperties":false}`
 
 | Event | What |
 | --- | --- |
 | `story.threadSet` | A thread is as given. |
 | `story.slipped` | A continuity slip was noted. |
 
-- `story.threadSet` data: `{"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":200},"detail":{"type":"string","maxLength":2000},"status":{"type":"string","enum":["open","done","dropped"]},"kind":{"type":"string","maxLength":30},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"touched":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","title","detail","status","kind","at"],"additionalProperties":false}`
+- `story.threadSet` data: `{"type":"object","properties":{"id":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":200},"detail":{"type":"string","maxLength":2000},"status":{"type":"string","enum":["open","done","dropped"]},"kind":{"type":"string","maxLength":30},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"touched":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"droppedBy":{"type":"string","const":"age"}},"required":["id","title","detail","status","kind","at"],"additionalProperties":false}`
 - `story.slipped` data: `{"type":"object","properties":{"said":{"type":"string","maxLength":200},"truth":{"type":"string","maxLength":240},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"find":{"type":"string","maxLength":200},"fix":{"type":"string","maxLength":240},"fixed":{"type":"boolean"},"whole":{"type":"boolean","const":true}},"required":["said","truth","at"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Threads nobody touched in 30 story days are dropped.
 
 Examples (each is a golden fixture in `fixtures/modules`):
 
 - a new thread: who sent the letter → ok
 - it is already open → refused
 - solved → ok
+- only the engine drops old threads → forbidden
 - no such thread → not_found
 - a slip: the kettle is not broken → ok
 

@@ -96,3 +96,6 @@ export function target(read: Reader, ref: string): { on: On } | { refuse: Refusa
 const SKILL_WORDS: Record<string, string> = { camerawork: 'film', 'camera-work': 'film', 'camera-operation': 'film', cinematography: 'film', videography: 'film', filming: 'film', 'video-production': 'film', photo: 'photography', 'video-editing': 'editing', 'cooking-and-baking': 'cooking', cook: 'cooking' };
 const skillSlug = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'x';
 export const skillMeter = (name: string) => { const k = skillSlug(name.replace(/^skill[-: ]+/i, '')); return `skill-${SKILL_WORDS[k] ?? k}`; };
+
+/** What stays on when yesterday's clothes go back (glasses, jewelry): the item and meter modules (legacy body.js STAYS_ON). */
+export const STAYS_ON = /\b(glasses|spectacles|earrings?|studs?|piercings?|ring|necklace|watch|bracelet|anklet|chain|pendant)\b/i;

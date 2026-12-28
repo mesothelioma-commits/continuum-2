@@ -1,0 +1,413 @@
+{
+  "module": "posture",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "posture",
+      "version": "1.1.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin sits in the armchair, facing Sam",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Armchair",
+            "parent": "Lounge",
+            "seats": 1
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "posture.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "seat": "Armchair",
+            "to": "Sam",
+            "facing": "toward"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "posture.changed",
+            "data": {
+              "who": "posture-1",
+              "pos": {
+                "facing": "toward",
+                "to": "posture-2",
+                "seat": "posture-4",
+                "pose": "seated"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "posture-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "posture-1": {
+                "id": "posture-1",
+                "name": "Robin"
+              },
+              "posture-2": {
+                "id": "posture-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "posture-3": {
+                "id": "posture-3",
+                "name": "Lounge",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              },
+              "posture-4": {
+                "id": "posture-4",
+                "name": "Armchair",
+                "kind": "indoor",
+                "parent": "posture-3",
+                "sort": "",
+                "detail": "",
+                "seats": 1
+              }
+            },
+            "at": {
+              "posture-1": "posture-3",
+              "posture-2": "posture-3"
+            },
+            "doors": {},
+            "map": null
+          },
+          "posture": {
+            "pos": {
+              "posture-1": {
+                "pose": "seated",
+                "facing": "toward",
+                "to": "posture-2",
+                "seat": "posture-4"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the armchair seats one",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Armchair",
+            "parent": "Lounge",
+            "seats": 1
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "posture.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "seat": "Armchair"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "posture.set",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "seat": "Armchair"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.seat"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not a pose",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Armchair",
+            "parent": "Lounge",
+            "seats": 1
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "posture.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "pose": "floating"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.pose"
+          }
+        ]
+      }
+    },
+    {
+      "name": "facing someone in another place",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Armchair",
+            "parent": "Lounge",
+            "seats": 1
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Lounge"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Garden"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Garden"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "posture.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "to": "Sam",
+            "facing": "toward"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.to"
+          }
+        ]
+      }
+    }
+  ]
+}

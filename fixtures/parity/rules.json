@@ -1,7 +1,7 @@
 {
   "family": "rules",
   "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
-  "scenarios": "ef23798163fd3f81",
+  "scenarios": "15e87b04acfe415b",
   "recorded": [
     {
       "name": "when a condition turns true, its operations run once",
@@ -358,6 +358,155 @@
           "ok": false,
           "code": "unknown",
           "reason": "Unknown character \"Nobody\""
+        }
+      ]
+    },
+    {
+      "name": "conditions on threads, projects, outlets and shoots",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleLog": []
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleLog": [
+              {
+                "rule": "letter",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "small",
+                "owner": null,
+                "errors": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleLog": [
+              {
+                "rule": "letter",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "small",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "seller",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "popular",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "planned",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "any",
+                "owner": null,
+                "errors": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleLog": [
+              {
+                "rule": "letter",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "small",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "seller",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "popular",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "planned",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "any",
+                "owner": null,
+                "errors": 0
+              },
+              {
+                "rule": "rolling",
+                "owner": null,
+                "errors": 0
+              }
+            ]
+          }
         }
       ]
     }

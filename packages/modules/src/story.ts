@@ -5,10 +5,13 @@
 import { z } from 'zod';
 import type { ModuleDef, PlanCtx, Reader, Refusal } from '@cn2/core';
 import { no, op } from './shared.ts';
-import { STAMP } from './when.ts';
+import { STAMP, diffMinutes } from './when.ts';
+
+/** A thread nobody touched in 30 story days is dropped; missions and goals are long by nature and stay until the story ends them. */
+const stale = (s: State, now: string) => Object.values(s.threads).filter(t => t.status === 'open' && !['mission', 'goal'].includes(t.kind) && diffMinutes(t.touched ?? t.at, now) >= 30 * 1440);
 
 const STATUS = ['open', 'done', 'dropped'] as const;
-const Thread = z.strictObject({ id: z.string(), title: z.string().min(1).max(200), detail: z.string().max(2000), status: z.enum(STATUS), kind: z.string().max(30), at: z.string().regex(STAMP), touched: z.string().regex(STAMP).optional() });
+const Thread = z.strictObject({ id: z.string(), title: z.string().min(1).max(200), detail: z.string().max(2000), status: z.enum(STATUS), kind: z.string().max(30), at: z.string().regex(STAMP), touched: z.string().regex(STAMP).optional(), droppedBy: z.literal('age').optional() });
 type Thread = z.infer<typeof Thread>;
 const Slip = z.strictObject({ said: z.string().max(200), truth: z.string().max(240), at: z.string().regex(STAMP), find: z.string().max(200).optional(), fix: z.string().max(240).optional(), fixed: z.boolean().optional(), whole: z.literal(true).optional() });
 type Slip = z.infer<typeof Slip>;
@@ -75,17 +78,24 @@ export const story: ModuleDef<State> = {
                 return { events: [{ type: 'story.slipped', data: slip }] };
             },
         },
+        'story.age': {
+            summary: 'Time passed: open threads nobody touched in 30 story days are dropped (missions and goals stay). The engine.',
+            schema: 1, payload: z.strictObject({}), permissions: ['system'],
+            plan: (c: Ctx) => ({ events: stale(c.state, nowOf(c.read)).map(t => ({ type: 'story.threadSet', data: { ...t, status: 'dropped' as const, droppedBy: 'age' as const } })) }),
+        },
     },
     events: {
         'story.threadSet': { summary: 'A thread is as given.', data: Thread, reduce: (s, d: Thread) => ({ ...s, threads: { ...s.threads, [d.id]: d } }) },
         'story.slipped': { summary: 'A continuity slip was noted.', data: Slip, reduce: (s, d: Slip) => ({ ...s, slips: [...s.slips, d].slice(-20) }) },
     },
-    selectors: { threads: s => Object.values(s.threads), slips: s => s.slips },
+    selectors: { state: s => s, threads: s => Object.values(s.threads), slips: s => s.slips },
+    hooks: [{ on: 'clock.advanced', summary: 'Threads nobody touched in 30 story days are dropped.', react: c => (stale(c.read.select<State>('story', 'state'), nowOf(c.read)).length ? [op('story.age', {})] : []) }],
     modelView: s => ({ threads: Object.values(s.threads).filter(t => t.status === 'open').map(t => ({ id: t.id, title: t.title, detail: t.detail })) }), modelFields: ['threads'],
     examples: [
         { name: 'a new thread: who sent the letter', role: 'model', ops: [op('story.thread', { title: 'Who sent the letter', detail: 'no return address', kind: 'mystery' })], expect: 'ok' },
         { name: 'it is already open', setup: [op('story.thread', { title: 'Who sent the letter' })], ops: [op('story.thread', { title: 'who sent the letter' })], expect: 'refused' },
         { name: 'solved', setup: [op('story.thread', { title: 'Who sent the letter' })], ops: [op('story.update', { thread: 'Who sent the letter', status: 'done' })], expect: 'ok' },
+        { name: 'only the engine drops old threads', ops: [op('story.age', {})], expect: 'forbidden' },
         { name: 'no such thread', ops: [op('story.update', { thread: 'nope', status: 'done' })], expect: 'not_found' },
         { name: 'a slip: the kettle is not broken', role: 'model', ops: [op('story.slip', { said: 'the kettle is broken', truth: 'the kettle works', find: 'broken kettle', fix: 'kettle' })], expect: 'ok' },
     ],

@@ -1025,6 +1025,820 @@
           "expect": "refused"
         }
       ]
+    },
+    {
+      "name": "conditions on threads, projects, outlets and shoots",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Studio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Studio",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Studio"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Studio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Studio"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Hits"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Hits"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@campaign",
+            "rules": [
+              {
+                "id": "letter",
+                "when": {
+                  "thread": "Who sent the letter",
+                  "status": "open"
+                },
+                "note": "The letter is a mystery.",
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Hits",
+                    "owner": "Robin",
+                    "delta": 1
+                  }
+                ]
+              },
+              {
+                "id": "seller",
+                "when": {
+                  "project": "Harbor Walk",
+                  "stage": "released",
+                  "salesAtLeast": 2
+                },
+                "note": "It sells.",
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Hits",
+                    "owner": "Robin",
+                    "delta": 1
+                  }
+                ]
+              },
+              {
+                "id": "popular",
+                "when": {
+                  "outlet": "Fansite",
+                  "registered": true,
+                  "metric": "followers",
+                  "atLeast": 500
+                },
+                "note": "Popular.",
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Hits",
+                    "owner": "Robin",
+                    "delta": 1
+                  }
+                ]
+              },
+              {
+                "id": "small",
+                "when": {
+                  "outlet": "fansite",
+                  "metric": "followers",
+                  "below": 500
+                },
+                "note": "Small.",
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Hits",
+                    "owner": "Robin",
+                    "delta": 1
+                  }
+                ]
+              },
+              {
+                "id": "planned",
+                "when": {
+                  "shoot": "planned"
+                },
+                "note": "A shoot waits.",
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Hits",
+                    "owner": "Robin",
+                    "delta": 1
+                  }
+                ]
+              },
+              {
+                "id": "rolling",
+                "when": {
+                  "shoot": "on"
+                },
+                "note": "Rolling.",
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Hits",
+                    "owner": "Robin",
+                    "delta": 1
+                  }
+                ]
+              },
+              {
+                "id": "any",
+                "when": {
+                  "shoot": "any"
+                },
+                "note": "Shooting.",
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Hits",
+                    "owner": "Robin",
+                    "delta": 1
+                  }
+                ]
+              }
+            ],
+            "capacity": null,
+            "macros": []
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.load",
+              "schema": 1,
+              "payload": {
+                "rules": [
+                  {
+                    "id": "letter",
+                    "when": {
+                      "thread": "Who sent the letter",
+                      "status": "open"
+                    },
+                    "note": "The letter is a mystery.",
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Hits",
+                          "owner": "Robin",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "seller",
+                    "when": {
+                      "project": "Harbor Walk",
+                      "stage": "released",
+                      "salesAtLeast": 2
+                    },
+                    "note": "It sells.",
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Hits",
+                          "owner": "Robin",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "popular",
+                    "when": {
+                      "outlet": "Fansite",
+                      "registered": true,
+                      "metric": "followers",
+                      "atLeast": 500
+                    },
+                    "note": "Popular.",
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Hits",
+                          "owner": "Robin",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "small",
+                    "when": {
+                      "outlet": "fansite",
+                      "metric": "followers",
+                      "below": 500
+                    },
+                    "note": "Small.",
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Hits",
+                          "owner": "Robin",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "planned",
+                    "when": {
+                      "shoot": "planned"
+                    },
+                    "note": "A shoot waits.",
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Hits",
+                          "owner": "Robin",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "rolling",
+                    "when": {
+                      "shoot": "on"
+                    },
+                    "note": "Rolling.",
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Hits",
+                          "owner": "Robin",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "any",
+                    "when": {
+                      "shoot": "any"
+                    },
+                    "note": "Shooting.",
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Hits",
+                          "owner": "Robin",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "happenings": []
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "letter"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "seller"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "popular"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "small"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "planned"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "rolling"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "any"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "none of them exists yet",
+          "expect": "ok",
+          "observe": [
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "Who sent the letter",
+            "kind": "mystery"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "Who sent the letter",
+                "kind": "mystery"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite",
+            "metrics": {
+              "followers": 120
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite",
+                "metrics": {
+                  "followers": 120
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Harbor Walk",
+            "participants": [
+              "Robin",
+              "Sam"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Harbor Walk",
+                "participants": [
+                  "Robin",
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "letter"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "seller"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "popular"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "small"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "planned"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "rolling"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "any"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "an open thread; a small site",
+          "expect": "ok",
+          "observe": [
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Harbor Walk",
+            "outlet": "Fansite",
+            "handle": "@rs",
+            "access": "ppv",
+            "priceCents": 900
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Harbor Walk",
+                "outlet": "Fansite",
+                "handle": "@rs",
+                "access": "ppv",
+                "priceCents": 900
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "sale.record",
+            "project": "Harbor Walk",
+            "count": 3
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sale",
+              "schema": 1,
+              "payload": {
+                "project": "Harbor Walk",
+                "count": 3
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.metric",
+            "outlet": "Fansite",
+            "key": "followers",
+            "value": 900
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.metric",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "key": "followers",
+                "value": 900
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "shoot.plan",
+            "title": "Quick one"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootPlan",
+              "schema": 1,
+              "payload": {
+                "title": "Quick one"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "letter"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "seller"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "popular"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "small"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "planned"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "rolling"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "any"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "released and selling; registered by posting, now popular; a plan waits",
+          "expect": "ok",
+          "observe": [
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "shoot.start"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.shootStart",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "Who sent the letter",
+            "status": "done"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "Who sent the letter",
+                "status": "done"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "letter"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "seller"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "popular"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "small"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "planned"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "rolling"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "any"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "rolling",
+          "expect": "ok",
+          "observe": [
+            "ruleLog"
+          ]
+        }
+      ]
     }
   ]
 }

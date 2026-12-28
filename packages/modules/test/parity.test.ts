@@ -14,8 +14,8 @@ import { CATALOG, expectedMl, markWet, space, when, willingness } from '../src/i
 
 const ROOT = new URL('../../../', import.meta.url);
 export const P06_BUNDLE: Bundle = [
-    { id: 'actor', version: '1.1.0' }, { id: 'clock', version: '2.0.0' }, { id: 'place', version: '1.2.1' }, { id: 'item', version: '2.0.0' },
-    { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.1.0' }, { id: 'person', version: '1.0.0' },
+    { id: 'actor', version: '1.1.0' }, { id: 'clock', version: '2.0.0' }, { id: 'place', version: '1.2.1' }, { id: 'item', version: '2.1.0' },
+    { id: 'posture', version: '1.1.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.1.0' }, { id: 'person', version: '1.0.0' },
     { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },

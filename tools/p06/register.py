@@ -378,6 +378,21 @@ def coverage():
                 if 'differs' in st: c['differs'].append(st['differs'])
     return seen
 
+def followups():
+    """P06.5: no unowned behaviour. Every follow-up names its owner's ticket; one still open (in part) names a later phase."""
+    import re
+    out = []
+    for n, line in enumerate((ROOT / 'evidence/P06/follow-ups.md').read_text(encoding='utf-8').split('\n'), 1):
+        cells = [c.strip() for c in line.strip().strip('|').split(' | ')]
+        if not line.startswith('| ') or len(cells) != 4 or cells[0] in ('Legacy behaviour', '---'): continue
+        what, _src, owner, status = cells
+        tickets = [int(x) for x in re.findall(r'\bP(\d\d)\b', owner)]
+        if not tickets: out.append(f'follow-ups.md line {n}: no ticket named as owner ({what[:50]})')
+        elif not re.match(r'(done|dropped: .+|open)', status): out.append(f'follow-ups.md line {n}: status is not done, dropped (with a reason) or open')
+        elif 'open' in status and not any(x >= 7 for x in tickets): out.append(f'follow-ups.md line {n}: open, but owned by no later phase ({what[:50]})')
+    return out
+
+
 def main():
     path = ROOT / 'registers/operations.csv'
     raw = path.read_bytes().decode('utf-8')
@@ -405,6 +420,7 @@ def main():
     out = io.StringIO()
     w = csv.DictWriter(out, fieldnames=list(rows[0].keys()), lineterminator='\n')
     w.writeheader(); w.writerows(rows)
+    problems += followups()
     if problems:
         print('\n'.join(problems)); print(f'register: {len(problems)} problems'); return 1
     if '--write' in sys.argv:

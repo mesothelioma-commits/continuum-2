@@ -7,7 +7,7 @@
 // meter is found by its id or its name only (not a name like it), and changing clothes after a night belongs to clothing.
 import { z } from 'zod';
 import type { ModuleDef, PlanCtx, Reader } from '@cn2/core';
-import { Ref, Text, findPerson, no, op } from './shared.ts';
+import { Ref, STAYS_ON, Text, findPerson, no, op } from './shared.ts';
 import { STAMP, addMinutes, diffMinutes } from './when.ts';
 
 const Band = z.strictObject({ atLeast: z.number(), text: z.string().max(300) });
@@ -63,7 +63,7 @@ function findDef(s: State, ref: string): { def: Def } | { refuse: never } {
 const put = (v: Values, owner: string, id: string, x: number): Values => ({ ...v, [owner]: { ...v[owner], [id]: x } });
 
 /** Time passing from `from` to `to`: every meter drifts toward rest, then upkeep runs. */
-function pass(s: State, read: Reader, from: string, to: string): { values: Values; exact: Values; offscreen: Offscreen | null } {
+function pass(s: State, read: Reader, from: string, to: string, clothes = false): { values: Values; exact: Values; offscreen: Offscreen | null; changeClothes?: true } {
     const mins = diffMinutes(from, to);
     let values: Values = s.values, exact: Values = s.exact;
     const touching = (owner: string, kinds: readonly string[]) => read.has('touch') && read.select<boolean>('touch', 'inAny', owner, kinds);
@@ -110,7 +110,15 @@ function pass(s: State, read: Reader, from: string, to: string): { values: Value
         }
         did.add(cfg.sleep.text ?? 'slept');
     }
-    return { values, exact, offscreen: did.size ? { at: to, from, text: [...did].join(', ') } : s.offscreen };
+    // 1.1.0: after a night (or most of a day) nobody is still in yesterday's clothes: what they wore goes back to their
+    // bedroom (the item module moves it), and the story says what they have on now. Glasses, jewelry and the like stay on.
+    let changeClothes = false;
+    if (clothes && read.has('item') && (mins >= 1080 || (cfg.sleep !== null && mins >= sleepAfter && night()))) {
+        const worn = read.select<Array<{ holder: { kind: string; id: string } | null; name: string; sort: string }>>('item', 'all')
+            .filter(i => i.holder?.kind === 'worn' && read.select('actor', 'exists', i.holder.id) && !STAYS_ON.test(`${i.name} ${i.sort}`));
+        if (worn.length) { changeClothes = true; did.add('changed clothes (what they wear now is whatever the story says)'); }
+    }
+    return { values, exact, offscreen: did.size ? { at: to, from, text: [...did].join(', ') } : s.offscreen, ...(changeClothes ? { changeClothes: true as const } : {}) };
 }
 
 const Bands = z.array(z.strictObject({ atLeast: z.number(), text: Text(300).optional() })).max(40);
@@ -121,7 +129,7 @@ function meterModule(version: '1.0.0' | '1.1.0'): ModuleDef<State> {
     return {
     id: 'meter', version, engine: '^1.0.0',
     summary: 'Numbers the campaign defines for a person or the world (hunger, arousal, tension): their ranges, how they drift back over time, and what ordinary life takes care of in skipped time.',
-    requires: { clock: '^2.0.0' }, optional: { actor: '^1.0.0' },
+    requires: { clock: '^2.0.0' }, optional: { actor: '^1.0.0', ...(forgets ? { item: '^2.1.0' } : {}) },
     state: State, initial: { defs: {}, values: {}, exact: {}, upkeep: null, offscreen: null },
     commands: {
         ...(forgets ? {
@@ -199,8 +207,8 @@ function meterModule(version: '1.0.0' | '1.1.0'): ModuleDef<State> {
             schema: 1, payload: z.strictObject({ from: z.string().regex(STAMP), to: z.string().regex(STAMP) }), permissions: ['system'],
             plan: (c: Ctx, p: { from: string; to: string }) => {
                 if (diffMinutes(p.from, p.to) <= 0) return {};
-                const r = pass(c.state, c.read, p.from, p.to);
-                return { events: [{ type: 'meter.passed', data: r }] };
+                const { changeClothes, ...r } = pass(c.state, c.read, p.from, p.to, forgets);
+                return { events: [{ type: 'meter.passed', data: r }], ...(changeClothes ? { proposals: [op('item.changeClothes', {})] } : {}) };
             },
         },
     },

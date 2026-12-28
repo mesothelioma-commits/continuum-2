@@ -1,0 +1,1023 @@
+{
+  "family": "timepass",
+  "ops": [
+    "item.add",
+    "item.move",
+    "upkeep.config",
+    "clock.advance"
+  ],
+  "scenarios": [
+    {
+      "name": "set down, changed out of, dropped",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Robin's bedroom",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Robin's bedroom",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Kitchen",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "mug",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "mug",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "phone",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "phone",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "umbrella",
+            "carriedBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "umbrella",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "pocket notebook",
+            "carriedBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "pocket notebook",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "pocket notebook",
+            "carriedBy": "Sam",
+            "hands": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "pocket notebook",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "hands": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "put away",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "jeans",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "jeans",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "reading glasses",
+            "wornBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "reading glasses",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "shirt",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "shirt",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "Who sent the letter",
+            "kind": "mystery"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "Who sent the letter",
+                "kind": "mystery"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "thread.add",
+            "title": "The long con",
+            "kind": "mission"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.thread",
+              "schema": 1,
+              "payload": {
+                "title": "The long con",
+                "kind": "mission"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 20
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 20
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a mug held 20 minutes stays in hand",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 15
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 15
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "after 30 minutes the mug is put down; the phone stays",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 720
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 720
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "carried 12 hours: set down where they are (put away: stays)",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1200
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1200
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no upkeep set: nobody changes",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "offscreen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "upkeep.config",
+            "rules": [],
+            "sleep": {
+              "after": 300,
+              "text": "slept"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.upkeep",
+              "schema": 1,
+              "payload": {
+                "rules": [],
+                "sleep": {
+                  "after": 300,
+                  "text": "slept"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "mug",
+            "carriedBy": "Robin",
+            "hands": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "mug",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                },
+                "hands": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1200
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1200
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a night: yesterday's clothes to the bedroom (glasses stay on)",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "offscreen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "scarf",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "scarf",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "an hour: nobody changes",
+          "expect": "ok",
+          "observe": [
+            "items",
+            "offscreen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "thread.set",
+            "thread": "Who sent the letter",
+            "detail": "a postmark from the coast"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "story.update",
+              "schema": 1,
+              "payload": {
+                "thread": "Who sent the letter",
+                "detail": "a postmark from the coast"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "touched today",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 41760
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 41760
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 2880
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 2880
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "30 days untouched: dropped (a mission stays)",
+          "expect": "ok",
+          "observe": [
+            "threads"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a lighter put away stays put",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Kitchen",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "lighter",
+            "carriedBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "lighter",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.move",
+            "item": "lighter",
+            "carriedBy": "Sam",
+            "hands": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.move",
+              "schema": 1,
+              "payload": {
+                "item": "lighter",
+                "to": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "hands": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 40
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 40
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "differs": "v1 sets down a cup, lighter or book even once it is put away, and leaves it marked put away; v2 keeps what is put away, as v1 does for 12 hours",
+          "v2expect": "ok",
+          "v2seen": {
+            "items": [
+              {
+                "name": "lighter",
+                "holder": "carried:Sam",
+                "owner": null,
+                "qty": 1,
+                "pocketed": true
+              }
+            ]
+          },
+          "observe": [
+            "items"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "facing someone who left",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hall",
+            "kind": "room"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hall",
+                "sort": "room"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Kitchen",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Robin",
+            "to": "Sam",
+            "facing": "toward",
+            "distance": "close"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "to": "Sam",
+                "facing": "toward",
+                "distance": "close"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Jo",
+            "to": "Sam",
+            "facing": "side-on"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "to": "Sam",
+                "facing": "side-on"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "pos.set",
+            "who": "Sam",
+            "to": "Robin",
+            "facing": "toward"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "posture.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Robin",
+                "facing": "toward"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Jo",
+            "to": "Hall"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Hall"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@turn"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "touch.settle",
+              "schema": 1,
+              "payload": {}
+            },
+            {
+              "kind": "bed.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "after the turn: nobody faces someone who is not there (Jo followed Sam)",
+          "expect": "ok",
+          "observe": [
+            "people"
+          ]
+        }
+      ]
+    }
+  ]
+}
