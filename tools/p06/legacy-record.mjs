@@ -186,6 +186,10 @@ const OBSERVE = {
     gear: s => Object.fromEntries(Object.values(s.items).filter(i => i.gear).map(i => [
         i.name, { profile: i.gear.profile, stats: i.gear.stats, parts: i.gear.parts, news: i.gear.news ?? [], notes: i.gear.notes ?? null, off: !!i.gear.off },
     ]).sort()),
+    details: s => Object.fromEntries(Object.values(s.characters).map(c => [c.name, {
+        ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, c[k] ?? ''])), profile: c.profile ?? null,
+    }]).sort()),
+    player: s => Object.values(s.characters).filter(c => c.player).map(c => c.name).sort(),
     permits: s => sortJson(Object.values(s.permits ?? {}).map(x => ({ who: byName(s.characters, x.who), from: byName(s.characters, x.from), what: x.what, every: x.every, uses: x.uses ?? 0, lastUsed: x.lastUsed }))),
 };
 function waits(s, chosen) {

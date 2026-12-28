@@ -116,12 +116,21 @@ function pass(s: State, read: Reader, from: string, to: string): { values: Value
 const Bands = z.array(z.strictObject({ atLeast: z.number(), text: Text(300).optional() })).max(40);
 const RuleIn = z.strictObject({ meter: Ref, after: z.number(), above: z.number().optional(), below: z.number().optional(), set: z.number(), awake: z.boolean().optional(), text: Text(80).optional() });
 
-export const meter: ModuleDef<State> = {
-    id: 'meter', version: '1.0.0', engine: '^1.0.0',
+function meterModule(version: '1.0.0' | '1.1.0'): ModuleDef<State> {
+    const forgets = version === '1.1.0';
+    return {
+    id: 'meter', version, engine: '^1.0.0',
     summary: 'Numbers the campaign defines for a person or the world (hunger, arousal, tension): their ranges, how they drift back over time, and what ordinary life takes care of in skipped time.',
     requires: { clock: '^2.0.0' }, optional: { actor: '^1.0.0' },
     state: State, initial: { defs: {}, values: {}, exact: {}, upkeep: null, offscreen: null },
     commands: {
+        ...(forgets ? {
+            'meter.forget': {
+                summary: 'The meters of someone who left the story are dropped. Recorded by the engine.',
+                schema: 1, payload: z.strictObject({ owner: z.string().min(1) }), permissions: ['system'],
+                plan: (c: Ctx, p: { owner: string }) => (p.owner !== WORLD && (Object.hasOwn(c.state.values, p.owner) || Object.hasOwn(c.state.exact, p.owner)) ? { events: [{ type: 'meter.forgotten', data: { owner: p.owner } }] } : { events: [] }),
+            },
+        } : {}),
         'meter.define': {
             summary: 'A meter: name, id (from the name if not given; a meter with that id is defined anew), range (0–100 if not said), scope (a person\'s, or the world\'s), rest (where it drifts back to), decayPerHour, unit, hidden, private (shown for people the AI plays, never the player\'s own), bands (text from a value up), describe, and kinds of contact it holds during.',
             schema: 1,
@@ -196,6 +205,13 @@ export const meter: ModuleDef<State> = {
         },
     },
     events: {
+        ...(forgets ? {
+            'meter.forgotten': {
+                summary: 'Someone\'s meters are dropped.', data: z.strictObject({ owner: z.string() }),
+                reduce: (s: State, d: { owner: string }) => { const values = { ...s.values }, exact = { ...s.exact }; delete values[d.owner]; delete exact[d.owner]; return { ...s, values, exact }; },
+                affected: (d: { owner: string }) => [d.owner],
+            },
+        } : {}),
         'meter.defined': { summary: 'A meter is defined.', data: Def, reduce: (s, d: Def) => ({ ...s, defs: { ...s.defs, [d.id]: d } }) },
         'meter.changed': {
             summary: 'A meter has a new value for its owner (any carried fraction is dropped).', data: z.strictObject({ owner: z.string(), meter: z.string(), value: z.number() }),
@@ -244,5 +260,11 @@ export const meter: ModuleDef<State> = {
         { name: 'they eat in skipped time', setup: [op('meter.define', { name: 'Hunger' })], ops: [op('meter.upkeep', { rules: [{ meter: 'hunger', after: 240, above: 60, set: 20, text: 'ate' }] })], expect: 'ok' },
         { name: 'a rule needs a line', ops: [op('meter.upkeep', { rules: [{ meter: 'hunger', after: 240, set: 20 }] })], expect: 'invalid' },
         { name: 'only the engine passes time', ops: [op('meter.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
+        ...(forgets ? [{ name: 'only the engine forgets meters', ops: [op('meter.forget', { owner: 'x1' })], expect: 'forbidden' as const }] : []),
     ],
-};
+    ...(forgets ? { migration: { summary: 'Up from 1.0.0: the same meters; meter.forget is new. Down: the same meters.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) } } : {}),
+    };
+}
+
+export const meter = meterModule('1.0.0');
+export const meter110 = meterModule('1.1.0');

@@ -1,5 +1,6 @@
 // Just enough semantic versioning for module bundles: x.y.z versions and ranges made of comparators joined by
-// spaces (all must hold): ^1.2.0, ~1.2.0, >=1.0.0, <2.0.0, >, <=, =1.0.0, 1.0.0 and *. No pre-release tags.
+// spaces (all must hold): ^1.2.0, ~1.2.0, >=1.0.0, <2.0.0, >, <=, =1.0.0, 1.0.0 and *; alternatives joined by || (any one may
+// hold): "~1.2.1 || ^1.3.1". No pre-release tags.
 
 export type Version = readonly [number, number, number];
 
@@ -38,14 +39,15 @@ function comparator(token: string): Comparator | null {
     }
 }
 
+const alternatives = (range: string) => range.split('||').map(a => a.trim());
+
 /** Whether `range` is well formed. */
 export function validRange(range: string): boolean {
-    const parts = range.trim().split(/\s+/);
-    return parts.length > 0 && parts.every(p => comparator(p) !== null);
+    return alternatives(range).every(a => a !== '' && a.split(/\s+/).every(p => comparator(p) !== null));
 }
 
 export function satisfies(version: string, range: string): boolean {
     const v = parseVersion(version);
     if (!v || !validRange(range)) return false;
-    return range.trim().split(/\s+/).every(p => comparator(p)!(v));
+    return alternatives(range).some(a => a.split(/\s+/).every(p => comparator(p)!(v)));
 }

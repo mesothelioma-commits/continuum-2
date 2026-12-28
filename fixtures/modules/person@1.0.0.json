@@ -1,0 +1,693 @@
+{
+  "module": "person",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.1.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "person",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.1"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin is tired, reading on the couch",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "person.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "posture": "curled up on the couch; mood: tired",
+            "activity": "reading"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "person.changed",
+            "data": {
+              "who": "person-1",
+              "details": {
+                "posture": "curled up on the couch",
+                "appearance": "",
+                "mood": "tired",
+                "activity": "reading",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "doingAt": "2026-01-01T09:00:00",
+                "activityAt": "2026-01-01T09:00:00",
+                "postureAt": "2026-01-01T09:00:00",
+                "moodAt": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "person-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "person-1": {
+                "id": "person-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "person": {
+            "people": {
+              "person-1": {
+                "posture": "curled up on the couch",
+                "appearance": "",
+                "mood": "tired",
+                "activity": "reading",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "postureAt": "2026-01-01T09:00:00",
+                "moodAt": "2026-01-01T09:00:00",
+                "activityAt": "2026-01-01T09:00:00",
+                "doingAt": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "person-2": {
+                "id": "person-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "person-1": "person-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the picture look is not the story's",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "person.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "visual": "tall, freckles"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.visual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "into the shower: the robe comes off",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "robe",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "person.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "posture": "showering"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "person.changed",
+            "data": {
+              "who": "person-1",
+              "details": {
+                "posture": "showering",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "doingAt": "2026-01-01T09:00:00",
+                "postureAt": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "person-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "person-1": {
+                "id": "person-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {
+              "person-3": {
+                "id": "person-3",
+                "name": "robe",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": {
+                  "kind": "worn",
+                  "id": "person-1"
+                }
+              }
+            }
+          },
+          "person": {
+            "people": {
+              "person-1": {
+                "posture": "showering",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "postureAt": "2026-01-01T09:00:00",
+                "doingAt": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "person-2": {
+                "id": "person-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "person-1": "person-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a profile, by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "person.profile",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "text": "Soft-spoken, dry humour."
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "person.changed",
+            "data": {
+              "who": "person-1",
+              "details": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "profile": "Soft-spoken, dry humour."
+              }
+            }
+          }
+        ],
+        "affected": [
+          "person-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "person-1": {
+                "id": "person-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "person": {
+            "people": {
+              "person-1": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "profile": "Soft-spoken, dry humour."
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "person-2": {
+                "id": "person-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "person-1": "person-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "not the story's to write",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "person.profile",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "text": "x"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin leaves the story",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "mug",
+            "holder": {
+              "kind": "carried",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "person.remove",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.moved",
+            "data": {
+              "item": "person-3",
+              "from": {
+                "kind": "carried",
+                "id": "person-1"
+              },
+              "to": {
+                "kind": "place",
+                "id": "person-2"
+              }
+            }
+          },
+          {
+            "type": "item.changed",
+            "data": {
+              "id": "person-3",
+              "name": "mug",
+              "sort": "",
+              "detail": "",
+              "condition": "",
+              "owner": null,
+              "qty": 1,
+              "holder": {
+                "kind": "place",
+                "id": "person-2"
+              }
+            }
+          },
+          {
+            "type": "place.left",
+            "data": {
+              "actor": "person-1",
+              "from": "person-2"
+            }
+          },
+          {
+            "type": "actor.removed",
+            "data": {
+              "id": "person-1",
+              "name": "Robin"
+            }
+          }
+        ],
+        "affected": [
+          "person-1",
+          "person-2",
+          "person-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {
+              "person-3": {
+                "id": "person-3",
+                "name": "mug",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": {
+                  "kind": "place",
+                  "id": "person-2"
+                }
+              }
+            }
+          },
+          "person": {
+            "people": {}
+          },
+          "place": {
+            "places": {
+              "person-2": {
+                "id": "person-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody by that name",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "person.remove",
+          "schema": 1,
+          "payload": {
+            "who": "Nobody"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine says someone moved",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "person.moved",
+          "schema": 1,
+          "payload": {
+            "who": "x1"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

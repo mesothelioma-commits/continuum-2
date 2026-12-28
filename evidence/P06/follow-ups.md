@@ -28,3 +28,5 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | Skills: skill.set, skill.practice, the log of a skill's best and last practice, and rust after a month idle (gear.service practises through meter today) | src/state/gear.js practice, rustSkills | skills (P06.4 objectives) | open |
 | Skilled jobs that use up gear stats and wear gear (task.define, task.do consumes, wear) | src/state/gear.js TASK_OPS, useUp | skills (P06.4 objectives) with gear | open |
 | Gear in the prompt: news, parts due, low fuel, readiness | src/state/gear.js gearLines | prompt (P08) | open |
+| A model's scene summary that has someone naked ("finds Robin naked") takes their clothes off, as a posture or look does (person.set) | src/state/ops.js scene.set, physical.js undressIfNaked | scene with person (P06.4) | open |
+| A resident walking into the scene keeps their record's looks and who they are | src/state/ops.js char.add residentFor | residents (P06.4) | open |

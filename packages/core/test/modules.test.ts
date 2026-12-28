@@ -46,6 +46,13 @@ test('semver ranges: caret, tilde, comparators and wildcards', () => {
     assert.ok(satisfies('9.9.9', '*') && !satisfies('1.0.0', 'banana') && !satisfies('x', '*'));
 });
 
+test('P06.4 semver alternatives: any one may hold, and every one must be well formed', () => {
+    const r = '~1.2.1 || ^1.3.1';
+    assert.ok(satisfies('1.2.1', r) && satisfies('1.2.7', r) && satisfies('1.3.1', r) && satisfies('1.9.0', r));
+    assert.ok(!satisfies('1.2.0', r) && !satisfies('1.3.0', r) && !satisfies('2.0.0', r));
+    assert.ok(!satisfies('1.2.1', '~1.2.1 ||') && !satisfies('1.2.1', '|| ^1.0.0') && !satisfies('1.2.1', '~1.2.1 || banana'));
+});
+
 test('P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules', () => {
     const a = mod('a'), a2 = mod('a', '2.0.0', { migration: { summary: 'same', up: x => x, down: x => x } });
     const needsA1 = mod('needs', '1.0.0', { requires: { a: '^1.0.0' } });

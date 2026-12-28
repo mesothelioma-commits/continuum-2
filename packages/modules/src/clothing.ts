@@ -98,13 +98,22 @@ function unpick(it: Thing): Operation {
     return f ? op('item.move', { item: it.id, to: { kind: f.kind, ref: f.id }, tentative: false }) : op('item.remove', { item: it.id });
 }
 
-export const clothing: ModuleDef<State> = {
-    id: 'clothing', version: '1.0.0', engine: '^1.0.0',
+function clothingModule(version: '1.0.0' | '1.1.0'): ModuleDef<State> {
+    const forgets = version === '1.1.0';
+    return {
+    id: 'clothing', version, engine: '^1.0.0',
     summary: 'What worn things cover and how, layer by layer; who is known to be naked; home-wear choices; outfit picks the story has not shown yet.',
     requires: { actor: '^1.0.0', item: '^2.0.0' },
     optional: { clock: '>=1.0.0 <3.0.0', place: '^1.2.0' },
     state: State, initial: { garments: {}, bare: {}, prefs: {}, config: { on: false, auto: false }, tried: {} },
     commands: {
+        ...(forgets ? {
+            'clothing.forgetPerson': {
+                summary: 'Someone who left the story is no longer known to be naked, has no home-wear choice, and is not waited on by the outfit writer. Recorded by the engine.',
+                schema: 1, payload: z.strictObject({ who: z.string().min(1) }), permissions: ['system'],
+                plan: (c: Ctx, p: { who: string }) => ([c.state.bare, c.state.prefs, c.state.tried].some(m => Object.hasOwn(m, p.who)) ? { events: [{ type: 'clothing.personForgotten', data: { who: p.who } }] } : { events: [] }),
+            },
+        } : {}),
         'clothing.wear': {
             summary: 'Say how a worn thing is worn: open or shut, see-through or not, and which parts of the body it covers (empty: as its name suggests). It is the story\'s own now, not a pick.',
             schema: 1,
@@ -239,6 +248,13 @@ export const clothing: ModuleDef<State> = {
         },
     },
     events: {
+        ...(forgets ? {
+            'clothing.personForgotten': {
+                summary: 'What clothing knew about someone who left the story is dropped.', data: z.strictObject({ who: z.string() }),
+                reduce: (s: State, d: { who: string }) => { const drop = <T,>(m: Record<string, T>) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== d.who)); return { ...s, bare: drop(s.bare), prefs: drop(s.prefs), tried: drop(s.tried) }; },
+                affected: (d: { who: string }) => [d.who],
+            },
+        } : {}),
         'clothing.styled': {
             summary: 'How a thing is worn: covers and sheer.', data: z.strictObject({ item: z.string(), garment: Garment }),
             reduce: (s, d: { item: string; garment: Garment }) => ({ ...s, garments: { ...s.garments, [d.item]: { ...d.garment } } }), affected: (d: { item: string }) => [d.item],
@@ -330,9 +346,15 @@ export const clothing: ModuleDef<State> = {
             { name: 'Robin is known to be naked', role: 'system' as const, setup: robin, ops: [op('clothing.mark', { who: 'Robin', bare: true })], expect: 'ok' as const },
             { name: 'only touch bares a zone', ops: [op('clothing.bare', { who: 'x', zone: 'hips' })], expect: 'forbidden' },
         { name: 'only the engine forgets clothing details', setup: dressed, ops: [op('clothing.forget', { item: 'robe' })], expect: 'forbidden' as const },
+        ...(forgets ? [{ name: 'only the engine forgets a person', setup: robin, ops: [op('clothing.forgetPerson', { who: 'x1' })], expect: 'forbidden' as const }] : []),
         ];
     })(),
-};
+    ...(forgets ? { migration: { summary: 'Up from 1.0.0: the same records; clothing.forgetPerson is new. Down: the same records.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) } } : {}),
+    };
+}
+
+export const clothing = clothingModule('1.0.0');
+export const clothing110 = clothingModule('1.1.0');
 
 /** The last covering thing came off someone (not put away in another room): they are known to be naked. */
 function noteBare(c: { read: Ctx['read'] }, who: string, to: Holder): Operation[] {

@@ -1,0 +1,408 @@
+{
+  "module": "actor",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.1.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "add an actor",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "actor.created",
+            "data": {
+              "id": "actor-1",
+              "name": "Robin"
+            }
+          }
+        ],
+        "affected": [
+          "actor-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "actor-1": {
+                "id": "actor-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "rename keeps the id",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "actor.rename",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "name": "Rob"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "actor.renamed",
+            "data": {
+              "id": "actor-1",
+              "name": "Rob"
+            }
+          }
+        ],
+        "affected": [
+          "actor-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "actor-1": {
+                "id": "actor-1",
+                "name": "Rob"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "two actors share a name: refused with both as candidates",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "actor.rename",
+          "schema": 1,
+          "payload": {
+            "actor": "robin",
+            "name": "Rob"
+          }
+        }
+      ],
+      "expect": "ambiguous",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "ambiguous",
+            "index": 0,
+            "field": "payload.actor",
+            "candidates": [
+              {
+                "id": "actor-1",
+                "name": "Robin"
+              },
+              {
+                "id": "actor-2",
+                "name": "Robin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "nobody by that name",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "actor.rename",
+          "schema": 1,
+          "payload": {
+            "actor": "Nobody",
+            "name": "X"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.actor"
+          }
+        ]
+      }
+    },
+    {
+      "name": "players cannot add actors",
+      "role": "player",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Eve"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story adds a stranger",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Mara"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "actor.created",
+            "data": {
+              "id": "actor-1",
+              "name": "Mara"
+            }
+          }
+        ],
+        "affected": [
+          "actor-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "actor-1": {
+                "id": "actor-1",
+                "name": "Mara"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "the story cannot add a second Robin",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "robin"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.name",
+            "candidates": [
+              {
+                "id": "actor-1",
+                "name": "Robin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin leaves the story",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "actor.remove",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "actor.removed",
+            "data": {
+              "id": "actor-1",
+              "name": "Robin"
+            }
+          }
+        ],
+        "affected": [
+          "actor-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not the story's to remove",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "actor.remove",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

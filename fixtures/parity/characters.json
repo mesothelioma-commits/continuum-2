@@ -1,0 +1,742 @@
+{
+  "family": "characters",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "37aa81a3d5480b87",
+  "recorded": [
+    {
+      "name": "people come, change, move and leave",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Sam": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Sam": {
+                "place": "Kitchen"
+              }
+            },
+            "player": [
+              "Sam"
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Robin": {
+                "posture": "",
+                "appearance": "",
+                "mood": "curious",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Sam": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Robin": {
+                "place": "Kitchen"
+              },
+              "Sam": {
+                "place": "Kitchen"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Character \"robin\" already exists"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "",
+                "appearance": "",
+                "mood": "curious",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Sam": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "player": [
+              "Sam"
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "The picture look is set by the campaign or by hand"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing name"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "leaning on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "making tea",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Sam": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "stretched out naked on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "making tea",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Sam": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "items": [
+              {
+                "name": "Grey dress",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "clothing"
+              },
+              {
+                "name": "Mug",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 1
+              },
+              {
+                "name": "Silver ring",
+                "holder": "worn:Robin",
+                "owner": null,
+                "qty": 1,
+                "sort": "jewelry"
+              }
+            ],
+            "dress": {
+              "Mara": null,
+              "Robin": {
+                "head": "bare",
+                "chest": "bare",
+                "waist": "bare",
+                "hips": "bare",
+                "back": "bare",
+                "arms": "bare",
+                "hands": "bare",
+                "legs": "bare",
+                "feet": "bare"
+              },
+              "Sam": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "stretched out naked on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "making tea",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Mara": {
+                "place": null
+              },
+              "Robin": {
+                "place": "Kitchen"
+              },
+              "Samuel": {
+                "place": "Kitchen"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "stretched out naked on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "reading",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Mara": {
+                "place": null
+              },
+              "Robin": {
+                "place": "Bedroom"
+              },
+              "Samuel": {
+                "place": "Kitchen"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say where Robin goes (location)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Mara": {
+                "place": null
+              },
+              "Robin": {
+                "place": "Bedroom"
+              },
+              "Samuel": {
+                "place": "Kitchen"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "The picture look is set by the campaign or by hand"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "stretched out naked on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "reading",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Mara": {
+                "place": null
+              },
+              "Robin": {
+                "place": "Bedroom"
+              },
+              "Samuel": {
+                "place": "Cafe"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "stretched out naked on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Mara": {
+                "place": null
+              },
+              "Robin": {
+                "place": "Kitchen"
+              },
+              "Samuel": {
+                "place": "Cafe"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say where Robin goes (to)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "stretched out naked on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": "Soft-spoken, dry humour; grew up by the sea."
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"char.profile\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "stretched out naked on the counter",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "people": {
+              "Mara": {
+                "place": null
+              },
+              "Robin": {
+                "place": "Kitchen",
+                "pose": "lying down"
+              },
+              "Samuel": {
+                "place": "Kitchen",
+                "facing": "toward",
+                "distance": "close",
+                "to": "Robin"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"char.remove\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Mara": {
+                "place": null
+              },
+              "Samuel": {
+                "place": "Kitchen",
+                "facing": "toward",
+                "distance": "close",
+                "to": "?robin"
+              }
+            },
+            "items": [
+              {
+                "name": "Grey dress",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "clothing"
+              },
+              {
+                "name": "Mug",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Silver ring",
+                "holder": "place:Kitchen",
+                "owner": null,
+                "qty": 1,
+                "sort": "jewelry"
+              }
+            ],
+            "meters": {
+              "Samuel": {
+                "hunger": 20
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
+            "people": {
+              "Mara": {
+                "place": null
+              }
+            },
+            "player": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "by hand, a second person with a name already taken",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Character \"Jo\" already exists"
+        }
+      ]
+    },
+    {
+      "name": "somewhere the story has not got",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

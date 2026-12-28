@@ -3,6 +3,9 @@
 // time it arrives, once: its things appear at the place, through the item module. Follows Continuum Next 0.99.160
 // (src/state/life.js order.add, order.set, runDeliveries), except that the engine gives the ids; an order is found by
 // its id or its first thing's name.
+//
+// Order 1.1.0 (P06.4): the same, and deliveries that arrived where the player was are taken in when the player leaves
+// (legacy moveTo).
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, Reader, Refusal } from '@cn2/core';
 import { Ref, Text, findOne, no, op } from './shared.ts';
@@ -23,12 +26,24 @@ const nowOf = (r: Reader) => r.select<string>('clock', 'at');
 const ANY = ['owner', 'player', 'system', 'model'] as const;
 const dueBy = (s: State, now: string) => Object.values(s.orders).filter(o => o.status === 'ordered' && diffMinutes(o.arrives, now) >= 0).map(o => o.id);
 
-export const order: ModuleDef<State> = {
-    id: 'order', version: '1.0.0', engine: '^1.0.0',
+function orderModule(version: '1.0.0' | '1.1.0'): ModuleDef<State> {
+    const collects = version === '1.1.0';
+    return {
+    id: 'order', version, engine: '^1.0.0',
     summary: 'Things ordered from a shop that arrive at their time, at a place, once; paid from an account if one is named.',
     requires: { clock: '^2.0.0', item: '^2.0.0', place: '^1.2.0' }, optional: { scene: '^1.0.0', money: '^1.0.0' },
     state: State, initial: { orders: {} },
     commands: {
+        ...(collects ? {
+            'order.collect': {
+                summary: 'The player left a place: deliveries that arrived there were taken in (the engine, when the player moves).',
+                schema: 1, payload: z.strictObject({ place: z.string().min(1) }), permissions: ['system'],
+                plan: (c: Ctx, p: { place: string }) => {
+                    const ids = Object.values(c.state.orders).filter(o => o.status === 'arrived' && o.to === p.place).map(o => o.id);
+                    return ids.length ? { events: [{ type: 'order.collected', data: { ids } }] } : {};
+                },
+            },
+        } : {}),
         'order.add': {
             summary: 'Order things (items, or one item) from a shop: they arrive at a time or in so many hours (48), at a place (the scene\'s); cents paid from an account if one is named.',
             schema: 1,
@@ -98,6 +113,12 @@ export const order: ModuleDef<State> = {
         },
     },
     events: {
+        ...(collects ? {
+            'order.collected': {
+                summary: 'These deliveries were taken in.', data: z.strictObject({ ids: z.array(z.string()).min(1) }),
+                reduce: (s: State, d: { ids: string[] }) => ({ orders: { ...s.orders, ...Object.fromEntries(d.ids.map(id => [id, { ...s.orders[id]!, status: 'received' as const }])) } }),
+            },
+        } : {}),
         'order.added': { summary: 'Something was ordered.', data: Order, reduce: (s, d: Order) => ({ orders: { ...s.orders, [d.id]: d } }) },
         'order.changed': { summary: 'An order changed.', data: Order, reduce: (s, d: Order) => ({ orders: { ...s.orders, [d.id]: d } }) },
         'order.arrived': {
@@ -112,6 +133,11 @@ export const order: ModuleDef<State> = {
         dueBy: (s, now: string) => dueBy(s, now),
     },
     hooks: [
+        ...(collects ? [{
+            on: 'place.entered', summary: 'The player leaving a place takes in the deliveries that arrived there.',
+            react: (c: { read: Reader }, d: { actor: string; from: string | null }) => (d.from && c.read.has('scene') && c.read.select<string | null>('scene', 'player') === d.actor
+                && c.read.select<Order[]>('order', 'all').some(o => o.status === 'arrived' && o.to === d.from) ? [op('order.collect', { place: d.from })] : []),
+        }] : []),
         { on: 'clock.advanced', summary: 'Orders arrive at their time.', react: c => (dueBy(c.read.select<State>('order', 'state'), nowOf(c.read)).length ? [op('order.deliver', {})] : []) },
         { on: 'clock.set', summary: 'Orders arrive at their time.', react: c => (dueBy(c.read.select<State>('order', 'state'), nowOf(c.read)).length ? [op('order.deliver', {})] : []) },
     ],
@@ -123,5 +149,11 @@ export const order: ModuleDef<State> = {
         { name: 'not yesterday', ops: [op('order.add', { item: 'Pizza', arrives: '2025-12-31T09:00' })], expect: 'refused' },
         { name: 'it came', setup: [op('place.create', { name: 'Kitchen' }, 2), op('order.add', { item: 'Pizza', arrives: 1, to: 'Kitchen' }), op('clock.advance', { minutes: 60 })], ops: [op('order.update', { order: 'Pizza', status: 'received' })], expect: 'ok' },
         { name: 'only the engine delivers', ops: [op('order.deliver', {})], expect: 'forbidden' },
+        ...(collects ? [{ name: 'only the engine takes deliveries in', ops: [op('order.collect', { place: 'x1' })], expect: 'forbidden' as const }] : []),
     ],
-};
+    ...(collects ? { migration: { summary: 'Up from 1.0.0: the same orders; deliveries are taken in when the player leaves. Down: the same orders.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) } } : {}),
+    };
+}
+
+export const order = orderModule('1.0.0');
+export const order110 = orderModule('1.1.0');

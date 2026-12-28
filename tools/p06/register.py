@@ -145,6 +145,11 @@ MAP = {
     'gear.fill': ('gear@1.0.0', 'gear.fill', 'yes', 'gear'),
     'gear.service': ('gear@1.0.0', 'gear.service', 'yes', 'gear'),
     'gear.use': ('gear@1.0.0', 'gear.use', 'yes', 'gear'),
+    'char.add': ('actor@1.1.0', 'actor.create', 'yes', 'characters'),
+    'char.set': ('person@1.0.0', 'person.set', 'yes', 'characters'),
+    'char.move': ('place@1.2.1', 'place.move', 'yes', 'characters'),
+    'char.profile': ('person@1.0.0', 'person.profile', 'no', 'characters'),
+    'char.remove': ('person@1.0.0', 'person.remove', 'no', 'characters'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -198,6 +203,10 @@ REDESIGNED = {
     'gear.define': 'numbers must be numbers (v1 let "abc" through as NaN); a stat needs an id',
     'gear.fit': 'readings the profile does not have are refused (v1 dropped them without a word); wear and repair draws are keyed on a key made from the item\'s name as v1 made item ids',
     'gear.service': 'outcome is good or botched (v1 kept any word); a repair by hand practises the skill meter through the meter module; the rust log is the skills module\'s',
+    'char.add': 'with person.set for the details, scene.player for the player and place.move for the place; by hand two people may share a name (v1 refused); an unknown place is refused (v1 made one up)',
+    'char.set': 'with actor.rename, place.move or place.leave; an unknown place is refused (v1 made one up)',
+    'char.move': 'with person.set for what they do and how; an unknown place is refused (v1 made one up)',
+    'char.remove': 'positions relative to them end, lendings end (a borrowed thing goes back to its lender), and their place, meters and clothing records go (v1 left dangling references)',
     'order.add': 'ids are the engine\'s; an order is found by its id or its first thing\'s name (v1: by id only); delivered things are made through the item module',
 }
 

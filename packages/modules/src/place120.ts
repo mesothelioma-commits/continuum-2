@@ -9,6 +9,9 @@
 // a path of names ("South/Kitchen"); a name two places share is refused with each as a candidate, named by its path.
 // 1.2.0 keeps its rule for the histories recorded with it; updating migrates the places unchanged, and rolling back
 // is refused while two places share a name.
+//
+// Place 1.2.1 and 1.3.1 (P06.4): the same as 1.2.0 and 1.3.0, and someone can be nowhere again (place.leave), so a
+// person who leaves the story takes their place in it with them. The state is unchanged both ways.
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx } from '@cn2/core';
 import { Ref, Text, findOne, no, op, same } from './shared.ts';
@@ -125,8 +128,9 @@ function extras(c: Ctx, rules: Rules, rec: PlaceRec, p: ExtrasIn): PlaceRec | { 
     return out;
 }
 
-function placeModule(version: '1.2.0' | '1.3.0'): ModuleDef<State> {
-    const scoped = version === '1.3.0';
+function placeModule(version: '1.2.0' | '1.2.1' | '1.3.0' | '1.3.1'): ModuleDef<State> {
+    const scoped = version.startsWith('1.3.');
+    const leaves = version.endsWith('.1');
     const rules = scoped ? SCOPED : GLOBAL;
     const findPlace = (c: Ctx, ref: string, field: string) => rules.find(c.state, ref, field);
     const nameTaken = (s: State, name: string, parent: string | null, except?: string) => rules.taken(s, name, parent, except);
@@ -216,6 +220,18 @@ function placeModule(version: '1.2.0' | '1.3.0'): ModuleDef<State> {
                 return { events: [{ type: 'place.entered', data: { actor: who.id, place: where.id, from } }] };
             },
         },
+        ...(leaves ? {
+            'place.leave': {
+                summary: 'Someone is in no place now (they left the story, or nobody knows where they are). By hand or the engine.',
+                schema: 1, payload: z.strictObject({ actor: Ref }), permissions: ['owner', 'system'],
+                plan: (c: Ctx, p: { actor: string }) => {
+                    const who = c.read.select<{ id: string } | { refuse: never }>('actor', 'find', p.actor, 'payload.actor');
+                    if ('refuse' in who) return who;
+                    const from = c.state.at[who.id];
+                    return from ? { events: [{ type: 'place.left', data: { actor: who.id, from } }] } : { events: [] };
+                },
+            },
+        } : {}),
         'place.door': {
             summary: 'The door (or window, archway, gate, hatch) between two places: made when there is none, changed when there is, or removed. A model may open, shut or lock a door that exists, nothing more.',
             schema: 1,
@@ -300,6 +316,13 @@ function placeModule(version: '1.2.0' | '1.3.0'): ModuleDef<State> {
             reduce: (s, d: { actor: string; place: string }) => ({ ...s, at: { ...s.at, [d.actor]: d.place } }),
             affected: (d: { actor: string; place: string }) => [d.actor, d.place],
         },
+        ...(leaves ? {
+            'place.left': {
+                summary: 'Someone is in no place now.', data: z.strictObject({ actor: z.string(), from: z.string() }),
+                reduce: (s: State, d: { actor: string }) => { const at = { ...s.at }; delete at[d.actor]; return { ...s, at }; },
+                affected: (d: { actor: string; from: string }) => [d.actor, d.from],
+            },
+        } : {}),
         'place.door_set': { summary: 'A door is now as given.', data: DoorRec, reduce: (s, d: DoorRec) => ({ ...s, doors: { ...s.doors, [d.id]: { ...d } } }), affected: (d: DoorRec) => [d.a, d.b] },
         'place.door_removed': { summary: 'A door is gone.', data: z.strictObject({ id: z.string() }), reduce: (s, d: { id: string }) => ({ ...s, doors: Object.fromEntries(Object.entries(s.doors).filter(([k]) => k !== d.id)) }) },
         'place.mapped': { summary: 'The city map is now as given.', data: CityMap, reduce: (s, d: CityMap) => ({ ...s, map: structuredClone(d) }) },
@@ -344,7 +367,11 @@ function placeModule(version: '1.2.0' | '1.3.0'): ModuleDef<State> {
         doors: Object.values(s.doors).map(d => ({ id: d.id, a: d.a, b: d.b, name: d.name, kind: d.kind, state: d.state })),
     }),
     modelFields: ['places.id', 'places.name', 'places.kind', 'places.parent', 'places.sort', 'places.seats', 'at', 'doors.id', 'doors.a', 'doors.b', 'doors.name', 'doors.kind', 'doors.state'],
-    migration: scoped ? {
+    migration: leaves ? {
+        summary: `Up from ${version.replace(/1$/, '0')}: the places as they are; place.leave is new. Down: the same places.`,
+        up: (prev: unknown) => structuredClone(prev),
+        down: (cur: unknown) => structuredClone(cur),
+    } : scoped ? {
         summary: 'Up: the places as they are (1.2.0 names are unique across the map, so unique in each parent too). Down: refused while two places share a name, which 1.2.0 does not allow.',
         up: (prev: unknown) => structuredClone(prev),
         down: (cur: unknown) => {
@@ -379,6 +406,10 @@ function placeModule(version: '1.2.0' | '1.3.0'): ModuleDef<State> {
         { name: 'an archway has nothing to shut', setup: [op('place.create', { name: 'Hall' }, 2), op('place.create', { name: 'Lounge' }, 2)], ops: [op('place.door', { place: 'Hall', to: 'Lounge', kind: 'archway', state: 'closed' })], expect: 'refused' },
         { name: 'draw a district and a street', setup: [op('place.create', { name: 'Old Town', sort: 'district' }, 2)], ops: [op('place.map', { districts: { 'Old Town': [[0, 0], [10, 0], [10, 10]] }, streets: [{ name: 'High Street', path: [[0, 5], [10, 5]] }], traffic: 'light' })], expect: 'ok' },
         { name: 'a district needs three points', setup: [op('place.create', { name: 'Old Town' }, 2)], ops: [op('place.map', { districts: { 'Old Town': [[0, 0], [1, 1]] } })], expect: 'invalid' },
+        ...(leaves ? [
+            { name: 'Robin leaves the story', setup: [op('actor.create', { name: 'Robin' }), op('place.create', { name: 'Kitchen' }, 2), op('place.move', { actor: 'Robin', to: 'Kitchen' })], ops: [op('place.leave', { actor: 'Robin' })], expect: 'ok' as const },
+            { name: 'only by hand or the engine', role: 'model' as const, setup: [op('actor.create', { name: 'Robin' }), op('place.create', { name: 'Kitchen' }, 2), op('place.move', { actor: 'Robin', to: 'Kitchen' })], ops: [op('place.leave', { actor: 'Robin' })], expect: 'forbidden' as const },
+        ] : []),
         ...(scoped ? [
             { name: 'a kitchen in each of two houses', setup: [op('place.create', { name: 'North', sort: 'house' }, 2), op('place.create', { name: 'South', sort: 'house' }, 2), op('place.create', { name: 'Kitchen', parent: 'North' }, 2)], ops: [op('place.create', { name: 'Kitchen', parent: 'South' }, 2)], expect: 'ok' as const },
             { name: 'two kitchens in one house cannot share a name', setup: [op('place.create', { name: 'North' }, 2), op('place.create', { name: 'Kitchen', parent: 'North' }, 2)], ops: [op('place.create', { name: 'kitchen', parent: 'North' }, 2)], expect: 'refused' as const },
@@ -390,4 +421,6 @@ function placeModule(version: '1.2.0' | '1.3.0'): ModuleDef<State> {
 }
 
 export const place120 = placeModule('1.2.0');
+export const place121 = placeModule('1.2.1');
 export const place130 = placeModule('1.3.0');
+export const place131 = placeModule('1.3.1');

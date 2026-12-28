@@ -1,0 +1,576 @@
+{
+  "module": "meter",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "meter",
+      "version": "1.1.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "hunger",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "meter.define",
+          "schema": 1,
+          "payload": {
+            "name": "Hunger",
+            "decayPerHour": 0,
+            "rest": 0
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "meter.defined",
+            "data": {
+              "id": "hunger",
+              "name": "Hunger",
+              "min": 0,
+              "max": 100,
+              "scope": "character",
+              "rest": 0,
+              "decayPerHour": 0,
+              "unit": "",
+              "hidden": false,
+              "private": false,
+              "bands": [],
+              "describe": ""
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {
+              "hunger": {
+                "id": "hunger",
+                "name": "Hunger",
+                "min": 0,
+                "max": 100,
+                "scope": "character",
+                "rest": 0,
+                "decayPerHour": 0,
+                "unit": "",
+                "hidden": false,
+                "private": false,
+                "bands": [],
+                "describe": ""
+              }
+            },
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a range needs room",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "meter.define",
+          "schema": 1,
+          "payload": {
+            "name": "Hunger",
+            "min": 5,
+            "max": 5
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.min"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story cannot define meters",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "meter.define",
+          "schema": 1,
+          "payload": {
+            "name": "Luck"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam gets hungry",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "meter.define",
+          "schema": 1,
+          "payload": {
+            "name": "Hunger"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "meter.add",
+          "schema": 1,
+          "payload": {
+            "meter": "hunger",
+            "owner": "Sam",
+            "delta": 30
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "meter.changed",
+            "data": {
+              "owner": "meter-1",
+              "meter": "hunger",
+              "value": 30
+            }
+          }
+        ],
+        "affected": [
+          "meter-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "meter-1": {
+                "id": "meter-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {
+              "hunger": {
+                "id": "hunger",
+                "name": "Hunger",
+                "min": 0,
+                "max": 100,
+                "scope": "character",
+                "rest": 0,
+                "decayPerHour": 0,
+                "unit": "",
+                "hidden": false,
+                "private": false,
+                "bands": [],
+                "describe": ""
+              }
+            },
+            "values": {
+              "meter-1": {
+                "hunger": 30
+              }
+            },
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "whose hunger?",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "meter.define",
+          "schema": 1,
+          "payload": {
+            "name": "Hunger"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "meter.add",
+          "schema": 1,
+          "payload": {
+            "meter": "hunger",
+            "delta": 30
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.owner"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the town grows tense",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "meter.define",
+          "schema": 1,
+          "payload": {
+            "name": "Tension",
+            "scope": "world"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "meter.set",
+          "schema": 1,
+          "payload": {
+            "meter": "Tension",
+            "value": 70
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "meter.changed",
+            "data": {
+              "owner": "world",
+              "meter": "tension",
+              "value": 70
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {
+              "tension": {
+                "id": "tension",
+                "name": "Tension",
+                "min": 0,
+                "max": 100,
+                "scope": "world",
+                "rest": 0,
+                "decayPerHour": 0,
+                "unit": "",
+                "hidden": false,
+                "private": false,
+                "bands": [],
+                "describe": ""
+              }
+            },
+            "values": {
+              "world": {
+                "tension": 70
+              }
+            },
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "no such meter",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "meter.set",
+          "schema": 1,
+          "payload": {
+            "meter": "luck",
+            "value": 7
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.meter"
+          }
+        ]
+      }
+    },
+    {
+      "name": "they eat in skipped time",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "meter.define",
+          "schema": 1,
+          "payload": {
+            "name": "Hunger"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "meter.upkeep",
+          "schema": 1,
+          "payload": {
+            "rules": [
+              {
+                "meter": "hunger",
+                "after": 240,
+                "above": 60,
+                "set": 20,
+                "text": "ate"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "meter.upkeep_set",
+            "data": {
+              "rules": [
+                {
+                  "meter": "hunger",
+                  "after": 240,
+                  "above": 60,
+                  "set": 20,
+                  "text": "ate"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {
+              "hunger": {
+                "id": "hunger",
+                "name": "Hunger",
+                "min": 0,
+                "max": 100,
+                "scope": "character",
+                "rest": 0,
+                "decayPerHour": 0,
+                "unit": "",
+                "hidden": false,
+                "private": false,
+                "bands": [],
+                "describe": ""
+              }
+            },
+            "values": {},
+            "exact": {},
+            "upkeep": {
+              "rules": [
+                {
+                  "meter": "hunger",
+                  "after": 240,
+                  "above": 60,
+                  "set": 20,
+                  "text": "ate"
+                }
+              ]
+            },
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a rule needs a line",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "meter.upkeep",
+          "schema": 1,
+          "payload": {
+            "rules": [
+              {
+                "meter": "hunger",
+                "after": 240,
+                "set": 20
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.rules.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine passes time",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "meter.pass",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-01-01T10:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine forgets meters",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "meter.forget",
+          "schema": 1,
+          "payload": {
+            "owner": "x1"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

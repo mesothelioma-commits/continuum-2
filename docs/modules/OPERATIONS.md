@@ -42,6 +42,51 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - nobody by that name → not_found
 - players cannot add actors → forbidden
 
+## actor 1.1.0
+
+People in the story: identity and name. References stay valid through a rename.
+
+- Engine: ^1.0.0
+- Requires: none
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: id, name
+- Selectors: exists, get, all, find
+- Migration from the previous version: Up from 1.0.0: the same people; the story may add and rename them, and someone can leave. Down: the same people.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `actor.create` | 1 | owner, system, model | Add an actor with a name. Names may repeat; ids never do. |
+| `actor.rename` | 1 | owner, system, model | Give an actor a new name. Everything that refers to the actor keeps referring to it. |
+| `actor.remove` | 1 | owner, system | Someone leaves the story. Refused while a module still holds records about them: person.remove lets go of those first. |
+
+- `actor.create` payload: `{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}`
+- `actor.rename` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","minLength":1,"maxLength":80}},"required":["actor","name"],"additionalProperties":false}`
+- `actor.remove` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1,"maxLength":120}},"required":["actor"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `actor.created` | An actor joined the story. |
+| `actor.renamed` | An actor has a new name. |
+| `actor.removed` | Someone left the story. |
+
+- `actor.created` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}`
+- `actor.renamed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}`
+- `actor.removed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"}},"required":["id","name"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- add an actor → ok
+- rename keeps the id → ok
+- two actors share a name: refused with both as candidates → ambiguous
+- nobody by that name → not_found
+- players cannot add actors → forbidden
+- the story adds a stranger → ok
+- the story cannot add a second Robin → refused
+- Robin leaves the story → ok
+- not the story's to remove → forbidden
+
 ## await 1.0.0
 
 Replies people are waiting for, and when each will come. A wait ends when the reply comes or the two meet.
@@ -371,6 +416,84 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Robin is known to be naked → ok
 - only touch bares a zone → forbidden
 - only the engine forgets clothing details → forbidden
+
+## clothing 1.1.0
+
+What worn things cover and how, layer by layer; who is known to be naked; home-wear choices; outfit picks the story has not shown yet.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, item ^2.0.0
+- Works with: clock >=1.0.0 <3.0.0, place ^1.2.0
+- Conflicts with: none
+- Settings: none
+- Model sees: garments, bare
+- Selectors: garment, coverage, zonesOf, exposure, bare, pref, config, tried
+- Migration from the previous version: Up from 1.0.0: the same records; clothing.forgetPerson is new. Down: the same records.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `clothing.forgetPerson` | 1 | system | Someone who left the story is no longer known to be naked, has no home-wear choice, and is not waited on by the outfit writer. Recorded by the engine. |
+| `clothing.wear` | 1 | owner, player, system, model | Say how a worn thing is worn: open or shut, see-through or not, and which parts of the body it covers (empty: as its name suggests). It is the story's own now, not a pick. |
+| `clothing.strip` | 1 | owner, player, system, model | Someone takes off everything they wear (a shower, bed), leaving it where they are; keep: words for what stays on (earrings). |
+| `clothing.bare` | 1 | system | Whatever covers a zone of someone comes off or open (oral sex and intercourse cannot happen through underwear): a robe, dress, outer layer or top opens; the rest is left where they are (the engine, from touch). |
+| `clothing.prefer` | 1 | owner, player, system | What someone chooses to wear at home: "lingerie", or words for the clothes; clear: no choice. By hand or the campaign. |
+| `clothing.config` | 1 | owner, system | Switch outfit picking on or off, and automatic picking (the Outfits pack). |
+| `clothing.pick` | 1 | owner, player, system | An outfit for someone, by the outfit writer or by hand: 1 to 12 pieces, each a name (made up) or a thing they own (taken from where it is kept). replace: take off what they have on first (picks go back; their own clothes are put away). naked: known to be wearing nothing. |
+| `clothing.tried` | 1 | owner, system | The outfit writer asked about someone and got nothing usable: wait before asking again. |
+| `clothing.shown` | 1 | owner, player, system, model | The story has shown a picked piece, so it is no longer only a pick. |
+| `clothing.mark` | 1 | system | Someone is known to be wearing nothing now, or no longer. Recorded by the engine as clothes come off and go on. |
+| `clothing.forget` | 1 | system | A thing that is gone no longer has clothing details. Recorded by the engine. |
+
+- `clothing.forgetPerson` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1}},"required":["who"],"additionalProperties":false}`
+- `clothing.wear` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"open":{"type":"boolean"},"sheer":{"type":"boolean"},"covers":{"anyOf":[{"maxItems":9,"type":"array","items":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet"]}},{"type":"string","const":""}]}},"required":["item"],"additionalProperties":false}`
+- `clothing.strip` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"keep":{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":60}}},"required":["who"],"additionalProperties":false}`
+- `clothing.bare` payload: `{"type":"object","properties":{"who":{"type":"string"},"zone":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet"]}},"required":["who","zone"],"additionalProperties":false}`
+- `clothing.prefer` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"home":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"note":{"type":"string","maxLength":200},"clear":{"type":"boolean","const":true}},"required":["who"],"additionalProperties":false}`
+- `clothing.config` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
+- `clothing.pick` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"wear":{"maxItems":12,"type":"array","items":{"anyOf":[{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":120},"detail":{"type":"string","maxLength":200}},"required":["name"],"additionalProperties":false},{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120}},"required":["item"],"additionalProperties":false}]}},"replace":{"type":"boolean","const":true},"naked":{"type":"boolean","const":true}},"required":["who"],"additionalProperties":false}`
+- `clothing.tried` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `clothing.shown` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120}},"required":["item"],"additionalProperties":false}`
+- `clothing.mark` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"bare":{"type":"boolean"}},"required":["who","bare"],"additionalProperties":false}`
+- `clothing.forget` payload: `{"type":"object","properties":{"item":{"type":"string"}},"required":["item"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `clothing.personForgotten` | What clothing knew about someone who left the story is dropped. |
+| `clothing.styled` | How a thing is worn: covers and sheer. |
+| `clothing.forgotten` | A gone thing's clothing details are dropped. |
+| `clothing.marked` | Someone is known to be naked since a minute (null: no clock), or is no longer (false). |
+| `clothing.preferred` | What someone chooses to wear at home (null: no choice). |
+| `clothing.configured` | Outfit picking is on or off, automatic or not. |
+| `clothing.tried` | When the outfit writer last asked about someone. |
+
+- `clothing.personForgotten` data: `{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false}`
+- `clothing.styled` data: `{"type":"object","properties":{"item":{"type":"string"},"garment":{"type":"object","properties":{"covers":{"type":"array","items":{"type":"string","enum":["head","chest","waist","hips","back","arms","hands","legs","feet"]}},"sheer":{"type":"boolean"}},"additionalProperties":false}},"required":["item","garment"],"additionalProperties":false}`
+- `clothing.forgotten` data: `{"type":"object","properties":{"item":{"type":"string"}},"required":["item"],"additionalProperties":false}`
+- `clothing.marked` data: `{"type":"object","properties":{"who":{"type":"string"},"bare":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"},{"type":"boolean","const":false}]}},"required":["who","bare"],"additionalProperties":false}`
+- `clothing.preferred` data: `{"type":"object","properties":{"who":{"type":"string"},"pref":{"anyOf":[{"type":"object","properties":{"home":{"anyOf":[{"type":"string","const":"lingerie"},{"type":"array","items":{"type":"string"}}]},"note":{"type":"string"}},"required":["home"],"additionalProperties":false},{"type":"null"}]}},"required":["who","pref"],"additionalProperties":false}`
+- `clothing.configured` data: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"required":["on","auto"],"additionalProperties":false}`
+- `clothing.tried` data: `{"type":"object","properties":{"who":{"type":"string"},"at":{"anyOf":[{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},{"type":"null"}]}},"required":["who","at"],"additionalProperties":false}`
+
+- Hook on `item.moved`: Putting something on: no longer known to be naked; a model's putting on takes off what it replaces and sends back picks it covers. Taking the last covering thing off (not to another room): known to be naked.
+- Hook on `item.created`: Something created on someone: no longer known to be naked.
+- Hook on `item.removed`: A worn thing that leaves the story may leave its wearer naked; its clothing details go with it.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the robe falls open → ok
+- not a part of the body → invalid
+- into the shower: everything but the earrings → ok
+- Robin wears lingerie at home → ok
+- a model cannot choose what someone wears at home → forbidden
+- switch outfit picking on → ok
+- an outfit for Robin: a made-up shirt and jeans → ok
+- not over what Robin has on, unless replacing it → refused
+- nothing usable for Robin this time → ok
+- the story shows the shirt → ok
+- Robin is known to be naked → ok
+- only touch bares a zone → forbidden
+- only the engine forgets clothing details → forbidden
+- only the engine forgets a person → forbidden
 
 ## consent 1.0.0
 
@@ -1023,6 +1146,66 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a rule needs a line → invalid
 - only the engine passes time → forbidden
 
+## meter 1.1.0
+
+Numbers the campaign defines for a person or the world (hunger, arousal, tension): their ranges, how they drift back over time, and what ordinary life takes care of in skipped time.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: meters, values
+- Selectors: state, defs, def, value, of, upkeep, offscreen, band
+- Migration from the previous version: Up from 1.0.0: the same meters; meter.forget is new. Down: the same meters.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `meter.forget` | 1 | system | The meters of someone who left the story are dropped. Recorded by the engine. |
+| `meter.define` | 1 | owner, system | A meter: name, id (from the name if not given; a meter with that id is defined anew), range (0–100 if not said), scope (a person's, or the world's), rest (where it drifts back to), decayPerHour, unit, hidden, private (shown for people the AI plays, never the player's own), bands (text from a value up), describe, and kinds of contact it holds during. |
+| `meter.add` | 1 | owner, player, system, model | Move a meter by delta for its owner (a person; none for a world meter); it stays within its range. |
+| `meter.set` | 1 | owner, player, system, model | Set a meter for its owner; it stays within its range. |
+| `meter.upkeep` | 1 | owner, system | What ordinary life takes care of in skipped time: rules (after minutes, a meter above or at/below a line is set; awake: not in a skip spent asleep) and sleep (a skip of at least after minutes across 1–5 AM sets and adds to meters). Nothing given: none. |
+| `meter.pass` | 1 | system | Time passed from one time to another: meters drift toward rest, then upkeep runs (the engine, as the clock moves). |
+
+- `meter.forget` payload: `{"type":"object","properties":{"owner":{"type":"string","minLength":1}},"required":["owner"],"additionalProperties":false}`
+- `meter.define` payload: `{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":60},"id":{"type":"string","minLength":1,"maxLength":48},"min":{"type":"number"},"max":{"type":"number"},"scope":{"type":"string","enum":["character","world"]},"rest":{"type":"number"},"decayPerHour":{"type":"number","minimum":0,"maximum":1000000},"unit":{"type":"string","maxLength":20},"hidden":{"type":"boolean"},"private":{"type":"boolean"},"bands":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"atLeast":{"type":"number"},"text":{"type":"string","maxLength":300}},"required":["atLeast"],"additionalProperties":false}},"describe":{"type":"string","maxLength":300},"holdDuring":{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":60}}},"required":["name"],"additionalProperties":false}`
+- `meter.add` payload: `{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":120},"owner":{"type":"string","minLength":1,"maxLength":120},"delta":{"type":"number","minimum":-1000000000000,"maximum":1000000000000}},"required":["meter","delta"],"additionalProperties":false}`
+- `meter.set` payload: `{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":120},"owner":{"type":"string","minLength":1,"maxLength":120},"value":{"type":"number","minimum":-1000000000000,"maximum":1000000000000}},"required":["meter","value"],"additionalProperties":false}`
+- `meter.upkeep` payload: `{"type":"object","properties":{"rules":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":120},"after":{"type":"number"},"above":{"type":"number"},"below":{"type":"number"},"set":{"type":"number"},"awake":{"type":"boolean"},"text":{"type":"string","maxLength":80}},"required":["meter","after","set"],"additionalProperties":false}},"sleep":{"type":"object","properties":{"after":{"type":"number","exclusiveMinimum":0},"set":{"type":"object","propertyNames":{"type":"string","maxLength":48},"additionalProperties":{"type":"number"}},"add":{"type":"object","propertyNames":{"type":"string","maxLength":48},"additionalProperties":{"type":"number"}},"text":{"type":"string","maxLength":80}},"additionalProperties":false}},"additionalProperties":false}`
+- `meter.pass` payload: `{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `meter.forgotten` | Someone's meters are dropped. |
+| `meter.defined` | A meter is defined. |
+| `meter.changed` | A meter has a new value for its owner (any carried fraction is dropped). |
+| `meter.upkeep_set` | Upkeep rules (null: none). |
+| `meter.passed` | Meters after time passed, and what was taken care of off screen. |
+
+- `meter.forgotten` data: `{"type":"object","properties":{"owner":{"type":"string"}},"required":["owner"],"additionalProperties":false}`
+- `meter.defined` data: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","minLength":1,"maxLength":60},"min":{"type":"number"},"max":{"type":"number"},"scope":{"type":"string","enum":["character","world"]},"rest":{"type":"number"},"decayPerHour":{"type":"number","minimum":0,"maximum":1000000},"unit":{"type":"string","maxLength":20},"hidden":{"type":"boolean"},"private":{"type":"boolean"},"bands":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"atLeast":{"type":"number"},"text":{"type":"string","maxLength":300}},"required":["atLeast","text"],"additionalProperties":false}},"describe":{"type":"string","maxLength":300},"holdDuring":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":60}}},"required":["id","name","min","max","scope","rest","decayPerHour","unit","hidden","private","bands","describe"],"additionalProperties":false}`
+- `meter.changed` data: `{"type":"object","properties":{"owner":{"type":"string"},"meter":{"type":"string"},"value":{"type":"number"}},"required":["owner","meter","value"],"additionalProperties":false}`
+- `meter.upkeep_set` data: `{"anyOf":[{"type":"object","properties":{"rules":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":48},"after":{"type":"number","exclusiveMinimum":0},"above":{"type":"number"},"below":{"type":"number"},"set":{"type":"number"},"awake":{"type":"boolean","const":true},"text":{"type":"string","maxLength":80}},"required":["meter","after","set"],"additionalProperties":false}},"sleep":{"type":"object","properties":{"after":{"type":"number","exclusiveMinimum":0},"set":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"add":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"text":{"type":"string","maxLength":80}},"required":["after","set","add"],"additionalProperties":false}},"required":["rules"],"additionalProperties":false},{"type":"null"}]}`
+- `meter.passed` data: `{"type":"object","properties":{"values":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}}},"exact":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}}},"offscreen":{"anyOf":[{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"text":{"type":"string"}},"required":["at","from","text"],"additionalProperties":false},{"type":"null"}]}},"required":["values","exact","offscreen"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Meters drift and upkeep runs as time passes.
+- Hook on `clock.set`: Meters drift and upkeep runs as time passes.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- hunger → ok
+- a range needs room → invalid
+- the story cannot define meters → forbidden
+- Sam gets hungry → ok
+- whose hunger? → invalid
+- the town grows tense → ok
+- no such meter → not_found
+- they eat in skipped time → ok
+- a rule needs a line → invalid
+- only the engine passes time → forbidden
+- only the engine forgets meters → forbidden
+
 ## money 1.0.0
 
 Accounts and what moves through them; debts, recurring bills, income splits, savings and investments. Bills and interest come as the clock passes their time, once.
@@ -1148,6 +1331,101 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - not yesterday → refused
 - it came → ok
 - only the engine delivers → forbidden
+
+## order 1.1.0
+
+Things ordered from a shop that arrive at their time, at a place, once; paid from an account if one is named.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0, item ^2.0.0, place ^1.2.0
+- Works with: scene ^1.0.0, money ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, items, arrives
+- Selectors: state, all, get, dueBy
+- Migration from the previous version: Up from 1.0.0: the same orders; deliveries are taken in when the player leaves. Down: the same orders.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `order.collect` | 1 | system | The player left a place: deliveries that arrived there were taken in (the engine, when the player moves). |
+| `order.add` | 1 | owner, player, system, model | Order things (items, or one item) from a shop: they arrive at a time or in so many hours (48), at a place (the scene's); cents paid from an account if one is named. |
+| `order.update` | 1 | owner, player, system, model | An order received or cancelled (or back to ordered), or a new arrival time while it is still on its way. It arrives on its own at its time. |
+| `order.deliver` | 1 | system | Orders whose time has come arrive, and their things appear at their place (the engine, when the clock moves). |
+
+- `order.collect` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1}},"required":["place"],"additionalProperties":false}`
+- `order.add` payload: `{"type":"object","properties":{"items":{"maxItems":60,"type":"array","items":{"type":"string","maxLength":120}},"item":{"type":"string","maxLength":120},"arrives":{"anyOf":[{"type":"number","minimum":0},{"type":"string","minLength":1,"maxLength":40}]},"to":{"type":"string","minLength":1,"maxLength":120},"cents":{"type":"number","minimum":-1000000000,"maximum":1000000000},"account":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","maxLength":200}},"additionalProperties":false}`
+- `order.update` payload: `{"type":"object","properties":{"order":{"type":"string","minLength":1,"maxLength":120},"status":{"type":"string","enum":["ordered","arrived","received","cancelled"]},"arrives":{"type":"string","minLength":1,"maxLength":40}},"required":["order"],"additionalProperties":false}`
+- `order.deliver` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `order.collected` | These deliveries were taken in. |
+| `order.added` | Something was ordered. |
+| `order.changed` | An order changed. |
+| `order.arrived` | These orders arrived (once each). |
+
+- `order.collected` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}}},"required":["ids"],"additionalProperties":false}`
+- `order.added` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1},"items":{"minItems":1,"maxItems":30,"type":"array","items":{"type":"string","minLength":1}},"from":{"type":"string","maxLength":80},"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"arrives":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":["string","null"]},"status":{"type":"string","enum":["ordered","arrived","received","cancelled"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","name","items","from","cents","arrives","to","status","at"],"additionalProperties":false}`
+- `order.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1},"items":{"minItems":1,"maxItems":30,"type":"array","items":{"type":"string","minLength":1}},"from":{"type":"string","maxLength":80},"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"arrives":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":["string","null"]},"status":{"type":"string","enum":["ordered","arrived","received","cancelled"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","name","items","from","cents","arrives","to","status","at"],"additionalProperties":false}`
+- `order.arrived` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}}},"required":["ids"],"additionalProperties":false}`
+
+- Hook on `place.entered`: The player leaving a place takes in the deliveries that arrived there.
+- Hook on `clock.advanced`: Orders arrive at their time.
+- Hook on `clock.set`: Orders arrive at their time.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a pizza in an hour → ok
+- an order needs things → invalid
+- not yesterday → refused
+- it came → ok
+- only the engine delivers → forbidden
+- only the engine takes deliveries in → forbidden
+
+## person 1.0.0
+
+What the story knows about someone besides who and where they are: posture in words, looks, mood, what they are doing, notes, a description, the picture look, a written profile; and someone leaving the story.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.1.0, clock ^2.0.0, place ~1.2.1 || ^1.3.1
+- Works with: scene ^1.0.0, posture ^1.0.0, item ^2.0.0, clothing ^1.1.0, meter ^1.1.0
+- Conflicts with: none
+- Settings: none
+- Model sees: posture, appearance, mood, activity, description
+- Selectors: state, get
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `person.set` | 1 | owner, player, system, model | How someone is (each field in words; "" clears it): posture, appearance, mood, activity, notes, description, and the picture look (visual: by hand). A posture may carry "; mood: …; activity: …". A model writing that they are naked or washing takes off what covers them. |
+| `person.profile` | 1 | owner, player, system | A written profile for someone who is not the card's character (looks, voice, history, habits, likes), sent with every turn. By hand; "" clears it. |
+| `person.moved` | 1 | system | Someone who changed places left what they were doing behind (the engine, when someone moves). |
+| `person.remove` | 1 | owner, system | Someone leaves the story: what they carry and wear is left where they were, they own nothing any more, their lendings end, and their place, posture, meters and clothing records go with them. By hand or the campaign. |
+
+- `person.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"posture":{"type":"string","maxLength":2000},"appearance":{"type":"string","maxLength":2000},"mood":{"type":"string","maxLength":2000},"activity":{"type":"string","maxLength":2000},"notes":{"type":"string","maxLength":2000},"description":{"type":"string","maxLength":2000},"visual":{"type":"string","maxLength":2000}},"required":["who"],"additionalProperties":false}`
+- `person.profile` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","maxLength":20000}},"required":["who","text"],"additionalProperties":false}`
+- `person.moved` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1}},"required":["who"],"additionalProperties":false}`
+- `person.remove` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `person.changed` | What is known about someone is now as given. |
+| `person.removed` | Someone left the story; what was known about them goes too. |
+
+- `person.changed` data: `{"type":"object","properties":{"who":{"type":"string"},"details":{"type":"object","properties":{"posture":{"type":"string"},"appearance":{"type":"string"},"mood":{"type":"string"},"activity":{"type":"string"},"notes":{"type":"string"},"description":{"type":"string"},"visual":{"type":"string"},"profile":{"type":"string"},"postureAt":{"type":"string"},"moodAt":{"type":"string"},"activityAt":{"type":"string"},"appearanceAt":{"type":"string"},"doingAt":{"type":"string"}},"required":["posture","appearance","mood","activity","notes","description","visual"],"additionalProperties":false}},"required":["who","details"],"additionalProperties":false}`
+- `person.removed` data: `{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false}`
+
+- Hook on `place.entered`: What someone was doing stays in the place they left.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin is tired, reading on the couch → ok
+- the picture look is not the story's → refused
+- into the shower: the robe comes off → ok
+- a profile, by hand → ok
+- not the story's to write → forbidden
+- Robin leaves the story → ok
+- nobody by that name → not_found
+- only the engine says someone moved → forbidden
 
 ## physique 1.0.0
 
@@ -1326,6 +1604,76 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - draw a district and a street → ok
 - a district needs three points → invalid
 
+## place 1.2.1
+
+Places inside places, with a sort, seats, arm's reach and doors; which place each actor is in; the city map.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: `{"type":"object","properties":{"arrivalPlace":{"type":"string","minLength":1,"maxLength":120}},"additionalProperties":false}`, default `{}`
+- Model sees: places.id, places.name, places.kind, places.parent, places.sort, places.seats, at, doors.id, doors.a, doors.b, doors.name, doors.kind, doors.state
+- Selectors: exists, get, all, placeOf, here, find, up, within, relation, doorOn, doors, map
+- Migration from the previous version: Up from 1.2.0: the places as they are; place.leave is new. Down: the same places.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `place.create` | 2 | owner, system, model | Add a place: a name no other place has, and optionally the place it is in, its sort (room, apartment, city…), a description, seats, the places within arm's reach of it, and whether the player has yet to find it. |
+| `place.update` | 1 | owner, system, model | Change a place: name, kind, sort, description, the place it is in (never inside itself; empty: none), seats (empty: not set), reach, hidden. |
+| `place.remove` | 1 | owner, system | Remove a place nobody is in. The places in it move up to its parent; its doors go with it. |
+| `place.move` | 1 | owner, player, system, model | Move an actor to a place. A model cannot walk someone through a locked door or a window. |
+| `place.leave` | 1 | owner, system | Someone is in no place now (they left the story, or nobody knows where they are). By hand or the engine. |
+| `place.door` | 1 | owner, system, model | The door (or window, archway, gate, hatch) between two places: made when there is none, changed when there is, or removed. A model may open, shut or lock a door that exists, nothing more. |
+| `place.map` | 1 | owner, system | The city map: district outlines (by place), streets and traffic, in fictional coordinates. Each part given replaces that part. |
+
+- `place.create` payload: `{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":"string","minLength":1,"maxLength":120},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"seats":{"anyOf":[{"type":"integer","minimum":0,"maximum":50},{"type":"string","const":""}]},"reach":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"hidden":{"type":"boolean"}},"required":["name"],"additionalProperties":false}`
+- `place.update` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"seats":{"anyOf":[{"type":"integer","minimum":0,"maximum":50},{"type":"string","const":""}]},"reach":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"hidden":{"type":"boolean"}},"required":["place"],"additionalProperties":false}`
+- `place.remove` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120}},"required":["place"],"additionalProperties":false}`
+- `place.move` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120}},"required":["actor","to"],"additionalProperties":false}`
+- `place.leave` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1,"maxLength":120}},"required":["actor"],"additionalProperties":false}`
+- `place.door` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"state":{"type":"string","enum":["open","closed","locked"]},"kind":{"type":"string","enum":["door","window","archway","gate","hatch"]},"name":{"type":"string","maxLength":80},"see":{"type":"string","enum":["clear","opaque"]},"sound":{"type":"string","enum":["open","muffled","blocks"]},"remove":{"type":"boolean","const":true}},"required":["place","to"],"additionalProperties":false}`
+- `place.map` payload: `{"type":"object","properties":{"districts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"minItems":3,"maxItems":64,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}}},"streets":{"maxItems":200,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":60},"path":{"maxItems":200,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"kind":{"type":"string","enum":["street","avenue","alley","highway","path"]}},"required":["path"],"additionalProperties":false}},"traffic":{"type":"string","enum":["light","normal","heavy"]}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `place.created` | A place exists. |
+| `place.changed` | A place is now as given. |
+| `place.removed` | A place is gone: the places in it move up to its parent, and its doors and district outline go with it. |
+| `place.entered` | An actor is now in a place. |
+| `place.left` | Someone is in no place now. |
+| `place.door_set` | A door is now as given. |
+| `place.door_removed` | A door is gone. |
+| `place.mapped` | The city map is now as given. |
+
+- `place.created` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":["string","null"]},"sort":{"type":"string"},"detail":{"type":"string"},"seats":{"type":"integer","minimum":0,"maximum":50},"reach":{"type":"array","items":{"type":"string"}},"hidden":{"type":"boolean","const":true}},"required":["id","name","kind","parent","sort","detail"],"additionalProperties":false}`
+- `place.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":["string","null"]},"sort":{"type":"string"},"detail":{"type":"string"},"seats":{"type":"integer","minimum":0,"maximum":50},"reach":{"type":"array","items":{"type":"string"}},"hidden":{"type":"boolean","const":true}},"required":["id","name","kind","parent","sort","detail"],"additionalProperties":false}`
+- `place.removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `place.entered` data: `{"type":"object","properties":{"actor":{"type":"string"},"place":{"type":"string"},"from":{"type":["string","null"]}},"required":["actor","place","from"],"additionalProperties":false}`
+- `place.left` data: `{"type":"object","properties":{"actor":{"type":"string"},"from":{"type":"string"}},"required":["actor","from"],"additionalProperties":false}`
+- `place.door_set` data: `{"type":"object","properties":{"id":{"type":"string"},"a":{"type":"string"},"b":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["door","window","archway","gate","hatch"]},"state":{"type":"string","enum":["open","closed","locked"]},"see":{"type":"string","enum":["clear","opaque"]},"sound":{"type":"string","enum":["open","muffled","blocks"]}},"required":["id","a","b","name","kind","state","see","sound"],"additionalProperties":false}`
+- `place.door_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `place.mapped` data: `{"type":"object","properties":{"districts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}}},"streets":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"path":{"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"kind":{"type":"string"}},"required":["name","path","kind"],"additionalProperties":false}},"traffic":{"type":"string","enum":["light","normal","heavy"]}},"required":["districts","streets"],"additionalProperties":false}`
+
+- Hook on `actor.created`: With the arrivalPlace setting, a new actor starts in that place.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a bedroom in a flat → ok
+- two places cannot share a name → refused
+- a flat cannot go inside its own room → refused
+- a sofa that seats three, within reach of the coffee table → ok
+- remove a place nobody is in → ok
+- not while someone is there → refused
+- walk into the kitchen → ok
+- a bedroom door, then locked → ok
+- a model cannot add a door → refused
+- an archway has nothing to shut → refused
+- draw a district and a street → ok
+- a district needs three points → invalid
+- Robin leaves the story → ok
+- only by hand or the engine → forbidden
+
 ## place 1.3.0
 
 Places inside places, with a sort, seats, arm's reach and doors; which place each actor is in; the city map. A name is unique within its parent; a path ("South/Kitchen") names one.
@@ -1389,6 +1737,80 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - an archway has nothing to shut → refused
 - draw a district and a street → ok
 - a district needs three points → invalid
+- a kitchen in each of two houses → ok
+- two kitchens in one house cannot share a name → refused
+- a path names one of two kitchens → ok
+- a name two places share asks which → ambiguous
+
+## place 1.3.1
+
+Places inside places, with a sort, seats, arm's reach and doors; which place each actor is in; the city map. A name is unique within its parent; a path ("South/Kitchen") names one.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: `{"type":"object","properties":{"arrivalPlace":{"type":"string","minLength":1,"maxLength":120}},"additionalProperties":false}`, default `{}`
+- Model sees: places.id, places.name, places.kind, places.parent, places.sort, places.seats, at, doors.id, doors.a, doors.b, doors.name, doors.kind, doors.state
+- Selectors: exists, get, all, placeOf, here, find, up, within, relation, doorOn, doors, map, pathOf
+- Migration from the previous version: Up from 1.3.0: the places as they are; place.leave is new. Down: the same places.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `place.create` | 2 | owner, system, model | Add a place: a name no other place in the same parent has, and optionally the place it is in, its sort (room, apartment, city…), a description, seats, the places within arm's reach of it, and whether the player has yet to find it. |
+| `place.update` | 1 | owner, system, model | Change a place: name, kind, sort, description, the place it is in (never inside itself; empty: none), seats (empty: not set), reach, hidden. |
+| `place.remove` | 1 | owner, system | Remove a place nobody is in. The places in it move up to its parent; its doors go with it. |
+| `place.move` | 1 | owner, player, system, model | Move an actor to a place. A model cannot walk someone through a locked door or a window. |
+| `place.leave` | 1 | owner, system | Someone is in no place now (they left the story, or nobody knows where they are). By hand or the engine. |
+| `place.door` | 1 | owner, system, model | The door (or window, archway, gate, hatch) between two places: made when there is none, changed when there is, or removed. A model may open, shut or lock a door that exists, nothing more. |
+| `place.map` | 1 | owner, system | The city map: district outlines (by place), streets and traffic, in fictional coordinates. Each part given replaces that part. |
+
+- `place.create` payload: `{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":"string","minLength":1,"maxLength":120},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"seats":{"anyOf":[{"type":"integer","minimum":0,"maximum":50},{"type":"string","const":""}]},"reach":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"hidden":{"type":"boolean"}},"required":["name"],"additionalProperties":false}`
+- `place.update` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","const":""}]},"sort":{"type":"string","maxLength":60},"detail":{"type":"string","maxLength":2000},"seats":{"anyOf":[{"type":"integer","minimum":0,"maximum":50},{"type":"string","const":""}]},"reach":{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"hidden":{"type":"boolean"}},"required":["place"],"additionalProperties":false}`
+- `place.remove` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120}},"required":["place"],"additionalProperties":false}`
+- `place.move` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120}},"required":["actor","to"],"additionalProperties":false}`
+- `place.leave` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1,"maxLength":120}},"required":["actor"],"additionalProperties":false}`
+- `place.door` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"state":{"type":"string","enum":["open","closed","locked"]},"kind":{"type":"string","enum":["door","window","archway","gate","hatch"]},"name":{"type":"string","maxLength":80},"see":{"type":"string","enum":["clear","opaque"]},"sound":{"type":"string","enum":["open","muffled","blocks"]},"remove":{"type":"boolean","const":true}},"required":["place","to"],"additionalProperties":false}`
+- `place.map` payload: `{"type":"object","properties":{"districts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"minItems":3,"maxItems":64,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}}},"streets":{"maxItems":200,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":60},"path":{"maxItems":200,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"kind":{"type":"string","enum":["street","avenue","alley","highway","path"]}},"required":["path"],"additionalProperties":false}},"traffic":{"type":"string","enum":["light","normal","heavy"]}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `place.created` | A place exists. |
+| `place.changed` | A place is now as given. |
+| `place.removed` | A place is gone: the places in it move up to its parent, and its doors and district outline go with it. |
+| `place.entered` | An actor is now in a place. |
+| `place.left` | Someone is in no place now. |
+| `place.door_set` | A door is now as given. |
+| `place.door_removed` | A door is gone. |
+| `place.mapped` | The city map is now as given. |
+
+- `place.created` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":["string","null"]},"sort":{"type":"string"},"detail":{"type":"string"},"seats":{"type":"integer","minimum":0,"maximum":50},"reach":{"type":"array","items":{"type":"string"}},"hidden":{"type":"boolean","const":true}},"required":["id","name","kind","parent","sort","detail"],"additionalProperties":false}`
+- `place.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["indoor","outdoor"]},"parent":{"type":["string","null"]},"sort":{"type":"string"},"detail":{"type":"string"},"seats":{"type":"integer","minimum":0,"maximum":50},"reach":{"type":"array","items":{"type":"string"}},"hidden":{"type":"boolean","const":true}},"required":["id","name","kind","parent","sort","detail"],"additionalProperties":false}`
+- `place.removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `place.entered` data: `{"type":"object","properties":{"actor":{"type":"string"},"place":{"type":"string"},"from":{"type":["string","null"]}},"required":["actor","place","from"],"additionalProperties":false}`
+- `place.left` data: `{"type":"object","properties":{"actor":{"type":"string"},"from":{"type":"string"}},"required":["actor","from"],"additionalProperties":false}`
+- `place.door_set` data: `{"type":"object","properties":{"id":{"type":"string"},"a":{"type":"string"},"b":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string","enum":["door","window","archway","gate","hatch"]},"state":{"type":"string","enum":["open","closed","locked"]},"see":{"type":"string","enum":["clear","opaque"]},"sound":{"type":"string","enum":["open","muffled","blocks"]}},"required":["id","a","b","name","kind","state","see","sound"],"additionalProperties":false}`
+- `place.door_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `place.mapped` data: `{"type":"object","properties":{"districts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}}},"streets":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"path":{"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"kind":{"type":"string"}},"required":["name","path","kind"],"additionalProperties":false}},"traffic":{"type":"string","enum":["light","normal","heavy"]}},"required":["districts","streets"],"additionalProperties":false}`
+
+- Hook on `actor.created`: With the arrivalPlace setting, a new actor starts in that place.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a bedroom in a flat → ok
+- two places in one parent cannot share a name → refused
+- a flat cannot go inside its own room → refused
+- a sofa that seats three, within reach of the coffee table → ok
+- remove a place nobody is in → ok
+- not while someone is there → refused
+- walk into the kitchen → ok
+- a bedroom door, then locked → ok
+- a model cannot add a door → refused
+- an archway has nothing to shut → refused
+- draw a district and a street → ok
+- a district needs three points → invalid
+- Robin leaves the story → ok
+- only by hand or the engine → forbidden
 - a kitchen in each of two houses → ok
 - two kitchens in one house cannot share a name → refused
 - a path names one of two kitchens → ok

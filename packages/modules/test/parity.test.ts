@@ -14,17 +14,17 @@ import { CATALOG, expectedMl, markWet, space, when, willingness } from '../src/i
 
 const ROOT = new URL('../../../', import.meta.url);
 export const P06_BUNDLE: Bundle = [
-    { id: 'actor', version: '1.0.0' }, { id: 'clock', version: '2.0.0' }, { id: 'place', version: '1.2.0' }, { id: 'item', version: '2.0.0' },
-    { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.0.0' },
+    { id: 'actor', version: '1.1.0' }, { id: 'clock', version: '2.0.0' }, { id: 'place', version: '1.2.1' }, { id: 'item', version: '2.0.0' },
+    { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.1.0' }, { id: 'person', version: '1.0.0' },
     { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
-    { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
+    { id: 'meter', version: '1.1.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
-    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.0.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.0.0' },
+    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.0.0' },
 ];
 
-type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
+type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
 type Spec = { family: string; ops: string[]; scenarios: Array<{ name: string; steps: Step[] }> };
 type Recorded = { family: string; source: string; scenarios: string; recorded: Array<{ name: string; steps: Array<{ ok: boolean; code?: string; reason?: string; seen?: Record<string, unknown> }> }> };
 
@@ -209,6 +209,11 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         gear: () => Object.fromEntries(r.select<Array<{ item: string; profile: string; stats: Record<string, number>; parts: Record<string, unknown>; news: unknown[]; notes?: string; off?: true }>>('gear', 'fitted').map(g => [
             r.select<{ name: string }>('item', 'get', g.item).name, { profile: g.profile, stats: g.stats, parts: g.parts, news: g.news, notes: g.notes ?? null, off: !!g.off },
         ]).sort()),
+        details: () => Object.fromEntries(actors.map(a => {
+            const d = r.select<Record<string, string> | null>('person', 'get', a.id);
+            return [a.name, { ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, d?.[k] ?? ''])), profile: d?.['profile'] ?? null }];
+        }).sort()),
+        player: () => { const p = r.select<string | null>('scene', 'player'); return p ? [aname(p)] : []; },
         permits: () => sortJson(r.select<Array<{ who: string; from: string; name: string; every: number; uses: number; lastUsed: string | null }>>('consent', 'permits').map(x => ({ who: aname(x.who), from: aname(x.from), what: x.name, every: x.every, uses: x.uses, lastUsed: x.lastUsed }))),
     };
     function at() { return r.select<string>('clock', 'at'); }
@@ -270,7 +275,8 @@ for (const family of families) {
                 const want = st.differs ? st.v2expect === 'ok' : legacy.ok;
                 assert.equal(r.ok, want, `${at}: v1 ${legacy.ok ? 'accepted it' : `refused it (${legacy.reason})`}${st.differs ? `; v2 is meant to ${st.v2expect} it (${st.differs})` : ''}; v2 ${r.ok ? 'accepted it' : `refused it: ${r.errors.map(e => `${e.code} ${e.message}`).join('; ')}`}`);
                 if (r.ok) { world = r.world; events.push(...r.events); }
-                if (legacy.seen) assert.deepEqual(observe(readerOf(P06_BUNDLE, world), st.observe ?? [], st.ask), legacy.seen, `${at}: the world differs from v1's`);
+                // A deliberate difference may say what v2 is meant to show instead (v2seen), observation by observation.
+                if (legacy.seen) assert.deepEqual(observe(readerOf(P06_BUNDLE, world), st.observe ?? [], st.ask), st.v2seen ? { ...legacy.seen, ...st.v2seen } : legacy.seen, `${at}: the world differs from v1's${st.v2seen ? ` (and from what v2 is meant to show: ${st.differs})` : ''}`);
             }
             const again: Record<string, unknown> = { ...empty };
             for (const ev of events) reduceEvent(runtime(CATALOG, P06_BUNDLE), again, ev);

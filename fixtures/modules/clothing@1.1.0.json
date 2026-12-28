@@ -1,0 +1,1363 @@
+{
+  "module": "clothing",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clothing",
+      "version": "1.1.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the robe falls open",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "robe",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "earrings",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.wear",
+          "schema": 1,
+          "payload": {
+            "item": "robe",
+            "open": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.changed",
+            "data": {
+              "id": "clothing-3",
+              "name": "robe",
+              "sort": "",
+              "detail": "",
+              "condition": "",
+              "owner": "clothing-1",
+              "qty": 1,
+              "holder": {
+                "kind": "worn",
+                "id": "clothing-1"
+              },
+              "open": true
+            }
+          }
+        ],
+        "affected": [
+          "clothing-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "clothing-1": {
+                "id": "clothing-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {},
+            "prefs": {},
+            "config": {
+              "on": false,
+              "auto": false
+            },
+            "tried": {}
+          },
+          "item": {
+            "items": {
+              "clothing-3": {
+                "id": "clothing-3",
+                "name": "robe",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": "clothing-1",
+                "qty": 1,
+                "open": true,
+                "holder": {
+                  "kind": "worn",
+                  "id": "clothing-1"
+                }
+              },
+              "clothing-4": {
+                "id": "clothing-4",
+                "name": "earrings",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": {
+                  "kind": "worn",
+                  "id": "clothing-1"
+                }
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "clothing-2": {
+                "id": "clothing-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "clothing-1": "clothing-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "not a part of the body",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "robe",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "earrings",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.wear",
+          "schema": 1,
+          "payload": {
+            "item": "robe",
+            "covers": [
+              "tail"
+            ]
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.covers"
+          }
+        ]
+      }
+    },
+    {
+      "name": "into the shower: everything but the earrings",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "robe",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "earrings",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.strip",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "keep": [
+              "earrings"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.moved",
+            "data": {
+              "item": "clothing-3",
+              "from": {
+                "kind": "worn",
+                "id": "clothing-1"
+              },
+              "to": {
+                "kind": "place",
+                "id": "clothing-2"
+              }
+            }
+          },
+          {
+            "type": "clothing.marked",
+            "data": {
+              "who": "clothing-1",
+              "bare": 0
+            }
+          }
+        ],
+        "affected": [
+          "clothing-1",
+          "clothing-2",
+          "clothing-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "clothing-1": {
+                "id": "clothing-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {
+              "clothing-1": 0
+            },
+            "prefs": {},
+            "config": {
+              "on": false,
+              "auto": false
+            },
+            "tried": {}
+          },
+          "item": {
+            "items": {
+              "clothing-3": {
+                "id": "clothing-3",
+                "name": "robe",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": "clothing-1",
+                "qty": 1,
+                "holder": {
+                  "kind": "place",
+                  "id": "clothing-2"
+                }
+              },
+              "clothing-4": {
+                "id": "clothing-4",
+                "name": "earrings",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": null,
+                "qty": 1,
+                "holder": {
+                  "kind": "worn",
+                  "id": "clothing-1"
+                }
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "clothing-2": {
+                "id": "clothing-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "clothing-1": "clothing-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin wears lingerie at home",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.prefer",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "home": "lingerie"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clothing.preferred",
+            "data": {
+              "who": "clothing-1",
+              "pref": {
+                "home": "lingerie"
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "clothing-1": {
+                "id": "clothing-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {},
+            "prefs": {
+              "clothing-1": {
+                "home": "lingerie"
+              }
+            },
+            "config": {
+              "on": false,
+              "auto": false
+            },
+            "tried": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "clothing-2": {
+                "id": "clothing-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "clothing-1": "clothing-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot choose what someone wears at home",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.prefer",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "home": "lingerie"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "switch outfit picking on",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clothing.config",
+          "schema": 1,
+          "payload": {
+            "on": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clothing.configured",
+            "data": {
+              "on": true,
+              "auto": false
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {},
+            "prefs": {},
+            "config": {
+              "on": true,
+              "auto": false
+            },
+            "tried": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "an outfit for Robin: a made-up shirt and jeans",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.pick",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "wear": [
+              {
+                "name": "Grey shirt"
+              },
+              {
+                "name": "Jeans"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clothing.marked",
+            "data": {
+              "who": "clothing-1",
+              "bare": false
+            }
+          },
+          {
+            "type": "clothing.tried",
+            "data": {
+              "who": "clothing-1",
+              "at": 0
+            }
+          },
+          {
+            "type": "item.created",
+            "data": {
+              "id": "clothing-3",
+              "name": "Grey shirt",
+              "sort": "clothing",
+              "detail": "",
+              "condition": "",
+              "owner": "clothing-1",
+              "qty": 1,
+              "holder": {
+                "kind": "worn",
+                "id": "clothing-1"
+              },
+              "tentative": {
+                "from": null
+              }
+            }
+          },
+          {
+            "type": "item.created",
+            "data": {
+              "id": "clothing-4",
+              "name": "Jeans",
+              "sort": "clothing",
+              "detail": "",
+              "condition": "",
+              "owner": "clothing-1",
+              "qty": 1,
+              "holder": {
+                "kind": "worn",
+                "id": "clothing-1"
+              },
+              "tentative": {
+                "from": null
+              }
+            }
+          }
+        ],
+        "affected": [
+          "clothing-1",
+          "clothing-3",
+          "clothing-4"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "clothing-1": {
+                "id": "clothing-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {},
+            "prefs": {},
+            "config": {
+              "on": false,
+              "auto": false
+            },
+            "tried": {
+              "clothing-1": 0
+            }
+          },
+          "item": {
+            "items": {
+              "clothing-3": {
+                "id": "clothing-3",
+                "name": "Grey shirt",
+                "sort": "clothing",
+                "detail": "",
+                "condition": "",
+                "owner": "clothing-1",
+                "qty": 1,
+                "holder": {
+                  "kind": "worn",
+                  "id": "clothing-1"
+                },
+                "tentative": {
+                  "from": null
+                }
+              },
+              "clothing-4": {
+                "id": "clothing-4",
+                "name": "Jeans",
+                "sort": "clothing",
+                "detail": "",
+                "condition": "",
+                "owner": "clothing-1",
+                "qty": 1,
+                "holder": {
+                  "kind": "worn",
+                  "id": "clothing-1"
+                },
+                "tentative": {
+                  "from": null
+                }
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "clothing-2": {
+                "id": "clothing-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "clothing-1": "clothing-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "not over what Robin has on, unless replacing it",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "robe",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "earrings",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.pick",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "wear": [
+              {
+                "name": "Grey shirt"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.replace"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing usable for Robin this time",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.tried",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clothing.tried",
+            "data": {
+              "who": "clothing-1",
+              "at": 0
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "clothing-1": {
+                "id": "clothing-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {},
+            "prefs": {},
+            "config": {
+              "on": false,
+              "auto": false
+            },
+            "tried": {
+              "clothing-1": 0
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "clothing-2": {
+                "id": "clothing-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "clothing-1": "clothing-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the story shows the shirt",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "clothing.pick",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "wear": [
+              {
+                "name": "Grey shirt"
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.shown",
+          "schema": 1,
+          "payload": {
+            "item": "Grey shirt"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "item.changed",
+            "data": {
+              "id": "clothing-3",
+              "name": "Grey shirt",
+              "sort": "clothing",
+              "detail": "",
+              "condition": "",
+              "owner": "clothing-1",
+              "qty": 1,
+              "holder": {
+                "kind": "worn",
+                "id": "clothing-1"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "clothing-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "clothing-1": {
+                "id": "clothing-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {},
+            "prefs": {},
+            "config": {
+              "on": false,
+              "auto": false
+            },
+            "tried": {
+              "clothing-1": 0
+            }
+          },
+          "item": {
+            "items": {
+              "clothing-3": {
+                "id": "clothing-3",
+                "name": "Grey shirt",
+                "sort": "clothing",
+                "detail": "",
+                "condition": "",
+                "owner": "clothing-1",
+                "qty": 1,
+                "holder": {
+                  "kind": "worn",
+                  "id": "clothing-1"
+                }
+              }
+            }
+          },
+          "place": {
+            "places": {
+              "clothing-2": {
+                "id": "clothing-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "clothing-1": "clothing-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin is known to be naked",
+      "role": "system",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.mark",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "bare": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "clothing.marked",
+            "data": {
+              "who": "clothing-1",
+              "bare": 0
+            }
+          }
+        ],
+        "affected": [
+          "clothing-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "clothing-1": {
+                "id": "clothing-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "clothing": {
+            "garments": {},
+            "bare": {
+              "clothing-1": 0
+            },
+            "prefs": {},
+            "config": {
+              "on": false,
+              "auto": false
+            },
+            "tried": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "clothing-2": {
+                "id": "clothing-2",
+                "name": "Bathroom",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "clothing-1": "clothing-2"
+            },
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only touch bares a zone",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "clothing.bare",
+          "schema": 1,
+          "payload": {
+            "who": "x",
+            "zone": "hips"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine forgets clothing details",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "robe",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            },
+            "owner": "Robin"
+          }
+        },
+        {
+          "kind": "item.create",
+          "schema": 2,
+          "payload": {
+            "name": "earrings",
+            "holder": {
+              "kind": "worn",
+              "ref": "Robin"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.forget",
+          "schema": 1,
+          "payload": {
+            "item": "robe"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine forgets a person",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Bathroom"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Robin",
+            "to": "Bathroom"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "clothing.forgetPerson",
+          "schema": 1,
+          "payload": {
+            "who": "x1"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}
