@@ -32,7 +32,7 @@ flowchart TD
 | tools/importers | Optional read-only conversion of SillyTavern files and legacy saves to a neutral bundle ([ADR-0002](../decisions/ADR-0002-standalone-app.md)) | Runtime use by the app; writes to any source |
 | packages/contracts | Wire and state schemas, error codes | Runtime host imports |
 | packages/core | Immutable context, command planning, pure reduction | Network, storage, ambient clock |
-| packages/modules | Domain contracts and event handlers (one package; one file per module version since P05; helper files shared by modules without being modules since P06: space.ts answers questions about space, when.ts about times, words.ts about names, willing.ts about willingness, anatomy.ts about bodies) | Direct cross-domain writes; importing another module's file; I/O |
+| packages/modules | Domain contracts and event handlers (one package; one file per module version since P05; helper files shared by modules without being modules since P06: space.ts answers questions about space, when.ts about times, words.ts about names, willing.ts about willingness, anatomy.ts about bodies; the media module alone is a folder of files, media/, which import each other and the shared helpers only) | Direct cross-domain writes; importing another module's file; I/O |
 | packages/application | Use cases and ports | DOM and UI callbacks |
 | packages/persistence | Repository, transactions, migrations, leases | Narrative prompts |
 | packages/intelligence | Context and provider orchestration | Unvalidated commit access |

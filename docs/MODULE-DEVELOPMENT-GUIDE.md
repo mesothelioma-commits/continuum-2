@@ -123,3 +123,36 @@ Economies, business, property, equipment and vehicles, rebuilt from the legacy e
 Money moves only through money's own events, and every balance change is a ledger line, except opening an account and setting a balance by hand. Other modules never write a balance: work, order, business and gear propose `money.pay` or `money.post`, planned and recorded in the same batch as their own change, so a charge is paid exactly once and a refused payment refuses the whole operation. Draws that legacy seeded by its ids (an account's market month, a part's failure, a repair by hand) are keyed on a key each module keeps, made once from the name as legacy made its ids, so both engines draw alike. A thing that leaves the world takes what other modules hang on it: gear listens for `item.removed` and drops the item's readings, and an invariant holds it. `packages/modules/test/economy.test.ts` is the P06.3 gate: a seeded run of 1000 operations of every kind above, by hand and by the story, checked event by event against the books and the ownership rules.
 
 Naming a business to fans and the referrals and perks it brings, services used across stories, sales and creator gear wait for the media modules (P06.4); travel, skills and skilled jobs for P06.4 too. Each is listed in `evidence/P06/follow-ups.md` with its owner.
+
+## As built (P06.4)
+
+Creator systems, media references, objectives, habits, skills, games and the remaining packs, rebuilt from the legacy engine:
+
+| Module | Version | Does | Legacy operations |
+| --- | --- | --- | --- |
+| person | 1.0.0 | What the story knows about someone besides who and where they are (posture in words, looks, mood, activity, notes, a description, the picture look, a written profile); a model writing that someone is naked or washing takes off what covers them; someone leaving the story takes their records with them | char.add, char.set, char.move, char.profile, char.remove |
+| resident | 1.0.0 | The people who live in the world, in the scene or not, and the population they are met from; a resident walking into the scene keeps their record | resident.add, resident.set, resident.note, population.set, population.meet |
+| trait | 1.0.0 | Traits in groups, core and learned personality, drives | trait.set, trait.remove, trait.core, trait.rules, trait.evidence, drive.set, drive.shift |
+| goal | 1.0.0 | What people want, and what they did off-screen | goal.set, offscreen.add, offscreen.reveal |
+| profile | 1.0.0 | What the profile writers fill in for made-up people, and their packs' switches | npc.*, person.config, person.set, person.tried, persona.* |
+| story | 1.0.0 | Open threads and continuity slips; threads nobody touched in 30 days are dropped (missions and goals stay) | thread.add, thread.set, slip.add |
+| city | 1.0.0 | Public happenings, local news, scarce things one story holds at a time, when the city's own life begins | city.event, news.add, world.claim, citylife.start |
+| voice, notes, game | 1.0.0 | Voice sheets and narration; the player's notes; hands dealt with the table's button | voice.set, voice.tic, narration.set, notes.set, game.hand |
+| rules | 1.0.0 | A campaign's rules (do once when a condition holds; tell the story while it holds), capacity for a sober yes, happenings; conditions on meters, time, money, threads, projects, outlets, shoots, marks, deals, facts, people, bonds and relationships | rule.set, capacity.set, macro |
+| skill, habit | 1.0.0 | Skills as hidden 0–100 meters, practice and rust; skilled jobs settled before the story tells them; habits, with a time skip counted as ordinary life | skill.set, skill.practice, task.define, task.do, habit.set, habit.done |
+| hours, floorplan, travel, encounter | 1.0.0 | Opening hours; building plans; the map, fares and trips (a vehicle's fuel and wear through gear 1.1.0's `gear.drive`); chance encounters at venues | place.set hours, plan.set, travel.map, travel, encounter.config, encounter.end |
+| media | 1.0.0 | The creator's business: platforms with fees, holds and payouts; projects from idea to release; sales; the gallery; cameras and takes; the audience wave and account growth; marketing and ads; fans, comments, messages and custom requests; tube and live; posting schedules and the bank; the autopilot's queue; sponsors and deals; creator gear; shoots; services across stories and businesses named to fans | outlet.*, project.*, sale.record, media.*, camera.set, audience.config, kit.*, marketing.config, promo.run, social.*, ads.set, ad.run, fans.*, comment.*, message.*, fan.*, request.*, platform.*, tube.*, live.*, post.*, autopilot.set, sponsor.*, shoot.*, service.*, business.tag |
+
+New versions of earlier modules, each with migrations up and down (the released versions are unchanged): actor 1.1.0 and clothing 1.1.0 and meter 1.1.0 (someone leaving the story), place 1.2.1 and 1.3.1, order 1.1.0, money 1.1.0 (`money.credit`: money landing at a moment, shared out by an income split), gear 1.1.0 (`gear.drive`), business 1.1.0 (`business.referred`: people a client sent came in; perks unlock and the client gets a text).
+
+Media is one module in `packages/modules/src/media/`, ported closely from the legacy engine so seeded draws replay exactly: its ids keep v1's (a seed per record), and its time passes run in v1's order (`media.pass`: outlets settle, the bank posts, the audience moves, social accounts grow, referrals come due, deals run, tube and live). Effects on other modules are proposals: `money.credit` and `money.post`, `text.add`, `item.create`, `story.update`, `schedule.update`, `business.referred`. The camera pass and the shoot pass run as `media.cameras` after each turn (the turn pipeline, P08.3).
+
+## As built (P06.5)
+
+Time passing, finished in the domains that own it:
+
+- item 2.1.0 stamps every move with story time. Something carried (not put away) for 12 hours is set down where its holder is; cups, food and the like within 30 minutes (phones, bags and keys stay). After a night or most of a day, yesterday's clothes go back to the person's bedroom (glasses and jewelry stay on): meter 1.1.0's upkeep decides when and proposes `item.changeClothes`.
+- posture 1.1.0: whoever was positioned relative to someone who left is no longer.
+- rules: conditions on threads, projects, outlets and shoots.
+
+Every legacy operation family has a differential fixture (50 families, 263 of 263 operations parity-verified). Behaviour found while rebuilding that belongs to a later ticket is listed in `evidence/P06/follow-ups.md` with that ticket; `tools/p06/register.py` refuses a row that names no ticket, or one still open that no later phase owns.

@@ -66,9 +66,36 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | substances | substance.define, substance.use, substance.stock, substance.set, substance.config, substance.profile | 2 | 67 | Levels are substance's own, not also meters |
 | money | account.add, account.set, money.tx, debt.set, debt.remove, money.split, account.grow, bill.set | 5 | 99 | "" clears an owner, account, debt or due time (v2 takes no nulls); numbers must be numbers |
 | work | job.add, job.set, job.take, job.leave, job.shift | 2 | 41 | Pay is posted through money, never written by work |
-| prices | price.set, venue.offer, venue.set | 1 | 24 | Creator gear on a venue's list waits for the media modules (P06.4) |
+| prices | price.set, venue.offer, venue.set | 1 | 24 | Which listed things are creator gear is kept by media (media.kitOffer, family sponsors) |
 | orders | order.add, order.set | 1 | 21 | An order is found by its id or its first thing's name (v1: id only) |
-| businesses | business.add, business.set, business.buy | 1 | 32 | An unknown place is refused (v1 left it empty without a word); naming a business to fans waits for P06.4 |
+| businesses | business.add, business.set, business.buy | 1 | 32 | An unknown place is refused (v1 left it empty without a word); naming a business to fans is media's (media.tag, family services) |
 | gear | gear.define, gear.fit, gear.set, gear.fill, gear.service, gear.use | 2 | 58 | Readings a profile does not have, and an outcome other than good or botched, are refused (v1 dropped or kept them) |
+| plans | plan.set | 1 | 23 | None beyond names and ids |
+| hours | place.set (hours) | 1 | 22 | Opening hours are the hours module's (hours.set), not fields of a place |
+| characters | char.add, char.set, char.move, char.profile, char.remove | 3 | 46 | By hand two people may share a name (v1 refused); an unknown place is refused (v1 made one up); someone who leaves takes their positions, lendings, place, meters and clothing records with them (v1 left dangling references) |
+| residents | resident.add, resident.set, resident.note, population.set, population.meet | 1 | 31 | A resident walking into the scene keeps the record's looks unless the story writes others in the same answer (v1 kept the record's) |
+| personality | trait.set, trait.remove, trait.core, trait.rules, trait.evidence, drive.set, drive.shift | 1 | 34 | None beyond names and ids |
+| goals | goal.set, offscreen.add, offscreen.reveal | 1 | 35 | The planner that acts on a goal off-screen waits for NPC goals (P09.2) |
+| profiles | npc.config, npc.profile, npc.tried, person.config, person.set, person.tried, persona.config, persona.set, persona.tried, persona.suggest, persona.answer | 1 | 42 | The writers that fill profiles are model calls (P08.4) |
+| stories | thread.add, thread.set, slip.add | 2 | 41 | The engine gives a thread its id (v1 took one from the operation when free) |
+| world | city.event, news.add, world.claim, citylife.start | 2 | 29 | Sharing the world between stories waits for world publications (P09.3) |
+| words | voice.set, voice.tic, narration.set, notes.set, game.hand | 1 | 31 | Dealing a hand with the table's button waits for the game screens (P10.2) |
+| rules | rule.set, capacity.set, macro | 3 | 53 | A happening is all or nothing (v1 applied what it could); the rule pass is rules.run, one rule at a time; conditions on a cast, pack options and the scene stage wait for packs (P12) and narration (P08.2) |
+| skills | skill.set, skill.practice, task.define, task.do, habit.set, habit.done | 1 | 33 | A repair by hand practises through the meter, so it is not in the skill's log; a job does not wear gear by miles or days (both owned by P15) |
+| travel | travel.map, travel | 2 | 47 | A vehicle's fuel, odometer and wear go through gear 1.1.0 (gear.drive) |
+| encounters | encounter.config, encounter.end | 1 | 41 | The roll after each turn is the engine's encounter.pass |
+| outlets | outlet.add, outlet.set, outlet.metric, outlet.payout, project.add, project.set, project.asset, project.record, project.release, sale.record | 1 | 59 | A payout lands through money.credit, shared out by an income split as in v1; no settle hour is "" (v1: null) |
+| gallery | media.add, media.set, media.copy, media.send, media.upload, media.delete | 1 | 41 | None beyond names and ids |
+| cameras | camera.set | 1 | 44 | The camera pass runs as media.cameras after each turn (the turn pipeline, P08.3) |
+| audience | audience.config, project.quality, kit.set | 1 | 39 | None beyond names and ids |
+| marketing | marketing.config, promo.run, social.join, social.set, social.leave, ads.set, ad.run | 1 | 56 | An ad is paid by a money.post from the paying account, the balance checked first as in v1 |
+| fans | fans.config, fans.read, comment.add, fan.rename, message.add, fans.focus, fan.dm, fan.block, fan.person, fans.draft, comment.set, message.reply, request.offer, request.answer, request.move, request.deliver | 1 | 74 | A fan's handle is linked to a person in media only (v1 also wrote it on the character); a thread's touched time is the moment of the change |
+| platforms | platform.define, platform.channel, platform.config, platform.enable, tube.browse, tube.watch, tube.stop, live.start, live.end | 1 | 62 | None beyond names and ids |
+| postplan | post.plan, post.bank | 1 | 33 | None beyond names and ids |
+| autopilot | autopilot.set | 1 | 18 | A queue item's operations are kept as v2 operations; the writer that fills and runs the queue is model calls (P08.4) |
+| sponsors | sponsor.add, sponsor.forgive, sponsor.offer, sponsor.accept, sponsor.decline, sponsor.counter, sponsor.deliver, kit.buy | 1 | 61 | A sponsor's own offer names its real reply-by date (v1 named a later one); which listed things are creator gear is kept by media (media.kitOffer) |
+| shoot | shoot.plan, shoot.start, shoot.beat, shoot.mark, shoot.retake, shoot.ooc, shoot.offscript, shoot.wrap, shoot.edit, shoot.concept, shoot.scoring, shoot.drop | 1 | 84 | None beyond names and ids |
+| services | service.list, service.use, service.reply, business.tag | 1 | 69 | Naming a business is media's (media.tag), and the business counts who came (business 1.1.0); the story a listing came from is a field; carrying listings and answers between stories waits for world publications (P09.3) |
+| timepass | (time passing: item.add, item.move, upkeep.config, clock.advance) | 3 | 42 | Something put away stays put (v1 set down a put-away cup after 30 minutes and left it marked put away) |
 
 Also redesigned on purpose: a name two records share never picks one (v1 guessed by who was near), and ids are the engine's (v1 accepted an id field).
