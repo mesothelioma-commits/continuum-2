@@ -12,7 +12,7 @@ import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, Initi
 
 export type * from './ports.ts';
 export { branchRevisions, headOf, headText, parseHead, type ChangeResult, type Publish, type WireProblem } from './change.ts';
-import { bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
+import { afterWork, bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 export * from './models.ts';
 export * from './director.ts';
 export type { Audience as LineAudience, PromptLine, PromptSection, SceneFrame } from '@cn2/modules';
@@ -415,18 +415,6 @@ export function sendTurn(ctx: Context, p: Ports, storyId: string, input: { comma
     }
 }
 
-/**
- * The head a turn is sent against. A page that saw everything but the engine's own work since (memories, lives away
- * from the scene, a reply read for changes) is not out of date: no word it shows has changed, and a player who
- * answers quickly must not lose their turn to it. Any other change in between still makes it stale.
- */
-function afterWork(p: Ports, storyId: string, h: ReturnType<typeof parseHead>): ReturnType<typeof parseHead> {
-    const b = p.history.currentBranch(storyId);
-    if (!h || h.branchId !== b.id || h.seq >= b.head) return h;
-    const since = p.history.events(b.id).filter(e => e.seq > h.seq);
-    return since.every(e => ((e.body.type === 'module' || e.body.type === 'event.undone') && e.body.work !== undefined) || (e.body.type === 'event.corrected' && e.body.revision !== undefined)) ? { ...h, seq: b.head } : h;
-}
-
 export type TurnStatusResult = { kind: 'not-found' } | ({ kind: 'turn' } & TurnState);
 
 /** What became of one of the caller's turn commands, so a fresh page can recover its text (A04). Members only. */
@@ -453,3 +441,4 @@ export { aiSettings, notesOf, readKey, sceneAt } from './scene.ts';
 export * from './worker.ts';
 export * from './worlds.ts';
 export * from './living.ts';
+export * from './skip.ts';

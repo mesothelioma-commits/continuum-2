@@ -191,11 +191,12 @@ export const tier: ModuleDef<State> = {
     },
     hooks: [
         ...['clock.advanced', 'clock.set'].map(on => ({ on, summary: 'Time moved: who is still followed closely.', react: () => look })),
-        ...['place.entered', 'place.left', 'scene.changed', 'actor.created'].map(on => ({ on, summary: 'Someone came or went: whoever is in the scene is followed closely at once.', react: () => look })),
+        ...['place.entered', 'place.left', 'scene.changed', 'scene.player_set', 'actor.created'].map(on => ({ on, summary: 'Someone came or went: whoever is in the scene is followed closely at once.', react: () => look })),
         {
             on: 'resident.set', summary: 'A resident is new, or something happened to them: whether the story now follows them.',
             react: (_c, d: Res) => (d.ties.length || d.notes.length || d.story ? [op('tier.update', { resident: d.id })] : []),
         },
+        { on: 'resident.joined', summary: 'Many residents are new: whether the story follows any of them.', react: (_c, d: { people: Res[] }) => (d.people.some(r => r.ties.length) ? look : []) },
         { on: 'queue.due', summary: 'Something of theirs has come due: they are followed again first.', react: (c, d: { subject?: string; what: string }) => (d.subject && c.read.select<Tier>('tier', 'of', d.subject) === 'dormant' ? wake(c.read.select<string>('tier', 'subject', d.subject), d.what.slice(0, 160)) : []) },
         {
             on: 'text.sent', summary: 'Someone texted them, or they texted: they are followed again.',

@@ -29,7 +29,8 @@ export function askOf(state: Pick<State, 'bundle' | 'world'>): Ask {
         slice: <T>(m: string) => (rt.active.has(m) ? state.world[m] as T : null),
     };
 }
-const clockOf = (s: Pick<State, 'bundle' | 'world'>): string | null => { try { return askOf(s).sel<string>('clock', 'at'); } catch { return null; } };
+/** The story's date and time; null without a clock that has them. */
+export const clockOf = (s: Pick<State, 'bundle' | 'world'>): string | null => { try { return askOf(s).sel<string>('clock', 'at'); } catch { return null; } };
 
 // ---- what a story publishes --------------------------------------------------------------------------------------
 
@@ -125,6 +126,12 @@ function offered(m: WorldMember, events: readonly HistoryEvent[], log: readonly 
         .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.rev - b.rev));
 }
 const DATED = new Set(['city.event', 'city.news', 'resident.note']);
+/** When the next thing this branch will be told of happens, after `now`: a skip ahead stops there. */
+export function nextArrival(p: Ports, branchId: string, events: readonly HistoryEvent[], now: string): string | null {
+    const m = p.worlds.member(branchId), w = m && p.worlds.get(m.worldId);
+    if (!m || !w || w.paused) return null;
+    return offered(m, events, p.worlds.log(w.id, horizon(m, w))).find(e => e.at > now)?.at ?? null;
+}
 /** A publication as this story's engine applies it, saying where it came from. */
 function arriving(e: WorldEntry): Operation {
     const from = e.writer ?? 'another story', o = e.op!, extra = DATED.has(o.kind) ? { at: e.at, from } : o.kind === 'city.claim' ? { from, chat: e.storyId, rank: e.rev } : o.kind === 'media.serviceList' ? { stamp: e.rev } : {};

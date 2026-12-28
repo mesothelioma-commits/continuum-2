@@ -367,7 +367,7 @@ The shared world beyond the scene: public happenings, local news, scarce things 
 - Settings: none
 - Model sees: news
 - Selectors: state, news, log, claims, lived, personOf, lifeNow, lifeOf, weekDue
-- Migration from the previous version: Up from 1.0.0: the same city; its weeks are lived from the day its life was set to begin (else six weeks before the clock next moves). Down: what the weeks brought is dropped.
+- Migration from the previous version: Up from 1.0.0: the same city; its weeks are lived from the day its life was set to begin (else six weeks before the time the clock next moves from). Down: what the weeks brought is dropped.
 
 | Operation | Schema | Who | What |
 | --- | --- | --- | --- |
@@ -375,13 +375,13 @@ The shared world beyond the scene: public happenings, local news, scarce things 
 | `city.news` | 1 | owner, player, system, model | A local news story: headline (or text), text, place; at, only from the campaign, a hand or another story. The same headline once. |
 | `city.claim` | 1 | owner, player, system, model | Something scarce in the shared world is taken (resource, what) or let go (release: true). Refused while another story holds it. |
 | `city.life` | 1 | owner, player, system | From when the city has a life of its own (a date: its week starts on the Monday before), whether it is off, the trips its people take, and how often things happen to them (0–0.3 a week). By the world. world: the name the world goes by; stories that say the same one live the same weeks. |
-| `city.week` | 1 | system | The weeks of the city's life that have begun and were not lived yet, at most two years of them (the engine, when the clock moves). |
+| `city.week` | 1 | system | The weeks of the city's life that have begun and were not lived yet, at most two years of them (the engine, when the clock moves). from: the time it moved from; a life nobody dated begins six weeks before that. |
 
 - `city.event` payload: `{"type":"object","properties":{"text":{"type":"string","maxLength":4000},"place":{"type":"string","maxLength":200},"at":{"type":"string","maxLength":40},"from":{"type":"string","maxLength":120}},"required":["text"],"additionalProperties":false}`
 - `city.news` payload: `{"type":"object","properties":{"headline":{"type":"string","maxLength":4000},"text":{"type":"string","maxLength":4000},"at":{"type":"string","maxLength":40},"place":{"type":"string","maxLength":200},"from":{"type":"string","maxLength":120}},"additionalProperties":false}`
 - `city.claim` payload: `{"type":"object","properties":{"resource":{"type":"string","maxLength":4000},"what":{"type":"string","maxLength":4000},"release":{"type":"boolean"},"from":{"type":"string","maxLength":120},"chat":{"type":"string","maxLength":120},"rank":{"type":"number"}},"required":["resource"],"additionalProperties":false}`
 - `city.life` payload: `{"type":"object","properties":{"since":{"type":"string","maxLength":40},"off":{"type":"boolean"},"trips":{"maxItems":100,"type":"array","items":{"type":"string","maxLength":200}},"rate":{"type":"number"},"world":{"type":"string","minLength":1,"maxLength":120}},"required":["since"],"additionalProperties":false}`
-- `city.week` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+- `city.week` payload: `{"type":"object","properties":{"from":{"type":"string","maxLength":40}},"additionalProperties":false}`
 
 | Event | What |
 | --- | --- |
@@ -3500,6 +3500,7 @@ The people who live in the world, in the scene or not, and the general populatio
 | `resident.population` | 1 | owner, system | How many people live in the city beyond the named residents (0–10,000,000), and the seed they come from. By the world or by hand. |
 | `resident.meet` | 1 | owner, system | Someone from the population is met and becomes a resident: n, which stranger (the next not yet met if not given); as, what was seen of them before ("the barista at the cafe"); name, if the story already named them. By the world or by hand. |
 | `resident.walkIn` | 1 | system | A resident walked into the scene as someone new: they start with the record's looks and who they are (the engine). |
+| `resident.many` | 1 | owner, system | A town's people, all at once: each as resident.add takes them. Someone who lives here already is left as they are. |
 | `resident.homes` | 1 | system | People moved house in the city's own life. Someone or somewhere no longer there is left out. |
 
 - `resident.add` payload: `{"type":"object","properties":{"name":{"type":"string","maxLength":400},"inWorld":{"type":"boolean"},"about":{"type":"string","maxLength":4000},"look":{"type":"string","maxLength":4000},"manner":{"type":"string","maxLength":4000},"job":{"type":"string","maxLength":4000},"age":{"type":"number"},"home":{"type":"string","maxLength":200},"work":{"type":"string","maxLength":200},"routine":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"days":{"type":"string","maxLength":80},"from":{"type":"string","maxLength":10},"to":{"type":"string","maxLength":10},"place":{"type":"string","maxLength":200},"doing":{"type":"string","maxLength":400}},"required":["from","to"],"additionalProperties":false}},"ties":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":400},"text":{"type":"string","maxLength":1000}},"required":["to","text"],"additionalProperties":false}}},"required":["name"],"additionalProperties":false}`
@@ -3508,16 +3509,19 @@ The people who live in the world, in the scene or not, and the general populatio
 - `resident.population` payload: `{"type":"object","properties":{"count":{"type":"number"},"seed":{"type":"string","maxLength":120}},"required":["count"],"additionalProperties":false}`
 - `resident.meet` payload: `{"type":"object","properties":{"n":{"type":"number"},"name":{"type":"string","maxLength":400},"as":{"type":"string","maxLength":4000}},"additionalProperties":false}`
 - `resident.walkIn` payload: `{"type":"object","properties":{"actor":{"type":"string","minLength":1}},"required":["actor"],"additionalProperties":false}`
+- `resident.many` payload: `{"type":"object","properties":{"people":{"minItems":1,"maxItems":20000,"type":"array","items":{"type":"object","properties":{"name":{"type":"string","maxLength":400},"inWorld":{"type":"boolean"},"about":{"type":"string","maxLength":4000},"look":{"type":"string","maxLength":4000},"manner":{"type":"string","maxLength":4000},"job":{"type":"string","maxLength":4000},"age":{"type":"number"},"home":{"type":"string","maxLength":200},"work":{"type":"string","maxLength":200},"routine":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"days":{"type":"string","maxLength":80},"from":{"type":"string","maxLength":10},"to":{"type":"string","maxLength":10},"place":{"type":"string","maxLength":200},"doing":{"type":"string","maxLength":400}},"required":["from","to"],"additionalProperties":false}},"ties":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":400},"text":{"type":"string","maxLength":1000}},"required":["to","text"],"additionalProperties":false}}},"required":["name"],"additionalProperties":false}}},"required":["people"],"additionalProperties":false}`
 - `resident.homes` payload: `{"type":"object","properties":{"moves":{"minItems":1,"maxItems":20000,"type":"array","items":{"type":"object","properties":{"resident":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}},"required":["resident","home"],"additionalProperties":false}}},"required":["moves"],"additionalProperties":false}`
 
 | Event | What |
 | --- | --- |
 | `resident.set` | A resident's record is as given. |
 | `resident.populated` | The population is as given. |
+| `resident.joined` | Many residents' records are as given. |
 | `resident.moved` | Residents live somewhere else now. |
 
 - `resident.set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":80},"age":{"anyOf":[{"type":"integer","minimum":0,"maximum":120},{"type":"null"}]},"about":{"type":"string","maxLength":500},"look":{"type":"string","maxLength":200},"manner":{"type":"string","maxLength":200},"job":{"type":"string","maxLength":120},"home":{"type":["string","null"]},"work":{"type":["string","null"]},"routine":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"days":{"maxItems":7,"type":"array","items":{"type":"integer","minimum":0,"maximum":6}},"from":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"to":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"place":{"type":["string","null"]},"doing":{"type":"string","maxLength":80}},"required":["days","from","to","place","doing"],"additionalProperties":false}},"ties":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":80},"text":{"type":"string","maxLength":160}},"required":["to","text"],"additionalProperties":false}},"notes":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"text":{"type":"string","maxLength":300},"from":{"type":"string","maxLength":120}},"required":["at","text"],"additionalProperties":false}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"inWorld":{"type":"boolean","const":true},"story":{"type":"boolean","const":true},"from":{"type":"object","properties":{"population":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["population"],"additionalProperties":false}},"required":["id","name","age","about","look","manner","job","home","work","routine","ties","notes","at"],"additionalProperties":false}`
 - `resident.populated` data: `{"type":"object","properties":{"count":{"type":"integer","minimum":0,"maximum":10000000},"seed":{"type":"string","maxLength":120},"met":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"required":["count","seed","met"],"additionalProperties":false}`
+- `resident.joined` data: `{"type":"object","properties":{"people":{"minItems":1,"maxItems":20000,"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":80},"age":{"anyOf":[{"type":"integer","minimum":0,"maximum":120},{"type":"null"}]},"about":{"type":"string","maxLength":500},"look":{"type":"string","maxLength":200},"manner":{"type":"string","maxLength":200},"job":{"type":"string","maxLength":120},"home":{"type":["string","null"]},"work":{"type":["string","null"]},"routine":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"days":{"maxItems":7,"type":"array","items":{"type":"integer","minimum":0,"maximum":6}},"from":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"to":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"place":{"type":["string","null"]},"doing":{"type":"string","maxLength":80}},"required":["days","from","to","place","doing"],"additionalProperties":false}},"ties":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"to":{"type":"string","maxLength":80},"text":{"type":"string","maxLength":160}},"required":["to","text"],"additionalProperties":false}},"notes":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"text":{"type":"string","maxLength":300},"from":{"type":"string","maxLength":120}},"required":["at","text"],"additionalProperties":false}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"inWorld":{"type":"boolean","const":true},"story":{"type":"boolean","const":true},"from":{"type":"object","properties":{"population":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["population"],"additionalProperties":false}},"required":["id","name","age","about","look","manner","job","home","work","routine","ties","notes","at"],"additionalProperties":false}}},"required":["people"],"additionalProperties":false}`
 - `resident.moved` data: `{"type":"object","properties":{"moves":{"minItems":1,"maxItems":20000,"type":"array","items":{"type":"object","properties":{"resident":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}},"required":["resident","home"],"additionalProperties":false}}},"required":["moves"],"additionalProperties":false}`
 
 - Hook on `actor.created`: A resident who walks into the scene keeps their record's looks and who they are.
@@ -3532,6 +3536,8 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the barista, met → ok
 - the story adds residents, not strangers from the count → forbidden
 - only the engine walks a resident in → forbidden
+- a street moves in → ok
+- a town is brought by its world → forbidden
 - only the city moves people house → forbidden
 
 ## rules 1.0.0
@@ -4007,8 +4013,10 @@ How closely the world follows each person (active, important, recurring, backgro
 - Hook on `place.entered`: Someone came or went: whoever is in the scene is followed closely at once.
 - Hook on `place.left`: Someone came or went: whoever is in the scene is followed closely at once.
 - Hook on `scene.changed`: Someone came or went: whoever is in the scene is followed closely at once.
+- Hook on `scene.player_set`: Someone came or went: whoever is in the scene is followed closely at once.
 - Hook on `actor.created`: Someone came or went: whoever is in the scene is followed closely at once.
 - Hook on `resident.set`: A resident is new, or something happened to them: whether the story now follows them.
+- Hook on `resident.joined`: Many residents are new: whether the story follows any of them.
 - Hook on `queue.due`: Something of theirs has come due: they are followed again first.
 - Hook on `text.sent`: Someone texted them, or they texted: they are followed again.
 

@@ -1,8 +1,8 @@
 // Shared worlds from the outside (P09.3): make a world, put a story in it, see how the story stands to it, merge a
 // timeline back; and the city and its people's plans as the story has them. Authorization is in the use cases.
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { Id, JoinWorld, LeaveWorld, MergeWorld, NewWorld, PauseWorld, type WorldSummary } from '@cn2/contracts';
-import { createWorld, leaveWorld, listWorlds, mergeTimeline, pauseWorld, previewMerge, readCity, readPlans, setWorld, storyWorld, worldAt, type WorldRecord, type WorldResult } from '@cn2/application';
+import { Id, JoinWorld, LeaveWorld, MergeWorld, NewWorld, PauseWorld, SkipAhead, type WorldSummary } from '@cn2/contracts';
+import { createWorld, leaveWorld, listWorlds, mergeTimeline, pauseWorld, previewMerge, readCity, readPlans, readSkip, setWorld, startSkip, stopSkip, storyWorld, worldAt, type WorldRecord, type WorldResult } from '@cn2/application';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{ wake: () => void }>;
@@ -77,6 +77,31 @@ export function worldRoutes(app: FastifyInstance, k: Kit): void {
         if (!known(req.params.id)) return fail(reply, 'not-found', NONE);
         const body = MergeWorld.safeParse(req.body);
         return body.success ? answer(reply, mergeTimeline(ctx, p, req.params.id, body.data), () => storyWorld(ctx, p, req.params.id)) : fail(reply, 'malformed', MALFORMED);
+    });
+
+    // Skip ahead (P09.4): the worker moves the clock step by step; the story can be read, and the skip stopped, meanwhile.
+    app.get<P>('/api/v2/stories/:id/skip', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const r = known(req.params.id) ? readSkip(ctx, p, req.params.id) : null;
+        return r ?? fail(reply, 'not-found', NONE);
+    });
+    app.post<P>('/api/v2/stories/:id/skip', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!known(req.params.id)) return fail(reply, 'not-found', NONE);
+        const body = SkipAhead.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'Say either how many minutes to skip, or until when.');
+        const { minutes, to, ...cmd } = body.data, r = startSkip(ctx, p, req.params.id, { ...cmd, until: to ?? minutes! });
+        if (r.kind === 'busy') return fail(reply, 'busy', 'A reply is being written. Try again when it is done.', true);
+        if (r.kind === 'conflict') return fail(reply, 'conflict', 'That command id was used for something else.');
+        return r.kind === 'ok' ? answer(reply, r, () => reply.code(202).send(readSkip(ctx, p, req.params.id))) : answer(reply, r, () => null);
+    });
+    app.post<P>('/api/v2/stories/:id/skip/stop', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!known(req.params.id)) return fail(reply, 'not-found', NONE);
+        return answer(reply, stopSkip(ctx, p, req.params.id), () => readSkip(ctx, p, req.params.id));
     });
 
     app.get<P>('/api/v2/stories/:id/city', async (req, reply) => {

@@ -31,3 +31,7 @@ Fail on any lost acknowledged change, unauthorized disclosure, duplicate committ
 Keep an immutable result per SHA with command, status, duration, environment, seed, fixture digest, counts, exclusions, expected and observed values, trace path and rollback. Mark pass, fail, blocked or unmeasured. A blocked mandatory check prevents that release claim. Report branch coverage by module, mutation results on critical reducers and missed user journeys. Require tests for behavior changes. Do not reuse a green aggregate as proof of privacy, mobile readiness or load tolerance.
 
 Use the P17 reviewer packet independently of the implementer's report. The owner approves exceptions to product scope. Privacy and unrecoverable data loss cannot be averaged away.
+
+## As built (P09.4)
+
+Moving time is tested by comparing whole states, not chosen fields: `packages/modules/test/segments.test.ts` runs what every module's examples leave behind through one jump, days, seven-hour steps and uneven steps. A module that stores when it last looked must be added to `LOOKED` there **and** to the list in docs/WORLD-SIMULATION.md, with why it does not matter; anything else that differs is a bug. `apps/server/test/skip.test.ts` stops the worker in the middle of a skip and compares the end with one that ran through.

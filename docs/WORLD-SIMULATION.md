@@ -53,3 +53,22 @@ A campaign behind world time sees only facts appropriate to its selected horizon
 **Stopping.** `POST /worlds/{id}/pause` stops all exchange in a world. Resuming has every shared story look again at its history since it joined. Which rows a story has published and taken is worked out from the two histories, so this repeats nothing: it is also how a world is replayed after a fault.
 
 **Limits.** Only the account that made a world can use it, and only for stories it owns; sharing a world between accounts waits for sharing stories between accounts. A site that closes stays listed until the event that listed it is undone.
+
+## As built (P09.4): what a jump keeps, and skipping ahead
+
+**What a jump keeps.** However the clock is moved (one long jump, days, hours, uneven steps), these end the same: what came due, when and how it ended; money, bills, debts and interest dates; who has what, who owns it and where it was set down; goals, plans, asks and texts; people's tiers and how long they were away; the city's weeks, moves and closures; every other module's state. `packages/modules/test/segments.test.ts` checks it for what every module's examples leave behind, over twelve days, and for a full story over three months.
+
+What may differ, all of it about when the engine looked and not about what is so:
+
+- the queue's bookmark (`through`), and when something held too long was set down (`movedAt`);
+- the order ledger lines were written in (each has its own date);
+- where someone stands between their doings, and interest on a balance before a purchase inside the same long jump (docs/CHARACTER-AUTONOMY.md, "The longitudinal test");
+- what arrives from other stories of the world, and what the engine does after a turn (the campaign's rules, chance meetings, cameras, the page's autopilot): these happen where the clock stops. Skipping ahead therefore stops every day.
+
+A life of the city that nobody dated begins six weeks before the time the clock first moves from, however far it goes.
+
+**Skipping ahead** (`packages/application/src/skip.ts`, `POST /stories/{id}/skip`). A durable job, a year at most, one at a time in a timeline. Each step is one event (`work: 'skip'`): the clock, what came due, and the engine's passes as after a turn; then the story and its world catch up. A step ends a day on, at the end of the skip, or when something published in the world happens, whichever is first, so news arrives at its own time. The next step is taken from where the clock stands, so a server that stopped goes on from there and repeats nothing. It waits for turns still to be read and for a reply being written, and ends when a person changes the story, another timeline is made the current one, or someone stops it; what it did stays. To go back to before it, fork at `before`. A page from before a skip is out of date.
+
+**Many residents at once.** `resident.many` (owner or engine) brings up to 20,000 people in one operation, each as `resident.add` would. Costs are in docs/PERFORMANCE-REQUIREMENTS.md.
+
+Not built: the least a fan page needs during a skip when its autopilot is off (accept, deliver, pay, film) comes with its screen (P10.2).

@@ -167,7 +167,7 @@ Every legacy operation family has a differential fixture (50 families, 263 of 26
 - queue 1.0.0: what is due in the world. A module asks for something to come up at a story time (`queue.add`) and acts on it when the queue says so (a hook on `queue.due`); it then says how it ended if it was not simply done (`queue.settle`). The queue writes nothing but its own notes, so any module may use it without a dependency cycle: depend on `queue`, never the other way round. Give a key when the same thing must never come up twice; pass `cause` when one thing leads to another, so something that only causes itself is stopped.
 - tier 1.0.0: how closely each person is followed (active, important, recurring, background, population, dormant). It writes only its own notes. Ask `tier.of(id)` with either record of a person; `tier.subject(id)` is the one id they are kept under.
 - hours 1.1.0: closures (`hours.close`, `hours.reopen`; `hours.closures` for the city). `hours.status` already honours them, so a module that reads the status needs no change. `hours.openAt` answers only open or not.
-- resident 1.1.0: `resident.homes` moves many people at once; `crowd` counts nobody twice; `routineAt`.
+- resident 1.1.0: `resident.homes` moves many people at once; `resident.many` brings a town in one operation (P09.4; a module that follows `resident.set` also needs a hook on `resident.joined`); `crowd` counts nobody twice; `routineAt`.
 - city 1.1.0: the city's weekly life (`city.week`, by the engine). Checked against the legacy engine as parity family `citylife`, which runs the P09 bundle (`"bundle": "P09"`).
 
 ## As built (P09.2)

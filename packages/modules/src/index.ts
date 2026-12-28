@@ -117,3 +117,4 @@ export function worldView(state: State): WorldView {
 }
 export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';
 export { PUBLIC_KINDS, publicParts, serviceListings, type Ask, type PublicPart } from './public.ts';
+export { addMinutes, diffMinutes, stamp as timeOf } from './when.ts';

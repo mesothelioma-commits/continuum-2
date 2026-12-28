@@ -23,3 +23,20 @@ Use the target self-hosted machine or a documented replica. Record CPU, memory, 
 Test 100, 1k, 5k, 10k and 25k histories, two-character and dense campaigns, five concurrent players, unrelated stories, a shared world and bulk population. Compare semantic state and review queues after each optimization. Measure activated residents separately from stored residents. Profile database indexes, projection invalidation, due-event scans, bulk insertion, hot caches and serialization before adding workers. Recheck web-worker clone overhead. Use a bounded work pool and per-story fairness under pressure.
 
 Record AI calls, usage, measured latency, quality delta and failures by purpose. Improve context relevance and parallel execution before sacrificing content. Do not impose a universal call quota or use lower quality as a silent fallback. Measure operating cost for operator visibility and later evidence-based optimization.
+
+## Measured: residents and time (P09.4)
+
+`node tools/p09/population.ts --legacy ../continuum-next-reference --runs 30`: the same made-up city in both engines, alternately, each in a process of its own; 30 single hours, then a day and a week. AMD Ryzen 5 5500, 32 GB, Node 24.24.0, the owner's PC with other programs open; not the server. Samples: `evidence/P09/P09.4-population.json`.
+
+| Residents | Engine | Add them | 1 hour, median | 1 hour, p95 | 1 day | 1 week |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | v2 | 6.4 ms | 0.3 ms | 0.8 ms | 0.3 ms | 0.9 ms |
+| 100 | v1 | 3.1 ms | 1.0 ms | 1.6 ms | 0.8 ms | 1.5 ms |
+| 1,000 | v2 | 21 ms | 1.0 ms | 1.7 ms | 0.7 ms | 5.7 ms |
+| 1,000 | v1 | 124 ms | 3.1 ms | 4.3 ms | 2.7 ms | 14 ms |
+| 10,000 | v2 | 120 ms | 10 ms | 13 ms | 9.7 ms | 134 ms |
+| 10,000 | v1 | 15.1 s | 40 ms | 51 ms | 38 ms | 778 ms |
+
+At 10,000 the hour's p95 is 74% lower than v1's, and adding them all at once (`resident.many`) takes under 1% of v1's time: the target of 30% is met for both. v1 can only add one at a time. **Adding them one at a time is slower in v2**: 1,000 in 0.16 s (v1 0.12 s), 10,000 in 32 s (v1 15 s), so whatever brings a town must use `resident.many`.
+
+Skipping ahead (`node tools/p09/skip.ts`): a year with 1,000 residents takes 6.8 s; a step holds up other requests for 17 ms at the median, 30 ms at p95, 63 ms at most. 90 days with 10,000 residents: 11.1 s; 87, 285 and 1,064 ms. The last is over the 250 ms wanted for an independent read; stories of that size need the snapshot of a large state to be cheaper (P16).

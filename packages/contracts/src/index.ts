@@ -210,4 +210,8 @@ export const JoinWorld = z.strictObject({
 });
 export const LeaveWorld = z.strictObject({ takeBack: z.boolean().default(false) });
 export const MergeWorld = z.strictObject({ expectedHead: Head, revision: Revision, settle: z.record(z.string().max(400), z.enum(['mine', 'theirs'])).default({}) });
+/** Skip ahead (P09.4): by so many minutes, or to a time in the story. A year at most. */
+export const SkipAhead = z.strictObject({ commandId: Id, expectedHead: Head, minutes: z.number().int().min(1).max(525_600).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional() })
+    .refine(x => (x.minutes === undefined) !== (x.to === undefined), 'Say either how many minutes, or until when.');
+export type SkipView = { id: string; state: 'waiting' | 'running' | 'done' | 'stopped'; from: string; to: string; now: string; why: string | null; /** The head it started from: a fork made there goes back to before it. */ before: string };
 export type WorldSummary = { id: string; name: string; revision: number; paused: boolean; createdAt: string };

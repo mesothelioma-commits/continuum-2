@@ -277,7 +277,11 @@ const lifeAt = (s: State110, name: string, t: string) => {
     return { away: span('trip'), sick: span('sick') };
 };
 const base = city as unknown as ModuleDef<State110>;
-const tick = { summary: 'The weeks that have begun are lived.', react: (c: { read: Reader }) => (c.read.select<boolean>('city', 'weekDue', c.read, nowOf(c.read)) ? [op('city.week', {})] : []) };
+const tick = { summary: 'The weeks that have begun are lived.', react: (c: { read: Reader }, d: { minutes?: number }) => {
+    // Where the clock came from, so a life nobody dated begins on the same day however far the first jump goes.
+    const to = nowOf(c.read), from = addMinutes(to, -(d.minutes ?? 0));
+    return c.read.select<boolean>('city', 'weekDue', c.read, to, from) ? [op('city.week', { from })] : [];
+} };
 
 export const city110: ModuleDef<State110> = {
     ...base, version: '1.1.0',
@@ -297,10 +301,10 @@ export const city110: ModuleDef<State110> = {
             },
         },
         'city.week': {
-            summary: 'The weeks of the city\'s life that have begun and were not lived yet, at most two years of them (the engine, when the clock moves).',
-            schema: 1, payload: z.strictObject({}), permissions: ['system'],
-            plan: (c: Ctx110) => {
-                const to = nowOf(c.read), n = nextWeek(c.state, c.read, to);
+            summary: 'The weeks of the city\'s life that have begun and were not lived yet, at most two years of them (the engine, when the clock moves). from: the time it moved from; a life nobody dated begins six weeks before that.',
+            schema: 1, payload: z.strictObject({ from: z.string().max(40).optional() }), permissions: ['system'],
+            plan: (c: Ctx110, p: { from?: string }) => {
+                const to = nowOf(c.read), n = nextWeek(c.state, c.read, p.from ?? to);
                 const w = n && n.week <= to ? live(c.state, c.read, n.life, n.week, to) : null;
                 if (!w) return {};
                 return {
@@ -329,11 +333,11 @@ export const city110: ModuleDef<State110> = {
         /** What has lately happened to someone, newest last. */
         lifeOf: (s, name: string, t: string, days = 42, max = 3) => s.lived.filter(e => e.who?.includes(name) && e.at <= t && minutesFrom(e.at, t) <= days * 1440).slice(-max),
         /** Has a week begun that was not lived? (Read with the reader of whoever asks.) */
-        weekDue: (s, r: Reader, t: string) => { const n = nextWeek(s, r, t); return !!n && n.week <= t; },
+        weekDue: (s, r: Reader, t: string, from = t) => { const n = nextWeek(s, r, from); return !!n && n.week <= t; },
     },
     hooks: [{ on: 'clock.advanced', ...tick }, { on: 'clock.set', ...tick }],
     migration: {
-        summary: 'Up from 1.0.0: the same city; its weeks are lived from the day its life was set to begin (else six weeks before the clock next moves). Down: what the weeks brought is dropped.',
+        summary: 'Up from 1.0.0: the same city; its weeks are lived from the day its life was set to begin (else six weeks before the time the clock next moves from). Down: what the weeks brought is dropped.',
         up: (prev: unknown) => ({ ...structuredClone(prev as State), lived: [], people: {} }),
         down: (cur: unknown) => { const { lived: _l, people: _p, life, ...rest } = structuredClone(cur as State110); if (life) { delete life.world; delete life.through; } return { ...rest, life }; },
     },

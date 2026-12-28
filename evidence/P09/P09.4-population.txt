@@ -1,0 +1,14 @@
+AMD Ryzen 5 5500                               , 32 GB, Node 24.24.0; 30 hours each, first 9:00
+
+| Residents | Engine | Add them | 1 hour, median | 1 hour, p95 | 1 day | 1 week | Replay | State |
+|---|---|---|---|---|---|---|---|---|
+| 100 | v2 | 6.4 ms | 0.3 ms | 0.8 ms | 0.3 ms | 0.9 ms | 3.9 ms | 0.03 MB |
+| 100 | v1 | 3.1 ms | 1.0 ms | 1.6 ms | 0.8 ms | 1.5 ms |  | 0.04 MB |
+| 1000 | v2 | 21 ms | 1.0 ms | 1.7 ms | 0.7 ms | 5.7 ms | 9.0 ms | 0.24 MB |
+| 1000 | v1 | 124 ms | 3.1 ms | 4.3 ms | 2.7 ms | 14 ms |  | 0.26 MB |
+| 10000 | v2 | 120 ms | 10 ms | 13 ms | 9.7 ms | 134 ms | 45 ms | 2.22 MB |
+| 10000 | v1 | 15135 ms | 40 ms | 51 ms | 38 ms | 778 ms |  | 2.38 MB |
+
+real	0m27.487s
+user	0m0.000s
+sys	0m0.030s

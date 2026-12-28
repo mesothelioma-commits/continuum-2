@@ -198,3 +198,18 @@ test('a closure shuts a place whatever its hours say, ends by itself or when it 
     w.do(op('hours.close', { place: 'Workshop' }), op('place.remove', { place: 'Workshop' }));
     assert.deepEqual(w.world['hours'], { hours: {}, closed: {} });
 });
+
+test('P09.4 a town moves in at once: as if each came alone, whoever lives here stays as they are, and nobody else may bring them', () => {
+    const people = [{ name: 'Ada Birch', age: 30, inWorld: true, ties: [{ to: 'Sam Reed', text: 'aunt' }] }, { name: 'Bo Crane', job: 'baker' }, { name: ' bo crane ' }, { name: 'Cy Dale' }];
+    const base = () => new W().do(op('actor.create', { name: 'Sam Reed' }), op('resident.add', { name: 'Cy Dale', job: 'pilot' })), names = (w: W) => w.ask<Array<{ name: string; job?: string }>>('resident', 'all').map(r => ({ ...r, id: '' }));
+    const many = base().do(op('resident.many', { people })), one = base().do(...[people[0]!, people[1]!].map(x => op('resident.add', x)));
+    assert.deepEqual(names(many), names(one));
+    assert.equal(names(many).find(r => r.name === 'Cy Dale')!.job, 'pilot');
+    const tiers = (w: W) => Object.values((w.world['tier'] as { people: Record<string, object> }).people).map(x => JSON.stringify(x)).sort();
+    assert.deepEqual(tiers(many), tiers(one), 'someone with a tie to the cast is followed');
+    const n = many.events.length;
+    many.do(op('resident.many', { people })); assert.equal(many.events.length, n, 'a second time changes nothing');
+    for (const role of ['model', 'player', 'viewer'] as const) assert.equal(many.try([op('resident.many', { people: [{ name: 'Di Elm' }] })], role).ok, false, role);
+    const bad = many.try([op('resident.many', { people: [{ name: 'Di Elm' }, { name: '  ' }] })]);
+    assert.ok(!bad.ok && bad.errors[0]!.field === 'payload.people.1.name'); assert.equal(names(many).length, 3, 'all or none');
+});

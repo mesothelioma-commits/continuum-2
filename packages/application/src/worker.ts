@@ -11,8 +11,8 @@ export type WorkResult = 'idle' | 'completed' | 'failed' | 'deferred' | 'lost';
 
 export class LeaseLost extends Error {}
 
-/** Kinds whose effect is safe to repeat: their only result is a derivation keyed by the job. */
-export const IDEMPOTENT_KINDS = ['turn-note'] as const;
+/** Kinds safe to run again: their only result is a derivation keyed by the job, or (a skip) each step is taken from where the story's clock stands and commits once. */
+export const IDEMPOTENT_KINDS = ['turn-note', 'skip'] as const;
 
 export const handlers: Record<string, Handler> = {
     /**

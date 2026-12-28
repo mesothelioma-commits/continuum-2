@@ -33,6 +33,9 @@ type State = z.infer<typeof State>;
 type Ctx = PlanCtx<State>;
 const nowOf = (r: Reader) => r.select<string>('clock', 'at');
 const norm = (t: string) => t.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
+/** A record's name as it is compared; worked out once for each record (records never change in place). */
+const keys = new WeakMap<object, string>();
+const keyOf = (r: { name: string }): string => { let k = keys.get(r); if (k === undefined) keys.set(r, k = norm(r.name)); return k; };
 
 // ---------- the population ----------
 const FIRST = ['Avery', 'Blake', 'Casey', 'Dana', 'Eden', 'Finley', 'Gray', 'Harper', 'Indy', 'Jules', 'Kai', 'Lane', 'Morgan', 'Noel', 'Oakley', 'Parker',
@@ -53,7 +56,7 @@ export function stranger(pop: { seed: string }, n: number) {
 /** By id, full name, or a first name only one resident has ("Nina"). */
 function residentOf(s: State, ref: string): Resident | { refuse: Refusal } {
     const key = norm(ref), all = Object.values(s.residents);
-    const hit = s.residents[ref] ?? all.find(r => norm(r.name) === key);
+    const hit = s.residents[ref] ?? all.find(r => keyOf(r) === key);
     if (hit) return hit;
     const first = all.filter(r => r.name.split(' ')[0]!.toLowerCase() === key);
     return first.length === 1 ? first[0]! : no('payload.resident', `Unknown resident "${ref}"`, 'not_found');
@@ -128,7 +131,8 @@ export const resident: ModuleDef<State> = {
             plan: (c: Ctx, p: Fields & { name: string; inWorld?: boolean }) => {
                 const name = p.name.trim().slice(0, 80);
                 if (!name) return no('payload.name', 'name is required');
-                if (Object.values(c.state.residents).some(r => norm(r.name) === norm(name))) return no('payload.name', `Resident "${name}" already exists`);
+                const key = norm(name);
+                if (Object.values(c.state.residents).some(r => keyOf(r) === key)) return no('payload.name', `Resident "${name}" already exists`);
                 const rec = setFields(c.read, blank(c.newId(), name, nowOf(c.read)), p);
                 if ('refuse' in rec) return rec;
                 if (p.inWorld) rec.inWorld = true;
@@ -242,10 +246,29 @@ export const resident: ModuleDef<State> = {
 // the population counts nobody twice: whoever has been met is a named resident and no longer one of the crowd.
 const Homes = z.strictObject({ moves: z.array(z.strictObject({ resident: z.string().min(1), home: z.string().min(1) })).min(1).max(20_000) });
 type Homes = z.infer<typeof Homes>;
+/** How many people one operation may bring. */
+export const MANY = 20_000;
+type Newcomer = Fields & { name: string; inWorld?: boolean };
 export const resident110: ModuleDef<State> = {
     ...resident, version: '1.1.0',
     commands: {
         ...resident.commands,
+        'resident.many': {
+            summary: 'A town\'s people, all at once: each as resident.add takes them. Someone who lives here already is left as they are.',
+            schema: 1, payload: z.strictObject({ people: z.array(z.strictObject({ name: z.string().max(400), inWorld: z.boolean().optional(), ...FieldsIn })).min(1).max(MANY) }), permissions: ['owner', 'system'],
+            plan: (c: Ctx, p: { people: Newcomer[] }) => {
+                const have = new Set(Object.values(c.state.residents).map(keyOf)), now = nowOf(c.read), people: Resident[] = [];
+                for (const [i, x] of p.people.entries()) {
+                    const name = x.name.trim().slice(0, 80), key = norm(name);
+                    if (!name) return no(`payload.people.${i}.name`, 'name is required');
+                    if (have.has(key)) continue;
+                    const rec = setFields(c.read, blank(c.newId(), name, now), x);
+                    if ('refuse' in rec) return rec;
+                    have.add(key); people.push(x.inWorld ? { ...rec, inWorld: true } : rec);
+                }
+                return people.length ? { events: [{ type: 'resident.joined', data: { people } }] } : {};
+            },
+        },
         'resident.homes': {
             summary: 'People moved house in the city\'s own life. Someone or somewhere no longer there is left out.',
             schema: 1, payload: Homes, permissions: ['system'],
@@ -257,6 +280,11 @@ export const resident110: ModuleDef<State> = {
     },
     events: {
         ...resident.events,
+        'resident.joined': {
+            summary: 'Many residents\' records are as given.', data: z.strictObject({ people: z.array(Resident).min(1).max(MANY) }),
+            reduce: (s, d: { people: Resident[] }) => { const residents = { ...s.residents }; for (const r of d.people) residents[r.id] = r; return { ...s, residents }; },
+            affected: (d: { people: Resident[] }) => d.people.map(r => r.id),
+        },
         'resident.moved': {
             summary: 'Residents live somewhere else now.', data: Homes,
             reduce: (s, d: Homes) => { const residents = { ...s.residents }; for (const m of d.moves) if (residents[m.resident]) residents[m.resident] = { ...residents[m.resident]!, home: m.home }; return { ...s, residents }; },
@@ -271,7 +299,7 @@ export const resident110: ModuleDef<State> = {
         routineAt: (s, id: string, t: string) => slotAt(s.residents[id]?.routine ?? [], t),
     },
     migration: { summary: 'Up from 1.0.0: the same people. Down: the same people.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
-    examples: [...resident.examples, { name: 'only the city moves people house', ops: [op('resident.homes', { moves: [{ resident: 'x1', home: 'x2' }] })], expect: 'forbidden' }],
+    examples: [...resident.examples, { name: 'a street moves in', ops: [op('resident.many', { people: [{ name: 'Nina Hale', job: 'baker' }, { name: 'Tomas Reed' }] })], expect: 'ok' }, { name: 'a town is brought by its world', role: 'model', ops: [op('resident.many', { people: [{ name: 'Nina Hale' }] })], expect: 'forbidden' }, { name: 'only the city moves people house', ops: [op('resident.homes', { moves: [{ resident: 'x1', home: 'x2' }] })], expect: 'forbidden' }],
 };
 /** The routine slot in force at t (a slot past midnight belongs to the day it began, and to the small hours after). */
 function slotAt(routine: Resident['routine'], t: string) {

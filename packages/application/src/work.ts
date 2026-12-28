@@ -9,6 +9,7 @@ import type { Publish } from './change.ts';
 import type { Background, Director, Finding } from './director.ts';
 import type { Derivation } from './ports.ts';
 import { sceneAt, type NoteBody } from './scene.ts';
+import { skipHandler } from './skip.ts';
 import { stateAt } from './state.ts';
 import { commitWork, firstUnread, later, readTurns, trackHandler, whenIdle } from './tracking.ts';
 import { reviewsOf, type WorkPayload } from './turns.ts';
@@ -79,4 +80,4 @@ export function workHandler(director: Director, publish: Publish): Handler {
 }
 
 /** The worker's handlers for a server with a Director. */
-export const directorHandlers = (director: Director, publish: Publish): Record<string, Handler> => ({ track: trackHandler(director, publish), work: workHandler(director, publish) });
+export const directorHandlers = (director: Director, publish: Publish): Record<string, Handler> => ({ track: trackHandler(director, publish), work: workHandler(director, publish), skip: skipHandler(publish) });

@@ -590,6 +590,157 @@
       }
     },
     {
+      "name": "a street moves in",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "resident.many",
+          "schema": 1,
+          "payload": {
+            "people": [
+              {
+                "name": "Nina Hale",
+                "job": "baker"
+              },
+              {
+                "name": "Tomas Reed"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "resident.joined",
+            "data": {
+              "people": [
+                {
+                  "id": "resident-1",
+                  "name": "Nina Hale",
+                  "age": null,
+                  "about": "",
+                  "look": "",
+                  "manner": "",
+                  "job": "baker",
+                  "home": null,
+                  "work": null,
+                  "routine": [],
+                  "ties": [],
+                  "notes": [],
+                  "at": "2026-01-01T09:00:00"
+                },
+                {
+                  "id": "resident-2",
+                  "name": "Tomas Reed",
+                  "age": null,
+                  "about": "",
+                  "look": "",
+                  "manner": "",
+                  "job": "",
+                  "home": null,
+                  "work": null,
+                  "routine": [],
+                  "ties": [],
+                  "notes": [],
+                  "at": "2026-01-01T09:00:00"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "resident-1",
+          "resident-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "resident": {
+            "residents": {
+              "resident-1": {
+                "id": "resident-1",
+                "name": "Nina Hale",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "baker",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              },
+              "resident-2": {
+                "id": "resident-2",
+                "name": "Tomas Reed",
+                "age": null,
+                "about": "",
+                "look": "",
+                "manner": "",
+                "job": "",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "population": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a town is brought by its world",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "resident.many",
+          "schema": 1,
+          "payload": {
+            "people": [
+              {
+                "name": "Nina Hale"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
       "name": "only the city moves people house",
       "role": "owner",
       "setup": [],

@@ -84,6 +84,9 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/world/merge | | What bringing an alternate timeline back would do, with every conflict |
 | POST /stories/{id}/world/merge | `expectedHead`, `revision`, `settle` (what it is about: mine or theirs) | Merges exactly as previewed; 409 if the story or the world moved, 422 naming what is not settled |
 | GET /stories/{id}/city | | What is public in town in this story: happenings, news, closures, calendar, claims |
+| GET /stories/{id}/skip | | The latest skip ahead on this timeline: waiting, running, done or stopped and why, from, to, where the clock is, and the head before it. `skip` is null if there was none |
+| POST /stories/{id}/skip | commandId, expectedHead, minutes or to | Asks for a skip ahead of at most a year (202); the same command asks once. 422: a viewer, no clock, not later, one already going; 412: out of date; 409: a reply being written |
+| POST /stories/{id}/skip/stop | | Stops it where it is; what it did stays |
 | GET /stories/{id}/plans | | Each person's goals with their options and why not, what was asked, what clashes. Owner only (422 to players) |
 
 Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).

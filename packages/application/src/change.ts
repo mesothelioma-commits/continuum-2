@@ -120,3 +120,19 @@ export function planAtHead(p: Ports, branchId: string, ops: unknown, role: Role)
     return held ? { ok: false as const, errors: [{ code: 'refused' as const, index: 0, field: 'payload.resource', message: held }] } : r;
 }
 
+/**
+ * The head a turn is sent against. A page that saw everything but the engine's own work since (memories, lives away
+ * from the scene, a reply read for changes) is not out of date: no word it shows has changed, and a player who
+ * answers quickly must not lose their turn to it. Any other change in between still makes it stale, and so
+ * does a skip ahead: the engine moved the clock, but days have gone by that the page does not show.
+ */
+export function afterWork(p: Ports, storyId: string, h: ReturnType<typeof parseHead>): ReturnType<typeof parseHead> {
+    const b = p.history.currentBranch(storyId);
+    if (!h || h.branchId !== b.id || h.seq >= b.head) return h;
+    const since = p.history.events(b.id).filter(e => e.seq > h.seq);
+    return since.every(e => engineWork(e.body) && !(e.body.type === 'module' && e.body.work === SKIP)) ? { ...h, seq: b.head } : h;
+}
+/** The engine's own work: it changes no word a person wrote and answers to no one's command. */
+export const engineWork = (b: EventBody): boolean => ((b.type === 'module' || b.type === 'event.undone') && b.work !== undefined) || (b.type === 'event.corrected' && b.revision !== undefined);
+/** `work` of the steps of a skip ahead. */
+export const SKIP = 'skip';

@@ -47,10 +47,10 @@ const models = gateway({ store: store.models, secrets, newId: randomUUID });
 const writer = director({ models, catalog: CATALOG }), hub = createHub();
 
 // The worker runs inside the server for now (one process, one writer): it wakes after each turn and every few seconds.
-// Two lines of work, so that reading a reply never waits behind the world's own business.
+// Three lines of work, so that reading a reply never waits behind the world's own business, nor a skip ahead behind either.
 const workerStop = new AbortController();
-const { work, ...reading } = directorHandlers(writer, hub.publish);
-const lines = [{ busy: false, handlers: { ...handlers, ...reading } }, { busy: false, handlers: { work: work! } }];
+const { work, skip, ...reading } = directorHandlers(writer, hub.publish);
+const lines = [{ busy: false, handlers: { ...handlers, ...reading } }, { busy: false, handlers: { work: work! } }, { busy: false, handlers: { skip: skip! } }];
 async function drain(line: (typeof lines)[number]) {
     if (line.busy || workerStop.signal.aborted) return;
     line.busy = true;
