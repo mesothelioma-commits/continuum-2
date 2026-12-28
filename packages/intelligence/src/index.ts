@@ -30,3 +30,10 @@ export function mockProvider(opts: MockOptions = {}): Provider {
         },
     };
 }
+
+// Memory and knowledge (P07): records rebuilt from history, a viewer's view, retrieval, cited summaries, context.
+export { asItStands, buildRecords, cite, hash64, staleCitations, type Audience, type Channel, type Citation, type MemoryRecord, type Receipt, type RecordStore, type Revocation, type Scope, type Status } from './memory/records.ts';
+export { mayShow, visibleTo, type Viewer, type Visible } from './memory/view.ts';
+export { localEmbedder, retrieve, words, type Embedder, type Hit, type Options, type Query, type Retrieval } from './memory/retrieve.ts';
+export { SummaryCache, consolidate, consolidationPrompt, intersect, type Revoked, type Sentence, type Summary } from './memory/consolidate.ts';
+export { memoryContext, type Line, type MemoryContext } from './memory/context.ts';
