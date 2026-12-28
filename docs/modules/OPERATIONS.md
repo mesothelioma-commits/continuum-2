@@ -701,6 +701,36 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - onto Sam → ok
 - no such profile → not_found
 
+## game 1.0.0
+
+Hands dealt with the table's button, fixed before the story tells them, and the tally of hands won tonight.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: last
+- Selectors: last, tally
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `game.hand` | 1 | owner, player, system | A hand the button dealt: the game (draw, holdem, high-card, dice), what happened, who won, and the stake. |
+
+- `game.hand` payload: `{"type":"object","properties":{"game":{"type":"string","maxLength":40},"summary":{"type":"string","maxLength":4000},"winners":{"anyOf":[{"type":"string","minLength":1,"maxLength":120},{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"stake":{"type":"string","maxLength":4000}},"required":["game","summary"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `game.dealt` | A hand was dealt (fresh: it starts a new evening's tally). |
+
+- `game.dealt` data: `{"type":"object","properties":{"hand":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"game":{"type":"string","enum":["draw","holdem","high-card","dice"]},"summary":{"type":"string","minLength":1,"maxLength":600},"winners":{"maxItems":12,"type":"array","items":{"type":"string"}},"stake":{"type":"string","maxLength":120}},"required":["at","game","summary","winners","stake"],"additionalProperties":false},"fresh":{"type":"boolean"}},"required":["hand","fresh"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin wins a hand of high card → ok
+- the story does not deal → forbidden
+- no such game → refused
+
 ## gear 1.0.0
 
 What a kind of thing has and how it wears: stats such as fuel, parts that wear by miles, hours, uses or days, failures, fuelling up and repairs.
@@ -762,6 +792,53 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - the hatchback is scrapped → ok
 - only the engine drops gear → forbidden
 - only the engine ages gear → forbidden
+
+## habit 1.0.0
+
+What people do most weeks, and when they did it; a time skip counts as ordinary life.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
+- Works with: scene ^1.0.0, skill ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: habits
+- Selectors: state, all, count
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `habit.set` | 1 | owner, player, system | A habit: who, what, times a week (0–21), when in words, where, private, its usual days (1 = Monday … 7 = Sunday) and hours (from–to, 0–24). remove: true takes it out. By the campaign or by hand. |
+| `habit.done` | 1 | owner, player, system, model | Someone did their habit now (once an hour at most). |
+| `habit.count` | 1 | system | A skilled job counts toward the doer's habits it names, unless counted within the hour (the engine, after a try). |
+| `habit.skip` | 1 | system | A time skip passed (the engine, when the clock moves an hour or more): habits whose hours fell inside it, on their days, happened. |
+
+- `habit.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","maxLength":200},"id":{"type":"string","maxLength":80},"remove":{"type":"boolean"},"perWeek":{"type":["number","null"]},"when":{"type":"string","maxLength":400},"place":{"type":"string","minLength":1,"maxLength":120},"private":{"type":"boolean"},"days":{"maxItems":20,"type":"array","items":{"type":"number"}},"hours":{"type":"object","properties":{"from":{"type":"number"},"to":{"type":"number"}},"required":["from","to"],"additionalProperties":false}},"required":["who","what"],"additionalProperties":false}`
+- `habit.done` payload: `{"type":"object","properties":{"habit":{"type":"string","minLength":1,"maxLength":200}},"required":["habit"],"additionalProperties":false}`
+- `habit.count` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1},"words":{"minItems":1,"maxItems":6,"type":"array","items":{"type":"string","maxLength":60}}},"required":["who","words"],"additionalProperties":false}`
+- `habit.skip` payload: `{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"away":{"type":"boolean"}},"required":["from","to","away"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `habit.set` | A habit is as given. |
+| `habit.removed` | A habit was taken out. |
+| `habit.logged` | A habit was done at these times. |
+
+- `habit.set` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"what":{"type":"string","minLength":1,"maxLength":200},"perWeek":{"anyOf":[{"type":"integer","minimum":0,"maximum":21},{"type":"null"}]},"when":{"type":"string","maxLength":80},"place":{"type":["string","null"]},"private":{"type":"boolean"},"days":{"maxItems":7,"type":"array","items":{"type":"integer","minimum":1,"maximum":7}},"hours":{"type":"object","properties":{"from":{"type":"number","minimum":0,"maximum":24},"to":{"type":"number","minimum":0,"maximum":24}},"required":["from","to"],"additionalProperties":false}},"required":["id","who","what","perWeek","when","place","private"],"additionalProperties":false}`
+- `habit.removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `habit.logged` data: `{"type":"object","properties":{"id":{"type":"string"},"at":{"minItems":1,"type":"array","items":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}}},"required":["id","at"],"additionalProperties":false}`
+
+- Hook on `skill.tried`: A skilled job counts toward the habits it names.
+- Hook on `clock.advanced`: A time skip is ordinary life.
+- Hook on `clock.set`: A time skip is ordinary life.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin runs three mornings a week → ok
+- not the story's to set → forbidden
+- Robin went running → ok
+- counted once an hour → refused
+- only the engine counts a job → forbidden
+- only the engine skips time → forbidden
 
 ## item 1.0.0
 
@@ -1288,6 +1365,35 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - interest has its limits → invalid
 - only rules post lines → forbidden
 - only the engine runs time → forbidden
+
+## notes 1.0.0
+
+The player's own notes for this story.
+
+- Engine: ^1.0.0
+- Requires: none
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: text
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `notes.set` | 1 | owner, player, system | The notes, as given (longer than 4000 characters is cut; "" clears them). |
+
+- `notes.set` payload: `{"type":"object","properties":{"text":{"type":"string","maxLength":100000}},"required":["text"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `notes.changed` | The notes are now as given. |
+
+- `notes.changed` data: `{"type":"object","properties":{"text":{"type":"string","maxLength":4000}},"required":["text"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a note to self → ok
+- not the story's to write → forbidden
 
 ## order 1.0.0
 
@@ -1975,6 +2081,61 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - their first kiss → ok
 - taken back out → ok
 
+## rules 1.0.0
+
+A campaign's rules: when a condition holds, do something once; while it holds, tell the story something. And when someone cannot give a sober yes.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
+- Works with: person >=1.0.0, scene >=1.0.0, posture >=1.0.0, item >=1.0.0, clothing >=1.0.0, schedule >=1.0.0, calendar >=1.0.0, timer >=1.0.0, awaiting >=1.0.0, environment >=1.0.0, knowledge >=1.0.0, memory >=1.0.0, privacy >=1.0.0, relation >=1.0.0, text >=1.0.0, meter >=1.0.0, mark >=1.0.0, cycle >=1.0.0, fluid >=1.0.0, physique >=1.0.0, touch >=1.0.0, bed >=1.0.0, substance >=1.0.0, love >=1.0.0, consent >=1.0.0, money >=1.0.0, work >=1.0.0, prices >=1.0.0, order >=1.0.0, business >=1.0.0, gear >=1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `rules.load` | 1 | owner, system | The campaign's rules, capacity condition (none if not given) and happenings (when it is loaded or changed; they replace what was there). A rule switched off by hand stays off. |
+| `rules.enable` | 1 | owner, player, system | Switch a rule on or off. By hand only. |
+| `rules.capacity` | 1 | owner, system | When someone cannot give a sober yes (a condition, checked for the person answering); without one, never. From the campaign or by hand. |
+| `rules.run` | 1 | system | Check one rule now (the engine, after each turn, rule by rule): where its condition has just turned true, its operations run. |
+| `rules.happen` | 1 | owner, player, system, model | A happening the campaign defines (by its id or label), with its fields (who: a person). From the story, one with a cooldown is refused if it happened that recently. |
+| `rules.failed` | 1 | system | A rule's operations were refused (the engine): it is logged, and stays as it was. |
+
+- `rules.load` payload: `{"type":"object","properties":{"rules":{"maxItems":200,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,63}$"},"title":{"type":"string","maxLength":120},"when":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},"then":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"note":{"type":"string","maxLength":600},"closing":{"type":"string","maxLength":240},"repeat":{"type":"boolean"},"enabled":{"type":"boolean"}},"required":["id","when"],"additionalProperties":false}},"capacity":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},"happenings":{"maxItems":100,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,40}$"},"label":{"type":"string","maxLength":80},"describe":{"type":"string","minLength":1,"maxLength":300},"ops":{"minItems":1,"maxItems":30,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"params":{"maxItems":12,"type":"array","items":{"type":"string","pattern":"^[a-z][a-zA-Z0-9]{0,23}$"}},"cooldown":{"type":"number","minimum":0,"maximum":10080}},"required":["id","describe","ops"],"additionalProperties":false}}},"required":["rules"],"additionalProperties":false}`
+- `rules.enable` payload: `{"type":"object","properties":{"rule":{"type":"string","minLength":1},"enabled":{"type":"boolean"}},"required":["rule"],"additionalProperties":false}`
+- `rules.capacity` payload: `{"type":"object","properties":{"when":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}},"additionalProperties":false}`
+- `rules.run` payload: `{"type":"object","properties":{"rule":{"type":"string","minLength":1}},"required":["rule"],"additionalProperties":false}`
+- `rules.happen` payload: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":80},"params":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":["string","number"]}}},"required":["id"],"additionalProperties":false}`
+- `rules.failed` payload: `{"type":"object","properties":{"rule":{"type":"string","minLength":1},"errors":{"minItems":1,"maxItems":20,"type":"array","items":{"type":"string","maxLength":300}}},"required":["rule","errors"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `rules.loaded` | The campaign's rules and happenings are as given. |
+| `rules.happened` | A happening happened (for its cooldown). |
+| `rules.enabled` | A rule is on or off. |
+| `rules.capacitySet` | When someone cannot give a sober yes. |
+| `rules.checked` | Which rules hold now, and which fired. |
+
+- `rules.loaded` data: `{"type":"object","properties":{"rules":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,63}$"},"title":{"type":"string","maxLength":120},"when":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},"then":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"note":{"type":"string","maxLength":600},"closing":{"type":"string","maxLength":240},"repeat":{"type":"boolean"},"enabled":{"type":"boolean"}},"required":["id","when"],"additionalProperties":false}},"capacity":{"anyOf":[{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},{"type":"null"}]},"happenings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,40}$"},"label":{"type":"string","maxLength":80},"describe":{"type":"string","minLength":1,"maxLength":300},"ops":{"minItems":1,"maxItems":30,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"params":{"maxItems":12,"type":"array","items":{"type":"string","pattern":"^[a-z][a-zA-Z0-9]{0,23}$"}},"cooldown":{"type":"number","minimum":0,"maximum":10080}},"required":["id","describe","ops"],"additionalProperties":false}}},"required":["rules","capacity","happenings"],"additionalProperties":false}`
+- `rules.happened` data: `{"type":"object","properties":{"key":{"type":"string"},"at":{"type":"string"}},"required":["key","at"],"additionalProperties":false}`
+- `rules.enabled` data: `{"type":"object","properties":{"rule":{"type":"string"},"enabled":{"type":"boolean"}},"required":["rule","enabled"],"additionalProperties":false}`
+- `rules.capacitySet` data: `{"type":"object","properties":{"when":{"anyOf":[{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},{"type":"null"}]}},"required":["when"],"additionalProperties":false}`
+- `rules.checked` data: `{"type":"object","properties":{"seen":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"anyOf":[{"type":"boolean"},{"type":"string","const":"done"}]}},"fired":{"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"rule":{"type":"string"},"owner":{"type":["string","null"]},"errors":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":300}}},"required":["at","rule","owner","errors"],"additionalProperties":false}}},"required":["seen","fired"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a campaign's rules → ok
+- a rule may only act through the story's own modules → refused
+- switch a rule off by hand → ok
+- no such rule → not_found
+- the story cannot switch rules → forbidden
+- only the engine runs a rule → forbidden
+- only the engine logs a refused rule → forbidden
+- a shower happens → ok
+- a happening needs its fields → refused
+- a sober yes, by hand → ok
+
 ## scene 1.0.0
 
 Where the story is now, what is happening, and who the player's character is. Moving the scene brings along whoever was there with the player.
@@ -2063,6 +2224,56 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - its time comes as the clock moves → ok
 - only the engine ticks → forbidden
 - no such plan → not_found
+
+## skill 1.0.0
+
+People's skills (as hidden 0–100 meters), practice and rust; skilled jobs whose outcome is settled before the story tells it.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, meter ^1.0.0
+- Works with: item ^2.0.0, gear ^1.0.0, money ^1.0.0, timer ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: tasks
+- Selectors: state, task, tasks, log
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `skill.set` | 1 | owner, player, system | Someone's level at a skill (0–100), with a note and when they last practised it. By the campaign or by hand; practice raises it in the story. |
+| `skill.practice` | 1 | owner, player, system, model | Someone practised a skill for some hours (kept within 0.1–12). |
+| `skill.pass` | 1 | system | Time passes for skills: one not practised for a month slips (the engine, when the clock moves). |
+| `skill.defineTask` | 1 | owner, player, system | A skilled job: name, skill, difficulty (0–100), hours, tools, parts or shop price, what going right or wrong looks like, words that bring it up, what a try uses up from gear, a timer it starts, what it does to the doer (more on a botch), gear it wears, and the habit it counts toward. |
+| `skill.task` | 1 | owner, player, system, model | Someone tries a skilled job (or a shop does it: by "shop"). The outcome is settled unless the story plainly shows otherwise (outcome). A person's try is practice; parts or the shop are paid from payFrom. |
+
+- `skill.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"skill":{"type":"string","minLength":1,"maxLength":40},"level":{"type":"number","minimum":-1000000000,"maximum":1000000000},"note":{"type":"string","maxLength":200},"last":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["who","skill","level"],"additionalProperties":false}`
+- `skill.practice` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"skill":{"type":"string","minLength":1,"maxLength":40},"hours":{"type":"number","minimum":-1000000000,"maximum":1000000000}},"required":["who","skill","hours"],"additionalProperties":false}`
+- `skill.pass` payload: `{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to"],"additionalProperties":false}`
+- `skill.defineTask` payload: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","maxLength":80},"skill":{"type":"string","minLength":1,"maxLength":40},"difficulty":{"type":"number","minimum":-1000000000,"maximum":1000000000},"hours":{"type":"number","minimum":-1000000000,"maximum":1000000000},"tools":{"type":"string","maxLength":160},"partsCents":{"type":"number","minimum":-1000000000,"maximum":1000000000},"shopCents":{"type":"number","minimum":-1000000000,"maximum":1000000000},"good":{"type":"string","maxLength":200},"botched":{"type":"string","maxLength":200},"words":{"maxItems":100,"type":"array","items":{"type":"string","maxLength":400}},"consumes":{"type":"object","propertyNames":{"type":"string","maxLength":200},"additionalProperties":{"type":"number","minimum":-1000000000,"maximum":1000000000}},"timer":{"type":"object","properties":{"what":{"type":"string","minLength":1,"maxLength":60},"minutes":{"type":"number","minimum":-1000000000,"maximum":1000000000},"overAfter":{"type":"number","minimum":-1000000000,"maximum":1000000000},"done":{"type":"string","maxLength":120},"over":{"type":"string","maxLength":120}},"required":["what","minutes"],"additionalProperties":false},"effects":{"type":"object","propertyNames":{"type":"string","maxLength":200},"additionalProperties":{"type":"number","minimum":-1000000000,"maximum":1000000000}},"botchedEffects":{"type":"object","propertyNames":{"type":"string","maxLength":200},"additionalProperties":{"type":"number","minimum":-1000000000,"maximum":1000000000}},"wear":{"type":"object","properties":{"profile":{"type":"string","maxLength":48},"by":{"type":"string","maxLength":20},"amount":{"type":"number","minimum":-1000000000,"maximum":1000000000}},"additionalProperties":false},"habit":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}]}},"required":["id","skill"],"additionalProperties":false}`
+- `skill.task` payload: `{"type":"object","properties":{"task":{"type":"string","minLength":1,"maxLength":80},"who":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":80},"item":{"type":"string","minLength":1,"maxLength":120},"outcome":{"type":"string","enum":["good","botched"]},"hours":{"type":"number","minimum":-1000000000,"maximum":1000000000},"payFrom":{"type":"string","minLength":1,"maxLength":120}},"required":["task"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `skill.logged` | Someone's best level, last practice or note for a skill. |
+| `skill.taskDefined` | A skilled job is defined (anew). |
+| `skill.tried` | A try at a skilled job, and how it went. |
+
+- `skill.logged` data: `{"type":"object","properties":{"who":{"type":"string"},"skill":{"type":"string"},"log":{"type":"object","properties":{"peak":{"type":"number"},"last":{"type":"string"},"note":{"type":"string","maxLength":200}},"additionalProperties":false}},"required":["who","skill","log"],"additionalProperties":false}`
+- `skill.taskDefined` data: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","maxLength":80},"skill":{"type":"string","minLength":1,"maxLength":40},"difficulty":{"type":"number","minimum":0,"maximum":100},"hours":{"type":"number","minimum":0.1,"maximum":48},"tools":{"type":"string","maxLength":160},"partsCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"shopCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"good":{"type":"string","maxLength":200},"botched":{"type":"string","maxLength":200},"words":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":40}},"consumes":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number","minimum":0}},"timer":{"type":"object","properties":{"what":{"type":"string","minLength":1,"maxLength":60},"minutes":{"type":"number","minimum":1,"maximum":20160},"overAfter":{"type":"number","minimum":0,"maximum":1440},"done":{"type":"string","maxLength":120},"over":{"type":"string","maxLength":120}},"required":["what","minutes","done","over"],"additionalProperties":false},"effects":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number","minimum":-100,"maximum":100}},"botchedEffects":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number","minimum":-100,"maximum":100}},"wear":{"type":"object","properties":{"profile":{"type":"string","maxLength":48},"by":{"type":"string","enum":["miles","hours","uses","days"]},"amount":{"type":"number","minimum":0,"maximum":100}},"required":["profile","by","amount"],"additionalProperties":false},"habit":{"maxItems":6,"type":"array","items":{"type":"string","maxLength":60}}},"required":["id","name","skill","difficulty","hours","tools","partsCents","good","botched"],"additionalProperties":false}`
+- `skill.tried` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"task":{"type":"string"},"who":{"type":"string"},"key":{"type":"string"},"result":{"type":"string","enum":["good","botched"]},"item":{"type":"string"}},"required":["at","task","who","key","result"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Skills rust with the clock.
+- Hook on `clock.set`: Skills rust with the clock.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin is a competent cook → ok
+- the story raises skills by practice, not by fiat → forbidden
+- two hours at the guitar → ok
+- practice needs someone → not_found
+- a job: bake bread → ok
+- Robin bakes → ok
+- no such job → not_found
+- only the engine rusts skills → forbidden
 
 ## substance 1.0.0
 
@@ -2256,6 +2467,45 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - they stop → ok
 - only the engine ends what has run out → forbidden
 - only the engine settles a turn → forbidden
+
+## voice 1.0.0
+
+How each person talks (a voice sheet), and how this story's narration reads. By the campaign or by hand.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: of, narration
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `voice.set` | 1 | owner, player, system | Someone's voice sheet: dialect, manner, names, when upset, phrases, never, examples, habits ("topics: what they do"), home mood, tone signs and drift, rhythm, humor, notices, affection, flirts, argues, unlike, bits. A field given again replaces it; "" or [] takes it out; clear: true removes the sheet. |
+| `voice.tic` | 1 | owner, player, system | A phrase the tic check found: ban it (it joins the Never list, quoted, with its other forms) or mark it fine (it is not flagged again). |
+| `voice.narration` | 1 | owner, player, system | How this story's narration reads (its own, not any other story's): voice, rhythm, description, humor, and words it never uses. "" or [] takes a field out; clear: true removes it all. |
+
+- `voice.set` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"clear":{"type":"boolean"},"dialect":{"type":"string","maxLength":4000},"manner":{"type":"string","maxLength":4000},"names":{"type":"string","maxLength":4000},"upset":{"type":"string","maxLength":4000},"phrases":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"never":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"examples":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"habits":{"anyOf":[{"type":"string"},{"type":"array","items":{"anyOf":[{"type":"string"},{"type":"object","properties":{"when":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"does":{"type":"string"}},"required":["when","does"],"additionalProperties":false}]}}]},"home":{"type":"string","maxLength":4000},"tone":{"type":"object","properties":{"signs":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"drift":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"additionalProperties":false},"rhythm":{"type":"string","maxLength":4000},"humor":{"type":"string","maxLength":4000},"notices":{"type":"string","maxLength":4000},"affection":{"type":"string","maxLength":4000},"flirts":{"type":"string","maxLength":4000},"argues":{"type":"string","maxLength":4000},"unlike":{"type":"string","maxLength":4000},"bits":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who"],"additionalProperties":false}`
+- `voice.tic` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"phrase":{"type":"string","maxLength":400},"ban":{"type":"boolean"},"forms":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who","phrase"],"additionalProperties":false}`
+- `voice.narration` payload: `{"type":"object","properties":{"clear":{"type":"boolean"},"voice":{"type":"string","maxLength":4000},"rhythm":{"type":"string","maxLength":4000},"description":{"type":"string","maxLength":4000},"humor":{"type":"string","maxLength":4000},"avoid":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `voice.sheet` | Someone's voice sheet is now as given (null: none). |
+| `voice.narrationSet` | How the narration reads. |
+
+- `voice.sheet` data: `{"type":"object","properties":{"who":{"type":"string"},"sheet":{"anyOf":[{"type":"object","properties":{"dialect":{"type":"string"},"manner":{"type":"string"},"names":{"type":"string"},"upset":{"type":"string"},"phrases":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}},"never":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}},"examples":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}},"habits":{"maxItems":8,"type":"array","items":{"type":"object","properties":{"when":{"minItems":1,"maxItems":8,"type":"array","items":{"type":"string","maxLength":40}},"does":{"type":"string","maxLength":300}},"required":["when","does"],"additionalProperties":false}},"home":{"type":"string"},"tone":{"type":"object","properties":{"signs":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}},"drift":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}},"required":["signs"],"additionalProperties":false},"rhythm":{"type":"string"},"humor":{"type":"string"},"notices":{"type":"string"},"affection":{"type":"string"},"flirts":{"type":"string"},"argues":{"type":"string"},"unlike":{"type":"string"},"bits":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}},"ticsOk":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":80}},"cut":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"additionalProperties":false},{"type":"null"}]}},"required":["who","sheet"],"additionalProperties":false}`
+- `voice.narrationSet` data: `{"type":"object","properties":{"narration":{"anyOf":[{"type":"object","properties":{"voice":{"type":"string"},"rhythm":{"type":"string"},"description":{"type":"string"},"humor":{"type":"string"},"avoid":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}},"additionalProperties":false},{"type":"null"}]}},"required":["narration"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin's voice → ok
+- a habit needs its topics → refused
+- not the story's to set → forbidden
+- ban a tic → ok
+- how the narration reads → ok
+- narration needs something → refused
 
 ## work 1.0.0
 

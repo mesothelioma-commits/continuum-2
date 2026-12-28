@@ -9,7 +9,7 @@
 // through an open agreement the person said yes to, and only a person or the campaign makes something a hard limit.
 // Willingness is computed, never chosen by chance. Follows Continuum Next 0.99.160 (src/state/ops.js deal.*, limit.*,
 // dealOf, dealStatus; src/state/stances.js; src/state/permits.js), except that the engine gives the ids, a yes is not
-// yet checked against a capacity rule (rules are rebuilt in P06.4; until then no yes is impaired), and body meters
+// yet checked against a capacity rule (rules 1.0.0 offers impaired(); consent 1.1.0 reads it, see follow-ups), and body meters
 // (arousal, stress) are read when the health modules are installed.
 import { z } from 'zod';
 import type { ModuleDef, PlanCtx, Reader } from '@cn2/core';

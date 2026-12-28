@@ -1,0 +1,780 @@
+{
+  "family": "words",
+  "ops": [
+    "voice.set",
+    "voice.tic",
+    "narration.set",
+    "notes.set",
+    "game.hand"
+  ],
+  "scenarios": [
+    {
+      "name": "voices, narration, notes and card games",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "voice.set",
+            "who": "Robin",
+            "dialect": "Coastal",
+            "manner": "dry, unhurried",
+            "phrases": "no worries; right then",
+            "habits": [
+              "coffee, tea: has strong views on brewing"
+            ],
+            "tone": {
+              "signs": [
+                "wry"
+              ],
+              "drift": [
+                "gushing"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "dialect": "Coastal",
+                "manner": "dry, unhurried",
+                "phrases": "no worries; right then",
+                "habits": [
+                  "coffee, tea: has strong views on brewing"
+                ],
+                "tone": {
+                  "signs": [
+                    "wry"
+                  ],
+                  "drift": [
+                    "gushing"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "voices"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "voice.set",
+            "who": "Robin",
+            "phrases": [
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a",
+              "a"
+            ],
+            "examples": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "phrases": [
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a"
+                ],
+                "examples": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "what does not fit is noted",
+          "expect": "ok",
+          "observe": [
+            "voices"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "voice.set",
+            "who": "Robin",
+            "habits": [
+              "just talks a lot"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "habits": [
+                  "just talks a lot"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a habit needs its topics",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "voice.set",
+            "who": "Robin",
+            "manner": "blunt"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "voice.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "manner": "blunt"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "voice.set",
+            "who": "Sam",
+            "dialect": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "dialect": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a voice needs something",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "voice.set",
+            "who": "Nobody",
+            "dialect": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.set",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "dialect": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "voice.tic",
+            "who": "Robin",
+            "phrase": "\"A Beat\"",
+            "forms": [
+              "beats"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.tic",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "phrase": "\"A Beat\"",
+                "forms": [
+                  "beats"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "voices"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "voice.tic",
+            "who": "Robin",
+            "phrase": "you know",
+            "ban": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.tic",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "phrase": "you know",
+                "ban": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "voices"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "voice.tic",
+            "who": "Robin",
+            "phrase": "  "
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.tic",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "phrase": "  "
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "voice.tic",
+            "who": "Robin",
+            "phrase": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "voice.tic",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "phrase": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "voice.set",
+            "who": "Robin",
+            "clear": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "clear": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "voices"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "narration.set",
+            "voice": "close third, dry",
+            "avoid": "suddenly; a beat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.narration",
+              "schema": 1,
+              "payload": {
+                "voice": "close third, dry",
+                "avoid": "suddenly; a beat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "narration"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "narration.set",
+            "humor": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.narration",
+              "schema": 1,
+              "payload": {
+                "humor": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "narration"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "narration.set",
+            "voice": "purple"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "voice.narration",
+              "schema": 1,
+              "payload": {
+                "voice": "purple"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "narration.set",
+            "voice": "",
+            "rhythm": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.narration",
+              "schema": 1,
+              "payload": {
+                "voice": "",
+                "rhythm": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "what to avoid is still there",
+          "expect": "ok",
+          "observe": [
+            "narration"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "narration.set",
+            "clear": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "voice.narration",
+              "schema": 1,
+              "payload": {
+                "clear": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "narration"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "notes.set",
+            "text": "Ask about the key on Friday."
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "notes.set",
+              "schema": 1,
+              "payload": {
+                "text": "Ask about the key on Friday."
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "notes"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "notes.set",
+            "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "notes.set",
+              "schema": 1,
+              "payload": {
+                "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "notes"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "notes.set",
+            "text": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "notes.set",
+              "schema": 1,
+              "payload": {
+                "text": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "notes"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "notes.set",
+            "text": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "notes.set",
+              "schema": 1,
+              "payload": {
+                "text": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not the story's",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "game.hand",
+            "game": "high-card",
+            "summary": "Robin K, Sam 9. Robin wins the hand.",
+            "winners": [
+              "Robin"
+            ],
+            "stake": "the dishes"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "game.hand",
+              "schema": 1,
+              "payload": {
+                "game": "high-card",
+                "summary": "Robin K, Sam 9. Robin wins the hand.",
+                "winners": [
+                  "Robin"
+                ],
+                "stake": "the dishes"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "games"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "game.hand",
+            "game": "dice",
+            "summary": "Sam 11, Robin 11. They tie.",
+            "winners": [
+              "Robin",
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "game.hand",
+              "schema": 1,
+              "payload": {
+                "game": "dice",
+                "summary": "Sam 11, Robin 11. They tie.",
+                "winners": [
+                  "Robin",
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "games"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 420
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 420
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "game.hand",
+            "game": "draw",
+            "summary": "Sam wins with two pair.",
+            "winners": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "game.hand",
+              "schema": 1,
+              "payload": {
+                "game": "draw",
+                "summary": "Sam wins with two pair.",
+                "winners": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a new evening, a new tally",
+          "expect": "ok",
+          "observe": [
+            "games"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "game.hand",
+            "game": "bridge",
+            "summary": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "game.hand",
+              "schema": 1,
+              "payload": {
+                "game": "bridge",
+                "summary": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "game.hand",
+            "game": "dice",
+            "summary": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "game.hand",
+              "schema": 1,
+              "payload": {
+                "game": "dice",
+                "summary": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "game.hand",
+            "game": "dice",
+            "summary": "x",
+            "winners": [
+              "Nobody"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "game.hand",
+              "schema": 1,
+              "payload": {
+                "game": "dice",
+                "summary": "x",
+                "winners": [
+                  "Nobody"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "game.hand",
+            "game": "dice",
+            "summary": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "game.hand",
+              "schema": 1,
+              "payload": {
+                "game": "dice",
+                "summary": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

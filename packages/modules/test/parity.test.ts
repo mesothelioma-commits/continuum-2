@@ -22,6 +22,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'meter', version: '1.1.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
     { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.0.0' },
+    { id: 'rules', version: '1.0.0' }, { id: 'voice', version: '1.0.0' }, { id: 'skill', version: '1.0.0' }, { id: 'habit', version: '1.0.0' }, { id: 'notes', version: '1.0.0' }, { id: 'game', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -209,6 +210,16 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         gear: () => Object.fromEntries(r.select<Array<{ item: string; profile: string; stats: Record<string, number>; parts: Record<string, unknown>; news: unknown[]; notes?: string; off?: true }>>('gear', 'fitted').map(g => [
             r.select<{ name: string }>('item', 'get', g.item).name, { profile: g.profile, stats: g.stats, parts: g.parts, news: g.news, notes: g.notes ?? null, off: !!g.off },
         ]).sort()),
+        ruleset: () => { const x = r.select<{ rules: Array<{ id: string; enabled?: boolean }>; capacity: unknown }>('rules', 'state'); return { rules: x.rules.map(y => ({ id: y.id, enabled: y.enabled !== false })), capacity: x.capacity }; },
+        ruleLog: () => r.select<{ log: Array<{ rule: string; owner: string | null; errors: string[] }> }>('rules', 'state').log.map(x => ({ rule: x.rule, owner: x.owner ? aname(x.owner) : null, errors: x.errors.length })),
+        notes: () => r.select<string>('notes', 'text'),
+        voices: () => Object.fromEntries(actors.map(a => [a.name, r.select<unknown>('voice', 'of', a.id)] as const).filter(([, v]) => v).sort()),
+        narration: () => r.select<unknown>('voice', 'narration'),
+        skills: () => Object.fromEntries(Object.entries(r.select<{ logs: Record<string, Record<string, unknown>> }>('skill', 'state').logs).map(([k, v]) => [aname(k), v]).sort()),
+        tasks: () => r.select<Array<{ id: string }>>('skill', 'tasks').map(x => Object.fromEntries(Object.entries(x).sort())).sort((x, y) => String(x['id']).localeCompare(String(y['id']))),
+        tries: () => r.select<{ tries: Array<{ at: string; task: string; who: string; result: string }> }>('skill', 'state').tries.map(x => ({ at: x.at, task: x.task, who: x.who === 'shop' ? 'shop' : aname(x.who), result: x.result })),
+        habits: () => { const x = r.select<{ habits: Record<string, Record<string, unknown> & { id: string; who: string; place: string | null }>; log: Record<string, string[]> }>('habit', 'state'); return sortJson(Object.values(x.habits).map(h => ({ ...Object.fromEntries(Object.entries(h).filter(([k]) => k !== 'id').sort()), who: aname(h.who), place: pname(h.place), log: x.log[h.id] ?? [] }))); },
+        games: () => { const last = r.select<{ winners: string[] } & Record<string, unknown> | null>('game', 'last'); return { last: last ? { ...last, winners: last.winners.map(aname) } : null, tally: Object.fromEntries(Object.entries(r.select<Record<string, number>>('game', 'tally')).map(([k, n]) => [aname(k), n]).sort()) }; },
         details: () => Object.fromEntries(actors.map(a => {
             const d = r.select<Record<string, string> | null>('person', 'get', a.id);
             return [a.name, { ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, d?.[k] ?? ''])), profile: d?.['profile'] ?? null }];

@@ -1,0 +1,97 @@
+{
+  "module": "notes",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "notes",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a note to self",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "notes.set",
+          "schema": 1,
+          "payload": {
+            "text": "Ask about the key on Friday."
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "notes.changed",
+            "data": {
+              "text": "Ask about the key on Friday."
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "notes": {
+            "text": "Ask about the key on Friday."
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not the story's to write",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "notes.set",
+          "schema": 1,
+          "payload": {
+            "text": "x"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

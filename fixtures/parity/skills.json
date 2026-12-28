@@ -1,0 +1,702 @@
+{
+  "family": "skills",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "ede29679dfb2363d",
+  "recorded": [
+    {
+      "name": "skills, practice, rust and skilled jobs",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "skill-cooking": 45
+              }
+            },
+            "skills": {
+              "Robin": {
+                "skill-cooking": {
+                  "peak": 45
+                }
+              }
+            },
+            "meterDefs": [
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "",
+                "hidden": true,
+                "id": "skill-cooking",
+                "max": 100,
+                "min": 0,
+                "name": "Skill: cooking",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": ""
+              },
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "",
+                "hidden": false,
+                "id": "stress",
+                "max": 100,
+                "min": 0,
+                "name": "Stress",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"skill.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "skill-cooking": 45
+              },
+              "Sam": {
+                "skill-film": 100
+              }
+            },
+            "skills": {
+              "Robin": {
+                "skill-cooking": {
+                  "peak": 45
+                }
+              },
+              "Sam": {
+                "skill-film": {
+                  "peak": 100,
+                  "last": "2026-01-01T08:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "skill-cooking": 45,
+                "skill-guitar": 4
+              },
+              "Sam": {
+                "skill-film": 100
+              }
+            },
+            "skills": {
+              "Robin": {
+                "skill-cooking": {
+                  "peak": 45
+                },
+                "skill-guitar": {
+                  "peak": 4,
+                  "last": "2026-01-01T09:00:00"
+                }
+              },
+              "Sam": {
+                "skill-film": {
+                  "peak": 100,
+                  "last": "2026-01-01T08:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "skill-cooking": 45,
+                "skill-guitar": 26.48
+              },
+              "Sam": {
+                "skill-film": 100
+              }
+            },
+            "skills": {
+              "Robin": {
+                "skill-cooking": {
+                  "peak": 45
+                },
+                "skill-guitar": {
+                  "peak": 26.48,
+                  "last": "2026-01-01T09:00:00"
+                }
+              },
+              "Sam": {
+                "skill-film": {
+                  "peak": 100,
+                  "last": "2026-01-01T08:00:00"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "habits": [
+              {
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                },
+                "perWeek": 3,
+                "place": "Home",
+                "private": false,
+                "what": "baking",
+                "when": "",
+                "who": "Robin",
+                "log": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "tasks": [
+              {
+                "botched": "a brick",
+                "botchedEffects": {
+                  "Stress": 15
+                },
+                "difficulty": 30,
+                "effects": {
+                  "Stress": -5
+                },
+                "good": "a good loaf",
+                "habit": [
+                  "baking"
+                ],
+                "hours": 2,
+                "id": "bread",
+                "name": "Bake bread",
+                "partsCents": 300,
+                "skill": "cooking",
+                "timer": {
+                  "what": "bread in the oven",
+                  "minutes": 40,
+                  "overAfter": 10,
+                  "done": "golden",
+                  "over": "burnt"
+                },
+                "tools": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "tasks": [
+              {
+                "botched": "a brick",
+                "botchedEffects": {
+                  "Stress": 15
+                },
+                "difficulty": 30,
+                "effects": {
+                  "Stress": -5
+                },
+                "good": "a good loaf",
+                "habit": [
+                  "baking"
+                ],
+                "hours": 2,
+                "id": "bread",
+                "name": "Bake bread",
+                "partsCents": 300,
+                "skill": "cooking",
+                "timer": {
+                  "what": "bread in the oven",
+                  "minutes": 40,
+                  "overAfter": 10,
+                  "done": "golden",
+                  "over": "burnt"
+                },
+                "tools": ""
+              },
+              {
+                "botched": "",
+                "difficulty": 100,
+                "good": "",
+                "hours": 48,
+                "id": "weld",
+                "name": "weld",
+                "partsCents": 0,
+                "skill": "welding",
+                "tools": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing skill"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"task.define\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "skill-cooking": 46.54,
+                "skill-guitar": 26.48,
+                "stress": 10
+              },
+              "Sam": {
+                "skill-film": 100
+              }
+            },
+            "skills": {
+              "Robin": {
+                "skill-cooking": {
+                  "peak": 46.54,
+                  "last": "2026-01-01T09:00:00"
+                },
+                "skill-guitar": {
+                  "peak": 26.48,
+                  "last": "2026-01-01T09:00:00"
+                }
+              },
+              "Sam": {
+                "skill-film": {
+                  "peak": 100,
+                  "last": "2026-01-01T08:00:00"
+                }
+              }
+            },
+            "tries": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              }
+            ],
+            "timers": [
+              {
+                "what": "bread in the oven",
+                "minutes": 40,
+                "until": "2026-01-01T09:40:00",
+                "overAfter": 10,
+                "done": "golden",
+                "over": "burnt",
+                "who": "Robin",
+                "status": "running"
+              }
+            ],
+            "habits": [
+              {
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                },
+                "perWeek": 3,
+                "place": "Home",
+                "private": false,
+                "what": "baking",
+                "when": "",
+                "who": "Robin",
+                "log": [
+                  "2026-01-01T09:00:00"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "tries": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "good"
+              }
+            ],
+            "meters": {
+              "Robin": {
+                "skill-cooking": 48.01,
+                "skill-guitar": 26.48,
+                "stress": 5
+              },
+              "Sam": {
+                "skill-film": 100
+              }
+            },
+            "habits": [
+              {
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                },
+                "perWeek": 3,
+                "place": "Home",
+                "private": false,
+                "what": "baking",
+                "when": "",
+                "who": "Robin",
+                "log": [
+                  "2026-01-01T09:00:00"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "tries": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "good"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              }
+            ],
+            "meters": {
+              "Robin": {
+                "skill-cooking": 49.41,
+                "skill-guitar": 26.48,
+                "stress": 15
+              },
+              "Sam": {
+                "skill-film": 100
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "tries": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "good"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "weld",
+                "who": "Sam",
+                "result": "good"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "tries": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "good"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "Robin",
+                "result": "botched"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "weld",
+                "who": "Sam",
+                "result": "good"
+              },
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "weld",
+                "who": "shop",
+                "result": "good"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown job \"sew\" (one of: bread, weld)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "habits": [
+              {
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                },
+                "perWeek": 3,
+                "place": "Home",
+                "private": false,
+                "what": "baking",
+                "when": "",
+                "who": "Robin",
+                "log": [
+                  "2026-01-01T09:00:00",
+                  "2026-01-01T10:30:00"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already counted within the hour"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown habit \"baking\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown habit \"knitting\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"habit.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing what"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "skill-cooking": 49.21,
+                "skill-guitar": 26.28,
+                "stress": 15
+              },
+              "Sam": {
+                "skill-film": 99.8,
+                "skill-welding": 95.8
+              }
+            },
+            "skills": {
+              "Robin": {
+                "skill-cooking": {
+                  "peak": 49.41,
+                  "last": "2026-01-01T09:00:00"
+                },
+                "skill-guitar": {
+                  "peak": 26.48,
+                  "last": "2026-01-01T09:00:00"
+                }
+              },
+              "Sam": {
+                "skill-film": {
+                  "peak": 100,
+                  "last": "2026-01-01T08:00:00"
+                },
+                "skill-welding": {
+                  "peak": 96,
+                  "last": "2026-01-01T09:00:00"
+                }
+              }
+            },
+            "habits": [
+              {
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                },
+                "perWeek": 3,
+                "place": "Home",
+                "private": false,
+                "what": "baking",
+                "when": "",
+                "who": "Robin",
+                "log": [
+                  "2026-01-01T09:00:00",
+                  "2026-01-01T10:30:00",
+                  "2026-01-02T07:00:00",
+                  "2026-01-05T07:00:00",
+                  "2026-01-07T07:00:00",
+                  "2026-01-09T07:00:00",
+                  "2026-01-12T07:00:00",
+                  "2026-01-14T07:00:00",
+                  "2026-01-16T07:00:00",
+                  "2026-01-19T07:00:00",
+                  "2026-01-21T07:00:00",
+                  "2026-01-23T07:00:00",
+                  "2026-01-26T07:00:00",
+                  "2026-01-28T07:00:00",
+                  "2026-01-30T07:00:00",
+                  "2026-02-02T07:00:00",
+                  "2026-02-04T07:00:00",
+                  "2026-02-06T07:00:00",
+                  "2026-02-09T07:00:00"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "skill-cooking": 49.01,
+                "skill-guitar": 26.08,
+                "stress": 15
+              },
+              "Sam": {
+                "skill-film": 99.6,
+                "skill-welding": 95.6
+              }
+            },
+            "skills": {
+              "Robin": {
+                "skill-cooking": {
+                  "peak": 49.41,
+                  "last": "2026-01-01T09:00:00"
+                },
+                "skill-guitar": {
+                  "peak": 26.48,
+                  "last": "2026-01-01T09:00:00"
+                }
+              },
+              "Sam": {
+                "skill-film": {
+                  "peak": 100,
+                  "last": "2026-01-01T08:00:00"
+                },
+                "skill-welding": {
+                  "peak": 96,
+                  "last": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

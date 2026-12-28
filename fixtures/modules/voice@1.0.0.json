@@ -1,0 +1,361 @@
+{
+  "module": "voice",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "voice",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin's voice",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "voice.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "dialect": "Coastal",
+            "phrases": [
+              "no worries",
+              "right then"
+            ],
+            "habits": [
+              "coffee, tea: has strong views on brewing"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "voice.sheet",
+            "data": {
+              "who": "voice-1",
+              "sheet": {
+                "dialect": "Coastal",
+                "phrases": [
+                  "no worries",
+                  "right then"
+                ],
+                "habits": [
+                  {
+                    "when": [
+                      "coffee",
+                      "tea"
+                    ],
+                    "does": "has strong views on brewing"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [
+          "voice-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "voice-1": {
+                "id": "voice-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "voice": {
+            "voices": {
+              "voice-1": {
+                "dialect": "Coastal",
+                "phrases": [
+                  "no worries",
+                  "right then"
+                ],
+                "habits": [
+                  {
+                    "when": [
+                      "coffee",
+                      "tea"
+                    ],
+                    "does": "has strong views on brewing"
+                  }
+                ]
+              }
+            },
+            "narration": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a habit needs its topics",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "voice.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "habits": [
+              "just talks a lot"
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.habits"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not the story's to set",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "voice.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "manner": "blunt"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "ban a tic",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "voice.tic",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "phrase": "a beat",
+            "forms": [
+              "beats"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "voice.sheet",
+            "data": {
+              "who": "voice-1",
+              "sheet": {
+                "never": [
+                  "\"a beat\"",
+                  "\"beats\""
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [
+          "voice-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "voice-1": {
+                "id": "voice-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "voice": {
+            "voices": {
+              "voice-1": {
+                "never": [
+                  "\"a beat\"",
+                  "\"beats\""
+                ]
+              }
+            },
+            "narration": null
+          }
+        }
+      }
+    },
+    {
+      "name": "how the narration reads",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "voice.narration",
+          "schema": 1,
+          "payload": {
+            "voice": "close third, dry",
+            "avoid": [
+              "suddenly"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "voice.narrationSet",
+            "data": {
+              "narration": {
+                "voice": "close third, dry",
+                "avoid": [
+                  "suddenly"
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "voice": {
+            "voices": {},
+            "narration": {
+              "voice": "close third, dry",
+              "avoid": [
+                "suddenly"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "narration needs something",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "voice.narration",
+          "schema": 1,
+          "payload": {
+            "voice": ""
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,365 @@
+{
+  "family": "rules",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "ef23798163fd3f81",
+  "recorded": [
+    {
+      "name": "when a condition turns true, its operations run once",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleset": {
+              "rules": [
+                {
+                  "id": "tired",
+                  "enabled": true
+                },
+                {
+                  "id": "evening",
+                  "enabled": true
+                },
+                {
+                  "id": "late",
+                  "enabled": true
+                }
+              ],
+              "capacity": {
+                "meter": "Energy",
+                "owner": "*",
+                "below": 5
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 30
+              }
+            },
+            "ruleLog": []
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 10,
+                "stress": 10
+              }
+            },
+            "ruleLog": [
+              {
+                "rule": "tired",
+                "owner": "Robin",
+                "errors": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 10,
+                "stress": 10
+              }
+            },
+            "ruleLog": [
+              {
+                "rule": "tired",
+                "owner": "Robin",
+                "errors": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 10,
+                "stress": 10
+              }
+            },
+            "ruleLog": [
+              {
+                "rule": "tired",
+                "owner": "Robin",
+                "errors": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleset": {
+              "rules": [
+                {
+                  "id": "tired",
+                  "enabled": false
+                },
+                {
+                  "id": "evening",
+                  "enabled": true
+                },
+                {
+                  "id": "late",
+                  "enabled": true
+                }
+              ],
+              "capacity": {
+                "meter": "Energy",
+                "owner": "*",
+                "below": 5
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"rule.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown rule \"nope\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleset": {
+              "rules": [
+                {
+                  "id": "tired",
+                  "enabled": true
+                },
+                {
+                  "id": "evening",
+                  "enabled": true
+                },
+                {
+                  "id": "late",
+                  "enabled": true
+                }
+              ],
+              "capacity": {
+                "meter": "Energy",
+                "owner": "*",
+                "below": 5
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 10,
+                "stress": 10
+              },
+              "Sam": {
+                "stress": 1
+              }
+            },
+            "ruleLog": [
+              {
+                "rule": "tired",
+                "owner": "Robin",
+                "errors": 0
+              },
+              {
+                "rule": "late",
+                "owner": null,
+                "errors": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 10,
+                "stress": 10
+              },
+              "Sam": {
+                "stress": 1
+              }
+            },
+            "ruleLog": [
+              {
+                "rule": "tired",
+                "owner": "Robin",
+                "errors": 0
+              },
+              {
+                "rule": "late",
+                "owner": null,
+                "errors": 0
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleset": {
+              "rules": [
+                {
+                  "id": "tired",
+                  "enabled": true
+                },
+                {
+                  "id": "evening",
+                  "enabled": true
+                },
+                {
+                  "id": "late",
+                  "enabled": true
+                }
+              ],
+              "capacity": {
+                "meter": "Energy",
+                "owner": "*",
+                "below": 3
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"capacity.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "ruleset": {
+              "rules": [
+                {
+                  "id": "tired",
+                  "enabled": true
+                },
+                {
+                  "id": "evening",
+                  "enabled": true
+                },
+                {
+                  "id": "late",
+                  "enabled": true
+                }
+              ],
+              "capacity": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "happenings",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 60
+              }
+            },
+            "clock": {
+              "now": "2026-01-01T09:15:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Shower\" already happened 0 min ago"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "clock": {
+              "now": "2026-01-01T09:30:00",
+              "paused": false,
+              "weather": ""
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"shower\" needs who"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown happening \"bath\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        }
+      ]
+    }
+  ]
+}

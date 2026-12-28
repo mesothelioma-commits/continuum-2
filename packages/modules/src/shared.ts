@@ -35,6 +35,11 @@ export const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim(
  * A person in the story by id or name, else by first name (as people are called in talk: "Jo" for Jo Park). Two that
  * answer to it are refused with both as candidates. Needs the actor module.
  */
+/** A person and their name, by id or name (as findPerson). */
+export function findNamed(read: Reader, ref: string, field: string): { id: string; name: string } | { refuse: Refusal } {
+    const f = findPerson(read, ref, field);
+    return 'refuse' in f ? f : { id: f.id, name: read.select<{ name: string }>('actor', 'get', f.id).name };
+}
 export function findPerson(read: Reader, ref: string, field: string): { id: string } | { refuse: Refusal } {
     const all = read.select<Array<{ id: string; name: string }>>('actor', 'all');
     const f = findOne(Object.fromEntries(all.map(a => [a.id, a])), ref, 'person', field);

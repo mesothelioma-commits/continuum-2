@@ -1,0 +1,392 @@
+{
+  "family": "words",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "24f451fd14564893",
+  "recorded": [
+    {
+      "name": "voices, narration, notes and card games",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "voices": {
+              "Robin": {
+                "dialect": "Coastal",
+                "manner": "dry, unhurried",
+                "phrases": [
+                  "no worries",
+                  "right then"
+                ],
+                "tone": {
+                  "signs": [
+                    "wry"
+                  ],
+                  "drift": [
+                    "gushing"
+                  ]
+                },
+                "habits": [
+                  {
+                    "when": [
+                      "coffee",
+                      "tea"
+                    ],
+                    "does": "has strong views on brewing"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "voices": {
+              "Robin": {
+                "dialect": "Coastal",
+                "manner": "dry, unhurried",
+                "phrases": [
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a"
+                ],
+                "tone": {
+                  "signs": [
+                    "wry"
+                  ],
+                  "drift": [
+                    "gushing"
+                  ]
+                },
+                "habits": [
+                  {
+                    "when": [
+                      "coffee",
+                      "tea"
+                    ],
+                    "does": "has strong views on brewing"
+                  }
+                ],
+                "examples": [
+                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                ],
+                "cut": {
+                  "phrases": "Sounds like: full at 10: 2 more dropped (\"a\", \"a\")",
+                  "examples": "Example lines: 1 entry cut to 200 characters (\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\")"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "A habit is written \"topic words: what they do\" (\"just talks a lot\")"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"voice.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "A voice needs at least one field"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "voices": {
+              "Robin": {
+                "dialect": "Coastal",
+                "manner": "dry, unhurried",
+                "phrases": [
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a"
+                ],
+                "tone": {
+                  "signs": [
+                    "wry"
+                  ],
+                  "drift": [
+                    "gushing"
+                  ]
+                },
+                "habits": [
+                  {
+                    "when": [
+                      "coffee",
+                      "tea"
+                    ],
+                    "does": "has strong views on brewing"
+                  }
+                ],
+                "examples": [
+                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                ],
+                "cut": {
+                  "phrases": "Sounds like: full at 10: 2 more dropped (\"a\", \"a\")",
+                  "examples": "Example lines: 1 entry cut to 200 characters (\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\")"
+                },
+                "never": [
+                  "\"a beat\"",
+                  "\"beats\""
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "voices": {
+              "Robin": {
+                "dialect": "Coastal",
+                "manner": "dry, unhurried",
+                "phrases": [
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a",
+                  "a"
+                ],
+                "tone": {
+                  "signs": [
+                    "wry"
+                  ],
+                  "drift": [
+                    "gushing"
+                  ]
+                },
+                "habits": [
+                  {
+                    "when": [
+                      "coffee",
+                      "tea"
+                    ],
+                    "does": "has strong views on brewing"
+                  }
+                ],
+                "examples": [
+                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                ],
+                "cut": {
+                  "phrases": "Sounds like: full at 10: 2 more dropped (\"a\", \"a\")",
+                  "examples": "Example lines: 1 entry cut to 200 characters (\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\")"
+                },
+                "never": [
+                  "\"a beat\"",
+                  "\"beats\""
+                ],
+                "ticsOk": [
+                  "you know"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Which phrase?"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"voice.tic\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "voices": {}
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "narration": {
+              "voice": "close third, dry",
+              "avoid": [
+                "suddenly",
+                "a beat"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "narration": {
+              "voice": "close third, dry",
+              "avoid": [
+                "suddenly",
+                "a beat"
+              ]
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"narration.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "narration": {
+              "avoid": [
+                "suddenly",
+                "a beat"
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "narration": null
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "notes": "Ask about the key on Friday."
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "notes": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "notes": ""
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"notes.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "games": {
+              "last": {
+                "at": "2026-01-01T09:00:00",
+                "game": "high-card",
+                "summary": "Robin K, Sam 9. Robin wins the hand.",
+                "winners": [
+                  "Robin"
+                ],
+                "stake": "the dishes"
+              },
+              "tally": {
+                "Robin": 1
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "games": {
+              "last": {
+                "at": "2026-01-01T09:00:00",
+                "game": "dice",
+                "summary": "Sam 11, Robin 11. They tie.",
+                "winners": [
+                  "Robin",
+                  "Sam"
+                ],
+                "stake": ""
+              },
+              "tally": {
+                "Robin": 2,
+                "Sam": 1
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "games": {
+              "last": {
+                "at": "2026-01-01T16:00:00",
+                "game": "draw",
+                "summary": "Sam wins with two pair.",
+                "winners": [
+                  "Sam"
+                ],
+                "stake": ""
+              },
+              "tally": {
+                "Sam": 1
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown game"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing summary"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"game.hand\" is not allowed from automatic tracking"
+        }
+      ]
+    }
+  ]
+}

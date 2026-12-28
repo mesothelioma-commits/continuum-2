@@ -1,0 +1,669 @@
+{
+  "module": "skill",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "meter",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "skill",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin is a competent cook",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "skill.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "skill": "cooking",
+            "level": 45
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "skill.logged",
+            "data": {
+              "who": "skill-1",
+              "skill": "skill-cooking",
+              "log": {
+                "peak": 45
+              }
+            }
+          },
+          {
+            "type": "meter.defined",
+            "data": {
+              "id": "skill-cooking",
+              "name": "Skill: cooking",
+              "min": 0,
+              "max": 100,
+              "scope": "character",
+              "rest": 0,
+              "decayPerHour": 0,
+              "unit": "",
+              "hidden": true,
+              "private": false,
+              "bands": [],
+              "describe": ""
+            }
+          },
+          {
+            "type": "meter.changed",
+            "data": {
+              "owner": "skill-1",
+              "meter": "skill-cooking",
+              "value": 45
+            }
+          }
+        ],
+        "affected": [
+          "skill-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "skill-1": {
+                "id": "skill-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {
+              "skill-cooking": {
+                "id": "skill-cooking",
+                "name": "Skill: cooking",
+                "min": 0,
+                "max": 100,
+                "scope": "character",
+                "rest": 0,
+                "decayPerHour": 0,
+                "unit": "",
+                "hidden": true,
+                "private": false,
+                "bands": [],
+                "describe": ""
+              }
+            },
+            "values": {
+              "skill-1": {
+                "skill-cooking": 45
+              }
+            },
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "skill": {
+            "logs": {
+              "skill-1": {
+                "skill-cooking": {
+                  "peak": 45
+                }
+              }
+            },
+            "tasks": {},
+            "tries": []
+          }
+        }
+      }
+    },
+    {
+      "name": "the story raises skills by practice, not by fiat",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "skill.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "skill": "cooking",
+            "level": 90
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "two hours at the guitar",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "skill.practice",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "skill": "guitar",
+            "hours": 2
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "skill.logged",
+            "data": {
+              "who": "skill-1",
+              "skill": "skill-guitar",
+              "log": {
+                "peak": 4,
+                "last": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          {
+            "type": "meter.defined",
+            "data": {
+              "id": "skill-guitar",
+              "name": "Skill: guitar",
+              "min": 0,
+              "max": 100,
+              "scope": "character",
+              "rest": 0,
+              "decayPerHour": 0,
+              "unit": "",
+              "hidden": true,
+              "private": false,
+              "bands": [],
+              "describe": ""
+            }
+          },
+          {
+            "type": "meter.changed",
+            "data": {
+              "owner": "skill-1",
+              "meter": "skill-guitar",
+              "value": 4
+            }
+          }
+        ],
+        "affected": [
+          "skill-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "skill-1": {
+                "id": "skill-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {
+              "skill-guitar": {
+                "id": "skill-guitar",
+                "name": "Skill: guitar",
+                "min": 0,
+                "max": 100,
+                "scope": "character",
+                "rest": 0,
+                "decayPerHour": 0,
+                "unit": "",
+                "hidden": true,
+                "private": false,
+                "bands": [],
+                "describe": ""
+              }
+            },
+            "values": {
+              "skill-1": {
+                "skill-guitar": 4
+              }
+            },
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "skill": {
+            "logs": {
+              "skill-1": {
+                "skill-guitar": {
+                  "peak": 4,
+                  "last": "2026-01-01T09:00:00"
+                }
+              }
+            },
+            "tasks": {},
+            "tries": []
+          }
+        }
+      }
+    },
+    {
+      "name": "practice needs someone",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "skill.practice",
+          "schema": 1,
+          "payload": {
+            "who": "Nobody",
+            "skill": "guitar",
+            "hours": 2
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a job: bake bread",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "skill.defineTask",
+          "schema": 1,
+          "payload": {
+            "id": "bread",
+            "name": "Bake bread",
+            "skill": "cooking",
+            "difficulty": 30,
+            "hours": 2,
+            "good": "a good loaf",
+            "botched": "a brick"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "skill.taskDefined",
+            "data": {
+              "id": "bread",
+              "name": "Bake bread",
+              "skill": "cooking",
+              "difficulty": 30,
+              "hours": 2,
+              "tools": "",
+              "partsCents": 0,
+              "good": "a good loaf",
+              "botched": "a brick"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "skill": {
+            "logs": {},
+            "tasks": {
+              "bread": {
+                "id": "bread",
+                "name": "Bake bread",
+                "skill": "cooking",
+                "difficulty": 30,
+                "hours": 2,
+                "tools": "",
+                "partsCents": 0,
+                "good": "a good loaf",
+                "botched": "a brick"
+              }
+            },
+            "tries": []
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin bakes",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "skill.defineTask",
+          "schema": 1,
+          "payload": {
+            "id": "bread",
+            "name": "Bake bread",
+            "skill": "cooking",
+            "difficulty": 30,
+            "hours": 2,
+            "good": "a good loaf",
+            "botched": "a brick"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "skill.task",
+          "schema": 1,
+          "payload": {
+            "task": "bread",
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "skill.logged",
+            "data": {
+              "who": "skill-1",
+              "skill": "skill-cooking",
+              "log": {
+                "peak": 4,
+                "last": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          {
+            "type": "skill.tried",
+            "data": {
+              "at": "2026-01-01T09:00:00",
+              "task": "bread",
+              "who": "skill-1",
+              "key": "robin",
+              "result": "botched"
+            }
+          },
+          {
+            "type": "meter.defined",
+            "data": {
+              "id": "skill-cooking",
+              "name": "Skill: cooking",
+              "min": 0,
+              "max": 100,
+              "scope": "character",
+              "rest": 0,
+              "decayPerHour": 0,
+              "unit": "",
+              "hidden": true,
+              "private": false,
+              "bands": [],
+              "describe": ""
+            }
+          },
+          {
+            "type": "meter.changed",
+            "data": {
+              "owner": "skill-1",
+              "meter": "skill-cooking",
+              "value": 4
+            }
+          }
+        ],
+        "affected": [
+          "skill-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "skill-1": {
+                "id": "skill-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {
+              "skill-cooking": {
+                "id": "skill-cooking",
+                "name": "Skill: cooking",
+                "min": 0,
+                "max": 100,
+                "scope": "character",
+                "rest": 0,
+                "decayPerHour": 0,
+                "unit": "",
+                "hidden": true,
+                "private": false,
+                "bands": [],
+                "describe": ""
+              }
+            },
+            "values": {
+              "skill-1": {
+                "skill-cooking": 4
+              }
+            },
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "skill": {
+            "logs": {
+              "skill-1": {
+                "skill-cooking": {
+                  "peak": 4,
+                  "last": "2026-01-01T09:00:00"
+                }
+              }
+            },
+            "tasks": {
+              "bread": {
+                "id": "bread",
+                "name": "Bake bread",
+                "skill": "cooking",
+                "difficulty": 30,
+                "hours": 2,
+                "tools": "",
+                "partsCents": 0,
+                "good": "a good loaf",
+                "botched": "a brick"
+              }
+            },
+            "tries": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "task": "bread",
+                "who": "skill-1",
+                "key": "robin",
+                "result": "botched"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "no such job",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "skill.task",
+          "schema": 1,
+          "payload": {
+            "task": "weld",
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.task"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine rusts skills",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "skill.pass",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-03-01T09:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

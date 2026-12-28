@@ -1,0 +1,210 @@
+{
+  "module": "game",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "game",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin wins a hand of high card",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "game.hand",
+          "schema": 1,
+          "payload": {
+            "game": "high-card",
+            "summary": "Robin K, Sam 9. Robin wins the hand.",
+            "winners": [
+              "Robin"
+            ],
+            "stake": "the dishes"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "game.dealt",
+            "data": {
+              "hand": {
+                "at": "2026-01-01T09:00:00",
+                "game": "high-card",
+                "summary": "Robin K, Sam 9. Robin wins the hand.",
+                "winners": [
+                  "game-1"
+                ],
+                "stake": "the dishes"
+              },
+              "fresh": true
+            }
+          }
+        ],
+        "affected": [
+          "game-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "game-1": {
+                "id": "game-1",
+                "name": "Robin"
+              },
+              "game-2": {
+                "id": "game-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "game": {
+            "hands": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "game": "high-card",
+                "summary": "Robin K, Sam 9. Robin wins the hand.",
+                "winners": [
+                  "game-1"
+                ],
+                "stake": "the dishes"
+              }
+            ],
+            "tally": {
+              "game-1": 1
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "the story does not deal",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "game.hand",
+          "schema": 1,
+          "payload": {
+            "game": "dice",
+            "summary": "x",
+            "winners": "Sam"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "no such game",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "game.hand",
+          "schema": 1,
+          "payload": {
+            "game": "bridge",
+            "summary": "x"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.game"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -39,6 +39,7 @@ const fluids = await load('src/state/fluids.js');
 const bedjs = await load('src/state/bed.js');
 const stances = await load('src/state/stances.js');
 const { dealStatus } = await load('src/state/ops.js');
+const { runRules } = await load('src/rules.js');
 
 // ---- an observation of the legacy state, by names (ids differ between engines) ----
 const byName = (table, id) => (id == null ? null : table?.[id]?.name ?? `?${id}`);
@@ -186,6 +187,16 @@ const OBSERVE = {
     gear: s => Object.fromEntries(Object.values(s.items).filter(i => i.gear).map(i => [
         i.name, { profile: i.gear.profile, stats: i.gear.stats, parts: i.gear.parts, news: i.gear.news ?? [], notes: i.gear.notes ?? null, off: !!i.gear.off },
     ]).sort()),
+    ruleset: s => ({ rules: (s.ruleDefs ?? []).map(r => ({ id: r.id, enabled: r.enabled !== false })), capacity: s.capacityWhen ?? null }),
+    ruleLog: s => (s.ruleLog ?? []).map(x => ({ rule: x.rule, owner: x.owner ? byName(s.characters, x.owner) : null, errors: x.errors.length })),
+    notes: s => s.notes ?? '',
+    voices: s => Object.fromEntries(Object.entries(s.voices ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    narration: s => s.narration ?? null,
+    skills: s => Object.fromEntries(Object.entries(s.skillLog ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()),
+    tasks: s => Object.values(s.taskDefs ?? {}).map(x => Object.fromEntries(Object.entries(x).sort())).sort((a, b) => String(a.id).localeCompare(String(b.id))),
+    tries: s => (s.taskLog ?? []).map(x => ({ at: x.at, task: x.task, who: x.who === 'shop' ? 'shop' : byName(s.characters, x.who), result: x.result })),
+    habits: s => sortJson(Object.values(s.habits ?? {}).map(h => ({ ...Object.fromEntries(Object.entries(h).filter(([k]) => k !== 'id').sort()), who: byName(s.characters, h.who), place: byName(s.places, h.place), log: (s.habitLog?.[h.id] ?? []).map(t => (t.length === 16 ? `${t}:00` : t)) }))), // v1 wrote a skipped habit's time without seconds
+    games: s => { const g = s.games?.[s.games.length - 1]; return { last: g ? { ...g, winners: g.winners.map(w => byName(s.characters, w)) } : null, tally: Object.fromEntries(Object.entries(s.gameTally ?? {}).map(([k, n]) => [byName(s.characters, k), n]).sort()) }; },
     details: s => Object.fromEntries(Object.values(s.characters).map(c => [c.name, {
         ...Object.fromEntries(['posture', 'appearance', 'mood', 'activity', 'notes', 'description', 'visual'].map(k => [k, c[k] ?? ''])), profile: c.profile ?? null,
     }]).sort()),
@@ -235,7 +246,11 @@ for (const family of files) {
         const s = emptyState();
         const steps = sc.steps.map((st, n) => {
             // "@turn": the passes that run after each message's operations (touch, then arousal).
-            const r = st.legacy.op === '@turn' ? (physical.physicalPass(s), bedjs.bedPass(s), { ok: true }) : applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
+            // "@campaign": what loading a campaign sets (its rules, capacity condition and happenings); "@rules": the rule pass after a message.
+            const r = st.legacy.op === '@turn' ? (physical.physicalPass(s), bedjs.bedPass(s), { ok: true })
+                : st.legacy.op === '@campaign' ? (s.ruleDefs = structuredClone(st.legacy.rules ?? []), s.capacityWhen = structuredClone(st.legacy.capacity ?? null), s.macroDefs = structuredClone(st.legacy.macros ?? []), { ok: true })
+                : st.legacy.op === '@rules' ? (runRules(s), { ok: true })
+                : applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
             const outcome = r.ok ? { ok: true } : { ok: false, code: r.code, reason: r.reason };
             if (st.expect && (st.expect === 'ok') !== r.ok) throw new Error(`${family} / ${sc.name} step ${n + 1}: legacy ${r.ok ? 'accepted' : `refused (${r.reason})`}, scenario says ${st.expect}`);
             return { ...outcome, ...(st.observe || st.ask ? { seen: observe(s, st.observe ?? [], st.ask) } : {}) };

@@ -1,0 +1,399 @@
+{
+  "module": "habit",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "habit",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin runs three mornings a week",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "habit.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "what": "run",
+            "perWeek": 3,
+            "days": [
+              1,
+              3,
+              5
+            ],
+            "hours": {
+              "from": 7,
+              "to": 8
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "habit.set",
+            "data": {
+              "id": "robin-run",
+              "who": "habit-1",
+              "what": "run",
+              "perWeek": 3,
+              "when": "",
+              "place": null,
+              "private": false,
+              "days": [
+                1,
+                3,
+                5
+              ],
+              "hours": {
+                "from": 7,
+                "to": 8
+              }
+            }
+          }
+        ],
+        "affected": [
+          "habit-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "habit-1": {
+                "id": "habit-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "habit": {
+            "habits": {
+              "robin-run": {
+                "id": "robin-run",
+                "who": "habit-1",
+                "what": "run",
+                "perWeek": 3,
+                "when": "",
+                "place": null,
+                "private": false,
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                }
+              }
+            },
+            "log": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "not the story's to set",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "habit.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "what": "run",
+            "perWeek": 3,
+            "days": [
+              1,
+              3,
+              5
+            ],
+            "hours": {
+              "from": 7,
+              "to": 8
+            }
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin went running",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "habit.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "what": "run",
+            "perWeek": 3,
+            "days": [
+              1,
+              3,
+              5
+            ],
+            "hours": {
+              "from": 7,
+              "to": 8
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "habit.done",
+          "schema": 1,
+          "payload": {
+            "habit": "robin-run"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "habit.logged",
+            "data": {
+              "id": "robin-run",
+              "at": [
+                "2026-01-01T09:00:00"
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "habit-1": {
+                "id": "habit-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "habit": {
+            "habits": {
+              "robin-run": {
+                "id": "robin-run",
+                "who": "habit-1",
+                "what": "run",
+                "perWeek": 3,
+                "when": "",
+                "place": null,
+                "private": false,
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                }
+              }
+            },
+            "log": {
+              "robin-run": [
+                "2026-01-01T09:00:00"
+              ]
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "counted once an hour",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "habit.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "what": "run",
+            "perWeek": 3,
+            "days": [
+              1,
+              3,
+              5
+            ],
+            "hours": {
+              "from": 7,
+              "to": 8
+            }
+          }
+        },
+        {
+          "kind": "habit.done",
+          "schema": 1,
+          "payload": {
+            "habit": "robin-run"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "habit.done",
+          "schema": 1,
+          "payload": {
+            "habit": "robin-run"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.habit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine counts a job",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "habit.count",
+          "schema": 1,
+          "payload": {
+            "who": "x1",
+            "words": [
+              "run"
+            ]
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine skips time",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "habit.skip",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-01-02T09:00:00",
+            "away": false
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

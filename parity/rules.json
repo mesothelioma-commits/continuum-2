@@ -1,0 +1,1030 @@
+{
+  "family": "rules",
+  "ops": [
+    "rule.set",
+    "capacity.set",
+    "macro"
+  ],
+  "scenarios": [
+    {
+      "name": "when a condition turns true, its operations run once",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Energy",
+            "rest": 50
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Energy",
+                "rest": 50
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Stress"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Stress"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "Energy",
+            "value": 30,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "Energy",
+                "value": 30,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "@campaign",
+            "rules": [
+              {
+                "id": "tired",
+                "when": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 20
+                },
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Stress",
+                    "owner": "{{owner}}",
+                    "delta": 10
+                  }
+                ]
+              },
+              {
+                "id": "evening",
+                "when": {
+                  "hour": {
+                    "from": 18,
+                    "to": 23
+                  }
+                },
+                "note": "It is evening."
+              },
+              {
+                "id": "late",
+                "when": {
+                  "after": "2026-01-03T09:00"
+                },
+                "repeat": true,
+                "then": [
+                  {
+                    "op": "meter.add",
+                    "meter": "Stress",
+                    "owner": "Sam",
+                    "delta": 1
+                  }
+                ]
+              }
+            ],
+            "capacity": {
+              "meter": "Energy",
+              "owner": "*",
+              "below": 5
+            },
+            "macros": []
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.load",
+              "schema": 1,
+              "payload": {
+                "rules": [
+                  {
+                    "id": "tired",
+                    "when": {
+                      "meter": "Energy",
+                      "owner": "*",
+                      "below": 20
+                    },
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Stress",
+                          "owner": "{{owner}}",
+                          "delta": 10
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "evening",
+                    "when": {
+                      "hour": {
+                        "from": 18,
+                        "to": 23
+                      }
+                    },
+                    "note": "It is evening."
+                  },
+                  {
+                    "id": "late",
+                    "when": {
+                      "after": "2026-01-03T09:00"
+                    },
+                    "repeat": true,
+                    "then": [
+                      {
+                        "kind": "meter.add",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Stress",
+                          "owner": "Sam",
+                          "delta": 1
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "capacity": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 5
+                },
+                "happenings": []
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "ruleset"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "tired"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "evening"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "late"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "nothing holds yet",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "Energy",
+            "value": 10,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "Energy",
+                "value": 10,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "tired"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "evening"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "late"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "Robin is tired: once",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "tired"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "evening"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "late"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "still tired: not again",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "Energy",
+            "value": 40,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "Energy",
+                "value": 40,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "tired"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "evening"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "late"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "Energy",
+            "value": 10,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "Energy",
+                "value": 10,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "tired"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "evening"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "late"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "a rule that does not repeat fired for good",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rule.set",
+            "rule": "tired",
+            "enabled": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "rules.enable",
+              "schema": 1,
+              "payload": {
+                "rule": "tired",
+                "enabled": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "ruleset"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "rule.set",
+            "rule": "tired",
+            "enabled": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "rules.enable",
+              "schema": 1,
+              "payload": {
+                "rule": "tired",
+                "enabled": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rule.set",
+            "rule": "nope",
+            "enabled": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "rules.enable",
+              "schema": 1,
+              "payload": {
+                "rule": "nope",
+                "enabled": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "rule.set",
+            "rule": "tired",
+            "enabled": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "rules.enable",
+              "schema": 1,
+              "payload": {
+                "rule": "tired",
+                "enabled": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "ruleset"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 2880
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 2880
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "tired"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "evening"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "late"
+              }
+            }
+          ],
+          "role": "system",
+          "note": "late holds: Sam's stress",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@rules"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "tired"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "evening"
+              }
+            },
+            {
+              "kind": "rules.run",
+              "schema": 1,
+              "payload": {
+                "rule": "late"
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "ruleLog"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "capacity.set",
+            "when": {
+              "meter": "Energy",
+              "owner": "*",
+              "below": 3
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "rules.capacity",
+              "schema": 1,
+              "payload": {
+                "when": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 3
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "ruleset"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "capacity.set",
+            "when": null
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "rules.capacity",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "capacity.set",
+            "when": null
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "rules.capacity",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "ruleset"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "happenings",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Energy",
+            "rest": 50
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Energy",
+                "rest": 50
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@campaign",
+            "rules": [],
+            "capacity": null,
+            "macros": [
+              {
+                "id": "shower",
+                "label": "Shower",
+                "describe": "someone showers",
+                "params": [
+                  "who"
+                ],
+                "cooldown": 60,
+                "ops": [
+                  {
+                    "op": "meter.set",
+                    "meter": "Energy",
+                    "owner": "{{who}}",
+                    "value": 60
+                  },
+                  {
+                    "op": "clock.advance",
+                    "minutes": 15
+                  }
+                ]
+              }
+            ]
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "rules.load",
+              "schema": 1,
+              "payload": {
+                "rules": [],
+                "happenings": [
+                  {
+                    "id": "shower",
+                    "label": "Shower",
+                    "describe": "someone showers",
+                    "params": [
+                      "who"
+                    ],
+                    "cooldown": 60,
+                    "ops": [
+                      {
+                        "kind": "meter.set",
+                        "schema": 1,
+                        "payload": {
+                          "meter": "Energy",
+                          "owner": "{{who}}",
+                          "value": 60
+                        }
+                      },
+                      {
+                        "kind": "clock.advance",
+                        "schema": 1,
+                        "payload": {
+                          "minutes": 15
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "system",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "macro",
+            "id": "shower",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "rules.happen",
+              "schema": 1,
+              "payload": {
+                "id": "shower",
+                "params": {
+                  "who": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "macro",
+            "id": "Shower",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "rules.happen",
+              "schema": 1,
+              "payload": {
+                "id": "Shower",
+                "params": {
+                  "who": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the story twice within the hour",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "macro",
+            "id": "shower",
+            "who": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "rules.happen",
+              "schema": 1,
+              "payload": {
+                "id": "shower",
+                "params": {
+                  "who": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "by hand, no cooldown",
+          "expect": "ok",
+          "observe": [
+            "clock"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "macro",
+            "id": "shower"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "rules.happen",
+              "schema": 1,
+              "payload": {
+                "id": "shower"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "who is needed",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "macro",
+            "id": "bath",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "rules.happen",
+              "schema": 1,
+              "payload": {
+                "id": "bath",
+                "params": {
+                  "who": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "macro",
+            "id": "shower",
+            "who": "Nobody"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "rules.happen",
+              "schema": 1,
+              "payload": {
+                "id": "shower",
+                "params": {
+                  "who": "Nobody"
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

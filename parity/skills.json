@@ -1,0 +1,830 @@
+{
+  "family": "skills",
+  "ops": [
+    "skill.set",
+    "skill.practice",
+    "task.define",
+    "task.do",
+    "habit.set",
+    "habit.done"
+  ],
+  "scenarios": [
+    {
+      "name": "skills, practice, rust and skilled jobs",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Gym"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Gym"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Stress"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Stress"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "skill.set",
+            "who": "Robin",
+            "skill": "Cooking",
+            "level": 45
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "skill": "Cooking",
+                "level": 45
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "learned from her gran",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "skills",
+            "meterDefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "skill.set",
+            "who": "Robin",
+            "skill": "cooking",
+            "level": 90
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "skill": "cooking",
+                "level": 90
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "skill.set",
+            "who": "Nobody",
+            "skill": "cooking",
+            "level": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.set",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "skill": "cooking",
+                "level": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "skill.set",
+            "who": "Sam",
+            "skill": "camerawork",
+            "level": 150,
+            "last": "2026-01-01T08:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "skill": "camerawork",
+                "level": 150,
+                "last": "2026-01-01T08:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "kept within 0-100; camerawork is film",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "skills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "skill.practice",
+            "who": "Robin",
+            "skill": "guitar",
+            "hours": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.practice",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "skill": "guitar",
+                "hours": 2
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "skills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "skill.practice",
+            "who": "Robin",
+            "skill": "guitar",
+            "hours": 20
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.practice",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "skill": "guitar",
+                "hours": 20
+              }
+            }
+          ],
+          "role": "model",
+          "note": "at most twelve hours",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "skills"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "skill.practice",
+            "who": "Nobody",
+            "skill": "guitar",
+            "hours": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.practice",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "skill": "guitar",
+                "hours": 2
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "habit.set",
+            "who": "Robin",
+            "what": "baking",
+            "perWeek": 3,
+            "days": [
+              1,
+              3,
+              5
+            ],
+            "hours": {
+              "from": 7,
+              "to": 8
+            },
+            "place": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "habit.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "what": "baking",
+                "perWeek": 3,
+                "days": [
+                  1,
+                  3,
+                  5
+                ],
+                "hours": {
+                  "from": 7,
+                  "to": 8
+                },
+                "place": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "habits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.define",
+            "id": "bread",
+            "name": "Bake bread",
+            "skill": "cooking",
+            "difficulty": 30,
+            "hours": 2,
+            "good": "a good loaf",
+            "botched": "a brick",
+            "partsCents": 300,
+            "timer": {
+              "what": "bread in the oven",
+              "minutes": 40,
+              "overAfter": 10,
+              "done": "golden",
+              "over": "burnt"
+            },
+            "effects": {
+              "Stress": -5
+            },
+            "botchedEffects": {
+              "Stress": 15
+            },
+            "habit": "baking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.defineTask",
+              "schema": 1,
+              "payload": {
+                "id": "bread",
+                "name": "Bake bread",
+                "skill": "cooking",
+                "difficulty": 30,
+                "hours": 2,
+                "good": "a good loaf",
+                "botched": "a brick",
+                "partsCents": 300,
+                "timer": {
+                  "what": "bread in the oven",
+                  "minutes": 40,
+                  "overAfter": 10,
+                  "done": "golden",
+                  "over": "burnt"
+                },
+                "effects": {
+                  "Stress": -5
+                },
+                "botchedEffects": {
+                  "Stress": 15
+                },
+                "habit": "baking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "tasks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.define",
+            "id": "weld",
+            "skill": "welding",
+            "difficulty": 200,
+            "hours": 100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.defineTask",
+              "schema": 1,
+              "payload": {
+                "id": "weld",
+                "skill": "welding",
+                "difficulty": 200,
+                "hours": 100
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "kept within range",
+          "expect": "ok",
+          "observe": [
+            "tasks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.define",
+            "id": "x",
+            "skill": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "skill.defineTask",
+              "schema": 1,
+              "payload": {
+                "id": "x",
+                "skill": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "task.define",
+            "id": "y",
+            "skill": "z"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.defineTask",
+              "schema": 1,
+              "payload": {
+                "id": "y",
+                "skill": "z"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "task.do",
+            "task": "bread",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.task",
+              "schema": 1,
+              "payload": {
+                "task": "bread",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "skills",
+            "tries",
+            "timers",
+            "habits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.do",
+            "task": "Bake bread",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.task",
+              "schema": 1,
+              "payload": {
+                "task": "Bake bread",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by name; counted once an hour",
+          "expect": "ok",
+          "observe": [
+            "tries",
+            "meters",
+            "habits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.do",
+            "task": "bread",
+            "who": "Robin",
+            "outcome": "botched"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.task",
+              "schema": 1,
+              "payload": {
+                "task": "bread",
+                "who": "Robin",
+                "outcome": "botched"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "tries",
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.do",
+            "task": "weld",
+            "who": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.task",
+              "schema": 1,
+              "payload": {
+                "task": "weld",
+                "who": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "tries"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.do",
+            "task": "weld",
+            "by": "shop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.task",
+              "schema": 1,
+              "payload": {
+                "task": "weld",
+                "by": "shop"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "tries"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "task.do",
+            "task": "sew",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.task",
+              "schema": 1,
+              "payload": {
+                "task": "sew",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "task.do",
+            "task": "bread",
+            "who": "Nobody"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "skill.task",
+              "schema": 1,
+              "payload": {
+                "task": "bread",
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 90
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 90
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "habit.done",
+            "habit": "robin-baking"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "habit.done",
+              "schema": 1,
+              "payload": {
+                "habit": "robin-baking"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "habits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "habit.done",
+            "habit": "Robin-Baking"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "habit.done",
+              "schema": 1,
+              "payload": {
+                "habit": "Robin-Baking"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "once an hour",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "habit.done",
+            "habit": "baking"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "habit.done",
+              "schema": 1,
+              "payload": {
+                "habit": "baking"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by its id",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "habit.done",
+            "habit": "knitting"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "habit.done",
+              "schema": 1,
+              "payload": {
+                "habit": "knitting"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "habit.set",
+            "who": "Robin",
+            "what": "baking"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "habit.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "what": "baking"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "habit.set",
+            "who": "Robin",
+            "what": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "habit.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "what": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 57600
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 57600
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "rust after a month idle; a long skip is ordinary life",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "skills",
+            "habits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 14400
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 14400
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "skills"
+          ]
+        }
+      ]
+    }
+  ]
+}
