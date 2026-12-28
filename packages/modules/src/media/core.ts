@@ -36,7 +36,7 @@ export function localId(table: Readonly<Record<string, unknown>>, words: string)
 
 /** What a media command works with: the draft state, the time, and the rest of the world through the Reader. */
 export class Work {
-    readonly s: State;
+    s: State;
     readonly now: string;
     readonly proposals: Operation[] = [];
     readonly c: PlanCtx<State>;
@@ -45,6 +45,8 @@ export class Work {
     get model() { return this.c.role === 'model'; }
     newId() { return this.c.newId(); }
     propose(kind: string, payload: unknown, schema = 1) { this.proposals.push(op(kind, payload, schema)); }
+    /** Forget what a trial run proposed (a platform definition is checked by making it once on a copy). */
+    dropProposals(from = 0) { this.proposals.length = from; }
     /** A person in the story by id, name or first name; refused when unknown. */
     charId(ref: unknown, field = 'payload'): string {
         const f = findPerson(this.read, String(ref ?? ''), field);

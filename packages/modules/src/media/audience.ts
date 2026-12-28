@@ -29,7 +29,7 @@ export function startWave(w: Work, p: Project, o: Outlet) {
     const recentPpv = others.filter(x => accessOf(x) === 'ppv').length;
     p.wave = { at: w.now, total: Math.round(total), subTotal: Math.round(subTotal), subBuy: 1 / (1 + (a.ppvFatigue ?? 0) * recentPpv), views: 0, followers: 0, subs: 0, buys: 0, done: false };
     // A free video sends some of its viewers on to the creator's paid channels (their newest post there).
-    const funnel = o.tube?.['funnel'] ?? 0;
+    const funnel = Number(o.tube?.['funnel'] ?? 0);
     if (o.kind === 'tube' && funnel > 0) {
         for (const q of Object.values(w.s.outlets)) {
             if (q.id === o.id || !q.registered || !q.audience || q.kind === 'tube') continue;
@@ -66,7 +66,7 @@ function flow(w: Work, o: Outlet, a: A, p: Project, wv: Wave, from: string, to: 
     const nv = Math.floor(wv.views) - before.v, nf = Math.floor(wv.followers) - before.f, ns = Math.floor(wv.subs) - before.s, nb = Math.floor(wv.buys) - before.b;
     if (nv) { o.metrics['views'] = (o.metrics['views'] ?? 0) + nv; p.views = (p.views ?? 0) + nv; }
     // A free tube site pays by views (ads), a dollar or more at a time.
-    const adPer = o.tube?.['adCentsPer1000'] ?? 0;
+    const adPer = Number(o.tube?.['adCentsPer1000'] ?? 0);
     if (nv && adPer && (!wv.promo || wv.ad)) {
         wv.adCarry = (wv.adCarry ?? 0) + nv * adPer / 1000;
         const c = Math.floor(wv.adCarry);

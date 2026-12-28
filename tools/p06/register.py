@@ -245,6 +245,15 @@ MAP = {
     'request.answer': ('media@1.0.0', 'media.answer', 'yes', 'fans'),
     'request.move': ('media@1.0.0', 'media.move', 'no', 'fans'),
     'request.deliver': ('media@1.0.0', 'media.deliver', 'yes', 'fans'),
+    'platform.define': ('media@1.0.0', 'media.platform', 'no', 'platforms'),
+    'platform.channel': ('media@1.0.0', 'media.channel', 'no', 'platforms'),
+    'platform.config': ('media@1.0.0', 'media.platformOptions', 'no', 'platforms'),
+    'platform.enable': ('media@1.0.0', 'media.platformsOn', 'no', 'platforms'),
+    'tube.browse': ('media@1.0.0', 'media.browse', 'yes', 'platforms'),
+    'tube.watch': ('media@1.0.0', 'media.watch', 'yes', 'platforms'),
+    'tube.stop': ('media@1.0.0', 'media.watchStop', 'yes', 'platforms'),
+    'live.start': ('media@1.0.0', 'media.live', 'yes', 'platforms'),
+    'live.end': ('media@1.0.0', 'media.liveEnd', 'yes', 'platforms'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -322,6 +331,7 @@ REDESIGNED = {
 # Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.
 NEVER_REFUSED = {
     'text.read': 'v1 takes any name (someone named only) and reading nothing is not an error',
+    'tube.stop': 'stopping or closing the site when nothing is on is not an error, as in v1 (a model operation that takes no fields)',
 }
 
 def coverage():

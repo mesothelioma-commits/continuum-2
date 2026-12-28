@@ -238,9 +238,20 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
                 ...(o['promos'] ? { promos: o['promos'].map((x: any) => (x.project === undefined ? x : { ...x, project: ptitle(x.project) })) } : {}), ...(o['promoSkipped'] ? { promoSkipped: o['promoSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}),
                 ...(o['adSkipped'] ? { adSkipped: o['adSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['ads']?.account ? { ads: { ...o['ads'], account: accts[o['ads'].account] ?? `?${o['ads'].account}` } } : {}),
                 ...(o['comments'] ? { comments: o['comments'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['pastComments'] ? { pastComments: o['pastComments'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}),
+                ...(o['shows'] ? { shows: o['shows'].map((x: any) => ({ ...x, who: x.who.map(aname) })) } : {}),
                 ...(o['fans']?.people ? { fans: { ...o['fans'], people: Object.fromEntries(Object.entries(o['fans'].people).map(([k, v]) => [k, aname(v as string)])) } } : {}) }]).sort());
         },
         socials: () => r.select<Record<string, any>>('media', 'state')['socials'],
+        platforms: () => {
+            const st = r.select<Record<string, any>>('media', 'state');
+            const accts = Object.fromEntries(r.select<Array<{ id: string; name: string }>>('money', 'accounts').map(a => [a.id, a.name]));
+            return { defs: Object.fromEntries(Object.entries(st['platformDefs'] as Record<string, any>).map(([k, d]) => [k, d.channel?.payoutAccount ? { ...d, channel: { ...d.channel, payoutAccount: accts[d.channel.payoutAccount] ?? d.channel.payoutAccount } } : d])), config: st['platformConfig'] ?? null };
+        },
+        screen: () => {
+            const st = r.select<Record<string, any>>('media', 'state');
+            const on = (x: any) => (x ? { ...x, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === x.outlet)?.name ?? `?${x.outlet}`, who: x.who.map(aname) } : null);
+            return { browsing: on(st['browsing']), watching: on(st['watching']) };
+        },
         live: () => {
             const l = r.select<Record<string, any>>('media', 'state')['live'];
             return l ? { ...l, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === l.outlet)?.name ?? `?${l.outlet}`, who: l.who.map(aname) } : null;

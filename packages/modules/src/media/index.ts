@@ -16,6 +16,8 @@ import { SHOTS, cameraPass, cameraSet } from './cameras.ts';
 import { MARKETING, socialBusy, socialPass } from './marketing.ts';
 import { LIVE, livePass } from './live.ts';
 import { FAN_OPS } from './fans.ts';
+import { TUBE, tubePass } from './tube.ts';
+import { PLATFORMS } from './platforms.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
@@ -86,15 +88,23 @@ export const media: ModuleDef<State> = {
         'media.answer': cmd('A custom request answered: accept (callAt for a call or meetup), decline, or counter (priceCents: the price, per minute for a call, per hour for a meetup).', ['request', 'text', 'by', 'answer', 'callAt', 'priceCents'], FAN_OPS['request.answer']),
         'media.move': cmd('An accepted call or meetup moved (callAt) or called off (cancel), from the phone.', ['request', 'cancel', 'callAt'], FAN_OPS['request.move'], HAND),
         'media.deliver': cmd('The finished custom is sent, or the call or meetup took place (minutes): the fan pays.', ['request', 'minutes', 'project'], FAN_OPS['request.deliver']),
+        'media.platform': cmd('A world, campaign or pack defines a platform anyone could use (id, name, kind: subscription, clips, tube, cam; feePct, holdHours, settleHour, minPayoutCents, priceCents, suggested, detail, audience, marketing, fans, tube, cam, about; on: switched on by default). Nothing exists in the story until it is switched on.',
+            ['id', 'name', 'kind', 'on', 'feePct', 'holdHours', 'settleHour', 'minPayoutCents', 'priceCents', 'suggested', 'detail', 'audience', 'marketing', 'fans', 'tube', 'cam', 'about'], PLATFORMS['platform.define'], HAND),
+        'media.channel': cmd('A campaign or by hand: its own channel on a platform (registered, handle, metrics, payoutAccount, phrases, postPhrases).', ['platform', 'registered', 'handle', 'metrics', 'payoutAccount', 'phrases', 'postPhrases'], PLATFORMS['platform.channel'], HAND),
+        'media.platformOptions': cmd('The story\'s platform options, as multipliers above 0 up to 10: audience speed, fees, fan activity.', ['speed', 'fees', 'fans'], PLATFORMS['platform.config'], HAND),
+        'media.platformsOn': cmd('Platforms switched on in this story (platforms: their ids); one already on is kept as it is.', ['platforms'], PLATFORMS['platform.enable'], HAND),
+        'media.browse': cmd('Someone opens a tube site or searches it (search, page, who).', ['outlet', 'search', 'page', 'who'], TUBE['tube.browse']),
+        'media.watch': cmd('Someone puts a video on: by its id, its title among what is on screen, or the first match for a search.', ['outlet', 'video', 'title', 'search', 'who'], TUBE['tube.watch']),
+        'media.watchStop': cmd('They stop watching, or close the site.', [], TUBE['tube.stop']),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
-            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); livePass(w, p.from, p.to); }),
+            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
         },
     },
     events: { 'media.changed': { summary: 'Outlets, projects or the gallery changed (by record).', data: z.record(z.string(), z.unknown()), reduce: (s, d: Record<string, unknown>) => applyPatch(s, d) } },
     selectors: {
         state: s => s, outlets: s => Object.values(s.outlets), projects: s => Object.values(s.projects), media: s => Object.values(s.media),
-        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null,
+        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null || s.browsing !== null || s.watching !== null,
     },
     hooks: [
         { on: 'clock.advanced', summary: 'Held sales clear as time passes.', react: (c, d: { minutes: number }) => { if (d.minutes <= 0 || !c.read.select<boolean>('media', 'busy')) return []; const to = c.read.select<string>('clock', 'at'); return [op('media.pass', { from: addMinutes(to, -d.minutes), to })]; } },
@@ -154,6 +164,13 @@ export const media: ModuleDef<State> = {
         { name: 'no such request', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.answer', { request: 'm9', answer: 'accept' })], expect: 'not_found' },
         { name: 'the story never moves a booking', role: 'model', ops: [op('media.move', { request: 'm9', cancel: true })], expect: 'forbidden' },
         { name: 'nothing to deliver', setup: [op('media.outlet', { name: 'Fansite' }), op('media.fans', { outlet: 'Fansite' })], ops: [op('media.deliver', { request: 'm9' })], expect: 'not_found' },
+        { name: 'a cam site anyone could use', ops: [op('media.platform', { id: 'camsite', name: 'CamSite', kind: 'cam', feePct: 40 })], expect: 'ok' },
+        { name: 'their channel there', setup: [op('media.platform', { id: 'camsite', name: 'CamSite', kind: 'cam' })], ops: [op('media.channel', { platform: 'camsite', handle: '@sam', registered: true })], expect: 'ok' },
+        { name: 'audiences twice as fast', ops: [op('media.platformOptions', { speed: 2 })], expect: 'ok' },
+        { name: 'switched on', setup: [op('media.platform', { id: 'camsite', name: 'CamSite', kind: 'cam' })], ops: [op('media.platformsOn', { platforms: ['camsite'] })], expect: 'ok' },
+        { name: 'no tube site', ops: [op('media.browse', { search: 'cooking' })], expect: 'not_found' },
+        { name: 'nothing to watch', ops: [op('media.watch', { search: 'cooking' })], expect: 'not_found' },
+        { name: 'screen off', ops: [op('media.watchStop', {})], expect: 'ok' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

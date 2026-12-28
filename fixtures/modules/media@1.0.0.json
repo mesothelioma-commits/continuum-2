@@ -108,7 +108,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -225,7 +228,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -388,7 +394,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -520,7 +529,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -651,7 +663,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -759,7 +774,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -894,7 +912,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -996,7 +1017,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -1113,7 +1137,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -1238,7 +1265,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -1377,7 +1407,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -1540,7 +1573,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -1750,7 +1786,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -1901,7 +1940,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -2005,7 +2047,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -2137,7 +2182,10 @@
               }
             },
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {
@@ -2329,7 +2377,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -2440,7 +2491,10 @@
                 "lastPostAt": null
               }
             },
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -2523,7 +2577,10 @@
                 "lastPostAt": null
               }
             },
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -2606,7 +2663,10 @@
                 "closed": "2026-01-01T09:00:00"
               }
             },
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -2905,7 +2965,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -3174,7 +3237,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -3455,7 +3521,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -3663,7 +3732,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -3882,7 +3954,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -4086,7 +4161,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -4271,7 +4349,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -4478,7 +4559,10 @@
             "kit": {},
             "cameras": {},
             "socials": {},
-            "live": null
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
           },
           "place": {
             "places": {},
@@ -4712,6 +4796,9 @@
             "cameras": {},
             "socials": {},
             "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null,
             "fanSeq": 1
           },
           "place": {
@@ -4827,6 +4914,460 @@
             "field": "payload"
           }
         ]
+      }
+    },
+    {
+      "name": "a cam site anyone could use",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.platform",
+          "schema": 1,
+          "payload": {
+            "id": "camsite",
+            "name": "CamSite",
+            "kind": "cam",
+            "feePct": 40
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "platformDefs": {
+                "camsite": {
+                  "id": "camsite",
+                  "name": "CamSite",
+                  "kind": "cam",
+                  "on": true,
+                  "feePct": 40
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {
+              "camsite": {
+                "id": "camsite",
+                "name": "CamSite",
+                "kind": "cam",
+                "on": true,
+                "feePct": 40
+              }
+            },
+            "browsing": null,
+            "watching": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "their channel there",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.platform",
+          "schema": 1,
+          "payload": {
+            "id": "camsite",
+            "name": "CamSite",
+            "kind": "cam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.channel",
+          "schema": 1,
+          "payload": {
+            "platform": "camsite",
+            "handle": "@sam",
+            "registered": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "platformDefs": {
+                "camsite": {
+                  "id": "camsite",
+                  "name": "CamSite",
+                  "kind": "cam",
+                  "on": true,
+                  "channel": {
+                    "registered": true,
+                    "handle": "@sam"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {
+              "camsite": {
+                "id": "camsite",
+                "name": "CamSite",
+                "kind": "cam",
+                "on": true,
+                "channel": {
+                  "registered": true,
+                  "handle": "@sam"
+                }
+              }
+            },
+            "browsing": null,
+            "watching": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "audiences twice as fast",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.platformOptions",
+          "schema": 1,
+          "payload": {
+            "speed": 2
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "platformConfig": {
+                "speed": 2,
+                "fees": 1,
+                "fans": 1
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null,
+            "platformConfig": {
+              "speed": 2,
+              "fees": 1,
+              "fans": 1
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "switched on",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.platform",
+          "schema": 1,
+          "payload": {
+            "id": "camsite",
+            "name": "CamSite",
+            "kind": "cam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.platformsOn",
+          "schema": 1,
+          "payload": {
+            "platforms": [
+              "camsite"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-2": {
+                  "id": "media-2",
+                  "name": "CamSite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "camsite",
+                  "kind": "cam",
+                  "platform": true
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-2": {
+                "id": "media-2",
+                "name": "CamSite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "camsite",
+                "kind": "cam",
+                "platform": true
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {
+              "camsite": {
+                "id": "camsite",
+                "name": "CamSite",
+                "kind": "cam",
+                "on": true
+              }
+            },
+            "browsing": null,
+            "watching": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no tube site",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.browse",
+          "schema": 1,
+          "payload": {
+            "search": "cooking"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.outlet"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing to watch",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.watch",
+          "schema": 1,
+          "payload": {
+            "search": "cooking"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.outlet"
+          }
+        ]
+      }
+    },
+    {
+      "name": "screen off",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.watchStop",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null,
+            "platformDefs": {},
+            "browsing": null,
+            "watching": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
       }
     },
     {

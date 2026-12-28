@@ -1,0 +1,1622 @@
+{
+  "family": "platforms",
+  "ops": [
+    "platform.define",
+    "platform.channel",
+    "platform.config",
+    "platform.enable",
+    "tube.browse",
+    "tube.watch",
+    "tube.stop",
+    "live.start",
+    "live.end"
+  ],
+  "scenarios": [
+    {
+      "name": "defined, set up and switched on",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Jo",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Business savings",
+            "owner": "Sam",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Spending",
+            "owner": "Sam",
+            "cents": 5000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Spending",
+                "owner": "Sam",
+                "cents": 5000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "fanhub",
+            "name": "FanHub",
+            "kind": "subscription"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "fanhub",
+                "name": "FanHub",
+                "kind": "subscription"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "Fan Hub",
+            "name": "FanHub",
+            "kind": "subscription"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "Fan Hub",
+                "name": "FanHub",
+                "kind": "subscription"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "fanhub",
+            "name": "FanHub",
+            "kind": "radio"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "fanhub",
+                "name": "FanHub",
+                "kind": "radio"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "fanhub",
+            "name": " ",
+            "kind": "subscription"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "fanhub",
+                "name": " ",
+                "kind": "subscription"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "fanhub",
+            "name": "FanHub",
+            "kind": "subscription",
+            "audience": [
+              1
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "fanhub",
+                "name": "FanHub",
+                "kind": "subscription",
+                "audience": [
+                  1
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "fanhub",
+            "name": "FanHub",
+            "kind": "subscription",
+            "feePct": 140
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "fanhub",
+                "name": "FanHub",
+                "kind": "subscription",
+                "feePct": 140
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "fanhub",
+            "name": "FanHub",
+            "kind": "subscription",
+            "fans": {
+              "menu": {
+                "dance": {}
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "fanhub",
+                "name": "FanHub",
+                "kind": "subscription",
+                "fans": {
+                  "menu": {
+                    "dance": {}
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "checked by making it once",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "fanhub",
+            "name": "FanHub",
+            "kind": "subscription",
+            "feePct": 20,
+            "holdHours": 24,
+            "priceCents": 999,
+            "about": "subscriptions",
+            "audience": {
+              "discovery": 40,
+              "promoViews": 100,
+              "subPriceCents": 999
+            },
+            "marketing": {
+              "ads": [
+                {
+                  "id": "boost",
+                  "name": "Boost",
+                  "costCents": 2000,
+                  "views": 500,
+                  "days": 2
+                }
+              ]
+            },
+            "fans": {
+              "commentRate": 0.04,
+              "dmPerSubDay": 0.02
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "fanhub",
+                "name": "FanHub",
+                "kind": "subscription",
+                "feePct": 20,
+                "holdHours": 24,
+                "priceCents": 999,
+                "about": "subscriptions",
+                "audience": {
+                  "discovery": 40,
+                  "promoViews": 100,
+                  "subPriceCents": 999
+                },
+                "marketing": {
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Boost",
+                      "costCents": 2000,
+                      "views": 500,
+                      "days": 2
+                    }
+                  ]
+                },
+                "fans": {
+                  "commentRate": 0.04,
+                  "dmPerSubDay": 0.02
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "platforms",
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "cooktube",
+            "name": "CookTube",
+            "kind": "tube",
+            "feePct": 45,
+            "on": false,
+            "audience": {
+              "discovery": 60
+            },
+            "tube": {
+              "adCentsPer1000": 80,
+              "funnel": 0.01,
+              "catalog": {
+                "tags": [
+                  "baking",
+                  "bread",
+                  "quick",
+                  "vegan",
+                  "one pot",
+                  "budget",
+                  "spicy",
+                  "breakfast"
+                ],
+                "titles": [
+                  "{adj} {dish} in {time}",
+                  "My {adj} {dish}",
+                  "{dish} for {who}",
+                  "Our first {tag} video",
+                  "{adj} {tag} {dish}"
+                ],
+                "words": {
+                  "adj": [
+                    "easy",
+                    "lazy",
+                    "crispy",
+                    "cosy",
+                    "smoky",
+                    "fresh"
+                  ],
+                  "dish": [
+                    "soup",
+                    "flatbread",
+                    "noodles",
+                    "pancakes",
+                    "curry",
+                    "stew"
+                  ],
+                  "time": [
+                    "ten minutes",
+                    "one pan",
+                    "an hour"
+                  ],
+                  "who": [
+                    "two",
+                    "a crowd",
+                    "one"
+                  ]
+                },
+                "creators": [
+                  "PanAndPlate",
+                  "KitchenOwl",
+                  "quietcook",
+                  "StoveTop Sam"
+                ],
+                "describe": [
+                  "a {adj} kitchen, a cook making {dish} and talking through it",
+                  "close-ups of {dish}, {adj} and steaming"
+                ],
+                "minMinutes": 8,
+                "maxMinutes": 30
+              }
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "cooktube",
+                "name": "CookTube",
+                "kind": "tube",
+                "feePct": 45,
+                "on": false,
+                "audience": {
+                  "discovery": 60
+                },
+                "tube": {
+                  "adCentsPer1000": 80,
+                  "funnel": 0.01,
+                  "catalog": {
+                    "tags": [
+                      "baking",
+                      "bread",
+                      "quick",
+                      "vegan",
+                      "one pot",
+                      "budget",
+                      "spicy",
+                      "breakfast"
+                    ],
+                    "titles": [
+                      "{adj} {dish} in {time}",
+                      "My {adj} {dish}",
+                      "{dish} for {who}",
+                      "Our first {tag} video",
+                      "{adj} {tag} {dish}"
+                    ],
+                    "words": {
+                      "adj": [
+                        "easy",
+                        "lazy",
+                        "crispy",
+                        "cosy",
+                        "smoky",
+                        "fresh"
+                      ],
+                      "dish": [
+                        "soup",
+                        "flatbread",
+                        "noodles",
+                        "pancakes",
+                        "curry",
+                        "stew"
+                      ],
+                      "time": [
+                        "ten minutes",
+                        "one pan",
+                        "an hour"
+                      ],
+                      "who": [
+                        "two",
+                        "a crowd",
+                        "one"
+                      ]
+                    },
+                    "creators": [
+                      "PanAndPlate",
+                      "KitchenOwl",
+                      "quietcook",
+                      "StoveTop Sam"
+                    ],
+                    "describe": [
+                      "a {adj} kitchen, a cook making {dish} and talking through it",
+                      "close-ups of {dish}, {adj} and steaming"
+                    ],
+                    "minMinutes": 8,
+                    "maxMinutes": 30
+                  }
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "glowcam",
+            "name": "GlowCam",
+            "kind": "cam",
+            "feePct": 40,
+            "cam": {
+              "discovery": 45,
+              "reach": 0.3,
+              "leave": 0.08,
+              "tipRate": 0.05,
+              "tipMinCents": 100,
+              "tipMaxCents": 2000,
+              "followRate": 0.05,
+              "names": [
+                "nightowl",
+                "kestrel",
+                "tidewatcher",
+                "quiet_m"
+              ],
+              "requests": [
+                "say hi",
+                "wave to the camera",
+                "one more song"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "glowcam",
+                "name": "GlowCam",
+                "kind": "cam",
+                "feePct": 40,
+                "cam": {
+                  "discovery": 45,
+                  "reach": 0.3,
+                  "leave": 0.08,
+                  "tipRate": 0.05,
+                  "tipMinCents": 100,
+                  "tipMaxCents": 2000,
+                  "followRate": 0.05,
+                  "names": [
+                    "nightowl",
+                    "kestrel",
+                    "tidewatcher",
+                    "quiet_m"
+                  ],
+                  "requests": [
+                    "say hi",
+                    "wave to the camera",
+                    "one more song"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "platform.define",
+            "id": "cliphut",
+            "name": "ClipHut",
+            "kind": "clips",
+            "priceCents": 500
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platform",
+              "schema": 1,
+              "payload": {
+                "id": "cliphut",
+                "name": "ClipHut",
+                "kind": "clips",
+                "priceCents": 500
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "platforms"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "platform.channel",
+            "platform": "fanhub",
+            "handle": "@sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.channel",
+              "schema": 1,
+              "payload": {
+                "platform": "fanhub",
+                "handle": "@sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.channel",
+            "platform": "nowhere",
+            "handle": "@sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.channel",
+              "schema": 1,
+              "payload": {
+                "platform": "nowhere",
+                "handle": "@sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.channel",
+            "platform": "fanhub",
+            "payoutAccount": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.channel",
+              "schema": 1,
+              "payload": {
+                "platform": "fanhub",
+                "payoutAccount": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.channel",
+            "platform": "fanhub",
+            "metrics": [
+              1
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.channel",
+              "schema": 1,
+              "payload": {
+                "platform": "fanhub",
+                "metrics": [
+                  1
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.channel",
+            "platform": "fanhub",
+            "phrases": {
+              "praise": "nice"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.channel",
+              "schema": 1,
+              "payload": {
+                "platform": "fanhub",
+                "phrases": {
+                  "praise": "nice"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.channel",
+            "platform": "fanhub",
+            "postPhrases": "new video"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.channel",
+              "schema": 1,
+              "payload": {
+                "platform": "fanhub",
+                "postPhrases": "new video"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.channel",
+            "platform": "fanhub",
+            "registered": true,
+            "handle": "@samcooks",
+            "metrics": {
+              "followers": 400,
+              "subscribers": 90
+            },
+            "payoutAccount": "Spending",
+            "phrases": {
+              "praise": [
+                "so good"
+              ]
+            },
+            "postPhrases": [
+              "New one up!"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.channel",
+              "schema": 1,
+              "payload": {
+                "platform": "fanhub",
+                "registered": true,
+                "handle": "@samcooks",
+                "metrics": {
+                  "followers": 400,
+                  "subscribers": 90
+                },
+                "payoutAccount": "Spending",
+                "phrases": {
+                  "praise": [
+                    "so good"
+                  ]
+                },
+                "postPhrases": [
+                  "New one up!"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "platforms"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "platform.config",
+            "speed": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.platformOptions",
+              "schema": 1,
+              "payload": {
+                "speed": 2
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.config",
+            "speed": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platformOptions",
+              "schema": 1,
+              "payload": {
+                "speed": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.config",
+            "fees": 11
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platformOptions",
+              "schema": 1,
+              "payload": {
+                "fees": 11
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.config",
+            "speed": 2,
+            "fees": 1.5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platformOptions",
+              "schema": 1,
+              "payload": {
+                "speed": 2,
+                "fees": 1.5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "platforms"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "platform.enable",
+            "platforms": [
+              "fanhub"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.platformsOn",
+              "schema": 1,
+              "payload": {
+                "platforms": [
+                  "fanhub"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.enable",
+            "platforms": [
+              "nowhere"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platformsOn",
+              "schema": 1,
+              "payload": {
+                "platforms": [
+                  "nowhere"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "platform.enable",
+            "platforms": [
+              "fanhub",
+              "cooktube",
+              "glowcam",
+              "cliphut"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platformsOn",
+              "schema": 1,
+              "payload": {
+                "platforms": [
+                  "fanhub",
+                  "cooktube",
+                  "glowcam",
+                  "cliphut"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "scaled by the options; the clip site pays into the business account",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "platform.config",
+            "fans": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platformOptions",
+              "schema": 1,
+              "payload": {
+                "fans": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "platform.enable",
+            "platforms": "fanhub"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.platformsOn",
+              "schema": 1,
+              "payload": {
+                "platforms": "fanhub"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already on: the options still apply",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Flatbread Friday",
+            "participants": [
+              "Sam"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Flatbread Friday",
+                "participants": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Flatbread Friday",
+            "outlet": "CookTube"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Flatbread Friday",
+                "outlet": "CookTube"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "tube.browse",
+            "outlet": "FanHub"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.browse",
+              "schema": 1,
+              "payload": {
+                "outlet": "FanHub"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "tube.browse",
+            "outlet": "Nowhere"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.browse",
+              "schema": 1,
+              "payload": {
+                "outlet": "Nowhere"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "tube.browse"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.browse",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "note": "the only tube site",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "tube.browse",
+            "search": "crispy noodles",
+            "page": 1,
+            "who": [
+              "Sam",
+              "Robin"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.browse",
+              "schema": 1,
+              "payload": {
+                "search": "crispy noodles",
+                "page": 1,
+                "who": [
+                  "Sam",
+                  "Robin"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "tube.watch",
+            "title": "zzqx wvvy"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watch",
+              "schema": 1,
+              "payload": {
+                "title": "zzqx wvvy"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "tube.watch",
+            "video": "2026-01-09:3"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watch",
+              "schema": 1,
+              "payload": {
+                "video": "2026-01-09:3"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not on the site yet",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "tube.watch",
+            "video": "2026-01-01:300"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watch",
+              "schema": 1,
+              "payload": {
+                "video": "2026-01-01:300"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "tube.watch",
+            "search": "pancakes"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watch",
+              "schema": 1,
+              "payload": {
+                "search": "pancakes"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "tube.watch",
+            "video": "2026-01-01:17",
+            "who": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watch",
+              "schema": 1,
+              "payload": {
+                "video": "2026-01-01:17",
+                "who": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "tube.browse",
+            "search": "soup"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.browse",
+              "schema": 1,
+              "payload": {
+                "search": "soup"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "tube.watch",
+            "title": "Flatbread Friday"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watch",
+              "schema": 1,
+              "payload": {
+                "title": "Flatbread Friday"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "their own video",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "tube.stop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watchStop",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "tube.watch",
+            "video": "2026-01-01:5"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.watch",
+              "schema": 1,
+              "payload": {
+                "video": "2026-01-01:5"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 60
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 60
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the video ends on its own",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "tube.browse"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.browse",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 50
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 50
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a page left open is forgotten",
+          "expect": "ok",
+          "observe": [
+            "screen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "live.end"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.liveEnd",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "live.start",
+            "outlet": "FanHub"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.live",
+              "schema": 1,
+              "payload": {
+                "outlet": "FanHub"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "live.start",
+            "outlet": "Nowhere"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.live",
+              "schema": 1,
+              "payload": {
+                "outlet": "Nowhere"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "live.start",
+            "who": "Nobody"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.live",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "live.start",
+            "who": [
+              "Sam",
+              "Robin"
+            ],
+            "title": "Cooking late"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.live",
+              "schema": 1,
+              "payload": {
+                "who": [
+                  "Sam",
+                  "Robin"
+                ],
+                "title": "Cooking late"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "live",
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "live.start"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.live",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "live"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 45
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 45
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "live",
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "live.end"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.liveEnd",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "live",
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 2880
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 2880
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        }
+      ]
+    }
+  ]
+}

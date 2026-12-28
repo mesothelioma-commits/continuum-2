@@ -1,0 +1,2906 @@
+{
+  "family": "platforms",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "5a70b222b6a2401a",
+  "recorded": [
+    {
+      "name": "defined, set up and switched on",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"platform.define\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "id must be 2–41 lowercase letters, digits or dashes"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kind must be one of: subscription, clips, tube, cam"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing name"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "audience must be an object"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "FanHub: feePct must be a number from 0 to 100"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "FanHub: Unknown request kind \"dance\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "platforms": {
+              "defs": {
+                "fanhub": {
+                  "id": "fanhub",
+                  "name": "FanHub",
+                  "kind": "subscription",
+                  "on": true,
+                  "feePct": 20,
+                  "holdHours": 24,
+                  "priceCents": 999,
+                  "audience": {
+                    "discovery": 40,
+                    "promoViews": 100,
+                    "subPriceCents": 999
+                  },
+                  "marketing": {
+                    "ads": [
+                      {
+                        "id": "boost",
+                        "name": "Boost",
+                        "costCents": 2000,
+                        "views": 500,
+                        "days": 2
+                      }
+                    ]
+                  },
+                  "fans": {
+                    "commentRate": 0.04,
+                    "dmPerSubDay": 0.02
+                  },
+                  "about": "subscriptions"
+                }
+              },
+              "config": null
+            },
+            "outlets": {}
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "platforms": {
+              "defs": {
+                "fanhub": {
+                  "id": "fanhub",
+                  "name": "FanHub",
+                  "kind": "subscription",
+                  "on": true,
+                  "feePct": 20,
+                  "holdHours": 24,
+                  "priceCents": 999,
+                  "audience": {
+                    "discovery": 40,
+                    "promoViews": 100,
+                    "subPriceCents": 999
+                  },
+                  "marketing": {
+                    "ads": [
+                      {
+                        "id": "boost",
+                        "name": "Boost",
+                        "costCents": 2000,
+                        "views": 500,
+                        "days": 2
+                      }
+                    ]
+                  },
+                  "fans": {
+                    "commentRate": 0.04,
+                    "dmPerSubDay": 0.02
+                  },
+                  "about": "subscriptions"
+                },
+                "cooktube": {
+                  "id": "cooktube",
+                  "name": "CookTube",
+                  "kind": "tube",
+                  "on": false,
+                  "feePct": 45,
+                  "audience": {
+                    "discovery": 60
+                  },
+                  "tube": {
+                    "adCentsPer1000": 80,
+                    "funnel": 0.01,
+                    "catalog": {
+                      "tags": [
+                        "baking",
+                        "bread",
+                        "quick",
+                        "vegan",
+                        "one pot",
+                        "budget",
+                        "spicy",
+                        "breakfast"
+                      ],
+                      "titles": [
+                        "{adj} {dish} in {time}",
+                        "My {adj} {dish}",
+                        "{dish} for {who}",
+                        "Our first {tag} video",
+                        "{adj} {tag} {dish}"
+                      ],
+                      "words": {
+                        "adj": [
+                          "easy",
+                          "lazy",
+                          "crispy",
+                          "cosy",
+                          "smoky",
+                          "fresh"
+                        ],
+                        "dish": [
+                          "soup",
+                          "flatbread",
+                          "noodles",
+                          "pancakes",
+                          "curry",
+                          "stew"
+                        ],
+                        "time": [
+                          "ten minutes",
+                          "one pan",
+                          "an hour"
+                        ],
+                        "who": [
+                          "two",
+                          "a crowd",
+                          "one"
+                        ]
+                      },
+                      "creators": [
+                        "PanAndPlate",
+                        "KitchenOwl",
+                        "quietcook",
+                        "StoveTop Sam"
+                      ],
+                      "describe": [
+                        "a {adj} kitchen, a cook making {dish} and talking through it",
+                        "close-ups of {dish}, {adj} and steaming"
+                      ],
+                      "minMinutes": 8,
+                      "maxMinutes": 30
+                    }
+                  }
+                },
+                "glowcam": {
+                  "id": "glowcam",
+                  "name": "GlowCam",
+                  "kind": "cam",
+                  "on": true,
+                  "feePct": 40,
+                  "cam": {
+                    "discovery": 45,
+                    "reach": 0.3,
+                    "leave": 0.08,
+                    "tipRate": 0.05,
+                    "tipMinCents": 100,
+                    "tipMaxCents": 2000,
+                    "followRate": 0.05,
+                    "names": [
+                      "nightowl",
+                      "kestrel",
+                      "tidewatcher",
+                      "quiet_m"
+                    ],
+                    "requests": [
+                      "say hi",
+                      "wave to the camera",
+                      "one more song"
+                    ]
+                  }
+                },
+                "cliphut": {
+                  "id": "cliphut",
+                  "name": "ClipHut",
+                  "kind": "clips",
+                  "on": true,
+                  "priceCents": 500
+                }
+              },
+              "config": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"platform.channel\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown platform \"nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "metrics must be an object"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "phrases must be an object of lists of text"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "postPhrases must be a list of text"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "platforms": {
+              "defs": {
+                "fanhub": {
+                  "id": "fanhub",
+                  "name": "FanHub",
+                  "kind": "subscription",
+                  "on": true,
+                  "feePct": 20,
+                  "holdHours": 24,
+                  "priceCents": 999,
+                  "audience": {
+                    "discovery": 40,
+                    "promoViews": 100,
+                    "subPriceCents": 999
+                  },
+                  "marketing": {
+                    "ads": [
+                      {
+                        "id": "boost",
+                        "name": "Boost",
+                        "costCents": 2000,
+                        "views": 500,
+                        "days": 2
+                      }
+                    ]
+                  },
+                  "fans": {
+                    "commentRate": 0.04,
+                    "dmPerSubDay": 0.02
+                  },
+                  "about": "subscriptions",
+                  "channel": {
+                    "registered": true,
+                    "handle": "@samcooks",
+                    "metrics": {
+                      "followers": 400,
+                      "subscribers": 90
+                    },
+                    "payoutAccount": "Spending",
+                    "phrases": {
+                      "praise": [
+                        "so good"
+                      ]
+                    },
+                    "postPhrases": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "cooktube": {
+                  "id": "cooktube",
+                  "name": "CookTube",
+                  "kind": "tube",
+                  "on": false,
+                  "feePct": 45,
+                  "audience": {
+                    "discovery": 60
+                  },
+                  "tube": {
+                    "adCentsPer1000": 80,
+                    "funnel": 0.01,
+                    "catalog": {
+                      "tags": [
+                        "baking",
+                        "bread",
+                        "quick",
+                        "vegan",
+                        "one pot",
+                        "budget",
+                        "spicy",
+                        "breakfast"
+                      ],
+                      "titles": [
+                        "{adj} {dish} in {time}",
+                        "My {adj} {dish}",
+                        "{dish} for {who}",
+                        "Our first {tag} video",
+                        "{adj} {tag} {dish}"
+                      ],
+                      "words": {
+                        "adj": [
+                          "easy",
+                          "lazy",
+                          "crispy",
+                          "cosy",
+                          "smoky",
+                          "fresh"
+                        ],
+                        "dish": [
+                          "soup",
+                          "flatbread",
+                          "noodles",
+                          "pancakes",
+                          "curry",
+                          "stew"
+                        ],
+                        "time": [
+                          "ten minutes",
+                          "one pan",
+                          "an hour"
+                        ],
+                        "who": [
+                          "two",
+                          "a crowd",
+                          "one"
+                        ]
+                      },
+                      "creators": [
+                        "PanAndPlate",
+                        "KitchenOwl",
+                        "quietcook",
+                        "StoveTop Sam"
+                      ],
+                      "describe": [
+                        "a {adj} kitchen, a cook making {dish} and talking through it",
+                        "close-ups of {dish}, {adj} and steaming"
+                      ],
+                      "minMinutes": 8,
+                      "maxMinutes": 30
+                    }
+                  }
+                },
+                "glowcam": {
+                  "id": "glowcam",
+                  "name": "GlowCam",
+                  "kind": "cam",
+                  "on": true,
+                  "feePct": 40,
+                  "cam": {
+                    "discovery": 45,
+                    "reach": 0.3,
+                    "leave": 0.08,
+                    "tipRate": 0.05,
+                    "tipMinCents": 100,
+                    "tipMaxCents": 2000,
+                    "followRate": 0.05,
+                    "names": [
+                      "nightowl",
+                      "kestrel",
+                      "tidewatcher",
+                      "quiet_m"
+                    ],
+                    "requests": [
+                      "say hi",
+                      "wave to the camera",
+                      "one more song"
+                    ]
+                  }
+                },
+                "cliphut": {
+                  "id": "cliphut",
+                  "name": "ClipHut",
+                  "kind": "clips",
+                  "on": true,
+                  "priceCents": 500
+                }
+              },
+              "config": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"platform.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "speed must be a number above 0 (up to 10)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "fees must be a number above 0 (up to 10)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "platforms": {
+              "defs": {
+                "fanhub": {
+                  "id": "fanhub",
+                  "name": "FanHub",
+                  "kind": "subscription",
+                  "on": true,
+                  "feePct": 20,
+                  "holdHours": 24,
+                  "priceCents": 999,
+                  "audience": {
+                    "discovery": 40,
+                    "promoViews": 100,
+                    "subPriceCents": 999
+                  },
+                  "marketing": {
+                    "ads": [
+                      {
+                        "id": "boost",
+                        "name": "Boost",
+                        "costCents": 2000,
+                        "views": 500,
+                        "days": 2
+                      }
+                    ]
+                  },
+                  "fans": {
+                    "commentRate": 0.04,
+                    "dmPerSubDay": 0.02
+                  },
+                  "about": "subscriptions",
+                  "channel": {
+                    "registered": true,
+                    "handle": "@samcooks",
+                    "metrics": {
+                      "followers": 400,
+                      "subscribers": 90
+                    },
+                    "payoutAccount": "Spending",
+                    "phrases": {
+                      "praise": [
+                        "so good"
+                      ]
+                    },
+                    "postPhrases": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "cooktube": {
+                  "id": "cooktube",
+                  "name": "CookTube",
+                  "kind": "tube",
+                  "on": false,
+                  "feePct": 45,
+                  "audience": {
+                    "discovery": 60
+                  },
+                  "tube": {
+                    "adCentsPer1000": 80,
+                    "funnel": 0.01,
+                    "catalog": {
+                      "tags": [
+                        "baking",
+                        "bread",
+                        "quick",
+                        "vegan",
+                        "one pot",
+                        "budget",
+                        "spicy",
+                        "breakfast"
+                      ],
+                      "titles": [
+                        "{adj} {dish} in {time}",
+                        "My {adj} {dish}",
+                        "{dish} for {who}",
+                        "Our first {tag} video",
+                        "{adj} {tag} {dish}"
+                      ],
+                      "words": {
+                        "adj": [
+                          "easy",
+                          "lazy",
+                          "crispy",
+                          "cosy",
+                          "smoky",
+                          "fresh"
+                        ],
+                        "dish": [
+                          "soup",
+                          "flatbread",
+                          "noodles",
+                          "pancakes",
+                          "curry",
+                          "stew"
+                        ],
+                        "time": [
+                          "ten minutes",
+                          "one pan",
+                          "an hour"
+                        ],
+                        "who": [
+                          "two",
+                          "a crowd",
+                          "one"
+                        ]
+                      },
+                      "creators": [
+                        "PanAndPlate",
+                        "KitchenOwl",
+                        "quietcook",
+                        "StoveTop Sam"
+                      ],
+                      "describe": [
+                        "a {adj} kitchen, a cook making {dish} and talking through it",
+                        "close-ups of {dish}, {adj} and steaming"
+                      ],
+                      "minMinutes": 8,
+                      "maxMinutes": 30
+                    }
+                  }
+                },
+                "glowcam": {
+                  "id": "glowcam",
+                  "name": "GlowCam",
+                  "kind": "cam",
+                  "on": true,
+                  "feePct": 40,
+                  "cam": {
+                    "discovery": 45,
+                    "reach": 0.3,
+                    "leave": 0.08,
+                    "tipRate": 0.05,
+                    "tipMinCents": 100,
+                    "tipMaxCents": 2000,
+                    "followRate": 0.05,
+                    "names": [
+                      "nightowl",
+                      "kestrel",
+                      "tidewatcher",
+                      "quiet_m"
+                    ],
+                    "requests": [
+                      "say hi",
+                      "wave to the camera",
+                      "one more song"
+                    ]
+                  }
+                },
+                "cliphut": {
+                  "id": "cliphut",
+                  "name": "ClipHut",
+                  "kind": "clips",
+                  "on": true,
+                  "priceCents": 500
+                }
+              },
+              "config": {
+                "speed": 2,
+                "fees": 1.5,
+                "fans": 1
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"platform.enable\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown platform \"nowhere\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "ClipHut": {
+                "name": "ClipHut",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 500,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "clips",
+                "platform": true
+              },
+              "CookTube": {
+                "name": "CookTube",
+                "registered": false,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 120,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "kind": "tube",
+                "platform": true,
+                "tube": {
+                  "adCentsPer1000": 80,
+                  "funnel": 0.01,
+                  "catalog": {
+                    "tags": [
+                      "baking",
+                      "bread",
+                      "quick",
+                      "vegan",
+                      "one pot",
+                      "budget",
+                      "spicy",
+                      "breakfast"
+                    ],
+                    "titles": [
+                      "{adj} {dish} in {time}",
+                      "My {adj} {dish}",
+                      "{dish} for {who}",
+                      "Our first {tag} video",
+                      "{adj} {tag} {dish}"
+                    ],
+                    "words": {
+                      "adj": [
+                        "easy",
+                        "lazy",
+                        "crispy",
+                        "cosy",
+                        "smoky",
+                        "fresh"
+                      ],
+                      "dish": [
+                        "soup",
+                        "flatbread",
+                        "noodles",
+                        "pancakes",
+                        "curry",
+                        "stew"
+                      ],
+                      "time": [
+                        "ten minutes",
+                        "one pan",
+                        "an hour"
+                      ],
+                      "who": [
+                        "two",
+                        "a crowd",
+                        "one"
+                      ]
+                    },
+                    "creators": [
+                      "PanAndPlate",
+                      "KitchenOwl",
+                      "quietcook",
+                      "StoveTop Sam"
+                    ],
+                    "describe": [
+                      "a {adj} kitchen, a cook making {dish} and talking through it",
+                      "close-ups of {dish}, {adj} and steaming"
+                    ],
+                    "minMinutes": 8,
+                    "maxMinutes": 30
+                  }
+                }
+              },
+              "FanHub": {
+                "name": "FanHub",
+                "registered": true,
+                "handle": "@samcooks",
+                "feePct": 30,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Spending",
+                "priceCents": 999,
+                "metrics": {
+                  "followers": 400,
+                  "subscribers": 90
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 80,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 3000,
+                      "views": 500,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "phrases": {
+                    "post": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "fans": {
+                  "commentRate": 0.04,
+                  "dmPerSubDay": 0.02,
+                  "dmPerFollowerDay": 0.004,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "phrases": {
+                    "praise": [
+                      "so good"
+                    ]
+                  }
+                },
+                "registeredAt": "2026-01-01T09:00:00",
+                "kind": "subscription",
+                "platform": true
+              },
+              "GlowCam": {
+                "name": "GlowCam",
+                "registered": false,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "cam",
+                "platform": true,
+                "cam": {
+                  "discovery": 45,
+                  "reach": 0.3,
+                  "leave": 0.08,
+                  "tipRate": 0.05,
+                  "tipMinCents": 100,
+                  "tipMaxCents": 2000,
+                  "followRate": 0.05,
+                  "names": [
+                    "nightowl",
+                    "kestrel",
+                    "tidewatcher",
+                    "quiet_m"
+                  ],
+                  "requests": [
+                    "say hi",
+                    "wave to the camera",
+                    "one more song"
+                  ]
+                }
+              }
+            },
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Spending",
+                "owner": "Sam",
+                "cents": 5000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "ClipHut": {
+                "name": "ClipHut",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 500,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "clips",
+                "platform": true
+              },
+              "CookTube": {
+                "name": "CookTube",
+                "registered": false,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 120,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "kind": "tube",
+                "platform": true,
+                "tube": {
+                  "adCentsPer1000": 80,
+                  "funnel": 0.01,
+                  "catalog": {
+                    "tags": [
+                      "baking",
+                      "bread",
+                      "quick",
+                      "vegan",
+                      "one pot",
+                      "budget",
+                      "spicy",
+                      "breakfast"
+                    ],
+                    "titles": [
+                      "{adj} {dish} in {time}",
+                      "My {adj} {dish}",
+                      "{dish} for {who}",
+                      "Our first {tag} video",
+                      "{adj} {tag} {dish}"
+                    ],
+                    "words": {
+                      "adj": [
+                        "easy",
+                        "lazy",
+                        "crispy",
+                        "cosy",
+                        "smoky",
+                        "fresh"
+                      ],
+                      "dish": [
+                        "soup",
+                        "flatbread",
+                        "noodles",
+                        "pancakes",
+                        "curry",
+                        "stew"
+                      ],
+                      "time": [
+                        "ten minutes",
+                        "one pan",
+                        "an hour"
+                      ],
+                      "who": [
+                        "two",
+                        "a crowd",
+                        "one"
+                      ]
+                    },
+                    "creators": [
+                      "PanAndPlate",
+                      "KitchenOwl",
+                      "quietcook",
+                      "StoveTop Sam"
+                    ],
+                    "describe": [
+                      "a {adj} kitchen, a cook making {dish} and talking through it",
+                      "close-ups of {dish}, {adj} and steaming"
+                    ],
+                    "minMinutes": 8,
+                    "maxMinutes": 30
+                  }
+                }
+              },
+              "FanHub": {
+                "name": "FanHub",
+                "registered": true,
+                "handle": "@samcooks",
+                "feePct": 45,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Spending",
+                "priceCents": 999,
+                "metrics": {
+                  "followers": 400,
+                  "subscribers": 90
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 160,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 400,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 4500,
+                      "views": 500,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "phrases": {
+                    "post": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "fans": {
+                  "commentRate": 0.08,
+                  "dmPerSubDay": 0.04,
+                  "dmPerFollowerDay": 0.008,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "phrases": {
+                    "praise": [
+                      "so good"
+                    ]
+                  }
+                },
+                "registeredAt": "2026-01-01T09:00:00",
+                "kind": "subscription",
+                "platform": true
+              },
+              "GlowCam": {
+                "name": "GlowCam",
+                "registered": false,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "cam",
+                "platform": true,
+                "cam": {
+                  "discovery": 45,
+                  "reach": 0.3,
+                  "leave": 0.08,
+                  "tipRate": 0.05,
+                  "tipMinCents": 100,
+                  "tipMaxCents": 2000,
+                  "followRate": 0.05,
+                  "names": [
+                    "nightowl",
+                    "kestrel",
+                    "tidewatcher",
+                    "quiet_m"
+                  ],
+                  "requests": [
+                    "say hi",
+                    "wave to the camera",
+                    "one more song"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "FanHub is not a tube site to browse"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown platform \"Nowhere\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": {
+                "outlet": "CookTube",
+                "search": "",
+                "page": 0,
+                "at": "2026-01-01T09:00:00",
+                "who": [
+                  "Sam",
+                  "Robin",
+                  "Jo"
+                ]
+              },
+              "watching": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": {
+                "outlet": "CookTube",
+                "search": "crispy noodles",
+                "page": 1,
+                "at": "2026-01-01T09:00:00",
+                "who": [
+                  "Sam",
+                  "Robin"
+                ]
+              },
+              "watching": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nothing on CookTube matches that: browse or search first"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No video \"2026-01-09:3\" on CookTube today"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No video \"2026-01-01:300\" on CookTube today"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": null,
+              "watching": {
+                "outlet": "CookTube",
+                "video": {
+                  "id": "2026-01-01:39",
+                  "title": "Pancakes for one",
+                  "creator": "StoveTop Sam",
+                  "minutes": 8,
+                  "views": 671394,
+                  "rating": 88,
+                  "ageDays": 194,
+                  "tags": [
+                    "one pot",
+                    "vegan",
+                    "breakfast"
+                  ],
+                  "shows": "A easy kitchen, a cook making pancakes and talking through it"
+                },
+                "who": [
+                  "Sam",
+                  "Robin",
+                  "Jo"
+                ],
+                "since": "2026-01-01T09:00:00",
+                "until": "2026-01-01T09:13:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": null,
+              "watching": {
+                "outlet": "CookTube",
+                "video": {
+                  "id": "2026-01-01:17",
+                  "title": "Flatbread for one",
+                  "creator": "quietcook",
+                  "minutes": 21,
+                  "views": 248,
+                  "rating": 63,
+                  "ageDays": 85,
+                  "tags": [
+                    "spicy",
+                    "breakfast",
+                    "vegan"
+                  ],
+                  "shows": "A smoky kitchen, a cook making flatbread and talking through it"
+                },
+                "who": [
+                  "Robin"
+                ],
+                "since": "2026-01-01T09:00:00",
+                "until": "2026-01-01T09:26:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": null,
+              "watching": {
+                "outlet": "CookTube",
+                "video": {
+                  "id": "2026-01-01:17",
+                  "title": "Flatbread for one",
+                  "creator": "quietcook",
+                  "minutes": 21,
+                  "views": 248,
+                  "rating": 63,
+                  "ageDays": 85,
+                  "tags": [
+                    "spicy",
+                    "breakfast",
+                    "vegan"
+                  ],
+                  "shows": "A smoky kitchen, a cook making flatbread and talking through it"
+                },
+                "who": [
+                  "Robin"
+                ],
+                "since": "2026-01-01T09:00:00",
+                "until": "2026-01-01T09:26:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": null,
+              "watching": {
+                "outlet": "CookTube",
+                "video": {
+                  "id": "own:flatbread-friday",
+                  "title": "Flatbread Friday",
+                  "creator": "their channel",
+                  "minutes": null,
+                  "views": 0,
+                  "rating": null,
+                  "ageDays": 0,
+                  "tags": [],
+                  "shows": "",
+                  "own": true
+                },
+                "who": [
+                  "Sam",
+                  "Robin",
+                  "Jo"
+                ],
+                "since": "2026-01-01T09:10:00",
+                "until": "2026-01-01T09:35:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": null,
+              "watching": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": null,
+              "watching": null
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "screen": {
+              "browsing": null,
+              "watching": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nobody is live"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "FanHub is not a live cam site"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown platform \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "live": {
+              "outlet": "GlowCam",
+              "who": [
+                "Sam",
+                "Robin"
+              ],
+              "title": "Cooking late",
+              "since": "2026-01-01T11:00:00",
+              "step": "2026-01-01T11:00:00",
+              "viewers": 0,
+              "strangers": 0,
+              "peak": 0,
+              "tipsCents": 0,
+              "tips": [],
+              "carry": 0,
+              "followCarry": 0,
+              "followers": 0
+            },
+            "outlets": {
+              "ClipHut": {
+                "name": "ClipHut",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 500,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "clips",
+                "platform": true
+              },
+              "CookTube": {
+                "name": "CookTube",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {
+                  "views": 5
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 120,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "kind": "tube",
+                "platform": true,
+                "tube": {
+                  "adCentsPer1000": 80,
+                  "funnel": 0.01,
+                  "catalog": {
+                    "tags": [
+                      "baking",
+                      "bread",
+                      "quick",
+                      "vegan",
+                      "one pot",
+                      "budget",
+                      "spicy",
+                      "breakfast"
+                    ],
+                    "titles": [
+                      "{adj} {dish} in {time}",
+                      "My {adj} {dish}",
+                      "{dish} for {who}",
+                      "Our first {tag} video",
+                      "{adj} {tag} {dish}"
+                    ],
+                    "words": {
+                      "adj": [
+                        "easy",
+                        "lazy",
+                        "crispy",
+                        "cosy",
+                        "smoky",
+                        "fresh"
+                      ],
+                      "dish": [
+                        "soup",
+                        "flatbread",
+                        "noodles",
+                        "pancakes",
+                        "curry",
+                        "stew"
+                      ],
+                      "time": [
+                        "ten minutes",
+                        "one pan",
+                        "an hour"
+                      ],
+                      "who": [
+                        "two",
+                        "a crowd",
+                        "one"
+                      ]
+                    },
+                    "creators": [
+                      "PanAndPlate",
+                      "KitchenOwl",
+                      "quietcook",
+                      "StoveTop Sam"
+                    ],
+                    "describe": [
+                      "a {adj} kitchen, a cook making {dish} and talking through it",
+                      "close-ups of {dish}, {adj} and steaming"
+                    ],
+                    "minMinutes": 8,
+                    "maxMinutes": 30
+                  }
+                },
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "FanHub": {
+                "name": "FanHub",
+                "registered": true,
+                "handle": "@samcooks",
+                "feePct": 45,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Spending",
+                "priceCents": 999,
+                "metrics": {
+                  "followers": 400,
+                  "subscribers": 90
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 160,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 400,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 4500,
+                      "views": 500,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "phrases": {
+                    "post": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "fans": {
+                  "commentRate": 0.08,
+                  "dmPerSubDay": 0.04,
+                  "dmPerFollowerDay": 0.008,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "phrases": {
+                    "praise": [
+                      "so good"
+                    ]
+                  },
+                  "carry": 0.5666666666666667
+                },
+                "registeredAt": "2026-01-01T09:00:00",
+                "kind": "subscription",
+                "platform": true,
+                "inbox": []
+              },
+              "GlowCam": {
+                "name": "GlowCam",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "cam",
+                "platform": true,
+                "cam": {
+                  "discovery": 45,
+                  "reach": 0.3,
+                  "leave": 0.08,
+                  "tipRate": 0.05,
+                  "tipMinCents": 100,
+                  "tipMaxCents": 2000,
+                  "followRate": 0.05,
+                  "names": [
+                    "nightowl",
+                    "kestrel",
+                    "tidewatcher",
+                    "quiet_m"
+                  ],
+                  "requests": [
+                    "say hi",
+                    "wave to the camera",
+                    "one more song"
+                  ]
+                },
+                "registeredAt": "2026-01-01T11:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already live on GlowCam: end that show first"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "live": {
+              "outlet": "GlowCam",
+              "who": [
+                "Sam",
+                "Robin"
+              ],
+              "title": "Cooking late",
+              "since": "2026-01-01T11:00:00",
+              "step": "2026-01-01T11:30:00",
+              "viewers": 38.18609925842344,
+              "strangers": 46.271622267799096,
+              "peak": 38,
+              "tipsCents": 0,
+              "tips": [],
+              "carry": 0.5088368687879886,
+              "followCarry": 0.3135811133899551,
+              "followers": 2
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "live": {
+              "outlet": "GlowCam",
+              "who": [
+                "Sam",
+                "Robin"
+              ],
+              "title": "Cooking late",
+              "since": "2026-01-01T11:00:00",
+              "step": "2026-01-01T12:15:00",
+              "viewers": 34.173132862889645,
+              "strangers": 67.41732850763893,
+              "peak": 38,
+              "tipsCents": 100,
+              "tips": [
+                {
+                  "at": "2026-01-01T11:50:00",
+                  "name": "quiet_m",
+                  "cents": 100,
+                  "ask": "wave to the camera"
+                }
+              ],
+              "carry": 0.8273921625306673,
+              "followCarry": 0.37086642538194653,
+              "followers": 3
+            },
+            "outlets": {
+              "ClipHut": {
+                "name": "ClipHut",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 500,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "clips",
+                "platform": true
+              },
+              "CookTube": {
+                "name": "CookTube",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {
+                  "views": 8
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 120,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "kind": "tube",
+                "platform": true,
+                "tube": {
+                  "adCentsPer1000": 80,
+                  "funnel": 0.01,
+                  "catalog": {
+                    "tags": [
+                      "baking",
+                      "bread",
+                      "quick",
+                      "vegan",
+                      "one pot",
+                      "budget",
+                      "spicy",
+                      "breakfast"
+                    ],
+                    "titles": [
+                      "{adj} {dish} in {time}",
+                      "My {adj} {dish}",
+                      "{dish} for {who}",
+                      "Our first {tag} video",
+                      "{adj} {tag} {dish}"
+                    ],
+                    "words": {
+                      "adj": [
+                        "easy",
+                        "lazy",
+                        "crispy",
+                        "cosy",
+                        "smoky",
+                        "fresh"
+                      ],
+                      "dish": [
+                        "soup",
+                        "flatbread",
+                        "noodles",
+                        "pancakes",
+                        "curry",
+                        "stew"
+                      ],
+                      "time": [
+                        "ten minutes",
+                        "one pan",
+                        "an hour"
+                      ],
+                      "who": [
+                        "two",
+                        "a crowd",
+                        "one"
+                      ]
+                    },
+                    "creators": [
+                      "PanAndPlate",
+                      "KitchenOwl",
+                      "quietcook",
+                      "StoveTop Sam"
+                    ],
+                    "describe": [
+                      "a {adj} kitchen, a cook making {dish} and talking through it",
+                      "close-ups of {dish}, {adj} and steaming"
+                    ],
+                    "minMinutes": 8,
+                    "maxMinutes": 30
+                  }
+                },
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "FanHub": {
+                "name": "FanHub",
+                "registered": true,
+                "handle": "@samcooks",
+                "feePct": 45,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Spending",
+                "priceCents": 999,
+                "metrics": {
+                  "followers": 400,
+                  "subscribers": 90
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 160,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 400,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 4500,
+                      "views": 500,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "phrases": {
+                    "post": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "fans": {
+                  "commentRate": 0.08,
+                  "dmPerSubDay": 0.04,
+                  "dmPerFollowerDay": 0.008,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "phrases": {
+                    "praise": [
+                      "so good"
+                    ]
+                  },
+                  "carry": 0.9208333333333333
+                },
+                "registeredAt": "2026-01-01T09:00:00",
+                "kind": "subscription",
+                "platform": true,
+                "inbox": []
+              },
+              "GlowCam": {
+                "name": "GlowCam",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {
+                  "followers": 3
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 100,
+                    "net": 40,
+                    "at": "2026-01-01T12:15:00",
+                    "maturesAt": "2026-01-01T12:15:00",
+                    "paid": false,
+                    "memo": "tip from quiet_m"
+                  }
+                ],
+                "grossCents": 100,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "cam",
+                "platform": true,
+                "cam": {
+                  "discovery": 45,
+                  "reach": 0.3,
+                  "leave": 0.08,
+                  "tipRate": 0.05,
+                  "tipMinCents": 100,
+                  "tipMaxCents": 2000,
+                  "followRate": 0.05,
+                  "names": [
+                    "nightowl",
+                    "kestrel",
+                    "tidewatcher",
+                    "quiet_m"
+                  ],
+                  "requests": [
+                    "say hi",
+                    "wave to the camera",
+                    "one more song"
+                  ]
+                },
+                "registeredAt": "2026-01-01T11:00:00"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Spending",
+                "owner": "Sam",
+                "cents": 5000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "live": null,
+            "outlets": {
+              "ClipHut": {
+                "name": "ClipHut",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 500,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "clips",
+                "platform": true
+              },
+              "CookTube": {
+                "name": "CookTube",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {
+                  "views": 8
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 120,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "kind": "tube",
+                "platform": true,
+                "tube": {
+                  "adCentsPer1000": 80,
+                  "funnel": 0.01,
+                  "catalog": {
+                    "tags": [
+                      "baking",
+                      "bread",
+                      "quick",
+                      "vegan",
+                      "one pot",
+                      "budget",
+                      "spicy",
+                      "breakfast"
+                    ],
+                    "titles": [
+                      "{adj} {dish} in {time}",
+                      "My {adj} {dish}",
+                      "{dish} for {who}",
+                      "Our first {tag} video",
+                      "{adj} {tag} {dish}"
+                    ],
+                    "words": {
+                      "adj": [
+                        "easy",
+                        "lazy",
+                        "crispy",
+                        "cosy",
+                        "smoky",
+                        "fresh"
+                      ],
+                      "dish": [
+                        "soup",
+                        "flatbread",
+                        "noodles",
+                        "pancakes",
+                        "curry",
+                        "stew"
+                      ],
+                      "time": [
+                        "ten minutes",
+                        "one pan",
+                        "an hour"
+                      ],
+                      "who": [
+                        "two",
+                        "a crowd",
+                        "one"
+                      ]
+                    },
+                    "creators": [
+                      "PanAndPlate",
+                      "KitchenOwl",
+                      "quietcook",
+                      "StoveTop Sam"
+                    ],
+                    "describe": [
+                      "a {adj} kitchen, a cook making {dish} and talking through it",
+                      "close-ups of {dish}, {adj} and steaming"
+                    ],
+                    "minMinutes": 8,
+                    "maxMinutes": 30
+                  }
+                },
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "FanHub": {
+                "name": "FanHub",
+                "registered": true,
+                "handle": "@samcooks",
+                "feePct": 45,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Spending",
+                "priceCents": 999,
+                "metrics": {
+                  "followers": 400,
+                  "subscribers": 90
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 160,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 400,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 4500,
+                      "views": 500,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "phrases": {
+                    "post": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "fans": {
+                  "commentRate": 0.08,
+                  "dmPerSubDay": 0.04,
+                  "dmPerFollowerDay": 0.008,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "phrases": {
+                    "praise": [
+                      "so good"
+                    ]
+                  },
+                  "carry": 0.9208333333333333
+                },
+                "registeredAt": "2026-01-01T09:00:00",
+                "kind": "subscription",
+                "platform": true,
+                "inbox": []
+              },
+              "GlowCam": {
+                "name": "GlowCam",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {
+                  "followers": 3
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 100,
+                    "net": 40,
+                    "at": "2026-01-01T12:15:00",
+                    "maturesAt": "2026-01-01T12:15:00",
+                    "paid": false,
+                    "memo": "tip from quiet_m"
+                  }
+                ],
+                "grossCents": 100,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "cam",
+                "platform": true,
+                "cam": {
+                  "discovery": 45,
+                  "reach": 0.3,
+                  "leave": 0.08,
+                  "tipRate": 0.05,
+                  "tipMinCents": 100,
+                  "tipMaxCents": 2000,
+                  "followRate": 0.05,
+                  "names": [
+                    "nightowl",
+                    "kestrel",
+                    "tidewatcher",
+                    "quiet_m"
+                  ],
+                  "requests": [
+                    "say hi",
+                    "wave to the camera",
+                    "one more song"
+                  ]
+                },
+                "registeredAt": "2026-01-01T11:00:00",
+                "shows": [
+                  {
+                    "at": "2026-01-01T11:00:00",
+                    "minutes": 75,
+                    "title": "Cooking late",
+                    "who": [
+                      "Sam",
+                      "Robin"
+                    ],
+                    "peak": 38,
+                    "tipsCents": 100,
+                    "tips": 1,
+                    "followers": 3
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "ClipHut": {
+                "name": "ClipHut",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 500,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "clips",
+                "platform": true
+              },
+              "CookTube": {
+                "name": "CookTube",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {
+                  "views": 85,
+                  "followers": 2
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 120,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 0,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "kind": "tube",
+                "platform": true,
+                "tube": {
+                  "adCentsPer1000": 80,
+                  "funnel": 0.01,
+                  "catalog": {
+                    "tags": [
+                      "baking",
+                      "bread",
+                      "quick",
+                      "vegan",
+                      "one pot",
+                      "budget",
+                      "spicy",
+                      "breakfast"
+                    ],
+                    "titles": [
+                      "{adj} {dish} in {time}",
+                      "My {adj} {dish}",
+                      "{dish} for {who}",
+                      "Our first {tag} video",
+                      "{adj} {tag} {dish}"
+                    ],
+                    "words": {
+                      "adj": [
+                        "easy",
+                        "lazy",
+                        "crispy",
+                        "cosy",
+                        "smoky",
+                        "fresh"
+                      ],
+                      "dish": [
+                        "soup",
+                        "flatbread",
+                        "noodles",
+                        "pancakes",
+                        "curry",
+                        "stew"
+                      ],
+                      "time": [
+                        "ten minutes",
+                        "one pan",
+                        "an hour"
+                      ],
+                      "who": [
+                        "two",
+                        "a crowd",
+                        "one"
+                      ]
+                    },
+                    "creators": [
+                      "PanAndPlate",
+                      "KitchenOwl",
+                      "quietcook",
+                      "StoveTop Sam"
+                    ],
+                    "describe": [
+                      "a {adj} kitchen, a cook making {dish} and talking through it",
+                      "close-ups of {dish}, {adj} and steaming"
+                    ],
+                    "minMinutes": 8,
+                    "maxMinutes": 30
+                  }
+                },
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "FanHub": {
+                "name": "FanHub",
+                "registered": true,
+                "handle": "@samcooks",
+                "feePct": 45,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Spending",
+                "priceCents": 999,
+                "metrics": {
+                  "followers": 400,
+                  "subscribers": 90
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 1700,
+                    "net": 935,
+                    "at": "2026-01-03T12:15:00",
+                    "maturesAt": "2026-01-04T12:15:00",
+                    "paid": false,
+                    "memo": "tip from harbor_light"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 1800,
+                    "net": 990,
+                    "at": "2026-01-03T12:15:00",
+                    "maturesAt": "2026-01-04T12:15:00",
+                    "paid": false,
+                    "memo": "tip from jt_moon74"
+                  },
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 2500,
+                    "net": 1375,
+                    "at": "2026-01-03T12:15:00",
+                    "maturesAt": "2026-01-04T12:15:00",
+                    "paid": false,
+                    "memo": "tip from driftwood"
+                  }
+                ],
+                "grossCents": 6000,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 160,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 999,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 400,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 4500,
+                      "views": 500,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "phrases": {
+                    "post": [
+                      "New one up!"
+                    ]
+                  }
+                },
+                "fans": {
+                  "commentRate": 0.08,
+                  "dmPerSubDay": 0.04,
+                  "dmPerFollowerDay": 0.008,
+                  "requestShare": 0.2,
+                  "callShare": 0.06,
+                  "tipShare": 0.2,
+                  "tipMinCents": 300,
+                  "tipMaxCents": 2500,
+                  "answerHours": 72,
+                  "replyBoost": 0.02,
+                  "replyBoostMax": 0.2,
+                  "replyChurnCut": 0.15,
+                  "replyChurnFull": 10,
+                  "shareChance": 0.2,
+                  "shareMin": 40,
+                  "shareMax": 160,
+                  "loyalPick": 0.35,
+                  "loyalBoost": 1.6,
+                  "ignoreHours": 48,
+                  "ignorePenalty": 0.01,
+                  "ignoreMax": 0.1,
+                  "priceGrowth": 1,
+                  "richShare": 0,
+                  "premium": 0,
+                  "meets": 0,
+                  "meetShare": 0.03,
+                  "highlights": 0,
+                  "phrases": {
+                    "praise": [
+                      "so good"
+                    ]
+                  },
+                  "carry": 0.5208333333333339,
+                  "regulars": [
+                    "jules_x",
+                    "kestrel22",
+                    "harbor_light",
+                    "mika.r",
+                    "harbor_light",
+                    "atlas_m",
+                    "blue_hour96",
+                    "jt_moon74",
+                    "lowkey_lurker",
+                    "second_shift19",
+                    "driftwood",
+                    "lowkey_lurker"
+                  ]
+                },
+                "registeredAt": "2026-01-01T09:00:00",
+                "kind": "subscription",
+                "platform": true,
+                "inbox": [
+                  {
+                    "id": "m1",
+                    "at": "2026-01-01T15:27:00",
+                    "user": "jules_x",
+                    "kind": "message",
+                    "text": "You seem like genuinely nice people, keep going",
+                    "read": false
+                  },
+                  {
+                    "id": "m2",
+                    "at": "2026-01-01T18:39:00",
+                    "user": "kestrel22",
+                    "kind": "message",
+                    "text": "Found you through a forum, so glad I did",
+                    "read": false
+                  },
+                  {
+                    "id": "m3",
+                    "at": "2026-01-01T21:51:00",
+                    "user": "harbor_light",
+                    "kind": "message",
+                    "text": "You seem like genuinely nice people, keep going",
+                    "read": false
+                  },
+                  {
+                    "id": "m4",
+                    "at": "2026-01-02T01:03:00",
+                    "user": "harbor_light",
+                    "kind": "request",
+                    "text": "Photo set request, 10–15 pics, your choice of outfit. $30?",
+                    "read": false,
+                    "req": {
+                      "kind": "photos",
+                      "priceCents": 3000,
+                      "due": "2026-01-04T01:03:00",
+                      "status": "new",
+                      "openFrom": "2026-01-03T12:15:00"
+                    }
+                  },
+                  {
+                    "id": "m5",
+                    "at": "2026-01-02T04:15:00",
+                    "user": "mika.r",
+                    "kind": "message",
+                    "text": "Found you through a forum, so glad I did",
+                    "read": false
+                  },
+                  {
+                    "id": "m6",
+                    "at": "2026-01-02T07:27:00",
+                    "user": "harbor_light",
+                    "kind": "tip",
+                    "text": "Tip for the last one, worth every cent",
+                    "read": false,
+                    "tipCents": 1700
+                  },
+                  {
+                    "id": "m7",
+                    "at": "2026-01-02T10:39:00",
+                    "user": "atlas_m",
+                    "kind": "request",
+                    "text": "Private video call? 15 minutes, $5/min. Evenings work for me.",
+                    "read": false,
+                    "req": {
+                      "kind": "videoCall",
+                      "minutes": 15,
+                      "perMinCents": 500,
+                      "priceCents": 7500,
+                      "callAt": "2026-01-03T19:00:00",
+                      "status": "new",
+                      "openFrom": "2026-01-03T12:15:00"
+                    }
+                  },
+                  {
+                    "id": "m8",
+                    "at": "2026-01-02T13:51:00",
+                    "user": "blue_hour96",
+                    "kind": "message",
+                    "text": "You seem like genuinely nice people, keep going",
+                    "read": false
+                  },
+                  {
+                    "id": "m9",
+                    "at": "2026-01-02T17:03:00",
+                    "user": "jt_moon74",
+                    "kind": "tip",
+                    "text": "Tip for the last one, worth every cent",
+                    "read": false,
+                    "tipCents": 1800
+                  },
+                  {
+                    "id": "m10",
+                    "at": "2026-01-02T20:15:00",
+                    "user": "lowkey_lurker",
+                    "kind": "message",
+                    "text": "Any plans for a new one this week?",
+                    "read": false
+                  },
+                  {
+                    "id": "m11",
+                    "at": "2026-01-02T23:27:00",
+                    "user": "second_shift19",
+                    "kind": "message",
+                    "text": "Any plans for a new one this week?",
+                    "read": false
+                  },
+                  {
+                    "id": "m12",
+                    "at": "2026-01-03T02:39:00",
+                    "user": "harbor_light",
+                    "kind": "message",
+                    "text": "Found you through a forum, so glad I did",
+                    "read": false
+                  },
+                  {
+                    "id": "m13",
+                    "at": "2026-01-03T05:51:00",
+                    "user": "driftwood",
+                    "kind": "tip",
+                    "text": "Tip for the last one, worth every cent",
+                    "read": false,
+                    "tipCents": 2500
+                  },
+                  {
+                    "id": "m14",
+                    "at": "2026-01-03T09:03:00",
+                    "user": "lowkey_lurker",
+                    "kind": "request",
+                    "text": "Private video call? 10 minutes, $6/min. Evenings work for me.",
+                    "read": false,
+                    "req": {
+                      "kind": "videoCall",
+                      "minutes": 10,
+                      "perMinCents": 600,
+                      "priceCents": 6000,
+                      "callAt": "2026-01-04T19:00:00",
+                      "status": "new",
+                      "openFrom": "2026-01-03T12:15:00"
+                    }
+                  }
+                ]
+              },
+              "GlowCam": {
+                "name": "GlowCam",
+                "registered": true,
+                "handle": "",
+                "feePct": 60,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Business savings",
+                "priceCents": 0,
+                "metrics": {
+                  "followers": 3
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 100,
+                    "net": 40,
+                    "at": "2026-01-01T12:15:00",
+                    "maturesAt": "2026-01-01T12:15:00",
+                    "paid": false,
+                    "memo": "tip from quiet_m"
+                  }
+                ],
+                "grossCents": 100,
+                "paidCents": 0,
+                "detail": "",
+                "kind": "cam",
+                "platform": true,
+                "cam": {
+                  "discovery": 45,
+                  "reach": 0.3,
+                  "leave": 0.08,
+                  "tipRate": 0.05,
+                  "tipMinCents": 100,
+                  "tipMaxCents": 2000,
+                  "followRate": 0.05,
+                  "names": [
+                    "nightowl",
+                    "kestrel",
+                    "tidewatcher",
+                    "quiet_m"
+                  ],
+                  "requests": [
+                    "say hi",
+                    "wave to the camera",
+                    "one more song"
+                  ]
+                },
+                "registeredAt": "2026-01-01T11:00:00",
+                "shows": [
+                  {
+                    "at": "2026-01-01T11:00:00",
+                    "minutes": 75,
+                    "title": "Cooking late",
+                    "who": [
+                      "Sam",
+                      "Robin"
+                    ],
+                    "peak": 38,
+                    "tipsCents": 100,
+                    "tips": 1,
+                    "followers": 3
+                  }
+                ]
+              }
+            },
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Spending",
+                "owner": "Sam",
+                "cents": 5000
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

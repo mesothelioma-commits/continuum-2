@@ -46,7 +46,7 @@ export const Outlet = z.strictObject({
     minPayoutCents: z.number().int(), payoutAccount: z.string().nullable(), priceCents: z.number().int(), metrics: z.record(z.string(), z.number()), receipts: z.array(Receipt).max(500),
     grossCents: z.number().int(), paidCents: z.number().int(), detail: z.string(), suggested: z.array(z.enum(['price', 'sub'])).optional(), autoPromote: z.array(z.string()).optional(),
     kind: z.string().optional(), audience: z.record(z.string(), z.number().nullable()).optional(), cohorts: z.array(Cohort).optional(), promos: z.array(Wave).max(200).optional(),
-    tube: z.record(z.string(), z.number()).optional(), fans: z.record(z.string(), z.unknown()).optional(), seed: z.string().optional(),
+    tube: z.record(z.string(), z.unknown()).optional(), fans: z.record(z.string(), z.unknown()).optional(), seed: z.string().optional(),
     marketing: Marketing.optional(), bans: z.record(z.string(), Time).optional(), promoSkipped: z.array(z.strictObject({ at: Time, site: z.string(), project: z.string(), why: z.string() })).max(30).optional(),
     mktArchive: z.record(z.string(), Stat).optional(), ads: z.strictObject({ on: z.boolean(), auto: z.array(z.string()), account: z.string().optional() }).optional(), adSpendCents: z.number().int().optional(),
     adSkipped: z.array(z.strictObject({ at: Time, ad: z.string(), project: z.string(), why: z.string() })).max(20).optional(), shows: z.array(Show).max(50).optional(), platform: z.literal(true).optional(),
@@ -83,6 +83,9 @@ export const Camera = z.strictObject({
 });
 export type Camera = z.infer<typeof Camera>;
 export const Kit = z.strictObject({ role: z.enum(['camera', 'audio', 'light']), grade: z.number().int().min(1).max(10), cents: z.number().int().optional(), at: Time });
-export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), projects: z.record(z.string(), Project), media: z.record(z.string(), Media), kit: z.record(z.string(), Kit), cameras: z.record(z.string(), Camera), socials: z.record(z.string(), Social), live: Live.nullable(), fanSeq: z.number().int().optional() });
+export const State = z.strictObject({ outlets: z.record(z.string(), Outlet), projects: z.record(z.string(), Project), media: z.record(z.string(), Media), kit: z.record(z.string(), Kit), cameras: z.record(z.string(), Camera), socials: z.record(z.string(), Social), live: Live.nullable(), fanSeq: z.number().int().optional(),
+    platformDefs: z.record(z.string(), z.record(z.string(), z.unknown())), platformConfig: z.strictObject({ speed: z.number(), fees: z.number(), fans: z.number() }).optional(),
+    browsing: z.strictObject({ outlet: z.string(), search: z.string(), page: z.number().int(), at: Time, who: z.array(z.string()) }).nullable(),
+    watching: z.strictObject({ outlet: z.string(), video: z.record(z.string(), z.unknown()), who: z.array(z.string()), since: Time, until: Time }).nullable() });
 export type State = z.infer<typeof State>;
-export const INITIAL: State = { outlets: {}, projects: {}, media: {}, kit: {}, cameras: {}, socials: {}, live: null };
+export const INITIAL: State = { outlets: {}, projects: {}, media: {}, kit: {}, cameras: {}, socials: {}, live: null, platformDefs: {}, browsing: null, watching: null };
