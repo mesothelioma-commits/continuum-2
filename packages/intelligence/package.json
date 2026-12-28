@@ -4,6 +4,15 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@cn2/contracts": "0.0.0", "@cn2/application": "0.0.0" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cn2/contracts": "0.0.0",
+    "@cn2/application": "0.0.0",
+    "@cn2/core": "0.0.0"
+  },
+  "devDependencies": {
+    "@cn2/modules": "0.0.0"
+  }
 }

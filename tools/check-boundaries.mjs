@@ -32,7 +32,7 @@ for (const f of ['packages/core/src', 'packages/modules/src'].flatMap(d => files
 //    those it declares. shared.ts, space.ts and the catalog files (index.ts, reference.ts) are not modules. A module may
 //    also be a folder (packages/modules/src/media/): its files import each other, and from the folder above only the
 //    shared helpers.
-const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'when.ts', 'words.ts', 'willing.ts', 'anatomy.ts', 'index.ts', 'reference.ts']);
+const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'when.ts', 'words.ts', 'forgotten.ts', 'willing.ts', 'anatomy.ts', 'index.ts', 'reference.ts']);
 const SRC = join(ROOT, 'packages/modules/src');
 for (const f of files(SRC)) {
     const name = f.split(/[\\/]/).pop();

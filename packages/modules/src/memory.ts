@@ -9,6 +9,7 @@ import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, Reader } from '@cn2/core';
 import { Ref, Text, findPerson, no, op, same } from './shared.ts';
 import { STAMP, diffMinutes } from './when.ts';
+import { Gone, Prints, addGone, dropGone, goneMatch, guarded, MAX_GONE } from './forgotten.ts';
 
 export const MAX_MEMORIES = 500;
 export const MAX_PINNED = 20;
@@ -192,5 +193,47 @@ export const memory: ModuleDef<State> = {
         { name: 'pinned', setup: [op('memory.add', { text: 'The pier at night' })], ops: [op('memory.update', { memory: 'The pier at night', pinned: true })], expect: 'ok' },
         { name: 'a pinned memory is not archived', setup: [op('memory.add', { text: 'The pier at night' }), op('memory.update', { memory: 'The pier at night', pinned: true })], ops: [op('memory.update', { memory: 'The pier at night', archived: true })], expect: 'refused' },
         { name: 'only the engine archives by age', ops: [op('memory.archive', {})], expect: 'forbidden' },
+    ],
+};
+
+// Memory 1.1.0 (P07.1): a memory forgotten by hand (memory.remove) or reworded by hand (memory.update with new words)
+// leaves a fingerprint of its words, never the words; the same words then cannot be remembered again by the story model
+// or the engine (refused, with the reason). Only a person brings them back, which clears the fingerprint. A memory let
+// go because more than 500 are kept is not forgotten by anyone, and leaves nothing.
+const State110 = State.extend({ forgotten: z.array(Gone).max(MAX_GONE) });
+type State110 = z.infer<typeof State110>;
+type Ctx110 = PlanCtx<State110>;
+const memoryChange = (c: Ctx110, ev: { type: string; data: unknown }) => {
+    const was = (id: string) => c.state.memories.find(m => m.id === id)?.name ?? null;
+    if (ev.type === 'memory.added' || ev.type === 'memory.changed') { const m = ev.data as Memory; return { before: was(m.id), after: m.name }; }
+    if (ev.type === 'memory.removed') { const b = was((ev.data as { id: string }).id); return b === null ? null : { before: b, after: null }; }
+    return null;
+};
+const guardM = (kind: string) => guarded<State110>('memory', memory.commands[kind]!, kind === 'memory.remove' ? 'payload.memory' : 'payload.text', kind === 'memory.update', c => nowOf(c.read), memoryChange);
+
+export const memory110: ModuleDef<State110> = {
+    ...(memory as unknown as ModuleDef<State110>), version: '1.1.0',
+    summary: 'What the story remembers, by weight; pinned memories always reach the story; what was forgotten or corrected by hand cannot be remembered again unless a person brings it back.',
+    state: State110, initial: { memories: [], policy: null, forgotten: [] },
+    commands: Object.fromEntries(Object.keys(memory.commands).map(k => [k, guardM(k)])),
+    events: {
+        ...(memory.events as unknown as ModuleDef<State110>['events']),
+        'memory.gone': { summary: 'Words forgotten or corrected by hand: their fingerprints, why and when.', data: Gone, reduce: (s, d: Gone) => ({ ...s, forgotten: addGone(s.forgotten, d) }) },
+        'memory.restored': { summary: 'A person brought those words back.', data: Prints, reduce: (s, d: Prints) => ({ ...s, forgotten: dropGone(s.forgotten, d) }) },
+    },
+    selectors: {
+        ...(memory.selectors as unknown as ModuleDef<State110>['selectors']),
+        /** Were these words forgotten or corrected by hand (and not brought back)? */
+        forgotten: (s, text: string) => goneMatch(s.forgotten, text),
+    },
+    migration: {
+        summary: 'Up from 1.0.0: the same memories, nothing forgotten yet. Down: the fingerprints are dropped.',
+        up: (prev: unknown) => ({ ...structuredClone(prev as State), forgotten: [] }),
+        down: (cur: unknown) => { const { forgotten: _f, ...rest } = structuredClone(cur as State110); return rest; },
+    },
+    examples: [
+        ...memory.examples,
+        { name: 'forgotten stays forgotten', role: 'model', setup: [op('memory.add', { text: 'The pier at night' }), op('memory.remove', { memory: 'The pier at night' })], ops: [op('memory.add', { text: 'the pier, at night' })], expect: 'refused' },
+        { name: 'the player remembers it again', setup: [op('memory.add', { text: 'The pier at night' }), op('memory.remove', { memory: 'The pier at night' })], ops: [op('memory.add', { text: 'The pier at night' })], expect: 'ok' },
     ],
 };

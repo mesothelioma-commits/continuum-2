@@ -1,0 +1,617 @@
+{
+  "module": "memory",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "memory",
+      "version": "1.1.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the first kiss, about Robin",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "Robin kissed Sam on the pier",
+            "weight": 5
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "memory.added",
+            "data": {
+              "id": "memory-2",
+              "at": "2026-01-01T09:00:00",
+              "name": "Robin kissed Sam on the pier",
+              "weight": 5,
+              "about": [
+                "memory-1"
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "memory-1": {
+                "id": "memory-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "memory": {
+            "memories": [
+              {
+                "id": "memory-2",
+                "at": "2026-01-01T09:00:00",
+                "name": "Robin kissed Sam on the pier",
+                "weight": 5,
+                "about": [
+                  "memory-1"
+                ]
+              }
+            ],
+            "policy": null,
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "remembered again: a star more",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "The pier at night"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "the pier at night"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "memory.recalled",
+            "data": {
+              "id": "memory-1",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "memory": {
+            "memories": [
+              {
+                "id": "memory-1",
+                "at": "2026-01-01T09:00:00",
+                "name": "The pier at night",
+                "weight": 3,
+                "again": 1,
+                "lastAt": "2026-01-01T09:00:00"
+              }
+            ],
+            "policy": null,
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no such plan",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "Dinner",
+            "event": "Dinner"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.event"
+          }
+        ]
+      }
+    },
+    {
+      "name": "archive after a month",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "memory.policy",
+          "schema": 1,
+          "payload": {
+            "archiveAfterDays": 30,
+            "keepWeight": 2
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "memory.policy_set",
+            "data": {
+              "policy": {
+                "archiveAfterDays": 30,
+                "keepWeight": 2
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "memory": {
+            "memories": [],
+            "policy": {
+              "archiveAfterDays": 30,
+              "keepWeight": 2
+            },
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot set the policy",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "memory.policy",
+          "schema": 1,
+          "payload": {
+            "archiveAfterDays": 30
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "forgotten",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "The pier at night"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "memory.remove",
+          "schema": 1,
+          "payload": {
+            "memory": "The pier at night"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "memory.removed",
+            "data": {
+              "id": "memory-1"
+            }
+          },
+          {
+            "type": "memory.gone",
+            "data": {
+              "w": "cd7d70b39a3cf5db",
+              "why": "forgotten",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "memory": {
+            "memories": [],
+            "policy": null,
+            "forgotten": [
+              {
+                "w": "cd7d70b39a3cf5db",
+                "why": "forgotten",
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "pinned",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "The pier at night"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "memory.update",
+          "schema": 1,
+          "payload": {
+            "memory": "The pier at night",
+            "pinned": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "memory.changed",
+            "data": {
+              "id": "memory-1",
+              "at": "2026-01-01T09:00:00",
+              "name": "The pier at night",
+              "weight": 2,
+              "pinned": true
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "memory": {
+            "memories": [
+              {
+                "id": "memory-1",
+                "at": "2026-01-01T09:00:00",
+                "name": "The pier at night",
+                "weight": 2,
+                "pinned": true
+              }
+            ],
+            "policy": null,
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a pinned memory is not archived",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "The pier at night"
+          }
+        },
+        {
+          "kind": "memory.update",
+          "schema": 1,
+          "payload": {
+            "memory": "The pier at night",
+            "pinned": true
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "memory.update",
+          "schema": 1,
+          "payload": {
+            "memory": "The pier at night",
+            "archived": true
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.archived"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine archives by age",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "memory.archive",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "forgotten stays forgotten",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "The pier at night"
+          }
+        },
+        {
+          "kind": "memory.remove",
+          "schema": 1,
+          "payload": {
+            "memory": "The pier at night"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "the pier, at night"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the player remembers it again",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "The pier at night"
+          }
+        },
+        {
+          "kind": "memory.remove",
+          "schema": 1,
+          "payload": {
+            "memory": "The pier at night"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "memory.add",
+          "schema": 1,
+          "payload": {
+            "text": "The pier at night"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "memory.added",
+            "data": {
+              "id": "memory-2",
+              "at": "2026-01-01T09:00:00",
+              "name": "The pier at night",
+              "weight": 2
+            }
+          },
+          {
+            "type": "memory.restored",
+            "data": {
+              "w": "cd7d70b39a3cf5db"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "memory": {
+            "memories": [
+              {
+                "id": "memory-2",
+                "at": "2026-01-01T09:00:00",
+                "name": "The pier at night",
+                "weight": 2
+              }
+            ],
+            "policy": null,
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    }
+  ]
+}

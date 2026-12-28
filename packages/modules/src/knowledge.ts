@@ -13,6 +13,7 @@ import { Ref, Text, findOne, findPerson, no, op, same } from './shared.ts';
 import { canHear } from './space.ts';
 import { STAMP, diffMinutes, stamp } from './when.ts';
 import { nearlySame } from './words.ts';
+import { Gone, Prints, addGone, dropGone, goneMatch, guarded, MAX_GONE } from './forgotten.ts';
 
 export const ZONES = ['head', 'chest', 'waist', 'hips', 'back', 'arms', 'hands', 'legs', 'feet'] as const;
 export const LEARN_HOW = ['told', 'overheard', 'saw', 'read', 'guessed'] as const;
@@ -308,5 +309,49 @@ export const knowledge: ModuleDef<State> = {
         { name: 'it was true', setup: [op('actor.create', { name: 'Sam' }), op('knowledge.believe', { who: 'Sam', text: 'Robin is planning a party' })], ops: [op('knowledge.confirm', { belief: 'Robin is planning a party' })], expect: 'ok' },
         { name: 'a wrong belief is not confirmed', setup: [op('actor.create', { name: 'Sam' }), op('knowledge.believe', { who: 'Sam', text: 'Robin is angry', wrong: true })], ops: [op('knowledge.confirm', { belief: 'Robin is angry' })], expect: 'refused' },
         { name: 'only the engine ends scene facts', ops: [op('knowledge.scene', { place: '' })], expect: 'forbidden' },
+    ],
+};
+
+// Knowledge 1.1.0 (P07.1): a fact taken out by hand (knowledge.remove) or reworded by hand (knowledge.update) leaves a
+// fingerprint of its words, never the words; the same words then cannot come back as a fact from the story model or the
+// engine (added, reworded, changed or confirmed from a belief): that is refused with the reason. Only a person brings them
+// back, which clears the fingerprint. A change in the story (knowledge.change) is not a correction: the old words were
+// true until then, and may be true again.
+const State110 = State.extend({ forgotten: z.array(Gone).max(MAX_GONE) });
+type State110 = z.infer<typeof State110>;
+type Ctx110 = PlanCtx<State110>;
+const factChange = (c: Ctx110, ev: { type: string; data: unknown }) => {
+    if (ev.type === 'knowledge.fact_set') { const f = ev.data as Fact; return { before: c.state.facts[f.id]?.name ?? null, after: f.name }; }
+    if (ev.type === 'knowledge.fact_removed') { const was = c.state.facts[(ev.data as { id: string }).id]; return was ? { before: was.name, after: null } : null; }
+    return null;
+};
+const FIELD: Record<string, string> = { 'knowledge.reveal': 'payload.fact', 'knowledge.remove': 'payload.fact', 'knowledge.confirm': 'payload.belief' };
+const guardK = (kind: string) => guarded<State110>('knowledge', knowledge.commands[kind]!, FIELD[kind] ?? 'payload.text', kind === 'knowledge.update', c => nowOf(c.read), factChange);
+
+export const knowledge110: ModuleDef<State110> = {
+    ...(knowledge as unknown as ModuleDef<State110>), version: '1.1.0',
+    summary: 'What is true in the story and who knows it, and what people believe; what was taken out or corrected by hand cannot come back unless a person brings it back.',
+    state: State110, initial: { facts: {}, beliefs: {}, forgotten: [] },
+    commands: Object.fromEntries(Object.keys(knowledge.commands).map(k => [k, guardK(k)])),
+    events: {
+        ...(knowledge.events as unknown as ModuleDef<State110>['events']),
+        'knowledge.gone': { summary: 'Words taken out or corrected by hand: their fingerprints, why and when.', data: Gone, reduce: (s, d: Gone) => ({ ...s, forgotten: addGone(s.forgotten, d) }) },
+        'knowledge.restored': { summary: 'A person brought those words back.', data: Prints, reduce: (s, d: Prints) => ({ ...s, forgotten: dropGone(s.forgotten, d) }) },
+    },
+    selectors: {
+        ...(knowledge.selectors as unknown as ModuleDef<State110>['selectors']),
+        /** Were these words taken out or corrected by hand (and not brought back)? */
+        forgotten: (s, text: string) => goneMatch(s.forgotten, text),
+    },
+    migration: {
+        summary: 'Up from 1.0.0: the same facts and beliefs, nothing forgotten yet. Down: the fingerprints are dropped.',
+        up: (prev: unknown) => ({ ...structuredClone(prev as State), forgotten: [] }),
+        down: (cur: unknown) => { const { forgotten: _f, ...rest } = structuredClone(cur as State110); return rest; },
+    },
+    examples: [
+        ...knowledge.examples!,
+        { name: 'taken out stays out', role: 'model', setup: [op('knowledge.add', { text: 'Rent is due Friday' }), op('knowledge.remove', { fact: 'Rent is due Friday' })], ops: [op('knowledge.add', { text: 'rent is due friday!' })], expect: 'refused' },
+        { name: 'the player brings it back', setup: [op('knowledge.add', { text: 'Rent is due Friday' }), op('knowledge.remove', { fact: 'Rent is due Friday' })], ops: [op('knowledge.add', { text: 'Rent is due Friday' })], expect: 'ok' },
+        { name: 'corrected words do not return', role: 'model', setup: [op('knowledge.add', { text: 'Rent is due Friday' }), op('knowledge.update', { fact: 'Rent is due Friday', text: 'Rent is due on the first' })], ops: [op('knowledge.change', { fact: 'Rent is due on the first', text: 'Rent is due Friday' })], expect: 'refused' },
     ],
 };

@@ -16,3 +16,28 @@ export function nearlySame(a: string, b: string): boolean {
     for (const w of x) if (y.has(w)) h++;
     return h / (x.size + y.size - h) >= 0.5 && h / Math.min(x.size, y.size) >= 0.75;
 }
+
+/** A text's words as compared for "the same thing said again": lowercase letters and numbers, single spaces. */
+export const plainWords = (text: string) => (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ');
+
+/** A fingerprint (two 32-bit FNV-1a hashes, 16 hex digits): what is kept of words that were forgotten, instead of the words. */
+export function fingerprint(text: string): string {
+    let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+    for (let i = 0; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        a = Math.imul(a ^ c, 0x01000193) >>> 0;
+        b = Math.imul(b ^ c, 0x01000193) >>> 0;
+        b = Math.imul(b ^ (b >>> 15), 0x2c1b3c6d) >>> 0;
+    }
+    return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+}
+
+/**
+ * What is kept of words taken out of the story: a fingerprint of their plain words, and one of their significant words
+ * in order (when there are at least three), so the same sentence reordered or with plurals is still the same. Never the
+ * words themselves.
+ */
+export function wordPrints(text: string): { w: string; s?: string } {
+    const sig = [...sigWords(text)].sort();
+    return { w: fingerprint(plainWords(text)), ...(sig.length >= 3 ? { s: fingerprint(sig.join(' ')) } : {}) };
+}

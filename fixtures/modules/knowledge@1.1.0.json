@@ -1,0 +1,1180 @@
+{
+  "module": "knowledge",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "knowledge",
+      "version": "1.1.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "only Robin knows",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "The spare key is under the mat",
+            "knownBy": [
+              "Robin"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "knowledge-2",
+              "name": "The spare key is under the mat",
+              "knownBy": [
+                "knowledge-1"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "tags": [],
+              "keys": [],
+              "played": true
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-2": {
+                "id": "knowledge-2",
+                "name": "The spare key is under the mat",
+                "knownBy": [
+                  "knowledge-1"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": true
+              }
+            },
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "already recorded",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "It is raining"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "it is raining"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin tells Sam",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "The key is under the mat",
+            "knownBy": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.reveal",
+          "schema": 1,
+          "payload": {
+            "fact": "The key is under the mat",
+            "to": "Sam",
+            "from": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "knowledge-3",
+              "name": "The key is under the mat",
+              "knownBy": [
+                "knowledge-1",
+                "knowledge-2"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "tags": [],
+              "keys": [],
+              "played": true,
+              "learned": {
+                "knowledge-2": {
+                  "from": "knowledge-1",
+                  "how": "told",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Robin"
+              },
+              "knowledge-2": {
+                "id": "knowledge-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-3": {
+                "id": "knowledge-3",
+                "name": "The key is under the mat",
+                "knownBy": [
+                  "knowledge-1",
+                  "knowledge-2"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": true,
+                "learned": {
+                  "knowledge-2": {
+                    "from": "knowledge-1",
+                    "how": "told",
+                    "at": "2026-01-01T09:00:00"
+                  }
+                }
+              }
+            },
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "said aloud needs a speaker",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "The key is under the mat",
+            "knownBy": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.reveal",
+          "schema": 1,
+          "payload": {
+            "fact": "The key is under the mat",
+            "aloud": true
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.from"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reworded by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Rent is due Friday"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.update",
+          "schema": 1,
+          "payload": {
+            "fact": "Rent is due Friday",
+            "text": "Rent is due on the first",
+            "tags": [
+              "core"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "knowledge-1",
+              "name": "Rent is due on the first",
+              "knownBy": "all",
+              "at": "2026-01-01T09:00:00",
+              "tags": [
+                "core"
+              ],
+              "keys": [],
+              "played": true
+            }
+          },
+          {
+            "type": "knowledge.gone",
+            "data": {
+              "w": "3bf5c5e302731da1",
+              "why": "corrected",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Rent is due on the first",
+                "knownBy": "all",
+                "at": "2026-01-01T09:00:00",
+                "tags": [
+                  "core"
+                ],
+                "keys": [],
+                "played": true
+              }
+            },
+            "beliefs": {},
+            "forgotten": [
+              {
+                "w": "3bf5c5e302731da1",
+                "why": "corrected",
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "taken out by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Rent is due Friday"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.remove",
+          "schema": 1,
+          "payload": {
+            "fact": "Rent is due Friday"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_removed",
+            "data": {
+              "id": "knowledge-1"
+            }
+          },
+          {
+            "type": "knowledge.gone",
+            "data": {
+              "w": "3bf5c5e302731da1",
+              "why": "forgotten",
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {},
+            "beliefs": {},
+            "forgotten": [
+              {
+                "w": "3bf5c5e302731da1",
+                "why": "forgotten",
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot take a fact out",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Rent is due Friday"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.remove",
+          "schema": 1,
+          "payload": {
+            "fact": "Rent is due Friday"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "the party moved; Sam was not told",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "The party is at Jo's",
+            "knownBy": [
+              "Robin",
+              "Sam"
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.change",
+          "schema": 1,
+          "payload": {
+            "fact": "The party is at Jo's",
+            "text": "The party is at Lee's",
+            "toldTo": [
+              "Robin"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "knowledge-3",
+              "name": "The party is at Lee's",
+              "knownBy": [
+                "knowledge-1"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "tags": [],
+              "keys": [],
+              "played": true
+            }
+          },
+          {
+            "type": "knowledge.believed",
+            "data": {
+              "id": "knowledge-4",
+              "who": "knowledge-2",
+              "name": "The party is at Jo's",
+              "certainty": "sure",
+              "source": "remembers",
+              "wrong": true,
+              "truth": "The party is at Lee's",
+              "fact": "knowledge-3",
+              "at": "2026-01-01T09:00:00",
+              "outdated": true
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Robin"
+              },
+              "knowledge-2": {
+                "id": "knowledge-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-3": {
+                "id": "knowledge-3",
+                "name": "The party is at Lee's",
+                "knownBy": [
+                  "knowledge-1"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": true
+              }
+            },
+            "beliefs": {
+              "knowledge-4": {
+                "id": "knowledge-4",
+                "who": "knowledge-2",
+                "name": "The party is at Jo's",
+                "certainty": "sure",
+                "source": "remembers",
+                "wrong": true,
+                "truth": "The party is at Lee's",
+                "fact": "knowledge-3",
+                "at": "2026-01-01T09:00:00",
+                "outdated": true
+              }
+            },
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Sam suspects it",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.believe",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "text": "Robin is hiding something",
+            "certainty": "suspects",
+            "source": "guess"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.believed",
+            "data": {
+              "id": "knowledge-2",
+              "who": "knowledge-1",
+              "name": "Robin is hiding something",
+              "certainty": "suspects",
+              "source": "guess",
+              "wrong": null,
+              "truth": "",
+              "fact": null,
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {},
+            "beliefs": {
+              "knowledge-2": {
+                "id": "knowledge-2",
+                "who": "knowledge-1",
+                "name": "Robin is hiding something",
+                "certainty": "suspects",
+                "source": "guess",
+                "wrong": null,
+                "truth": "",
+                "fact": null,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no such belief",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.believe",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "belief": "The moon is cheese",
+            "certainty": "sure"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.belief"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam stops believing it",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "knowledge.believe",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "text": "Robin is hiding something"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.drop",
+          "schema": 1,
+          "payload": {
+            "belief": "Robin is hiding something",
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.dropped",
+            "data": {
+              "id": "knowledge-2"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {},
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "it was true",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "knowledge.believe",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "text": "Robin is planning a party"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.confirm",
+          "schema": 1,
+          "payload": {
+            "belief": "Robin is planning a party"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "knowledge-3",
+              "name": "Robin is planning a party",
+              "knownBy": [
+                "knowledge-1"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "tags": [],
+              "keys": [],
+              "played": false
+            }
+          },
+          {
+            "type": "knowledge.dropped",
+            "data": {
+              "id": "knowledge-2"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "knowledge-1": {
+                "id": "knowledge-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-3": {
+                "id": "knowledge-3",
+                "name": "Robin is planning a party",
+                "knownBy": [
+                  "knowledge-1"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": false
+              }
+            },
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a wrong belief is not confirmed",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "knowledge.believe",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "text": "Robin is angry",
+            "wrong": true
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.confirm",
+          "schema": 1,
+          "payload": {
+            "belief": "Robin is angry"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.belief"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine ends scene facts",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "knowledge.scene",
+          "schema": 1,
+          "payload": {
+            "place": ""
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "taken out stays out",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Rent is due Friday"
+          }
+        },
+        {
+          "kind": "knowledge.remove",
+          "schema": 1,
+          "payload": {
+            "fact": "Rent is due Friday"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "rent is due friday!"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the player brings it back",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Rent is due Friday"
+          }
+        },
+        {
+          "kind": "knowledge.remove",
+          "schema": 1,
+          "payload": {
+            "fact": "Rent is due Friday"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Rent is due Friday"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "knowledge.fact_set",
+            "data": {
+              "id": "knowledge-2",
+              "name": "Rent is due Friday",
+              "knownBy": "all",
+              "at": "2026-01-01T09:00:00",
+              "tags": [],
+              "keys": [],
+              "played": true
+            }
+          },
+          {
+            "type": "knowledge.restored",
+            "data": {
+              "w": "3bf5c5e302731da1"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "knowledge": {
+            "facts": {
+              "knowledge-2": {
+                "id": "knowledge-2",
+                "name": "Rent is due Friday",
+                "knownBy": "all",
+                "at": "2026-01-01T09:00:00",
+                "tags": [],
+                "keys": [],
+                "played": true
+              }
+            },
+            "beliefs": {},
+            "forgotten": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "corrected words do not return",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "knowledge.add",
+          "schema": 1,
+          "payload": {
+            "text": "Rent is due Friday"
+          }
+        },
+        {
+          "kind": "knowledge.update",
+          "schema": 1,
+          "payload": {
+            "fact": "Rent is due Friday",
+            "text": "Rent is due on the first"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "knowledge.change",
+          "schema": 1,
+          "payload": {
+            "fact": "Rent is due on the first",
+            "text": "Rent is due Friday"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.text"
+          }
+        ]
+      }
+    }
+  ]
+}
