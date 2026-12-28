@@ -1,0 +1,147 @@
+// The narrator's prompt and each person's view (P08.2, docs/NARRATIVE-INTELLIGENCE.md "Input contract"). What must be
+// there is placed first: the rules, the scene, limits and agreements, and the newest message, whole, last, and as the
+// player's own message. The rest is added in order of what it is worth until the room is used, with the reply's own
+// room kept free. If what must be there does not fit, nothing is sent and the conflict is said: no line of it, and
+// never the newest message, is cut to make room. Every line given, left out or kept back is accounted for.
+import type { ChatMessage, ContextEntry, Manifest, PromptSection, Scene } from '@cn2/application';
+import { estimateTokens } from '../gateway/signals.ts';
+import { recall } from '../memory/recall.ts';
+import type { RecordStore } from '../memory/records.ts';
+import { mayShow, type Viewer } from '../memory/view.ts';
+import { narratorRules, type CharacterNote } from './core.ts';
+import { readingLines, type Reading } from './intent.ts';
+
+export type Room = Readonly<{ contextTokens: number; maxOutput: number }>;
+/** Tokens kept for the reply, and a margin for a provider that counts differently from our estimate. */
+export function budgetOf(room: Room, words: readonly [number, number]): { reply: number; prompt: number } {
+    const reply = Math.min(room.maxOutput, Math.max(400, Math.ceil(words[1] * 2.2)), Math.floor(room.contextTokens / 2));
+    return { reply, prompt: Math.floor((room.contextTokens - reply) * 0.94) };
+}
+
+export type Composed =
+    | Readonly<{ ok: true; messages: readonly ChatMessage[]; manifest: Manifest; secrets: ReadonlyArray<{ id: string; text: string }> }>
+    | Readonly<{ ok: false; need: number; have: number; manifest: Manifest }>;
+
+type Item = { id: string; group: string; text: string; rank: number; must: boolean; tokens: number };
+const PRIVATE = 'only';
+const listenersOf = (line: { for: 'all' | 'narrator' | readonly string[] }) => line.for;
+
+/** What only some people know, by who knows it: "only:<ids>". Nobody here knowing it, it is kept back. */
+function groupFor(aud: 'all' | 'narrator' | readonly string[], section: string, here: ReadonlySet<string>): string | null {
+    if (aud === 'all' || aud === 'narrator') return section;
+    const know = aud.filter(a => here.has(a)).sort();
+    return know.length ? (know.length === here.size ? section : `${PRIVATE}:${know.join(',')}`) : null;
+}
+
+export function composeNarration(scene: Scene, store: RecordStore, reading: Reading, room: Room, opts: { characters?: readonly CharacterNote[]; without?: ReadonlySet<string>; notes?: readonly string[] } = {}): Composed {
+    const { frame } = scene, name = (id: string) => frame.names[id] ?? id;
+    const here = new Set([...frame.present, ...(frame.player ? [frame.player] : [])]);
+    const { reply, prompt } = budgetOf(room, scene.settings.words);
+    const entries: ContextEntry[] = [], items: Item[] = [], titles = new Map<string, string>(), order: string[] = [];
+    const secrets: Array<{ id: string; text: string }> = [], why = new Map<string, string>();
+    const add = (group: string, title: string, id: string, text: string, rank: number, must: boolean) => {
+        if (!titles.has(group)) { titles.set(group, title); order.push(group); }
+        items.push({ id, group, text, rank, must, tokens: estimateTokens(text) + 2 });
+    };
+    const onlyTitle = (group: string) => `Only ${group.slice(PRIVATE.length + 1).split(',').map(name).join(' and ')} know${group.includes(',') ? '' : 's'} this. Nobody else acts on it, and the narration does not tell it`;
+
+    // 1. What the state says, each line where the people who may know it are.
+    for (const s of scene.sections) for (const [i, l] of s.lines.entries()) {
+        const id = `${s.id}/${l.id}`, g = groupFor(listenersOf(l), s.id, here);
+        if (g === null || opts.without?.has(id)) { entries.push({ id, section: s.id, tokens: 0, status: 'withheld', why: g === null ? 'nobody here knows it' : 'it was told where it may not be' }); continue; }
+        const priv = g.startsWith(PRIVATE);
+        if (priv && !(frame.player && g.slice(5).split(',').includes(frame.player))) secrets.push({ id, text: l.text });
+        add(g, priv ? onlyTitle(g) : s.title, id, l.text, s.tier + i / 1000, i < s.keep);
+    }
+    // 2. What the message is read as, and what the people here might do.
+    readingLines(reading).forEach((t, i) => add('intent', 'The newest message, read closely', `intent/${i}`, t, 0.1, true));
+    for (const c of opts.characters ?? []) { const g = `${PRIVATE}:${c.who}`; add(g, onlyTitle(g), `character/${c.who}`, c.text, 0.5, false); }
+    for (const [i, t] of (opts.notes ?? []).entries()) add('put-right', 'For this reply', `put-right/${i}`, t, 0, true);
+    // 3. Memory: what the player's character knows, then what each other person here knows, then the story's own.
+    const talk = `${scene.lines.slice(-4).map(l => l.text).join('\n')}\n${scene.player}`;
+    const given = new Set<string>();
+    const remember = (viewer: Viewer, rank: number) => {
+        for (const x of recall(store, viewer, talk, { now: frame.now, present: frame.present })) {
+            const r = x.record, id = r.id;
+            if (given.has(id)) continue;
+            given.add(id);
+            const aud = r.audience === 'story' ? 'narrator' as const : r.audience === 'all' ? 'all' as const : r.kind === 'belief' && r.knower ? [r.knower] : r.audience as readonly string[];
+            const g = aud === 'narrator' ? 'happened' : groupFor(aud, 'facts', here);
+            if (g === null || opts.without?.has(id)) { entries.push({ id, section: 'memory', tokens: 0, status: 'withheld', why: g === null ? 'nobody here knows it' : 'it was told where it may not be' }); continue; }
+            const priv = g.startsWith(PRIVATE), text = r.kind === 'belief' ? `${name(r.knower ?? '')} ${r.status === 'inferred' ? 'suspects' : 'believes'}: ${r.text}${r.wrong ? ' (it is not so)' : ''}` : r.text;
+            if (priv && !(frame.player && g.slice(5).split(',').includes(frame.player))) secrets.push({ id, text: r.text });
+            why.set(id, x.why);
+            add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, text, x.near ? rank : 2.5, r.mandatory);
+        }
+    };
+    if (frame.player) remember({ kind: 'actor', id: frame.player }, 1.2);
+    for (const id of frame.present) if (id !== frame.player) remember({ kind: 'actor', id }, 1.3);
+    remember({ kind: 'story' }, 1.5);
+    // A fact kept from everyone here is counted, never shown.
+    for (const r of store.records.values()) if (r.kind === 'fact' && r.status !== 'outdated' && !given.has(r.id) && ![...here].some(id => mayShow(r, { kind: 'actor', id })) && r.audience !== 'all') entries.push({ id: r.id, section: 'facts', tokens: 0, status: 'withheld', why: 'nobody here knows it' });
+    // 4. Notes background work left: chapters stand in for the talk they cover.
+    for (const n of scene.notes) { const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
+
+    // 5. What must be there.
+    const rules = narratorRules(scene.settings, frame.player ? name(frame.player) : null);
+    const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
+    let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
+    const taken = new Set<Item>(), open = new Set<string>();
+    const take = (it: Item, force = false) => {
+        const cost = it.tokens + (open.has(it.group) ? 0 : head(it.group));
+        if (!force && used + cost > prompt) return false;
+        used += cost; taken.add(it); open.add(it.group);
+        return true;
+    };
+    for (const it of items) if (it.must) take(it, true);
+    const manifest = (): Manifest => ({
+        contextTokens: room.contextTokens, reply, used,
+        entries: [...items.map((it): ContextEntry => ({ id: it.id, section: it.group, tokens: it.tokens, status: taken.has(it) ? 'included' : 'omitted', why: taken.has(it) ? (it.must ? 'always given' : why.get(it.id) ?? 'it fits') : 'no room left' })), ...entries],
+    });
+    if (used > prompt) return { ok: false, need: used + reply, have: room.contextTokens, manifest: manifest() };
+
+    // 6. The talk just before, then the rest by worth; older talk takes at most half of what is left, then what no one else needs.
+    const lines = scene.lines.filter(l => l.text.trim()), kept: number[] = [];
+    let next = lines.length - 1;
+    const older = (limit: number, count = Infinity) => {
+        let n = 0;
+        while (next >= 0 && n < count) { const c = estimateTokens(lines[next]!.text) + 6; if (used + c > prompt || c > limit) break; used += c; limit -= c; kept.unshift(next--); n++; }
+    };
+    older(Infinity, 4);
+    const rest = items.filter(it => !taken.has(it)).sort((a, b) => a.rank - b.rank);
+    for (const it of rest) if (it.rank < 2) take(it);
+    older((prompt - used) / 2);
+    for (const it of rest) if (it.rank >= 2) take(it);
+    older(Infinity);
+    lines.forEach((l, i) => entries.push({ id: `line/${l.occurrence}`, section: 'talk', tokens: estimateTokens(l.text) + 6, status: kept.includes(i) ? 'included' : 'omitted', why: kept.includes(i) ? 'recent talk' : scene.notes.some(n => n.kind === 'summary' && n.ofSeq >= l.seq) ? 'its chapter\'s summary stands for it' : 'older than the room allows' }));
+    entries.push({ id: 'newest', section: 'talk', tokens: estimateTokens(scene.player), status: 'included', why: 'always given, whole' });
+
+    const LAST = ['put-right', 'intent', 'closing'];
+    const groups = [...order.filter(g => !LAST.includes(g)), ...LAST.filter(g => titles.has(g))];
+    const body = groups.map(g => { const ls = items.filter(it => it.group === g && taken.has(it)); return ls.length ? `## ${titles.get(g)}\n${ls.map(l => `- ${l.text}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n');
+    const messages: ChatMessage[] = [{ role: 'system', content: `${rules}\n\n# The state now\n\n${body}` }, ...kept.map((i): ChatMessage => ({ role: lines[i]!.role === 'player' ? 'user' : 'assistant', content: lines[i]!.text })), { role: 'user', content: scene.player }];
+    if (!newestStands(messages, scene.player)) throw new Error('the newest message is not the last one sent');
+    return { ok: true, messages, manifest: manifest(), secrets };
+}
+
+/** The last check before anything is sent: the newest message, whole, as the player's own last message. */
+export function newestStands(messages: readonly ChatMessage[], player: string): boolean {
+    const last = messages.at(-1);
+    return last?.role === 'user' && last.content === player;
+}
+
+/** What one person knows of the state and the story: what a role thinking as them is given, and nothing else. */
+export function actorView(scene: Scene, store: RecordStore, who: string, tokens = 3000): string {
+    const lines: string[] = [];
+    let left = tokens;
+    const add = (t: string) => { const n = estimateTokens(t) + 2; if (n <= left) { left -= n; lines.push(`- ${t}`); } };
+    const SHOWN = new Set(['now', 'present', 'bodies', 'limits', 'deals', 'due', 'objects', 'phones', 'ties', 'wants', 'traits', 'voices', 'schedule', 'stranger', 'cameras', 'money']);
+    const may = (l: PromptSection['lines'][number]) => l.for === 'all' || (l.for !== 'narrator' && l.for.includes(who));
+    // How someone else is at heart is the narrator's to know; a person has only what is said about themselves.
+    const about = (s: PromptSection, l: PromptSection['lines'][number]) => !['voices', 'traits'].includes(s.id) || l.id.includes(who);
+    for (const s of [...scene.sections].sort((a, b) => a.tier - b.tier)) if (SHOWN.has(s.id)) for (const l of s.lines) if (may(l) && about(s, l)) add(l.text);
+    // Limits everyone must respect are told to the narrator; their owner knows their own.
+    for (const l of scene.sections.find(s => s.id === 'limits')?.lines ?? []) if (l.for === 'narrator' && l.text.startsWith(scene.frame.names[who] ?? '\0')) add(l.text);
+    for (const x of recall(store, { kind: 'actor', id: who }, `${scene.lines.at(-1)?.text ?? ''} ${scene.player}`, { now: scene.frame.now, present: scene.frame.present }).slice(0, 24)) add(x.record.kind === 'belief' ? `Believes: ${x.record.text}` : x.record.text);
+    return lines.join('\n');
+}

@@ -1,0 +1,682 @@
+{
+  "module": "rules",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "rules",
+      "version": "1.1.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a campaign's rules",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "rules.load",
+          "schema": 1,
+          "payload": {
+            "rules": [
+              {
+                "id": "tired-note",
+                "when": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 20
+                },
+                "note": "{{ownerName}} is exhausted."
+              },
+              {
+                "id": "payday",
+                "when": {
+                  "after": "2026-01-02T09:00:00"
+                },
+                "then": [
+                  {
+                    "kind": "clock.advance",
+                    "schema": 1,
+                    "payload": {
+                      "minutes": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "capacity": {
+              "meter": "Drunk",
+              "owner": "*",
+              "atLeast": 60
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "rules.loaded",
+            "data": {
+              "rules": [
+                {
+                  "id": "tired-note",
+                  "when": {
+                    "meter": "Energy",
+                    "owner": "*",
+                    "below": 20
+                  },
+                  "note": "{{ownerName}} is exhausted."
+                },
+                {
+                  "id": "payday",
+                  "when": {
+                    "after": "2026-01-02T09:00:00"
+                  },
+                  "then": [
+                    {
+                      "kind": "clock.advance",
+                      "schema": 1,
+                      "payload": {
+                        "minutes": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "capacity": {
+                "meter": "Drunk",
+                "owner": "*",
+                "atLeast": 60
+              },
+              "happenings": []
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "rules": {
+            "rules": [
+              {
+                "id": "tired-note",
+                "when": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 20
+                },
+                "note": "{{ownerName}} is exhausted."
+              },
+              {
+                "id": "payday",
+                "when": {
+                  "after": "2026-01-02T09:00:00"
+                },
+                "then": [
+                  {
+                    "kind": "clock.advance",
+                    "schema": 1,
+                    "payload": {
+                      "minutes": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "capacity": {
+              "meter": "Drunk",
+              "owner": "*",
+              "atLeast": 60
+            },
+            "happenings": [],
+            "runs": {},
+            "seen": {},
+            "log": []
+          }
+        }
+      }
+    },
+    {
+      "name": "a rule may only act through the story's own modules",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "rules.load",
+          "schema": 1,
+          "payload": {
+            "rules": [
+              {
+                "id": "x1",
+                "when": {
+                  "after": "2026-01-02T09:00:00"
+                },
+                "then": [
+                  {
+                    "kind": "rules.load",
+                    "schema": 1,
+                    "payload": {
+                      "rules": []
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.rules.0.then"
+          }
+        ]
+      }
+    },
+    {
+      "name": "switch a rule off by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "rules.load",
+          "schema": 1,
+          "payload": {
+            "rules": [
+              {
+                "id": "tired-note",
+                "when": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 20
+                },
+                "note": "{{ownerName}} is exhausted."
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "rules.enable",
+          "schema": 1,
+          "payload": {
+            "rule": "tired-note",
+            "enabled": false
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "rules.enabled",
+            "data": {
+              "rule": "tired-note",
+              "enabled": false
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "rules": {
+            "rules": [
+              {
+                "id": "tired-note",
+                "when": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 20
+                },
+                "note": "{{ownerName}} is exhausted.",
+                "enabled": false
+              }
+            ],
+            "capacity": null,
+            "happenings": [],
+            "runs": {},
+            "seen": {},
+            "log": []
+          }
+        }
+      }
+    },
+    {
+      "name": "no such rule",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "rules.enable",
+          "schema": 1,
+          "payload": {
+            "rule": "nope",
+            "enabled": false
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.rule"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story cannot switch rules",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "rules.load",
+          "schema": 1,
+          "payload": {
+            "rules": [
+              {
+                "id": "tired-note",
+                "when": {
+                  "meter": "Energy",
+                  "owner": "*",
+                  "below": 20
+                },
+                "note": "{{ownerName}} is exhausted."
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "rules.enable",
+          "schema": 1,
+          "payload": {
+            "rule": "tired-note",
+            "enabled": false
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine runs a rule",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "rules.load",
+          "schema": 1,
+          "payload": {
+            "rules": [
+              {
+                "id": "payday",
+                "when": {
+                  "after": "2026-01-02T09:00:00"
+                },
+                "then": [
+                  {
+                    "kind": "clock.advance",
+                    "schema": 1,
+                    "payload": {
+                      "minutes": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "rules.run",
+          "schema": 1,
+          "payload": {
+            "rule": "payday"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine logs a refused rule",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "rules.failed",
+          "schema": 1,
+          "payload": {
+            "rule": "payday",
+            "errors": [
+              "clock.advance: refused"
+            ]
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a shower happens",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "rules.load",
+          "schema": 1,
+          "payload": {
+            "rules": [],
+            "happenings": [
+              {
+                "id": "shower",
+                "describe": "someone showers",
+                "params": [
+                  "who"
+                ],
+                "cooldown": 60,
+                "ops": [
+                  {
+                    "kind": "clock.advance",
+                    "schema": 1,
+                    "payload": {
+                      "minutes": 15
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "rules.happen",
+          "schema": 1,
+          "payload": {
+            "id": "shower",
+            "params": {
+              "who": "Robin"
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "rules.happened",
+            "data": {
+              "key": "shower:rules-1",
+              "at": "2026-01-01T09:00:00"
+            }
+          },
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 15
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "rules-1": {
+                "id": "rules-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 15,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "rules": {
+            "rules": [],
+            "capacity": null,
+            "happenings": [
+              {
+                "id": "shower",
+                "describe": "someone showers",
+                "ops": [
+                  {
+                    "kind": "clock.advance",
+                    "schema": 1,
+                    "payload": {
+                      "minutes": 15
+                    }
+                  }
+                ],
+                "params": [
+                  "who"
+                ],
+                "cooldown": 60
+              }
+            ],
+            "runs": {
+              "shower:rules-1": "2026-01-01T09:00:00"
+            },
+            "seen": {},
+            "log": []
+          }
+        }
+      }
+    },
+    {
+      "name": "a happening needs its fields",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "rules.load",
+          "schema": 1,
+          "payload": {
+            "rules": [],
+            "happenings": [
+              {
+                "id": "shower",
+                "describe": "someone showers",
+                "params": [
+                  "who"
+                ],
+                "ops": [
+                  {
+                    "kind": "clock.advance",
+                    "schema": 1,
+                    "payload": {
+                      "minutes": 15
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "rules.happen",
+          "schema": 1,
+          "payload": {
+            "id": "shower"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.params.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a sober yes, by hand",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "rules.capacity",
+          "schema": 1,
+          "payload": {
+            "when": {
+              "meter": "Drunk",
+              "owner": "*",
+              "atLeast": 60
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "rules.capacitySet",
+            "data": {
+              "when": {
+                "meter": "Drunk",
+                "owner": "*",
+                "atLeast": 60
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "rules": {
+            "rules": [],
+            "capacity": {
+              "meter": "Drunk",
+              "owner": "*",
+              "atLeast": 60
+            },
+            "happenings": [],
+            "runs": {},
+            "seen": {},
+            "log": []
+          }
+        }
+      }
+    }
+  ]
+}

@@ -362,3 +362,31 @@ export const consent: ModuleDef<State> = {
         { name: 'taken back', setup: [op('actor.create', { name: 'Robin' }), op('actor.create', { name: 'Sam' }), op('consent.permit', { who: 'Robin', from: 'Sam', what: 'photograph Sam' })], ops: [op('consent.revoke', { permit: 'photograph Sam' })], expect: 'ok' },
     ],
 };
+
+/**
+ * Consent 1.1.0 (P08.2): a yes from someone who cannot give a sober one does not count until it is asked again. Rules
+ * 1.1.0 knows the campaign's capacity condition and says so the moment such a yes is given; the agreement then stands
+ * at "recheck": nobody may treat it as agreed, a model cannot call it done, and only a fresh sober answer settles it.
+ */
+export const consent110: ModuleDef<State> = {
+    ...consent, version: '1.1.0',
+    summary: 'Agreements and their answers, limits, stances, pushes and standing go-aheads. A yes given while impaired does not count until it is given again sober.',
+    commands: {
+        ...consent.commands,
+        'consent.impair': {
+            summary: 'A yes was given by someone who could not give a sober one: it is to be asked again (the engine, from the campaign\'s capacity rule).',
+            schema: 1, payload: z.strictObject({ deal: z.string().min(1), who: z.string().min(1) }), permissions: ['system'],
+            plan: (c: Ctx, p: { deal: string; who: string }) => {
+                const d = c.state.deals[p.deal], r = d?.responses[p.who];
+                if (!d || r?.answer !== 'yes' || r.impaired) return {};
+                const what = 'said yes while impaired: ask again sober';
+                return { events: [{ type: 'consent.deal_set', data: { ...d, responses: { ...d.responses, [p.who]: { ...r, impaired: true } }, history: [...d.history, { at: nowOf(c.read), who: p.who, what }].slice(-30) } }] };
+            },
+        },
+    },
+    migration: { summary: 'Up from 1.0.0 and down again: the same agreements; answers given before are as they were.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+    examples: [
+        ...consent.examples,
+        { name: 'only the engine marks a yes as impaired', ops: [op('consent.impair', { deal: 'x', who: 'y' })], expect: 'forbidden' },
+    ],
+};

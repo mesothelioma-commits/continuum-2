@@ -12,6 +12,8 @@ import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, Initi
 
 export type * from './ports.ts';
 export * from './models.ts';
+export * from './director.ts';
+export type { Audience as LineAudience, PromptLine, PromptSection, SceneFrame } from '@cn2/modules';
 export type { Context } from '@cn2/core';
 
 /** The signed-in account behind a request, or null. Sessions die with their expiry, a changed epoch, or a disabled account. */

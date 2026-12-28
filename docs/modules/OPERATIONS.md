@@ -673,6 +673,92 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - used → ok
 - taken back → ok
 
+## consent 1.1.0
+
+Agreements and their answers, limits, stances, pushes and standing go-aheads. A yes given while impaired does not count until it is given again sober.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: place ^1.2.0, relation ^1.0.0, meter ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: deals
+- Selectors: state, deals, status, limits, stances, pushes, permits
+- Migration from the previous version: Up from 1.0.0 and down again: the same agreements; answers given before are as they were.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `consent.propose` | 1 | owner, player, system, model | Someone (by) proposes something to others (with: names, or "present": those where they are, as when not said), with terms. |
+| `consent.respond` | 1 | owner, player, system, model | Someone answers a proposal: yes, no or maybe, with a note. |
+| `consent.withdraw` | 1 | owner, player, system, model | Someone who is part of a proposal withdraws from it. |
+| `consent.terms` | 1 | owner, player, system, model | Terms added or taken out (by: who changed them, who agrees to them); everyone else answers again. |
+| `consent.close` | 1 | owner, player, system, model | A proposal is done (carried out: a model needs everyone's yes first, and never a cancelled one) or cancelled. |
+| `consent.reopen` | 1 | owner, player, system | Open a closed proposal again, by hand (not while another with its title is open). |
+| `consent.limit` | 1 | owner, player, system, model | One of someone's limits, in their words: firm (the default) or soft. The same words again only change firm. |
+| `consent.unlimit` | 1 | owner, player, system | A limit no longer holds (by its id or its words), by hand. |
+| `consent.stance` | 1 | owner, player, system | How someone feels about doing something (what, up to 80 characters): hard limit, strongly dislikes, dislikes, neutral, enjoys, loves, favorite; the act it stands for, other words for it, a note; or remove one. By the campaign or by hand. |
+| `consent.shift` | 1 | owner, player, system, model | A stance moves one step (toward yes: more willing; no: less), at most once a day, for what happened (why). A hard limit moves only with an open agreement they said yes to (deal); only a person or the campaign makes something a hard limit. |
+| `consent.push` | 1 | owner, player, system, model | Someone (by) pushed again after another (who) said no: trust falls and resentment grows, more with each push in twelve hours and twice as much over a hard limit; at the third they end the scene. |
+| `consent.permit` | 1 | owner, player, system, model | A standing go-ahead: someone (who) may do something (what) without asking the one who gave it (from); every: story hours (1–720, 24 if not said) after which an unused one is brought up; permit: one to reword between the same two. |
+| `consent.use` | 1 | owner, player, system, model | A standing go-ahead was just used. |
+| `consent.revoke` | 1 | owner, player, system, model | The one who gave a standing go-ahead takes it back. |
+| `consent.impair` | 1 | system | A yes was given by someone who could not give a sober one: it is to be asked again (the engine, from the campaign's capacity rule). |
+
+- `consent.propose` payload: `{"type":"object","properties":{"title":{"type":"string","minLength":1,"maxLength":200},"by":{"type":"string","minLength":1,"maxLength":120},"with":{"anyOf":[{"type":"string","const":"present"},{"type":"string","minLength":1,"maxLength":120},{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"terms":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}]}},"required":["title","by"],"additionalProperties":false}`
+- `consent.respond` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120},"answer":{"type":"string","enum":["yes","no","maybe"]},"note":{"type":"string","maxLength":300}},"required":["deal","who","answer"],"additionalProperties":false}`
+- `consent.withdraw` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"who":{"type":"string","minLength":1,"maxLength":120},"note":{"type":"string","maxLength":300}},"required":["deal","who"],"additionalProperties":false}`
+- `consent.terms` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","minLength":1,"maxLength":120},"add":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}]},"remove":{"anyOf":[{"type":"string","maxLength":200},{"maxItems":40,"type":"array","items":{"type":"string","maxLength":200}}]}},"required":["deal"],"additionalProperties":false}`
+- `consent.close` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120},"status":{"type":"string","enum":["done","cancelled"]}},"required":["deal","status"],"additionalProperties":false}`
+- `consent.reopen` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1,"maxLength":120}},"required":["deal"],"additionalProperties":false}`
+- `consent.limit` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"text":{"type":"string","minLength":1,"maxLength":300},"firm":{"type":"boolean"}},"required":["who","text"],"additionalProperties":false}`
+- `consent.unlimit` payload: `{"type":"object","properties":{"limit":{"type":"string","minLength":1,"maxLength":120}},"required":["limit"],"additionalProperties":false}`
+- `consent.stance` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","maxLength":80},"stance":{"type":"string","maxLength":40},"act":{"type":"string","maxLength":60},"words":{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":40}},"note":{"type":"string","maxLength":200},"remove":{"anyOf":[{"type":"boolean","const":true},{"type":"string","minLength":1,"maxLength":80}]}},"required":["who"],"additionalProperties":false}`
+- `consent.shift` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"stance":{"type":"string","minLength":1,"maxLength":120},"toward":{"type":"string","enum":["yes","no"]},"why":{"type":"string","minLength":1,"maxLength":200},"deal":{"type":"string","minLength":1,"maxLength":120}},"required":["who","stance","toward","why"],"additionalProperties":false}`
+- `consent.push` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","minLength":1,"maxLength":120}},"required":["who","by","what"],"additionalProperties":false}`
+- `consent.permit` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","minLength":1,"maxLength":300},"every":{"type":"number","minimum":1,"maximum":720},"permit":{"type":"string","minLength":1,"maxLength":120}},"required":["who","from","what"],"additionalProperties":false}`
+- `consent.use` payload: `{"type":"object","properties":{"permit":{"type":"string","minLength":1,"maxLength":120}},"required":["permit"],"additionalProperties":false}`
+- `consent.revoke` payload: `{"type":"object","properties":{"permit":{"type":"string","minLength":1,"maxLength":120}},"required":["permit"],"additionalProperties":false}`
+- `consent.impair` payload: `{"type":"object","properties":{"deal":{"type":"string","minLength":1},"who":{"type":"string","minLength":1}},"required":["deal","who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `consent.deal_set` | A proposal, as it now stands. |
+| `consent.limit_set` | A limit, as it now stands. |
+| `consent.limit_removed` | A limit no longer holds. |
+| `consent.stance_set` | Someone's stance on something, as it now stands. |
+| `consent.stance_removed` | A stance was taken away. |
+| `consent.pushed` | Someone pushed after a no. |
+| `consent.permit_set` | A standing go-ahead, as it now stands. |
+| `consent.permit_removed` | A standing go-ahead was taken back. |
+
+- `consent.deal_set` data: `{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":200},"by":{"type":"string"},"parties":{"minItems":2,"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"closed":{"anyOf":[{"type":"string","enum":["done","cancelled"]},{"type":"null"}]},"terms":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":200}},"responses":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"answer":{"type":"string","enum":["pending","yes","no","maybe","withdrawn"]},"at":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"impaired":{"type":"boolean"},"note":{"type":"string","maxLength":300}},"required":["answer","at","impaired","note"],"additionalProperties":false}},"history":{"maxItems":30,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":["string","null"]},"what":{"type":"string"}},"required":["at","who","what"],"additionalProperties":false}}},"required":["id","name","by","parties","at","closed","terms","responses","history"],"additionalProperties":false}`
+- `consent.limit_set` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":300},"firm":{"type":"boolean"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","who","name","firm","at"],"additionalProperties":false}`
+- `consent.limit_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `consent.stance_set` data: `{"type":"object","properties":{"who":{"type":"string"},"stance":{"type":"object","properties":{"id":{"type":"string"},"what":{"type":"string","minLength":1,"maxLength":80},"stance":{"type":"string","enum":["hard limit","strongly dislikes","dislikes","neutral","enjoys","loves","favorite"]},"act":{"anyOf":[{"type":"string","maxLength":60},{"type":"null"}]},"words":{"maxItems":12,"type":"array","items":{"type":"string","maxLength":40}},"note":{"type":"string","maxLength":200},"shifts":{"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","enum":["hard limit","strongly dislikes","dislikes","neutral","enjoys","loves","favorite"]},"to":{"type":"string","enum":["hard limit","strongly dislikes","dislikes","neutral","enjoys","loves","favorite"]},"why":{"type":"string","maxLength":200}},"required":["at","from","to","why"],"additionalProperties":false}}},"required":["id","what","stance","act","words","note","shifts"],"additionalProperties":false}},"required":["who","stance"],"additionalProperties":false}`
+- `consent.stance_removed` data: `{"type":"object","properties":{"who":{"type":"string"},"id":{"type":"string"}},"required":["who","id"],"additionalProperties":false}`
+- `consent.pushed` data: `{"type":"object","properties":{"who":{"type":"string"},"by":{"type":"string"},"what":{"type":"string","maxLength":120},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"n":{"type":"integer","minimum":1,"maximum":9007199254740991},"hard":{"type":"boolean"},"ends":{"type":"boolean"}},"required":["who","by","what","at","n","hard","ends"],"additionalProperties":false}`
+- `consent.permit_set` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"from":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":300},"every":{"type":"number","minimum":1,"maximum":720},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"lastUsed":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"uses":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["id","who","from","name","every","at","lastUsed","uses"],"additionalProperties":false}`
+- `consent.permit_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin proposes a trip to Sam → ok
+- a proposal needs two → refused
+- Sam says yes → ok
+- Sam backs out → ok
+- new terms → ok
+- a model cannot call it done before everyone said yes → refused
+- reopened by hand → ok
+- a firm limit → ok
+- the limit is lifted, by hand → ok
+- Sam enjoys dancing → ok
+- it moves a step → ok
+- Robin pushed after a no → ok
+- Robin may photograph Sam whenever → ok
+- used → ok
+- taken back → ok
+- only the engine marks a yes as impaired → forbidden
+
 ## cycle 1.0.0
 
 Repeating calendars on a person, such as a menstrual cycle: its length, day 1, and phases.
@@ -3193,6 +3279,64 @@ A campaign's rules: when a condition holds, do something once; while it holds, t
 - `rules.enabled` data: `{"type":"object","properties":{"rule":{"type":"string"},"enabled":{"type":"boolean"}},"required":["rule","enabled"],"additionalProperties":false}`
 - `rules.capacitySet` data: `{"type":"object","properties":{"when":{"anyOf":[{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},{"type":"null"}]}},"required":["when"],"additionalProperties":false}`
 - `rules.checked` data: `{"type":"object","properties":{"seen":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"anyOf":[{"type":"boolean"},{"type":"string","const":"done"}]}},"fired":{"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"rule":{"type":"string"},"owner":{"type":["string","null"]},"errors":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":300}}},"required":["at","rule","owner","errors"],"additionalProperties":false}}},"required":["seen","fired"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a campaign's rules → ok
+- a rule may only act through the story's own modules → refused
+- switch a rule off by hand → ok
+- no such rule → not_found
+- the story cannot switch rules → forbidden
+- only the engine runs a rule → forbidden
+- only the engine logs a refused rule → forbidden
+- a shower happens → ok
+- a happening needs its fields → refused
+- a sober yes, by hand → ok
+
+## rules 1.1.0
+
+A campaign's rules: when a condition holds, do something once; while it holds, tell the story something. A yes given while someone cannot give a sober one is marked to be asked again.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
+- Works with: person >=1.0.0, scene >=1.0.0, posture >=1.0.0, item >=1.0.0, clothing >=1.0.0, schedule >=1.0.0, calendar >=1.0.0, timer >=1.0.0, awaiting >=1.0.0, environment >=1.0.0, knowledge >=1.0.0, memory >=1.0.0, privacy >=1.0.0, relation >=1.0.0, text >=1.0.0, meter >=1.0.0, mark >=1.0.0, cycle >=1.0.0, fluid >=1.0.0, physique >=1.0.0, touch >=1.0.0, bed >=1.0.0, substance >=1.0.0, love >=1.0.0, consent ^1.1.0, money >=1.0.0, work >=1.0.0, prices >=1.0.0, order >=1.0.0, business >=1.0.0, gear >=1.0.0, story >=1.0.0, media >=1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state
+- Migration from the previous version: Up from 1.0.0 and down again: the same rules.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `rules.load` | 1 | owner, system | The campaign's rules, capacity condition (none if not given) and happenings (when it is loaded or changed; they replace what was there). A rule switched off by hand stays off. |
+| `rules.enable` | 1 | owner, player, system | Switch a rule on or off. By hand only. |
+| `rules.capacity` | 1 | owner, system | When someone cannot give a sober yes (a condition, checked for the person answering); without one, never. From the campaign or by hand. |
+| `rules.run` | 1 | system | Check one rule now (the engine, after each turn, rule by rule): where its condition has just turned true, its operations run. |
+| `rules.happen` | 1 | owner, player, system, model | A happening the campaign defines (by its id or label), with its fields (who: a person). From the story, one with a cooldown is refused if it happened that recently. |
+| `rules.failed` | 1 | system | A rule's operations were refused (the engine): it is logged, and stays as it was. |
+
+- `rules.load` payload: `{"type":"object","properties":{"rules":{"maxItems":200,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,63}$"},"title":{"type":"string","maxLength":120},"when":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},"then":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"note":{"type":"string","maxLength":600},"closing":{"type":"string","maxLength":240},"repeat":{"type":"boolean"},"enabled":{"type":"boolean"}},"required":["id","when"],"additionalProperties":false}},"capacity":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},"happenings":{"maxItems":100,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,40}$"},"label":{"type":"string","maxLength":80},"describe":{"type":"string","minLength":1,"maxLength":300},"ops":{"minItems":1,"maxItems":30,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"params":{"maxItems":12,"type":"array","items":{"type":"string","pattern":"^[a-z][a-zA-Z0-9]{0,23}$"}},"cooldown":{"type":"number","minimum":0,"maximum":10080}},"required":["id","describe","ops"],"additionalProperties":false}}},"required":["rules"],"additionalProperties":false}`
+- `rules.enable` payload: `{"type":"object","properties":{"rule":{"type":"string","minLength":1},"enabled":{"type":"boolean"}},"required":["rule"],"additionalProperties":false}`
+- `rules.capacity` payload: `{"type":"object","properties":{"when":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}},"additionalProperties":false}`
+- `rules.run` payload: `{"type":"object","properties":{"rule":{"type":"string","minLength":1}},"required":["rule"],"additionalProperties":false}`
+- `rules.happen` payload: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":80},"params":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":["string","number"]}}},"required":["id"],"additionalProperties":false}`
+- `rules.failed` payload: `{"type":"object","properties":{"rule":{"type":"string","minLength":1},"errors":{"minItems":1,"maxItems":20,"type":"array","items":{"type":"string","maxLength":300}}},"required":["rule","errors"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `rules.loaded` | The campaign's rules and happenings are as given. |
+| `rules.happened` | A happening happened (for its cooldown). |
+| `rules.enabled` | A rule is on or off. |
+| `rules.capacitySet` | When someone cannot give a sober yes. |
+| `rules.checked` | Which rules hold now, and which fired. |
+
+- `rules.loaded` data: `{"type":"object","properties":{"rules":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,63}$"},"title":{"type":"string","maxLength":120},"when":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},"then":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"note":{"type":"string","maxLength":600},"closing":{"type":"string","maxLength":240},"repeat":{"type":"boolean"},"enabled":{"type":"boolean"}},"required":["id","when"],"additionalProperties":false}},"capacity":{"anyOf":[{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},{"type":"null"}]},"happenings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{1,40}$"},"label":{"type":"string","maxLength":80},"describe":{"type":"string","minLength":1,"maxLength":300},"ops":{"minItems":1,"maxItems":30,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","minLength":1,"maxLength":80},"schema":{"type":"integer","minimum":1,"maximum":99},"payload":{}},"required":["kind","schema","payload"],"additionalProperties":false}},"params":{"maxItems":12,"type":"array","items":{"type":"string","pattern":"^[a-z][a-zA-Z0-9]{0,23}$"}},"cooldown":{"type":"number","minimum":0,"maximum":10080}},"required":["id","describe","ops"],"additionalProperties":false}}},"required":["rules","capacity","happenings"],"additionalProperties":false}`
+- `rules.happened` data: `{"type":"object","properties":{"key":{"type":"string"},"at":{"type":"string"}},"required":["key","at"],"additionalProperties":false}`
+- `rules.enabled` data: `{"type":"object","properties":{"rule":{"type":"string"},"enabled":{"type":"boolean"}},"required":["rule","enabled"],"additionalProperties":false}`
+- `rules.capacitySet` data: `{"type":"object","properties":{"when":{"anyOf":[{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}},{"type":"null"}]}},"required":["when"],"additionalProperties":false}`
+- `rules.checked` data: `{"type":"object","properties":{"seen":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"anyOf":[{"type":"boolean"},{"type":"string","const":"done"}]}},"fired":{"type":"array","items":{"type":"object","properties":{"at":{"type":"string"},"rule":{"type":"string"},"owner":{"type":["string","null"]},"errors":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":300}}},"required":["at","rule","owner","errors"],"additionalProperties":false}}},"required":["seen","fired"],"additionalProperties":false}`
+
+- Hook on `consent.deal_set`: A yes just given by someone who cannot give a sober one is to be asked again.
 
 Examples (each is a golden fixture in `fixtures/modules`):
 

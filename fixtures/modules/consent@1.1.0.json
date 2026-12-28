@@ -1,0 +1,1720 @@
+{
+  "module": "consent",
+  "version": "1.1.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "consent",
+      "version": "1.1.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin proposes a trip to Sam",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.propose",
+          "schema": 1,
+          "payload": {
+            "title": "Road trip",
+            "by": "Robin",
+            "with": [
+              "Sam"
+            ],
+            "terms": [
+              "Sam drives"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.deal_set",
+            "data": {
+              "id": "consent-3",
+              "name": "Road trip",
+              "by": "consent-1",
+              "parties": [
+                "consent-1",
+                "consent-2"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "closed": null,
+              "terms": [
+                "Sam drives"
+              ],
+              "responses": {
+                "consent-1": {
+                  "answer": "yes",
+                  "at": "2026-01-01T09:00:00",
+                  "impaired": false,
+                  "note": ""
+                },
+                "consent-2": {
+                  "answer": "pending",
+                  "at": null,
+                  "impaired": false,
+                  "note": ""
+                }
+              },
+              "history": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-1",
+                  "what": "proposed"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {
+              "consent-3": {
+                "id": "consent-3",
+                "name": "Road trip",
+                "by": "consent-1",
+                "parties": [
+                  "consent-1",
+                  "consent-2"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "closed": null,
+                "terms": [
+                  "Sam drives"
+                ],
+                "responses": {
+                  "consent-1": {
+                    "answer": "yes",
+                    "at": "2026-01-01T09:00:00",
+                    "impaired": false,
+                    "note": ""
+                  },
+                  "consent-2": {
+                    "answer": "pending",
+                    "at": null,
+                    "impaired": false,
+                    "note": ""
+                  }
+                },
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-1",
+                    "what": "proposed"
+                  }
+                ]
+              }
+            },
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a proposal needs two",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.propose",
+          "schema": 1,
+          "payload": {
+            "title": "Road trip",
+            "by": "Robin"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.with"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam says yes",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.propose",
+          "schema": 1,
+          "payload": {
+            "title": "Road trip",
+            "by": "Robin",
+            "with": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.respond",
+          "schema": 1,
+          "payload": {
+            "deal": "Road trip",
+            "who": "Sam",
+            "answer": "yes"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.deal_set",
+            "data": {
+              "id": "consent-3",
+              "name": "Road trip",
+              "by": "consent-1",
+              "parties": [
+                "consent-1",
+                "consent-2"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "closed": null,
+              "terms": [],
+              "responses": {
+                "consent-1": {
+                  "answer": "yes",
+                  "at": "2026-01-01T09:00:00",
+                  "impaired": false,
+                  "note": ""
+                },
+                "consent-2": {
+                  "answer": "yes",
+                  "at": "2026-01-01T09:00:00",
+                  "impaired": false,
+                  "note": ""
+                }
+              },
+              "history": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-1",
+                  "what": "proposed"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-2",
+                  "what": "answered yes"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {
+              "consent-3": {
+                "id": "consent-3",
+                "name": "Road trip",
+                "by": "consent-1",
+                "parties": [
+                  "consent-1",
+                  "consent-2"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "closed": null,
+                "terms": [],
+                "responses": {
+                  "consent-1": {
+                    "answer": "yes",
+                    "at": "2026-01-01T09:00:00",
+                    "impaired": false,
+                    "note": ""
+                  },
+                  "consent-2": {
+                    "answer": "yes",
+                    "at": "2026-01-01T09:00:00",
+                    "impaired": false,
+                    "note": ""
+                  }
+                },
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-1",
+                    "what": "proposed"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-2",
+                    "what": "answered yes"
+                  }
+                ]
+              }
+            },
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Sam backs out",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.propose",
+          "schema": 1,
+          "payload": {
+            "title": "Road trip",
+            "by": "Robin",
+            "with": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.withdraw",
+          "schema": 1,
+          "payload": {
+            "deal": "Road trip",
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.deal_set",
+            "data": {
+              "id": "consent-3",
+              "name": "Road trip",
+              "by": "consent-1",
+              "parties": [
+                "consent-1",
+                "consent-2"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "closed": null,
+              "terms": [],
+              "responses": {
+                "consent-1": {
+                  "answer": "yes",
+                  "at": "2026-01-01T09:00:00",
+                  "impaired": false,
+                  "note": ""
+                },
+                "consent-2": {
+                  "answer": "withdrawn",
+                  "at": "2026-01-01T09:00:00",
+                  "impaired": false,
+                  "note": ""
+                }
+              },
+              "history": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-1",
+                  "what": "proposed"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-2",
+                  "what": "withdrew"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {
+              "consent-3": {
+                "id": "consent-3",
+                "name": "Road trip",
+                "by": "consent-1",
+                "parties": [
+                  "consent-1",
+                  "consent-2"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "closed": null,
+                "terms": [],
+                "responses": {
+                  "consent-1": {
+                    "answer": "yes",
+                    "at": "2026-01-01T09:00:00",
+                    "impaired": false,
+                    "note": ""
+                  },
+                  "consent-2": {
+                    "answer": "withdrawn",
+                    "at": "2026-01-01T09:00:00",
+                    "impaired": false,
+                    "note": ""
+                  }
+                },
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-1",
+                    "what": "proposed"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-2",
+                    "what": "withdrew"
+                  }
+                ]
+              }
+            },
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "new terms",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.propose",
+          "schema": 1,
+          "payload": {
+            "title": "Road trip",
+            "by": "Robin",
+            "with": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.terms",
+          "schema": 1,
+          "payload": {
+            "deal": "Road trip",
+            "by": "Sam",
+            "add": "Robin pays for gas"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.deal_set",
+            "data": {
+              "id": "consent-3",
+              "name": "Road trip",
+              "by": "consent-1",
+              "parties": [
+                "consent-1",
+                "consent-2"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "closed": null,
+              "terms": [
+                "Robin pays for gas"
+              ],
+              "responses": {
+                "consent-1": {
+                  "answer": "pending",
+                  "at": null,
+                  "impaired": false,
+                  "note": ""
+                },
+                "consent-2": {
+                  "answer": "yes",
+                  "at": "2026-01-01T09:00:00",
+                  "impaired": false,
+                  "note": ""
+                }
+              },
+              "history": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-1",
+                  "what": "proposed"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-2",
+                  "what": "changed the terms"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {
+              "consent-3": {
+                "id": "consent-3",
+                "name": "Road trip",
+                "by": "consent-1",
+                "parties": [
+                  "consent-1",
+                  "consent-2"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "closed": null,
+                "terms": [
+                  "Robin pays for gas"
+                ],
+                "responses": {
+                  "consent-1": {
+                    "answer": "pending",
+                    "at": null,
+                    "impaired": false,
+                    "note": ""
+                  },
+                  "consent-2": {
+                    "answer": "yes",
+                    "at": "2026-01-01T09:00:00",
+                    "impaired": false,
+                    "note": ""
+                  }
+                },
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-1",
+                    "what": "proposed"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-2",
+                    "what": "changed the terms"
+                  }
+                ]
+              }
+            },
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a model cannot call it done before everyone said yes",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.propose",
+          "schema": 1,
+          "payload": {
+            "title": "Road trip",
+            "by": "Robin",
+            "with": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.close",
+          "schema": 1,
+          "payload": {
+            "deal": "Road trip",
+            "status": "done"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.status"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reopened by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.propose",
+          "schema": 1,
+          "payload": {
+            "title": "Road trip",
+            "by": "Robin",
+            "with": "Sam"
+          }
+        },
+        {
+          "kind": "consent.close",
+          "schema": 1,
+          "payload": {
+            "deal": "Road trip",
+            "status": "cancelled"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.reopen",
+          "schema": 1,
+          "payload": {
+            "deal": "Road trip"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.deal_set",
+            "data": {
+              "id": "consent-3",
+              "name": "Road trip",
+              "by": "consent-1",
+              "parties": [
+                "consent-1",
+                "consent-2"
+              ],
+              "at": "2026-01-01T09:00:00",
+              "closed": null,
+              "terms": [],
+              "responses": {
+                "consent-1": {
+                  "answer": "yes",
+                  "at": "2026-01-01T09:00:00",
+                  "impaired": false,
+                  "note": ""
+                },
+                "consent-2": {
+                  "answer": "pending",
+                  "at": null,
+                  "impaired": false,
+                  "note": ""
+                }
+              },
+              "history": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": "consent-1",
+                  "what": "proposed"
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": null,
+                  "what": "cancelled"
+                }
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {
+              "consent-3": {
+                "id": "consent-3",
+                "name": "Road trip",
+                "by": "consent-1",
+                "parties": [
+                  "consent-1",
+                  "consent-2"
+                ],
+                "at": "2026-01-01T09:00:00",
+                "closed": null,
+                "terms": [],
+                "responses": {
+                  "consent-1": {
+                    "answer": "yes",
+                    "at": "2026-01-01T09:00:00",
+                    "impaired": false,
+                    "note": ""
+                  },
+                  "consent-2": {
+                    "answer": "pending",
+                    "at": null,
+                    "impaired": false,
+                    "note": ""
+                  }
+                },
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": "consent-1",
+                    "what": "proposed"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "who": null,
+                    "what": "cancelled"
+                  }
+                ]
+              }
+            },
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a firm limit",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.limit",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "text": "No filming"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.limit_set",
+            "data": {
+              "id": "consent-2",
+              "who": "consent-1",
+              "name": "No filming",
+              "firm": true,
+              "at": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "consent-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {
+              "consent-2": {
+                "id": "consent-2",
+                "who": "consent-1",
+                "name": "No filming",
+                "firm": true,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the limit is lifted, by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.limit",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "text": "No filming"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.unlimit",
+          "schema": 1,
+          "payload": {
+            "limit": "no filming"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.limit_removed",
+            "data": {
+              "id": "consent-2"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Sam enjoys dancing",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.stance",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "what": "dancing",
+            "stance": "enjoys",
+            "words": [
+              "dance"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.stance_set",
+            "data": {
+              "who": "consent-1",
+              "stance": {
+                "shifts": [],
+                "id": "consent-2",
+                "what": "dancing",
+                "stance": "enjoys",
+                "act": null,
+                "words": [
+                  "dance"
+                ],
+                "note": ""
+              }
+            }
+          }
+        ],
+        "affected": [
+          "consent-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {},
+            "stances": {
+              "consent-1": {
+                "consent-2": {
+                  "id": "consent-2",
+                  "what": "dancing",
+                  "stance": "enjoys",
+                  "act": null,
+                  "words": [
+                    "dance"
+                  ],
+                  "note": "",
+                  "shifts": []
+                }
+              }
+            },
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "it moves a step",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.stance",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "what": "dancing",
+            "stance": "enjoys"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.shift",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "stance": "dancing",
+            "toward": "yes",
+            "why": "a great night out"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.stance_set",
+            "data": {
+              "who": "consent-1",
+              "stance": {
+                "id": "consent-2",
+                "what": "dancing",
+                "stance": "loves",
+                "act": null,
+                "words": [],
+                "note": "",
+                "shifts": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "from": "enjoys",
+                    "to": "loves",
+                    "why": "a great night out"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [
+          "consent-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {},
+            "stances": {
+              "consent-1": {
+                "consent-2": {
+                  "id": "consent-2",
+                  "what": "dancing",
+                  "stance": "loves",
+                  "act": null,
+                  "words": [],
+                  "note": "",
+                  "shifts": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "from": "enjoys",
+                      "to": "loves",
+                      "why": "a great night out"
+                    }
+                  ]
+                }
+              }
+            },
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin pushed after a no",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.push",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "by": "Robin",
+            "what": "staying over"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.pushed",
+            "data": {
+              "who": "consent-2",
+              "by": "consent-1",
+              "what": "staying over",
+              "at": "2026-01-01T09:00:00",
+              "n": 1,
+              "hard": false,
+              "ends": false
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {},
+            "stances": {},
+            "pushes": [
+              {
+                "who": "consent-2",
+                "by": "consent-1",
+                "what": "staying over",
+                "at": "2026-01-01T09:00:00",
+                "n": 1,
+                "hard": false,
+                "ends": false
+              }
+            ],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin may photograph Sam whenever",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.permit",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "Sam",
+            "what": "photograph Sam whenever"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.permit_set",
+            "data": {
+              "id": "consent-3",
+              "who": "consent-1",
+              "from": "consent-2",
+              "name": "photograph Sam whenever",
+              "every": 24,
+              "at": "2026-01-01T09:00:00",
+              "lastUsed": null,
+              "uses": 0
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {
+              "consent-3": {
+                "id": "consent-3",
+                "who": "consent-1",
+                "from": "consent-2",
+                "name": "photograph Sam whenever",
+                "every": 24,
+                "at": "2026-01-01T09:00:00",
+                "lastUsed": null,
+                "uses": 0
+              }
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "used",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.permit",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "Sam",
+            "what": "photograph Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.use",
+          "schema": 1,
+          "payload": {
+            "permit": "photograph Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.permit_set",
+            "data": {
+              "id": "consent-3",
+              "who": "consent-1",
+              "from": "consent-2",
+              "name": "photograph Sam",
+              "every": 24,
+              "at": "2026-01-01T09:00:00",
+              "lastUsed": "2026-01-01T09:00:00",
+              "uses": 1
+            }
+          }
+        ],
+        "affected": [
+          "consent-1",
+          "consent-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {
+              "consent-3": {
+                "id": "consent-3",
+                "who": "consent-1",
+                "from": "consent-2",
+                "name": "photograph Sam",
+                "every": 24,
+                "at": "2026-01-01T09:00:00",
+                "lastUsed": "2026-01-01T09:00:00",
+                "uses": 1
+              }
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "taken back",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "consent.permit",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "Sam",
+            "what": "photograph Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "consent.revoke",
+          "schema": 1,
+          "payload": {
+            "permit": "photograph Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "consent.permit_removed",
+            "data": {
+              "id": "consent-3"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "consent-1": {
+                "id": "consent-1",
+                "name": "Robin"
+              },
+              "consent-2": {
+                "id": "consent-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "consent": {
+            "deals": {},
+            "limits": {},
+            "stances": {},
+            "pushes": [],
+            "permits": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine marks a yes as impaired",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "consent.impair",
+          "schema": 1,
+          "payload": {
+            "deal": "x",
+            "who": "y"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

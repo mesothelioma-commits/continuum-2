@@ -410,3 +410,18 @@ export const rules: ModuleDef<State> = {
         ];
     })(),
 };
+
+/** Rules 1.1.0 (P08.2): the capacity condition is checked when a yes is given, and tells consent 1.1.0 (see there). */
+export const rules110: ModuleDef<State> = {
+    ...rules, version: '1.1.0',
+    summary: 'A campaign\'s rules: when a condition holds, do something once; while it holds, tell the story something. A yes given while someone cannot give a sober one is marked to be asked again.',
+    optional: { ...rules.optional, consent: '^1.1.0' },
+    hooks: [...(rules.hooks ?? []), {
+        on: 'consent.deal_set', summary: 'A yes just given by someone who cannot give a sober one is to be asked again.',
+        react: (c, d: { id: string; responses: Record<string, { answer: string; at: string | null; impaired: boolean }> }) => {
+            const now = c.read.select<string>('clock', 'at');
+            return Object.entries(d.responses).filter(([who, r]) => r.answer === 'yes' && !r.impaired && r.at === now && impaired(c.read, who)).map(([who]) => op('consent.impair', { deal: d.id, who }));
+        },
+    }],
+    migration: { summary: 'Up from 1.0.0 and down again: the same rules.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+};

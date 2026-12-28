@@ -1,0 +1,90 @@
+// The port between the story and the models that write it (P08.2-P08.4, docs/AI-ORCHESTRATION.md). The application
+// gives a scene: the branch's state and history as they stand, what the state says in lines that carry who may know
+// them, and the newest message. A Director answers with a draft: text, proposed operations with their evidence, and
+// what a person should look at. It reads and proposes; only the application plans, validates and commits.
+import type { HistoryEvent, Operation, State } from '@cn2/core';
+import type { PromptSection, SceneFrame } from '@cn2/modules';
+import type { CallReceipt, Finish } from './models.ts';
+
+export type StoryLine = Readonly<{ occurrence: string; revision: string; role: 'player' | 'reply'; text: string; seq: number }>;
+
+/** What the owner chose for a story's AI. Every step is on unless turned off; none of these lowers a step's quality. */
+export type AiSettings = Readonly<{
+    /** Read each reply for what changed (tracking). */
+    track: boolean;
+    /** Check each reply against the story and put contradictions right before it is saved. */
+    review: boolean;
+    /** Targeted edits where the prose repeats itself. */
+    edit: boolean;
+    /** Work after a turn: memories, people's lives, the world, summaries. */
+    background: boolean;
+    /** The reply's length, in words. */
+    words: readonly [number, number];
+    /** A reply cannot move the clock further than this without a person's yes. */
+    maxAdvanceMinutes: number;
+}>;
+export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true, edit: true, background: true, words: [150, 400] as const, maxAdvanceMinutes: 1440 });
+
+/** A note background work left for the narrator: a chapter's summary, a possible hook. */
+export type StoryNote = Readonly<{ kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
+
+export type Scene = Readonly<{
+    storyId: string;
+    attemptId: string | null;
+    branchId: string;
+    head: number;
+    state: State;
+    events: readonly HistoryEvent[];
+    /** The talk so far, oldest first, without the newest message. */
+    lines: readonly StoryLine[];
+    frame: SceneFrame;
+    sections: readonly PromptSection[];
+    notes: readonly StoryNote[];
+    settings: AiSettings;
+    /** The newest message, exactly as typed. */
+    player: string;
+}>;
+
+/** An operation read from text, with the words that show it. */
+export type Candidate = Readonly<{ op: Operation; quote: string; beat: number }>;
+/** Something a person should decide. `ops` are what would happen if they agree. */
+export type Finding = Readonly<{
+    kind: 'held' | 'conflict' | 'untracked' | 'suggestion';
+    why: string;
+    quote: string;
+    ops: readonly Operation[];
+    /** Records the finding rests on. */
+    cites: readonly string[];
+}>;
+/** One line of a prompt's account of itself: what was given, left out or kept back, and why. Kept-back text is never copied here. */
+export type ContextEntry = Readonly<{ id: string; section: string; tokens: number; status: 'included' | 'omitted' | 'withheld'; why: string }>;
+export type Manifest = Readonly<{ contextTokens: number; reply: number; used: number; entries: readonly ContextEntry[] }>;
+export type Step = Readonly<{ role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'> | null }>;
+export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string }>;
+export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
+
+export type StopReason = 'interrupted' | 'failed' | 'incomplete' | 'limit' | 'too-long' | 'clarify' | 'withheld';
+export type Draft =
+    | Readonly<{ kind: 'reply'; text: string; candidates: readonly Candidate[]; tracked: boolean; findings: readonly Finding[]; trace: Trace }>
+    /** Nothing is committed. `text` is what was written so far; `message` says what to do. */
+    | Readonly<{ kind: 'stopped'; reason: StopReason; text: string; message: string; finish: Finish | null; trace: Trace }>;
+
+/** What a saved reply changed, read again (after a failure, or an edit). */
+export type Tracking =
+    | Readonly<{ kind: 'read'; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean; trace: Trace }>
+    | Readonly<{ kind: 'unread'; why: string; retry: boolean; trace: Trace }>;
+
+export type Background = 'memory' | 'world' | 'npc' | 'relate' | 'scene' | 'campaign' | 'simulate' | 'summary' | 'people' | 'persona' | 'fans' | 'posts' | 'autopilot';
+export type Proposal =
+    | Readonly<{ kind: 'proposed'; ops: readonly Operation[]; review: readonly Finding[]; note: Omit<StoryNote, 'ofSeq'> | null; trace: Trace }>
+    | Readonly<{ kind: 'nothing'; why: string; retry: boolean; ambiguous: boolean; trace: Trace }>;
+
+export interface Director {
+    /** The player's turn: interpret, compose, draft, read, check, correct. `onText` gets the provisional draft as it is written. */
+    turn(scene: Scene, signal: AbortSignal, onText: (piece: string) => void): Promise<Draft>;
+    /** Read one saved reply for what changed. */
+    track(scene: Scene, reply: string, signal: AbortSignal): Promise<Tracking>;
+    /** Which background work this turn calls for. Decided from the state, without a model. */
+    due(scene: Scene, reply: string, ops: readonly Operation[]): Background[];
+    background(role: Background, scene: Scene, signal: AbortSignal): Promise<Proposal>;
+}
