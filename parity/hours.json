@@ -1,0 +1,461 @@
+{
+  "family": "hours",
+  "ops": [
+    "place.set"
+  ],
+  "scenarios": [
+    {
+      "name": "opening hours as people write them",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Cafe"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Cafe"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Shop"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Shop"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Club"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Club"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Office"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Office"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Depot"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Depot"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kiosk"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kiosk"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Cafe",
+            "hours": "07:00–17:00 weekdays"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Cafe",
+                "hours": "07:00–17:00 weekdays"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Bar",
+            "hours": "16–01"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Bar",
+                "hours": "16–01"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Shop",
+            "hours": "mon-fri 9-17; sat 10-14"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Shop",
+                "hours": "mon-fri 9-17; sat 10-14"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Club",
+            "hours": "24h"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Club",
+                "hours": "24h"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Office",
+            "hours": "Private"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Office",
+                "hours": "Private"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Depot",
+            "hours": "closed"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Depot",
+                "hours": "closed"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Kiosk",
+            "hours": "whenever"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Kiosk",
+                "hours": "whenever"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Kiosk",
+            "hours": "25-30"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Kiosk",
+                "hours": "25-30"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Nowhere",
+            "hours": "24h"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Nowhere",
+                "hours": "24h"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Kiosk",
+            "hours": "10 – 18 weekends"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Kiosk",
+                "hours": "10 – 18 weekends"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 480
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 480
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "5 PM on a Thursday",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 540
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 540
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "2 AM on Friday",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-03T12:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-03T12:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Saturday noon",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Club",
+            "hours": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Club",
+                "hours": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "place.remove",
+            "place": "Depot"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.remove",
+              "schema": 1,
+              "payload": {
+                "place": "Depot"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "hours"
+          ]
+        }
+      ]
+    }
+  ]
+}

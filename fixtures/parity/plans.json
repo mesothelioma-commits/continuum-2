@@ -1,0 +1,457 @@
+{
+  "family": "plans",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "e3edfdd93c47eb35",
+  "recorded": [
+    {
+      "name": "a building's plan",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "floorplans": {
+              "Flat": {
+                "levels": [
+                  {
+                    "id": "g",
+                    "name": "Ground",
+                    "z": 0
+                  },
+                  {
+                    "id": "1",
+                    "name": "Level 2",
+                    "z": 1
+                  }
+                ],
+                "rooms": {
+                  "Hall": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        4,
+                        4
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ]
+                  },
+                  "Kitchen": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        8,
+                        0
+                      ],
+                      [
+                        8,
+                        4
+                      ],
+                      [
+                        4,
+                        4
+                      ]
+                    ],
+                    "capacity": 500
+                  },
+                  "Bedroom": {
+                    "level": "1",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        4,
+                        4
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ],
+                    "private": true
+                  }
+                },
+                "anchors": {
+                  "Sofa": {
+                    "room": "Hall",
+                    "at": [
+                      1.23,
+                      1
+                    ],
+                    "kind": "seat"
+                  },
+                  "Counter": {
+                    "room": "Kitchen",
+                    "at": [
+                      5,
+                      1
+                    ],
+                    "kind": "surface"
+                  }
+                },
+                "portals": [
+                  {
+                    "kind": "door",
+                    "between": [
+                      "Hall",
+                      "Kitchen"
+                    ],
+                    "at": [
+                      4,
+                      2
+                    ]
+                  },
+                  {
+                    "kind": "stairs",
+                    "between": [
+                      "Hall",
+                      "Bedroom"
+                    ],
+                    "at": [
+                      1,
+                      3
+                    ],
+                    "private": true
+                  }
+                ],
+                "entrance": "Hall",
+                "underlay": {
+                  "url": "plan.png",
+                  "calibration": {
+                    "scale": 2,
+                    "offset": [
+                      1,
+                      1
+                    ],
+                    "rotation": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"plan.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The plan does not check out: Kitchen: its outline crosses itself; Kitchen: its outline has no area; Counter: it is drawn outside Kitchen"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The plan does not check out: Kitchen: its outline has no area; Counter: it is drawn outside Kitchen"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The plan does not check out: Sofa: it is drawn outside Hall"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The plan does not check out: Sofa: in the story it is not in Kitchen"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The plan does not check out: Kitchen: no way in from Hall"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "The plan does not check out: the door between Hall and Bedroom: they are on different levels; the door between Hall and Bedroom is not a door in the story (door.set)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "portal kind must be one of door, window, stairs, opening"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The plan does not check out: the picture underneath has no calibration: a picture alone does not give the geometry"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The plan does not check out: no levels; Hall: level 0 is not in the plan; Kitchen: level 0 is not in the plan; Bedroom: level 1 is not in the plan"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Garden\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "floorplans": {
+              "Flat": {
+                "levels": [
+                  {
+                    "id": "g",
+                    "name": "Ground",
+                    "z": 0
+                  },
+                  {
+                    "id": "1",
+                    "name": "Level 2",
+                    "z": 1
+                  }
+                ],
+                "rooms": {
+                  "Hall": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        4,
+                        4
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ]
+                  },
+                  "Kitchen": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        8,
+                        0
+                      ],
+                      [
+                        8,
+                        4
+                      ],
+                      [
+                        4,
+                        4
+                      ]
+                    ],
+                    "capacity": 500
+                  },
+                  "Bedroom": {
+                    "level": "1",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        4,
+                        4
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ],
+                    "private": true
+                  }
+                },
+                "anchors": {
+                  "Sofa": {
+                    "room": "Hall",
+                    "at": [
+                      1.23,
+                      1
+                    ],
+                    "kind": "seat"
+                  },
+                  "Counter": {
+                    "room": "Kitchen",
+                    "at": [
+                      5,
+                      1
+                    ],
+                    "kind": "surface"
+                  }
+                },
+                "portals": [
+                  {
+                    "kind": "door",
+                    "between": [
+                      "Hall",
+                      "Kitchen"
+                    ],
+                    "at": [
+                      4,
+                      2
+                    ]
+                  },
+                  {
+                    "kind": "stairs",
+                    "between": [
+                      "Hall",
+                      "Bedroom"
+                    ],
+                    "at": [
+                      1,
+                      3
+                    ],
+                    "private": true
+                  }
+                ],
+                "entrance": "Hall",
+                "underlay": {
+                  "url": "plan.png",
+                  "calibration": {
+                    "scale": 2,
+                    "offset": [
+                      1,
+                      1
+                    ],
+                    "rotation": 0
+                  }
+                }
+              },
+              "Shed": {
+                "levels": [
+                  {
+                    "id": "0",
+                    "name": "Only",
+                    "z": 0
+                  }
+                ],
+                "rooms": {
+                  "Shed": {
+                    "level": "0",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  }
+                },
+                "anchors": {},
+                "portals": []
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "floorplans": {
+              "Shed": {
+                "levels": [
+                  {
+                    "id": "0",
+                    "name": "Only",
+                    "z": 0
+                  }
+                ],
+                "rooms": {
+                  "Shed": {
+                    "level": "0",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        2,
+                        0
+                      ],
+                      [
+                        2,
+                        2
+                      ],
+                      [
+                        0,
+                        2
+                      ]
+                    ]
+                  }
+                },
+                "anchors": {},
+                "portals": []
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        }
+      ]
+    }
+  ]
+}

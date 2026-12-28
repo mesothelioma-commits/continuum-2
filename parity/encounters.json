@@ -1,0 +1,1455 @@
+{
+  "family": "encounters",
+  "ops": [
+    "encounter.config",
+    "encounter.end"
+  ],
+  "scenarios": [
+    {
+      "name": "a chance meeting at a bar",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Blue Bar",
+            "kind": "bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Blue Bar",
+                "sort": "bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Booth",
+            "parent": "Blue Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Booth",
+                "parent": "Blue Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Jazz Club",
+            "kind": "club"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jazz Club",
+                "sort": "club"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Jazz Club",
+            "hours": "20–02"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Jazz Club",
+                "hours": "20–02"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Street",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "bar",
+            "kinds": [
+              "Bar"
+            ],
+            "chance": 1,
+            "needs": [
+              "Robin"
+            ],
+            "drawnTo": [
+              {
+                "who": "Sam",
+                "from": 30
+              },
+              {
+                "who": "Robin"
+              }
+            ],
+            "ages": [
+              25,
+              30
+            ],
+            "interestsPick": 3,
+            "limitsPick": 9,
+            "pool": {
+              "first": [
+                "Mara"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall, short dark hair",
+                "freckled"
+              ],
+              "styles": [
+                "a leather jacket"
+              ],
+              "manners": [
+                "dry humour"
+              ],
+              "reasons": [
+                "Out with a friend who left early.",
+                "Celebrating a new job."
+              ],
+              "jobs": [
+                "nurse",
+                "architect"
+              ],
+              "interests": [
+                "live music",
+                "old films",
+                "climbing",
+                "board games",
+                "cooking"
+              ],
+              "limits": [
+                "no phones out",
+                "nothing in public"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "bar",
+                "kinds": [
+                  "Bar"
+                ],
+                "chance": 1,
+                "needs": [
+                  "Robin"
+                ],
+                "drawnTo": [
+                  {
+                    "who": "Sam",
+                    "from": 30
+                  },
+                  {
+                    "who": "Robin"
+                  }
+                ],
+                "ages": [
+                  25,
+                  30
+                ],
+                "interestsPick": 3,
+                "limitsPick": 9,
+                "pool": {
+                  "first": [
+                    "Mara"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall, short dark hair",
+                    "freckled"
+                  ],
+                  "styles": [
+                    "a leather jacket"
+                  ],
+                  "manners": [
+                    "dry humour"
+                  ],
+                  "reasons": [
+                    "Out with a friend who left early.",
+                    "Celebrating a new job."
+                  ],
+                  "jobs": [
+                    "nurse",
+                    "architect"
+                  ],
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "board games",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Keep it light.",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "bar",
+            "kinds": [
+              "bar"
+            ],
+            "pool": {
+              "first": [
+                "Mara"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall, short dark hair",
+                "freckled"
+              ],
+              "styles": [
+                "a leather jacket"
+              ],
+              "manners": [
+                "dry humour"
+              ],
+              "reasons": [
+                "Out with a friend who left early.",
+                "Celebrating a new job."
+              ],
+              "jobs": [
+                "nurse",
+                "architect"
+              ],
+              "interests": [
+                "live music",
+                "old films",
+                "climbing",
+                "board games",
+                "cooking"
+              ],
+              "limits": [
+                "no phones out",
+                "nothing in public"
+              ]
+            }
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "bar",
+                "kinds": [
+                  "bar"
+                ],
+                "pool": {
+                  "first": [
+                    "Mara"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall, short dark hair",
+                    "freckled"
+                  ],
+                  "styles": [
+                    "a leather jacket"
+                  ],
+                  "manners": [
+                    "dry humour"
+                  ],
+                  "reasons": [
+                    "Out with a friend who left early.",
+                    "Celebrating a new job."
+                  ],
+                  "jobs": [
+                    "nurse",
+                    "architect"
+                  ],
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "board games",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "x",
+            "kinds": [
+              "bar"
+            ],
+            "pool": {
+              "last": [
+                "Holt"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "x",
+                "kinds": [
+                  "bar"
+                ],
+                "pool": {
+                  "last": [
+                    "Holt"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "x",
+            "pool": {
+              "first": [
+                "Mara"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall, short dark hair",
+                "freckled"
+              ],
+              "styles": [
+                "a leather jacket"
+              ],
+              "manners": [
+                "dry humour"
+              ],
+              "reasons": [
+                "Out with a friend who left early.",
+                "Celebrating a new job."
+              ],
+              "jobs": [
+                "nurse",
+                "architect"
+              ],
+              "interests": [
+                "live music",
+                "old films",
+                "climbing",
+                "board games",
+                "cooking"
+              ],
+              "limits": [
+                "no phones out",
+                "nothing in public"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "x",
+                "pool": {
+                  "first": [
+                    "Mara"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall, short dark hair",
+                    "freckled"
+                  ],
+                  "styles": [
+                    "a leather jacket"
+                  ],
+                  "manners": [
+                    "dry humour"
+                  ],
+                  "reasons": [
+                    "Out with a friend who left early.",
+                    "Celebrating a new job."
+                  ],
+                  "jobs": [
+                    "nurse",
+                    "architect"
+                  ],
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "board games",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "say where",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "x",
+            "kinds": [
+              "bar"
+            ],
+            "ages": [
+              18,
+              30
+            ],
+            "pool": {
+              "first": [
+                "Mara"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall, short dark hair",
+                "freckled"
+              ],
+              "styles": [
+                "a leather jacket"
+              ],
+              "manners": [
+                "dry humour"
+              ],
+              "reasons": [
+                "Out with a friend who left early.",
+                "Celebrating a new job."
+              ],
+              "jobs": [
+                "nurse",
+                "architect"
+              ],
+              "interests": [
+                "live music",
+                "old films",
+                "climbing",
+                "board games",
+                "cooking"
+              ],
+              "limits": [
+                "no phones out",
+                "nothing in public"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "x",
+                "kinds": [
+                  "bar"
+                ],
+                "ages": [
+                  18,
+                  30
+                ],
+                "pool": {
+                  "first": [
+                    "Mara"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall, short dark hair",
+                    "freckled"
+                  ],
+                  "styles": [
+                    "a leather jacket"
+                  ],
+                  "manners": [
+                    "dry humour"
+                  ],
+                  "reasons": [
+                    "Out with a friend who left early.",
+                    "Celebrating a new job."
+                  ],
+                  "jobs": [
+                    "nurse",
+                    "architect"
+                  ],
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "board games",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "x",
+            "places": [
+              "Moon"
+            ],
+            "pool": {
+              "first": [
+                "Mara"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall, short dark hair",
+                "freckled"
+              ],
+              "styles": [
+                "a leather jacket"
+              ],
+              "manners": [
+                "dry humour"
+              ],
+              "reasons": [
+                "Out with a friend who left early.",
+                "Celebrating a new job."
+              ],
+              "jobs": [
+                "nurse",
+                "architect"
+              ],
+              "interests": [
+                "live music",
+                "old films",
+                "climbing",
+                "board games",
+                "cooking"
+              ],
+              "limits": [
+                "no phones out",
+                "nothing in public"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "x",
+                "places": [
+                  "Moon"
+                ],
+                "pool": {
+                  "first": [
+                    "Mara"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall, short dark hair",
+                    "freckled"
+                  ],
+                  "styles": [
+                    "a leather jacket"
+                  ],
+                  "manners": [
+                    "dry humour"
+                  ],
+                  "reasons": [
+                    "Out with a friend who left early.",
+                    "Celebrating a new job."
+                  ],
+                  "jobs": [
+                    "nurse",
+                    "architect"
+                  ],
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "board games",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "x",
+            "kinds": [
+              "bar"
+            ],
+            "needs": [
+              "Nobody"
+            ],
+            "pool": {
+              "first": [
+                "Mara"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall, short dark hair",
+                "freckled"
+              ],
+              "styles": [
+                "a leather jacket"
+              ],
+              "manners": [
+                "dry humour"
+              ],
+              "reasons": [
+                "Out with a friend who left early.",
+                "Celebrating a new job."
+              ],
+              "jobs": [
+                "nurse",
+                "architect"
+              ],
+              "interests": [
+                "live music",
+                "old films",
+                "climbing",
+                "board games",
+                "cooking"
+              ],
+              "limits": [
+                "no phones out",
+                "nothing in public"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "x",
+                "kinds": [
+                  "bar"
+                ],
+                "needs": [
+                  "Nobody"
+                ],
+                "pool": {
+                  "first": [
+                    "Mara"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall, short dark hair",
+                    "freckled"
+                  ],
+                  "styles": [
+                    "a leather jacket"
+                  ],
+                  "manners": [
+                    "dry humour"
+                  ],
+                  "reasons": [
+                    "Out with a friend who left early.",
+                    "Celebrating a new job."
+                  ],
+                  "jobs": [
+                    "nurse",
+                    "architect"
+                  ],
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "board games",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "club",
+            "places": [
+              "Jazz Club"
+            ],
+            "chance": 7,
+            "pool": {
+              "first": [
+                "Mara"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall, short dark hair",
+                "freckled"
+              ],
+              "styles": [
+                "a leather jacket"
+              ],
+              "manners": [
+                "dry humour"
+              ],
+              "reasons": [
+                "Out with a friend who left early.",
+                "Celebrating a new job."
+              ],
+              "jobs": [
+                "nurse",
+                "architect"
+              ],
+              "interests": [
+                "live music",
+                "old films",
+                "climbing",
+                "board games",
+                "cooking"
+              ],
+              "limits": [
+                "no phones out",
+                "nothing in public"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "club",
+                "places": [
+                  "Jazz Club"
+                ],
+                "chance": 7,
+                "pool": {
+                  "first": [
+                    "Mara"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall, short dark hair",
+                    "freckled"
+                  ],
+                  "styles": [
+                    "a leather jacket"
+                  ],
+                  "manners": [
+                    "dry humour"
+                  ],
+                  "reasons": [
+                    "Out with a friend who left early.",
+                    "Celebrating a new job."
+                  ],
+                  "jobs": [
+                    "nurse",
+                    "architect"
+                  ],
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "board games",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "chance kept within 0-1",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "out on the street: nothing",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Booth"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Booth"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "Robin is not there yet",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Booth"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Booth"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "one roll for this visit: someone is there",
+          "expect": "ok",
+          "observe": [
+            "encounters",
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "no second roll",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "encounter.end"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "encounter.end",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.end",
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.end",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Mara Holt",
+            "location": "Booth"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Mara Holt"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Mara Holt",
+                "to": "Booth"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Mara Holt",
+            "to": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Mara Holt",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "she came along",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "encounter.end"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.end",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "note": "nothing going on",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Jazz Club"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Jazz Club"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "the club is closed at this hour",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 660
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 660
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "open now: it rolls",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Blue Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Blue Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Robin",
+            "to": "Blue Bar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Blue Bar"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "note": "a new visit: another stranger, another name",
+          "expect": "ok",
+          "observe": [
+            "encounters",
+            "residents"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "encounter.end",
+            "who": "mara holt"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.end",
+              "schema": 1,
+              "payload": {
+                "who": "mara holt"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "not her",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "encounter.end"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.end",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "@encounters"
+          },
+          "src": "campaign",
+          "v2": [
+            {
+              "kind": "encounter.pass",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "system",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "encounter.config",
+            "id": "club",
+            "off": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "encounter.config",
+              "schema": 1,
+              "payload": {
+                "id": "club",
+                "off": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "encounters"
+          ]
+        }
+      ]
+    }
+  ]
+}

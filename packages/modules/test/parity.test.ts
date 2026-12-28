@@ -23,7 +23,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
     { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.1.0' },
     { id: 'rules', version: '1.0.0' }, { id: 'voice', version: '1.0.0' }, { id: 'skill', version: '1.0.0' }, { id: 'habit', version: '1.0.0' }, { id: 'notes', version: '1.0.0' }, { id: 'game', version: '1.0.0' },
-    { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' }, { id: 'profile', version: '1.0.0' }, { id: 'story', version: '1.0.0' }, { id: 'city', version: '1.0.0' }, { id: 'travel', version: '1.0.0' },
+    { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' }, { id: 'profile', version: '1.0.0' }, { id: 'story', version: '1.0.0' }, { id: 'city', version: '1.0.0' }, { id: 'travel', version: '1.0.0' }, { id: 'floorplan', version: '1.0.0' }, { id: 'hours', version: '1.0.0' }, { id: 'encounter', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -231,6 +231,19 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             return sortJson(r.select<Array<Record<string, any>>>('goal', 'goals').map(({ id: _id, ...g }) => ({ ...g, who: aname(g['who']), ...(g['needs'] ? { needs: needs(g['needs']) } : {}), ...(g['alternatives'] ? { alternatives: g['alternatives'].map((a: Record<string, any>) => ({ ...a, needs: needs(a['needs']) })) } : {}) })));
         },
         away: () => r.select<Array<Record<string, any>>>('goal', 'away').map(({ id: _id, account: _a, items: _i, wears: _w, ...e }) => ({ ...e, who: aname(e['who']), where: pname(e['where']), with: e['with'].map(aname), knownBy: e['knownBy'].map(aname) })),
+        hours: () => Object.fromEntries(Object.entries(r.select<Record<string, string>>('hours', 'all')).map(([k, v]) => [pname(k), { hours: v, now: r.select<unknown>('hours', 'status', k, r.select<string>('clock', 'at')) }]).sort()),
+        encounters: () => {
+            const x = r.select<{ defs: Record<string, any>; encounters: Record<string, any>; visit: { place: string; since: string } | null }>('encounter', 'state');
+            return {
+                defs: Object.fromEntries(Object.entries(x.defs).map(([k, d]) => [k, { ...d, places: d.places.map(pname), needs: d.needs.map(aname), drawnTo: d.drawnTo.map((w: any) => ({ ...w, who: aname(w.who) })) }])),
+                encounters: Object.values(x.encounters).map(({ id: _id, ...e }) => ({ ...e, place: pname(e.place) })).sort((a, b) => String(a.key).localeCompare(String(b.key))),
+                visit: x.visit ? { ...x.visit, place: pname(x.visit.place) } : null,
+            };
+        },
+        floorplans: () => Object.fromEntries(Object.entries(r.select<Record<string, any>>('floorplan', 'plans')).map(([b, p]) => [pname(b), {
+            ...p, rooms: Object.fromEntries(Object.entries(p.rooms).map(([k, v]) => [pname(k), v])), anchors: Object.fromEntries(Object.entries(p.anchors).map(([k, v]: [string, any]) => [pname(k), { ...v, room: pname(v.room) }])),
+            portals: p.portals.map((x: any) => ({ ...x, between: x.between.map(pname) })), ...(p.entrance ? { entrance: pname(p.entrance) } : {}),
+        }]).sort()),
         trips: () => {
             const x = r.select<{ map: { coords: Record<string, number[]>; road?: number; local?: number; fares?: unknown }; trips: Array<{ at: string; who: string[]; from: string | null; to: string; by: string; miles: number; minutes: number | null }> }>('travel', 'state');
             return {

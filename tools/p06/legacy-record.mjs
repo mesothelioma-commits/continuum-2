@@ -40,6 +40,7 @@ const bedjs = await load('src/state/bed.js');
 const stances = await load('src/state/stances.js');
 const { dealStatus } = await load('src/state/ops.js');
 const { runRules } = await load('src/rules.js');
+const encounters = await load('src/state/encounters.js');
 
 // ---- an observation of the legacy state, by names (ids differ between engines) ----
 const byName = (table, id) => (id == null ? null : table?.[id]?.name ?? `?${id}`);
@@ -207,6 +208,19 @@ const OBSERVE = {
         return sortJson(Object.values(s.goals ?? {}).map(({ id, ...g }) => ({ ...g, who: byName(s.characters, g.who), ...(g.needs ? { needs: needs(g.needs) } : {}), ...(g.alternatives ? { alternatives: g.alternatives.map(a => ({ ...a, needs: needs(a.needs) })) } : {}) })));
     },
     away: s => (s.absences ?? []).map(({ id, account, items, wears, ...e }) => ({ ...e, who: byName(s.characters, e.who), where: byName(s.places, e.where), with: e.with.map(w => byName(s.characters, w)), knownBy: e.knownBy.map(w => byName(s.characters, w)) })),
+    hours: s => Object.fromEntries(Object.values(s.places).filter(p => p.hours).map(p => [p.name, { hours: p.hours, now: life.openStatus(s, p.id) }]).sort()),
+    encounters: s => ({
+        defs: Object.fromEntries(Object.entries(s.encounterDefs ?? {}).map(([k, d]) => [k, { ...d, places: d.places.map(p => byName(s.places, p)), needs: d.needs.map(w => byName(s.characters, w)), drawnTo: d.drawnTo.map(w => ({ ...w, who: byName(s.characters, w.who) })) }])),
+        encounters: Object.values(s.encounters ?? {}).map(({ id: _id, ...e }) => ({ ...e, place: byName(s.places, e.place) })).sort((a, b) => String(a.key).localeCompare(String(b.key))),
+        visit: s.visit ? { ...s.visit, place: byName(s.places, s.visit.place) } : null,
+    }),
+    floorplans: s => {
+        const pn = k => byName(s.places, k);
+        return Object.fromEntries(Object.entries(s.plans ?? {}).map(([b, p]) => [pn(b), {
+            ...p, rooms: Object.fromEntries(Object.entries(p.rooms).map(([k, v]) => [pn(k), v])), anchors: Object.fromEntries(Object.entries(p.anchors).map(([k, v]) => [pn(k), { ...v, room: pn(v.room) }])),
+            portals: p.portals.map(x => ({ ...x, between: x.between.map(pn) })), ...(p.entrance ? { entrance: pn(p.entrance) } : {}),
+        }]).sort());
+    },
     trips: s => {
         const m = s.travelMap ?? { coords: {} };
         return {
@@ -283,6 +297,7 @@ for (const family of files) {
             const r = st.legacy.op === '@turn' ? (physical.physicalPass(s), bedjs.bedPass(s), { ok: true })
                 : st.legacy.op === '@campaign' ? (s.ruleDefs = structuredClone(st.legacy.rules ?? []), s.capacityWhen = structuredClone(st.legacy.capacity ?? null), s.macroDefs = structuredClone(st.legacy.macros ?? []), { ok: true })
                 : st.legacy.op === '@rules' ? (runRules(s), { ok: true })
+                : st.legacy.op === '@encounters' ? (encounters.encounterPass(s), { ok: true })
                 : applyOp(s, structuredClone(st.legacy), { src: st.src ?? 'user' });
             const outcome = r.ok ? { ok: true } : { ok: false, code: r.code, reason: r.reason };
             if (st.expect && (st.expect === 'ok') !== r.ok) throw new Error(`${family} / ${sc.name} step ${n + 1}: legacy ${r.ok ? 'accepted' : `refused (${r.reason})`}, scenario says ${st.expect}`);

@@ -553,4 +553,104 @@ travel_ = [
     ]},
 ]
 family('travel', ['travel.map', 'travel'], travel_)
+
+FP = ['floorplans']
+def sq(x, y=0, w=4, h=4): return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+def fplan(src='user', **kw):
+    ex = split(kw)
+    return S(L('plan.set', **kw), [V('floorplan.set', dict(kw))], src=src, **ex)
+FLAT = dict(building='Flat', levels=[{'id': 'g', 'name': 'Ground'}, {'id': 1}], entrance='Hall',
+    rooms={'Hall': {'polygon': sq(0)}, 'Kitchen': {'polygon': sq(4), 'capacity': 900}, 'Bedroom': {'level': '1', 'polygon': sq(0), 'private': True}},
+    anchors={'Sofa': {'room': 'Hall', 'at': [1.234, 1], 'kind': 'seat'}, 'Counter': {'room': 'Kitchen', 'at': [5, 1], 'kind': 'shelf'}},
+    portals=[{'kind': 'door', 'between': ['Hall', 'Kitchen'], 'at': [4, 2]}, {'kind': 'stairs', 'between': ['Hall', 'Bedroom'], 'at': [1, 3], 'private': True}],
+    underlay={'url': 'plan.png', 'calibration': {'scale': 2, 'offset': [1, 1]}})
+plans_ = [
+    {'name': 'a building\'s plan', 'steps': [
+        place('Flat'), place('Hall', parent='Flat'), place('Kitchen', parent='Flat'), place('Bedroom', parent='Flat'), place('Sofa', parent='Hall'), place('Counter', parent='Kitchen'), place('Shed'),
+        door('Hall', 'Kitchen', expect='ok'),
+        fplan(**FLAT, expect='ok', observe=FP),
+        fplan(src='model', **FLAT, expect='refused'),
+        fplan(**{**FLAT, 'rooms': {**FLAT['rooms'], 'Kitchen': {'polygon': [[4, 0], [8, 4], [8, 0], [4, 4]]}}}, expect='refused', note='an outline that crosses itself'),
+        fplan(**{**FLAT, 'rooms': {**FLAT['rooms'], 'Kitchen': {'polygon': [[4, 0], [5, 0], [6, 0]]}}}, expect='refused', note='no area'),
+        fplan(**{**FLAT, 'anchors': {'Sofa': {'room': 'Hall', 'at': [9, 9]}}}, expect='refused', note='drawn outside its room'),
+        fplan(**{**FLAT, 'anchors': {'Sofa': {'room': 'Kitchen', 'at': [5, 1]}}}, expect='refused', note='not in that room in the story'),
+        fplan(**{**FLAT, 'portals': [{'kind': 'window', 'between': ['Hall', 'Kitchen'], 'at': [4, 2]}, FLAT['portals'][1]]}, expect='refused', note='a window does not let you in'),
+        fplan(**{**FLAT, 'portals': [FLAT['portals'][0], {'kind': 'door', 'between': ['Hall', 'Bedroom'], 'at': [1, 3]}]}, expect='refused', note='a door between levels, and not in the story'),
+        fplan(**{**FLAT, 'portals': [{'kind': 'hatch', 'between': ['Hall', 'Kitchen'], 'at': [4, 2]}]}, expect='refused'),
+        fplan(**{**FLAT, 'underlay': {'url': 'plan.png'}}, expect='refused', note='a picture alone is not the geometry'),
+        fplan(**{**FLAT, 'levels': []}, expect='refused'),
+        fplan(**{**FLAT, 'rooms': {**FLAT['rooms'], 'Garden': {'polygon': sq(9)}}}, expect='refused', note='an unknown place'),
+        fplan(building='Shed', levels=[{'name': 'Only'}], rooms={'Shed': {'polygon': sq(0, 0, 2, 2)}}, expect='ok', observe=FP, note='level ids from their order'),
+        fplan(building='Flat', remove=True, expect='ok', observe=FP),
+        fplan(building='Nowhere', remove=True, expect='refused'),
+    ]},
+]
+family('plans', ['plan.set'], plans_)
+
+HR = ['hours']
+def hset(place_, hours, src='user', **kw):
+    return S(L('place.set', place=place_, hours=hours), [V('hours.set', {'place': place_, 'hours': hours})], src=src, **kw)
+hours_ = [
+    {'name': 'opening hours as people write them', 'steps': [
+        place('Cafe'), place('Bar'), place('Shop'), place('Club'), place('Office'), place('Depot'), place('Kiosk'),
+        hset('Cafe', '07:00–17:00 weekdays', expect='ok', observe=HR),
+        hset('Bar', '16–01', src='model', expect='ok', observe=HR),
+        hset('Shop', 'mon-fri 9-17; sat 10-14', expect='ok', observe=HR),
+        hset('Club', '24h', expect='ok'), hset('Office', 'Private', expect='ok'), hset('Depot', 'closed', expect='ok'),
+        hset('Kiosk', 'whenever', expect='refused'),
+        hset('Kiosk', '25-30', expect='refused'),
+        hset('Nowhere', '24h', expect='refused'),
+        hset('Kiosk', '10 – 18 weekends', expect='ok', observe=HR),
+        adv(60 * 8, expect='ok', observe=HR, note='5 PM on a Thursday'),
+        adv(60 * 9, expect='ok', observe=HR, note='2 AM on Friday'),
+        cset('2026-01-03T12:00:00', expect='ok', observe=HR, note='Saturday noon'),
+        hset('Club', '', expect='ok', observe=HR),
+        S(L('place.remove', place='Depot'), [V('place.remove', {'place': 'Depot'})], expect='ok', observe=HR),
+    ]},
+]
+family('hours', ['place.set'], hours_)
+
+EN = ['encounters', 'residents']
+def enc(src='user', **kw):
+    ex = split(kw)
+    return S(L('encounter.config', **kw), [V('encounter.config', dict(kw))], src=src, **ex)
+def eend(src='user', **kw):
+    ex = split(kw)
+    return S(L('encounter.end', **kw), [V('encounter.end', dict(kw))], src=src, **ex)
+def epass(**kw): return S({'op': '@encounters'}, [V('encounter.pass', {})], src='campaign', **kw)
+POOL = {'first': ['Mara'], 'last': ['Holt'], 'looks': ['tall, short dark hair', 'freckled'], 'styles': ['a leather jacket'], 'manners': ['dry humour'], 'reasons': ['Out with a friend who left early.', 'Celebrating a new job.'],
+        'jobs': ['nurse', 'architect'], 'interests': ['live music', 'old films', 'climbing', 'board games', 'cooking'], 'limits': ['no phones out', 'nothing in public']}
+encounters_ = [
+    {'name': 'a chance meeting at a bar', 'steps': [
+        place('Street'), place('Blue Bar', kind='bar'), place('Booth', parent='Blue Bar'), place('Jazz Club', kind='club'),
+        hset('Jazz Club', '20–02', expect='ok'),
+        cadd('Sam', location='Street', player=True), cadd('Robin', location='Street'),
+        enc(id='bar', kinds=['Bar'], chance=1, needs=['Robin'], drawnTo=[{'who': 'Sam', 'from': 30}, {'who': 'Robin'}], ages=[25, 30], interestsPick=3, limitsPick=9, pool=POOL, note='Keep it light.', expect='ok', observe=['encounters']),
+        enc(src='model', id='bar', kinds=['bar'], pool=POOL, expect='refused'),
+        enc(id='x', kinds=['bar'], pool={'last': ['Holt']}, expect='refused'),
+        enc(id='x', pool=POOL, expect='refused', note='say where'),
+        enc(id='x', kinds=['bar'], ages=[18, 30], pool=POOL, expect='refused'),
+        enc(id='x', places=['Moon'], pool=POOL, expect='refused'),
+        enc(id='x', kinds=['bar'], needs=['Nobody'], pool=POOL, expect='refused'),
+        enc(id='club', places=['Jazz Club'], chance=7, pool=POOL, expect='ok', observe=['encounters'], note='chance kept within 0-1'),
+        epass(expect='ok', observe=['encounters'], note='out on the street: nothing'),
+        move('Sam', 'Booth', expect='ok'), epass(expect='ok', observe=['encounters'], note='Robin is not there yet'),
+        move('Robin', 'Booth', expect='ok'), epass(expect='ok', observe=EN, note='one roll for this visit: someone is there'),
+        epass(expect='ok', observe=['encounters'], note='no second roll'),
+        eend(src='model', expect='refused'),
+        eend(who='Nobody', expect='refused'),
+        cadd('Mara Holt', location='Booth', expect='ok'),
+        move('Sam', 'Street', expect='ok'), move('Robin', 'Street', expect='ok'), move('Mara Holt', 'Street', expect='ok'),
+        epass(expect='ok', observe=['encounters'], note='she came along'),
+        eend(expect='refused', note='nothing going on'),
+        move('Sam', 'Jazz Club', expect='ok'), epass(expect='ok', observe=['encounters'], note='the club is closed at this hour'),
+        adv(60 * 11, expect='ok'), epass(expect='ok', observe=['encounters'], note='open now: it rolls'),
+        move('Sam', 'Blue Bar', expect='ok'), move('Robin', 'Blue Bar', expect='ok'), epass(expect='ok', observe=EN, note='a new visit: another stranger, another name'),
+        eend(who='mara holt', expect='refused', note='not her'),
+        eend(expect='ok', observe=['encounters']),
+        move('Sam', 'Street', expect='ok'), epass(expect='ok', observe=['encounters']),
+        enc(id='club', off=True, expect='ok', observe=['encounters']),
+    ]},
+]
+family('encounters', ['encounter.config', 'encounter.end'], encounters_)
 print('ok people')

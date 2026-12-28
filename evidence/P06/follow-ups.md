@@ -43,3 +43,7 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | The city's weekly life (residents' trips, pets, ups and downs, partners, venue news and short renovations; runCityLife from the tick) | src/state/citylife.js runCityLife | city 1.1.0 (P07 with the tick) | open |
 | Sharing the world between stories (publishing city events, news and claims; catching up in publication order; conflicts shown) | src/state/world.js | world sync (P09) | open |
 | Threads, slips and city news in the prompt; slips corrected in the next reply | src/prompt.js, src/state/ops.js slip.add | turn pipeline (P07) | open |
+| Opening hours (place.add and place.set hours; open now, next change) | src/state/life.js parseHours, openStatus | hours 1.0.0 (P06.4) | done |
+| Short closures (a renovation) that close a place with hours for a while; read by openStatus | src/state/citylife.js closedNow | hours 1.1.0 with city 1.1.0 (P07) | open |
+| The encounter roll after each turn (encounter.pass) and the stranger's lines in the prompt (who she is drawn to by now, interests, limits) | src/state/history.js, src/state/encounters.js encounterLines | turn pipeline (P07) | open |
+| What a viewer sees on a floor plan (planView: dark rooms, who is visible, doors, spots, last-known markers) and its drawing | src/state/floorplan.js planView, planSvg, planText | client (P11) | open |

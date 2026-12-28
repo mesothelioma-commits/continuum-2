@@ -199,11 +199,14 @@ MAP = {
     'citylife.start': ('city@1.0.0', 'city.life', 'no', 'world'),
     'travel.map': ('travel@1.0.0', 'travel.map', 'no', 'travel'),
     'travel': ('travel@1.0.0', 'travel.go', 'yes', 'travel'),
+    'plan.set': ('floorplan@1.0.0', 'floorplan.set', 'no', 'plans'),
+    'encounter.config': ('encounter@1.0.0', 'encounter.config', 'no', 'encounters'),
+    'encounter.end': ('encounter@1.0.0', 'encounter.end', 'no', 'encounters'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
-    'place.add': 'v2 ids are the engine\'s (no id field); opening hours belong to the business module',
-    'place.set': 'opening hours belong to the business module',
+    'place.add': 'v2 ids are the engine\'s (no id field); opening hours are the hours module\'s (hours.set, parity family hours)',
+    'place.set': 'opening hours are the hours module\'s (hours.set, parity family hours)',
     'door.set': 'the place is always named (v1 fell back to the scene\'s)',
     'map.set': 'an unknown street kind is refused, not turned into "street"',
     'scene.set': 'an unknown place is refused, not guessed from similar names or made up; a summary is never read for clothing; a campaign setting the stage says carry: false',
@@ -256,6 +259,7 @@ REDESIGNED = {
     'thread.add': 'the engine gives the id (v1 took one from the op when free)',
     'world.claim': 'another story\'s claim comes from the engine as role system with from, chat and rank (v1: src world with _campaign, _chat, _rank)',
     'travel': 'a vehicle\'s fuel, odometer and wear go through gear 1.1.0 (gear.drive); a part\'s failure draw is keyed on the destination\'s name as v1 made place ids',
+    'encounter.config': 'the roll after each turn is encounter.pass (the engine\'s); a visit\'s key names the venue as v1 made place ids; ids are the engine\'s',
     'goal.set': 'the planner that acts on an auto goal off-screen (decide, runGoals) is a follow-up; ids are the engine\'s',
     'macro': 'all or nothing: one refused operation refuses the happening (v1 applied what it could); the campaign\'s happenings are v2 operations',
     'rule.set': 'with the rule pass rules.run, one rule at a time, run by the engine after each turn (P07); a rule whose operations are refused is logged by rules.failed',

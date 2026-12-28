@@ -1,0 +1,2270 @@
+{
+  "family": "encounters",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "7d6e121d0719f9cb",
+  "recorded": [
+    {
+      "name": "a chance meeting at a bar",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [],
+              "visit": null
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"encounter.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "pool.first needs at least one name"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say where: kinds (bar, club…) or places"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "ages must be [min, max] with min at least 21"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Moon\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [],
+              "visit": null
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [],
+              "visit": {
+                "place": "Street",
+                "since": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [],
+              "visit": {
+                "place": "Booth",
+                "since": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "open",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              ],
+              "visit": {
+                "place": "Booth",
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "residents": [
+              {
+                "name": "Mara Holt",
+                "age": 30,
+                "about": "Met by chance at Blue Bar. Celebrating a new job.",
+                "look": "freckled; a leather jacket",
+                "manner": "dry humour",
+                "job": "architect",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "open",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                }
+              ],
+              "visit": {
+                "place": "Booth",
+                "since": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"encounter.end\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No encounter is going on"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "with-them",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T09:00:00"
+                }
+              ],
+              "visit": {
+                "place": "Street",
+                "since": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No encounter is going on"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "with-them",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T09:00:00"
+                }
+              ],
+              "visit": {
+                "place": "Jazz Club",
+                "since": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "with-them",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T09:00:00"
+                },
+                {
+                  "key": "club|jazz-club|2026-01-01T09:00:00",
+                  "def": "club",
+                  "place": "Jazz Club",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "open",
+                  "who": "Mara Holt V.",
+                  "name": "Mara Holt V.",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out"
+                  ]
+                }
+              ],
+              "visit": {
+                "place": "Jazz Club",
+                "since": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "with-them",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T09:00:00"
+                },
+                {
+                  "key": "bar|blue-bar|2026-01-01T20:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "open",
+                  "who": "Mara Holt K.",
+                  "name": "Mara Holt K.",
+                  "age": 27,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Out with a friend who left early.",
+                  "job": "nurse",
+                  "interests": [
+                    "old films",
+                    "cooking",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ]
+                },
+                {
+                  "key": "club|jazz-club|2026-01-01T09:00:00",
+                  "def": "club",
+                  "place": "Jazz Club",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "parted",
+                  "who": "Mara Holt V.",
+                  "name": "Mara Holt V.",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out"
+                  ],
+                  "ended": "2026-01-01T20:00:00"
+                }
+              ],
+              "visit": {
+                "place": "Blue Bar",
+                "since": "2026-01-01T20:00:00"
+              }
+            },
+            "residents": [
+              {
+                "name": "Mara Holt K.",
+                "age": 27,
+                "about": "Met by chance at Blue Bar. Out with a friend who left early.",
+                "look": "freckled; a leather jacket",
+                "manner": "dry humour",
+                "job": "nurse",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T20:00:00"
+              },
+              {
+                "name": "Mara Holt V.",
+                "age": 30,
+                "about": "Met by chance at Jazz Club. Celebrating a new job.",
+                "look": "freckled; a leather jacket",
+                "manner": "dry humour",
+                "job": "architect",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T20:00:00"
+              },
+              {
+                "name": "Mara Holt",
+                "age": 30,
+                "about": "Met by chance at Blue Bar. Celebrating a new job.",
+                "look": "freckled; a leather jacket",
+                "manner": "dry humour",
+                "job": "architect",
+                "home": null,
+                "work": null,
+                "routine": [],
+                "ties": [],
+                "notes": [],
+                "at": "2026-01-01T09:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No encounter is going on"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "with-them",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T09:00:00"
+                },
+                {
+                  "key": "bar|blue-bar|2026-01-01T20:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "ended",
+                  "who": "Mara Holt K.",
+                  "name": "Mara Holt K.",
+                  "age": 27,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Out with a friend who left early.",
+                  "job": "nurse",
+                  "interests": [
+                    "old films",
+                    "cooking",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T20:00:00"
+                },
+                {
+                  "key": "club|jazz-club|2026-01-01T09:00:00",
+                  "def": "club",
+                  "place": "Jazz Club",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "parted",
+                  "who": "Mara Holt V.",
+                  "name": "Mara Holt V.",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out"
+                  ],
+                  "ended": "2026-01-01T20:00:00"
+                }
+              ],
+              "visit": {
+                "place": "Blue Bar",
+                "since": "2026-01-01T20:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                },
+                "club": {
+                  "id": "club",
+                  "kinds": [],
+                  "places": [
+                    "Jazz Club"
+                  ],
+                  "chance": 1,
+                  "needs": [],
+                  "gender": "woman",
+                  "ages": [
+                    21,
+                    35
+                  ],
+                  "drawnTo": [],
+                  "interestsPick": 4,
+                  "limitsPick": 1,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "with-them",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T09:00:00"
+                },
+                {
+                  "key": "bar|blue-bar|2026-01-01T20:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "ended",
+                  "who": "Mara Holt K.",
+                  "name": "Mara Holt K.",
+                  "age": 27,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Out with a friend who left early.",
+                  "job": "nurse",
+                  "interests": [
+                    "old films",
+                    "cooking",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T20:00:00"
+                },
+                {
+                  "key": "club|jazz-club|2026-01-01T09:00:00",
+                  "def": "club",
+                  "place": "Jazz Club",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "parted",
+                  "who": "Mara Holt V.",
+                  "name": "Mara Holt V.",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out"
+                  ],
+                  "ended": "2026-01-01T20:00:00"
+                }
+              ],
+              "visit": {
+                "place": "Street",
+                "since": "2026-01-01T20:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "encounters": {
+              "defs": {
+                "bar": {
+                  "id": "bar",
+                  "kinds": [
+                    "bar"
+                  ],
+                  "places": [],
+                  "chance": 1,
+                  "needs": [
+                    "Robin"
+                  ],
+                  "gender": "woman",
+                  "ages": [
+                    25,
+                    30
+                  ],
+                  "drawnTo": [
+                    {
+                      "who": "Robin",
+                      "from": 0
+                    },
+                    {
+                      "who": "Sam",
+                      "from": 30
+                    }
+                  ],
+                  "interestsPick": 3,
+                  "limitsPick": 4,
+                  "note": "",
+                  "pool": {
+                    "first": [
+                      "Mara"
+                    ],
+                    "last": [
+                      "Holt"
+                    ],
+                    "looks": [
+                      "tall, short dark hair",
+                      "freckled"
+                    ],
+                    "styles": [
+                      "a leather jacket"
+                    ],
+                    "manners": [
+                      "dry humour"
+                    ],
+                    "reasons": [
+                      "Out with a friend who left early.",
+                      "Celebrating a new job."
+                    ],
+                    "jobs": [
+                      "nurse",
+                      "architect"
+                    ],
+                    "interests": [
+                      "live music",
+                      "old films",
+                      "climbing",
+                      "board games",
+                      "cooking"
+                    ],
+                    "limits": [
+                      "no phones out",
+                      "nothing in public"
+                    ]
+                  }
+                }
+              },
+              "encounters": [
+                {
+                  "key": "bar|blue-bar|2026-01-01T09:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T09:00:00",
+                  "status": "with-them",
+                  "who": "Mara Holt",
+                  "name": "Mara Holt",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "climbing",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T09:00:00"
+                },
+                {
+                  "key": "bar|blue-bar|2026-01-01T20:00:00",
+                  "def": "bar",
+                  "place": "Blue Bar",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "ended",
+                  "who": "Mara Holt K.",
+                  "name": "Mara Holt K.",
+                  "age": 27,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Out with a friend who left early.",
+                  "job": "nurse",
+                  "interests": [
+                    "old films",
+                    "cooking",
+                    "board games"
+                  ],
+                  "limits": [
+                    "no phones out",
+                    "nothing in public"
+                  ],
+                  "ended": "2026-01-01T20:00:00"
+                },
+                {
+                  "key": "club|jazz-club|2026-01-01T09:00:00",
+                  "def": "club",
+                  "place": "Jazz Club",
+                  "at": "2026-01-01T20:00:00",
+                  "status": "parted",
+                  "who": "Mara Holt V.",
+                  "name": "Mara Holt V.",
+                  "age": 30,
+                  "look": "freckled",
+                  "style": "a leather jacket",
+                  "manner": "dry humour",
+                  "reason": "Celebrating a new job.",
+                  "job": "architect",
+                  "interests": [
+                    "live music",
+                    "old films",
+                    "climbing",
+                    "cooking"
+                  ],
+                  "limits": [
+                    "no phones out"
+                  ],
+                  "ended": "2026-01-01T20:00:00"
+                }
+              ],
+              "visit": {
+                "place": "Street",
+                "since": "2026-01-01T20:00:00"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -659,6 +659,46 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - it started today → ok
 - no such cycle → not_found
 
+## encounter 1.0.0
+
+Chance encounters at venues: one settled roll per visit; the stranger becomes a resident; it ends when the player leaves.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0, scene ^1.0.0, resident ^1.0.0
+- Works with: hours ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state, open, since
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `encounter.config` | 1 | owner, player, system | An encounter (id, "encounter" if not said; off: true removes it): kinds of place or places, chance per visit (0–1), needs (who must be there with the player), gender, ages [min, max] (21 or older), drawnTo ([{who, from: minutes}]), interestsPick, limitsPick, note, pool (first, last, looks, styles, manners, reasons, jobs, interests, limits). By the campaign or by hand. |
+| `encounter.end` | 1 | owner, player, system | End an encounter going on (who: hers, if several): she leaves, or the night is over. By hand; otherwise it ends when the player leaves. |
+| `encounter.pass` | 1 | system | After a turn: track the player's visit; at a matching venue, roll once for this visit (a stranger becomes a resident); end an encounter when the player leaves (the engine). |
+
+- `encounter.config` payload: `{"type":"object","properties":{"id":{"type":"string","maxLength":400},"off":{"type":"boolean"},"pool":{"type":"object","properties":{"first":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"last":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"looks":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"styles":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"manners":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"reasons":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"jobs":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"interests":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"limits":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]}},"additionalProperties":false},"places":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"kinds":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"ages":{"maxItems":2,"type":"array","items":{"type":"number"}},"chance":{"type":"number"},"needs":{"anyOf":[{"type":"string","maxLength":4000},{"maxItems":1000,"type":"array","items":{"type":"string","maxLength":4000}}]},"gender":{"type":"string","maxLength":400},"drawnTo":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"number"}},"required":["who"],"additionalProperties":false}},"interestsPick":{"type":"number"},"limitsPick":{"type":"number"},"note":{"type":"string","maxLength":4000}},"additionalProperties":false}`
+- `encounter.end` payload: `{"type":"object","properties":{"who":{"type":"string","maxLength":400}},"additionalProperties":false}`
+- `encounter.pass` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `encounter.defined` | An encounter is as given (null: removed). |
+| `encounter.visited` | The player's visit to a place began. |
+| `encounter.changed` | An encounter (or a visit's roll that found nobody) is as given. |
+
+- `encounter.defined` data: `{"type":"object","properties":{"id":{"type":"string"},"def":{"anyOf":[{"type":"object","properties":{"id":{"type":"string"},"kinds":{"type":"array","items":{"type":"string"}},"places":{"type":"array","items":{"type":"string"}},"chance":{"type":"number","minimum":0,"maximum":1},"needs":{"type":"array","items":{"type":"string"}},"gender":{"type":"string"},"ages":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},"drawnTo":{"type":"array","items":{"type":"object","properties":{"who":{"type":"string"},"from":{"type":"number"}},"required":["who","from"],"additionalProperties":false}},"interestsPick":{"type":"number"},"limitsPick":{"type":"number"},"note":{"type":"string"},"pool":{"type":"object","properties":{"first":{"maxItems":200,"type":"array","items":{"type":"string"}},"last":{"maxItems":200,"type":"array","items":{"type":"string"}},"looks":{"maxItems":200,"type":"array","items":{"type":"string"}},"styles":{"maxItems":200,"type":"array","items":{"type":"string"}},"manners":{"maxItems":200,"type":"array","items":{"type":"string"}},"reasons":{"maxItems":200,"type":"array","items":{"type":"string"}},"jobs":{"maxItems":200,"type":"array","items":{"type":"string"}},"interests":{"maxItems":200,"type":"array","items":{"type":"string"}},"limits":{"maxItems":200,"type":"array","items":{"type":"string"}}},"required":["first","last","looks","styles","manners","reasons","jobs","interests","limits"],"additionalProperties":false}},"required":["id","kinds","places","chance","needs","gender","ages","drawnTo","interestsPick","limitsPick","note","pool"],"additionalProperties":false},{"type":"null"}]}},"required":["id","def"],"additionalProperties":false}`
+- `encounter.visited` data: `{"type":"object","properties":{"place":{"type":"string"},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["place","since"],"additionalProperties":false}`
+- `encounter.changed` data: `{"type":"object","properties":{"id":{"type":"string"},"key":{"type":"string"},"def":{"type":"string"},"place":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["none","open","ended","with-them","parted"]},"ended":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":"string"},"name":{"type":"string"},"age":{"type":"number"},"look":{"type":"string"},"style":{"type":"string"},"manner":{"type":"string"},"reason":{"type":"string"},"job":{"type":"string"},"interests":{"type":"array","items":{"type":"string"}},"limits":{"type":"array","items":{"type":"string"}}},"required":["id","key","def","place","at","status"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- someone at a bar, one night in four → ok
+- a stranger needs a name → refused
+- the story does not set encounters up → forbidden
+- nothing going on to end → not_found
+- only the engine rolls → forbidden
+
 ## environment 1.0.0
 
 The weather now, the world's climate, and how light each place is.
@@ -712,6 +752,38 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - no place to light → refused
 - only the engine resets lights → forbidden
 - only the engine forgets lights → forbidden
+
+## floorplan 1.0.0
+
+A building's plan: levels, room outlines, furniture spots, doors, windows, stairs and openings, checked against the story.
+
+- Engine: ^1.0.0
+- Requires: place ^1.2.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: plans, plan
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `floorplan.set` | 1 | owner, player, system | A building's plan (replaces the whole plan; remove: true takes it away): levels, rooms (a place: level, polygon, private, capacity), anchors (a spot: room, at, kind), portals (kind, between, at, private), entrance, underlay (url, calibration). Refused, with what is wrong, when it does not check out. By the world or by hand. |
+
+- `floorplan.set` payload: `{"type":"object","properties":{"building":{"type":"string","minLength":1,"maxLength":120},"remove":{"type":"boolean"},"levels":{"maxItems":100,"type":"array","items":{"type":"object","properties":{"id":{"anyOf":[{"type":"string","maxLength":40},{"type":"number"}]},"name":{"type":"string","maxLength":400},"z":{"type":"number"}},"additionalProperties":false}},"entrance":{"type":"string","minLength":1,"maxLength":120},"rooms":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"level":{"anyOf":[{"type":"string","maxLength":40},{"type":"number"}]},"polygon":{"minItems":3,"maxItems":64,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"private":{"type":"boolean"},"capacity":{"type":"number"}},"required":["polygon"],"additionalProperties":false}},"anchors":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"room":{"type":"string","minLength":1,"maxLength":120},"at":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},"kind":{"type":"string","maxLength":20}},"required":["room","at"],"additionalProperties":false}},"portals":{"maxItems":400,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","maxLength":20},"between":{"type":"array","prefixItems":[{"type":"string","minLength":1,"maxLength":120},{"type":"string","minLength":1,"maxLength":120}],"items":false,"minItems":2,"maxItems":2},"at":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},"private":{"type":"boolean"}},"required":["kind","between","at"],"additionalProperties":false}},"underlay":{"type":"object","properties":{"url":{"type":"string","maxLength":4000},"calibration":{"type":"object","properties":{"scale":{"type":"number"},"offset":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},"rotation":{"type":"number"}},"additionalProperties":false}},"additionalProperties":false}},"required":["building"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `floorplan.drawn` | A building's plan is as given. |
+| `floorplan.removed` | A building's plan was taken away. |
+
+- `floorplan.drawn` data: `{"type":"object","properties":{"building":{"type":"string"},"plan":{"type":"object","properties":{"levels":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"z":{"type":"number"}},"required":["id","name","z"],"additionalProperties":false}},"rooms":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"level":{"type":"string"},"polygon":{"minItems":3,"maxItems":64,"type":"array","items":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"private":{"type":"boolean","const":true},"capacity":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}},"required":["level","polygon"],"additionalProperties":false}},"anchors":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"room":{"type":"string"},"at":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},"kind":{"type":"string","enum":["seat","storage","surface","bed","light"]}},"required":["room","at","kind"],"additionalProperties":false}},"portals":{"maxItems":80,"type":"array","items":{"type":"object","properties":{"kind":{"type":"string","enum":["door","window","stairs","opening"]},"between":{"type":"array","prefixItems":[{"type":"string"},{"type":"string"}],"items":false,"minItems":2,"maxItems":2},"at":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},"private":{"type":"boolean","const":true}},"required":["kind","between","at"],"additionalProperties":false}},"entrance":{"type":"string"},"underlay":{"type":"object","properties":{"url":{"type":"string"},"calibration":{"type":"object","properties":{"scale":{"type":"number"},"offset":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2},"rotation":{"type":"number"}},"required":["scale","offset","rotation"],"additionalProperties":false}},"required":["url"],"additionalProperties":false}},"required":["levels","rooms","anchors","portals"],"additionalProperties":false}},"required":["building","plan"],"additionalProperties":false}`
+- `floorplan.removed` data: `{"type":"object","properties":{"building":{"type":"string"}},"required":["building"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a flat with a hall and an open kitchen → ok
+- the kitchen has no way in → refused
+- drawn by the world or by hand → forbidden
 
 ## fluid 1.0.0
 
@@ -991,6 +1063,43 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - counted once an hour → refused
 - only the engine counts a job → forbidden
 - only the engine skips time → forbidden
+
+## hours 1.0.0
+
+When a place is open: opening hours as people write them, and whether it is open now and when that changes.
+
+- Engine: ^1.0.0
+- Requires: place ^1.2.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: all, of, status
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `hours.set` | 1 | owner, player, system, model | A place's opening hours ("07:00–17:00", "09–17 weekdays", "16–01", "mon-fri 9-17; sat 10-14", "24h", "closed", "private"); "" takes them away. |
+| `hours.drop` | 1 | system | A place that is gone takes its hours with it (the engine, when a place is removed). |
+
+- `hours.set` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"hours":{"type":"string","maxLength":4000}},"required":["place","hours"],"additionalProperties":false}`
+- `hours.drop` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1}},"required":["place"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `hours.set` | A place's opening hours are as given. |
+| `hours.cleared` | A place has no opening hours. |
+
+- `hours.set` data: `{"type":"object","properties":{"place":{"type":"string"},"hours":{"type":"string","minLength":1,"maxLength":80}},"required":["place","hours"],"additionalProperties":false}`
+- `hours.cleared` data: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+
+- Hook on `place.removed`: Hours go with their place.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the cafe opens on weekdays → ok
+- hours that cannot be read → refused
+- no such place → not_found
+- only the engine drops hours → forbidden
 
 ## item 1.0.0
 

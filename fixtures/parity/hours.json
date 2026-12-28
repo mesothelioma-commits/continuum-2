@@ -1,0 +1,435 @@
+{
+  "family": "hours",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "9d9553f5e5cb9bdd",
+  "recorded": [
+    {
+      "name": "opening hours as people write them",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 5:00 PM"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 4:00 PM"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 5:00 PM"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 4:00 PM"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 5:00 PM"
+                }
+              },
+              "Shop": {
+                "hours": "mon-fri 9-17; sat 10-14",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 5:00 PM"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Cannot read opening hours \"whenever\" (try \"07:00–17:00\", \"09–17 weekdays\", \"16–01\", \"24h\" or \"Private\")"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Cannot read opening hours \"25-30\" (try \"07:00–17:00\", \"09–17 weekdays\", \"16–01\", \"24h\" or \"Private\")"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 4:00 PM"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 5:00 PM"
+                }
+              },
+              "Club": {
+                "hours": "24h",
+                "now": {
+                  "open": true,
+                  "text": "open 24 hours"
+                }
+              },
+              "Depot": {
+                "hours": "closed",
+                "now": {
+                  "open": false,
+                  "text": "closed"
+                }
+              },
+              "Kiosk": {
+                "hours": "10 – 18 weekends",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 10:00 AM Saturday"
+                }
+              },
+              "Office": {
+                "hours": "Private",
+                "now": {
+                  "open": null,
+                  "text": "private (not open to the public)"
+                }
+              },
+              "Shop": {
+                "hours": "mon-fri 9-17; sat 10-14",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 5:00 PM"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 1:00 AM tomorrow"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 7:00 AM tomorrow"
+                }
+              },
+              "Club": {
+                "hours": "24h",
+                "now": {
+                  "open": true,
+                  "text": "open 24 hours"
+                }
+              },
+              "Depot": {
+                "hours": "closed",
+                "now": {
+                  "open": false,
+                  "text": "closed"
+                }
+              },
+              "Kiosk": {
+                "hours": "10 – 18 weekends",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 10:00 AM Saturday"
+                }
+              },
+              "Office": {
+                "hours": "Private",
+                "now": {
+                  "open": null,
+                  "text": "private (not open to the public)"
+                }
+              },
+              "Shop": {
+                "hours": "mon-fri 9-17; sat 10-14",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 9:00 AM tomorrow"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 4:00 PM"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 7:00 AM"
+                }
+              },
+              "Club": {
+                "hours": "24h",
+                "now": {
+                  "open": true,
+                  "text": "open 24 hours"
+                }
+              },
+              "Depot": {
+                "hours": "closed",
+                "now": {
+                  "open": false,
+                  "text": "closed"
+                }
+              },
+              "Kiosk": {
+                "hours": "10 – 18 weekends",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 10:00 AM tomorrow"
+                }
+              },
+              "Office": {
+                "hours": "Private",
+                "now": {
+                  "open": null,
+                  "text": "private (not open to the public)"
+                }
+              },
+              "Shop": {
+                "hours": "mon-fri 9-17; sat 10-14",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 9:00 AM"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 4:00 PM"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 7:00 AM Monday"
+                }
+              },
+              "Club": {
+                "hours": "24h",
+                "now": {
+                  "open": true,
+                  "text": "open 24 hours"
+                }
+              },
+              "Depot": {
+                "hours": "closed",
+                "now": {
+                  "open": false,
+                  "text": "closed"
+                }
+              },
+              "Kiosk": {
+                "hours": "10 – 18 weekends",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 6:00 PM"
+                }
+              },
+              "Office": {
+                "hours": "Private",
+                "now": {
+                  "open": null,
+                  "text": "private (not open to the public)"
+                }
+              },
+              "Shop": {
+                "hours": "mon-fri 9-17; sat 10-14",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 2:00 PM"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 4:00 PM"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 7:00 AM Monday"
+                }
+              },
+              "Depot": {
+                "hours": "closed",
+                "now": {
+                  "open": false,
+                  "text": "closed"
+                }
+              },
+              "Kiosk": {
+                "hours": "10 – 18 weekends",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 6:00 PM"
+                }
+              },
+              "Office": {
+                "hours": "Private",
+                "now": {
+                  "open": null,
+                  "text": "private (not open to the public)"
+                }
+              },
+              "Shop": {
+                "hours": "mon-fri 9-17; sat 10-14",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 2:00 PM"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "hours": {
+              "Bar": {
+                "hours": "16–01",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 4:00 PM"
+                }
+              },
+              "Cafe": {
+                "hours": "07:00–17:00 weekdays",
+                "now": {
+                  "open": false,
+                  "text": "closed now, opens 7:00 AM Monday"
+                }
+              },
+              "Kiosk": {
+                "hours": "10 – 18 weekends",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 6:00 PM"
+                }
+              },
+              "Office": {
+                "hours": "Private",
+                "now": {
+                  "open": null,
+                  "text": "private (not open to the public)"
+                }
+              },
+              "Shop": {
+                "hours": "mon-fri 9-17; sat 10-14",
+                "now": {
+                  "open": true,
+                  "text": "open now, closes 2:00 PM"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "module": "encounter",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.1.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "encounter",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "resident",
+      "version": "1.0.0"
+    },
+    {
+      "id": "scene",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "someone at a bar, one night in four",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Blue Bar",
+            "sort": "bar"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "encounter.config",
+          "schema": 1,
+          "payload": {
+            "kinds": [
+              "bar"
+            ],
+            "chance": 0.25,
+            "pool": {
+              "first": [
+                "Mara",
+                "Lena"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall"
+              ],
+              "reasons": [
+                "out with a friend"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "encounter.defined",
+            "data": {
+              "id": "encounter",
+              "def": {
+                "id": "encounter",
+                "kinds": [
+                  "bar"
+                ],
+                "places": [],
+                "chance": 0.25,
+                "needs": [],
+                "gender": "woman",
+                "ages": [
+                  21,
+                  35
+                ],
+                "drawnTo": [],
+                "interestsPick": 4,
+                "limitsPick": 1,
+                "note": "",
+                "pool": {
+                  "first": [
+                    "Mara",
+                    "Lena"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall"
+                  ],
+                  "styles": [],
+                  "manners": [],
+                  "reasons": [
+                    "out with a friend"
+                  ],
+                  "jobs": [],
+                  "interests": [],
+                  "limits": []
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "encounter": {
+            "defs": {
+              "encounter": {
+                "id": "encounter",
+                "kinds": [
+                  "bar"
+                ],
+                "places": [],
+                "chance": 0.25,
+                "needs": [],
+                "gender": "woman",
+                "ages": [
+                  21,
+                  35
+                ],
+                "drawnTo": [],
+                "interestsPick": 4,
+                "limitsPick": 1,
+                "note": "",
+                "pool": {
+                  "first": [
+                    "Mara",
+                    "Lena"
+                  ],
+                  "last": [
+                    "Holt"
+                  ],
+                  "looks": [
+                    "tall"
+                  ],
+                  "styles": [],
+                  "manners": [],
+                  "reasons": [
+                    "out with a friend"
+                  ],
+                  "jobs": [],
+                  "interests": [],
+                  "limits": []
+                }
+              }
+            },
+            "encounters": {},
+            "visit": null
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "encounter-1": {
+                "id": "encounter-1",
+                "name": "Blue Bar",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "bar",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "resident": {
+            "residents": {},
+            "population": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": null,
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a stranger needs a name",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Blue Bar",
+            "sort": "bar"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "encounter.config",
+          "schema": 1,
+          "payload": {
+            "kinds": [
+              "bar"
+            ],
+            "pool": {
+              "last": [
+                "Holt"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.pool.first"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story does not set encounters up",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "encounter.config",
+          "schema": 1,
+          "payload": {
+            "kinds": [
+              "bar"
+            ],
+            "pool": {
+              "first": [
+                "Mara",
+                "Lena"
+              ],
+              "last": [
+                "Holt"
+              ],
+              "looks": [
+                "tall"
+              ],
+              "reasons": [
+                "out with a friend"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing going on to end",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "encounter.end",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine rolls",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "encounter.pass",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,465 @@
+{
+  "module": "floorplan",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "1.0.0"
+    },
+    {
+      "id": "floorplan",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a flat with a hall and an open kitchen",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Flat"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hall",
+            "parent": "Flat"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen",
+            "parent": "Flat"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "floorplan.set",
+          "schema": 1,
+          "payload": {
+            "building": "Flat",
+            "levels": [
+              {
+                "id": "g",
+                "name": "Ground"
+              }
+            ],
+            "rooms": {
+              "Hall": {
+                "polygon": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              },
+              "Kitchen": {
+                "polygon": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    8,
+                    0
+                  ],
+                  [
+                    8,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ]
+                ]
+              }
+            },
+            "portals": [
+              {
+                "kind": "opening",
+                "between": [
+                  "Hall",
+                  "Kitchen"
+                ],
+                "at": [
+                  4,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "floorplan.drawn",
+            "data": {
+              "building": "floorplan-1",
+              "plan": {
+                "levels": [
+                  {
+                    "id": "g",
+                    "name": "Ground",
+                    "z": 0
+                  }
+                ],
+                "rooms": {
+                  "floorplan-2": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        4,
+                        4
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ]
+                  },
+                  "floorplan-3": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        8,
+                        0
+                      ],
+                      [
+                        8,
+                        4
+                      ],
+                      [
+                        4,
+                        4
+                      ]
+                    ]
+                  }
+                },
+                "anchors": {},
+                "portals": [
+                  {
+                    "kind": "opening",
+                    "between": [
+                      "floorplan-2",
+                      "floorplan-3"
+                    ],
+                    "at": [
+                      4,
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "minute": 0
+          },
+          "floorplan": {
+            "plans": {
+              "floorplan-1": {
+                "levels": [
+                  {
+                    "id": "g",
+                    "name": "Ground",
+                    "z": 0
+                  }
+                ],
+                "rooms": {
+                  "floorplan-2": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        4,
+                        4
+                      ],
+                      [
+                        0,
+                        4
+                      ]
+                    ]
+                  },
+                  "floorplan-3": {
+                    "level": "g",
+                    "polygon": [
+                      [
+                        4,
+                        0
+                      ],
+                      [
+                        8,
+                        0
+                      ],
+                      [
+                        8,
+                        4
+                      ],
+                      [
+                        4,
+                        4
+                      ]
+                    ]
+                  }
+                },
+                "anchors": {},
+                "portals": [
+                  {
+                    "kind": "opening",
+                    "between": [
+                      "floorplan-2",
+                      "floorplan-3"
+                    ],
+                    "at": [
+                      4,
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "floorplan-1": {
+                "id": "floorplan-1",
+                "name": "Flat",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              },
+              "floorplan-2": {
+                "id": "floorplan-2",
+                "name": "Hall",
+                "kind": "indoor",
+                "parent": "floorplan-1",
+                "sort": "",
+                "detail": ""
+              },
+              "floorplan-3": {
+                "id": "floorplan-3",
+                "name": "Kitchen",
+                "kind": "indoor",
+                "parent": "floorplan-1",
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the kitchen has no way in",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Flat"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hall",
+            "parent": "Flat"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen",
+            "parent": "Flat"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "floorplan.set",
+          "schema": 1,
+          "payload": {
+            "building": "Flat",
+            "levels": [
+              {
+                "id": "g"
+              }
+            ],
+            "rooms": {
+              "Hall": {
+                "polygon": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    0,
+                    4
+                  ]
+                ]
+              },
+              "Kitchen": {
+                "polygon": [
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    8,
+                    0
+                  ],
+                  [
+                    8,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "drawn by the world or by hand",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Flat"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hall",
+            "parent": "Flat"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Kitchen",
+            "parent": "Flat"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "floorplan.set",
+          "schema": 1,
+          "payload": {
+            "building": "Flat",
+            "remove": true
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}
