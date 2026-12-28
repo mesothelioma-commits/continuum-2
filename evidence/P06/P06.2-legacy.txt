@@ -1,0 +1,16 @@
+commit 3d72f2a1f66f0a009f9b97bd9aeaa9ba532666d3, reference 67383a69bcd762fcce3e435f8f2b3c081781d5ff
+body: 4 scenarios, 87 steps, 8 legacy operations
+calendar: 3 scenarios, 29 steps, 3 legacy operations
+consent: 3 scenarios, 87 steps, 14 legacy operations
+environment: 2 scenarios, 22 steps, 2 legacy operations
+fluids: 1 scenarios, 27 steps, 2 legacy operations
+intimacy: 3 scenarios, 102 steps, 10 legacy operations
+knowledge: 4 scenarios, 87 steps, 9 legacy operations
+memory: 1 scenarios, 32 steps, 4 legacy operations
+relationships: 2 scenarios, 50 steps, 9 legacy operations
+substances: 2 scenarios, 67 steps, 6 legacy operations
+texting: 1 scenarios, 19 steps, 2 legacy operations
+time: 4 scenarios, 69 steps, 7 legacy operations
+waiting: 2 scenarios, 32 steps, 2 legacy operations
+legacy-record: 0 problems
+register: 0 problems; 100 of 263 legacy operations parity-verified

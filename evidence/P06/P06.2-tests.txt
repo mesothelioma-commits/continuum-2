@@ -1,0 +1,30 @@
+commit 3d72f2a1f66f0a009f9b97bd9aeaa9ba532666d3, node v24.24.0
+✔ P05.4 the committed operations reference is exactly what the definitions generate (81.6576ms)
+✔ P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra (374.3063ms)
+✔ P05.4 every example ends as it says, and recorded events replay into the recorded world (53.941ms)
+✔ P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields (122.2172ms)
+✔ P06 parity: body matches the legacy engine step by step (117.3131ms)
+✔ P06 parity: calendar matches the legacy engine step by step (24.3268ms)
+✔ P06 parity: clothing matches the legacy engine step by step (57.2559ms)
+✔ P06 parity: consent matches the legacy engine step by step (49.5244ms)
+✔ P06 parity: environment matches the legacy engine step by step (12.7333ms)
+✔ P06 parity: fluids matches the legacy engine step by step (25.3524ms)
+✔ P06 parity: geography matches the legacy engine step by step (21.8869ms)
+✔ P06 parity: intimacy matches the legacy engine step by step (66.8154ms)
+✔ P06 parity: inventory matches the legacy engine step by step (32.784ms)
+✔ P06 parity: knowledge matches the legacy engine step by step (35.54ms)
+✔ P06 parity: memory matches the legacy engine step by step (13.7645ms)
+✔ P06 parity: relationships matches the legacy engine step by step (22.7773ms)
+✔ P06 parity: spatial matches the legacy engine step by step (19.2887ms)
+✔ P06 parity: substances matches the legacy engine step by step (45.9745ms)
+✔ P06 parity: texting matches the legacy engine step by step (12.2018ms)
+✔ P06 parity: time matches the legacy engine step by step (16.4188ms)
+✔ P06 parity: waiting matches the legacy engine step by step (9.0314ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1436.8809

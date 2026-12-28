@@ -528,10 +528,14 @@
           "id": "P06.2",
           "action": "Implement time, health, relationships, privacy and communication",
           "accept": "private observations and scheduled consequences occur once",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P06/P06.2.md",
+            "evidence/P06/P06.2-tests.txt",
+            "evidence/P06/P06.2-legacy.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "3d72f2a1f66f0a009f9b97bd9aeaa9ba532666d3"
         },
         {
           "id": "P06.3",
