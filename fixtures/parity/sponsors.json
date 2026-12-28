@@ -1,0 +1,3206 @@
+{
+  "family": "sponsors",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "d719be3c4288b51e",
+  "recorded": [
+    {
+      "name": "sponsors, offers, credit and gear",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"sponsor.add\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing name"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Store credit needs the shop (place)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "pay is cash or credit"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "rate is [lo, hi] cents per follower"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "deliver.kind is photos or video"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                }
+              },
+              "deals": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                }
+              },
+              "deals": []
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": []
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "GlowGear is not burned"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown sponsor \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"sponsor.offer\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown sponsor \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "GlowGear has no shop for credit"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "pay.cents must be more than 0"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown outlet \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-03T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 40000
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-03T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 40000
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "scheduled",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown deal \"Nothing\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Ask for more than $400"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "scheduled",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "They already countered once"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "scheduled",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Wonderful! We'll look for it by Thursday, January 8, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That deal is accepted"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 12000
+                  }
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "scheduled",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Wonderful! We'll look for it by Thursday, January 8, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Wonderful! Your $120 credit is on file at Leaf & Cup: just give your name at the counter. We'll look for it by Sunday, January 11, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That deal is accepted"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 7500
+                  }
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "scheduled",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "items": [
+              {
+                "name": "Teapot",
+                "holder": "carried:Sam",
+                "owner": "Sam",
+                "qty": 1,
+                "sort": "purchase",
+                "detail": "Bought at Leaf & Cup"
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "3× Tea tin (Robin)",
+                      "cents": 5400
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 2100
+                  }
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "scheduled",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "items": [
+              {
+                "name": "Tea tin",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 3,
+                "sort": "purchase",
+                "detail": "Bought at Leaf & Cup"
+              },
+              {
+                "name": "Teapot",
+                "holder": "carried:Sam",
+                "owner": "Sam",
+                "qty": 1,
+                "sort": "purchase",
+                "detail": "Bought at Leaf & Cup"
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "qty must be 1–20"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Kettle\" is not on Leaf & Cup's price list"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Ring light\" is not on the price list where they are: name the shop (place)"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nowhere\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "kit": {
+              "Ring light": {
+                "role": "light",
+                "grade": 6,
+                "cents": 9000,
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "items": [
+              {
+                "name": "Ring light",
+                "holder": "carried:Sam",
+                "owner": "Sam",
+                "qty": 1,
+                "sort": "equipment",
+                "detail": "Bought at Camera Shop"
+              },
+              {
+                "name": "Tea tin",
+                "holder": "carried:Robin",
+                "owner": "Robin",
+                "qty": 3,
+                "sort": "purchase",
+                "detail": "Bought at Leaf & Cup"
+              },
+              {
+                "name": "Teapot",
+                "holder": "carried:Sam",
+                "owner": "Sam",
+                "qty": 1,
+                "sort": "purchase",
+                "detail": "Bought at Leaf & Cup"
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 11000
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Business savings has $0.00; Ring light costs $90.00"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Glow Review\" is not posted yet"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown project \"Nothing\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "done",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00",
+                  "project": "Glow Review",
+                  "closed": "2026-01-01T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "3× Tea tin (Robin)",
+                      "cents": 5400
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 2100
+                  }
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "scheduled",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Wonderful! We'll look for it by Thursday, January 8, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Wonderful! Your $120 credit is on file at Leaf & Cup: just give your name at the counter. We'll look for it by Sunday, January 11, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Saw it go up. It's gorgeous, thank you! $525 is on its way.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 52500
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 11000
+              }
+            ],
+            "projects": {
+              "Glow Review": {
+                "title": "Glow Review",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "Fansite",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 0,
+                  "title": "Glow Review"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00",
+                "sponsor": "GlowGear"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown deal \"GlowGear\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "done",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00",
+                  "project": "Glow Review",
+                  "closed": "2026-01-01T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "3× Tea tin (Robin)",
+                      "cents": 5400
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 2100
+                  }
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Wonderful! We'll look for it by Thursday, January 8, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Wonderful! Your $120 credit is on file at Leaf & Cup: just give your name at the counter. We'll look for it by Sunday, January 11, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Saw it go up. It's gorgeous, thank you! $525 is on its way.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Tiny Brand",
+                "to": "Sam",
+                "text": "Hi Sam, it's the partnerships team at Tiny Brand. We've been following Fansite and would love to sponsor you: $50 paid when it's posted, for a photo set featuring Tiny Brand, posted on the channel and tagging them. Posted within 3 days of saying yes. Let us know by Thursday, January 8, 2026, 10:00 AM?",
+                "at": "2026-01-03T10:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 52500
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 11000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "done",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00",
+                  "project": "Glow Review",
+                  "closed": "2026-01-01T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "accepted",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "3× Tea tin (Robin)",
+                      "cents": 5400
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 2100
+                  }
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "declined",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [],
+                  "closed": "2026-01-03T11:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": true
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "done",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00",
+                  "project": "Glow Review",
+                  "closed": "2026-01-01T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "lapsed",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [
+                    3,
+                    1
+                  ],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "3× Tea tin (Robin)",
+                      "cents": 5400
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 0
+                  },
+                  "closed": "2026-01-11T09:00:00"
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "declined",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [],
+                  "closed": "2026-01-03T11:00:00"
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Wonderful! We'll look for it by Thursday, January 8, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Wonderful! Your $120 credit is on file at Leaf & Cup: just give your name at the counter. We'll look for it by Sunday, January 11, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Saw it go up. It's gorgeous, thank you! $525 is on its way.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Tiny Brand",
+                "to": "Sam",
+                "text": "Hi Sam, it's the partnerships team at Tiny Brand. We've been following Fansite and would love to sponsor you: $50 paid when it's posted, for a photo set featuring Tiny Brand, posted on the channel and tagging them. Posted within 3 days of saying yes. Let us know by Thursday, January 8, 2026, 10:00 AM?",
+                "at": "2026-01-03T10:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Just checking in: we're excited to see the photos! Sunday, January 11, 2026, 9:00 AM is the date we agreed.",
+                "at": "2026-01-08T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Just checking in: we're excited to see the photos! Tomorrow is the date we agreed.",
+                "at": "2026-01-10T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "We're disappointed: the date we agreed has passed with nothing posted. The $21 credit left has been cancelled. We won't be working together again.",
+                "at": "2026-01-11T09:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 52500
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 11000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "done",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00",
+                  "project": "Glow Review",
+                  "closed": "2026-01-01T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "lapsed",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [
+                    3,
+                    1
+                  ],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "3× Tea tin (Robin)",
+                      "cents": 5400
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 0
+                  },
+                  "closed": "2026-01-11T09:00:00"
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "declined",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [],
+                  "closed": "2026-01-03T11:00:00"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "sponsors": {
+              "sponsors": {
+                "GlowGear": {
+                  "name": "GlowGear",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 200,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    40
+                  ],
+                  "minCents": 20000,
+                  "maxCents": 80000,
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "days": 14,
+                  "burned": false
+                },
+                "Leaf & Cup": {
+                  "name": "Leaf & Cup",
+                  "local": true,
+                  "place": "Leaf & Cup",
+                  "business": null,
+                  "person": "Ana",
+                  "category": "tea shop",
+                  "about": "loose-leaf tea",
+                  "minFollowers": 1000,
+                  "pay": "credit",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "days": 10,
+                  "burned": false
+                },
+                "Tiny Brand": {
+                  "name": "Tiny Brand",
+                  "local": false,
+                  "place": null,
+                  "business": null,
+                  "person": null,
+                  "category": "",
+                  "about": "",
+                  "minFollowers": 50000,
+                  "pay": "cash",
+                  "rate": [
+                    20,
+                    60
+                  ],
+                  "minCents": 15000,
+                  "maxCents": 500000,
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "days": 3,
+                  "burned": false
+                }
+              },
+              "deals": [
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "done",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-04T09:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 52500
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 7,
+                  "message": "Hey! GlowGear here. Fancy a paid video?",
+                  "countered": true,
+                  "reminded": [],
+                  "spent": [],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-08T09:00:00",
+                  "project": "Glow Review",
+                  "closed": "2026-01-01T09:00:00"
+                },
+                {
+                  "sponsor": "GlowGear",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-02-05T11:00:00",
+                  "respondBy": "2026-02-10T11:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 80000
+                  },
+                  "deliver": {
+                    "kind": "video",
+                    "text": "a video using the GlowGear light"
+                  },
+                  "who": "",
+                  "days": 14,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "lapsed",
+                  "at": "2026-01-01T09:00:00",
+                  "respondBy": "2026-01-06T09:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 12000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "Sam and Robin",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [
+                    3,
+                    1
+                  ],
+                  "spent": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "Teapot (Sam)",
+                      "cents": 4500
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "what": "3× Tea tin (Robin)",
+                      "cents": 5400
+                    }
+                  ],
+                  "accepted": "2026-01-01T09:00:00",
+                  "due": "2026-01-11T09:00:00",
+                  "credit": {
+                    "place": "Leaf & Cup",
+                    "left": 0
+                  },
+                  "closed": "2026-01-11T09:00:00"
+                },
+                {
+                  "sponsor": "Leaf & Cup",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "offered",
+                  "at": "2026-02-15T11:00:00",
+                  "respondBy": "2026-02-20T11:00:00",
+                  "pay": {
+                    "kind": "credit",
+                    "cents": 117500
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Leaf & Cup, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 10,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": []
+                },
+                {
+                  "sponsor": "Tiny Brand",
+                  "outlet": "Fansite",
+                  "to": "Sam",
+                  "status": "declined",
+                  "at": "2026-01-03T10:00:00",
+                  "respondBy": "2026-01-08T10:00:00",
+                  "pay": {
+                    "kind": "cash",
+                    "cents": 5000
+                  },
+                  "deliver": {
+                    "kind": "photos",
+                    "text": "a photo set featuring Tiny Brand, posted on the channel and tagging them"
+                  },
+                  "who": "",
+                  "days": 3,
+                  "message": null,
+                  "countered": false,
+                  "reminded": [],
+                  "spent": [],
+                  "closed": "2026-01-03T11:00:00"
+                }
+              ]
+            },
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Wonderful! We'll look for it by Thursday, January 8, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Wonderful! Your $120 credit is on file at Leaf & Cup: just give your name at the counter. We'll look for it by Sunday, January 11, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Saw it go up. It's gorgeous, thank you! $525 is on its way.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Tiny Brand",
+                "to": "Sam",
+                "text": "Hi Sam, it's the partnerships team at Tiny Brand. We've been following Fansite and would love to sponsor you: $50 paid when it's posted, for a photo set featuring Tiny Brand, posted on the channel and tagging them. Posted within 3 days of saying yes. Let us know by Thursday, January 8, 2026, 10:00 AM?",
+                "at": "2026-01-03T10:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Just checking in: we're excited to see the photos! Sunday, January 11, 2026, 9:00 AM is the date we agreed.",
+                "at": "2026-01-08T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Just checking in: we're excited to see the photos! Tomorrow is the date we agreed.",
+                "at": "2026-01-10T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "We're disappointed: the date we agreed has passed with nothing posted. The $21 credit left has been cancelled. We won't be working together again.",
+                "at": "2026-01-11T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hi Sam, it's the partnerships team at GlowGear. We've been following Fansite and would love to sponsor you: $800 paid when it's posted, for a video using the GlowGear light. Posted within 14 days of saying yes. Let us know by Sunday, March 1, 2026, 11:00 AM?",
+                "at": "2026-02-05T11:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $1,175 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Sunday, March 1, 2026, 11:00 AM?",
+                "at": "2026-02-15T11:00:00",
+                "read": false
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 52500
+              },
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 11000
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

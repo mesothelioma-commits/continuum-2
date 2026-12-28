@@ -222,9 +222,16 @@ const OBSERVE = {
         return { plans: Object.fromEntries(Object.values(s.postPlans ?? {}).map(p => [on(p.outlet), { ...p, outlet: on(p.outlet), cast: p.cast.map(w => byName(s.characters, w)) }]).sort()),
             banks: Object.fromEntries(Object.entries(s.postBanks ?? {}).map(([k, v]) => [on(k), v.map(id => pt(s, id))]).sort()) }; },
     autopilot: s => (s.autopilot ? { ...s.autopilot, ...(s.autopilot.voice ? { voice: byName(s.characters, s.autopilot.voice) } : {}) } : null),
+    sponsors: s => {
+        const pl = id => (id == null ? null : s.places?.[id]?.name ?? `?${id}`);
+        const sp = Object.fromEntries(Object.values(s.sponsors ?? {}).map(({ id: _id, ...x }) => [x.name, { ...x, place: pl(x.place), business: x.business == null ? null : s.businesses?.[x.business]?.name ?? `?${x.business}` }]).sort());
+        const deals = Object.values(s.sponsorDeals ?? {}).map(({ id: _id, ...d }) => ({ ...d, sponsor: s.sponsors?.[d.sponsor]?.name ?? `?${d.sponsor}`, outlet: s.outlets?.[d.outlet]?.name ?? `?${d.outlet}`, to: byName(s.characters, d.to),
+            ...(d.project ? { project: pt(s, d.project) } : {}), ...(d.credit ? { credit: { ...d.credit, place: pl(d.credit.place) } } : {}) })).sort((x, y) => `${x.sponsor}|${x.at}`.localeCompare(`${y.sponsor}|${y.at}`));
+        return { sponsors: sp, deals };
+    },
     screen: s => { const on = x => (x ? { ...x, outlet: s.outlets?.[x.outlet]?.name ?? `?${x.outlet}`, who: x.who.map(w => byName(s.characters, w)) } : null); return { browsing: on(s.browsing), watching: on(s.watching) }; },
     live: s => (s.live ? { ...s.live, outlet: s.outlets?.[s.live.outlet]?.name ?? `?${s.live.outlet}`, who: s.live.who.map(w => byName(s.characters, w)) } : null),
-    projects: s => Object.fromEntries(Object.values(s.projects ?? {}).map(({ id: _id, ...p }) => [p.title, { ...p, ...(p.custom ? { custom: { ...p.custom, outlet: s.outlets?.[p.custom.outlet]?.name ?? `?${p.custom.outlet}` } } : {}), participants: p.participants.map(w => byName(s.characters, w)), ...(p.captured ? { captured: Object.fromEntries(Object.entries(p.captured).map(([k, v]) => [s.characters[k]?.name ?? `?${k}`, v]).sort()) } : {}), deal: p.deal === null ? null : s.deals?.[p.deal]?.title ?? `?${p.deal}`, release: p.release ? { ...p.release, outlet: s.outlets?.[p.release.outlet]?.name ?? `?${p.release.outlet}` } : null }]).sort()),
+    projects: s => Object.fromEntries(Object.values(s.projects ?? {}).map(({ id: _id, ...p }) => [p.title, { ...p, ...(p.sponsor ? { sponsor: s.sponsors?.[s.sponsorDeals?.[p.sponsor]?.sponsor]?.name ?? `?${p.sponsor}` } : {}), ...(p.custom ? { custom: { ...p.custom, outlet: s.outlets?.[p.custom.outlet]?.name ?? `?${p.custom.outlet}` } } : {}), participants: p.participants.map(w => byName(s.characters, w)), ...(p.captured ? { captured: Object.fromEntries(Object.entries(p.captured).map(([k, v]) => [s.characters[k]?.name ?? `?${k}`, v]).sort()) } : {}), deal: p.deal === null ? null : s.deals?.[p.deal]?.title ?? `?${p.deal}`, release: p.release ? { ...p.release, outlet: s.outlets?.[p.release.outlet]?.name ?? `?${p.release.outlet}` } : null }]).sort()),
     cameras: s => {
         const who = x => (x == null ? x : s.characters[x]?.name ?? `?${x}`), pl = x => (x == null ? x : s.places[x]?.name ?? `?${x}`);
         return Object.fromEntries(Object.values(s.cameras ?? {}).map(({ id: _id, ...c }) => [c.name, { ...c, place: pl(c.place), holder: who(c.holder), target: who(c.target), project: c.project === null ? null : s.projects?.[c.project]?.title ?? `?${c.project}`,

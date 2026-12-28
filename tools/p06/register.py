@@ -257,6 +257,14 @@ MAP = {
     'post.plan': ('media@1.0.0', 'media.schedule', 'no', 'postplan'),
     'post.bank': ('media@1.0.0', 'media.bank', 'no', 'postplan'),
     'autopilot.set': ('media@1.0.0', 'media.autopilot', 'no', 'autopilot'),
+    'sponsor.add': ('media@1.0.0', 'media.sponsor', 'no', 'sponsors'),
+    'sponsor.forgive': ('media@1.0.0', 'media.sponsorForgive', 'no', 'sponsors'),
+    'sponsor.offer': ('media@1.0.0', 'media.sponsorOffer', 'no', 'sponsors'),
+    'sponsor.accept': ('media@1.0.0', 'media.sponsorAccept', 'yes', 'sponsors'),
+    'sponsor.decline': ('media@1.0.0', 'media.sponsorDecline', 'yes', 'sponsors'),
+    'sponsor.counter': ('media@1.0.0', 'media.sponsorCounter', 'yes', 'sponsors'),
+    'sponsor.deliver': ('media@1.0.0', 'media.sponsorDeliver', 'yes', 'sponsors'),
+    'kit.buy': ('media@1.0.0', 'media.buy', 'yes', 'sponsors'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -316,6 +324,8 @@ REDESIGNED = {
     'travel': 'a vehicle\'s fuel, odometer and wear go through gear 1.1.0 (gear.drive); a part\'s failure draw is keyed on the destination\'s name as v1 made place ids',
     'encounter.config': 'the roll after each turn is encounter.pass (the engine\'s); a visit\'s key names the venue as v1 made place ids; ids are the engine\'s',
     'outlet.set': 'no settle hour is "" (v1: null); ids are the engine\'s',
+    'kit.buy': 'which listed things are creator gear is kept by media (media.kitOffer; v1 kept it on the price list); the item is made through the item module, and the gear joins the kit when it exists',
+    'sponsor.offer': 'an offer a sponsor makes on its own names its real reply-by date in its message (v1 named a later one)',
     'autopilot.set': 'a queue item\'s ops are kept as given, to run as v2 operations when the item goes through (the writer that fills and runs the queue is a follow-up)',
     'fan.person': 'the handle is linked to the person in media (fans.people) only; v1 also wrote a fan field on the character',
     'request.deliver': 'a meetup is paid in person through money.credit (shared out by the income split, as v1); the to-dos and plans for the work close through story.update and schedule.update',

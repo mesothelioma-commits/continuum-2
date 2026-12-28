@@ -1,0 +1,1567 @@
+{
+  "family": "sponsors",
+  "ops": [
+    "sponsor.add",
+    "sponsor.forgive",
+    "sponsor.offer",
+    "sponsor.accept",
+    "sponsor.decline",
+    "sponsor.counter",
+    "sponsor.deliver",
+    "kit.buy"
+  ],
+  "scenarios": [
+    {
+      "name": "sponsors, offers, credit and gear",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Leaf & Cup"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Leaf & Cup"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Camera Shop"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Camera Shop"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 20000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 20000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Business savings",
+            "owner": "Sam",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Business savings",
+                "owner": "Sam",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite",
+            "registered": true,
+            "payoutAccount": "Business savings",
+            "metrics": {
+              "followers": 2400
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite",
+                "registered": true,
+                "payoutAccount": "Business savings",
+                "metrics": {
+                  "followers": 2400
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "fans.config",
+            "outlet": "Fansite",
+            "commentRate": 0,
+            "dmPerSubDay": 0,
+            "dmPerFollowerDay": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.fans",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "commentRate": 0,
+                "dmPerSubDay": 0,
+                "dmPerFollowerDay": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Leaf & Cup",
+            "item": "Tea tin",
+            "cents": 1800
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Leaf & Cup",
+                "item": "Tea tin",
+                "cents": 1800
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Leaf & Cup",
+            "item": "Teapot (glass)",
+            "cents": 4500
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Leaf & Cup",
+                "item": "Teapot (glass)",
+                "cents": 4500
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Camera Shop",
+            "item": "Ring light",
+            "cents": 9000,
+            "kit": {
+              "role": "light",
+              "grade": 6
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Camera Shop",
+                "item": "Ring light",
+                "cents": 9000
+              }
+            },
+            {
+              "kind": "media.kitOffer",
+              "schema": 1,
+              "payload": {
+                "place": "Camera Shop",
+                "item": "Ring light",
+                "role": "light",
+                "grade": 6
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "venue.offer",
+            "place": "Camera Shop",
+            "item": "Lapel mic",
+            "cents": 6000,
+            "kit": {
+              "role": "audio",
+              "grade": 5
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "prices.offer",
+              "schema": 1,
+              "payload": {
+                "place": "Camera Shop",
+                "item": "Lapel mic",
+                "cents": 6000
+              }
+            },
+            {
+              "kind": "media.kitOffer",
+              "schema": 1,
+              "payload": {
+                "place": "Camera Shop",
+                "item": "Lapel mic",
+                "role": "audio",
+                "grade": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "Leaf & Cup"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "Leaf & Cup"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": " "
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": " "
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "Leaf & Cup",
+            "place": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "Leaf & Cup",
+                "place": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "BrandCo",
+            "pay": "credit"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "BrandCo",
+                "pay": "credit"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "BrandCo",
+            "pay": "barter"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "BrandCo",
+                "pay": "barter"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "BrandCo",
+            "rate": [
+              50,
+              10
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "BrandCo",
+                "rate": [
+                  50,
+                  10
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "BrandCo",
+            "deliver": {
+              "kind": "song"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "BrandCo",
+                "deliver": {
+                  "kind": "song"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "Leaf & Cup",
+            "place": "Leaf & Cup",
+            "person": "Ana",
+            "category": "tea shop",
+            "about": "loose-leaf tea",
+            "minFollowers": 1000,
+            "days": 10
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "Leaf & Cup",
+                "place": "Leaf & Cup",
+                "person": "Ana",
+                "category": "tea shop",
+                "about": "loose-leaf tea",
+                "minFollowers": 1000,
+                "days": 10
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "sponsors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "GlowGear",
+            "rate": [
+              20,
+              40
+            ],
+            "minCents": 20000,
+            "maxCents": 80000,
+            "deliver": {
+              "kind": "video",
+              "text": "a video using the GlowGear light"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "GlowGear",
+                "rate": [
+                  20,
+                  40
+                ],
+                "minCents": 20000,
+                "maxCents": 80000,
+                "deliver": {
+                  "kind": "video",
+                  "text": "a video using the GlowGear light"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "sponsors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.add",
+            "name": "Tiny Brand",
+            "minFollowers": 50000,
+            "days": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsor",
+              "schema": 1,
+              "payload": {
+                "name": "Tiny Brand",
+                "minFollowers": 50000,
+                "days": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "days are at least 3",
+          "expect": "ok",
+          "observe": [
+            "sponsors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.forgive",
+            "sponsor": "GlowGear"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorForgive",
+              "schema": 1,
+              "payload": {
+                "sponsor": "GlowGear"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.forgive",
+            "sponsor": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorForgive",
+              "schema": 1,
+              "payload": {
+                "sponsor": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "Leaf & Cup",
+            "pay": {
+              "cents": 10000
+            }
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "Leaf & Cup",
+                "pay": {
+                  "cents": 10000
+                }
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "Nobody",
+            "pay": {
+              "cents": 10000
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "Nobody",
+                "pay": {
+                  "cents": 10000
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "GlowGear",
+            "pay": {
+              "kind": "credit",
+              "cents": 10000
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "GlowGear",
+                "pay": {
+                  "kind": "credit",
+                  "cents": 10000
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "GlowGear",
+            "pay": {
+              "cents": 0
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "GlowGear",
+                "pay": {
+                  "cents": 0
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "GlowGear",
+            "pay": {
+              "cents": 100
+            },
+            "outlet": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "GlowGear",
+                "pay": {
+                  "cents": 100
+                },
+                "outlet": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "GlowGear",
+            "pay": {
+              "cents": 100
+            },
+            "to": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "GlowGear",
+                "pay": {
+                  "cents": 100
+                },
+                "to": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "Leaf & Cup",
+            "pay": {
+              "cents": 12000
+            },
+            "to": "Sam",
+            "who": "Sam and Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "Leaf & Cup",
+                "pay": {
+                  "cents": 12000
+                },
+                "to": "Sam",
+                "who": "Sam and Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "GlowGear",
+            "pay": {
+              "kind": "cash",
+              "cents": 40000
+            },
+            "days": 7,
+            "respondDays": 2,
+            "text": "Hey! GlowGear here. Fancy a paid video?"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "GlowGear",
+                "pay": {
+                  "kind": "cash",
+                  "cents": 40000
+                },
+                "days": 7,
+                "respondDays": 2,
+                "text": "Hey! GlowGear here. Fancy a paid video?"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.offer",
+            "sponsor": "Tiny Brand",
+            "pay": {
+              "cents": 5000
+            },
+            "at": "2026-01-03T10:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorOffer",
+              "schema": 1,
+              "payload": {
+                "sponsor": "Tiny Brand",
+                "pay": {
+                  "cents": 5000
+                },
+                "at": "2026-01-03T10:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "arrives later",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.accept",
+            "deal": "Nothing"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorAccept",
+              "schema": 1,
+              "payload": {
+                "deal": "Nothing"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.counter",
+            "deal": "GlowGear",
+            "cents": 30000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorCounter",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear",
+                "cents": 30000
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.counter",
+            "deal": "GlowGear",
+            "cents": 60000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorCounter",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear",
+                "cents": 60000
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.counter",
+            "deal": "GlowGear",
+            "cents": 70000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorCounter",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear",
+                "cents": 70000
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.accept",
+            "deal": "GlowGear"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorAccept",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.accept",
+            "deal": "GlowGear"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorAccept",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.accept",
+            "deal": "Leaf"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorAccept",
+              "schema": 1,
+              "payload": {
+                "deal": "Leaf"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.decline",
+            "deal": "Leaf"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorDecline",
+              "schema": 1,
+              "payload": {
+                "deal": "Leaf"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Teapot",
+            "place": "Leaf & Cup"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Teapot",
+                "place": "Leaf & Cup"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "store credit pays first",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "items",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Tea tin",
+            "place": "Leaf & Cup",
+            "qty": 3,
+            "owner": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Tea tin",
+                "place": "Leaf & Cup",
+                "qty": 3,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the rest of the credit, then the account",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "items",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Tea tin",
+            "place": "Leaf & Cup",
+            "qty": 50
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Tea tin",
+                "place": "Leaf & Cup",
+                "qty": 50
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Kettle",
+            "place": "Leaf & Cup"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Kettle",
+                "place": "Leaf & Cup"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Ring light"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Ring light"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not where they are",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Ring light",
+            "place": "Camera Shop",
+            "account": "Nowhere"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Ring light",
+                "place": "Camera Shop",
+                "account": "Nowhere"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Ring light",
+            "place": "Camera Shop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Ring light",
+                "place": "Camera Shop"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "gear joins the kit",
+          "expect": "ok",
+          "observe": [
+            "kit",
+            "items",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "kit.buy",
+            "item": "Ring light",
+            "place": "Camera Shop",
+            "account": "Business savings"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.buy",
+              "schema": 1,
+              "payload": {
+                "item": "Ring light",
+                "place": "Camera Shop",
+                "account": "Business savings"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not enough there",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Glow Review",
+            "participants": [
+              "Sam"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Glow Review",
+                "participants": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.deliver",
+            "deal": "GlowGear",
+            "project": "Glow Review"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorDeliver",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear",
+                "project": "Glow Review"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not posted yet",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Glow Review",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Glow Review",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.deliver",
+            "deal": "GlowGear",
+            "project": "Nothing"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorDeliver",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear",
+                "project": "Nothing"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sponsor.deliver",
+            "deal": "GlowGear",
+            "project": "Glow Review"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorDeliver",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear",
+                "project": "Glow Review"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "cash paid through the income split",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.decline",
+            "deal": "GlowGear"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorDecline",
+              "schema": 1,
+              "payload": {
+                "deal": "GlowGear"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 3000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 3000
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the later offer arrives",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.decline",
+            "deal": "Tiny"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sponsorDecline",
+              "schema": 1,
+              "payload": {
+                "deal": "Tiny"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "sponsors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 17280
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 17280
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nudges, then the tea deal lapses: credit cancelled, burned",
+          "expect": "ok",
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sponsor.forgive",
+            "sponsor": "Leaf & Cup"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.sponsorForgive",
+              "schema": 1,
+              "payload": {
+                "sponsor": "Leaf & Cup"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "sponsors"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 57600
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 57600
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "offers of their own as the channel clears their bar",
+          "expect": "ok",
+          "differs": "an offer a sponsor makes on its own says the real reply-by date (five days after it arrives at 11:00); v1 wrote the message before moving the offer to 11:00, so it named a later date than the real one",
+          "v2expect": "ok",
+          "v2seen": {
+            "texts": [
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $120 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Tuesday, January 6, 2026, 9:00 AM?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hey! GlowGear here. Fancy a paid video?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "We can stretch to $525, and that's our best. Still in?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Wonderful! We'll look for it by Thursday, January 8, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Wonderful! Your $120 credit is on file at Leaf & Cup: just give your name at the counter. We'll look for it by Sunday, January 11, 2026, 9:00 AM.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Saw it go up. It's gorgeous, thank you! $525 is on its way.",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Tiny Brand",
+                "to": "Sam",
+                "text": "Hi Sam, it's the partnerships team at Tiny Brand. We've been following Fansite and would love to sponsor you: $50 paid when it's posted, for a photo set featuring Tiny Brand, posted on the channel and tagging them. Posted within 3 days of saying yes. Let us know by Thursday, January 8, 2026, 10:00 AM?",
+                "at": "2026-01-03T10:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Just checking in: we're excited to see the photos! Sunday, January 11, 2026, 9:00 AM is the date we agreed.",
+                "at": "2026-01-08T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Just checking in: we're excited to see the photos! Tomorrow is the date we agreed.",
+                "at": "2026-01-10T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "We're disappointed: the date we agreed has passed with nothing posted. The $21 credit left has been cancelled. We won't be working together again.",
+                "at": "2026-01-11T09:00:00",
+                "read": false
+              },
+              {
+                "from": "GlowGear",
+                "to": "Sam",
+                "text": "Hi Sam, it's the partnerships team at GlowGear. We've been following Fansite and would love to sponsor you: $800 paid when it's posted, for a video using the GlowGear light. Posted within 14 days of saying yes. Let us know by Tuesday, February 10, 2026, 11:00 AM?",
+                "at": "2026-02-05T11:00:00",
+                "read": false
+              },
+              {
+                "from": "Ana (Leaf & Cup)",
+                "to": "Sam",
+                "text": "Hi Sam, this is Ana at Leaf & Cup. We've been following Fansite and would love to sponsor you: $1,175 to spend at Leaf & Cup, for a photo set featuring Leaf & Cup, posted on the channel and tagging them. Posted within 10 days of saying yes. Let us know by Friday, February 20, 2026, 11:00 AM?",
+                "at": "2026-02-15T11:00:00",
+                "read": false
+              }
+            ]
+          },
+          "observe": [
+            "sponsors",
+            "texts",
+            "accounts"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -255,6 +255,17 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
                 banks: Object.fromEntries(Object.entries(st['postBanks'] as Record<string, string[]>).map(([k, v]) => [on(k), v.map(pt)]).sort()) };
         },
         autopilot: () => { const a = r.select<Record<string, any>>('media', 'state')['autopilot']; return a ? { ...a, ...(a.voice ? { voice: aname(a.voice) } : {}) } : null; },
+        sponsors: () => {
+            const st = r.select<Record<string, any>>('media', 'state');
+            const pl = (id: string | null) => (id === null ? null : r.select<{ name: string } | null>('place', 'get', id)?.name ?? `?${id}`);
+            const sps = st['sponsors'] as Record<string, any>;
+            const sp = Object.fromEntries(Object.values(sps).map(({ id: _id, seed: _seed, ...x }) => [x.name, { ...x, place: pl(x.place), business: x.business === null ? null : r.select<{ name: string } | null>('business', 'get', x.business)?.name ?? `?${x.business}` }]).sort());
+            const on = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
+            const pt = (id: string) => r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`;
+            const deals = Object.values(st['sponsorDeals'] as Record<string, any>).map(({ id: _id, seed: _seed, ...d }) => ({ ...d, sponsor: sps[d.sponsor]?.name ?? `?${d.sponsor}`, outlet: on(d.outlet), to: aname(d.to),
+                ...(d.project ? { project: pt(d.project) } : {}), ...(d.credit ? { credit: { ...d.credit, place: pl(d.credit.place) } } : {}) })).sort((x, y) => `${x.sponsor}|${x.at}`.localeCompare(`${y.sponsor}|${y.at}`));
+            return { sponsors: sp, deals };
+        },
         screen: () => {
             const st = r.select<Record<string, any>>('media', 'state');
             const on = (x: any) => (x ? { ...x, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === x.outlet)?.name ?? `?${x.outlet}`, who: x.who.map(aname) } : null);
@@ -267,7 +278,7 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         projects: () => {
             const oname = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
             const dname = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; name: string }>>('consent', 'deals').find(d => d.id === id)?.name ?? `?${id}`);
-            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, seed: _seed, ...p }) => [p['title'], { ...p, ...(p['custom'] ? { custom: { ...p['custom'], outlet: oname(p['custom'].outlet) } } : {}), participants: p['participants'].map(aname), ...(p['captured'] ? { captured: Object.fromEntries(Object.entries(p['captured'] as object).map(([k, v]) => [aname(k), v]).sort()) } : {}), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
+            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, seed: _seed, ...p }) => [p['title'], { ...p, ...(p['sponsor'] ? { sponsor: (() => { const st = r.select<Record<string, any>>('media', 'state'); const d = st['sponsorDeals'][p['sponsor']]; return d ? st['sponsors'][d.sponsor]?.name ?? '?' : `?${p['sponsor']}`; })() } : {}), ...(p['custom'] ? { custom: { ...p['custom'], outlet: oname(p['custom'].outlet) } } : {}), participants: p['participants'].map(aname), ...(p['captured'] ? { captured: Object.fromEntries(Object.entries(p['captured'] as object).map(([k, v]) => [aname(k), v]).sort()) } : {}), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
         },
         cameras: () => {
             const who = (x: string | null | undefined) => (x == null ? x : aname(x));

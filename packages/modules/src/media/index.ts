@@ -20,6 +20,8 @@ import { TUBE, tubePass } from './tube.ts';
 import { PLATFORMS } from './platforms.ts';
 import { POSTPLAN, postBusy, runBank } from './postplan.ts';
 import { AUTOPILOT } from './autopilot.ts';
+import { DEALS, dealsBusy, runDeals } from './deals.ts';
+import { KIT_BUY } from './kitbuy.ts';
 
 type Ctx = PlanCtx<State>;
 const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
@@ -35,7 +37,7 @@ export const media: ModuleDef<State> = {
     id: 'media', version: '1.0.0', engine: '^1.0.0',
     summary: 'The creator\'s business: platforms with fees, holds and payouts; projects from idea to release; sales; the gallery of photos, videos and clips and every copy.',
     requires: { actor: '^1.0.0', clock: '^2.0.0', place: '^1.2.0' },
-    optional: { story: '^1.0.0', schedule: '^1.0.0', scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0' },
+    optional: { story: '^1.0.0', schedule: '^1.0.0', scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0', environment: '^1.0.0', clothing: '^1.0.0', posture: '^1.0.0', touch: '^1.0.0', knowledge: '^1.0.0', prices: '^1.0.0', business: '^1.0.0' },
     state: State, initial: INITIAL,
     commands: {
         'media.outlet': cmd('A platform or channel: name, registered, handle, feePct (0–100), holdHours (how long a sale is held), settleHour (0–23: paid out daily then; else as each sale clears), minPayoutCents, payoutAccount, priceCents (a video\'s price), detail, metrics, suggested (prices that are only the platform\'s suggestion: price, sub). By the campaign or by hand.',
@@ -102,18 +104,31 @@ export const media: ModuleDef<State> = {
         'media.bank': cmd('By hand or Skip ahead: a finished video kept back for the posting schedule (remove: taken out); at each posting time still to do, the first goes up by itself.', ['outlet', 'project', 'remove'], POSTPLAN['post.bank'], HAND),
         'media.autopilot': cmd('The phone: the fan page\'s autopilot (on, paused; parts: replies, requests, bigRequests, calls, meetups, promos, ads, deals, bills as auto, ask or off; maxCents; adId; voice) and its records (queue, drop, log, tally, replied, mentioned, promoted).',
             ['on', 'paused', 'parts', 'maxCents', 'adId', 'voice', 'queue', 'drop', 'promoted', 'replied', 'mentioned', 'tally', 'log'], AUTOPILOT['autopilot.set'], HAND),
+        'media.sponsor': cmd('The world or by hand: a business that sponsors creators (name; place: its shop, where store credit is spent; local, business, person who writes, category, about; minFollowers; pay: cash or credit; rate: [lo, hi] cents per follower; minCents, maxCents; deliver: {kind: photos or video, text}; days to deliver).',
+            ['name', 'place', 'pay', 'rate', 'deliver', 'id', 'local', 'business', 'person', 'category', 'about', 'minFollowers', 'minCents', 'maxCents', 'days'], DEALS['sponsor.add'], HAND),
+        'media.sponsorForgive': cmd('By hand: a sponsor burned by a lapsed deal is willing to work together again.', ['sponsor'], DEALS['sponsor.forgive'], HAND),
+        'media.sponsorOffer': cmd('The sponsor (by the world or by hand) offers a deal by message: to whom, pay {kind, cents}, deliver, who takes part, days to deliver, respondDays, at (a later time: it arrives then), text.',
+            ['sponsor', 'outlet', 'to', 'pay', 'deliver', 'at', 'id', 'respondDays', 'who', 'days', 'text'], (w, p) => { DEALS['sponsor.offer'](w, p); }, HAND),
+        'media.sponsorAccept': cmd('They say yes to a sponsorship: the clock to deliver starts; store credit is theirs to spend.', ['deal'], DEALS['sponsor.accept']),
+        'media.sponsorDecline': cmd('They turn a sponsorship down.', ['deal'], DEALS['sponsor.decline']),
+        'media.sponsorCounter': cmd('They ask for more, once (cents): the sponsor agrees up to its ceiling, else meets them there.', ['deal', 'cents'], DEALS['sponsor.counter']),
+        'media.sponsorDeliver': cmd('The sponsored post is up (project: the release it was): cash is paid now.', ['deal', 'project'], DEALS['sponsor.deliver']),
+        'media.kitOffer': cmd('The world or by hand: a thing on a shop\'s price list is creator gear (role: camera, audio or light; grade 1–10), or no longer (off).', ['place', 'item', 'role', 'grade', 'off'], KIT_BUY['kit.offer'], HAND),
+        'media.buy': cmd('Someone buys something off a price list (item as listed; place: the shop, else where the player is; qty; owner; account): store credit there pays first, the account the rest; gear joins their kit.', ['item', 'place', 'qty', 'owner', 'account'], KIT_BUY['kit.buy']),
+        'media.kitClaim': cmd('The engine: gear just bought now exists as an item and joins their kit.', ['item', 'name', 'owner'], KIT_BUY['kit.claim'], ['system']),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
-            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); runBank(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
+            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); runBank(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); runDeals(w, p.from, p.to); tubePass(w); livePass(w, p.from, p.to); }),
         },
     },
     events: { 'media.changed': { summary: 'Outlets, projects or the gallery changed (by record).', data: z.record(z.string(), z.unknown()), reduce: (s, d: Record<string, unknown>) => applyPatch(s, d) } },
     selectors: {
         state: s => s, outlets: s => Object.values(s.outlets), projects: s => Object.values(s.projects), media: s => Object.values(s.media),
-        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null || s.browsing !== null || s.watching !== null || postBusy(s),
+        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null || s.browsing !== null || s.watching !== null || postBusy(s) || dealsBusy(s),
     },
     hooks: [
         { on: 'clock.advanced', summary: 'Held sales clear as time passes.', react: (c, d: { minutes: number }) => { if (d.minutes <= 0 || !c.read.select<boolean>('media', 'busy')) return []; const to = c.read.select<string>('clock', 'at'); return [op('media.pass', { from: addMinutes(to, -d.minutes), to })]; } },
+        { on: 'item.created', summary: 'Gear just bought joins their kit.', react: (c, d: { id: string; name: string; owner: string | null }) => (c.read.select<{ kitPending: Array<{ name: string; owner: string }> }>('media', 'state').kitPending.some(k => k.name === d.name && k.owner === d.owner) ? [op('media.kitClaim', { item: d.id, name: d.name, owner: d.owner ?? '' })] : []) },
         { on: 'clock.set', summary: 'Held sales clear as time passes.', react: (c, d: { minute: number; from: number }) => (d.minute > d.from && c.read.select<boolean>('media', 'busy') ? [op('media.pass', { from: addMinutes(c.read.select<string>('clock', 'start'), d.from), to: c.read.select<string>('clock', 'at') })] : []) },
     ],
     invariants: s => [
@@ -182,6 +197,17 @@ export const media: ModuleDef<State> = {
         { name: 'filmed ahead', setup: [op('media.outlet', { name: 'Fansite' }), op('media.project', { title: 'Morning' })], ops: [op('media.bank', { outlet: 'Fansite', project: 'Morning' })], expect: 'ok' },
         { name: 'autopilot on, calls by asking', ops: [op('media.autopilot', { on: true, parts: { calls: 'ask' } })], expect: 'ok' },
         { name: 'meetups are never automatic', ops: [op('media.autopilot', { parts: { meetups: 'auto' } })], expect: 'refused' },
+        { name: 'a tea shop that sponsors creators', setup: [op('place.create', { name: 'Leaf & Cup' }, 2)], ops: [op('media.sponsor', { name: 'Leaf & Cup', place: 'Leaf & Cup', minFollowers: 100 })], expect: 'ok' },
+        { name: 'credit needs a shop', ops: [op('media.sponsor', { name: 'BrandCo', pay: 'credit' })], expect: 'refused' },
+        { name: 'nothing to forgive', setup: [op('media.sponsor', { name: 'BrandCo' })], ops: [op('media.sponsorForgive', { sponsor: 'BrandCo' })], expect: 'refused' },
+        { name: 'an offer by message', setup: [op('actor.create', { name: 'Sam' }), op('media.outlet', { name: 'Fansite' }), op('media.sponsor', { name: 'BrandCo' })], ops: [op('media.sponsorOffer', { sponsor: 'BrandCo', to: 'Sam', pay: { kind: 'cash', cents: 30000 } })], expect: 'ok' },
+        { name: 'no deal to accept', ops: [op('media.sponsorAccept', { deal: 'BrandCo' })], expect: 'not_found' },
+        { name: 'no deal to decline', ops: [op('media.sponsorDecline', { deal: 'BrandCo' })], expect: 'not_found' },
+        { name: 'no deal to haggle', ops: [op('media.sponsorCounter', { deal: 'BrandCo', cents: 50000 })], expect: 'not_found' },
+        { name: 'no deal to deliver', ops: [op('media.sponsorDeliver', { deal: 'BrandCo', project: 'Tea' })], expect: 'not_found' },
+        { name: 'a ring light on the list is gear', setup: [op('place.create', { name: 'Camera Shop' }, 2)], ops: [op('media.kitOffer', { place: 'Camera Shop', item: 'Ring light', role: 'light', grade: 6 })], expect: 'ok' },
+        { name: 'not on the list', setup: [op('place.create', { name: 'Camera Shop' }, 2)], ops: [op('media.buy', { item: 'Ring light', place: 'Camera Shop' })], expect: 'not_found' },
+        { name: 'only the engine claims gear', ops: [op('media.kitClaim', { item: 'x', name: 'Ring light', owner: 'Sam' })], expect: 'forbidden' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

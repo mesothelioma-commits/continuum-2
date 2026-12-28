@@ -1147,4 +1147,90 @@ autopilot_ = [
     ]},
 ]
 family('autopilot', ['autopilot.set'], autopilot_)
+
+SP = ['sponsors']
+SPX = ['sponsors', 'texts', 'accounts']
+def voffer(place, item, cents, kit=None, **kw):
+    ex = split(kw)
+    v = [V('prices.offer', {'place': place, 'item': item, 'cents': cents})]
+    if kit: v.append(V('media.kitOffer', {'place': place, 'item': item, **kit}))
+    return S(L('venue.offer', place=place, item=item, cents=cents, **({'kit': kit} if kit else {})), v, src='user', **ex)
+def sponsor_texts_fixed():
+    """v1's texts at the end of the sponsors scenario, with only the two reply-by dates corrected (see the step's differs)."""
+    import json, pathlib
+    fx = pathlib.Path(__file__).resolve().parents[3] / 'fixtures/parity/sponsors.json'
+    if not fx.exists(): return []
+    texts = json.loads(fx.read_text(encoding='utf-8'))['recorded'][0]['steps'][-1]['seen']['texts']
+    fix = {'GlowGear': 'Tuesday, February 10, 2026, 11:00 AM', 'Ana (Leaf & Cup)': 'Friday, February 20, 2026, 11:00 AM'}
+    out = []
+    for x in texts:
+        y = dict(x)
+        if y['at'] in ('2026-02-05T11:00:00', '2026-02-15T11:00:00') and y['from'] in fix:
+            y['text'] = y['text'].replace('Sunday, March 1, 2026, 11:00 AM', fix[y['from']])
+        out.append(y)
+    return out
+sponsors_ = [
+    {'name': 'sponsors, offers, credit and gear', 'steps': [
+        place('Home'), place('Leaf & Cup'), place('Camera Shop'), cadd('Sam', location='Home', player=True), cadd('Robin', location='Home'),
+        gx('account.add', 'money.account', name='Checking', owner='Sam', cents=20000, expect='ok'),
+        gx('account.add', 'money.account', name='Business savings', owner='Sam', cents=0, expect='ok'),
+        M('outlet.add', 'media.outlet', name='Fansite', registered=True, payoutAccount='Business savings', metrics={'followers': 2400}, expect='ok'),
+        M('fans.config', 'media.fans', outlet='Fansite', commentRate=0, dmPerSubDay=0, dmPerFollowerDay=0, expect='ok'),
+        voffer('Leaf & Cup', 'Tea tin', 1800, expect='ok'),
+        voffer('Leaf & Cup', 'Teapot (glass)', 4500, expect='ok'),
+        voffer('Camera Shop', 'Ring light', 9000, kit={'role': 'light', 'grade': 6}, expect='ok'),
+        voffer('Camera Shop', 'Lapel mic', 6000, kit={'role': 'audio', 'grade': 5}, expect='ok'),
+        M('sponsor.add', 'media.sponsor', src='model', name='Leaf & Cup', expect='refused'),
+        M('sponsor.add', 'media.sponsor', name=' ', expect='refused'),
+        M('sponsor.add', 'media.sponsor', name='Leaf & Cup', place='Nowhere', expect='refused'),
+        M('sponsor.add', 'media.sponsor', name='BrandCo', pay='credit', expect='refused'),
+        M('sponsor.add', 'media.sponsor', name='BrandCo', pay='barter', expect='refused'),
+        M('sponsor.add', 'media.sponsor', name='BrandCo', rate=[50, 10], expect='refused'),
+        M('sponsor.add', 'media.sponsor', name='BrandCo', deliver={'kind': 'song'}, expect='refused'),
+        M('sponsor.add', 'media.sponsor', name='Leaf & Cup', place='Leaf & Cup', person='Ana', category='tea shop', about='loose-leaf tea', minFollowers=1000, days=10, expect='ok', observe=SP),
+        M('sponsor.add', 'media.sponsor', name='GlowGear', rate=[20, 40], minCents=20000, maxCents=80000, deliver={'kind': 'video', 'text': 'a video using the GlowGear light'}, expect='ok', observe=SP),
+        M('sponsor.add', 'media.sponsor', name='Tiny Brand', minFollowers=50000, days=1, expect='ok', observe=SP, note='days are at least 3'),
+        M('sponsor.forgive', 'media.sponsorForgive', name=None, sponsor='GlowGear', expect='refused') if False else M('sponsor.forgive', 'media.sponsorForgive', sponsor='GlowGear', expect='refused'),
+        M('sponsor.forgive', 'media.sponsorForgive', sponsor='Nobody', expect='refused'),
+        M('sponsor.offer', 'media.sponsorOffer', src='model', sponsor='Leaf & Cup', pay={'cents': 10000}, expect='refused'),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='Nobody', pay={'cents': 10000}, expect='refused'),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='GlowGear', pay={'kind': 'credit', 'cents': 10000}, expect='refused'),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='GlowGear', pay={'cents': 0}, expect='refused'),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='GlowGear', pay={'cents': 100}, outlet='Nowhere', expect='refused'),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='GlowGear', pay={'cents': 100}, to='Nobody', expect='refused'),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='Leaf & Cup', pay={'cents': 12000}, to='Sam', who='Sam and Robin', expect='ok', observe=SPX),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='GlowGear', pay={'kind': 'cash', 'cents': 40000}, days=7, respondDays=2, text='Hey! GlowGear here. Fancy a paid video?', expect='ok', observe=SPX),
+        M('sponsor.offer', 'media.sponsorOffer', sponsor='Tiny Brand', pay={'cents': 5000}, at='2026-01-03T10:00:00', expect='ok', observe=SPX, note='arrives later'),
+        M('sponsor.accept', 'media.sponsorAccept', src='model', deal='Nothing', expect='refused'),
+        M('sponsor.counter', 'media.sponsorCounter', src='model', deal='GlowGear', cents=30000, expect='refused'),
+        M('sponsor.counter', 'media.sponsorCounter', src='model', deal='GlowGear', cents=60000, expect='ok', observe=SPX),
+        M('sponsor.counter', 'media.sponsorCounter', src='model', deal='GlowGear', cents=70000, expect='refused'),
+        M('sponsor.accept', 'media.sponsorAccept', src='model', deal='GlowGear', expect='ok', observe=SPX),
+        M('sponsor.accept', 'media.sponsorAccept', src='model', deal='GlowGear', expect='refused'),
+        M('sponsor.accept', 'media.sponsorAccept', src='model', deal='Leaf', expect='ok', observe=SPX),
+        M('sponsor.decline', 'media.sponsorDecline', src='model', deal='Leaf', expect='refused'),
+        M('kit.buy', 'media.buy', src='model', item='Teapot', place='Leaf & Cup', expect='ok', observe=SP + ['items', 'accounts'], note='store credit pays first'),
+        M('kit.buy', 'media.buy', src='model', item='Tea tin', place='Leaf & Cup', qty=3, owner='Robin', expect='ok', observe=SP + ['items', 'accounts'], note='the rest of the credit, then the account'),
+        M('kit.buy', 'media.buy', src='model', item='Tea tin', place='Leaf & Cup', qty=50, expect='refused'),
+        M('kit.buy', 'media.buy', src='model', item='Kettle', place='Leaf & Cup', expect='refused'),
+        M('kit.buy', 'media.buy', src='model', item='Ring light', expect='refused', note='not where they are'),
+        M('kit.buy', 'media.buy', src='model', item='Ring light', place='Camera Shop', account='Nowhere', expect='refused'),
+        M('kit.buy', 'media.buy', src='model', item='Ring light', place='Camera Shop', expect='ok', observe=['kit', 'items', 'accounts'], note='gear joins the kit'),
+        M('kit.buy', 'media.buy', src='model', item='Ring light', place='Camera Shop', account='Business savings', expect='refused', note='not enough there'),
+        M('project.add', 'media.project', src='model', title='Glow Review', participants=['Sam'], expect='ok'),
+        M('sponsor.deliver', 'media.sponsorDeliver', src='model', deal='GlowGear', project='Glow Review', expect='refused', note='not posted yet'),
+        M('project.release', 'media.release', src='model', project='Glow Review', outlet='Fansite', expect='ok'),
+        M('sponsor.deliver', 'media.sponsorDeliver', src='model', deal='GlowGear', project='Nothing', expect='refused'),
+        M('sponsor.deliver', 'media.sponsorDeliver', src='model', deal='GlowGear', project='Glow Review', expect='ok', observe=SPX + PR2, note='cash paid through the income split'),
+        M('sponsor.decline', 'media.sponsorDecline', src='model', deal='GlowGear', expect='refused'),
+        adv(60 * 24 * 2 + 120, expect='ok', observe=SPX, note='the later offer arrives'),
+        M('sponsor.decline', 'media.sponsorDecline', src='model', deal='Tiny', expect='ok', observe=SP),
+        adv(60 * 24 * 12, expect='ok', observe=SPX, note='nudges, then the tea deal lapses: credit cancelled, burned'),
+        M('sponsor.forgive', 'media.sponsorForgive', sponsor='Leaf & Cup', expect='ok', observe=SP),
+        adv(60 * 24 * 40, expect='ok', observe=SPX, note='offers of their own as the channel clears their bar',
+            differs='an offer a sponsor makes on its own says the real reply-by date (five days after it arrives at 11:00); v1 wrote the message before moving the offer to 11:00, so it named a later date than the real one',
+            v2expect='ok', v2seen={'texts': sponsor_texts_fixed()}),
+    ]},
+]
+family('sponsors', ['sponsor.add', 'sponsor.forgive', 'sponsor.offer', 'sponsor.accept', 'sponsor.decline', 'sponsor.counter', 'sponsor.deliver', 'kit.buy'], sponsors_)
 print('ok people')
