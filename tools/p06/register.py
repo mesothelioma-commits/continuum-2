@@ -349,7 +349,7 @@ REDESIGNED = {
     'request.deliver': 'a meetup is paid in person through money.credit (shared out by the income split, as v1); the to-dos and plans for the work close through story.update and schedule.update',
     'ad.run': 'an ad is paid by a money.post proposal from the paying account; the balance is checked first, as v1 did',
     'outlet.payout': 'a payout lands through money 1.1.0 (money.credit), shared out at once by an income split as in v1',
-    'goal.set': 'the planner that acts on an auto goal off-screen (decide, runGoals) is a follow-up; ids are the engine\'s',
+    'goal.set': 'the planner that acts on an auto goal off-screen (decide, runGoals) is in goal 1.1.0 (P09.2), at fixed times of the story day; ids are the engine\'s',
     'macro': 'all or nothing: one refused operation refuses the happening (v1 applied what it could); the campaign\'s happenings are v2 operations',
     'rule.set': 'with the rule pass rules.run, one rule at a time, run by the engine after each turn (P07); a rule whose operations are refused is logged by rules.failed',
     'task.do': 'a habit it names is counted by the habit module from skill.tried; gear worn by miles or days by a job is not worn (follow-up)',

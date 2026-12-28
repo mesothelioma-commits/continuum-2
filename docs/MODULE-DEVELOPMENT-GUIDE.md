@@ -169,3 +169,9 @@ Every legacy operation family has a differential fixture (50 families, 263 of 26
 - hours 1.1.0: closures (`hours.close`, `hours.reopen`; `hours.closures` for the city). `hours.status` already honours them, so a module that reads the status needs no change. `hours.openAt` answers only open or not.
 - resident 1.1.0: `resident.homes` moves many people at once; `crowd` counts nobody twice; `routineAt`.
 - city 1.1.0: the city's weekly life (`city.week`, by the engine). Checked against the legacy engine as parity family `citylife`, which runs the P09 bundle (`"bundle": "P09"`).
+
+## As built (P09.2)
+
+- goal 1.1.0: people act on goals marked `auto` (`goal.decide`, by the engine at midnight, 6, noon and 6 PM of the story day), ask others (`goal.ask`), answer (`goal.answer`; `goal.consider` for people the engine plays) and untangle appointments that clash (`goal.move`). A goal's needs also take `takes` (things to fetch at the place) and `knows` (facts they must know).
+- `planning.ts` is a helper (not a module): `options` is the legacy planner exactly (parity family `goalplans`); `freeTime`, `takenAt`, `lacks` and `conflicts` answer for one person from their own calendar. Another module that wants to know whether someone is busy reads goal's `asks` and `goals`, or asks the application to use the helper with a reader.
+- When you act on something the queue brought up, use the time it was due (`d.at`), never the clock: in one long move the clock already shows the end. Money as it stood then is the balance less the ledger lines after it. Do not choose by id: ids differ between runs of the same story; sort by names.

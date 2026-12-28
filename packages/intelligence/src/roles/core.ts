@@ -130,6 +130,9 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             read++;
             const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload: o.payload }, quote: o.quote, beat };
             if (o.status !== 'done') { dropped.push(`${o.kind}: ${o.status}, not done`); continue; }
+            // An answer for the player's character counts only in the player's own words; anyone else's is named (goal.answer who).
+            const spoken = (o.payload['who'] ?? i.playerName) as unknown, own = i.playerName && typeof spoken === 'string' && [i.playerName, i.playerName.split(' ')[0]!, i.people.find(p => p.name === i.playerName)?.id].some(x => x?.toLowerCase() === spoken.trim().toLowerCase());
+            if (o.kind === 'goal.answer' && (own || !o.payload['who']) && !quotes(i.player, o.quote)) { findings.push(heldFinding(c, 'Only you answer for your character: the message did not say this.')); continue; }
             const why = notShown(c.op, o.quote, both, i.things, i.people);
             if (why) { findings.push(heldFinding(c, why)); continue; }
             const minutes = o.kind === 'clock.advance' ? Number(o.payload['minutes']) : 0;

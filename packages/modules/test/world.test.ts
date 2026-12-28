@@ -3,24 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
-import { changeBundle, defineCatalog, emptyState, plan, runtime, type Bundle, type Catalog, type ModuleDef, type ModuleEvent, type Operation, type Role, type World } from '@cn2/core';
+import { defineCatalog, type ModuleDef, type Operation } from '@cn2/core';
 import { CATALOG, QUEUE_RUN_MAX, promptSections } from '../src/index.ts';
+import { DAY, W, inSteps, op, past } from './story.ts';
 
-const op = (kind: string, payload: unknown = {}, schema = 1): Operation => ({ kind, schema, payload });
-const newest = (cat: Catalog): Bundle => [...new Set(cat.modules.map(m => m.id))].map(id => ({ id, version: cat.versions(id).at(-1)! }));
-class W {
-    cat: Catalog; bundle: Bundle; world: World; n = 0; events: ModuleEvent[] = [];
-    constructor(cat = CATALOG) { this.cat = cat; this.bundle = newest(cat); this.world = changeBundle(cat, emptyState(cat).world, {}, cat.base, this.bundle).world; }
-    try(ops: Operation[], role: Role = 'owner') { const r = plan(this.cat, this.bundle, this.world, { ops, role, actorId: null, newId: () => `x${++this.n}` }); if (r.ok) { this.world = r.world; this.events.push(...r.events); } return r; }
-    do(...ops: Operation[]) { for (const o of ops) { const r = this.try([o]); if (!r.ok) throw new Error(`${o.kind}: ${r.errors.map(e => e.message).join('; ')}`); } return this; }
-    sys(...ops: Operation[]) { for (const o of ops) { const r = this.try([o], 'system'); if (!r.ok) throw new Error(`${o.kind}: ${r.errors.map(e => e.message).join('; ')}`); } return this; }
-    ask<T>(m: string, s: string, ...a: unknown[]): T { return runtime(this.cat, this.bundle).active.get(m)!.def.selectors[s]!(this.world[m], ...a) as T; }
-    due() { return this.events.filter(e => e.type === 'queue.due').map(e => { const d = e.data as { key: string; at: string }; return `${d.key} ${d.at.slice(5, 16)}`; }); }
-    id(name: string) { return [...this.ask<Array<{ id: string; name: string }>>('actor', 'all'), ...this.ask<Array<{ id: string; name: string }>>('resident', 'all')].find(x => x.name === name)!.id; }
-}
-const past = (minutes: number) => op('clock.advance', { minutes });
-const inSteps = (total: number, step: number) => Array.from({ length: Math.ceil(total / step) }, (_, i) => past(Math.min(step, total - i * step)));
-const DAY = 1440;
 
 // ---- the queue ----
 const errands = [

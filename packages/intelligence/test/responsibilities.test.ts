@@ -213,3 +213,23 @@ test('LLM-005: a fan\'s message in new words keeps every amount exactly', async 
     assert.deepEqual(Object.keys(JSON.parse(p.note.text)), ['n1']);
     assert.equal(dropped.length, 2);
 });
+
+test('P09.2 the NPC Director may have someone ask, never have the other answer; the player\'s answer counts only in the player\'s own words', async () => {
+    const asked = (message: string, reply: string, late = false) => {
+        const s = household();
+        s.do([op('goal.set', { who: 'Jo Park', title: 'row to the island', needs: { with: ['Sam Reed'] } }), op('clock.advance', { minutes: 300 }), ...(late ? [] : [op('goal.ask', { goal: 'row to the island', at: '2026-05-05T10:00' })])]);
+        return sceneOf(s, message, { lines: [['player', message], ['reply', reply]] });
+    };
+    const act = (ask: object) => json({ acts: [], ask });
+    const world = asked('I wait.', 'Robin nods.', true), at = `${String(world.frame.now).slice(0, 4)}-12-30T10:00`;
+    assert.deepEqual((await work('npc', act({ goal: 'row to the island', when: at }), world)).ops, ['goal.ask']);
+    assert.deepEqual((await work('npc', act({ goal: 'repair the roof', when: at }), world)).ops, [], 'not an aim of theirs');
+    const track = (quote: string, payload: object = { from: 'Jo Park', answer: 'yes' }) => json({ ops: [{ kind: 'goal.answer', payload, quote, status: 'done' }] });
+    const run = async (quote: string, payload?: object) => { const { d } = await turn({ narrate: { text: 'Jo waves from the pier. Sam says yes, gladly.' }, extract: track(quote, payload) }, asked('Tell Jo yes, I will come.', 'Robin nods.')); return told(d); };
+    const own = await run('Tell Jo yes, I will come'), put = await run('Sam says yes, gladly'), named = await run('Sam says yes, gladly', { who: 'Sam', answer: 'yes' });
+    assert.ok(own.candidates.some(c => c.op.kind === 'goal.answer'), 'the player said so');
+    for (const d of [put, named]) {
+        assert.ok(!d.candidates.some(c => c.op.kind === 'goal.answer'), 'the reply said it for them');
+        assert.ok(d.findings.some(f => /Only you answer/.test(f.why)));
+    }
+});

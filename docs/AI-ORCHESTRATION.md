@@ -62,3 +62,5 @@ The fan page's autopilot needs no model to plan: it runs with the engine's passe
 **The fourteen responsibilities** each have an input, an output, a failure and an evaluation case in `packages/intelligence/test/responsibilities.test.ts`, whose list is read from the table above.
 
 **Example** — A simple greeting may need narrative, extraction and quality review. A disputed vehicle handoff with hidden witnesses may require separate actor reasoning, knowledge checks, adjudication, perspective-specific narration and an additional continuity pass. Never combine prompts if that exposes private facts.
+
+**As built (P09.2)** — The NPC Director may also have someone ask others for a time (`goal.ask`), for an aim of theirs that needs them; the goal module checks that they are free and have not asked already. What the other says is never the Director's: people the engine plays answer from their own calendar and feelings without a model, and an answer for the player's character is taken from a turn only when its quote stands in the player's own message; anything else goes to Review.

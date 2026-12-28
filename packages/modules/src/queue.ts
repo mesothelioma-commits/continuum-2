@@ -65,7 +65,8 @@ function comingUp(s: State, to: string): { due: Task[]; lapsed: Ended[]; more: b
 export const queue: ModuleDef<State> = {
     id: 'queue', version: '1.0.0', engine: '^1.0.0',
     summary: 'What is due in the world and when: each thing comes up once, in order, when the clock reaches it, and whoever asked for it acts on it.',
-    requires: { clock: '^2.0.0' },
+    // Read by nothing here: declared so that what time itself does to money and the city comes before whatever is due.
+    requires: { clock: '^2.0.0' }, optional: { money: '^1.0.0', city: '^1.0.0' },
     state: State, initial: { waiting: {}, ended: [], seq: 0, through: null },
     commands: {
         'queue.add': {

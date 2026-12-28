@@ -178,10 +178,10 @@ export const WORLD: Role<BackInput, z.infer<typeof WorldAnswer>, Value> = {
     },
 };
 
-const NpcAnswer = z.object({ acts: z.array(z.object({ what: Str(160), minutes: z.number().int().min(5).max(720), where: Str(120).nullish(), goal: Str(200).nullish(), private: z.boolean().default(false), visible: z.array(Str(80)).max(3).default([]) })).max(2), nothing: Str(200).default('') });
+const NpcAnswer = z.object({ acts: z.array(z.object({ what: Str(160), minutes: z.number().int().min(5).max(720), where: Str(120).nullish(), goal: Str(200).nullish(), private: z.boolean().default(false), visible: z.array(Str(80)).max(3).default([]) })).max(2), ask: z.object({ goal: Str(200), when: Str(40) }).nullish(), nothing: Str(200).default('') });
 export const NPC: Role<BackInput, z.infer<typeof NpcAnswer>, Value> = {
     ...base, id: 'npc', title: 'NPC Director', view: 'actor', maxOutput: 600,
-    prompt: i => ask(`Decide what ${i.scene.frame.names[i.who ?? ''] ?? 'this person'} did while away from the scene, from what they alone know, want and usually do. It must fit the time that passed and their means. Doing nothing of note is a fine answer. Nothing that needs the player, and nothing that settles the story behind their back.`, '{"acts":[{"what":"went to the market","minutes":60,"where":"a place from the view or null","goal":"which aim it serves or null","private":false,"visible":["what anyone can see afterwards"]}],"nothing":""}', i),
+    prompt: i => ask(`Decide what ${i.scene.frame.names[i.who ?? ''] ?? 'this person'} did while away from the scene, from what they alone know, want and usually do. It must fit the time that passed and their means. Doing nothing of note is a fine answer. Nothing that needs the player, and nothing that settles the story behind their back. If one of their aims needs someone else, they may ask them for a time to come (ask); what the answer is, is not theirs to say.`, '{"acts":[{"what":"went to the market","minutes":60,"where":"a place from the view or null","goal":"which aim it serves or null","private":false,"visible":["what anyone can see afterwards"]}],"ask":{"goal":"the aim, or leave ask null","when":"YYYY-MM-DDTHH:MM"},"nothing":""}', i),
     answer: NpcAnswer,
     check: (a, i) => {
         const dropped: string[] = [], ops: Operation[] = [], s = i.scene, who = i.who!, now = Date.parse(`${s.frame.now}Z`);
@@ -196,6 +196,12 @@ export const NPC: Role<BackInput, z.infer<typeof NpcAnswer>, Value> = {
             const goal = x.goal ? Object.values(g.goals as Record<string, Any>).find(y => y.who === who && (y.id === x.goal || y.title.toLowerCase() === x.goal!.toLowerCase())) : undefined;
             ops.push(op('goal.offscreen', { who, from: stamp(t), to: stamp(end), what: x.what, ...(x.where ? { where: x.where } : {}), ...(x.visible.length ? { visible: x.visible } : {}), ...(x.private ? { private: true } : {}), ...(goal ? { goal: goal.id } : {}) }));
             t = end;
+        }
+        // Asking is theirs to start, never to answer: the goal module checks that they are free then and have not asked already.
+        if (a.ask) {
+            const mine = Object.values(g.goals as Record<string, Any>).find(y => y.who === who && y.status === 'open' && (y.id === a.ask!.goal || y.title.toLowerCase() === a.ask!.goal.toLowerCase()));
+            if (!mine?.needs?.with?.length) dropped.push(`asking about "${a.ask.goal}": ${mine ? 'it needs nobody else' : 'not an aim of theirs'}`);
+            else ops.push(op('goal.ask', { goal: mine.id, by: who, at: a.ask.when }));
         }
         return { value: { ...NOTHING, ops }, dropped };
     },

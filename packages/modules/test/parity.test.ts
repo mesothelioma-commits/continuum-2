@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { changeBundle, plan, reduceEvent, runtime, type Bundle, type ModuleEvent, type Operation, type Role, type World } from '@cn2/core';
-import { CATALOG, expectedMl, markWet, space, when, willingness } from '../src/index.ts';
+import { CATALOG, goalConflicts, goalOptions, expectedMl, markWet, space, when, willingness } from '../src/index.ts';
 
 const ROOT = new URL('../../../', import.meta.url);
 export const P06_BUNDLE: Bundle = [
@@ -30,7 +30,7 @@ export const P06_BUNDLE: Bundle = [
 export const P07_BUNDLE: Bundle = [...P06_BUNDLE.map(b => (b.id === 'knowledge' || b.id === 'memory' ? { ...b, version: '1.1.0' } : b)), { id: 'senses', version: '1.0.0' }];
 
 /** P09 families: the living world's module versions. */
-const P09_VERSIONS: Record<string, string> = { resident: '1.1.0', city: '1.1.0', hours: '1.1.0' };
+const P09_VERSIONS: Record<string, string> = { resident: '1.1.0', city: '1.1.0', hours: '1.1.0', goal: '1.1.0' };
 export const P09_BUNDLE: Bundle = [...P06_BUNDLE.map(b => (P09_VERSIONS[b.id] ? { ...b, version: P09_VERSIONS[b.id]! } : b)), { id: 'queue', version: '1.0.0' }, { id: 'tier', version: '1.0.0' }];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -398,7 +398,10 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         const places = r.select<Array<{ id: string; name: string }>>('place', 'all');
         out['answers'] = asks.map(q => {
             const who = find(actors, q['who'] ?? '');
-            const answer = q['q'] === 'reach' ? space.canReach(r, who, find(items, q['item']!)).answer
+            const goals = q['q'] === 'plan' || q['q'] === 'clashes' ? r.select<Array<{ id: string; title: string; who: string }>>('goal', 'goals') : [];
+            const answer = q['q'] === 'plan' ? goalOptions(r as never, goals.find(g => g.title === q['goal'])!.id, q['from']!, q['to']!).map(o => ({ ...o, ask: o.ask.map(aname), place: pname(o.place) }))
+                : q['q'] === 'clashes' ? goalConflicts(r as never).map(x => x.why).sort()
+                : q['q'] === 'reach' ? space.canReach(r, who, find(items, q['item']!)).answer
                 : q['q'] === 'see' ? space.canSee(r, who, find(actors, q['target']!) || find(items, q['target']!)).answer
                     : q['q'] === 'hear' ? space.canHear(r, who, find(actors, q['other']!)).answer
                         : q['q'] === 'go' ? space.canTraverse(r, who, find(places, q['to']!)).answer

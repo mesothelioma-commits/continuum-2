@@ -38,6 +38,7 @@ const body = await load('src/state/body.js');
 const fluids = await load('src/state/fluids.js');
 const bedjs = await load('src/state/bed.js');
 const stances = await load('src/state/stances.js');
+const goals = await load('src/state/goals.js');
 const { dealStatus, OPS: LEGACY_OPS } = await load('src/state/ops.js');
 const { runRules } = await load('src/rules.js');
 const encounters = await load('src/state/encounters.js');
@@ -326,6 +327,9 @@ const ASK = {
     seats: (s, q) => space.availableSeats(s, idOf(s.places, q.place)).free,
     light: (s, q) => physical.lightAt(s, idOf(s.places, q.place)),
     expected: (s, q) => fluids.expectedMl(s, idOf(s.characters, q.who), q.kind),
+    // P09.2: what someone could do about a goal in a window, and where goals get in each other's way.
+    plan: (s, q) => goals.planOptions(s, Object.values(s.goals).find(g => g.title === q.goal).id, q.from, q.to).map(o => ({ ...o, ask: o.ask.map(id => s.characters[id].name), place: o.place ? s.places[o.place].name : null })),
+    clashes: s => goals.goalConflicts(s).map(x => x.why).sort(),
     willing: (s, q) => (({ answer, score }) => ({ answer, score }))(stances.willingness(s, idOf(s.characters, q.who), idOf(s.characters, q.by), q.what, { how: q.how })),
 };
 

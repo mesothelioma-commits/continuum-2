@@ -12,7 +12,7 @@ import { notes } from './notes.ts';
 import { game } from './game.ts';
 import { resident, resident110 } from './resident.ts';
 import { trait } from './trait.ts';
-import { goal } from './goal.ts';
+import { goal, goal110 } from './goal.ts';
 import { profile } from './profile.ts';
 import { story } from './story.ts';
 import { city, city110 } from './city.ts';
@@ -62,7 +62,7 @@ import { consent, consent110 } from './consent.ts';
 import { willingness } from './willing.ts';
 import { op } from './shared.ts';
 
-export { queue, tier, resident110, city110, hours110, resident, trait, goal, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
+export { queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
 export * as when from './when.ts';
 export { DETAIL as TIER_DETAIL, GRACE as TIER_GRACE, TIERS, type Tier } from './tier.ts';
 export { DOMAINS as QUEUE_DOMAINS, RUN_MAX as QUEUE_RUN_MAX } from './queue.ts';
@@ -89,7 +89,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [
@@ -115,3 +115,4 @@ export function worldView(state: State): WorldView {
     const places = (sel<Array<{ id: string; name: string; kind?: string }>>('place', 'all') ?? []).map(p => ({ id: p.id, name: p.name, ...(p.kind ? { kind: p.kind } : {}) }));
     return { minute: sel<number>('clock', 'now'), entities: [...actors, ...items], places };
 }
+export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';

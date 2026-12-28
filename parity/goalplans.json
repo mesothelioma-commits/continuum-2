@@ -1,0 +1,1318 @@
+{
+  "family": "goalplans",
+  "ops": [
+    "goal.set",
+    "offscreen.add",
+    "clock.advance"
+  ],
+  "bundle": "P09",
+  "scenarios": [
+    {
+      "name": "what someone could do in a stretch of time, and what stops them",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Town"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Town"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "House",
+            "parent": "Town",
+            "kind": "house"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "House",
+                "parent": "Town",
+                "sort": "house"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Attic",
+            "parent": "House"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Attic",
+                "parent": "House"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Kitchen",
+            "parent": "House"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Kitchen",
+                "parent": "House"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Market",
+            "parent": "Town"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Market",
+                "parent": "Town"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Far Harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Far Harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Attic",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Attic"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Kitchen"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Kitchen"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ari",
+            "location": "Market"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ari"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Ari",
+                "to": "Market"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.set",
+            "place": "Market",
+            "hours": "mon-sat 09:00–17:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "hours.set",
+              "schema": 1,
+              "payload": {
+                "place": "Market",
+                "hours": "mon-sat 09:00–17:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Robin checking",
+            "owner": "Robin",
+            "cents": 3000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Robin checking",
+                "owner": "Robin",
+                "cents": 3000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "red kite",
+            "carriedBy": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "red kite",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Robin"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "ladder",
+            "at": "Attic"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "ladder",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Attic"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "tidy the attic",
+            "needs": {
+              "place": "Attic",
+              "minutes": 30
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "tidy the attic",
+                "needs": {
+                  "place": "Attic",
+                  "minutes": 30
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the same house: no travel",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "tidy the attic",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "buy plums",
+            "needs": {
+              "place": "Market",
+              "cents": 1200,
+              "buys": [
+                "basket of plums"
+              ],
+              "visible": [
+                "purple fingers"
+              ],
+              "private": true
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "buy plums",
+                "needs": {
+                  "place": "Market",
+                  "cents": 1200,
+                  "buys": [
+                    "basket of plums"
+                  ],
+                  "visible": [
+                    "purple fingers"
+                  ],
+                  "private": true
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "across town",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "buy plums",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the market is shut",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "buy plums",
+              "from": "2026-01-02T17:00:00",
+              "to": "2026-01-02T23:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no time",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "buy plums",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T10:45:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "see the harbour",
+            "needs": {
+              "place": "Far Harbour"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "see the harbour",
+                "needs": {
+                  "place": "Far Harbour"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing joins them: two hours",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "see the harbour",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "buy a boat",
+            "needs": {
+              "cents": 900000
+            },
+            "alternatives": [
+              {
+                "title": "hire a boat",
+                "needs": {
+                  "cents": 2500,
+                  "minutes": 180
+                }
+              },
+              {
+                "title": "borrow one",
+                "needs": {
+                  "with": [
+                    "Ari"
+                  ]
+                }
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "buy a boat",
+                "needs": {
+                  "cents": 900000
+                },
+                "alternatives": [
+                  {
+                    "title": "hire a boat",
+                    "needs": {
+                      "cents": 2500,
+                      "minutes": 180
+                    }
+                  },
+                  {
+                    "title": "borrow one",
+                    "needs": {
+                      "with": [
+                        "Ari"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "and the alternatives",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "buy a boat",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "fly the kite",
+            "needs": {
+              "items": [
+                "red kite",
+                "ladder"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "fly the kite",
+                "needs": {
+                  "items": [
+                    "red kite",
+                    "ladder"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "one thing is theirs, one is not",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "fly the kite",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "dine",
+            "needs": {
+              "with": [
+                "Ari",
+                "Sam"
+              ],
+              "minutes": 90
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "dine",
+                "needs": {
+                  "with": [
+                    "Ari",
+                    "Sam"
+                  ],
+                  "minutes": 90
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "one can be asked, the player decides for themselves",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "dine",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Sam",
+            "title": "nap"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "title": "nap"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "never for the player",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "nap",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "the dentist",
+            "kind": "appointment",
+            "at": "2026-01-02T11:00",
+            "needs": {
+              "minutes": 45
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "the dentist",
+                "kind": "appointment",
+                "at": "2026-01-02T11:00",
+                "needs": {
+                  "minutes": 45
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "offscreen.add",
+            "who": "Robin",
+            "from": "2026-01-02T10:15",
+            "to": "2026-01-02T10:45",
+            "what": "swept the yard"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.offscreen",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "2026-01-02T10:15",
+                "to": "2026-01-02T10:45",
+                "what": "swept the yard"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "fitted in between",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "tidy the attic",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "at its own time",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "the dentist",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "it does not fit",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "the dentist",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T11:20:00"
+            }
+          ]
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "the bank",
+            "kind": "appointment",
+            "at": "2026-01-02T11:30"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "the bank",
+                "kind": "appointment",
+                "at": "2026-01-02T11:30"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two at once",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "plan",
+              "goal": "the bank",
+              "from": "2026-01-02T10:00:00",
+              "to": "2026-01-02T16:00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "where goals get in each other's way",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ari"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ari"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Jo"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Jo"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "van"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "van"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "red kite"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "red kite"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "move house",
+            "needs": {
+              "items": [
+                "van"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "move house",
+                "needs": {
+                  "items": [
+                    "van"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Jo",
+            "title": "fetch the piano",
+            "needs": {
+              "items": [
+                "van",
+                "red kite"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "title": "fetch the piano",
+                "needs": {
+                  "items": [
+                    "van",
+                    "red kite"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Sam",
+            "title": "drive about",
+            "needs": {
+              "items": [
+                "van"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "title": "drive about",
+                "needs": {
+                  "items": [
+                    "van"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Ari",
+            "title": "the choir",
+            "kind": "appointment",
+            "at": "2026-01-02T18:00",
+            "needs": {
+              "minutes": 120
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "title": "the choir",
+                "kind": "appointment",
+                "at": "2026-01-02T18:00",
+                "needs": {
+                  "minutes": 120
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Robin",
+            "title": "supper",
+            "kind": "appointment",
+            "at": "2026-01-02T19:00",
+            "needs": {
+              "with": [
+                "Ari"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "title": "supper",
+                "kind": "appointment",
+                "at": "2026-01-02T19:00",
+                "needs": {
+                  "with": [
+                    "Ari"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "goal.set",
+            "who": "Jo",
+            "title": "cards",
+            "kind": "appointment",
+            "at": "2026-01-03T19:00",
+            "needs": {
+              "with": [
+                "Ari",
+                "Sam"
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "goal.set",
+              "schema": 1,
+              "payload": {
+                "who": "Jo",
+                "title": "cards",
+                "kind": "appointment",
+                "at": "2026-01-03T19:00",
+                "needs": {
+                  "with": [
+                    "Ari",
+                    "Sam"
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "ask": [
+            {
+              "q": "clashes"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -329,6 +329,13 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
         if (!has('goal')) return;
         const open = r.select<Any[]>('goal', 'goals').filter(g => g.status === 'open' && here.has(g.who) && g.who !== player).sort((a, b) => b.priority - a.priority);
         for (const g of open) line(`goal:${g.id}`, `${first(g.who)} wants to ${g.title}${g.motive ? `, because ${g.motive}` : ''}${g.deadline ? `, by ${longText(g.deadline)}` : ''}.`, [g.who]);
+        // What was agreed or asked is known to those it concerns (goal 1.1.0).
+        const all = new Map(r.select<Any[]>('goal', 'goals').map(g => [g.id, g])), doing = (g: Any, alt?: number) => (alt ? g.alternatives?.[alt - 1]?.title : g.doing) ?? g.title;
+        for (const g of all.values()) if (g.status === 'open' && g.kind === 'appointment' && g.at && g.agreed?.length) {
+            const who = [g.who, ...g.agreed];
+            if (who.some(x => here.has(x))) line(`agreed:${g.id}`, `${who.map(first).join(' and ')} have agreed: ${doing(g)}, ${longText(g.at)}.`, who);
+        }
+        for (const a of (w['goal'].asks ? r.select<Any[]>('goal', 'asks') : [])) if (a.status === 'open' && all.has(a.goal) && (here.has(a.who) || here.has(a.to))) line(`ask:${a.id}`, `${first(a.who)} has asked ${first(a.to)}${a.kind === 'move' ? ' to move what they had planned' : ''}: ${doing(all.get(a.goal), a.alt)}, ${longText(a.at)}. No answer yet${a.to === player ? `; only ${first(a.to)} can give it` : ''}.`, [a.who, a.to]);
         for (const a of r.select<Any[]>('goal', 'away').slice(-12)) if (here.has(a.who) && ago(a.to) < 2880) {
             line(`away:${a.id}`, `${first(a.who)} ${a.what} (${clockText(a.from)} to ${clockText(a.to)}).`, a.knownBy.length ? a.knownBy : [a.who]);
             if (a.visible.length) line(`away-shows:${a.id}`, `It shows on ${first(a.who)}: ${a.visible.join(', ')}.`);

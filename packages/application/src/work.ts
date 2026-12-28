@@ -19,7 +19,7 @@ export const MAY: Readonly<Record<Background, Readonly<{ as: Role; kinds: readon
     memory: { as: 'model', kinds: ['memory.add'] },
     relate: { as: 'model', kinds: ['relation.add', 'trait.evidence'] },
     world: { as: 'model', kinds: ['city.event', 'city.news'] },
-    npc: { as: 'system', kinds: ['goal.offscreen'] },
+    npc: { as: 'system', kinds: ['goal.offscreen', 'goal.ask'] },
     people: { as: 'system', kinds: ['profile.npc', 'profile.npcTried'] },
     persona: { as: 'system', kinds: ['profile.persona', 'profile.personaTried'] },
     autopilot: { as: 'system', kinds: ['media.commentUpdate', 'media.reply', 'media.autopilot'] },
