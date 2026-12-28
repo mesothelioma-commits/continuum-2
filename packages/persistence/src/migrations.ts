@@ -161,4 +161,19 @@ CREATE TABLE model_calls (
 CREATE INDEX model_calls_day ON model_calls(day, story_id);
 CREATE INDEX model_calls_story ON model_calls(story_id, started_at);
 ` },
+    {
+        // P08.3: what a person should look at (proposals held back, contradictions, replies not read), each turn's account of
+        // itself (kept 30 days), what the owner chose for a story's AI, and why a turn stopped.
+        id: 8, name: 'reviews, traces and story AI settings', sql: `
+ALTER TABLE attempts ADD COLUMN message TEXT;
+CREATE TABLE reviews (
+  id TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, branch_id TEXT NOT NULL REFERENCES branches(id) ON DELETE CASCADE,
+  occurrence TEXT, revision TEXT, kind TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('open', 'applied', 'dismissed', 'settled')),
+  body TEXT NOT NULL, created_at TEXT NOT NULL, closed_at TEXT) STRICT;
+CREATE INDEX reviews_story ON reviews(story_id, status, created_at);
+CREATE TABLE traces (
+  key TEXT NOT NULL, story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, body TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (story_id, key)) STRICT;
+CREATE INDEX traces_created ON traces(created_at);
+CREATE TABLE story_settings (story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, body TEXT NOT NULL) STRICT;
+` },
 ];

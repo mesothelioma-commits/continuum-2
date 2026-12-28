@@ -8,7 +8,8 @@ import type { z } from 'zod';
 import { readObject } from './text.ts';
 
 export type RoleId = 'narrate' | 'intent' | 'extract' | 'review' | 'character' | 'memory' | 'world' | 'npc' | 'relate' | 'edit' | 'scene' | 'campaign' | 'simulate' | 'summary';
-export type Checked<O> = Readonly<{ value: O; dropped: readonly string[] }>;
+/** `unreadable`: well-formed, but nothing in it is an answer to what was asked: a failure, never "nothing" (LLM-001). */
+export type Checked<O> = Readonly<{ value: O; dropped: readonly string[]; unreadable?: boolean }>;
 export type Role<I, A, O> = Readonly<{
     id: RoleId;
     title: string;
@@ -25,7 +26,7 @@ export type Role<I, A, O> = Readonly<{
     /** What stands when there is no usable answer. */
     fallback: (input: I, why: string) => O;
 }>;
-export type Outcome<O> = Readonly<{ ok: boolean; value: O; step: Step; ambiguous: boolean; retry: boolean }>;
+export type Outcome<O> = Readonly<{ ok: boolean; value: O; step: Step; ambiguous: boolean; retry: boolean; /** The owner's limit or pause refused it before anything was sent. */ waits: boolean }>;
 /** What every role needs: the models, the installed modules, and how often a draft may be corrected (two unless said). */
 export type DirectorDeps = Readonly<{ models: Models; catalog: Catalog; correctionCycles?: number }>;
 export type Meta = Readonly<{ storyId: string; attemptId: string | null }>;
@@ -33,8 +34,8 @@ export type Meta = Readonly<{ storyId: string; attemptId: string | null }>;
 const WHY: Readonly<Record<string, string>> = { length: 'the answer was cut off', filter: 'the provider withheld the answer', incomplete: 'the answer stopped early', cancelled: 'stopped', error: 'the call failed' };
 
 export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, input: I, meta: Meta, signal: AbortSignal, onText?: (piece: string) => void): Promise<Outcome<O>> {
-    const fail = (why: string, receipt: Step['receipt'], more: { ambiguous?: boolean; retry?: boolean } = {}): Outcome<O> =>
-        ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, step: { role: role.id, ok: false, why, dropped: [], receipt } });
+    const fail = (why: string, receipt: Step['receipt'], more: { ambiguous?: boolean; retry?: boolean; waits?: boolean } = {}): Outcome<O> =>
+        ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { role: role.id, ok: false, why, dropped: [], receipt } });
     if (!models.ready(role.id)) return fail('no model is set up for this', null);
     const messages = role.prompt(input);
     const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput: role.maxOutput, storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
@@ -43,14 +44,15 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs, usage: r.usage, costMicros: r.costMicros };
     if (!isComplete(a)) {
         const late = limit.aborted && !signal.aborted;
-        return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: r.error?.ambiguous ?? late, retry: !signal.aborted && (r.error ? r.error.retryable : true) });
+        return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: r.error?.ambiguous ?? late, retry: !signal.aborted && (r.error ? r.error.retryable : true), waits: r.error?.kind === 'limit' || r.error?.kind === 'paused' });
     }
     if (!role.answer) {
         const c = role.check(a.text as A, input);
-        return { ok: true, value: c.value, ambiguous: false, retry: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
+        return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
     }
     const obj = readObject(a.text), parsed = obj === null ? null : role.answer.safeParse(obj);
     if (!parsed?.success) return fail('the answer could not be read', receipt, { retry: true });
     const c = role.check(parsed.data, input);
-    return { ok: true, value: c.value, ambiguous: false, retry: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
+    if (c.unreadable) return fail('nothing in the answer could be used', receipt, { retry: true });
+    return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
 }

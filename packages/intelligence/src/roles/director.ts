@@ -92,6 +92,8 @@ export function director(d: DirectorDeps): Director {
             notes.push('written again: the first draft told something private');
         }
 
+        const written = text;
+
         // 4. Read, check and edit the same text at once; a changed text is read and checked again.
         const evidence = evidenceOf(scene.sections, store, scene.frame.player, scene.frame.present);
         const reviewRoom = (d.models.room('review') ?? SMALL).contextTokens;
@@ -127,7 +129,7 @@ export function director(d: DirectorDeps): Director {
         const tracked = !scene.settings.track || !!read?.ok;
         if (seen && !seen.ok) notes.push(`not checked: ${seen.step.why}`);
         if (!tracked) findings.push({ kind: 'untracked', why: read ? `The reply was saved, but reading it for changes failed: ${read.step.why}.` : 'No model is set up to read replies for changes.', quote: '', ops: [], cites: [] });
-        return { kind: 'reply', text, candidates, tracked, findings, trace: trace() };
+        return { kind: 'reply', text, draft: written, candidates, tracked, retry: !!read && read.retry && !read.ambiguous, findings, trace: trace() };
     }
 
     async function track(scene: Scene, reply: string, signal: AbortSignal): Promise<Tracking> {

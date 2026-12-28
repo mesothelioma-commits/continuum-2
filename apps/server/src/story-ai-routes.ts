@@ -1,0 +1,116 @@
+// A story's AI from the outside (P08.3): stop a reply, keep a stopped draft, read a reply again, what waits for a
+// decision, what the owner chose, and a turn's account of itself. Authorization is in the use cases.
+import type { FastifyInstance, FastifyReply } from 'fastify';
+import { AiSettingsBody, Decide, Id, KeepDraft, PreviewReview, type AiView, type PreviewReceipt, type ReviewItem, type TurnTrace } from '@cn2/contracts';
+import { applyReview, askToRead, dismissReview, headText, keepDraft, openReviews, previewReview, readAi, readTrace, saveAi, viewStory, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
+import { qualityTrend } from '@cn2/intelligence';
+import type { RouteKit } from './model-routes.ts';
+
+type Kit = Omit<RouteKit, 'admin'> & Readonly<{
+    publish: Publish;
+    answer: (reply: FastifyReply, r: ChangeResult) => FastifyReply;
+    refuse: (reply: FastifyReply, reason: string, problems?: WireProblem[]) => FastifyReply;
+    stop: (storyId: string) => boolean;
+    /** There is something to do: wake the worker. */
+    wake: () => void;
+}>;
+type P = { Params: { id: string; rid: string; key: string; occ: string; commandId: string } };
+const item = (r: ReviewRecord): ReviewItem => ({ id: r.id, source: r.source, kind: r.finding.kind, why: r.finding.why, quote: r.finding.quote, ops: [...r.finding.ops], cites: [...r.finding.cites], line: r.occurrence, createdAt: r.createdAt });
+const view = (s: AiSettings): AiView['settings'] => ({ ...s, words: [s.words[0], s.words[1]] });
+
+export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
+    const { ports: p, contextFor, fail } = k, NONE = 'Not found.';
+    const ids = (...list: string[]) => list.every(x => Id.safeParse(x).success);
+
+    app.post<P>('/api/v2/stories/:id/stop', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const role = ids(req.params.id) ? p.stories.role(req.params.id, ctx.accountId) : null;
+        if (!role) return fail(reply, 'not-found', NONE);
+        if (role === 'viewer') return fail(reply, 'refused', 'Viewers cannot change the story.');
+        return { stopped: k.stop(req.params.id) };
+    });
+    app.post<P>('/api/v2/stories/:id/turns/:commandId/keep', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!ids(req.params.id, req.params.commandId)) return fail(reply, 'not-found', NONE);
+        const body = KeepDraft.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = keepDraft(ctx, p, req.params.id, { ...body.data, turn: req.params.commandId }, k.publish);
+        if (r.kind === 'committed') k.wake();
+        return k.answer(reply, r);
+    });
+    app.post<P>('/api/v2/stories/:id/lines/:occ/track', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const r = ids(req.params.id, req.params.occ) ? askToRead(ctx, p, req.params.id, req.params.occ) : { kind: 'not-found' as const };
+        if (r.kind === 'not-found') return fail(reply, 'not-found', NONE);
+        if (r.kind === 'refused') return fail(reply, 'refused', r.reason);
+        k.wake();
+        return reply.code(202).send({ queued: true });
+    });
+
+    app.get<P>('/api/v2/stories/:id/reviews', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const list = ids(req.params.id) ? openReviews(ctx, p, req.params.id) : null;
+        return list ? { reviews: list.map(item) } : fail(reply, 'not-found', NONE);
+    });
+    for (const [verb, run] of [['apply', applyReview], ['dismiss', dismissReview]] as const) {
+        app.post<P>(`/api/v2/stories/:id/reviews/:rid/${verb}`, async (req, reply) => {
+            const ctx = contextFor(req, reply);
+            if (!ctx) return reply;
+            if (!ids(req.params.id, req.params.rid)) return fail(reply, 'not-found', NONE);
+            const body = Decide.safeParse(req.body);
+            return body.success ? k.answer(reply, run(ctx, p, req.params.id, req.params.rid, body.data, k.publish)) : fail(reply, 'malformed', 'The request was not understood.');
+        });
+    }
+    app.post<P>('/api/v2/stories/:id/reviews/:rid/preview', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!ids(req.params.id, req.params.rid)) return fail(reply, 'not-found', NONE);
+        const body = PreviewReview.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = previewReview(ctx, p, req.params.id, req.params.rid, body.data.expectedHead);
+        switch (r.kind) {
+            case 'not-found': return fail(reply, 'not-found', NONE);
+            case 'refused': return k.refuse(reply, r.reason, r.problems);
+            case 'preview': { const out: Pick<PreviewReceipt, 'head' | 'events' | 'affected'> = { head: headText(r.head, r.branchId), events: r.events, affected: r.affected }; return out; }
+            default: return k.answer(reply, r);
+        }
+    });
+
+    app.get<P>('/api/v2/stories/:id/ai', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const r = ids(req.params.id) ? readAi(ctx, p, req.params.id) : null;
+        if (!r) return fail(reply, 'not-found', NONE);
+        const out: AiView = { settings: view(r.settings), unread: r.unread, head: r.head };
+        return out;
+    });
+    app.put<P>('/api/v2/stories/:id/ai', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!ids(req.params.id) || !p.stories.role(req.params.id, ctx.accountId)) return fail(reply, 'not-found', NONE);
+        const body = AiSettingsBody.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = saveAi(ctx, p, req.params.id, body.data);
+        if (r.kind !== 'ok') return r.kind === 'forbidden' ? fail(reply, 'forbidden', 'Only the story\'s owner can change this.') : fail(reply, 'not-found', NONE);
+        return { settings: view(r.settings) };
+    });
+    app.get<P>('/api/v2/stories/:id/quality', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const v = ids(req.params.id) ? viewStory(ctx, p, req.params.id) : null;
+        return v ? { trend: qualityTrend(v.messages.filter(m => m.role === 'reply').map(m => m.text), readAi(ctx, p, req.params.id)!.settings.words) } : fail(reply, 'not-found', NONE);
+    });
+    // The key of a turn is its attempt id; background work's is in its job.
+    app.get<P>('/api/v2/stories/:id/traces/:key', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const t = ids(req.params.id) && req.params.key.length <= 300 ? readTrace(ctx, p, req.params.id, req.params.key) : null;
+        if (!t) return fail(reply, 'not-found', NONE);
+        const out: TurnTrace = { key: t.key, createdAt: t.createdAt, trace: t.trace };
+        return out;
+    });
+}

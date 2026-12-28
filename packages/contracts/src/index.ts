@@ -122,14 +122,22 @@ export const TurnStatusName = z.enum(['running', 'committed', 'discarded']);
 export const TurnReceipt = z.object({ attemptId: Id, duplicate: z.boolean(), status: TurnStatusName, reason: z.string().nullable() });
 export type TurnReceipt = z.infer<typeof TurnReceipt>;
 /** GET /api/v2/stories/:id/turns/:commandId: one of the caller's turn commands, so a fresh page can recover its text. */
-export const TurnStatus = z.object({ attemptId: Id, status: TurnStatusName, reason: z.string().nullable(), playerText: z.string() });
+export const TurnStatus = z.object({ attemptId: Id, status: TurnStatusName, reason: z.string().nullable(), playerText: z.string(),
+    /** What was written before it stopped (empty when there is nothing to keep) and what to tell the player (P08.3). */
+    text: z.string().optional(), message: z.string().nullable().optional() });
 export type TurnStatus = z.infer<typeof TurnStatus>;
 
+/**
+ * Why a turn was not saved. clarify: a question to the player before anything is written; limit: the owner's spending
+ * limit or pause; too-long: the scene does not fit the model; incomplete: the reply broke off; withheld: it told what
+ * it may not.
+ */
+export type DiscardReason = 'interrupted' | 'failed' | 'stale' | 'incomplete' | 'limit' | 'too-long' | 'clarify' | 'withheld';
 export type StoryEvent =
     | { type: 'started'; data: { attemptId: string; commandId: string; playerText: string; head: string } }
     | { type: 'token'; data: { attemptId: string; text: string } }
     | { type: 'committed'; data: { attemptId: string; head: string; messages: Message[] } }
-    | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: 'interrupted' | 'failed' | 'stale' } }
+    | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: DiscardReason; message?: string } }
     | { type: 'changed'; data: { branchId: string; head: string } };
 
 // ---- AI connections (P08.1). Administrators only; a key is written, never read back. ----------------------------
@@ -163,3 +171,26 @@ export const SpendingLimit = z.strictObject({
 });
 export const SetLimits = z.strictObject({ limits: z.array(SpendingLimit).max(100) });
 export const PauseModels = z.strictObject({ paused: z.enum(['off', 'background', 'all']) });
+
+// ---- A story's AI (P08.3) ---------------------------------------------------------------------------------------
+
+export const KeepDraft = z.strictObject({ ...change });
+export const Decide = z.strictObject({ ...change });
+export const PreviewReview = z.strictObject({ expectedHead: Head });
+/** Something that waits for the owner: a change held back, a contradiction, a reply not read, a suggestion. */
+export const ReviewItem = z.object({
+    id: Id, source: z.string(), kind: z.enum(['held', 'conflict', 'untracked', 'suggestion']), why: z.string(), quote: z.string(),
+    ops: z.array(z.unknown()), cites: z.array(z.string()), line: Id.nullable(), createdAt: z.iso.datetime(),
+});
+export type ReviewItem = z.infer<typeof ReviewItem>;
+export const AiSettingsBody = z.strictObject({
+    track: z.boolean(), review: z.boolean(), edit: z.boolean(), background: z.boolean(),
+    /** The reply's length, in words: from, to. */
+    words: z.tuple([z.number().int().min(20).max(5000), z.number().int().min(20).max(5000)]).refine(([a, b]) => a <= b),
+    maxAdvanceMinutes: z.number().int().min(1).max(525_600),
+});
+/** `unread`: replies whose changes are still to be read. */
+export const AiView = z.object({ settings: AiSettingsBody, unread: z.number().int(), head: Head });
+export type AiView = z.infer<typeof AiView>;
+/** A turn's account of itself: what the model was given and what was left out or kept back, each step, each edit. */
+export type TurnTrace = { key: string; createdAt: string; trace: unknown };

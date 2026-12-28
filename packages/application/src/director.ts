@@ -65,7 +65,8 @@ export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]
 
 export type StopReason = 'interrupted' | 'failed' | 'incomplete' | 'limit' | 'too-long' | 'clarify' | 'withheld';
 export type Draft =
-    | Readonly<{ kind: 'reply'; text: string; candidates: readonly Candidate[]; tracked: boolean; findings: readonly Finding[]; trace: Trace }>
+    /** `tracked` false: it was not read for changes; `retry`: reading it again by itself is safe (nothing was billed for nothing). */
+    | Readonly<{ kind: 'reply'; text: string; /** As the model wrote it, before any correction. */ draft: string; candidates: readonly Candidate[]; tracked: boolean; retry: boolean; findings: readonly Finding[]; trace: Trace }>
     /** Nothing is committed. `text` is what was written so far; `message` says what to do. */
     | Readonly<{ kind: 'stopped'; reason: StopReason; text: string; message: string; finish: Finish | null; trace: Trace }>;
 
@@ -76,10 +77,12 @@ export type Tracking =
 
 export type Background = 'memory' | 'world' | 'npc' | 'relate' | 'scene' | 'campaign' | 'simulate' | 'summary' | 'people' | 'persona' | 'fans' | 'posts' | 'autopilot';
 export type Proposal =
-    | Readonly<{ kind: 'proposed'; ops: readonly Operation[]; review: readonly Finding[]; note: Omit<StoryNote, 'ofSeq'> | null; trace: Trace }>
-    | Readonly<{ kind: 'nothing'; why: string; retry: boolean; ambiguous: boolean; trace: Trace }>;
+    | Readonly<{ kind: 'proposed'; ops: readonly Operation[]; review: readonly Finding[]; note: (Omit<StoryNote, 'ofSeq'> & Readonly<{ /** The stretch of history a summary stands for. */ from?: number; upTo?: number }>) | null; trace: Trace }>
+    | Readonly<{ kind: 'nothing'; why: string; retry: boolean; /** The owner's limit or pause holds it; nothing was sent. */ waits: boolean; ambiguous: boolean; trace: Trace }>;
 
 export interface Director {
+    /** What it writes holds nothing to keep from anyone and changes nothing: it may be shown to all as it is written (the mock). */
+    readonly open?: boolean;
     /** The player's turn: interpret, compose, draft, read, check, correct. `onText` gets the provisional draft as it is written. */
     turn(scene: Scene, signal: AbortSignal, onText: (piece: string) => void): Promise<Draft>;
     /** Read one saved reply for what changed. */

@@ -8,11 +8,13 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
 import { modelRoutes } from './model-routes.ts';
+import { storyAiRoutes } from './story-ai-routes.ts';
+import { createHub, type Hub } from './hub.ts';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
 
 export type AppDeps = Readonly<{
@@ -20,6 +22,10 @@ export type AppDeps = Readonly<{
     storage: StorageProbe;
     ports: Ports;
     providers?: readonly Provider[];
+    /** The role graph and what is set up to write with it (P08); a story is written by it whenever `kind` is not null. */
+    director?: Readonly<{ writer: Director; kind: () => 'api' | 'local' | null }>;
+    /** Who listens to which story; shared with the worker (main.ts). */
+    hub?: Hub;
     /** Where provider keys are kept (main.ts: a file beside the database). */
     secrets?: Secrets;
     logLevel?: string;
@@ -60,6 +66,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const sessionMs = (deps.sessionDays ?? 30) * 86_400_000;
     const secureCookies = (deps.publicOrigin ?? '').startsWith('https:');
     const limiter = new SignInLimiter();
+    const kindReady = () => deps.director?.kind() ?? null;
     app.decorateRequest('signed', null);
     app.decorateRequest('started', 0n);
 
@@ -116,7 +123,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     });
     app.get('/api/v2/capabilities', async (): Promise<Capabilities> => ({
         protocol: { ...PROTOCOL, minMinor: PROTOCOL_MIN_MINOR }, build: deps.build,
-        providers: (deps.providers ?? []).map(x => ({ id: x.id, kind: x.kind, available: true })),
+        providers: [...(kindReady() ? [{ id: 'connection', kind: kindReady()!, available: true }] : []), ...(deps.providers ?? []).map(x => ({ id: x.id, kind: x.kind, available: true }))],
     }));
 
     app.post('/api/v2/sessions', async (req, reply) => {
@@ -177,16 +184,15 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     // Turns and the event stream (P03.4). Replies are written by the server and keep going if a tab disconnects;
     // every tab follows the story's numbered events and resumes from the last one it saw (ADR-0003 points 2, 3, 6).
-    const subscribers = new Map<string, Set<(e: StoredEvent) => void>>();
-    const publish = (storyId: string) => (e: StoredEvent) => { for (const f of subscribers.get(storyId) ?? []) f(e); };
-    const running = new Map<string, { ac: AbortController; done: Promise<unknown> }>();
+    const hub = deps.hub ?? createHub(), publish = hub.publish;
+    const running = new Map<string, { storyId: string; ac: AbortController; done: Promise<unknown> }>();
     const afterCommit = deps.onCommitted ?? (() => {});
-    const start = (storyId: string, attemptId: string, playerText: string, provider: Provider) => {
+    const start = (storyId: string, attemptId: string, playerText: string, provider: Provider | Director) => {
         const ac = new AbortController();
         const done = runAttempt(p, provider, storyId, attemptId, playerText, publish(storyId), ac.signal).then(r => { if (r === 'committed') afterCommit(); return r; })
             .catch(err => app.log.error({ attemptId, err: { message: (err as Error).message } }, 'attempt could not be settled'))
             .finally(() => running.delete(attemptId));
-        running.set(attemptId, { ac, done });
+        running.set(attemptId, { storyId, ac, done });
     };
     for (const u of p.turns.unfinished()) { const d = p.turns.discard(u.storyId, u.attemptId, 'interrupted'); if (d) publish(u.storyId)(d); } // left by a stopped server
     // Stopping: cancel running replies and wait until each is recorded as discarded, before storage closes.
@@ -208,7 +214,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const body = SendTurn.safeParse(req.body);
         if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
         if (!body.success) return fail(reply, 'malformed', 'A turn needs some text.');
-        const provider = deps.providers?.[0];
+        const provider = kindReady() ? deps.director!.writer : deps.providers?.[0];
         if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
         const r = sendTurn(ctx, p, req.params.id, body.data);
         switch (r.kind) {
@@ -232,7 +238,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         if (!Id.safeParse(req.params.id).success || !Id.safeParse(req.params.commandId).success) return fail(reply, 'not-found', NOT_FOUND);
         const r = turnStatus(ctx, p, req.params.id, req.params.commandId);
         if (r.kind === 'not-found') return fail(reply, 'not-found', NOT_FOUND);
-        const out: TurnStatus = { attemptId: r.attemptId, status: r.status, reason: r.reason, playerText: r.playerText };
+        const out: TurnStatus = { attemptId: r.attemptId, status: r.status, reason: r.reason, playerText: r.playerText, text: r.text, message: r.message };
         return out;
     });
     app.get<{ Params: { id: string }; Querystring: { after?: string } }>('/api/v2/stories/:id/events', async (req, reply) => {
@@ -249,10 +255,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         res.write('retry: 1000\n\n');
         // Replay and subscribe in one synchronous step, so no event falls between them.
         for (const e of p.turns.eventsAfter(storyId, after, 10_000)) send(e);
-        const set = subscribers.get(storyId) ?? new Set();
-        subscribers.set(storyId, set.add(send));
+        const leave = hub.listen(storyId, send);
         const beat = setInterval(() => res.write(': keep-alive\n\n'), (deps.heartbeatSeconds ?? 15) * 1000);
-        req.raw.on('close', () => { clearInterval(beat); set.delete(send); if (!set.size) subscribers.delete(storyId); });
+        req.raw.on('close', () => { clearInterval(beat); leave(); });
     });
 
     const refuse = (reply: FastifyReply, reason: string, problems?: WireProblem[]) =>
@@ -335,6 +340,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     });
 
     modelRoutes(app, { ports: p, admin: { admins: p.admins, models: p.models, secrets: deps.secrets ?? memorySecrets(), clock: p.clock }, contextFor, fail });
+
+    storyAiRoutes(app, {
+        ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,
+        stop: storyId => { const mine = [...running.values()].filter(r => r.storyId === storyId); for (const r of mine) r.ac.abort(new Error('stopped by a person')); return mine.length > 0; },
+    });
 
     if (deps.webRoot && existsSync(deps.webRoot)) {
         void app.register(fastifyStatic, { root: deps.webRoot, prefix: '/', wildcard: false, index: ['index.html'] });

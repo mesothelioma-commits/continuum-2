@@ -5,10 +5,11 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { openStore, portsOf, SCHEMA_VERSION } from '@cn2/persistence';
-import { workOnce } from '@cn2/application';
-import { mockProvider } from '@cn2/intelligence';
+import { CATALOG, directorHandlers, handlers, settleUnknown, workOnce } from '@cn2/application';
+import { director, gateway, mockProvider, pick } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
 import { buildApp } from './app.ts';
+import { createHub } from './hub.ts';
 import { fileSecrets } from './secrets.ts';
 
 const BUILD = process.env['CN2_BUILD'] ?? 'dev';
@@ -41,22 +42,34 @@ const ports = portsOf(store, { next: randomUUID }, { now: () => new Date() });
 store.models.recover(); // calls a stopped server left: their cost stays unknown
 const secrets = fileSecrets(join(config.dataDir, 'model-keys.json'));
 
+// The Director writes with whatever connections the owner set up; until there is one, a development build may use the mock.
+const models = gateway({ store: store.models, secrets, newId: randomUUID });
+const writer = director({ models, catalog: CATALOG }), hub = createHub();
+
 // The worker runs inside the server for now (one process, one writer): it wakes after each turn and every few seconds.
+// Two lines of work, so that reading a reply never waits behind the world's own business.
 const workerStop = new AbortController();
-let working = false;
-async function wake() {
-    if (working || workerStop.signal.aborted) return;
-    working = true;
-    try { while ((await workOnce(ports, `server-${process.pid}`, { leaseMs: 30_000, signal: workerStop.signal })) !== 'idle' && !workerStop.signal.aborted); }
+const { work, ...reading } = directorHandlers(writer, hub.publish);
+const lines = [{ busy: false, handlers: { ...handlers, ...reading } }, { busy: false, handlers: { work: work! } }];
+async function drain(line: (typeof lines)[number]) {
+    if (line.busy || workerStop.signal.aborted) return;
+    line.busy = true;
+    try { while ((await workOnce(ports, `server-${process.pid}`, { leaseMs: 30_000, signal: workerStop.signal, handlers: line.handlers })) !== 'idle' && !workerStop.signal.aborted); }
     catch (e) { console.error('worker:', e instanceof Error ? e.message : e); }
-    finally { working = false; }
+    finally { line.busy = false; }
 }
-const tick = setInterval(() => void wake(), 5_000);
+function wake() {
+    if (workerStop.signal.aborted) return;
+    try { settleUnknown(ports); } catch (e) { console.error('worker:', e instanceof Error ? e.message : e); }
+    for (const line of lines) void drain(line);
+}
+const tick = setInterval(wake, 5_000);
 
 const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
-    ports, secrets,
-    onCommitted: () => wake(),
+    ports, secrets, hub,
+    director: { writer, kind: () => pick(store.models, 'narrate')?.connection.kind ?? null },
+    onCommitted: wake,
     providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],
     webRoot: config.webRoot ?? join(import.meta.dirname, '..', '..', 'web', 'dist'),
 });

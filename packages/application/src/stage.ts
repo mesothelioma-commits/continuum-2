@@ -1,0 +1,55 @@
+// Proposals become changes here and nowhere else (P08.3). Each one read from a reply is planned in order on a copy of
+// the state, with a model's permissions; one the story refuses is held for a person with the story's own reason, and
+// whatever depended on it is refused in its turn. Then the engine's own passes run, as after every turn. The copy is
+// thrown away: only the events go into the commit, with the text they came from.
+import { plan, runtime, type ModuleEvent, type Operation, type Role, type State, type World } from '@cn2/core';
+import { CATALOG } from '@cn2/modules';
+import type { Candidate, Finding } from './director.ts';
+
+export type Staged = Readonly<{ ops: Operation[]; events: ModuleEvent[]; world: World }>;
+type NewId = () => string;
+
+/** One operation on a copy: what it changes, or why not. */
+export function tryOne(bundle: State['bundle'], world: World, op: Operation, role: Role, newId: NewId): Staged | { why: string } {
+    const r = plan(CATALOG, bundle, world, { ops: [op], role, actorId: null, newId });
+    return r.ok ? { ops: [...r.ops], events: [...r.events], world: r.world } : { why: r.errors.map(e => e.message).join('; ') };
+}
+
+export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readonly Candidate[], newId: NewId): Staged & { refused: Finding[] } {
+    const ops: Operation[] = [], events: ModuleEvent[] = [], refused: Finding[] = [];
+    let world = state.world;
+    for (const c of candidates) {
+        const r = tryOne(state.bundle, world, c.op, 'model', newId);
+        if ('why' in r) { refused.push({ kind: 'held', why: `The story refused this: ${r.why}`, quote: c.quote, ops: [c.op], cites: [] }); continue; }
+        ops.push(...r.ops); events.push(...r.events); world = r.world;
+    }
+    return { ops, events, world, refused };
+}
+
+/** What the engine does after every turn: the campaign's rules, what is now seen and known, cameras, chance meetings. */
+export function afterTurn(bundle: State['bundle'], from: World, newId: NewId): Staged {
+    const ops: Operation[] = [], events: ModuleEvent[] = [], active = runtime(CATALOG, bundle).active;
+    let world = from;
+    const run = (kind: string, payload: unknown): ModuleEvent[] | string => {
+        const r = tryOne(bundle, world, { kind, schema: 1, payload }, 'system', newId);
+        if ('why' in r) return r.why;
+        // A pass that found nothing to do is not worth a line in the history.
+        if (r.events.length) { ops.push(...r.ops); events.push(...r.events); world = r.world; }
+        return r.events;
+    };
+    if (active.has('rules')) {
+        const rules = () => (world['rules'] as { rules: Array<{ id: string; enabled?: boolean }> }).rules.filter(r => r.enabled !== false);
+        const failed = new Set<string>();
+        for (let pass = 0, fired = true; fired && pass < 4; pass++) {
+            fired = false;
+            for (const r of rules()) {
+                if (failed.has(r.id)) continue;
+                const out = run('rules.run', { rule: r.id });
+                if (typeof out === 'string') { failed.add(r.id); run('rules.failed', { rule: r.id, errors: [out.slice(0, 300)] }); }
+                else if (out.some(e => e.type === 'rules.checked' && (e.data as { fired: unknown[] }).fired.length)) fired = true;
+            }
+        }
+    }
+    for (const [module, kind] of [['senses', 'senses.look'], ['media', 'media.cameras'], ['encounter', 'encounter.pass']] as const) if (active.has(module)) run(kind, {});
+    return { ops, events, world };
+}

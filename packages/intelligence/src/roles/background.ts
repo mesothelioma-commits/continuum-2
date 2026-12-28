@@ -3,7 +3,7 @@
 // from the state, without a model. Each is given only what it may know, answers in a fixed shape, and only proposes:
 // operations with their evidence, findings for a person, or a note. When one fails, what stands is the record as it was.
 import type { Operation } from '@cn2/core';
-import type { Background, Finding, Proposal, Scene, Step, StoryNote, Trace } from '@cn2/application';
+import type { Background, Finding, Proposal, Scene, Step, Trace } from '@cn2/application';
 import { z } from 'zod';
 import { hash64, type RecordStore } from '../memory/records.ts';
 import { actorView } from './context.ts';
@@ -93,7 +93,7 @@ export function dueWork(s: Scene, reply: string, ops: readonly Operation[]): Bac
 }
 
 // ---- the roles ----
-type Value = Readonly<{ ops: readonly Operation[]; review: readonly Finding[]; note: Omit<StoryNote, 'ofSeq'> | null }>;
+type Value = Readonly<{ ops: readonly Operation[]; review: readonly Finding[]; note: Extract<Proposal, { kind: 'proposed' }>['note'] }>;
 const NOTHING: Value = { ops: [], review: [], note: null };
 export type BackInput = Readonly<{ scene: Scene; store: RecordStore; reply: string; view: string; who: string | null; guide: readonly GuideEntry[]; extra: string }>;
 const ask = (what: string, shape: string, i: BackInput) => [
@@ -254,6 +254,7 @@ export function commitments(s: Scene): string[] {
     return out.slice(0, 20);
 }
 const SummaryAnswer = z.object({ sentences: z.array(z.object({ text: Str(500), lines: z.array(z.number().int().min(1)).min(1).max(20) })).max(20) });
+const stretch = (s: Scene) => { const c = chapterDue(s); return c ? { from: c.from, upTo: c.to } : {}; };
 const chapterLines = (s: Scene) => { const c = chapterDue(s); return c ? s.lines.filter(l => l.seq > c.from && l.seq <= c.to) : []; };
 export const SUMMARY: Role<BackInput, z.infer<typeof SummaryAnswer>, Value> = {
     ...base, id: 'summary', title: 'Summary Manager', view: 'story', maxOutput: 1200,
@@ -269,7 +270,7 @@ export const SUMMARY: Role<BackInput, z.infer<typeof SummaryAnswer>, Value> = {
         });
         if (!keep.length) return { value: NOTHING, dropped };
         const open = commitments(i.scene);
-        return { value: { ...NOTHING, note: { kind: 'summary', for: 'narrator', text: `${keep.map(s => s.text).join(' ')}${open.length ? ` Still open: ${open.join(' ')}` : ''}` } }, dropped };
+        return { value: { ...NOTHING, note: { kind: 'summary', for: 'narrator', ...stretch(i.scene), text: `${keep.map(s => s.text).join(' ')}${open.length ? ` Still open: ${open.join(' ')}` : ''}` } }, dropped };
     },
 };
 
@@ -356,7 +357,7 @@ export async function runBackground(d: DirectorDeps, work: Background, scene: Sc
     const role = WORK[work], meta: Meta = { storyId: scene.storyId, attemptId: scene.attemptId }, steps: Step[] = [];
     const trace = (): Trace => ({ manifest: null, steps, edits: [], notes: [] });
     const people: Array<string | null> = PERSONAL[work]?.(scene) ?? [null];
-    if (!people.length) return { kind: 'nothing', why: 'nobody needs it now', retry: false, ambiguous: false, trace: trace() };
+    if (!people.length) return { kind: 'nothing', why: 'nobody needs it now', retry: false, waits: false, ambiguous: false, trace: trace() };
     const reply = scene.lines.filter(l => l.role === 'reply').at(-1)?.text ?? '';
     const all = scene.sections.flatMap(s => s.lines), list = (ls: typeof all) => ls.map(l => `- ${l.text}`).join('\n');
     const guide = operationGuide(d.catalog, scene.state.bundle);
@@ -365,6 +366,6 @@ export async function runBackground(d: DirectorDeps, work: Background, scene: Sc
     steps.push(...done.map(o => o.step));
     const ops = done.flatMap(o => o.value.ops), review = done.flatMap(o => o.value.review), note = done.find(o => o.value.note)?.value.note ?? null;
     const failed = done.find(o => !o.ok);
-    if (!ops.length && !review.length && !note) return { kind: 'nothing', why: failed?.step.why ?? 'nothing worth proposing', retry: failed?.retry ?? false, ambiguous: failed?.ambiguous ?? false, trace: trace() };
+    if (!ops.length && !review.length && !note) return { kind: 'nothing', why: failed?.step.why ?? 'nothing worth proposing', retry: failed?.retry ?? false, waits: failed?.waits ?? false, ambiguous: failed?.ambiguous ?? false, trace: trace() };
     return { kind: 'proposed', ops, review, note, trace: trace() };
 }

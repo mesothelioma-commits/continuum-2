@@ -9,6 +9,7 @@ import { dirname } from 'node:path';
 import type {
     Accounts, AccountRecord, AttemptStatus, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
+    AiSettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
     PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState,
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
@@ -36,6 +37,7 @@ export type Store = StorageProbe & Readonly<{
     history: History;
     turns: Turns;
     jobs: Jobs;
+    direction: Direction;
     admins: Admins & { set(accountId: string, admin: boolean): boolean };
     models: ModelStore;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
@@ -49,6 +51,8 @@ export type Store = StorageProbe & Readonly<{
 const sha256 = (t: string) => createHash('sha256').update(t).digest('hex');
 /** The version a page sees: the sequence and the branch it is on (ce9ebc9 audit A01; the same as headText in @cn2/application). */
 const headOf = (seq: number, branchId: string) => `s${seq}@${branchId}`;
+/** Accounts of turns are kept this long: they say what a prompt held, which is only of use while it is fresh. */
+export const TRACE_DAYS = 30;
 const statusOf = (s: unknown): AttemptStatus => (s === 'planned' ? 'running' : s === 'committed' ? 'committed' : 'discarded');
 type Row = Record<string, string | number | null>;
 
@@ -111,6 +115,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             const r = one('SELECT role FROM story_members WHERE story_id = ? AND account_id = ?', storyId, accountId);
             return r ? (r['role'] as StoryRole) : null;
         },
+        members: id => Number(one('SELECT COUNT(*) AS n FROM story_members WHERE story_id = ?', id)?.['n'] ?? 0),
         listFor: accountId => all('SELECT s.*, m.role FROM stories s JOIN story_members m ON m.story_id = s.id WHERE m.account_id = ? ORDER BY s.created_at, s.id', accountId)
             .map(r => ({ ...story(r)!, role: r['role'] as StoryRole })),
     };
@@ -166,6 +171,10 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         }
         if (b.head !== c.expectedHead) return { kind: 'stale', head: b.head };
         if (c.preview !== undefined && Number(run('UPDATE previews SET consumed_at = ? WHERE token = ? AND branch_id = ? AND head = ? AND consumed_at IS NULL', c.now, c.preview, b.id, b.head).changes) !== 1) return { kind: 'conflict' };
+        if (c.kept !== undefined && Number(run("UPDATE attempts SET status = 'committed' WHERE id = ? AND branch_id = ? AND base_seq = ? AND status = 'discarded'", c.kept, b.id, b.head).changes) !== 1) return { kind: 'conflict' };
+        const closing = c.closeReviews?.ids ?? [];
+        if (closing.some(id => one('SELECT status FROM reviews WHERE id = ?', id)?.['status'] !== 'open')) return { kind: 'conflict' };
+        for (const id of closing) closeReview(id, c.closeReviews!.status, c.now);
         const seq = b.head + 1;
         for (const o of c.occurrences ?? []) run('INSERT INTO occurrences (id, story_id, branch_id, role, author_id, created_seq, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', o.id, b.storyId, b.id, o.role, o.authorId, seq, c.now);
         for (const r of c.revisions ?? []) {
@@ -178,12 +187,23 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         run('UPDATE branches SET head = ? WHERE id = ? AND head = ?', seq, b.id, b.head);
         if (c.command) run('INSERT INTO commands (principal_id, branch_id, key, digest, result, created_at) VALUES (?, ?, ?, ?, ?, ?)', c.command.principal, b.id, c.command.key, sha256(c.command.digest), JSON.stringify({ seq }), c.now);
         for (const j of c.jobs ?? []) enqueue(j, b.id, c.now);
+        for (const x of c.reviews ?? []) addReview(x);
+        if (c.trace) addTrace(c.trace);
+        if (c.note) addNote(c.note);
         const delivery = c.announce ? emit(b.storyId, { type: 'changed', data: { branchId: b.id, head: headOf(seq, b.id) } }, null) : null;
         return { kind: 'committed', seq, delivery };
     };
-    const enqueue = (j: JobSpec, branchId: string | null, now: string) => {
+    const reviewOf = (r: Row): ReviewRecord => ({ ...(JSON.parse(String(r['body'])) as ReviewRecord), status: r['status'] as ReviewRecord['status'], closedAt: r['closed_at'] === null ? null : String(r['closed_at']) });
+    const addReview = (x: ReviewRecord) => { run('INSERT INTO reviews (id, story_id, branch_id, occurrence, revision, kind, status, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', x.id, x.storyId, x.branchId, x.occurrence, x.revision, x.finding.kind, x.status, JSON.stringify(x), x.createdAt); };
+    const closeReview = (id: string, status: string, now: string) => run("UPDATE reviews SET status = ?, closed_at = ? WHERE id = ? AND status = 'open'", status, now, id).changes === 1;
+    const addTrace = (t: TraceRecord) => {
+        run('INSERT INTO traces (key, story_id, body, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(story_id, key) DO UPDATE SET body = excluded.body, created_at = excluded.created_at', t.key, t.storyId, JSON.stringify(t.trace), t.createdAt);
+        run('DELETE FROM traces WHERE created_at < ?', new Date(Date.parse(t.createdAt) - TRACE_DAYS * 86_400_000).toISOString());
+    };
+    const addNote = (d: Derivation) => { run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(work_key) DO NOTHING', d.workKey, d.kind, d.branchId, d.ofSeq, d.text, d.sourceRevision, new Date().toISOString()); };
+    const enqueue = (j: JobSpec, branchId: string | null, now: string, due = now) => {
         run("INSERT INTO jobs (id, work_key, kind, branch_id, payload, state, due, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'queued', ?, ?, ?) ON CONFLICT(work_key) DO NOTHING",
-            randomUUID(), j.workKey, j.kind, branchId, JSON.stringify(j.payload), now, now, now);
+            randomUUID(), j.workKey, j.kind, branchId, JSON.stringify(j.payload), due, now, now);
     };
 
     const forkIn = (sourceId: string, atSeq: number, newId: string, now: string): BranchRecord => {
@@ -258,18 +278,21 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
     const attemptRow = (id: string) => one('SELECT * FROM attempts WHERE id = ?', id);
     /** Only a running attempt is discarded: one already committed or discarded keeps its one terminal status, and nothing is announced (ce9ebc9 audit A03). */
-    const discardIn = (storyId: string, attemptId: string, reason: 'interrupted' | 'failed' | 'stale'): StoredEvent | null => {
+    const discardIn = (storyId: string, attemptId: string, reason: DiscardReason, x: { message?: string; trace?: TraceRecord; text?: string } = {}): StoredEvent | null => {
         const a = attemptRow(attemptId);
         if (!a) throw new Error('unknown attempt');
-        if (Number(run("UPDATE attempts SET status = 'discarded', reason = ? WHERE id = ? AND status = 'planned'", reason, attemptId).changes) !== 1) return null;
+        if (Number(run("UPDATE attempts SET status = 'discarded', reason = ?, message = ?, text = COALESCE(?, text) WHERE id = ? AND status = 'planned'", reason, x.message ?? null, x.text ?? null, attemptId).changes) !== 1) return null;
+        if (x.trace) addTrace(x.trace);
         run("DELETE FROM story_events WHERE story_id = ? AND attempt_id = ? AND type = 'token'", storyId, attemptId);
-        return emit(storyId, { type: 'discarded', data: { attemptId, commandId: String(a['command_id']), playerText: String(a['player_text']), reason } }, attemptId);
+        return emit(storyId, { type: 'discarded', data: { attemptId, commandId: String(a['command_id']), playerText: String(a['player_text']), reason, ...(x.message ? { message: x.message } : {}) } }, attemptId);
     };
+    const attemptOf = (a: Row | undefined) => (a ? { attemptId: String(a['id']), commandId: String(a['command_id']), branchId: String(a['branch_id']), baseHead: Number(a['base_seq']), playerText: String(a['player_text']), text: String(a['text']) } : null);
     const turns: Turns = {
         running: storyId => {
             const a = one("SELECT a.* FROM attempts a JOIN story_current c ON c.branch_id = a.branch_id WHERE c.story_id = ? AND a.status = 'planned'", storyId);
-            return a ? { attemptId: String(a['id']), commandId: String(a['command_id']), branchId: String(a['branch_id']), baseHead: Number(a['base_seq']), playerText: String(a['player_text']), text: String(a['text']) } : null;
+            return attemptOf(a);
         },
+        attempt: id => attemptOf(attemptRow(id)),
         lastEventId: lastDelivery,
         begin: (storyId, a) => tx(() => {
             const b = history.currentBranch(storyId);
@@ -293,24 +316,27 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             return { kind: 'started' as const, attemptId: a.attemptId, event };
         }),
         status: (storyId, principal, commandId): TurnState | null => {
-            const r = one('SELECT a.id, a.status, a.reason, a.player_text FROM attempts a JOIN commands c ON c.branch_id = a.branch_id AND c.key = a.command_id AND c.principal_id = ? WHERE a.story_id = ? AND a.command_id = ?', principal, storyId, commandId);
-            return r ? { attemptId: String(r['id']), status: statusOf(r['status']), reason: r['reason'] === null ? null : String(r['reason']), playerText: String(r['player_text']) } : null;
+            const r = one('SELECT a.* FROM attempts a JOIN commands c ON c.branch_id = a.branch_id AND c.key = a.command_id AND c.principal_id = ? WHERE a.story_id = ? AND a.command_id = ?', principal, storyId, commandId);
+            return r ? { attemptId: String(r['id']), status: statusOf(r['status']), reason: r['reason'] === null ? null : String(r['reason']), playerText: String(r['player_text']), text: r['status'] === 'planned' ? '' : String(r['text']), message: r['message'] === null ? null : String(r['message']), branchId: String(r['branch_id']), baseHead: Number(r['base_seq']) } : null;
         },
         token: (storyId, attemptId, text) => tx(() => {
             run("UPDATE attempts SET text = text || ? WHERE id = ? AND status = 'planned'", text, attemptId);
             return emit(storyId, { type: 'token', data: { attemptId, text } }, attemptId);
         }),
-        commit: (storyId, attemptId, ids, now, jobs) => tx(() => {
+        commit: (storyId, attemptId, ids, now, jobs, x = {}) => tx(() => {
             const a = attemptRow(attemptId);
             if (!a || a['status'] !== 'planned') throw new Error('the attempt is not running');
+            const replyText = x.text ?? String(a['text']);
+            if (x.draft !== undefined) run('UPDATE attempts SET text = ? WHERE id = ?', x.draft, attemptId);
             const authorId = String(one('SELECT owner_id FROM stories WHERE id = ?', storyId)?.['owner_id'] ?? '') || null;
             const r = commitIn({
                 branchId: String(a['branch_id']), expectedHead: Number(a['base_seq']), eventId: ids.event, actorId: null, now, command: null, jobs,
-                body: { type: 'turn.committed', attemptId, player: { occurrence: ids.player, revision: ids.playerRevision }, reply: { occurrence: ids.reply, revision: ids.replyRevision } },
+                body: { type: 'turn.committed', attemptId, player: { occurrence: ids.player, revision: ids.playerRevision }, reply: { occurrence: ids.reply, revision: ids.replyRevision }, ...(x.events ? { ops: [...(x.ops ?? [])], events: [...x.events] } : {}), ...(x.tracked === false ? { tracked: false as const } : {}) },
+                ...(x.reviews ? { reviews: x.reviews } : {}), ...(x.trace ? { trace: x.trace } : {}),
                 occurrences: [{ id: ids.player, role: 'player', authorId }, { id: ids.reply, role: 'reply', authorId: null }],
                 revisions: [
                     { id: ids.playerRevision, occurrence: ids.player, text: String(a['player_text']), source: 'typed', parentId: null },
-                    { id: ids.replyRevision, occurrence: ids.reply, text: String(a['text']), source: 'generated', parentId: null },
+                    { id: ids.replyRevision, occurrence: ids.reply, text: replyText, source: 'generated', parentId: null },
                 ],
             });
             if (r.kind !== 'committed') return discardIn(storyId, attemptId, 'stale')!; // still running here, so always announced
@@ -318,11 +344,11 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             run("DELETE FROM story_events WHERE story_id = ? AND attempt_id = ? AND type = 'token'", storyId, attemptId);
             const messages: Message[] = [
                 { id: ids.player, role: 'player', text: String(a['player_text']), seq: r.seq },
-                { id: ids.reply, role: 'reply', text: String(a['text']), seq: r.seq },
+                { id: ids.reply, role: 'reply', text: replyText, seq: r.seq },
             ];
             return emit(storyId, { type: 'committed', data: { attemptId, head: headOf(r.seq, String(a['branch_id'])), messages } }, attemptId);
         }),
-        discard: (storyId, attemptId, reason) => tx(() => discardIn(storyId, attemptId, reason)),
+        discard: (storyId, attemptId, reason, extras) => tx(() => discardIn(storyId, attemptId, reason, extras)),
         unfinished: () => all("SELECT story_id, id FROM attempts WHERE status = 'planned'").map(r => ({ storyId: String(r['story_id']), attemptId: String(r['id']) })),
         eventsAfter: (storyId, after, limit) => all('SELECT id, type, data FROM story_events WHERE story_id = ? AND id > ? ORDER BY id LIMIT ?', storyId, after, limit)
             .map(r => ({ id: Number(r['id']), type: r['type'], data: JSON.parse(String(r['data'])) }) as StoredEvent),
@@ -347,10 +373,12 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         finish: (lease, state, reason, derivation) => tx(() => {
             const ok = run("UPDATE jobs SET state = ?, reason = ?, lease_owner = NULL, lease_until = NULL, updated_at = ? WHERE id = ? AND fence = ? AND state = 'running'",
                 state, reason, new Date().toISOString(), lease.job.id, lease.fence).changes === 1;
-            if (ok && derivation) run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(work_key) DO NOTHING',
-                derivation.workKey, derivation.kind, derivation.branchId, derivation.ofSeq, derivation.text, derivation.sourceRevision, new Date().toISOString());
+            if (ok && derivation) addNote(derivation);
             return ok;
         }),
+        add: (specs, branchId, now, due) => tx(() => { for (const j of specs) enqueue(j, branchId, now, due ?? now); }),
+        defer: (lease, due, reason, counts) => tx(() => run("UPDATE jobs SET state = 'queued', due = ?, reason = ?, fence = fence + 1, attempts = attempts - ?, lease_owner = NULL, lease_until = NULL, updated_at = ? WHERE id = ? AND fence = ? AND state = 'running'",
+            due, reason, counts ? 0 : 1, new Date().toISOString(), lease.job.id, lease.fence).changes === 1),
         cancel: (workKey, reason) => tx(() => run("UPDATE jobs SET state = 'cancelled', reason = ?, fence = fence + 1, lease_owner = NULL, lease_until = NULL, updated_at = ? WHERE work_key = ? AND state IN ('queued', 'running', 'unknown')",
             reason, new Date().toISOString(), workKey).changes === 1),
         expire: (now, idempotentKinds) => tx(() => {
@@ -362,11 +390,24 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             }
             return { requeued, unknown };
         }),
+        unknown: kinds => (kinds.length ? all(`SELECT * FROM jobs WHERE state = 'unknown' AND kind IN (${kinds.map(() => '?').join(',')}) ORDER BY created_at`, ...kinds).map(r => jobOf(r)!) : []),
+        pending: (branchId, kind, occurrence) => !!one("SELECT 1 AS x FROM jobs WHERE branch_id = ? AND kind = ? AND state IN ('queued', 'running') AND json_extract(payload, '$.occurrence') = ? LIMIT 1", branchId, kind, occurrence),
         get: workKey => jobOf(one('SELECT * FROM jobs WHERE work_key = ?', workKey)),
         derivations: branchId => all('SELECT * FROM derivations WHERE branch_id = ? ORDER BY of_seq, work_key', branchId)
             .map(r => ({ workKey: String(r['work_key']), kind: String(r['kind']), branchId: String(r['branch_id']), ofSeq: Number(r['of_seq']), text: String(r['text']), sourceRevision: r['source_revision'] === null ? null : String(r['source_revision']) })),
         resolve: (workKey, decision) => tx(() => run(`UPDATE jobs SET state = ?, reason = ?, updated_at = ? WHERE work_key = ? AND state = 'unknown'`,
             decision === 'retry' ? 'queued' : 'failed', decision === 'retry' ? 'retried by the owner' : 'marked failed by the owner', new Date().toISOString(), workKey).changes === 1),
+    };
+
+    // ---- the turn's reviews, accounts and settings (P08.3) ----
+    const direction: Direction = {
+        settings: id => { const r = one('SELECT body FROM story_settings WHERE story_id = ?', id); return r ? JSON.parse(String(r['body'])) as Partial<AiSettings> : null; },
+        saveSettings: (id, x) => { run('INSERT INTO story_settings (story_id, body) VALUES (?, ?) ON CONFLICT(story_id) DO UPDATE SET body = excluded.body', id, JSON.stringify(x)); },
+        review: id => { const r = one('SELECT * FROM reviews WHERE id = ?', id); return r ? reviewOf(r) : null; },
+        reviews: (id, status) => all('SELECT * FROM reviews WHERE story_id = ? AND (? IS NULL OR status = ?) ORDER BY created_at, rowid', id, status, status).map(reviewOf),
+        record: (list, trace) => tx(() => { for (const x of list) addReview(x); if (trace) addTrace(trace); }),
+        close: (id, status, now) => tx(() => closeReview(id, status, now)),
+        trace: (id, key) => { const r = one('SELECT * FROM traces WHERE story_id = ? AND key = ?', id, key); return r ? { key, storyId: id, createdAt: String(r['created_at']), trace: JSON.parse(String(r['body'])) as TraceRecord['trace'] } : null; },
     };
 
     // ---- model connections, limits and calls (P08.1) ----
@@ -414,7 +455,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, accounts, sessions, stories, history, turns, jobs, admins, models, version,
+        file, accounts, sessions, stories, history, turns, jobs, direction, admins, models, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -471,5 +512,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, admins: store.admins, models: store.models, ids, clock };
+    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, ids, clock };
 }

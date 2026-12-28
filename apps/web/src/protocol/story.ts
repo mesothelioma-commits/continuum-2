@@ -54,6 +54,8 @@ export function createStoryClient(storyId: string) {
         set({ draft: restore ? text : state.draft, notice });
     };
     const INTERRUPTED = 'The reply was interrupted and nothing was saved. Your text is back in the box.';
+    /** What the server says about a turn it did not save (P08.3), or that it was interrupted. */
+    const noticeOf = (message: string | null | undefined) => (message ? `${message} Your text is back in the box.` : INTERRUPTED);
 
     async function load() {
         if (closed) return;
@@ -77,7 +79,7 @@ export function createStoryClient(storyId: string) {
         try {
             const st = await call('GET', `/stories/${storyId}/turns/${s.commandId}`, TurnStatus);
             if (st.status === 'committed') localStorage.removeItem(sentKey);
-            else if (st.status === 'discarded') giveBack(st.playerText, INTERRUPTED);
+            else if (st.status === 'discarded') giveBack(st.playerText, noticeOf(st.message));
         } catch (e) {
             // Never received: the text was not sent.
             if (e instanceof ApiError && e.status === 404) giveBack(s.text, 'Your last turn did not reach the story. Your text is back in the box.');
@@ -107,7 +109,7 @@ export function createStoryClient(storyId: string) {
             const mine = sent()?.commandId === d.commandId;
             if (state.pending?.attemptId !== d.attemptId && !mine) return;
             set({ pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
-            giveBack(d.playerText, INTERRUPTED);
+            giveBack(d.playerText, noticeOf(d.message));
         });
         on('reset', () => { es?.close(); void load(); });
         // Someone changed the branch (a world command, an edit, an undo, a fork): read the view again.

@@ -31,6 +31,8 @@ The branch head is the latest committed revision. Every write names the head it 
 
 **As built (audit ce9ebc9).** The expected head is `s<seq>@<branch>`, so a send names its branch as well (A01). Discarding is allowed only for an attempt that has not committed: an error raised after the commit (delivering it to pages, a checkpoint) never discards it (A03). A retried command answers with the attempt's status (`running`, `committed`, `discarded` and why); an interrupted turn is never silently restarted under the same command id, and the app gives the player their text back (A04). In the P02 spike, an edit's inverse diffs undo in reverse order, and an edit needs a non-empty audience and a citation that resolves to a current fact with the cited value, visible to that audience and the reader (A15, A16); P08 carries both tests into the production checker.
 
+**As built (P08.3).** The staged turn above is `runAttempt` (`packages/application/src/turns.ts`), tested end to end on a real database with scripted models (`apps/server/test/director.test.ts`, which names the historical scenario each case stands for). To regenerate a reply, undo its turn and send again: the first reply stays in history. A stopped turn keeps its draft, and `keep` makes it the reply while the story is still where the turn began.
+
 **Undo.** Undoing a commit restores the previous head: the state and the selected text together.
 
 ## Import boundary

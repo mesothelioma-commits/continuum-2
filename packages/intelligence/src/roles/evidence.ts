@@ -60,8 +60,7 @@ export function notShown(op: Operation, quote: string, text: string, things: rea
         const w = about.map(x => NOT_DONE[x.mode]).find(Boolean);
         return w ? `The text ${w}: "${about[0]!.quote.slice(0, 160)}". If the ${thing.name} did change hands, approve this.` : null;
     }
-    const cents = Number(p['cents'] ?? 0);
-    if (/^money\./.test(op.kind) && cents < 0) {
+    if (op.kind === 'money.pay' && p['income'] !== true) {
         const parts = readMessage(quote, things, people).parts.filter(x => x.act === 'buy');
         const w = parts.length && !parts.some(x => x.mode === 'does') ? parts.map(x => NOT_DONE[x.mode]).find(Boolean) : null;
         return w ? `The text ${w}: "${quote.slice(0, 160)}". Nothing was paid yet. If it was, approve this.` : null;

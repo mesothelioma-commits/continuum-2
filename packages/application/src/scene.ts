@@ -1,0 +1,50 @@
+// The scene a Director is given (P08.2, P08.3): a branch's state, history and talk at one moment, what the state says
+// in lines that carry who may know them, the notes that still hold, and what the owner chose. Built fresh for every
+// call from stored history; nothing here is kept between calls.
+import type { HistoryEvent, State } from '@cn2/core';
+import { CATALOG, promptSections, sceneFrame } from '@cn2/modules';
+import { AI_DEFAULTS, type AiSettings, type Scene, type StoryLine, type StoryNote } from './director.ts';
+import type { Derivation, Ports } from './ports.ts';
+import { stateAt } from './state.ts';
+
+export const aiSettings = (p: Ports, storyId: string): AiSettings => ({ ...AI_DEFAULTS, ...p.direction.settings(storyId) });
+/** Which revisions of a turn's two lines something was read from. */
+export const readKey = (player: string, reply: string) => `${player}|${reply}`;
+
+/** Kinds of note background work leaves; a turn-note (P04) is not one. */
+const KINDS = new Set(['summary', 'campaign', 'scene', 'fan-words']);
+export type NoteBody = Readonly<{ text: string; for: StoryNote['for']; /** Every revision it was written from. */ covers: readonly string[] }>;
+/** The notes that still hold on this branch at `state`: every line they were written from is there as it was. */
+export function notesOf(p: Ports, branchId: string, state: State): StoryNote[] {
+    const active = new Set(state.lines.map(l => l.revision)), found: Derivation[] = [];
+    let b = p.history.branch(branchId), limit = state.seq;
+    while (b) {
+        for (const d of p.jobs.derivations(b.id)) if (KINDS.has(d.kind) && d.ofSeq <= limit) found.push(d);
+        if (b.parentId === null || b.forkSeq === null) break;
+        limit = Math.min(limit, b.forkSeq);
+        b = p.history.branch(b.parentId);
+    }
+    const out: StoryNote[] = [];
+    for (const d of found.sort((x, y) => x.ofSeq - y.ofSeq)) {
+        const n = JSON.parse(d.text) as NoteBody;
+        if (n.covers.every(r => active.has(r))) out.push({ kind: d.kind, text: n.text, ofSeq: d.ofSeq, for: n.for });
+    }
+    // Only the newest hook and picture stand, and a hook for six turns.
+    const newest = (kind: string) => out.filter(n => n.kind === kind).at(-1);
+    const turns = state.lines.filter(l => l.role === 'reply').map(l => l.seq);
+    return out.filter(n => (n.kind === 'campaign' || n.kind === 'scene' ? n === newest(n.kind) : true) && (n.kind !== 'campaign' || turns.filter(s => s > n.ofSeq).length < 6));
+}
+
+export type SceneOf = Readonly<{ storyId: string; branchId: string; seq: number; player: string; attemptId: string | null }>;
+/** `talk`: lines to give instead of the state's own (a turn read again sees the talk before it). */
+export function sceneAt(p: Ports, o: SceneOf, given: { state?: State; talk?: readonly StoryLine[]; events?: readonly HistoryEvent[] } = {}): Scene {
+    const state = given.state ?? stateAt(p, o.branchId, o.seq);
+    const texts = given.talk ? null : new Map(p.history.revisions(state.lines.map(l => l.revision)).map(r => [r.id, r.text]));
+    const lines: readonly StoryLine[] = given.talk ?? state.lines.map(l => ({ occurrence: l.occurrence, revision: l.revision, role: l.role, text: texts!.get(l.revision) ?? '', seq: l.seq }));
+    const recent = `${lines.slice(-4).map(l => l.text).join('\n')}\n${o.player}`;
+    return {
+        storyId: o.storyId, attemptId: o.attemptId, branchId: o.branchId, head: o.seq, state, events: given.events ?? p.history.events(o.branchId, o.seq), lines,
+        frame: sceneFrame(CATALOG, state.bundle, state.world), sections: promptSections(CATALOG, state.bundle, state.world, { recent }),
+        notes: notesOf(p, o.branchId, state), settings: aiSettings(p, o.storyId), player: o.player,
+    };
+}

@@ -122,10 +122,12 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
     check: (a, i) => {
         const dropped: string[] = [], findings: Finding[] = [], list: Candidate[] = [], both = `${i.player}\n${i.reply}`;
         const guide = new Map(i.guide.map(g => [g.kind, g]));
+        let read = 0;
         for (const [beat, o] of a.ops.entries()) {
             const g = guide.get(o.kind);
             if (!g) { dropped.push(`${o.kind}: not an operation the story takes from a reply`); continue; }
             if (!quotes(both, o.quote)) { dropped.push(`${o.kind}: its quote is not in the text`); continue; }
+            read++;
             const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload: o.payload }, quote: o.quote, beat };
             if (o.status !== 'done') { dropped.push(`${o.kind}: ${o.status}, not done`); continue; }
             const why = notShown(c.op, o.quote, both, i.things, i.people);
@@ -138,7 +140,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
         dropped.push(...once.dropped);
         // Past the cap nothing is quietly lost: the rest goes to Review.
         for (const c of once.keep.slice(EXTRACT_CAP)) findings.push(heldFinding(c, `More than ${EXTRACT_CAP} changes in one reply: this one waits for you.`));
-        return { value: { candidates: once.keep.slice(0, EXTRACT_CAP), findings, nothing: a.nothing && a.ops.length === 0 }, dropped };
+        return { value: { candidates: once.keep.slice(0, EXTRACT_CAP), findings, nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
     },
     fallback: () => ({ candidates: [], findings: [], nothing: false }),
 };

@@ -7,8 +7,8 @@
 // (`staleCitations`), and is not used again. Pure: no clock, storage or randomness.
 import {
     canonical, effective, emptyState, replay, runtime,
-    type Catalog, type EventBody, type HistoryEvent, type State,
-} from '@cn2/core';
+    type Catalog, type EventBody, type HistoryEvent, type State, asItStands } from '@cn2/core';
+export { asItStands } from '@cn2/core';
 
 /** Which story and branch a record belongs to. A record is never read in another scope. */
 export type Scope = Readonly<{ story: string; branch: string }>;
@@ -89,18 +89,6 @@ type Fact = { id: string; name: string; knownBy: 'all' | string[]; at: string; t
 type Belief = { id: string; who: string; name: string; certainty: 'suspects' | 'believes' | 'sure'; source: string; wrong: boolean | null; truth: string; fact: string | null; at: string; from?: string; outdated?: true };
 type Memory = { id: string; at: string; name: string; weight: number; about?: string[]; pinned?: true; archived?: true };
 type Slices = { facts: Record<string, Fact>; beliefs: Record<string, Belief>; memories: readonly Memory[] };
-
-const NOOP: EventBody = { type: 'lines.imported', lines: [] };
-/** The history as it stands: undone events and undo or correction markers become nothing, corrected events their replacement. */
-export function asItStands(events: readonly HistoryEvent[]): HistoryEvent[] {
-    const { undone, corrected } = effective(events);
-    return events.map(e => {
-        if (undone.has(e.seq) || e.body.type === 'event.undone' || e.body.type === 'event.corrected') return { ...e, body: NOOP };
-        const fix = corrected.get(e.seq);
-        if (!fix) return e;
-        return { ...e, body: fix.events ? { type: 'module', ops: [...(fix.operations ?? [])], events: [...fix.events] } : { type: 'world', ops: [...(fix.ops ?? [])] } };
-    });
-}
 
 function select<T>(cat: Catalog, s: State, module: string, selector: string, ...args: unknown[]): T | null {
     const m = runtime(cat, s.bundle).active.get(module);

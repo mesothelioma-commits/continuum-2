@@ -55,5 +55,5 @@ export { actorView, budgetOf, composeNarration, newestStands, type Composed, typ
 export { evidenceOf, notShown, onceOnly, openTo, secretsTold, timeEdits, type Evidence } from './roles/evidence.ts';
 export { operationGuide, type GuideEntry } from './roles/guide.ts';
 export { mustAsk, needsModel, readMessage, readingLines, MODES, type Mode, type Reading } from './roles/intent.ts';
-export { measure, ticsIn, type Tic } from './roles/prose.ts';
+export { measure, qualityTrend, ticsIn, type Tic, type Trend } from './roles/prose.ts';
 export { placesOf, quotes, readObject, sentences, tail } from './roles/text.ts';

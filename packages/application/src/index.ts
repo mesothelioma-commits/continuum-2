@@ -3,14 +3,16 @@
 // validate against the branch's history with the pure reducer, then commit with the expected head and the command's
 // receipt in one transaction (docs/STATE-MANAGEMENT.md, "Transaction recipe").
 import {
-    REDUCER_VERSION, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
+    REDUCER_VERSION, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
 import { CATALOG, MUG_TEMPLATE, worldView } from '@cn2/modules';
 import type { Message, StorySummary, StoryView } from '@cn2/contracts';
-import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, Provider, RevisionRecord, StoredEvent } from './ports.ts';
+import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
 export type * from './ports.ts';
+export { branchRevisions, headOf, headText, parseHead, type ChangeResult, type Publish, type WireProblem } from './change.ts';
+import { bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 export * from './models.ts';
 export * from './director.ts';
 export type { Audience as LineAudience, PromptLine, PromptSection, SceneFrame } from '@cn2/modules';
@@ -29,19 +31,6 @@ export function resolveSession(p: Ports, tokenHash: string) {
 }
 
 const summary = (s: { id: string; title: string; createdAt: string }, role: StorySummary['role']): StorySummary => ({ id: s.id, title: s.title, role, createdAt: s.createdAt });
-/**
- * The version a page sees and names when it writes: the branch's sequence and the branch itself, `s<seq>@<branch>`
- * (ce9ebc9 audit A01). A fork makes a branch at the same sequence as its parent, so a sequence alone cannot tell a page
- * that saw the parent from one that saw the child. Opaque to clients: they compare it and send it back.
- */
-export const headText = (seq: number, branchId: string) => `s${seq}@${branchId}`;
-/** A head's sequence and branch; branchId is null for a bare `s<seq>` (an older page), which never matches a branch. */
-export function parseHead(head: string): { seq: number; branchId: string | null } | null {
-    const m = /^s(\d+)(?:@([0-9a-f-]{36}))?$/.exec(head);
-    return m ? { seq: Number(m[1]), branchId: m[2] ?? null } : null;
-}
-export const headOf = (b: Pick<BranchRecord, 'id' | 'head'>) => headText(b.head, b.id);
-
 /** A creation key reused for a different request (another title or template): nothing is created or changed (A08). */
 export class CreateConflict extends Error {
     constructor() { super('That creation key was already used for a different story.'); }
@@ -80,7 +69,9 @@ export function listStories(ctx: Context, p: Ports): StorySummary[] {
 }
 
 export { stateAt, CHECKPOINT_EVERY } from './state.ts';
-import { stateAt, CHECKPOINT_EVERY } from './state.ts';
+import { stateAt } from './state.ts';
+import { rereadJobs } from './tracking.ts';
+import { mayReadDraft } from './turns.ts';
 
 export { worldView, CATALOG };
 
@@ -90,22 +81,6 @@ function previousBundle(p: Ports, branchId: string): readonly BundleEntry[] | nu
     const { undone } = effective(events);
     const last = [...events].reverse().find(e => e.body.type === 'modules.changed' && !undone.has(e.seq));
     return last ? stateAt(p, branchId, last.seq - 1).bundle : null;
-}
-
-/**
- * Each line's revisions as this branch's own history names them, oldest first (ce9ebc9 audit A10): a revision made on
- * another branch, even of a line both share, is not this branch's.
- */
-export function branchRevisions(events: readonly HistoryEvent[]): Map<string, string[]> {
-    const out = new Map<string, string[]>();
-    const add = (occurrence: string, revision: string) => { const l = out.get(occurrence) ?? []; if (!l.includes(revision)) l.push(revision); out.set(occurrence, l); };
-    for (const e of events) {
-        const b = e.body;
-        if (b.type === 'turn.committed') { add(b.player.occurrence, b.player.revision); add(b.reply.occurrence, b.reply.revision); }
-        else if (b.type === 'lines.imported') for (const l of b.lines) add(l.occurrence, l.revision);
-        else if (b.type === 'revision.added') add(b.occurrence, b.revision);
-    }
-    return out;
 }
 
 export function viewStory(ctx: Context, p: Ports, storyId: string): StoryView | null {
@@ -139,87 +114,6 @@ export function moduleCatalog() {
 }
 
 // ---- changes to history ----------------------------------------------------------------------------------------
-
-export type WireProblem = { code: string; index: number; field?: string; message: string; candidates?: Array<{ id: string; name: string }> };
-/** A change's outcome. Heads are sequences on `branchId`; the wire shows them as headText(head, branchId). */
-export type ChangeResult =
-    | { kind: 'not-found' } | { kind: 'refused'; reason: string; problems?: WireProblem[] } | { kind: 'busy' }
-    | { kind: 'stale'; head: number; branchId: string } | { kind: 'conflict' }
-    | { kind: 'committed'; head: number; duplicate: boolean; branchId: string };
-
-type Built = { body: EventBody; extra?: Partial<Pick<Commit, 'occurrences' | 'revisions' | 'identities' | 'jobs' | 'preview'>> };
-type BuildResult = Built | { refused: string; problems?: WireProblem[] } | { stale: true } | { notFound: true } | { noop: true };
-type ChangeInput = { commandId: string; expectedHead: string; digestOf: unknown; gate?: () => string | null; build: (role: Role, branch: BranchRecord) => BuildResult };
-
-const wire = (ps: readonly Problem[]): WireProblem[] => ps.map(x => ({ code: x.code, index: x.index, ...(x.field ? { field: x.field } : {}), message: x.message, ...(x.candidates ? { candidates: x.candidates.map(c => ({ id: c.id, name: c.name })) } : {}) }));
-const refusedBy = (ps: readonly Problem[]) => ({ refused: ps.map(x => x.message).join('; '), problems: wire(ps) });
-
-/**
- * Where a write lands (ce9ebc9 audit A01): the branch its head names, which must be one of this story's. `target` is
- * where its receipt is looked up (the named branch; the current one for a bare head); `fresh` says whether the head
- * is the current branch's current version, the only one a new change may be made against.
- */
-function bind(p: Ports, storyId: string, expectedHead: string): { current: BranchRecord; target: BranchRecord | null; fresh: boolean; seq: number } {
-    const current = p.history.currentBranch(storyId);
-    const h = parseHead(expectedHead);
-    if (!h) return { current, target: null, fresh: false, seq: -1 };
-    if (h.branchId === null) return { current, target: current, fresh: false, seq: h.seq };
-    const named = p.history.branch(h.branchId);
-    if (!named || named.storyId !== storyId) return { current, target: null, fresh: false, seq: h.seq };
-    return { current, target: named, fresh: named.id === current.id && h.seq === current.head, seq: h.seq };
-}
-const staleOf = (b: BranchRecord) => ({ kind: 'stale' as const, head: b.head, branchId: b.id });
-
-/**
- * The one recipe for every change to a branch (docs/STATE-MANAGEMENT.md, "Transaction recipe"): membership, the
- * command's receipt on the branch its head names (a retry gets the first result, another body with the same key is a
- * conflict), a running reply, the expected head and branch, then build the event from the branch's content,
- * validate it with the reducer, and commit it with its receipt in one transaction. A receipt is consulted before any
- * content that may have changed since (A09). Stale and malformed requests write nothing.
- */
-function commitChange(ctx: Context, p: Ports, storyId: string, input: ChangeInput, publish: Publish): ChangeResult {
-    const role = p.stories.role(storyId, ctx.accountId);
-    if (!role) return { kind: 'not-found' };
-    if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot change the story.' };
-    const { current: b, target, fresh, seq } = bind(p, storyId, input.expectedHead);
-    const command: CommandKey = { principal: ctx.accountId, key: input.commandId, digest: canonical(input.digestOf) };
-    const known = target && p.history.receipt(command.principal, target.id, command.key, command.digest);
-    if (known) return known.kind === 'conflict' ? known : { kind: 'committed', head: known.seq, duplicate: true, branchId: target.id };
-    const closed = input.gate?.() ?? null;
-    if (closed !== null) return { kind: 'refused', reason: closed };
-    if (p.turns.running(storyId)) return { kind: 'busy' };
-    if (!fresh) return staleOf(b);
-    const built = input.build(role, b);
-    if ('stale' in built) return staleOf(b);
-    if ('notFound' in built) return { kind: 'not-found' };
-    if ('noop' in built) return { kind: 'committed', head: b.head, duplicate: true, branchId: b.id };
-    if ('refused' in built) return { kind: 'refused', reason: built.refused, ...(built.problems ? { problems: built.problems } : {}) };
-    try { validate(CATALOG, p.history.events(b.id), built.body); }
-    catch (e) { if (e instanceof InvalidEvent) return { kind: 'refused', reason: e.message }; throw e; }
-    const r = p.history.commit({ branchId: b.id, expectedHead: seq, eventId: p.ids.next(), body: built.body, actorId: ctx.accountId, now: ctx.now.toISOString(), command, announce: true, ...built.extra });
-    switch (r.kind) {
-        case 'committed':
-            maybeCheckpoint(p, b.id, r.seq);
-            if (r.delivery) publish(storyId)(r.delivery);
-            return { kind: 'committed', head: r.seq, duplicate: false, branchId: b.id };
-        case 'duplicate': return { kind: 'committed', head: r.seq, duplicate: true, branchId: b.id };
-        case 'stale': return { kind: 'stale', head: r.head, branchId: b.id };
-        default: return r;
-    }
-}
-const fixed = (body: EventBody, extra?: Built['extra']) => (): Built => ({ body, ...(extra ? { extra } : {}) });
-
-export type Publish = (storyId: string) => (e: StoredEvent) => void;
-
-function maybeCheckpoint(p: Ports, branchId: string, seq: number) {
-    if (seq % CHECKPOINT_EVERY === 0) p.history.saveSnapshot(branchId, stateAt(p, branchId, seq), REDUCER_VERSION);
-}
-
-/** Plan a batch of module operations at the branch's head, as the given role (P05.2). */
-function planAtHead(p: Ports, branchId: string, ops: unknown, role: Role) {
-    const s = stateAt(p, branchId);
-    return plan(CATALOG, s.bundle, s.world, { ops, role, actorId: null, newId: () => p.ids.next() });
-}
 
 /** Run a batch of module operations: planned at the head, validated and committed as one event, or refused whole. */
 export function runCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; ops: unknown }, publish: Publish): ChangeResult {
@@ -347,8 +241,9 @@ export function editLine(ctx: Context, p: Ports, storyId: string, occurrence: st
             if (allowed && !allowed(branchRevisions(events).get(occurrence) ?? [])) return { notFound: true };
             const revision = p.ids.next();
             const turn = events.find(e => e.body.type === 'turn.committed' && e.body.reply.occurrence === occurrence);
-            const jobs = turn?.body.type === 'turn.committed' ? revisionJobs(turn.body.attemptId, revision) : [];
-            return { body: { type: 'revision.added', occurrence, revision }, extra: { revisions: [{ id: revision, occurrence, text: c.text, source, parentId: current.revision }], ...(jobs.length ? { jobs } : {}) } };
+            const body: EventBody = { type: 'revision.added', occurrence, revision };
+            const jobs = [...(turn?.body.type === 'turn.committed' ? revisionJobs(turn.body.attemptId, revision) : []), ...rereadJobs(p, storyId, b.id, events, body)];
+            return { body, extra: { revisions: [{ id: revision, occurrence, text: c.text, source, parentId: current.revision }], ...(jobs.length ? { jobs } : {}) } };
         },
     }, publish);
 }
@@ -377,7 +272,14 @@ export function deleteLine(ctx: Context, p: Ports, storyId: string, occurrence: 
 /** Undo (or, aimed at an undo, redo) an earlier event: a new event; the old one stays in history. */
 export function undoEvent(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; seq: number }, publish: Publish): ChangeResult {
     const body: EventBody = { type: 'event.undone', seq: c.seq };
-    return commitChange(ctx, p, storyId, { commandId: c.commandId, expectedHead: c.expectedHead, digestOf: body, build: fixed(body) }, publish);
+    return commitChange(ctx, p, storyId, {
+        commandId: c.commandId, expectedHead: c.expectedHead, digestOf: body,
+        build: (_role, b) => {
+            const events = p.history.events(b.id);
+            try { validate(CATALOG, events, body); } catch (e) { if (e instanceof InvalidEvent) return { refused: e.message }; throw e; }
+            return { body, extra: { jobs: rereadJobs(p, storyId, b.id, events, body) } };
+        },
+    }, publish);
 }
 
 /**
@@ -389,7 +291,7 @@ export function correctEvent(ctx: Context, p: Ports, storyId: string, c: { comma
         commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { correct: c.seq, ops: c.ops },
         build: (role, b) => {
             if (!Number.isInteger(c.seq) || c.seq < 1 || c.seq > b.head) return { refused: `no event ${c.seq}` };
-            const before = stateAt(p, b.id, c.seq - 1);
+            const { state: before } = beforeEvent(CATALOG, p.history.events(b.id), c.seq);
             const r = plan(CATALOG, before.bundle, before.world, { ops: c.ops, role, actorId: null, newId: () => p.ids.next() });
             return r.ok ? { body: { type: 'event.corrected', seq: c.seq, operations: [...r.ops], events: [...r.events] } } : refusedBy(r.errors);
         },
@@ -501,7 +403,7 @@ export function sendTurn(ctx: Context, p: Ports, storyId: string, input: { comma
     const role = p.stories.role(storyId, ctx.accountId);
     if (!role) return { kind: 'not-found' };
     if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot send turns.' };
-    const h = parseHead(input.expectedHead);
+    const h = afterWork(p, storyId, parseHead(input.expectedHead));
     const r = p.turns.begin(storyId, {
         attemptId: p.ids.next(), expectedHead: h?.seq ?? -1, expectedBranch: h ? h.branchId : null, playerText: input.text, now: ctx.now.toISOString(),
         command: { principal: ctx.accountId, key: input.commandId, digest: canonical({ turn: input.text }) },
@@ -513,13 +415,25 @@ export function sendTurn(ctx: Context, p: Ports, storyId: string, input: { comma
     }
 }
 
-export type TurnStatusResult = { kind: 'not-found' } | { kind: 'turn'; attemptId: string; status: AttemptStatus; reason: string | null; playerText: string };
+/**
+ * The head a turn is sent against. A page that saw everything but the engine's own work since (memories, lives away
+ * from the scene, a reply read for changes) is not out of date: no word it shows has changed, and a player who
+ * answers quickly must not lose their turn to it. Any other change in between still makes it stale.
+ */
+function afterWork(p: Ports, storyId: string, h: ReturnType<typeof parseHead>): ReturnType<typeof parseHead> {
+    const b = p.history.currentBranch(storyId);
+    if (!h || h.branchId !== b.id || h.seq >= b.head) return h;
+    const since = p.history.events(b.id).filter(e => e.seq > h.seq);
+    return since.every(e => (e.body.type === 'module' && e.body.work !== undefined) || (e.body.type === 'event.corrected' && e.body.revision !== undefined)) ? { ...h, seq: b.head } : h;
+}
+
+export type TurnStatusResult = { kind: 'not-found' } | ({ kind: 'turn' } & TurnState);
 
 /** What became of one of the caller's turn commands, so a fresh page can recover its text (A04). Members only. */
 export function turnStatus(ctx: Context, p: Ports, storyId: string, commandId: string): TurnStatusResult {
     if (!p.stories.role(storyId, ctx.accountId)) return { kind: 'not-found' };
     const s = p.turns.status(storyId, ctx.accountId, commandId);
-    return s ? { kind: 'turn', ...s } : { kind: 'not-found' };
+    return s ? { kind: 'turn', ...s, text: mayReadDraft(p, storyId, ctx.accountId) ? s.text : '' } : { kind: 'not-found' };
 }
 
 /** A turn note and whether it describes the text now active on the branch (A11): notes on replaced text are kept and labelled. */
@@ -530,28 +444,10 @@ export function turnNotes(p: Ports, branchId: string): TurnNote[] {
     return notes.map(n => ({ ...n, current: n.sourceRevision !== null && active.has(n.sourceRevision) }));
 }
 
-/** Background work recorded with each committed turn (the outbox): a note on it, written by the worker. */
-export const turnJobs = (attemptId: string): JobSpec[] => [{ workKey: `turn-note:${attemptId}`, kind: 'turn-note', payload: { attemptId } }];
-
-/**
- * Stream the provider's reply into token deliveries, then commit or discard (TURN-CONTRACT steps 2 and 5). Only the
- * provider and the commit decide the outcome: once the commit is stored, a failure to deliver or checkpoint never
- * discards it (A03); open pages catch up from the stored event.
- */
-export async function runAttempt(p: Ports, provider: Provider, storyId: string, attemptId: string, playerText: string, publish: (e: StoredEvent) => void, signal: AbortSignal): Promise<'committed' | 'discarded'> {
-    const deliver = (e: StoredEvent | null) => { if (e) try { publish(e); } catch { /* a page that misses it reads it from the stream */ } };
-    let done: StoredEvent;
-    try {
-        for await (const text of provider.stream(playerText, signal)) deliver(p.turns.token(storyId, attemptId, text));
-        done = p.turns.commit(storyId, attemptId, { event: p.ids.next(), player: p.ids.next(), playerRevision: p.ids.next(), reply: p.ids.next(), replyRevision: p.ids.next() }, p.clock.now().toISOString(), turnJobs(attemptId));
-    } catch {
-        deliver(p.turns.discard(storyId, attemptId, signal.aborted ? 'interrupted' : 'failed'));
-        return 'discarded';
-    }
-    deliver(done);
-    if (done.type !== 'committed') return 'discarded';
-    try { const h = parseHead(done.data.head); if (h?.branchId) maybeCheckpoint(p, h.branchId, h.seq); } catch { /* a checkpoint only saves time */ }
-    return 'committed';
-}
-
+export { TRIES, keepDraft, plainWriter, runAttempt, trackJob, turnJobs, workJobs, type TrackPayload, type WorkPayload } from './turns.ts';
+export { askToRead, readTurns, settleUnknown, toRead, trackHandler, type AskResult, type ReadTurn } from './tracking.ts';
+export { MAY, directorHandlers, workHandler } from './work.ts';
+export { afterTurn, stage, type Staged } from './stage.ts';
+export * from './reviews.ts';
+export { aiSettings, notesOf, readKey, sceneAt } from './scene.ts';
 export * from './worker.ts';

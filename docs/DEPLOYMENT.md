@@ -10,7 +10,7 @@ Use pinned build artifacts and migration versions, non-root processes, scoped da
 
 **Startup** — Verify configuration and storage, run the reviewed migration once under a deployment lock, validate schema, start the service, start worker leases, then enable routing. Liveness tests process health. Readiness checks schema compatibility, storage and required local services. Provider outage degrades model capability visibly without making existing stories unreadable.
 
-**Shutdown** — Stop new writes, drain leases within a deadline, persist interrupted outcomes, flush outbox, stop worker then service. Restart must not replay unknown billable work automatically. Track queue lag, errors, memory, saturation, available storage, last verified backup, state version and model latency without logging story content.
+**Shutdown** — Stop new writes, drain leases within a deadline, persist interrupted outcomes, flush outbox, stop worker then service. Restart must not replay unknown billable work automatically. Track queue lag, errors, memory, saturation, available storage, last verified backup, state version and model latency without logging story content. As built (P08): the server's worker runs two lines, one for reading replies and notes and one for background work, so a reply is never read behind the world's own business. A job that was calling a model when the server stopped is left as unknown when its lease ends: it is not run again, and a reply it was reading goes to Review.
 
 ### Rollout checklist
 

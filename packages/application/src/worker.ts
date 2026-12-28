@@ -6,8 +6,8 @@ import { effective } from '@cn2/core';
 import type { Derivation, JobRecord, Lease, Ports } from './ports.ts';
 import { stateAt } from './state.ts';
 
-export type Handler = (p: Ports, job: JobRecord, heartbeat: () => void, signal: AbortSignal) => Promise<{ derivation?: Derivation; reason?: string }>;
-export type WorkResult = 'idle' | 'completed' | 'failed' | 'lost';
+export type Handler = (p: Ports, job: JobRecord, heartbeat: () => void, signal: AbortSignal) => Promise<{ derivation?: Derivation; reason?: string; /** Not now: something it needs is not there yet. */ defer?: { until: string; reason: string; counts?: boolean }; /** It ended without its result, and why. */ failed?: string }>;
+export type WorkResult = 'idle' | 'completed' | 'failed' | 'deferred' | 'lost';
 
 export class LeaseLost extends Error {}
 
@@ -41,11 +41,18 @@ export async function workOnce(p: Ports, owner: string, opts: { leaseMs: number;
     const lease: Lease | null = p.jobs.claim(owner, p.clock.now(), opts.leaseMs, Object.keys(hs));
     if (!lease) return 'idle';
     const heartbeat = () => { if (!p.jobs.renew(lease, p.clock.now(), opts.leaseMs)) throw new LeaseLost('the lease was taken or the job cancelled'); };
+    // Work that waits on a model holds its lease for as long as it runs; losing it stops the work.
+    const lost = new AbortController();
+    const beat = setInterval(() => { try { heartbeat(); } catch { lost.abort(); } }, Math.max(1000, opts.leaseMs / 3));
     try {
-        const out = await hs[lease.job.kind]!(p, lease.job, heartbeat, opts.signal ?? new AbortController().signal);
+        const out = await hs[lease.job.kind]!(p, lease.job, heartbeat, opts.signal ? AbortSignal.any([opts.signal, lost.signal]) : lost.signal);
+        if (out.defer) return p.jobs.defer(lease, out.defer.until, out.defer.reason, out.defer.counts) ? 'deferred' : 'lost';
+        if (out.failed) return p.jobs.finish(lease, 'failed', out.failed.slice(0, 200)) ? 'failed' : 'lost';
         return p.jobs.finish(lease, 'completed', out.reason ?? null, out.derivation ?? null) ? 'completed' : 'lost';
     } catch (e) {
-        if (e instanceof LeaseLost) return 'lost';
+        if (e instanceof LeaseLost || lost.signal.aborted) return 'lost';
+        // A stopping server leaves its work as it is: the lease runs out, and what may have been billed is asked about, never repeated.
+        if (opts.signal?.aborted) return 'lost';
         return p.jobs.finish(lease, 'failed', e instanceof Error ? e.message.slice(0, 200) : 'failed') ? 'failed' : 'lost';
-    }
+    } finally { clearInterval(beat); }
 }

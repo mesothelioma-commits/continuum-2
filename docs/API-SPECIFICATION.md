@@ -64,11 +64,22 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | DELETE /admin/models/connections/{id} | | Removes the connection, its key and what used it |
 | PUT /admin/models/assignments, limits, pause | `assignments`, `limits` or `paused` | Replaces the list, or sets the pause (`off`, `background`, `all`) |
 | GET /admin/models/calls, GET /stories/{id}/calls | | Receipts of the last 200 model calls: all of them (administrators), or one story's (its members) |
+| POST /stories/{id}/stop | | Stops the reply being written; `stopped` is false when there is none. Not for viewers |
+| POST /stories/{id}/turns/{commandId}/keep | `commandId`, `expectedHead` | Keeps a stopped turn's draft as the reply, once, only while the story is where that turn began; it is then read for changes. In a shared story, the owner only |
+| POST /stories/{id}/lines/{line}/track | | Reads a reply again for what it changed: 202, or 422 if the line is not such a reply |
+| GET /stories/{id}/reviews | | What waits for a decision: changes held back, contradictions, replies that could not be read. The owner only (404 to others), as the next three |
+| POST /stories/{id}/reviews/{id}/preview | `expectedHead` | What applying it would do now, or 422 with why it still does not fit |
+| POST /stories/{id}/reviews/{id}/apply, dismiss | `commandId`, `expectedHead` | Applies the stored proposal whole, or closes it. A decision is made once; a retry gets the first answer |
+| GET /stories/{id}/traces/{key} | | A turn's account of itself (key: its attempt id): what each line of the prompt was given for, each step, correction and veto. Kept 30 days; the owner only |
+| GET /stories/{id}/ai, PUT /stories/{id}/ai | the settings | How the story's AI works (reading replies, checking, background work, reply length and so on) and how many replies are unread. Members read, the owner changes |
+| GET /stories/{id}/quality | | How the last replies have been written: length against the wish, questions at the end, repeated openings, the last ten against the last thirty; `trend` is null below ten |
 | GET /modules | | Every module version this build can run, and the base bundle |
 
 Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).
 
 Open pages receive a `changed` event on the story's stream after each change and reload the view. A turn's receipt carries `status` and `reason`; a page that reloads asks about the last turn it sent and gives its text back when the turn was interrupted or never arrived. The protocol is 2.1 (`GET /capabilities` gives `minMinor`); a page from a 2.0 build is told to reload (426), since it cannot read versioned heads.
+
+Since P08 a turn's receipt also carries `message` (why it stopped, in words for the player) and, where the account may see it, `text` (the draft). Reasons are `stale`, `interrupted`, `failed`, `incomplete` (the answer was cut or broke off), `withheld` (the provider's filter), `limit` (the owner's limit or pause), `clarify` (what they wrote could be read two ways; `message` asks which) and `too-long`. `GET /capabilities` names the kind of connection that writes, never its id or address.
 
 ## Clients and import
 

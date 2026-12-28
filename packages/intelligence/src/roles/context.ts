@@ -80,7 +80,8 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     // A fact kept from everyone here is counted, never shown.
     for (const r of store.records.values()) if (r.kind === 'fact' && r.status !== 'outdated' && !given.has(r.id) && ![...here].some(id => mayShow(r, { kind: 'actor', id })) && r.audience !== 'all') entries.push({ id: r.id, section: 'facts', tokens: 0, status: 'withheld', why: 'nobody here knows it' });
     // 4. Notes background work left: chapters stand in for the talk they cover.
-    for (const n of scene.notes) { const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
+    // A picture's plan and fans' words are for their own screens.
+    for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
     const rules = narratorRules(scene.settings, frame.player ? name(frame.player) : null);

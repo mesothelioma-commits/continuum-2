@@ -29,3 +29,23 @@ export function measure(reply: string): { words: number; paragraphs: number; spe
     const n = reply.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0, told = outsideSpeech(reply).match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
     return { words: n, paragraphs: reply.split(/\n\s*\n/).filter(p => p.trim()).length, speech: n ? Math.round((100 * (n - told)) / n) : 0, question: /\?["”*_)\s]*$/.test(reply) };
 }
+
+export type Trend = Readonly<{ replies: number; words: number; within: number; speech: number; questions: number; openings: number }>;
+/**
+ * The newest ten replies beside the newest thirty (quality.trends), so a drift shows as a trend and not as one bad
+ * reply. Shares are per cent; `within`: the length the owner chose. Null while there are fewer than ten.
+ */
+export function qualityTrend(replies: readonly string[], words: readonly [number, number]): { recent: Trend; wider: Trend; worse: string[] } | null {
+    if (replies.length < 10) return null;
+    const of = (list: readonly string[]): Trend => {
+        const m = list.map(measure), n = list.length, avg = (f: (x: (typeof m)[number]) => number) => Math.round(m.reduce((a, x) => a + f(x), 0) / n);
+        const opens = new Map<string, number>();
+        for (const t of list) { const o = (sentences(t)[0]?.text ?? '').split(/\s+/).slice(0, 3).join(' ').toLowerCase(); opens.set(o, (opens.get(o) ?? 0) + 1); }
+        return { replies: n, words: avg(x => x.words), within: avg(x => (x.words >= words[0] && x.words <= words[1] ? 100 : 0)), speech: avg(x => x.speech), questions: avg(x => (x.question ? 100 : 0)), openings: [...opens.values()].filter(k => k >= Math.max(3, Math.ceil(0.3 * n))).length };
+    };
+    const recent = of(replies.slice(-10)), wider = of(replies.slice(-30)), worse: string[] = [];
+    if (wider.within - recent.within >= 15) worse.push('length');
+    if (recent.questions - wider.questions >= 20) worse.push('questions at the end');
+    if (recent.openings - wider.openings >= 1) worse.push('repeated openings');
+    return { recent, wider, worse };
+}

@@ -20,14 +20,21 @@ export type BundleAction = 'install' | 'update' | 'disable' | 'rollback' | 'set'
 
 export type EventBody =
     | { type: 'world'; ops: WorldOp[] }
-    | { type: 'module'; ops: Operation[]; events: ModuleEvent[] }
+    /** `work`: the background role that proposed it (P08.4); without it, a person did. */
+    | { type: 'module'; ops: Operation[]; events: ModuleEvent[]; work?: string }
     | { type: 'modules.changed'; action: BundleAction; bundle: Array<{ id: string; version: string; settings?: unknown }> }
-    | { type: 'turn.committed'; attemptId: string; player: { occurrence: string; revision: string }; reply: { occurrence: string; revision: string } }
+    | { type: 'turn.committed'; attemptId: string; player: { occurrence: string; revision: string }; reply: { occurrence: string; revision: string };
+        /** What the reply changed (P08.3), committed with its text: undone, redone and replaced together with it. */
+        ops?: Operation[]; events?: ModuleEvent[];
+        /** The reply was saved, but what it changed has not been read yet. */
+        tracked?: false }
     | { type: 'revision.added'; occurrence: string; revision: string }
     | { type: 'occurrence.deleted'; occurrence: string }
     | { type: 'event.undone'; seq: number }
-    /** A replacement for an earlier world or module event: `events` (P05) or, in older histories, legacy `ops`. */
-    | { type: 'event.corrected'; seq: number; ops?: WorldOp[]; operations?: Operation[]; events?: ModuleEvent[] }
+    /** A replacement for what an earlier world or module event, or a turn, changed (a turn keeps its lines): `events` (P05) or, in older histories, legacy `ops`. */
+    | { type: 'event.corrected'; seq: number; ops?: WorldOp[]; operations?: Operation[]; events?: ModuleEvent[];
+        /** For a turn: the player and reply revisions its effects were read from (`<player>|<reply>`). */
+        revision?: string }
     | { type: 'lines.imported'; lines: Array<{ occurrence: string; revision: string; role: 'player' | 'reply' }> };
 
 export type HistoryEvent = Readonly<{ seq: number; id: string; body: EventBody }>;
@@ -100,10 +107,13 @@ export function replay(cat: Catalog, events: readonly HistoryEvent[], from: Stat
                 bundle = next;
                 break;
             }
-            case 'turn.committed':
+            case 'turn.committed': {
+                const evs = corrected.get(e.seq)?.events ?? b.events ?? [];
+                if (evs.length) { const rt = runtime(cat, bundle); for (const ev of evs) reduceEvent(rt, world, ev); }
                 lines.push({ occurrence: b.player.occurrence, role: 'player', revision: b.player.revision, seq: e.seq });
                 lines.push({ occurrence: b.reply.occurrence, role: 'reply', revision: b.reply.revision, seq: e.seq });
                 break;
+            }
             case 'revision.added': {
                 const i = lines.findIndex(l => l.occurrence === b.occurrence);
                 if (i < 0) throw new InvalidEvent(`no line ${b.occurrence}`);
@@ -123,6 +133,29 @@ export function replay(cat: Catalog, events: readonly HistoryEvent[], from: Stat
     return deepFreeze({ seq, bundle, world, dormant, lines });
 }
 
+const NOOP: EventBody = { type: 'lines.imported', lines: [] };
+/** The history as it stands: undone events and undo or correction markers become nothing, corrected events their replacement. */
+export function asItStands(events: readonly HistoryEvent[]): HistoryEvent[] {
+    const { undone, corrected } = effective(events);
+    return events.map(e => {
+        if (undone.has(e.seq) || e.body.type === 'event.undone' || e.body.type === 'event.corrected') return { ...e, body: NOOP };
+        const fix = corrected.get(e.seq);
+        if (!fix) return e;
+        if (e.body.type === 'turn.committed') return { ...e, body: { ...e.body, ops: [...(fix.operations ?? [])], events: [...(fix.events ?? [])] } };
+        return { ...e, body: fix.events ? { type: 'module', ops: [...(fix.operations ?? [])], events: [...fix.events] } : { type: 'world', ops: [...(fix.ops ?? [])] } };
+    });
+}
+
+/**
+ * The story just before event `seq`, as it stands now: with every later correction, undo, edit and deletion of what
+ * came before it. This, and not the state once shown there, is what a change to that event is planned on; otherwise a
+ * turn read late would not see what an earlier turn, read later still, had changed (ST-402).
+ */
+export function before(cat: Catalog, events: readonly HistoryEvent[], seq: number): { state: State; events: HistoryEvent[] } {
+    const stands = asItStands(events).filter(e => e.seq < seq), s = replay(cat, stands), now = new Map(replay(cat, events).lines.map(l => [l.occurrence, l.revision]));
+    return { events: stands, state: { ...s, lines: s.lines.filter(l => now.has(l.occurrence)).map(l => ({ ...l, revision: now.get(l.occurrence)! })) } };
+}
+
 /** Whether replay(tail, checkpoint) equals a full replay: no undo or correction in the tail reaches the checkpoint. */
 export function canContinue(checkpointSeq: number, tail: readonly HistoryEvent[]): boolean {
     return tail.every(e => !((e.body.type === 'event.undone' || e.body.type === 'event.corrected') && e.body.seq <= checkpointSeq));
@@ -134,7 +167,8 @@ export function validate(cat: Catalog, history: readonly HistoryEvent[], body: E
     if (body.type === 'event.undone' || body.type === 'event.corrected') {
         const target = history.find(e => e.seq === body.seq);
         if (!target) throw new InvalidEvent(`no event ${body.seq}`);
-        if (body.type === 'event.corrected' && target.body.type !== 'world' && target.body.type !== 'module') throw new InvalidEvent('only world events can be corrected');
+        if (body.type === 'event.corrected' && target.body.type !== 'world' && target.body.type !== 'module'
+            && !(target.body.type === 'turn.committed' && body.events && (target.body.events || target.body.tracked === false))) throw new InvalidEvent('only world events, and what a turn changed, can be corrected');
     }
     if (body.type === 'modules.changed') {
         const r = resolve(cat, body.bundle);

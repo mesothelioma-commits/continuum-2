@@ -1,7 +1,9 @@
 // The ports use cases need. Adapters implement them; use cases never reach past them.
 import type { EventBody, HistoryEvent, State } from '@cn2/core';
-import type { StoryEvent, StoryRole } from '@cn2/contracts';
+import type { DiscardReason, StoryEvent, StoryRole } from '@cn2/contracts';
 import type { Admins, ModelStore } from './models.ts';
+import type { AiSettings, Finding, Trace } from './director.ts';
+import type { ModuleEvent, Operation } from '@cn2/core';
 
 export interface Clock { now(): Date }
 export interface Ids { next(): string }
@@ -35,6 +37,8 @@ export interface Stories {
     create(s: StoryRecord, createKey: string | null, mainBranchId: string, initial?: InitialEvent | null, digest?: string): CreateResult;
     get(id: string): StoryRecord | null;
     role(storyId: string, accountId: string): StoryRole | null;
+    /** How many accounts can read it. */
+    members(storyId: string): number;
     listFor(accountId: string): Array<StoryRecord & { role: StoryRole }>;
 }
 
@@ -73,6 +77,14 @@ export type Commit = Readonly<{
     announce?: boolean;
     /** Consume this preview in the same transaction; a preview already used makes the commit a conflict (P05.2). */
     preview?: string;
+    /** For a person to look at, and items this change settles (P08.3). An item already closed makes the commit a conflict. */
+    reviews?: readonly ReviewRecord[];
+    closeReviews?: Readonly<{ ids: readonly string[]; status: 'applied' | 'dismissed' | 'settled' }>;
+    trace?: TraceRecord;
+    /** A note derived from this history, written with it; its `ofSeq` may be this event's own. */
+    note?: Derivation;
+    /** A stopped turn whose draft a person keeps: it becomes the committed one. Already kept makes the commit a conflict. */
+    kept?: string;
 }>;
 export type CommitResult =
     | { kind: 'committed'; seq: number; delivery: StoredEvent | null }
@@ -80,6 +92,25 @@ export type CommitResult =
     | { kind: 'conflict' }
     | { kind: 'stale'; head: number };
 
+/** Something for a person to decide, tied to the reply (and the exact revisions) it came from. */
+export type ReviewRecord = Readonly<{
+    id: string; storyId: string; branchId: string; occurrence: string | null; revision: string | null;
+    status: 'open' | 'applied' | 'dismissed' | 'settled'; source: string; finding: Finding; createdAt: string; closedAt: string | null;
+}>;
+/** One turn's or one piece of background work's account of itself. Holds private lines' ids, never their words. */
+export type TraceRecord = Readonly<{ key: string; storyId: string; createdAt: string; trace: Trace }>;
+export interface Direction {
+    settings(storyId: string): Partial<AiSettings> | null;
+    saveSettings(storyId: string, s: AiSettings): void;
+    review(id: string): ReviewRecord | null;
+    /** Newest last. */
+    reviews(storyId: string, status: ReviewRecord['status'] | null): ReviewRecord[];
+    /** Items and an account that go with no change to history. */
+    record(list: readonly ReviewRecord[], trace: TraceRecord | null): void;
+    /** Closes an open item without changing the story; false if it was closed already. */
+    close(id: string, status: 'dismissed' | 'settled', now: string): boolean;
+    trace(storyId: string, key: string): TraceRecord | null;
+}
 /** A planned batch kept for a later apply (P05.2). Single use, bound to its principal, branch and head. */
 export type PreviewRecord = Readonly<{ token: string; storyId: string; branchId: string; principal: string; head: number; body: EventBody; createdAt: string; expiresAt: string; consumedAt: string | null }>;
 
@@ -130,7 +161,12 @@ export type StoredEvent = StoryEvent & { id: number };
 export type AttemptRecord = Readonly<{ attemptId: string; commandId: string; branchId: string; baseHead: number; playerText: string; text: string }>;
 export type AttemptStatus = 'running' | 'committed' | 'discarded';
 /** What became of a turn command (ce9ebc9 audit A04). */
-export type TurnState = Readonly<{ attemptId: string; status: AttemptStatus; reason: string | null; playerText: string }>;
+export type TurnState = Readonly<{ attemptId: string; status: AttemptStatus; reason: string | null; playerText: string;
+    /** What was written before it stopped, and what the player was told. */
+    text: string; message: string | null; branchId: string; baseHead: number }>;
+export type { DiscardReason } from '@cn2/contracts';
+/** What a turn's commit carries besides its lines. `text`: the reply as corrected (the streamed draft unless given). */
+export type TurnExtras = Readonly<{ text?: string; /** The draft before corrections, kept with the attempt. */ draft?: string; ops?: readonly Operation[]; events?: readonly ModuleEvent[]; tracked?: false; reviews?: readonly ReviewRecord[]; trace?: TraceRecord }>;
 
 export interface Turns {
     running(storyId: string): AttemptRecord | null;
@@ -146,14 +182,15 @@ export interface Turns {
         | { kind: 'conflict' }
         | { kind: 'busy'; attemptId: string }
         | { kind: 'stale'; head: number; branchId: string };
+    attempt(attemptId: string): AttemptRecord | null;
     /** What became of this principal's turn command in this story, or null if there is none. */
     status(storyId: string, principal: string, commandId: string): TurnState | null;
     token(storyId: string, attemptId: string, text: string): StoredEvent;
     /** Commits the turn as one history event (occurrences, revisions, outbox jobs) only if the branch head is still
      *  the attempt's base; otherwise discards it as stale. Returns the committed or discarded delivery. */
-    commit(storyId: string, attemptId: string, ids: { event: string; player: string; playerRevision: string; reply: string; replyRevision: string }, now: string, jobs: readonly JobSpec[]): StoredEvent;
+    commit(storyId: string, attemptId: string, ids: { event: string; player: string; playerRevision: string; reply: string; replyRevision: string }, now: string, jobs: readonly JobSpec[], extras?: TurnExtras): StoredEvent;
     /** Discards a running attempt and returns its delivery; an attempt already committed or discarded is left as it is (null, nothing announced). */
-    discard(storyId: string, attemptId: string, reason: 'interrupted' | 'failed' | 'stale'): StoredEvent | null;
+    discard(storyId: string, attemptId: string, reason: DiscardReason, extras?: Readonly<{ message?: string; trace?: TraceRecord; /** Kept as the draft instead of what was streamed. */ text?: string }>): StoredEvent | null;
     unfinished(): Array<{ storyId: string; attemptId: string }>;
     eventsAfter(storyId: string, after: number, limit: number): StoredEvent[];
     /** A delivery saying the branch changed (a fork made current), for open tabs to reload. */
@@ -177,9 +214,17 @@ export interface Jobs {
     /** Running jobs whose lease expired: idempotent kinds go back to queued; others become unknown and wait for a decision. */
     expire(now: Date, idempotentKinds: readonly string[]): { requeued: number; unknown: number };
     get(workKey: string): JobRecord | null;
+    /** Jobs of these kinds whose outcome is unknown. */
+    unknown(kinds: readonly string[]): JobRecord[];
+    /** Is there one queued or running about this line? */
+    pending(branchId: string, kind: string, occurrence: string): boolean;
     /** An owner's decision on an unknown job: run it again, or record it as failed. */
     resolve(workKey: string, decision: 'retry' | 'fail'): boolean;
     derivations(branchId: string): Derivation[];
+    /** Queues work outside a commit, from `due` on (now if not given). A known key is left as it is. */
+    add(specs: readonly JobSpec[], branchId: string, now: string, due?: string): void;
+    /** Puts a claimed job back until `due`; refused if the fence moved. It counts as a try only if `counts`. */
+    defer(lease: Lease, due: string, reason: string, counts?: boolean): boolean;
 }
 
 /**
@@ -189,4 +234,4 @@ export interface Jobs {
  */
 export type Derivation = Readonly<{ workKey: string; kind: string; branchId: string; ofSeq: number; text: string; sourceRevision: string | null }>;
 
-export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+export type Ports = Readonly<{ accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

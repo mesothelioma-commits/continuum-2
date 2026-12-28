@@ -156,7 +156,7 @@ INSERT INTO story_heads VALUES ('${story}', 4, 9);`);
     const backup = join(mkdtempSync(join(tmpdir(), 'cn2-bak-')), 'pre.sqlite');
     s.backup(backup);
     assert.equal(count(backup, 'SELECT COUNT(*) AS n FROM messages'), 4, 'the backup is the old schema, whole');
-    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4, 5, 6, 7], 'schema 3 to 4 (history), then 5 (previews), 6 (creation digests and note sources), 7 (model connections and calls)');
+    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4, 5, 6, 7, 8], 'schema 3 to 4 (history), then 5 (previews), 6 (creation digests and note sources), 7 (model connections and calls), 8 (reviews, traces and AI settings)');
     assert.equal(s.admins.isAdmin(ALEX), true, 'the first account of an older installation becomes its administrator');
     const clock = fakeClock('2026-06-01T09:00:00.000Z');
     const p = portsOf(s, seqIds(), clock);
