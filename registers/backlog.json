@@ -796,10 +796,15 @@
           "id": "P08.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "All 14 responsibilities have input, output, failure and evaluation cases",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P08/P08.5.md",
+            "evidence/P08/P08.5-tests.txt",
+            "evidence/P08/P08.5-mutants.txt",
+            "evidence/P08/P08.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "62b8800cb0e791923fbe614d9fd866ce9b2376e9"
         }
       ],
       "rollback": "Pin the previous prompt graph and stop new dispatch while preserving drafts"
