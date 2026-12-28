@@ -1,0 +1,64 @@
+commit 8c38fb69011a4040880704718665d29080a44e3a, node v24.24.0
+
+CAUGHT  p07 a forgotten fact leaves no fingerprint
+    by: P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra
+    by: P07.1 a fact taken out by hand cannot come back from the model or the engine, and what cited it is stale
+    by: P07.1 a memory forgotten or corrected by hand cannot be remembered again by the model
+    by: P07.1 corrected words do not return; a change in the story keeps the old version as history
+    by: P07.5 gate: a six-month callback for Robin, and for nobody else
+CAUGHT  p07 the model may bring forgotten words back
+    by: P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra
+    by: P07.1 a fact taken out by hand cannot come back from the model or the engine, and what cited it is stale
+    by: P07.1 a memory forgotten or corrected by hand cannot be remembered again by the model
+    by: P07.1 corrected words do not return; a change in the story keeps the old version as history
+    by: P07.5 gate: a six-month callback for Robin, and for nobody else
+CAUGHT  p07 an undone event leaves its record
+    by: P07.1 an undone or corrected event leaves no record, and what cited it is stale
+    by: P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read
+CAUGHT  p07 a changed citation still holds
+    by: P07.4 branch-aware: a summary from before a fork holds in the fork; one from after it, or resting on what the fork changed, does not
+    by: P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read
+
+4/4 caught (of 42, chosen by: fingerprint bring undone citation)
+
+commit 8c38fb69011a4040880704718665d29080a44e3a, node v24.24.0
+
+CAUGHT  p07 anyone may be shown a belief
+    by: P07.2 beliefs stay separate: a false belief is the believer's, the truth is not shown with it, and an untold change leaves the old version
+    by: P07.3 the corpus: every labelled case, word matching alone and with meaning; held-out questions scored apart
+CAUGHT  p07 the story memories in a character view
+    by: P07.2 beliefs stay separate: a false belief is the believer's, the truth is not shown with it, and an untold change leaves the old version
+CAUGHT  p07 retrieval ranks every record, not the viewer
+    by: P07.3 G05 (retrieval): 250 optional facts, one settled decision, one private fact; asked under pressure
+    by: P07.3 a hit says why: the words, who told whom and when, how long ago
+    by: P07.3 private material is excluded before ranking: rankers and embedders see only the viewer's records
+    by: P07.3 the corpus: every labelled case, word matching alone and with meaning; held-out questions scored apart
+    by: P07.5 gate: a six-month callback for Robin, and for nobody else
+CAUGHT  p07 a misspelt word matches nothing
+    by: P07.3 the corpus: every labelled case, word matching alone and with meaning; held-out questions scored apart
+
+4/4 caught (of 42, chosen by: belief memories ranks misspelt)
+
+commit 8c38fb69011a4040880704718665d29080a44e3a, node v24.24.0
+
+CAUGHT  p07 a summary sentence may cite nothing
+    by: P07.4 a summary that does not cite, cites what it was not given, or says more, is refused whole
+CAUGHT  p07 a summary may say more than its records
+    by: P07.4 a summary that does not cite, cites what it was not given, or says more, is refused whole
+CAUGHT  p07 what rests on a revoked summary stays
+    by: P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read
+CAUGHT  p07 sight ignores the dark
+    by: P06 parity: senses matches the legacy engine step by step
+
+4/4 caught (of 42, chosen by: cite say rests dark)
+
+commit 8c38fb69011a4040880704718665d29080a44e3a, node v24.24.0
+
+CAUGHT  p07 an overhearer is recorded as seeing
+    by: P07.2 something said in the kitchen: the one there saw it, the one behind the door overheard it, the one away knows nothing
+CAUGHT  p07 a hand feels a tattoo
+    by: P06 parity: senses matches the legacy engine step by step
+
+2/2 caught (of 42, chosen by: overhearer tattoo)
+
+14/14 caught (P07 planted bugs, four runs at 8c38fb6)

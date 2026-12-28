@@ -156,3 +156,8 @@ Time passing, finished in the domains that own it:
 - rules: conditions on threads, projects, outlets and shoots.
 
 Every legacy operation family has a differential fixture (50 families, 263 of 263 operations parity-verified). Behaviour found while rebuilding that belongs to a later ticket is listed in `evidence/P06/follow-ups.md` with that ticket; `tools/p06/register.py` refuses a row that names no ticket, or one still open that no later phase owns.
+
+## As built (P07)
+
+- knowledge 1.1.0 and memory 1.1.0: a fact or memory taken out by hand, or reworded by hand, leaves fingerprints of its words (`forgotten.ts`, never the words); the same words from the story model or the engine are refused with the reason, and only a person brings them back. A change in the story (`knowledge.change`) is not a correction. knowledge 1.1.0 also records a fact exactly as it was perceived (`knowledge.observed`, system), lets people learn a known fact with how (`knowledge.learn`, system; "felt" added), and gives one person's view (`viewOf`: what they know with how they learned it, what they believe, what they remember that is no longer so).
+- senses 1.0.0: seeing is knowing (`senses.look`: body facts someone can plainly see; the turn runs it after each turn, P08.3), feeling is knowing (`senses.feel`, from touch: what a hand touches, except what can only be seen, and what the two bodies make felt), and `senses.witness` (who can see the one doing it saw it; who can only hear them overheard it, if it was said; the absent learn nothing). Its own module because knowledge cannot depend on touch or the body modules without a cycle. Checked against the legacy engine as parity family `senses`, which runs the P07 bundle (`"bundle": "P07"` in its scenario file).

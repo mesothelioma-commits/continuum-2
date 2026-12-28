@@ -657,37 +657,55 @@
           "id": "P07.1",
           "action": "Implement scoped memory records and sources",
           "accept": "a forgotten or corrected fact cannot silently return",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P07/P07.1.md",
+            "evidence/P07/P07.5-tests.txt",
+            "evidence/P07/P07.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "8c38fb69011a4040880704718665d29080a44e3a"
         },
         {
           "id": "P07.2",
           "action": "Build observer and audience logic and separate beliefs",
           "accept": "observers, absent actors and overhearers see different facts",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P07/P07.2.md",
+            "evidence/P07/P07.2-legacy.txt",
+            "evidence/P07/P07.5-tests.txt",
+            "evidence/P07/P07.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "8c38fb69011a4040880704718665d29080a44e3a"
         },
         {
           "id": "P07.3",
           "action": "Add lexical retrieval, optional semantic search and ranking evaluation",
           "accept": "private material is excluded before ranking",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P07/P07.3.md",
+            "evidence/P07/P07.3-eval.txt",
+            "evidence/P07/P07.5-tests.txt",
+            "evidence/P07/P07.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "8c38fb69011a4040880704718665d29080a44e3a"
         },
         {
           "id": "P07.4",
           "action": "Add AI-assisted consolidation and branch-aware invalidation",
           "accept": "summaries keep citations and revoke stale dependencies",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P07/P07.4.md",
+            "evidence/P07/P07.5-tests.txt",
+            "evidence/P07/P07.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "8c38fb69011a4040880704718665d29080a44e3a"
         },
         {
           "id": "P07.5",

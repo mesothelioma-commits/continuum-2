@@ -18,6 +18,8 @@ Use established authentication libraries, server-side session revocation, protec
 
 Treat player content, AI output, uploaded files and third-party metadata as untrusted data. Validate types, sizes, references and decoded media bounds. Stage packages on isolated storage, reject unsafe paths and executable content, enforce safe rendering and require rights and privacy review before sharing. Maintain separate access controls for private assets, thumbnails and transcripts.
 
+**As built (P07)** — Memory, retrieval, embeddings and summaries are chosen per viewer before anything ranks, embeds, counts or sends them; each person in the P07 corpus has a canary fact, and the tests assert that no other viewer's hits, ranking candidates, embedder input, summaries or model prompt ever hold it (`packages/intelligence/test/retrieve.test.ts`, `gate.test.ts`). Prompts, exports, notifications and media jobs are checked when they are built (P08 onward).
+
 **Privacy checks** — Use synthetic canary facts unique to each seat. Assert they never appear in any other unauthorized prompt, report, summary, cached draft, alternate, export, event, notification or media job. Test permission revocation during pending work and before resumed delivery. Confirm detailed exports require deliberate authorization and logs contain safe identifiers only.
 
 **Retention** — Owner decision, 27 December 2026 (registers/risks.csv R01). Stories and all their revisions stay until the owner deletes the story; deleting removes revisions, assets, traces and index entries together. Traces and discarded attempts are kept 30 days. Daily backups are kept 14 days and monthly backups 6 months; deleted stories leave the backups as those expire.

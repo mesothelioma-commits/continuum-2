@@ -1,0 +1,71 @@
+P07.3 retrieval on the P07 corpus (made-up story; 6 people, six months, 120 town facts, 6 canaries)
+
+lexical: recall 1.000, precision 1.000, latency p50 1.52 ms, p95 11.26 ms, privacy leaks 0, no-match 6/6
+  callback     six-month callback                               recall 1.00 precision 1.00 found    leaks 0
+  callback     the same question from someone never told        recall 1.00 precision 1.00 no-match leaks 0
+  misspelling  misspelt                                         recall 1.00 precision 1.00 found    leaks 0
+  nickname     one Sam by full name                             recall 1.00 precision 1.00 found    leaks 0
+  nickname     a first name two people share: both, apart       recall 1.00 precision 1.00 found    leaks 0
+  correction   the correction, not the old words                recall 1.00 precision 1.00 found    leaks 0
+  witness      overheard behind the door                        recall 1.00 precision 1.00 found    leaks 0
+  witness      away in the garage                               recall 1.00 precision 1.00 no-match leaks 0
+  letter       the letter Lee read                              recall 1.00 precision 1.00 found    leaks 0
+  letter       someone else's letter                            recall 1.00 precision 1.00 no-match leaks 0
+  rumour       Mia's rumour, not Lee's                          recall 1.00 precision 1.00 found    leaks 0
+  rumour       the story sees both rumours                      recall 1.00 precision 1.00 found    leaks 0
+  revoked      access taken away                                recall 1.00 precision 1.00 no-match leaks 0
+  revoked      still known to Jo                                recall 1.00 precision 1.00 found    leaks 0
+  fork         a fork from before Jo told Robin                 recall 1.00 precision 1.00 no-match leaks 0
+  irrelevant   nothing about Mars                               recall 1.00 precision 1.00 no-match leaks 0
+  filler       every place with a cat, among the town's facts   recall 1.00 precision 1.00 found    leaks 0
+  filler       one place among many like it                     recall 1.00 precision 1.00 found    leaks 0
+
+hybrid: recall 1.000, precision 1.000, latency p50 1.91 ms, p95 6.95 ms, privacy leaks 0, no-match 6/6
+  callback     six-month callback                               recall 1.00 precision 1.00 found    leaks 0
+  callback     the same question from someone never told        recall 1.00 precision 1.00 no-match leaks 0
+  misspelling  misspelt                                         recall 1.00 precision 1.00 found    leaks 0
+  nickname     one Sam by full name                             recall 1.00 precision 1.00 found    leaks 0
+  nickname     a first name two people share: both, apart       recall 1.00 precision 1.00 found    leaks 0
+  correction   the correction, not the old words                recall 1.00 precision 1.00 found    leaks 0
+  witness      overheard behind the door                        recall 1.00 precision 1.00 found    leaks 0
+  witness      away in the garage                               recall 1.00 precision 1.00 no-match leaks 0
+  letter       the letter Lee read                              recall 1.00 precision 1.00 found    leaks 0
+  letter       someone else's letter                            recall 1.00 precision 1.00 no-match leaks 0
+  rumour       Mia's rumour, not Lee's                          recall 1.00 precision 1.00 found    leaks 0
+  rumour       the story sees both rumours                      recall 1.00 precision 1.00 found    leaks 0
+  revoked      access taken away                                recall 1.00 precision 1.00 no-match leaks 0
+  revoked      still known to Jo                                recall 1.00 precision 1.00 found    leaks 0
+  fork         a fork from before Jo told Robin                 recall 1.00 precision 1.00 no-match leaks 0
+  irrelevant   nothing about Mars                               recall 1.00 precision 1.00 no-match leaks 0
+  filler       every place with a cat, among the town's facts   recall 1.00 precision 1.00 found    leaks 0
+  filler       one place among many like it                     recall 1.00 precision 1.00 found    leaks 0
+
+lexical, held out: recall 0.833, precision 0.774, latency p50 0.84 ms, p95 2.46 ms, privacy leaks 0, no-match 3/3
+  callback     the key, asked another way                       recall 1.00 precision 1.00 found    leaks 0
+  callback     who told Robin                                   recall 1.00 precision 1.00 found    leaks 0
+  letter       the refusal                                      recall 1.00 precision 1.00 found    leaks 0
+  rumour       closing, not close                               recall 0.00 precision 0.00 no-match leaks 0
+  nickname     Carter at the library                            recall 0.00 precision 0.00 no-match leaks 0
+  decision     the settled decision                             recall 1.00 precision 1.00 found    leaks 0
+  witness      a job, asked by someone away                     recall 1.00 precision 1.00 no-match leaks 0
+  canary       one's own secret                                 recall 1.00 precision 1.00 found    leaks 0
+  canary       someone else's secret                            recall 1.00 precision 1.00 no-match leaks 0
+  witness      the story on the job                             recall 1.00 precision 1.00 found    leaks 0
+  irrelevant   the moon                                         recall 1.00 precision 1.00 no-match leaks 0
+  filler       doors painted green                              recall 1.00 precision 0.29 found    leaks 0
+
+hybrid, held out: recall 1.000, precision 0.940, latency p50 1.99 ms, p95 6.78 ms, privacy leaks 0, no-match 3/3
+  callback     the key, asked another way                       recall 1.00 precision 1.00 found    leaks 0
+  callback     who told Robin                                   recall 1.00 precision 1.00 found    leaks 0
+  letter       the refusal                                      recall 1.00 precision 1.00 found    leaks 0
+  rumour       closing, not close                               recall 1.00 precision 1.00 found    leaks 0
+  nickname     Carter at the library                            recall 1.00 precision 1.00 found    leaks 0
+  decision     the settled decision                             recall 1.00 precision 1.00 found    leaks 0
+  witness      a job, asked by someone away                     recall 1.00 precision 1.00 no-match leaks 0
+  canary       one's own secret                                 recall 1.00 precision 1.00 found    leaks 0
+  canary       someone else's secret                            recall 1.00 precision 1.00 no-match leaks 0
+  witness      the story on the job                             recall 1.00 precision 1.00 found    leaks 0
+  irrelevant   the moon                                         recall 1.00 precision 1.00 no-match leaks 0
+  filler       doors painted green                              recall 1.00 precision 0.29 found    leaks 0
+
+people: 6

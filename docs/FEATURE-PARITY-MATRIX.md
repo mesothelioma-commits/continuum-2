@@ -98,4 +98,12 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | services | service.list, service.use, service.reply, business.tag | 1 | 69 | Naming a business is media's (media.tag), and the business counts who came (business 1.1.0); the story a listing came from is a field; carrying listings and answers between stories waits for world publications (P09.3) |
 | timepass | (time passing: item.add, item.move, upkeep.config, clock.advance) | 3 | 42 | Something put away stays put (v1 set down a put-away cup after 30 minutes and left it marked put away) |
 
+## As built (P07)
+
+| Family | Legacy behaviour | Scenarios | Steps | Deliberate differences |
+| --- | --- | --- | --- | --- |
+| senses | (perception: physicalPass, canSee, contact reveal; run as senses.look, senses.feel and the touch hook, with knowledge and memory 1.1.0 and senses 1.0.0, `"bundle": "P07"`) | 2 | 38 | Who knows each fact is compared as well (the `knows` observer); a fact taken out by hand is not learned again by looking |
+
+Retrieval is not compared step by step: v1's ranker was run in shadow at 68% precision on its corpus, and v2's is scored on its own made-up six-month corpus instead (`evidence/P07/P07.3-eval.txt`). The turn running the sight pass after each reply is P08.3 (`evidence/P06/follow-ups.md`).
+
 Also redesigned on purpose: a name two records share never picks one (v1 guessed by who was near), and ids are the engine's (v1 accepted an id field).
