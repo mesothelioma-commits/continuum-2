@@ -841,6 +841,72 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the engine drops gear → forbidden
 - only the engine ages gear → forbidden
 
+## gear 1.1.0
+
+What a kind of thing has and how it wears: stats such as fuel, parts that wear by miles, hours, uses or days, failures, fuelling up and repairs. Trips wear parts by miles.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0, item ^2.0.0, actor ^1.0.0
+- Works with: money ^1.0.0, prices ^1.0.0, meter ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: item, profile, stats, news
+- Selectors: state, defs, def, fitted, of, parts
+- Migration from the previous version: Up from 1.0.0: the same profiles and readings; gear.drive is new. Down: the same.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `gear.define` | 1 | owner, player, system | A gear profile: id, name, kind, stats (fuel, odometer, a plant's water, with daily drift), parts that wear (by miles, hours, uses or days; life, symptom, failure, whether a failure stops it, the fix), fuel economy, fuel stat and price, words, always on. |
+| `gear.fit` | 1 | owner, player, system | Put a gear profile on an item, with its current readings (stats: full if not said) and parts' wear (new if not said); notes. |
+| `gear.update` | 1 | owner, player, system, model | Readings by hand or from the story: stats (or stat and value), a part's wear (used) or failure (failed: true, or false when it works again), notes, on (false: switched off). |
+| `gear.fill` | 1 | owner, player, system, model | Fuel up or top off (a stat, the fuel if not said): an amount, or to full; paid from an account or a person's (payFrom), at cents a unit or the price list's. |
+| `gear.service` | 1 | owner, player, system, model | A part fixed (by id, name or the work), at a shop (if not said) or by a person: a person's skill against the job decides how it goes unless the outcome is said, and the work is practice; parts or the shop paid from payFrom. |
+| `gear.use` | 1 | owner, player, system, model | Use that wears parts without travel: hours (up to 48), uses (up to 100). |
+| `gear.pass` | 1 | system | Time passes for gear: parts that wear by days age, stats drift, always-on gear runs up hours (the engine, when the clock moves). |
+| `gear.drop` | 1 | system | An item that is gone takes its gear readings with it (the engine, when an item is removed). |
+| `gear.drive` | 1 | system | A trip in a vehicle: miles driven, fuel used (refused when there is not enough), the odometer run up and parts that count miles worn; why: what the failure draws are keyed on (the travel module, as role system). |
+
+- `gear.define` payload: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","maxLength":80},"kind":{"type":"string","maxLength":40},"stats":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":32},"name":{"type":"string","maxLength":60},"unit":{"type":"string","maxLength":20},"max":{"type":"number"},"min":{"type":"number"},"low":{"type":"number"},"perDay":{"type":"number"},"elsePerDay":{"type":"number"},"while":{"type":"object","properties":{"stat":{"type":"string","minLength":1,"maxLength":32},"atLeast":{"type":"number"},"below":{"type":"number"}},"required":["stat"],"additionalProperties":false},"lowText":{"type":"string","maxLength":120},"zeroText":{"type":"string","maxLength":120},"ready":{"type":"number"},"readyText":{"type":"string","maxLength":120},"unitCents":{"type":"number"},"price":{"type":"string","maxLength":60}},"required":["id"],"additionalProperties":false}},"parts":{"maxItems":30,"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":40},"name":{"type":"string","maxLength":80},"by":{"type":"string","enum":["miles","hours","uses","days"]},"life":{"type":"number"},"warnAt":{"type":"number"},"failAt":{"type":"number"},"failRate":{"type":"number"},"symptom":{"type":"string","maxLength":200},"failure":{"type":"string","maxLength":200},"blocks":{"type":"boolean"},"fix":{"type":"object","properties":{"work":{"type":"string","maxLength":80},"hours":{"type":"number"},"partsCents":{"type":"number"},"shopCents":{"type":"number"},"skill":{"type":"string","maxLength":40},"difficulty":{"type":"number"},"tools":{"type":"string","maxLength":160}},"additionalProperties":false}},"required":["id","by","life"],"additionalProperties":false}},"economy":{"type":"object","properties":{"city":{"type":"number"},"highway":{"type":"number"}},"required":["city"],"additionalProperties":false},"fuelStat":{"type":"string","maxLength":32},"fuelPrice":{"type":"string","maxLength":60},"describe":{"type":"string","maxLength":300},"words":{"maxItems":40,"type":"array","items":{"type":"string","maxLength":40}},"alwaysOn":{"type":"boolean"}},"required":["id"],"additionalProperties":false}`
+- `gear.fit` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"profile":{"type":"string","minLength":1,"maxLength":120},"stats":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"parts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"notes":{"type":"string","maxLength":300}},"required":["item","profile"],"additionalProperties":false}`
+- `gear.update` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"stats":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"stat":{"type":"string","minLength":1,"maxLength":32},"value":{"type":"number"},"part":{"type":"string","minLength":1,"maxLength":80},"used":{"type":"number"},"failed":{"type":"boolean"},"notes":{"type":"string","maxLength":300},"on":{"type":"boolean"}},"required":["item"],"additionalProperties":false}`
+- `gear.fill` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"stat":{"type":"string","minLength":1,"maxLength":32},"amount":{"type":"number"},"cents":{"type":"number"},"payFrom":{"type":"string","minLength":1,"maxLength":120}},"required":["item"],"additionalProperties":false}`
+- `gear.service` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"part":{"type":"string","minLength":1,"maxLength":80},"by":{"type":"string","maxLength":120},"payFrom":{"type":"string","minLength":1,"maxLength":120},"outcome":{"type":"string","enum":["good","botched"]}},"required":["item","part"],"additionalProperties":false}`
+- `gear.use` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"hours":{"type":"number"},"uses":{"type":"number"}},"required":["item"],"additionalProperties":false}`
+- `gear.pass` payload: `{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to"],"additionalProperties":false}`
+- `gear.drop` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1}},"required":["item"],"additionalProperties":false}`
+- `gear.drive` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1},"miles":{"type":"number","minimum":0,"maximum":3000},"fuel":{"type":"number","minimum":0},"why":{"type":"string","minLength":1,"maxLength":200}},"required":["item","miles","why"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `gear.defined` | A gear profile was defined (anew). |
+| `gear.changed` | An item's gear readings, wear or news changed. |
+| `gear.removed` | An item with gear is gone, and its readings with it. |
+
+- `gear.defined` data: `{"type":"object","properties":{"id":{"type":"string","minLength":1},"name":{"type":"string"},"kind":{"type":"string"},"stats":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1},"name":{"type":"string"},"unit":{"type":"string"},"max":{"type":"number"},"min":{"type":"number"},"low":{"type":"number"},"perDay":{"type":"number"},"elsePerDay":{"type":"number"},"while":{"type":"object","properties":{"stat":{"type":"string"},"atLeast":{"type":"number"},"below":{"type":"number"}},"required":["stat"],"additionalProperties":false},"lowText":{"type":"string"},"zeroText":{"type":"string"},"ready":{"type":"number"},"readyText":{"type":"string"},"unitCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"price":{"type":"string"}},"required":["id","name","unit","min"],"additionalProperties":false}},"parts":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1},"name":{"type":"string"},"by":{"type":"string","enum":["miles","hours","uses","days"]},"life":{"type":"number","exclusiveMinimum":0},"warnAt":{"type":"number"},"failAt":{"type":"number"},"failRate":{"type":"number"},"symptom":{"type":"string"},"failure":{"type":"string"},"blocks":{"type":"boolean","const":true},"fix":{"type":"object","properties":{"work":{"type":"string"},"hours":{"type":"number"},"partsCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"shopCents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"skill":{"type":"string"},"difficulty":{"type":"number"},"tools":{"type":"string"}},"required":["work","hours","partsCents","shopCents","skill","difficulty","tools"],"additionalProperties":false}},"required":["id","name","by","life","symptom","failure"],"additionalProperties":false}},"economy":{"type":"object","properties":{"city":{"type":"number"},"highway":{"type":"number"}},"required":["city","highway"],"additionalProperties":false},"fuelStat":{"type":"string"},"fuelPrice":{"type":"string"},"describe":{"type":"string"},"words":{"type":"array","items":{"type":"string"}},"alwaysOn":{"type":"boolean","const":true}},"required":["id","name","kind","stats","parts","fuelStat","fuelPrice","describe"],"additionalProperties":false}`
+- `gear.changed` data: `{"type":"object","properties":{"item":{"type":"string"},"profile":{"type":"string"},"key":{"type":"string"},"stats":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"parts":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"used":{"type":"number","minimum":0},"failed":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"done":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"by":{"type":"string"},"result":{"type":"string","enum":["good","botched"]}},"required":["at","by","result"],"additionalProperties":false}},"required":["used"],"additionalProperties":false}},"news":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"text":{"type":"string"}},"required":["at","text"],"additionalProperties":false}},"notes":{"type":"string"},"off":{"type":"boolean","const":true}},"required":["item","profile","key","stats","parts","news"],"additionalProperties":false}`
+- `gear.removed` data: `{"type":"object","properties":{"item":{"type":"string"}},"required":["item"],"additionalProperties":false}`
+
+- Hook on `item.removed`: Gear goes with its item.
+- Hook on `clock.advanced`: Gear ages with the clock.
+- Hook on `clock.set`: Gear ages with the clock.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- a car → ok
+- wear counts something → invalid
+- the story cannot make gear → forbidden
+- fitted to the hatchback → ok
+- no such profile → not_found
+- running low → ok
+- topped off → ok
+- already full → refused
+- new brakes at the garage → ok
+- an hour on the sander → ok
+- the hatchback is scrapped → ok
+- only the engine drops gear → forbidden
+- only the engine ages gear → forbidden
+- only a trip drives gear → forbidden
+
 ## goal 1.0.0
 
 What people want, and what they did off-screen (with what anyone can see afterwards).
@@ -2766,6 +2832,41 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Robin wants to travel → ok
 - a postcard stirs it up → ok
 - only the engine passes time → forbidden
+
+## travel 1.0.0
+
+Getting around: the world's map and fares, and trips on foot, by bike, bus, rideshare or ferry, or in a vehicle that burns fuel and wears.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
+- Works with: item ^2.0.0, gear ^1.1.0, money ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state, trips
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `travel.map` | 1 | owner, player, system | The world's map: coords (a place's point in miles), road (1–3, the road factor over the straight line), local (0–10, a hop inside a district), fares (bus, ferry, rideshareBase, ridesharePerMile, in cents). From the world. |
+| `travel.go` | 1 | owner, player, system, model | People go somewhere: who (one, a list, or "Robin and Sam"), to, by (car if not said; walk, bike, bus, rideshare, ferry, or a vehicle by name), miles (if the map does not know), payFrom (an account or a person; else the first of them with an account pays a fare). |
+
+- `travel.map` payload: `{"type":"object","properties":{"coords":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"road":{"type":"number"},"local":{"type":"number"},"fares":{"type":"object","properties":{"bus":{"type":"number"},"ferry":{"type":"number"},"rideshareBase":{"type":"number"},"ridesharePerMile":{"type":"number"}},"additionalProperties":false}},"additionalProperties":false}`
+- `travel.go` payload: `{"type":"object","properties":{"who":{"anyOf":[{"type":"string","maxLength":400},{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"to":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":120},"miles":{"type":"number"},"payFrom":{"type":"string","minLength":1,"maxLength":120}},"required":["who","to"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `travel.mapped` | The world's map is as given. |
+| `travel.went` | A trip was made. |
+
+- `travel.mapped` data: `{"type":"object","properties":{"coords":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"road":{"type":"number"},"local":{"type":"number"},"fares":{"type":"object","properties":{"bus":{"type":"number"},"ferry":{"type":"number"},"rideshareBase":{"type":"number"},"ridesharePerMile":{"type":"number"}},"additionalProperties":false}},"required":["coords"],"additionalProperties":false}`
+- `travel.went` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":"array","items":{"type":"string"}},"from":{"type":["string","null"]},"to":{"type":"string"},"by":{"type":"string"},"miles":{"type":"number"},"minutes":{"type":["number","null"]}},"required":["at","who","from","to","by","miles","minutes"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the map → ok
+- the map comes from the world → forbidden
+- Sam walks to the hill → ok
+- nowhere to go → not_found
 
 ## voice 1.0.0
 

@@ -197,6 +197,8 @@ MAP = {
     'news.add': ('city@1.0.0', 'city.news', 'yes', 'world'),
     'world.claim': ('city@1.0.0', 'city.claim', 'yes', 'world'),
     'citylife.start': ('city@1.0.0', 'city.life', 'no', 'world'),
+    'travel.map': ('travel@1.0.0', 'travel.map', 'no', 'travel'),
+    'travel': ('travel@1.0.0', 'travel.go', 'yes', 'travel'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -253,6 +255,7 @@ REDESIGNED = {
     'resident.add': 'a resident walking into the scene keeps the record\'s looks unless the story writes others in the same answer (v1 kept the record\'s); ids are the engine\'s',
     'thread.add': 'the engine gives the id (v1 took one from the op when free)',
     'world.claim': 'another story\'s claim comes from the engine as role system with from, chat and rank (v1: src world with _campaign, _chat, _rank)',
+    'travel': 'a vehicle\'s fuel, odometer and wear go through gear 1.1.0 (gear.drive); a part\'s failure draw is keyed on the destination\'s name as v1 made place ids',
     'goal.set': 'the planner that acts on an auto goal off-screen (decide, runGoals) is a follow-up; ids are the engine\'s',
     'macro': 'all or nothing: one refused operation refuses the happening (v1 applied what it could); the campaign\'s happenings are v2 operations',
     'rule.set': 'with the rule pass rules.run, one rule at a time, run by the engine after each turn (P07); a rule whose operations are refused is logged by rules.failed',

@@ -1,0 +1,345 @@
+{
+  "module": "travel",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "travel",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the map",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Harbour"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hill"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "travel.map",
+          "schema": 1,
+          "payload": {
+            "coords": {
+              "Harbour": [
+                0,
+                0
+              ],
+              "Hill": [
+                3,
+                4
+              ]
+            },
+            "fares": {
+              "bus": 300
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "travel.mapped",
+            "data": {
+              "coords": {
+                "travel-1": [
+                  0,
+                  0
+                ],
+                "travel-2": [
+                  3,
+                  4
+                ]
+              },
+              "fares": {
+                "bus": 300
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "travel-1": {
+                "id": "travel-1",
+                "name": "Harbour",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              },
+              "travel-2": {
+                "id": "travel-2",
+                "name": "Hill",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "travel": {
+            "map": {
+              "coords": {
+                "travel-1": [
+                  0,
+                  0
+                ],
+                "travel-2": [
+                  3,
+                  4
+                ]
+              },
+              "fares": {
+                "bus": 300
+              }
+            },
+            "trips": []
+          }
+        }
+      }
+    },
+    {
+      "name": "the map comes from the world",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "travel.map",
+          "schema": 1,
+          "payload": {
+            "road": 2
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam walks to the hill",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Harbour"
+          }
+        },
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Hill"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "place.move",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam",
+            "to": "Harbour"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "travel.go",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "to": "Hill",
+            "by": "walk"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "travel.went",
+            "data": {
+              "at": "2026-01-01T09:00:00",
+              "who": [
+                "travel-3"
+              ],
+              "from": "travel-1",
+              "to": "travel-2",
+              "by": "walk",
+              "miles": 1.2,
+              "minutes": null
+            }
+          },
+          {
+            "type": "place.entered",
+            "data": {
+              "actor": "travel-3",
+              "place": "travel-2",
+              "from": "travel-1"
+            }
+          }
+        ],
+        "affected": [
+          "travel-2",
+          "travel-3"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "travel-3": {
+                "id": "travel-3",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "travel-1": {
+                "id": "travel-1",
+                "name": "Harbour",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              },
+              "travel-2": {
+                "id": "travel-2",
+                "name": "Hill",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {
+              "travel-3": "travel-2"
+            },
+            "doors": {},
+            "map": null
+          },
+          "travel": {
+            "map": {
+              "coords": {}
+            },
+            "trips": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "who": [
+                  "travel-3"
+                ],
+                "from": "travel-1",
+                "to": "travel-2",
+                "by": "walk",
+                "miles": 1.2,
+                "minutes": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "nowhere to go",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "travel.go",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "to": "Moon"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.to"
+          }
+        ]
+      }
+    }
+  ]
+}

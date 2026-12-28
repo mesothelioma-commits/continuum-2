@@ -1,0 +1,1236 @@
+{
+  "family": "travel",
+  "ops": [
+    "travel.map",
+    "travel"
+  ],
+  "scenarios": [
+    {
+      "name": "the map, fares and trips",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hill"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hill"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Far Point"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Far Point"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Pier",
+            "parent": "Harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Pier",
+                "parent": "Harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Cafe",
+            "parent": "Harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Cafe",
+                "parent": "Harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Garage",
+            "parent": "Hill",
+            "kind": "parking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Garage",
+                "parent": "Hill",
+                "sort": "parking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "parent": "Hill"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "parent": "Hill"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Pier",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Pier"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Pier"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ari",
+            "location": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ari"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Ari",
+                "to": "Pier"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Robin card",
+            "owner": "Robin",
+            "cents": 10000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Robin card",
+                "owner": "Robin",
+                "cents": 10000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "travel.map",
+            "coords": {
+              "Harbour": [
+                0,
+                0
+              ],
+              "Hill": [
+                3,
+                4
+              ],
+              "Far Point": [
+                30,
+                40
+              ]
+            },
+            "road": 5,
+            "local": 0.8,
+            "fares": {
+              "bus": 300
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "travel.map",
+              "schema": 1,
+              "payload": {
+                "coords": {
+                  "Harbour": [
+                    0,
+                    0
+                  ],
+                  "Hill": [
+                    3,
+                    4
+                  ],
+                  "Far Point": [
+                    30,
+                    40
+                  ]
+                },
+                "road": 5,
+                "local": 0.8,
+                "fares": {
+                  "bus": 300
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "trips"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "travel.map",
+            "road": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.map",
+              "schema": 1,
+              "payload": {
+                "road": 2
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "travel.map",
+            "coords": {
+              "Moon": [
+                9,
+                9
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "travel.map",
+              "schema": 1,
+              "payload": {
+                "coords": {
+                  "Moon": [
+                    9,
+                    9
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam",
+            "to": "Cafe",
+            "by": "walk"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Cafe",
+                "by": "walk"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a hop inside the district",
+          "expect": "ok",
+          "observe": [
+            "trips",
+            "people"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam and Robin",
+            "to": "Flat",
+            "by": "bus"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam and Robin",
+                "to": "Flat",
+                "by": "bus"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "Robin pays both fares",
+          "expect": "ok",
+          "observe": [
+            "trips",
+            "people",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": [
+              "Sam",
+              "Robin"
+            ],
+            "to": "Far Point",
+            "by": "rideshare",
+            "payFrom": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": [
+                  "Sam",
+                  "Robin"
+                ],
+                "to": "Far Point",
+                "by": "rideshare",
+                "payFrom": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "trips",
+            "people",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Ari",
+            "to": "Far Point",
+            "by": "Ferry"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "to": "Far Point",
+                "by": "Ferry"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "nobody with an account: no fare",
+          "expect": "ok",
+          "observe": [
+            "trips",
+            "people",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Ari",
+            "to": "Nowhere"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "to": "Nowhere"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Nobody",
+            "to": "Hill"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody",
+                "to": "Hill"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "",
+            "to": "Hill"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "",
+                "to": "Hill"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Ari",
+            "to": "Hill",
+            "by": "hovercraft"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "to": "Hill",
+                "by": "hovercraft"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Ari",
+            "to": "Hill",
+            "by": "car",
+            "miles": 5000
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "to": "Hill",
+                "by": "car",
+                "miles": 5000
+              }
+            }
+          ],
+          "role": "model",
+          "note": "miles kept within 3000",
+          "expect": "ok",
+          "observe": [
+            "trips",
+            "people"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-02T08:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-02T08:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Ari",
+            "to": "Pier",
+            "by": "bike"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "to": "Pier",
+                "by": "bike"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "rush hour does not slow a bike",
+          "expect": "ok",
+          "observe": [
+            "trips"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Ari",
+            "to": "Hill",
+            "by": "car"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Ari",
+                "to": "Hill",
+                "by": "car"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "but a car",
+          "expect": "ok",
+          "observe": [
+            "trips"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a van that burns fuel and wears",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Hill"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Hill"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Garage",
+            "parent": "Hill",
+            "kind": "parking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Garage",
+                "parent": "Hill",
+                "sort": "parking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Flat",
+            "parent": "Hill"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Flat",
+                "parent": "Hill"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Pier",
+            "parent": "Harbour"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Pier",
+                "parent": "Harbour"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Pier",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Pier"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "travel.map",
+            "coords": {
+              "Harbour": [
+                0,
+                0
+              ],
+              "Hill": [
+                3,
+                4
+              ]
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "travel.map",
+              "schema": 1,
+              "payload": {
+                "coords": {
+                  "Harbour": [
+                    0,
+                    0
+                  ],
+                  "Hill": [
+                    3,
+                    4
+                  ]
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.define",
+            "id": "van",
+            "name": "Van",
+            "kind": "vehicle",
+            "economy": {
+              "city": 20,
+              "highway": 25
+            },
+            "stats": [
+              {
+                "id": "fuel",
+                "name": "Fuel",
+                "unit": "gal",
+                "max": 15
+              },
+              {
+                "id": "odometer",
+                "unit": "mi"
+              }
+            ],
+            "parts": [
+              {
+                "id": "tyres",
+                "name": "Tyres",
+                "by": "miles",
+                "life": 10,
+                "symptom": "the tyres are bald",
+                "failure": "a tyre blows",
+                "failRate": 3
+              },
+              {
+                "id": "clutch",
+                "name": "Clutch",
+                "by": "miles",
+                "life": 100000,
+                "failure": "the clutch is gone",
+                "blocks": true
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.define",
+              "schema": 1,
+              "payload": {
+                "id": "van",
+                "name": "Van",
+                "kind": "vehicle",
+                "economy": {
+                  "city": 20,
+                  "highway": 25
+                },
+                "stats": [
+                  {
+                    "id": "fuel",
+                    "name": "Fuel",
+                    "unit": "gal",
+                    "max": 15
+                  },
+                  {
+                    "id": "odometer",
+                    "unit": "mi"
+                  }
+                ],
+                "parts": [
+                  {
+                    "id": "tyres",
+                    "name": "Tyres",
+                    "by": "miles",
+                    "life": 10,
+                    "symptom": "the tyres are bald",
+                    "failure": "a tyre blows",
+                    "failRate": 3
+                  },
+                  {
+                    "id": "clutch",
+                    "name": "Clutch",
+                    "by": "miles",
+                    "life": 100000,
+                    "failure": "the clutch is gone",
+                    "blocks": true
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Van",
+            "at": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Van",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Pier"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Toaster",
+            "at": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Toaster",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Pier"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.fit",
+            "item": "Van",
+            "profile": "van",
+            "stats": {
+              "fuel": 1,
+              "odometer": 1000
+            },
+            "parts": {
+              "tyres": 9
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fit",
+              "schema": 1,
+              "payload": {
+                "item": "Van",
+                "profile": "van",
+                "stats": {
+                  "fuel": 1,
+                  "odometer": 1000
+                },
+                "parts": {
+                  "tyres": 9
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam",
+            "to": "Flat",
+            "by": "Toaster"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Flat",
+                "by": "Toaster"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not a vehicle",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam",
+            "to": "Flat",
+            "by": "Van"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Flat",
+                "by": "Van"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "parked in the garage",
+          "expect": "ok",
+          "observe": [
+            "trips",
+            "people",
+            "gear",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam",
+            "to": "Pier",
+            "by": "Van",
+            "miles": 40
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Pier",
+                "by": "Van",
+                "miles": 40
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not enough fuel",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "gear.fill",
+            "item": "Van"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.fill",
+              "schema": 1,
+              "payload": {
+                "item": "Van"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam",
+            "to": "Pier",
+            "by": "Van"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Pier",
+                "by": "Van"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "trips",
+            "people",
+            "gear",
+            "items"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Flat"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Flat"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam",
+            "to": "Pier",
+            "by": "Van"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Pier",
+                "by": "Van"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the van is at the pier",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "char.move",
+            "char": "Sam",
+            "to": "Pier"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Pier"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "gear.set",
+            "item": "Van",
+            "part": "clutch",
+            "failed": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "gear.update",
+              "schema": 1,
+              "payload": {
+                "item": "Van",
+                "part": "clutch",
+                "failed": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "travel",
+            "who": "Sam",
+            "to": "Flat",
+            "by": "Van"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "travel.go",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "to": "Flat",
+                "by": "Van"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the clutch is gone",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

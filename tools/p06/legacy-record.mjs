@@ -207,6 +207,13 @@ const OBSERVE = {
         return sortJson(Object.values(s.goals ?? {}).map(({ id, ...g }) => ({ ...g, who: byName(s.characters, g.who), ...(g.needs ? { needs: needs(g.needs) } : {}), ...(g.alternatives ? { alternatives: g.alternatives.map(a => ({ ...a, needs: needs(a.needs) })) } : {}) })));
     },
     away: s => (s.absences ?? []).map(({ id, account, items, wears, ...e }) => ({ ...e, who: byName(s.characters, e.who), where: byName(s.places, e.where), with: e.with.map(w => byName(s.characters, w)), knownBy: e.knownBy.map(w => byName(s.characters, w)) })),
+    trips: s => {
+        const m = s.travelMap ?? { coords: {} };
+        return {
+            coords: Object.fromEntries(Object.entries(m.coords ?? {}).map(([k, v]) => [byName(s.places, k), v]).sort()), road: m.road ?? null, local: m.local ?? null, fares: m.fares ?? null,
+            trips: (s.trips ?? []).map(t => ({ ...t, who: t.who.map(w => byName(s.characters, w)), from: byName(s.places, t.from), to: byName(s.places, t.to), by: s.items?.[t.by]?.name ?? t.by })),
+        };
+    },
     threads: s => Object.values(s.threads ?? {}).map(({ id: _id, ...x }) => x).sort((a, b) => String(a.title).localeCompare(String(b.title))),
     slips: s => s.slips ?? [],
     city: s => {

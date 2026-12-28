@@ -503,4 +503,54 @@ world_ = [
     ]},
 ]
 family('world', ['city.event', 'news.add', 'world.claim', 'citylife.start'], world_)
+
+TR2 = ['trips', 'people']
+VAN = dict(id='van', name='Van', kind='vehicle', economy={'city': 20, 'highway': 25},
+    stats=[{'id': 'fuel', 'name': 'Fuel', 'unit': 'gal', 'max': 15}, {'id': 'odometer', 'unit': 'mi'}],
+    parts=[{'id': 'tyres', 'name': 'Tyres', 'by': 'miles', 'life': 10, 'symptom': 'the tyres are bald', 'failure': 'a tyre blows', 'failRate': 3},
+           {'id': 'clutch', 'name': 'Clutch', 'by': 'miles', 'life': 100000, 'failure': 'the clutch is gone', 'blocks': True}])
+def gx(lop, vop, src='user', **kw):
+    ex = split(kw)
+    return S(L(lop, **kw), [V(vop, dict(kw))], src=src, **ex)
+travel_ = [
+    {'name': 'the map, fares and trips', 'steps': [
+        place('Harbour'), place('Hill'), place('Far Point'), place('Pier', parent='Harbour'), place('Cafe', parent='Harbour'), place('Garage', parent='Hill', kind='parking'), place('Flat', parent='Hill'),
+        cadd('Sam', location='Pier', player=True), cadd('Robin', location='Pier'), cadd('Ari', location='Pier'),
+        gx('account.add', 'money.account', name='Robin card', owner='Robin', cents=10000, expect='ok'),
+        pair('travel.map', 'travel.map', coords={'Harbour': [0, 0], 'Hill': [3, 4], 'Far Point': [30, 40]}, road=5, local=0.8, fares={'bus': 300}, expect='ok', observe=['trips']),
+        pair('travel.map', 'travel.map', src='model', road=2, expect='refused'),
+        pair('travel.map', 'travel.map', coords={'Moon': [9, 9]}, expect='refused'),
+        pair('travel', 'travel.go', src='model', who='Sam', to='Cafe', by='walk', expect='ok', observe=TR2, note='a hop inside the district'),
+        pair('travel', 'travel.go', src='model', who='Sam and Robin', to='Flat', by='bus', expect='ok', observe=TR2 + ['accounts'], note='Robin pays both fares'),
+        pair('travel', 'travel.go', src='model', who=['Sam', 'Robin'], to='Far Point', by='rideshare', payFrom='Robin', expect='ok', observe=TR2 + ['accounts']),
+        pair('travel', 'travel.go', src='model', who='Ari', to='Far Point', by='Ferry', expect='ok', observe=TR2 + ['accounts'], note='nobody with an account: no fare'),
+        pair('travel', 'travel.go', src='model', who='Ari', to='Nowhere', expect='refused'),
+        pair('travel', 'travel.go', src='model', who='Nobody', to='Hill', expect='refused'),
+        pair('travel', 'travel.go', src='model', who='', to='Hill', expect='refused'),
+        pair('travel', 'travel.go', src='model', who='Ari', to='Hill', by='hovercraft', expect='refused'),
+        pair('travel', 'travel.go', src='model', who='Ari', to='Hill', by='car', miles=5000, expect='ok', observe=TR2, note='miles kept within 3000'),
+        cset('2026-01-02T08:00:00', expect='ok'),
+        pair('travel', 'travel.go', src='model', who='Ari', to='Pier', by='bike', expect='ok', observe=['trips'], note='rush hour does not slow a bike'),
+        pair('travel', 'travel.go', src='model', who='Ari', to='Hill', by='car', expect='ok', observe=['trips'], note='but a car'),
+    ]},
+    {'name': 'a van that burns fuel and wears', 'steps': [
+        place('Harbour'), place('Hill'), place('Garage', parent='Hill', kind='parking'), place('Flat', parent='Hill'), place('Pier', parent='Harbour'),
+        cadd('Sam', location='Pier', player=True),
+        pair('travel.map', 'travel.map', coords={'Harbour': [0, 0], 'Hill': [3, 4]}, expect='ok'),
+        gx('gear.define', 'gear.define', **VAN, expect='ok'),
+        item('Van', at='Pier'), item('Toaster', at='Pier'),
+        gx('gear.fit', 'gear.fit', item='Van', profile='van', stats={'fuel': 1, 'odometer': 1000}, parts={'tyres': 9}, expect='ok'),
+        pair('travel', 'travel.go', src='model', who='Sam', to='Flat', by='Toaster', expect='refused', note='not a vehicle'),
+        pair('travel', 'travel.go', src='model', who='Sam', to='Flat', by='Van', expect='ok', observe=TR2 + ['gear', 'items'], note='parked in the garage'),
+        pair('travel', 'travel.go', src='model', who='Sam', to='Pier', by='Van', miles=40, expect='refused', note='not enough fuel'),
+        gx('gear.fill', 'gear.fill', item='Van', expect='ok'),
+        pair('travel', 'travel.go', src='model', who='Sam', to='Pier', by='Van', expect='ok', observe=TR2 + ['gear', 'items']),
+        S(L('char.move', char='Sam', to='Flat'), [V('place.move', {'actor': 'Sam', 'to': 'Flat'})], expect='ok'),
+        pair('travel', 'travel.go', src='model', who='Sam', to='Pier', by='Van', expect='refused', note='the van is at the pier'),
+        S(L('char.move', char='Sam', to='Pier'), [V('place.move', {'actor': 'Sam', 'to': 'Pier'})], expect='ok'),
+        gx('gear.set', 'gear.update', item='Van', part='clutch', failed=True, expect='ok'),
+        pair('travel', 'travel.go', src='model', who='Sam', to='Flat', by='Van', expect='refused', note='the clutch is gone'),
+    ]},
+]
+family('travel', ['travel.map', 'travel'], travel_)
 print('ok people')

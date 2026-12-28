@@ -1,0 +1,933 @@
+{
+  "family": "travel",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "5e717bc905e74074",
+  "recorded": [
+    {
+      "name": "the map, fares and trips",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": []
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"travel.map\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Moon\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Cafe",
+                  "by": "walk",
+                  "miles": 0.1,
+                  "minutes": 2
+                }
+              ]
+            },
+            "people": {
+              "Ari": {
+                "place": "Pier"
+              },
+              "Robin": {
+                "place": "Pier"
+              },
+              "Sam": {
+                "place": "Cafe"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Cafe",
+                  "by": "walk",
+                  "miles": 0.1,
+                  "minutes": 2
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Cafe",
+                  "to": "Flat",
+                  "by": "bus",
+                  "miles": 15,
+                  "minutes": 71
+                }
+              ]
+            },
+            "people": {
+              "Ari": {
+                "place": "Pier"
+              },
+              "Robin": {
+                "place": "Flat"
+              },
+              "Sam": {
+                "place": "Flat"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Robin card",
+                "owner": "Robin",
+                "cents": 9400
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Cafe",
+                  "by": "walk",
+                  "miles": 0.1,
+                  "minutes": 2
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Cafe",
+                  "to": "Flat",
+                  "by": "bus",
+                  "miles": 15,
+                  "minutes": 71
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Flat",
+                  "to": "Far Point",
+                  "by": "rideshare",
+                  "miles": 135,
+                  "minutes": 302
+                }
+              ]
+            },
+            "people": {
+              "Ari": {
+                "place": "Pier"
+              },
+              "Robin": {
+                "place": "Far Point"
+              },
+              "Sam": {
+                "place": "Far Point"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Robin card",
+                "owner": "Robin",
+                "cents": -19550
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Cafe",
+                  "by": "walk",
+                  "miles": 0.1,
+                  "minutes": 2
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Cafe",
+                  "to": "Flat",
+                  "by": "bus",
+                  "miles": 15,
+                  "minutes": 71
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Flat",
+                  "to": "Far Point",
+                  "by": "rideshare",
+                  "miles": 135,
+                  "minutes": 302
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Pier",
+                  "to": "Far Point",
+                  "by": "ferry",
+                  "miles": 150,
+                  "minutes": 658
+                }
+              ]
+            },
+            "people": {
+              "Ari": {
+                "place": "Far Point"
+              },
+              "Robin": {
+                "place": "Far Point"
+              },
+              "Sam": {
+                "place": "Far Point"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Robin card",
+                "owner": "Robin",
+                "cents": -19550
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown place \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Who is going?"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown item \"hovercraft\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Cafe",
+                  "by": "walk",
+                  "miles": 0.1,
+                  "minutes": 2
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Cafe",
+                  "to": "Flat",
+                  "by": "bus",
+                  "miles": 15,
+                  "minutes": 71
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Flat",
+                  "to": "Far Point",
+                  "by": "rideshare",
+                  "miles": 135,
+                  "minutes": 302
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Pier",
+                  "to": "Far Point",
+                  "by": "ferry",
+                  "miles": 150,
+                  "minutes": 658
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Far Point",
+                  "to": "Hill",
+                  "by": "car",
+                  "miles": 3000,
+                  "minutes": 299
+                }
+              ]
+            },
+            "people": {
+              "Ari": {
+                "place": "Hill"
+              },
+              "Robin": {
+                "place": "Far Point"
+              },
+              "Sam": {
+                "place": "Far Point"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Cafe",
+                  "by": "walk",
+                  "miles": 0.1,
+                  "minutes": 2
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Cafe",
+                  "to": "Flat",
+                  "by": "bus",
+                  "miles": 15,
+                  "minutes": 71
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Flat",
+                  "to": "Far Point",
+                  "by": "rideshare",
+                  "miles": 135,
+                  "minutes": 302
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Pier",
+                  "to": "Far Point",
+                  "by": "ferry",
+                  "miles": 150,
+                  "minutes": 658
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Far Point",
+                  "to": "Hill",
+                  "by": "car",
+                  "miles": 3000,
+                  "minutes": 299
+                },
+                {
+                  "at": "2026-01-02T08:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Hill",
+                  "to": "Pier",
+                  "by": "bike",
+                  "miles": 15,
+                  "minutes": 92
+                }
+              ]
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Far Point": [
+                  30,
+                  40
+                ],
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": 3,
+              "local": 0.8,
+              "fares": {
+                "bus": 300
+              },
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Cafe",
+                  "by": "walk",
+                  "miles": 0.1,
+                  "minutes": 2
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Cafe",
+                  "to": "Flat",
+                  "by": "bus",
+                  "miles": 15,
+                  "minutes": 71
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam",
+                    "Robin"
+                  ],
+                  "from": "Flat",
+                  "to": "Far Point",
+                  "by": "rideshare",
+                  "miles": 135,
+                  "minutes": 302
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Pier",
+                  "to": "Far Point",
+                  "by": "ferry",
+                  "miles": 150,
+                  "minutes": 658
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Far Point",
+                  "to": "Hill",
+                  "by": "car",
+                  "miles": 3000,
+                  "minutes": 299
+                },
+                {
+                  "at": "2026-01-02T08:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Hill",
+                  "to": "Pier",
+                  "by": "bike",
+                  "miles": 15,
+                  "minutes": 92
+                },
+                {
+                  "at": "2026-01-02T08:00:00",
+                  "who": [
+                    "Ari"
+                  ],
+                  "from": "Pier",
+                  "to": "Hill",
+                  "by": "car",
+                  "miles": 15,
+                  "minutes": 37
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a van that burns fuel and wears",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Toaster is not a vehicle with a gear profile"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": null,
+              "local": null,
+              "fares": null,
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Flat",
+                  "by": "Van",
+                  "miles": 6.8,
+                  "minutes": 28
+                }
+              ]
+            },
+            "people": {
+              "Sam": {
+                "place": "Flat"
+              }
+            },
+            "gear": {
+              "Van": {
+                "profile": "van",
+                "stats": {
+                  "fuel": 0.66,
+                  "odometer": 1007
+                },
+                "parts": {
+                  "tyres": {
+                    "used": 15.8,
+                    "failed": "2026-01-01T09:00:00"
+                  },
+                  "clutch": {
+                    "used": 6.8
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Van: a tyre blows"
+                  }
+                ],
+                "notes": null,
+                "off": false
+              }
+            },
+            "items": [
+              {
+                "name": "Toaster",
+                "holder": "place:Pier",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Van",
+                "holder": "place:Garage",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Van has 0.7 gal, not enough for 40 mi (needs about 1.6)"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "trips": {
+              "coords": {
+                "Harbour": [
+                  0,
+                  0
+                ],
+                "Hill": [
+                  3,
+                  4
+                ]
+              },
+              "road": null,
+              "local": null,
+              "fares": null,
+              "trips": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Pier",
+                  "to": "Flat",
+                  "by": "Van",
+                  "miles": 6.8,
+                  "minutes": 28
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "who": [
+                    "Sam"
+                  ],
+                  "from": "Flat",
+                  "to": "Pier",
+                  "by": "Van",
+                  "miles": 6.8,
+                  "minutes": 28
+                }
+              ]
+            },
+            "people": {
+              "Sam": {
+                "place": "Pier"
+              }
+            },
+            "gear": {
+              "Van": {
+                "profile": "van",
+                "stats": {
+                  "fuel": 14.66,
+                  "odometer": 1014
+                },
+                "parts": {
+                  "tyres": {
+                    "used": 22.6,
+                    "failed": "2026-01-01T09:00:00"
+                  },
+                  "clutch": {
+                    "used": 13.6
+                  }
+                },
+                "news": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Van: a tyre blows"
+                  }
+                ],
+                "notes": null,
+                "off": false
+              }
+            },
+            "items": [
+              {
+                "name": "Toaster",
+                "holder": "place:Pier",
+                "owner": null,
+                "qty": 1
+              },
+              {
+                "name": "Van",
+                "holder": "place:Pier",
+                "owner": null,
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Van is parked at Pier, not here"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Van cannot be driven: the clutch is gone"
+        }
+      ]
+    }
+  ]
+}

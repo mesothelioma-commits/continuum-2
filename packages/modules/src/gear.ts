@@ -6,6 +6,8 @@
 // hours unless switched off. Whether a worn part fails, and whether a repair by hand goes right, is decided from a
 // hash of the situation, so a replay gives the same result. Follows Continuum Next 0.99.160 (src/state/gear.js);
 // travel, skills and skilled jobs are other modules' (see the register).
+// Gear 1.1.0 (P06.4) adds gear.drive: a trip (the travel module's) burns fuel, runs up the odometer and wears parts
+// that count miles.
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, Reader, Refusal } from '@cn2/core';
 import { Ref, Text, findPerson, no, op } from './shared.ts';
@@ -402,4 +404,33 @@ export const gear: ModuleDef<State> = {
         { name: 'only the engine drops gear', ops: [op('gear.drop', { item: 'x1' })], expect: 'forbidden' },
         { name: 'only the engine ages gear', ops: [op('gear.pass', { from: '2026-01-01T09:00:00', to: '2026-01-02T09:00:00' })], expect: 'forbidden' },
     ],
+};
+
+/** 1.1.0: a trip (travel's) burns fuel, runs up the odometer and wears parts by miles. */
+export const gear110: ModuleDef<State> = {
+    ...gear, version: '1.1.0',
+    summary: `${gear.summary} Trips wear parts by miles.`,
+    commands: {
+        ...gear.commands,
+        'gear.drive': {
+            summary: 'A trip in a vehicle: miles driven, fuel used (refused when there is not enough), the odometer run up and parts that count miles worn; why: what the failure draws are keyed on (the travel module, as role system).',
+            schema: 1, payload: z.strictObject({ item: z.string().min(1), miles: N.min(0).max(3000), fuel: N.min(0).optional(), why: z.string().min(1).max(200) }), permissions: ['system'],
+            plan: (c: Ctx, p: { item: string; miles: number; fuel?: number; why: string }) => {
+                const f = fitOf(c, p.item);
+                if ('refuse' in f) return f;
+                const { g, prof, name } = f;
+                const fs = prof.fuelStat;
+                if (fs && p.fuel && p.fuel > (g.stats[fs] ?? 0)) return no('payload.fuel', `${name} has ${round(g.stats[fs] ?? 0, 1)} gal, not enough for ${p.miles} mi (needs about ${p.fuel})`);
+                if (fs && p.fuel != null) g.stats[fs] = round((g.stats[fs] ?? 0) - p.fuel, 2);
+                if ('odometer' in g.stats) g.stats['odometer'] = Math.round(g.stats['odometer']! + p.miles);
+                wear(g, prof, name, 'miles', p.miles, p.why, nowOf(c.read));
+                return { events: [fitted(g)] };
+            },
+        },
+    },
+    examples: [
+        ...gear.examples,
+        { name: 'only a trip drives gear', ops: [op('gear.drive', { item: 'x1', miles: 3, why: 'x' })], expect: 'forbidden' },
+    ],
+    migration: { summary: 'Up from 1.0.0: the same profiles and readings; gear.drive is new. Down: the same.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
 };
