@@ -1,18 +1,16 @@
 // Await 1.0.0 (P06.2, legacy await.add, await.done): replies people are waiting for ("I messaged the building manager,
 // still waiting"). The engine picks when the answer comes, from stable inputs: a person within an hour or a few, in
-// waking hours; a business in office hours. The wait ends when the reply comes (await.done, or a text when
-// communication is installed), or when the two are together (the same room, or rooms of the same home): they talk in
+// waking hours; a business in office hours. The wait ends when the reply comes (await.done, or a text from them,
+// when the text module is installed), or when the two are together (the same room, or rooms of the same home): they talk in
 // person. Either side is a person in the story or someone named only (the building manager). Follows Continuum Next
 // 0.99.160 (src/state/life.js await.add, await.done, closeAwaitsTogether, replyTime), except that the hour chosen comes
 // from v2's own record keys, so it is another hour of the same kind than v1 would choose.
 import { z } from 'zod';
 import type { ModuleDef, Operation, PlanCtx, Reader } from '@cn2/core';
-import { Ref, Text, findPerson, no, op } from './shared.ts';
+import { Party, Ref, Text, findPerson, nameOf, no, op, party, sameParty } from './shared.ts';
 import { STAMP, diffMinutes, replyTime, stamp } from './when.ts';
 
 const KINDS = ['person', 'business'] as const;
-const Party = z.union([z.strictObject({ actor: z.string() }), z.strictObject({ name: z.string().min(1).max(80) })]);
-type Party = z.infer<typeof Party>;
 const Wait = z.strictObject({
     id: z.string(), who: Party, from: Party, about: z.string().min(1).max(200), kind: z.enum(KINDS), since: z.string().regex(STAMP), at: z.string().regex(STAMP),
     status: z.enum(['waiting', 'answered', 'dropped']), answeredAt: z.string().regex(STAMP).optional(), how: z.literal('in person').optional(),
@@ -23,26 +21,11 @@ type State = z.infer<typeof State>;
 type Ctx = PlanCtx<State>;
 type Actor = { id: string; name: string };
 
-/** A person in the story (by name, else by first name), else someone named only. Two people answering to it are refused. */
-function party(read: Reader, ref: string, field: string): { party: Party } | { refuse: never } {
-    if (read.has('actor')) {
-        const f = findPerson(read, ref, field);
-        if ('id' in f) return { party: { actor: f.id } };
-        if (f.refuse.code === 'ambiguous') return f as never;
-    }
-    return { party: { name: ref.trim().slice(0, 80) } };
-}
-const nameOf = (read: Reader, p: Party) => ('actor' in p ? read.select<Actor | null>('actor', 'get', p.actor)?.name ?? p.actor : p.name);
-/** The same side: the same person, or the same name. */
-function sameParty(read: Reader, a: Party, b: Party): boolean {
-    if ('actor' in a && 'actor' in b) return a.actor === b.actor;
-    return nameOf(read, a).toLowerCase() === nameOf(read, b).toLowerCase();
-}
 
 export const awaiting: ModuleDef<State> = {
     id: 'await', version: '1.0.0', engine: '^1.0.0',
     summary: 'Replies people are waiting for, and when each will come. A wait ends when the reply comes or the two meet.',
-    requires: { clock: '^2.0.0' }, optional: { actor: '^1.0.0', place: '^1.2.0' },
+    requires: { clock: '^2.0.0' }, optional: { actor: '^1.0.0', place: '^1.2.0', text: '^1.0.0' },
     state: State, initial: { waits: {} },
     commands: {
         'await.add': {
@@ -85,6 +68,14 @@ export const awaiting: ModuleDef<State> = {
                 return { events: [{ type: 'await.closed', data: { id: hit.id, status: p.how ?? 'answered', at: c.read.select<string>('clock', 'at') } }] };
             },
         },
+        'await.replied': {
+            summary: 'A text came from the one someone was waiting on, to them: the wait is answered (the engine, when a text is sent).',
+            schema: 1, payload: z.strictObject({ from: Party, to: Party, at: z.string().regex(STAMP) }), permissions: ['system'],
+            plan: (c: Ctx, p: { from: Party; to: Party; at: string }) => ({
+                events: Object.values(c.state.waits).sort((a, b) => a.id.localeCompare(b.id)).filter(x => x.status === 'waiting' && sameParty(c.read, x.from, p.from) && sameParty(c.read, x.who, p.to))
+                    .map(x => ({ type: 'await.closed', data: { id: x.id, status: 'answered', at: p.at } })),
+            }),
+        },
         'await.met': {
             summary: 'Two who are together now talk in person: the wait between them is answered (the engine, when someone moves).',
             schema: 1, payload: z.strictObject({ actor: z.string() }), permissions: ['system'],
@@ -117,6 +108,9 @@ export const awaiting: ModuleDef<State> = {
         between: (s, a: string, b: string) => Object.values(s.waits).some(x => x.status === 'waiting' && 'actor' in x.who && 'actor' in x.from && ((x.who.actor === a && x.from.actor === b) || (x.who.actor === b && x.from.actor === a))),
     },
     hooks: [{
+        on: 'text.sent', summary: 'A text from the one someone was waiting on answers the wait.',
+        react: (_c, d: { from: Party; to: Party; at: string }): Operation[] => [op('await.replied', { from: d.from, to: d.to, at: d.at })],
+    }, {
         on: 'place.entered', summary: 'Someone who goes where the other side of their wait is talks to them in person.',
         react: (c, d: { actor: string }): Operation[] => (c.read.select<Wait[]>('await', 'all').some(x => x.status === 'waiting' && (('actor' in x.who && x.who.actor === d.actor) || ('actor' in x.from && x.from.actor === d.actor))) ? [op('await.met', { actor: d.actor })] : []),
     }],
@@ -128,6 +122,7 @@ export const awaiting: ModuleDef<State> = {
         { name: 'a reply cannot come before now', setup: [op('clock.advance', { minutes: 60 })], ops: [op('await.add', { who: 'Sam', from: 'Jo', about: 'dinner', at: '2026-01-01T09:00' })], expect: 'refused' },
         { name: 'she called instead', setup: [op('await.add', { who: 'Sam', from: 'Jo', about: 'dinner' })], ops: [op('await.done', { from: 'Jo' })], expect: 'ok' },
         { name: 'nobody is waiting on Jo', ops: [op('await.done', { from: 'Jo' })], expect: 'not_found' },
+        { name: 'only the engine says a text came', ops: [op('await.replied', { from: { name: 'Jo' }, to: { name: 'Sam' }, at: '2026-01-01T09:00:00' })], expect: 'forbidden' },
         { name: 'only the engine says they met', ops: [op('await.met', { actor: 'x' })], expect: 'forbidden' },
     ],
 };

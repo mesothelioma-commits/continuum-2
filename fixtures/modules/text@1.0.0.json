@@ -1,0 +1,235 @@
+{
+  "module": "text",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    },
+    {
+      "id": "text",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the landlord texts Sam",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "text.add",
+          "schema": 1,
+          "payload": {
+            "from": "the landlord",
+            "to": "Sam",
+            "text": "Rent is due Friday"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "text.sent",
+            "data": {
+              "id": "text-1",
+              "from": {
+                "name": "the landlord"
+              },
+              "to": {
+                "name": "Sam"
+              },
+              "text": "Rent is due Friday",
+              "at": "2026-01-01T09:00:00",
+              "read": false
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "text": {
+            "texts": [
+              {
+                "id": "text-1",
+                "from": {
+                  "name": "the landlord"
+                },
+                "to": {
+                  "name": "Sam"
+                },
+                "text": "Rent is due Friday",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a text needs text",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "text.add",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam",
+            "text": "   "
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same text twice",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "text.add",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam",
+            "text": "hi"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "text.add",
+          "schema": 1,
+          "payload": {
+            "from": "jo",
+            "to": "Sam",
+            "text": "hi"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam reads them",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "text.add",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam",
+            "text": "hi"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "text.read",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "text.read",
+            "data": {
+              "ids": [
+                "text-1"
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          },
+          "text": {
+            "texts": [
+              {
+                "id": "text-1",
+                "from": {
+                  "name": "Jo"
+                },
+                "to": {
+                  "name": "Sam"
+                },
+                "text": "hi",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'posture', version: '1.0.0' }, { id: 'scene', version: '1.0.0' }, { id: 'clothing', version: '1.0.0' },
     { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
-    { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' },
+    { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -130,6 +130,9 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             status: p.status, since: p.since, ...(p.because ? { because: p.because } : {}), ...(p.dropped?.length ? { dropped: p.dropped } : {}), firsts: p.firsts, statuses: r.select('relation', 'statuses', p.a, p.b),
         }]).sort()),
         track: () => r.select('relation', 'track'),
+        texts: () => r.select<Array<{ from: { actor: string } | { name: string }; to: { actor: string } | { name: string }; text: string; at: string; read: boolean }>>('text', 'all').map(x => ({
+            from: 'actor' in x.from ? aname(x.from.actor) : x.from.name, to: 'actor' in x.to ? aname(x.to.actor) : x.to.name, text: x.text, at: x.at, read: x.read,
+        })),
         love: () => ({ on: r.select<boolean>('love', 'on'), people: Object.fromEntries(Object.entries(r.select<Record<string, unknown>>('love', 'all')).map(([k, v]) => [aname(k), v]).sort()) }),
         deals: () => sortJson(r.select<Array<{ id: string; name: string; by: string; parties: string[]; terms: string[]; responses: Record<string, { answer: string; note: string }> }>>('consent', 'deals').map(d => ({
             title: d.name, by: aname(d.by), parties: d.parties.map(x => aname(x)).sort(), status: r.select<string>('consent', 'status', d.id), terms: d.terms,

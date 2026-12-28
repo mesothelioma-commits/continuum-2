@@ -48,7 +48,7 @@ Replies people are waiting for, and when each will come. A wait ends when the re
 
 - Engine: ^1.0.0
 - Requires: clock ^2.0.0
-- Works with: actor ^1.0.0, place ^1.2.0
+- Works with: actor ^1.0.0, place ^1.2.0, text ^1.0.0
 - Conflicts with: none
 - Settings: none
 - Model sees: id, about, at
@@ -58,10 +58,12 @@ Replies people are waiting for, and when each will come. A wait ends when the re
 | --- | --- | --- | --- |
 | `await.add` | 1 | owner, player, system, model | Someone (who) is waiting to hear back from someone (from) about something; kind person or business (a place in the story is a business); at: when the reply comes, else the engine picks. |
 | `await.done` | 1 | owner, player, system, model | A wait is over another way: answered (a call, in person) or dropped (given up). who: only that person's wait. |
+| `await.replied` | 1 | system | A text came from the one someone was waiting on, to them: the wait is answered (the engine, when a text is sent). |
 | `await.met` | 1 | system | Two who are together now talk in person: the wait between them is answered (the engine, when someone moves). |
 
 - `await.add` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"about":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["person","business"]},"at":{"type":"string","minLength":1,"maxLength":40}},"required":["who","from","about"],"additionalProperties":false}`
 - `await.done` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"how":{"type":"string","enum":["answered","dropped"]}},"required":["from"],"additionalProperties":false}`
+- `await.replied` payload: `{"type":"object","properties":{"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"to":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to","at"],"additionalProperties":false}`
 - `await.met` payload: `{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false}`
 
 | Event | What |
@@ -72,6 +74,7 @@ Replies people are waiting for, and when each will come. A wait ends when the re
 - `await.added` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"about":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["person","business"]},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["waiting","answered","dropped"]},"answeredAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"how":{"type":"string","const":"in person"}},"required":["id","who","from","about","kind","since","at","status"],"additionalProperties":false}`
 - `await.closed` data: `{"type":"object","properties":{"id":{"type":"string"},"status":{"type":"string","enum":["answered","dropped"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"how":{"type":"string","const":"in person"}},"required":["id","status","at"],"additionalProperties":false}`
 
+- Hook on `text.sent`: A text from the one someone was waiting on answers the wait.
 - Hook on `place.entered`: Someone who goes where the other side of their wait is talks to them in person.
 
 Examples (each is a golden fixture in `fixtures/modules`):
@@ -81,6 +84,7 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a reply cannot come before now → refused
 - she called instead → ok
 - nobody is waiting on Jo → not_found
+- only the engine says a text came → forbidden
 - only the engine says they met → forbidden
 
 ## calendar 1.0.0
@@ -1042,6 +1046,41 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - its time comes as the clock moves → ok
 - only the engine ticks → forbidden
 - no such plan → not_found
+
+## text 1.0.0
+
+Phone texts: who sent what to whom and when, and whether it has been read.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: from, to, text, at, read
+- Selectors: all, arrived, unread
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `text.add` | 1 | owner, player, system, model | A text from someone to someone (people in the story or named only). at: when it was sent or will arrive (now if not said); read: the one it is to has read it. |
+| `text.read` | 1 | owner, player, system, model | Someone read the texts that have reached them (from: only those from one person). |
+
+- `text.add` payload: `{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":80},"to":{"type":"string","minLength":1,"maxLength":80},"text":{"type":"string","minLength":1,"maxLength":600},"at":{"type":"string","minLength":1,"maxLength":40},"read":{"type":"boolean"}},"required":["from","to","text"],"additionalProperties":false}`
+- `text.read` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":80},"from":{"type":"string","minLength":1,"maxLength":80}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `text.sent` | A text was sent. |
+| `text.read` | Texts were read. |
+
+- `text.sent` data: `{"type":"object","properties":{"id":{"type":"string"},"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"to":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"text":{"type":"string","minLength":1,"maxLength":600},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"read":{"type":"boolean"}},"required":["id","from","to","text","at","read"],"additionalProperties":false}`
+- `text.read` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}}},"required":["ids"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the landlord texts Sam → ok
+- a text needs text → invalid
+- the same text twice → refused
+- Sam reads them → ok
 
 ## timer 1.0.0
 

@@ -1,0 +1,460 @@
+{
+  "family": "texting",
+  "ops": [
+    "text.add",
+    "text.read"
+  ],
+  "scenarios": [
+    {
+      "name": "texts sent, arriving later, read, and answering a wait",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "Robin",
+            "about": "dinner plans",
+            "at": "2026-01-01T15:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "at": "2026-01-01T15:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Sam",
+            "from": "the landlord",
+            "about": "the heater",
+            "at": "2026-01-01T16:00:00",
+            "kind": "business"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "the landlord",
+                "about": "the heater",
+                "at": "2026-01-01T16:00:00",
+                "kind": "business"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "await.add",
+            "who": "Robin",
+            "from": "Sam",
+            "about": "the keys",
+            "at": "2026-01-01T12:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "await.add",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "Sam",
+                "about": "the keys",
+                "at": "2026-01-01T12:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Sam",
+            "to": "Robin",
+            "text": "Dinner at 8?"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "Sam was not waiting on Robin's text to Robin",
+          "expect": "ok",
+          "observe": [
+            "texts",
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Sam",
+            "to": "Robin",
+            "text": "Dinner at 8?"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "already recorded",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Sam",
+            "to": "Robin",
+            "text": "   "
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "   "
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Sam",
+            "to": "",
+            "text": "hi"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "",
+                "text": "hi"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Robin",
+            "to": "Sam",
+            "text": "Yes! See you then"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Yes! See you then"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "answers Sam's wait on Robin",
+          "expect": "ok",
+          "observe": [
+            "texts",
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "the landlord",
+            "to": "Sam",
+            "text": "Heater fixed tomorrow",
+            "at": "2026-01-01T11:00:00"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "the landlord",
+                "to": "Sam",
+                "text": "Heater fixed tomorrow",
+                "at": "2026-01-01T11:00:00"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "arrives at 11, the wait is answered",
+          "expect": "ok",
+          "observe": [
+            "texts",
+            "waits"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Robin",
+            "to": "Sam",
+            "text": "Running late",
+            "at": "2026-01-01T08:30:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Running late",
+                "at": "2026-01-01T08:30:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "sent earlier",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Sam",
+            "to": "Robin",
+            "text": "ok",
+            "at": "yesterday-ish"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "ok",
+                "at": "yesterday-ish"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "text.add",
+            "from": "Jo",
+            "to": "Robin",
+            "text": "Hey stranger",
+            "read": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.add",
+              "schema": 1,
+              "payload": {
+                "from": "Jo",
+                "to": "Robin",
+                "text": "Hey stranger",
+                "read": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "text.read",
+            "who": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "text.read",
+              "schema": 1,
+              "payload": {
+                "who": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not the landlord's yet: it arrives at 11",
+          "expect": "ok",
+          "observe": [
+            "texts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 150
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 150
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "text.read",
+            "who": "Sam",
+            "from": "the landlord"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.read",
+              "schema": 1,
+              "payload": {
+                "who": "Sam",
+                "from": "the landlord"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "texts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "text.read",
+            "who": "Robin",
+            "from": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.read",
+              "schema": 1,
+              "payload": {
+                "who": "Robin",
+                "from": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "texts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "text.read",
+            "who": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "text.read",
+              "schema": 1,
+              "payload": {
+                "who": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing to read",
+          "expect": "ok"
+        }
+      ]
+    }
+  ]
+}

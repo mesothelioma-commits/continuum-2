@@ -1,0 +1,350 @@
+{
+  "family": "texting",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "3037cc7900b0c7e2",
+  "recorded": [
+    {
+      "name": "texts sent, arriving later, read, and answering a wait",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "waits": [
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "about": "the keys",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T12:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T09:00:00"
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T15:00:00",
+                "due": false
+              },
+              {
+                "who": "Sam",
+                "from": "the landlord",
+                "about": "the heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T16:00:00",
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "That text is already recorded"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A text needs text"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "A text needs from and to"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Yes! See you then",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ],
+            "waits": [
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "about": "the keys",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T12:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T09:00:00"
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T15:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T09:00:00"
+              },
+              {
+                "who": "Sam",
+                "from": "the landlord",
+                "about": "the heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "waiting",
+                "at": "2026-01-01T16:00:00",
+                "due": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Yes! See you then",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "the landlord",
+                "to": "Sam",
+                "text": "Heater fixed tomorrow",
+                "at": "2026-01-01T11:00:00",
+                "read": false
+              }
+            ],
+            "waits": [
+              {
+                "who": "Robin",
+                "from": "Sam",
+                "about": "the keys",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T12:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T09:00:00"
+              },
+              {
+                "who": "Sam",
+                "from": "Robin",
+                "about": "dinner plans",
+                "kind": "person",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T15:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T09:00:00"
+              },
+              {
+                "who": "Sam",
+                "from": "the landlord",
+                "about": "the heater",
+                "kind": "business",
+                "since": "2026-01-01T09:00:00",
+                "status": "answered",
+                "at": "2026-01-01T16:00:00",
+                "due": false,
+                "answeredAt": "2026-01-01T11:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Bad time"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Yes! See you then",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              },
+              {
+                "from": "the landlord",
+                "to": "Sam",
+                "text": "Heater fixed tomorrow",
+                "at": "2026-01-01T11:00:00",
+                "read": false
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Running late",
+                "at": "2026-01-01T08:30:00",
+                "read": true
+              },
+              {
+                "from": "Jo",
+                "to": "Robin",
+                "text": "Hey stranger",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Yes! See you then",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              },
+              {
+                "from": "the landlord",
+                "to": "Sam",
+                "text": "Heater fixed tomorrow",
+                "at": "2026-01-01T11:00:00",
+                "read": true
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Running late",
+                "at": "2026-01-01T08:30:00",
+                "read": true
+              },
+              {
+                "from": "Jo",
+                "to": "Robin",
+                "text": "Hey stranger",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "Dinner at 8?",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Yes! See you then",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              },
+              {
+                "from": "the landlord",
+                "to": "Sam",
+                "text": "Heater fixed tomorrow",
+                "at": "2026-01-01T11:00:00",
+                "read": true
+              },
+              {
+                "from": "Robin",
+                "to": "Sam",
+                "text": "Running late",
+                "at": "2026-01-01T08:30:00",
+                "read": true
+              },
+              {
+                "from": "Jo",
+                "to": "Robin",
+                "text": "Hey stranger",
+                "at": "2026-01-01T09:00:00",
+                "read": true
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

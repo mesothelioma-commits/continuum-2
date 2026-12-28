@@ -612,3 +612,36 @@ consent = [
 ]
 family('consent', ['deal.propose', 'deal.respond', 'deal.withdraw', 'deal.terms', 'deal.close', 'deal.reopen', 'limit.set', 'limit.remove', 'stance.set', 'stance.shift', 'push.record', 'permit.add', 'permit.use', 'permit.end'], consent)
 print('ok 3')
+
+# ---------------------------------------------------------------- texts
+def txt(frm, to, words, src='user', **kw):
+    ex = split(kw)
+    return S(L('text.add', **{'from': frm}, to=to, text=words, **kw), [V('text.add', {'from': frm, 'to': to, 'text': words, **kw})], src=src, **ex)
+def txt_read(who, src='user', **kw):
+    ex = split(kw)
+    return S(L('text.read', who=who, **kw), [V('text.read', {'who': who, **kw})], src=src, **ex)
+TX = ['texts']
+texting = [
+    {'name': 'texts sent, arriving later, read, and answering a wait', 'steps': [
+        char('Sam', player=True), char('Robin'),
+        wait('Sam', 'Robin', 'dinner plans', at='2026-01-01T15:00:00', expect='ok'),
+        wait('Sam', 'the landlord', 'the heater', at='2026-01-01T16:00:00', kind='business', expect='ok'),
+        wait('Robin', 'Sam', 'the keys', at='2026-01-01T12:00:00', expect='ok'),
+        txt('Sam', 'Robin', 'Dinner at 8?', src='model', expect='ok', observe=TX + W, note='Sam was not waiting on Robin\'s text to Robin'),
+        txt('Sam', 'Robin', 'Dinner at 8?', expect='refused', note='already recorded'),
+        txt('Sam', 'Robin', '   ', expect='refused'),
+        txt('Sam', '', 'hi', expect='refused'),
+        txt('Robin', 'Sam', 'Yes! See you then', src='model', expect='ok', observe=TX + W, note='answers Sam\'s wait on Robin'),
+        txt('the landlord', 'Sam', 'Heater fixed tomorrow', at='2026-01-01T11:00:00', src='model', expect='ok', observe=TX + W, note='arrives at 11, the wait is answered'),
+        txt('Robin', 'Sam', 'Running late', at='2026-01-01T08:30:00', expect='ok', note='sent earlier'),
+        txt('Sam', 'Robin', 'ok', at='yesterday-ish', expect='refused'),
+        txt('Jo', 'Robin', 'Hey stranger', read=True, expect='ok'),
+        txt_read('Sam', src='model', expect='ok', observe=TX, note='not the landlord\'s yet: it arrives at 11'),
+        adv(150, expect='ok'),
+        txt_read('Sam', **{'from': 'the landlord'}, expect='ok', observe=TX),
+        txt_read('Robin', **{'from': 'Sam'}, expect='ok', observe=TX),
+        txt_read('Nobody', expect='ok', note='nothing to read'),
+    ]},
+]
+family('texting', ['text.add', 'text.read'], texting)
+print('ok 4')

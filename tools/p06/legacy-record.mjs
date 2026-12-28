@@ -111,6 +111,7 @@ const OBSERVE = {
         status: p.status, since: p.since ?? null, ...(p.because ? { because: p.because } : {}), ...(p.dropped?.length ? { dropped: p.dropped } : {}), firsts: p.firsts, statuses: bonds.statusesOf(s, p),
     }]).sort()),
     track: s => s.bondConfig ?? null,
+    texts: s => (s.texts ?? []).map(x => ({ from: s.characters[x.from]?.name ?? x.from, to: s.characters[x.to]?.name ?? x.to, text: x.text, at: x.at, read: x.read })),
     love: s => ({ on: !!s.loveConf?.on, people: Object.fromEntries(Object.entries(s.love ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()) }),
     deals: s => sortJson(Object.values(s.deals ?? {}).map(d => ({
         title: d.title, by: byName(s.characters, d.by), parties: d.parties.map(x => byName(s.characters, x)).sort(), status: dealStatus(d), terms: d.terms,

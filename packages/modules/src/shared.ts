@@ -45,3 +45,23 @@ export function findPerson(read: Reader, ref: string, field: string): { id: stri
     if (first.length > 1) return no(field, `${first.length} people are called ${ref}; name one`, 'ambiguous', first.map(a => ({ id: a.id, name: a.name })));
     return { refuse: { code: 'not_found', field, message: `nobody called ${ref}` } };
 }
+
+// ---- a side of a conversation: a person in the story, or someone named only (the landlord) ----
+type Actor = { id: string; name: string };
+export const Party = z.union([z.strictObject({ actor: z.string() }), z.strictObject({ name: z.string().min(1).max(80) })]);
+export type Party = z.infer<typeof Party>;
+/** A person in the story (by name, else by first name), else someone named only. Two people answering to it are refused. */
+export function party(read: Reader, ref: string, field: string): { party: Party } | { refuse: never } {
+    if (read.has('actor')) {
+        const f = findPerson(read, ref, field);
+        if ('id' in f) return { party: { actor: f.id } };
+        if (f.refuse.code === 'ambiguous') return f as never;
+    }
+    return { party: { name: ref.trim().slice(0, 80) } };
+}
+export const nameOf = (read: Reader, p: Party) => ('actor' in p ? read.select<Actor | null>('actor', 'get', p.actor)?.name ?? p.actor : p.name);
+/** The same side: the same person, or the same name. */
+export function sameParty(read: Reader, a: Party, b: Party): boolean {
+    if ('actor' in a && 'actor' in b) return a.actor === b.actor;
+    return nameOf(read, a).toLowerCase() === nameOf(read, b).toLowerCase();
+}

@@ -289,6 +289,36 @@
       }
     },
     {
+      "name": "only the engine says a text came",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "await.replied",
+          "schema": 1,
+          "payload": {
+            "from": {
+              "name": "Jo"
+            },
+            "to": {
+              "name": "Sam"
+            },
+            "at": "2026-01-01T09:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
       "name": "only the engine says they met",
       "role": "owner",
       "setup": [],

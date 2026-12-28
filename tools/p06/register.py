@@ -89,6 +89,8 @@ MAP = {
     'permit.add': ('consent@1.0.0', 'consent.permit', 'yes', 'consent'),
     'permit.use': ('consent@1.0.0', 'consent.use', 'yes', 'consent'),
     'permit.end': ('consent@1.0.0', 'consent.revoke', 'yes', 'consent'),
+    'text.add': ('text@1.0.0', 'text.add', 'yes', 'texting'),
+    'text.read': ('text@1.0.0', 'text.read', 'yes', 'texting'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -118,6 +120,12 @@ REDESIGNED = {
     'deal.close': 'a model can never mark a cancelled agreement done (v1 allowed it when the story was replayed); no yes is yet checked against a capacity rule (rules come in P06.4)',
     'stance.set': 'ids are the engine\'s',
     'permit.add': 'ids are the engine\'s',
+    'text.add': 'a text over 600 characters is refused, not cut; ids are the engine\'s; a name two people share is refused',
+}
+
+# Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.
+NEVER_REFUSED = {
+    'text.read': 'v1 takes any name (someone named only) and reading nothing is not an error',
 }
 
 def coverage():
@@ -142,7 +150,7 @@ def main():
     for op_, (mod, cmd, model, fam) in MAP.items():
         if op_ not in names: problems.append(f'{op_}: not in the register'); continue
         c = seen.get((fam, op_))
-        if not c or not c['ok'] or not c['refused']: problems.append(f'{op_}: parity/{fam}.json needs an accepted and a refused step (has {dict(c) if c else "none"})')
+        if not c or not c['ok'] or (not c['refused'] and op_ not in NEVER_REFUSED): problems.append(f'{op_}: parity/{fam}.json needs an accepted and a refused step (has {dict(c) if c else "none"})')
     for r in rows:
         m = MAP.get(r['legacyOp'])
         if not m: continue
