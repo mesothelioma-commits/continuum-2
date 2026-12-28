@@ -7,6 +7,7 @@ import { GALLERY, addMedia } from './gallery.ts';
 import { startWave } from './audience.ts';
 import { captureNow, capturedText } from './cameras.ts';
 import { FANS } from './hooks.ts';
+import { checkSites } from './marketing.ts';
 import { addMinutes, diffMinutes, toMs, fromMs } from '../when.ts';
 
 const METRIC_KEYS = /^[a-z][a-z0-9 _-]{0,29}$/;
@@ -84,6 +85,7 @@ export const PRODUCTION = {
         const name = str(op.name, 'name', 80, false)!;
         if (lookup(w.s.outlets, name)) fail(`Outlet "${name}" already exists`);
         const id = w.newId();
+        const seed = op.id && !Object.values(w.s.outlets).some(x => x.seed === String(op.id)) ? String(op.id) : localId(Object.fromEntries(Object.values(w.s.outlets).map(x => [x.seed ?? x.id, 1])), name);
         const o: Outlet = {
             id, name, registered: !!op.registered, handle: str(op.handle, 'handle', 80) ?? '',
             feePct: op.feePct != null ? num(op.feePct, 'feePct', 0, 100) : 0, holdHours: op.holdHours != null ? num(op.holdHours, 'holdHours', 0, 24 * 120) : 0,
@@ -94,6 +96,7 @@ export const PRODUCTION = {
             metrics: {}, receipts: [], grossCents: 0, paidCents: 0, detail: str(op.detail, 'detail', 500) ?? '',
         };
         for (const [k, v] of Object.entries(op.metrics ?? {})) o.metrics[k] = num(v, k, 0, 1e12);
+        o.seed = seed;
         setSuggested(o, op.suggested);
         w.s.outlets[id] = o;
     },
@@ -106,6 +109,11 @@ export const PRODUCTION = {
         if (op.registered !== undefined) { if (op.registered && !o.registered) o.registeredAt = w.now; o.registered = !!op.registered; }
         if (op.handle !== undefined) o.handle = str(op.handle, 'handle', 80) ?? '';
         if (op.priceCents !== undefined) { o.priceCents = Math.round(num(op.priceCents, 'priceCents', 0, 1e8)); unsuggest(o, 'price'); }
+        if (op.autoPromote !== undefined) {
+            const sites = ([] as unknown[]).concat(op.autoPromote ?? []).map(x => String(x).trim()).filter(Boolean).slice(0, 10);
+            checkSites(w, o, sites);
+            if (sites.length) o.autoPromote = sites; else delete o.autoPromote;
+        }
         if (op.subPriceCents !== undefined && ['clips', 'tube', 'cam'].includes(o.kind ?? '')) fail(`${o.name} has no subscriptions`);
         if (op.subPriceCents !== undefined) { if (!o.audience) fail(`${o.name} has no audience simulation`); o.audience!['subPriceCents'] = Math.round(num(op.subPriceCents, 'subPriceCents', 0, 1e7)); unsuggest(o, 'sub'); }
         if (!w.model) {

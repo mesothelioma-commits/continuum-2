@@ -234,7 +234,14 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
         outlets: () => {
             const accts = Object.fromEntries(r.select<Array<{ id: string; name: string }>>('money', 'accounts').map(x => [x.id, x.name]));
             const ptitle = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`);
-            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'outlets').map(({ id: _id, ...o }) => [o['name'], { ...o, payoutAccount: o['payoutAccount'] === null ? null : accts[o['payoutAccount']] ?? `?${o['payoutAccount']}`, receipts: o['receipts'].map((x: any) => ({ ...x, project: ptitle(x.project) })) }]).sort());
+            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'outlets').map(({ id: _id, seed: _seed, ...o }) => [o['name'], { ...o, payoutAccount: o['payoutAccount'] === null ? null : accts[o['payoutAccount']] ?? `?${o['payoutAccount']}`, receipts: o['receipts'].map((x: any) => ({ ...x, project: ptitle(x.project) })),
+                ...(o['promos'] ? { promos: o['promos'].map((x: any) => (x.project === undefined ? x : { ...x, project: ptitle(x.project) })) } : {}), ...(o['promoSkipped'] ? { promoSkipped: o['promoSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}),
+                ...(o['adSkipped'] ? { adSkipped: o['adSkipped'].map((x: any) => ({ ...x, project: ptitle(x.project) })) } : {}), ...(o['ads']?.account ? { ads: { ...o['ads'], account: accts[o['ads'].account] ?? `?${o['ads'].account}` } } : {}) }]).sort());
+        },
+        socials: () => r.select<Record<string, any>>('media', 'state')['socials'],
+        live: () => {
+            const l = r.select<Record<string, any>>('media', 'state')['live'];
+            return l ? { ...l, outlet: r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === l.outlet)?.name ?? `?${l.outlet}`, who: l.who.map(aname) } : null;
         },
         projects: () => {
             const oname = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;

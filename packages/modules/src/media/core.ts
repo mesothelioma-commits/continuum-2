@@ -65,6 +65,18 @@ export class Work {
     }
     accountExists(id: string | null | undefined) { return !!id && this.read.has('money') && this.read.select<Array<{ id: string }>>('money', 'accounts').some(a => a.id === id); }
     /** Money that lands in an account at a moment, shared out by its income split (v1's credit). */
+    private spent: Record<string, number> = {};
+    /** Take money from an account (an ad): the reason it cannot, or null once the debit is proposed. */
+    debit(ref: unknown, cents: number, memo: string): string | null {
+        const id = this.account(ref);
+        if (!id) return 'no account';
+        const a = this.read.select<{ name: string; cents: number } | null>('money', 'account', id)!;
+        const left = a.cents - (this.spent[id] ?? 0);
+        if (left < cents) return `not enough in ${a.name} (${`${left < 0 ? '-' : ''}$${(Math.abs(left) / 100).toFixed(Math.abs(left) % 100 ? 2 : 0)}`})`;
+        this.spent[id] = (this.spent[id] ?? 0) + cents;
+        this.propose('money.post', { account: id, cents: -Math.round(cents), memo: memo.slice(0, 200), at: this.now });
+        return null;
+    }
     credit(account: string | null | undefined, cents: number, memo: string, at = this.now): boolean {
         if (!this.accountExists(account)) return false;
         if (cents > 0) this.propose('money.credit', { account, cents: Math.round(cents), memo: memo.slice(0, 200), at });

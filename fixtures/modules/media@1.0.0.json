@@ -62,7 +62,8 @@
                   "receipts": [],
                   "grossCents": 0,
                   "paidCents": 0,
-                  "detail": ""
+                  "detail": "",
+                  "seed": "fansite"
                 }
               }
             }
@@ -98,13 +99,16 @@
                 "receipts": [],
                 "grossCents": 0,
                 "paidCents": 0,
-                "detail": ""
+                "detail": "",
+                "seed": "fansite"
               }
             },
             "projects": {},
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -219,7 +223,9 @@
             },
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -284,6 +290,7 @@
                   "grossCents": 0,
                   "paidCents": 0,
                   "detail": "",
+                  "seed": "fansite",
                   "registeredAt": "2026-01-01T09:00:00"
                 }
               },
@@ -347,6 +354,7 @@
                 "grossCents": 0,
                 "paidCents": 0,
                 "detail": "",
+                "seed": "fansite",
                 "registeredAt": "2026-01-01T09:00:00"
               }
             },
@@ -378,7 +386,9 @@
             },
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -508,7 +518,9 @@
               }
             },
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -592,6 +604,7 @@
                   "grossCents": 0,
                   "paidCents": 0,
                   "detail": "",
+                  "seed": "fansite",
                   "registeredAt": "2026-01-01T09:00:00"
                 }
               }
@@ -629,13 +642,16 @@
                 "grossCents": 0,
                 "paidCents": 0,
                 "detail": "",
+                "seed": "fansite",
                 "registeredAt": "2026-01-01T09:00:00"
               }
             },
             "projects": {},
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -695,7 +711,8 @@
                   "receipts": [],
                   "grossCents": 0,
                   "paidCents": 0,
-                  "detail": ""
+                  "detail": "",
+                  "seed": "fansite"
                 }
               }
             }
@@ -733,13 +750,16 @@
                 "receipts": [],
                 "grossCents": 0,
                 "paidCents": 0,
-                "detail": ""
+                "detail": "",
+                "seed": "fansite"
               }
             },
             "projects": {},
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -872,7 +892,9 @@
             },
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -972,7 +994,9 @@
             },
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -1087,7 +1111,9 @@
             },
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -1155,7 +1181,8 @@
                   ],
                   "grossCents": 2700,
                   "paidCents": 0,
-                  "detail": ""
+                  "detail": "",
+                  "seed": "fansite"
                 }
               }
             }
@@ -1202,13 +1229,16 @@
                 ],
                 "grossCents": 2700,
                 "paidCents": 0,
-                "detail": ""
+                "detail": "",
+                "seed": "fansite"
               }
             },
             "projects": {},
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -1345,7 +1375,9 @@
               }
             },
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -1506,7 +1538,9 @@
               }
             },
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -1714,7 +1748,9 @@
               }
             },
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -1772,6 +1808,7 @@
                   "grossCents": 0,
                   "paidCents": 0,
                   "detail": "",
+                  "seed": "fansite",
                   "audience": {
                     "discovery": 50,
                     "reach": 0.5,
@@ -1832,6 +1869,7 @@
                 "grossCents": 0,
                 "paidCents": 0,
                 "detail": "",
+                "seed": "fansite",
                 "audience": {
                   "discovery": 50,
                   "reach": 0.5,
@@ -1861,7 +1899,9 @@
             "projects": {},
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -1963,7 +2003,9 @@
             },
             "media": {},
             "kit": {},
-            "cameras": {}
+            "cameras": {},
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {},
@@ -2093,7 +2135,9 @@
                 "aimedAt": "2026-01-01T09:00:00",
                 "startedIn": "media-1"
               }
-            }
+            },
+            "socials": {},
+            "live": null
           },
           "place": {
             "places": {
@@ -2131,6 +2175,583 @@
           {
             "code": "forbidden",
             "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "two forums known",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.marketing",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "sites": [
+              {
+                "name": "Forum A",
+                "reach": 2
+              },
+              {
+                "name": "Forum B",
+                "buy": 3
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "seed": "fansite",
+                  "marketing": {
+                    "sites": [
+                      {
+                        "name": "Forum A",
+                        "note": "",
+                        "aliases": [],
+                        "reach": 2,
+                        "follow": 1,
+                        "sub": 1,
+                        "buy": 1,
+                        "fatigue": 1
+                      },
+                      {
+                        "name": "Forum B",
+                        "note": "",
+                        "aliases": [],
+                        "reach": 1,
+                        "follow": 1,
+                        "sub": 1,
+                        "buy": 3,
+                        "fatigue": 1
+                      }
+                    ],
+                    "ads": []
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "seed": "fansite",
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Forum B",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 3,
+                      "fatigue": 1
+                    }
+                  ],
+                  "ads": []
+                }
+              }
+            },
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {},
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing to promote",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite",
+            "registered": true
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.promo",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "sites": [
+              "Forum A"
+            ]
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an account on a forum",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.social",
+          "schema": 1,
+          "payload": {
+            "site": "Forum A",
+            "handle": "@sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "socials": {
+                "forum a": {
+                  "site": "Forum A",
+                  "handle": "@sam",
+                  "followers": 0,
+                  "posts": 0,
+                  "joinedAt": "2026-01-01T09:00:00",
+                  "lastPostAt": null
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 0,
+                "posts": 0,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": null
+              }
+            },
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a new handle",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.social",
+          "schema": 1,
+          "payload": {
+            "site": "Forum A",
+            "handle": "@sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.socialUpdate",
+          "schema": 1,
+          "payload": {
+            "site": "Forum A",
+            "handle": "@samr"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "socials": {
+                "forum a": {
+                  "site": "Forum A",
+                  "handle": "@samr",
+                  "followers": 0,
+                  "posts": 0,
+                  "joinedAt": "2026-01-01T09:00:00",
+                  "lastPostAt": null
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@samr",
+                "followers": 0,
+                "posts": 0,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": null
+              }
+            },
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "account deleted",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.social",
+          "schema": 1,
+          "payload": {
+            "site": "Forum A"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.socialLeave",
+          "schema": 1,
+          "payload": {
+            "site": "Forum A"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "socials": {
+                "forum a": {
+                  "site": "Forum A",
+                  "handle": "",
+                  "followers": 0,
+                  "posts": 0,
+                  "joinedAt": "2026-01-01T09:00:00",
+                  "lastPostAt": null,
+                  "closed": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {},
+            "kit": {},
+            "cameras": {},
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "",
+                "followers": 0,
+                "posts": 0,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": null,
+                "closed": "2026-01-01T09:00:00"
+              }
+            },
+            "live": null
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no ad options",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.ads",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "on": true
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ads are off",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.marketing",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "ads": [
+              {
+                "id": "boost",
+                "name": "Boost",
+                "costCents": 500,
+                "views": 100
+              }
+            ]
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.ad",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "ad": "boost"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not a cam site",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.live",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nobody is live",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.liveEnd",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
           }
         ]
       }

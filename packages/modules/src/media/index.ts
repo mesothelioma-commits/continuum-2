@@ -13,9 +13,11 @@ import { PRODUCTION, settleOutlets } from './production.ts';
 import { GALLERY } from './gallery.ts';
 import { AUDIENCE, audienceBusy, simulateAudience } from './audience.ts';
 import { SHOTS, cameraPass, cameraSet } from './cameras.ts';
+import { MARKETING, socialBusy, socialPass } from './marketing.ts';
+import { LIVE, livePass } from './live.ts';
 
 type Ctx = PlanCtx<State>;
-const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number()])).max(200), z.record(z.string(), z.unknown())]);
+const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number(), z.record(z.string(), z.unknown())])).max(200), z.record(z.string(), z.unknown())]);
 const fields = (names: string[]) => z.strictObject(Object.fromEntries(names.map(n => [n, V.optional()])));
 const ANY: readonly Role[] = ['owner', 'player', 'system', 'model'];
 const HAND: readonly Role[] = ['owner', 'player', 'system'];
@@ -33,8 +35,8 @@ export const media: ModuleDef<State> = {
     commands: {
         'media.outlet': cmd('A platform or channel: name, registered, handle, feePct (0–100), holdHours (how long a sale is held), settleHour (0–23: paid out daily then; else as each sale clears), minPayoutCents, payoutAccount, priceCents (a video\'s price), detail, metrics, suggested (prices that are only the platform\'s suggestion: price, sub). By the campaign or by hand.',
             ['name', 'registered', 'handle', 'feePct', 'holdHours', 'settleHour', 'minPayoutCents', 'payoutAccount', 'priceCents', 'detail', 'metrics', 'suggested'], PRODUCTION['outlet.add'], HAND),
-        'media.outletUpdate': cmd('Change a platform: registered, handle, priceCents, subPriceCents; by hand or the campaign also feePct, holdHours, settleHour ("": none), minPayoutCents, payoutAccount, suggested.',
-            ['outlet', 'suggested', 'registered', 'handle', 'priceCents', 'subPriceCents', 'feePct', 'holdHours', 'settleHour', 'minPayoutCents', 'payoutAccount'], PRODUCTION['outlet.set']),
+        'media.outletUpdate': cmd('Change a platform: registered, handle, priceCents, autoPromote (the sites the posting agent posts each release on), subPriceCents; by hand or the campaign also feePct, holdHours, settleHour ("": none), minPayoutCents, payoutAccount, suggested.',
+            ['outlet', 'suggested', 'registered', 'handle', 'priceCents', 'autoPromote', 'subPriceCents', 'feePct', 'holdHours', 'settleHour', 'minPayoutCents', 'payoutAccount'], PRODUCTION['outlet.set']),
         'media.metric': cmd('A number a platform shows (followers, views…): value, or delta. Only on a registered platform.', ['outlet', 'key', 'value', 'delta'], PRODUCTION['outlet.metric']),
         'media.payout': cmd('Cash out what has cleared (held sales stay held) to the payout account.', ['outlet'], PRODUCTION['outlet.payout']),
         'media.project': cmd('A project (a video, a photo set): title, stage (idea if not said), kind, participants, deal (an agreement), notes, script.', ['title', 'stage', 'kind', 'participants', 'deal', 'notes', 'script'], PRODUCTION['project.add']),
@@ -56,15 +58,25 @@ export const media: ModuleDef<State> = {
         'media.camera': cmd(`A camera (camera: its name; a phone is one too): placed (place) or held (holder), aimed (target, shot: ${SHOTS.join(', ')}), for a project, started (on: true) or stopped (on: false), a still (photo), or taken away (remove). A still or a clip with no project goes into the gallery (title).`,
             ['camera', 'name', 'remove', 'on', 'photo', 'holder', 'target', 'place', 'shot', 'project', 'title'], (w, p) => cameraSet(w, p, PRODUCTION['project.record'])),
         'media.cameras': { summary: 'After each turn: recording cameras log what their take captures; a handheld clip stops when its holder leaves (the engine).', schema: 1, payload: z.strictObject({}), permissions: ['system'], plan: (c: Ctx) => run(c, w => cameraPass(w)) },
+        'media.marketing': cmd('A platform\'s marketing, by the campaign or by hand (off: none): known promotion sites (name, note, aliases, reach, follow, sub, buy, fatigue, limitPerWeek, accounts, account {reach, grow, decay}), default site rates, ad products (id, name, site, note, costCents, views, follow, sub, buy, halfLife; live with minutes) and post phrases ({post: [...]}, with {title}, {handle}, {site}).',
+            ['outlet', 'off', 'sites', 'default', 'ads', 'phrases'], MARKETING['marketing.config'], HAND),
+        'media.promo': cmd('Posts on other sites pointing to a release (the newest if not said): sites; by (agent: the posting agent, which keeps to each site\'s weekly limit; by hand, breaking it gets the account banned there for 30 days).', ['outlet', 'project', 'sites', 'by'], MARKETING['promo.run']),
+        'media.social': cmd('They make an account on a promotion site: site, handle; followers by hand only.', ['site', 'handle', 'followers'], MARKETING['social.join']),
+        'media.socialUpdate': cmd('A new handle on their account on a site; followers by hand only.', ['site', 'handle', 'followers'], MARKETING['social.set']),
+        'media.socialLeave': cmd('They delete their account on a site; its followers are gone.', ['site'], MARKETING['social.leave']),
+        'media.ads': cmd('Paid ads on a platform switched on or off, the ads that run on every release (auto), and the account that pays.', ['outlet', 'on', 'auto', 'account'], MARKETING['ads.set']),
+        'media.ad': cmd('Buy one ad now for a release (the newest if not said), or for the running live show (a live ad). Paid ads must be on.', ['outlet', 'ad', 'project'], MARKETING['ad.run']),
+        'media.live': cmd('They go live on a cam site: who is on camera (the player if not said), title. Going live means the account exists.', ['outlet', 'who', 'title'], LIVE['live.start']),
+        'media.liveEnd': cmd('The live show ends.', [], LIVE['live.end']),
         'media.pass': {
             summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
-            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); simulateAudience(w, p.from, p.to); }),
+            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => { settleOutlets(w, p.from, p.to); simulateAudience(w, p.from, p.to); socialPass(w, p.from, p.to); livePass(w, p.from, p.to); }),
         },
     },
     events: { 'media.changed': { summary: 'Outlets, projects or the gallery changed (by record).', data: z.record(z.string(), z.unknown()), reduce: (s, d: Record<string, unknown>) => applyPatch(s, d) } },
     selectors: {
         state: s => s, outlets: s => Object.values(s.outlets), projects: s => Object.values(s.projects), media: s => Object.values(s.media),
-        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s),
+        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)) || audienceBusy(s) || socialBusy(s) || s.live !== null,
     },
     hooks: [
         { on: 'clock.advanced', summary: 'Held sales clear as time passes.', react: (c, d: { minutes: number }) => { if (d.minutes <= 0 || !c.read.select<boolean>('media', 'busy')) return []; const to = c.read.select<string>('clock', 'at'); return [op('media.pass', { from: addMinutes(to, -d.minutes), to })]; } },
@@ -99,6 +111,15 @@ export const media: ModuleDef<State> = {
         { name: 'the story never grades gear', role: 'model', ops: [op('media.kit', { item: 'Camera', role: 'camera', grade: 8 })], expect: 'forbidden' },
         { name: 'a phone on the shelf, rolling', setup: [op('place.create', { name: 'Kitchen' }, 2), op('actor.create', { name: 'Sam' })], ops: [op('media.camera', { camera: 'Phone', place: 'Kitchen', target: 'Sam', on: true })], expect: 'ok' },
         { name: 'only the engine runs the camera pass', ops: [op('media.cameras', {})], expect: 'forbidden' },
+        { name: 'two forums known', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.marketing', { outlet: 'Fansite', sites: [{ name: 'Forum A', reach: 2 }, { name: 'Forum B', buy: 3 }] })], expect: 'ok' },
+        { name: 'nothing to promote', setup: [op('media.outlet', { name: 'Fansite', registered: true })], ops: [op('media.promo', { outlet: 'Fansite', sites: ['Forum A'] })], expect: 'refused' },
+        { name: 'an account on a forum', ops: [op('media.social', { site: 'Forum A', handle: '@sam' })], expect: 'ok' },
+        { name: 'a new handle', setup: [op('media.social', { site: 'Forum A', handle: '@sam' })], ops: [op('media.socialUpdate', { site: 'Forum A', handle: '@samr' })], expect: 'ok' },
+        { name: 'account deleted', setup: [op('media.social', { site: 'Forum A' })], ops: [op('media.socialLeave', { site: 'Forum A' })], expect: 'ok' },
+        { name: 'no ad options', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.ads', { outlet: 'Fansite', on: true })], expect: 'refused' },
+        { name: 'ads are off', setup: [op('media.outlet', { name: 'Fansite' }), op('media.marketing', { outlet: 'Fansite', ads: [{ id: 'boost', name: 'Boost', costCents: 500, views: 100 }] })], ops: [op('media.ad', { outlet: 'Fansite', ad: 'boost' })], expect: 'refused' },
+        { name: 'not a cam site', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.live', { outlet: 'Fansite' })], expect: 'refused' },
+        { name: 'nobody is live', ops: [op('media.liveEnd', {})], expect: 'refused' },
         { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
     ],
 };

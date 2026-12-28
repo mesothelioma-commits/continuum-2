@@ -7,7 +7,7 @@ import { addMinutes } from '../when.ts';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- v1 operations, checked field by field as v1 checked them
 type In = any;
 export function outletOf(w: Work, ref: unknown): Outlet {
-    const id = lookup(w.s.outlets, ref);
+    const id = lookup(w.s.outlets, ref) ?? Object.values(w.s.outlets).find(o => o.seed !== undefined && o.seed === String(ref ?? '').trim())?.id ?? null;
     if (!id) return fail(`Unknown outlet "${ref}"`, 'payload.outlet', 'not_found');
     return w.s.outlets[id]!;
 }

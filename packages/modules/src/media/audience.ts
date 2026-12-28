@@ -5,7 +5,7 @@
 // platform fees, holds and payouts apply. Creator gear (kit) lifts the score the story gives a video.
 import { type Outlet, type Project, type Wave, AUDIENCE_DEFAULTS, KIT_ROLES } from './state.ts';
 import { type Work, fail, lookup } from './core.ts';
-import { saleRecord } from './sales.ts';
+import { outletOf, saleRecord } from './sales.ts';
 import { FANS } from './hooks.ts';
 import { addMinutes, diffMinutes, hash } from '../when.ts';
 
@@ -164,8 +164,7 @@ type In = any;
 export const AUDIENCE = {
     'audience.config': (w: Work, op: In) => {
         if (w.model) fail('Audience settings are set by the campaign or by hand');
-        const id = lookup(w.s.outlets, op.outlet) ?? fail(`Unknown outlet "${op.outlet}"`, 'payload.outlet', 'not_found');
-        const o = w.s.outlets[id]!;
+        const o = outletOf(w, op.outlet);
         if (op.off) { delete o.audience; return; }
         const a = (o.audience ??= { ...AUDIENCE_DEFAULTS }) as Record<string, number | null>;
         for (const k of Object.keys(AUDIENCE_DEFAULTS)) {

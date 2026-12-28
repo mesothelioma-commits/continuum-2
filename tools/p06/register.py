@@ -222,6 +222,13 @@ MAP = {
     'project.quality': ('media@1.0.0', 'media.quality', 'yes', 'audience'),
     'kit.set': ('media@1.0.0', 'media.kit', 'no', 'audience'),
     'camera.set': ('media@1.0.0', 'media.camera', 'yes', 'cameras'),
+    'marketing.config': ('media@1.0.0', 'media.marketing', 'no', 'marketing'),
+    'promo.run': ('media@1.0.0', 'media.promo', 'yes', 'marketing'),
+    'social.join': ('media@1.0.0', 'media.social', 'yes', 'marketing'),
+    'social.set': ('media@1.0.0', 'media.socialUpdate', 'yes', 'marketing'),
+    'social.leave': ('media@1.0.0', 'media.socialLeave', 'yes', 'marketing'),
+    'ads.set': ('media@1.0.0', 'media.ads', 'yes', 'marketing'),
+    'ad.run': ('media@1.0.0', 'media.ad', 'yes', 'marketing'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -281,6 +288,7 @@ REDESIGNED = {
     'travel': 'a vehicle\'s fuel, odometer and wear go through gear 1.1.0 (gear.drive); a part\'s failure draw is keyed on the destination\'s name as v1 made place ids',
     'encounter.config': 'the roll after each turn is encounter.pass (the engine\'s); a visit\'s key names the venue as v1 made place ids; ids are the engine\'s',
     'outlet.set': 'no settle hour is "" (v1: null); ids are the engine\'s',
+    'ad.run': 'an ad is paid by a money.post proposal from the paying account; the balance is checked first, as v1 did',
     'outlet.payout': 'a payout lands through money 1.1.0 (money.credit), shared out at once by an income split as in v1',
     'goal.set': 'the planner that acts on an auto goal off-screen (decide, runGoals) is a follow-up; ids are the engine\'s',
     'macro': 'all or nothing: one refused operation refuses the happening (v1 applied what it could); the campaign\'s happenings are v2 operations',

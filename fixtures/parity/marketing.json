@@ -1,0 +1,4184 @@
+{
+  "family": "marketing",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "793a122f86319606",
+  "recorded": [
+    {
+      "name": "posts, accounts, bans and paid ads",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 100
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                }
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"marketing.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "sites must be a list"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Each site needs a name"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "X.reach must be a number ≥ 0"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "X.account.grow is a share from 0 to 1"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Each ad needs an id and a name"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "x: costCents and views must be more than 0"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "phrases.post must be a list of text"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 100
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                }
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Name each site (\"the sites on our list\" is a description). Known sites: Forum A, Board B, Anon C. If the story does not name them, use these."
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown site \"Nowhere\". Known sites: Forum A, Board B, Anon C"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Anon C has no accounts to make: posts there are anonymous"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 0,
+                "posts": 0,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": null
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 0,
+                "posts": 0,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": null
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "They already have an account on Forum A (@sam)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Followers come from the posts, not from the story"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Followers come from the posts, not from the story"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "No account on \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Other has no ad options"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown ad \"nope\". Options: boost, big, liveboost"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Live boost runs during a live show, not on releases"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nowhere\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 100
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                }
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 100
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  }
+                ],
+                "adSpendCents": 2500,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 0,
+                "posts": 1,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T09:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 80,
+                "posts": 1,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T09:00:00"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 7500
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Name the sites it was posted on (\"sites\": [...])"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Name each site (\"Sam's usual forums\" is a description). Known sites: Forum A, Board B, Anon C. If the story does not name them, use these."
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 100
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  }
+                ],
+                "adSpendCents": 2500,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Other is not registered yet"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 102,
+                  "views": 91
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 37.514172471488614,
+                    "followers": 1.1254251741446584,
+                    "subs": 0.30011337977190894,
+                    "buys": 0.07502834494297723,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 10.623482469802084,
+                    "followers": 0.3187044740940625,
+                    "subs": 0.25496357927525004,
+                    "buys": 0.04249392987920834,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 39.61679260182509,
+                    "followers": 1.1885037780547527,
+                    "subs": 0.3169343408146007,
+                    "buys": 0.3169343408146007,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  }
+                ],
+                "adSpendCents": 2500,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 1.8757086235744307,
+                "posts": 1,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T09:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 80.31870447409406,
+                "posts": 1,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T09:00:00"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 7500
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 102,
+                  "views": 91
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 37.514172471488614,
+                    "followers": 1.1254251741446584,
+                    "subs": 0.30011337977190894,
+                    "buys": 0.07502834494297723,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 10.623482469802084,
+                    "followers": 0.3187044740940625,
+                    "subs": 0.25496357927525004,
+                    "buys": 0.04249392987920834,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 39.61679260182509,
+                    "followers": 1.1885037780547527,
+                    "subs": 0.3169343408146007,
+                    "buys": 0.3169343408146007,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 96,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "manual",
+                    "text": "Beach Day on  via Board B",
+                    "total": 37,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 12
+                  }
+                ],
+                "adSpendCents": 2500,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 1.8757086235744307,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 80.31870447409406,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 102,
+                  "views": 91
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 37.514172471488614,
+                    "followers": 1.1254251741446584,
+                    "subs": 0.30011337977190894,
+                    "buys": 0.07502834494297723,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 10.623482469802084,
+                    "followers": 0.3187044740940625,
+                    "subs": 0.25496357927525004,
+                    "buys": 0.04249392987920834,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 39.61679260182509,
+                    "followers": 1.1885037780547527,
+                    "subs": 0.3169343408146007,
+                    "buys": 0.3169343408146007,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 96,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "manual",
+                    "text": "Beach Day on  via Board B",
+                    "total": 37,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 12
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "",
+                    "total": 0,
+                    "subTotal": 0,
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "banned": true
+                  }
+                ],
+                "adSpendCents": 2500,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ],
+                "bans": {
+                  "forum a": "2026-01-31T12:00:00"
+                }
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 1.594352330038266,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 80.31870447409406,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 102,
+                  "views": 91
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 37.514172471488614,
+                    "followers": 1.1254251741446584,
+                    "subs": 0.30011337977190894,
+                    "buys": 0.07502834494297723,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 10.623482469802084,
+                    "followers": 0.3187044740940625,
+                    "subs": 0.25496357927525004,
+                    "buys": 0.04249392987920834,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 39.61679260182509,
+                    "followers": 1.1885037780547527,
+                    "subs": 0.3169343408146007,
+                    "buys": 0.3169343408146007,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 96,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "manual",
+                    "text": "Beach Day on  via Board B",
+                    "total": 37,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 12
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "",
+                    "total": 0,
+                    "subTotal": 0,
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "banned": true
+                  }
+                ],
+                "adSpendCents": 2500,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ],
+                "bans": {
+                  "forum a": "2026-01-31T12:00:00"
+                },
+                "promoSkipped": [
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "site": "Forum A",
+                    "project": "Beach Day",
+                    "why": "banned until 2026-01-31"
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The ad could not run: not enough in Checking ($75)"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "The ad could not run: Fansite is not live right now"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown ad \"nope\". Options: boost, big, liveboost"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 102,
+                  "views": 91
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": true,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 37.514172471488614,
+                    "followers": 1.1254251741446584,
+                    "subs": 0.30011337977190894,
+                    "buys": 0.07502834494297723,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 10.623482469802084,
+                    "followers": 0.3187044740940625,
+                    "subs": 0.25496357927525004,
+                    "buys": 0.04249392987920834,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 39.61679260182509,
+                    "followers": 1.1885037780547527,
+                    "subs": 0.3169343408146007,
+                    "buys": 0.3169343408146007,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 96,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "manual",
+                    "text": "Beach Day on  via Board B",
+                    "total": 37,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 12
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "",
+                    "total": 0,
+                    "subTotal": 0,
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "banned": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "manual",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 307,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true
+                  }
+                ],
+                "adSpendCents": 5000,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ],
+                "bans": {
+                  "forum a": "2026-01-31T12:00:00"
+                },
+                "promoSkipped": [
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "site": "Forum A",
+                    "project": "Beach Day",
+                    "why": "banned until 2026-01-31"
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 5000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Paid ads are off for Fansite. Switch them on first (ads.set on:true)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 130,
+                  "views": 1131,
+                  "subscribers": 7
+                },
+                "receipts": [
+                  {
+                    "project": "Beach Day",
+                    "count": 1,
+                    "gross": 1500,
+                    "net": 1200,
+                    "at": "2026-01-03T12:00:00",
+                    "maturesAt": "2026-01-04T12:00:00",
+                    "paid": false,
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": "Beach Day",
+                    "count": 2,
+                    "gross": 3000,
+                    "net": 2400,
+                    "at": "2026-01-03T12:00:00",
+                    "maturesAt": "2026-01-04T12:00:00",
+                    "paid": false,
+                    "memo": "purchases"
+                  }
+                ],
+                "grossCents": 4500,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": false,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 348.37854311787214,
+                    "followers": 10.451356293536163,
+                    "subs": 2.787028344942977,
+                    "buys": 0.6967570862357443,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 98.65587061745052,
+                    "followers": 2.9596761185235154,
+                    "subs": 2.3677408948188123,
+                    "buys": 0.3946234824698021,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 235.91354953761407,
+                    "followers": 7.077406486128422,
+                    "subs": 1.8873083963009125,
+                    "buys": 1.8873083963009125,
+                    "grossCents": 1500,
+                    "done": false,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 96,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 72,
+                    "followers": 2.16,
+                    "subs": 0.5760000000000001,
+                    "buys": 0.14400000000000002,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "manual",
+                    "text": "Beach Day on  via Board B",
+                    "total": 37,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 27.75,
+                    "followers": 0.8325,
+                    "subs": 0.666,
+                    "buys": 0.111,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 12
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "",
+                    "total": 0,
+                    "subTotal": 0,
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "banned": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "manual",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 307,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 287.8125,
+                    "followers": 8.634375,
+                    "subs": 2.3025,
+                    "buys": 2.3025,
+                    "grossCents": 3000,
+                    "done": false,
+                    "promo": true
+                  }
+                ],
+                "adSpendCents": 5000,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ],
+                "bans": {
+                  "forum a": "2026-01-31T12:00:00"
+                },
+                "promoSkipped": [
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "site": "Forum A",
+                    "project": "Beach Day",
+                    "why": "banned until 2026-01-31"
+                  }
+                ],
+                "cohorts": [
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 1
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 20.737570862357444,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 83.79217611852351,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 5000
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 130,
+                  "views": 1131,
+                  "subscribers": 7
+                },
+                "receipts": [
+                  {
+                    "project": "Beach Day",
+                    "count": 1,
+                    "gross": 1500,
+                    "net": 1200,
+                    "at": "2026-01-03T12:00:00",
+                    "maturesAt": "2026-01-04T12:00:00",
+                    "paid": false,
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": "Beach Day",
+                    "count": 2,
+                    "gross": 3000,
+                    "net": 2400,
+                    "at": "2026-01-03T12:00:00",
+                    "maturesAt": "2026-01-04T12:00:00",
+                    "paid": false,
+                    "memo": "purchases"
+                  }
+                ],
+                "grossCents": 4500,
+                "paidCents": 0,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": false,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 348.37854311787214,
+                    "followers": 10.451356293536163,
+                    "subs": 2.787028344942977,
+                    "buys": 0.6967570862357443,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 98.65587061745052,
+                    "followers": 2.9596761185235154,
+                    "subs": 2.3677408948188123,
+                    "buys": 0.3946234824698021,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 235.91354953761407,
+                    "followers": 7.077406486128422,
+                    "subs": 1.8873083963009125,
+                    "buys": 1.8873083963009125,
+                    "grossCents": 1500,
+                    "done": false,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 96,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 72,
+                    "followers": 2.16,
+                    "subs": 0.5760000000000001,
+                    "buys": 0.14400000000000002,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "manual",
+                    "text": "Beach Day on  via Board B",
+                    "total": 37,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 27.75,
+                    "followers": 0.8325,
+                    "subs": 0.666,
+                    "buys": 0.111,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 12
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "",
+                    "total": 0,
+                    "subTotal": 0,
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "banned": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "manual",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 307,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 287.8125,
+                    "followers": 8.634375,
+                    "subs": 2.3025,
+                    "buys": 2.3025,
+                    "grossCents": 3000,
+                    "done": false,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-03T12:00:00",
+                    "project": "Night Swim",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Night Swim on  via Board B",
+                    "total": 84,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": false,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 25
+                  }
+                ],
+                "adSpendCents": 5000,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ],
+                "bans": {
+                  "forum a": "2026-01-31T12:00:00"
+                },
+                "promoSkipped": [
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "site": "Forum A",
+                    "project": "Beach Day",
+                    "why": "banned until 2026-01-31"
+                  },
+                  {
+                    "at": "2026-01-03T12:00:00",
+                    "site": "Forum A",
+                    "project": "Night Swim",
+                    "why": "banned until 2026-01-31"
+                  }
+                ],
+                "cohorts": [
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 1
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 20.737570862357444,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 83.79217611852351,
+                "posts": 3,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-03T12:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 142,
+                  "views": 1540,
+                  "subscribers": 11
+                },
+                "receipts": [
+                  {
+                    "project": "Beach Day",
+                    "count": 1,
+                    "gross": 1500,
+                    "net": 1200,
+                    "at": "2026-01-03T12:00:00",
+                    "maturesAt": "2026-01-04T12:00:00",
+                    "paid": "2026-01-04T12:00:00",
+                    "memo": "purchases"
+                  },
+                  {
+                    "project": "Beach Day",
+                    "count": 2,
+                    "gross": 3000,
+                    "net": 2400,
+                    "at": "2026-01-03T12:00:00",
+                    "maturesAt": "2026-01-04T12:00:00",
+                    "paid": "2026-01-04T12:00:00",
+                    "memo": "purchases"
+                  }
+                ],
+                "grossCents": 4500,
+                "paidCents": 3600,
+                "detail": "",
+                "audience": {
+                  "discovery": 100,
+                  "reach": 0.5,
+                  "halfLife": 36,
+                  "followRate": 0.03,
+                  "subRate": 0.008,
+                  "buyRate": 0.004,
+                  "churn": 0.15,
+                  "variance": 0.35,
+                  "subPriceCents": 0,
+                  "subReach": 0,
+                  "subRateSubs": null,
+                  "subBuyRate": null,
+                  "churnPerPost": 0,
+                  "churnFloor": null,
+                  "churnIdle": null,
+                  "promoViews": 200,
+                  "promoHalfLife": 24,
+                  "promoFatigue": 0.5,
+                  "crowding": 0.5,
+                  "followerFatigue": 0.5,
+                  "subFatigue": 0,
+                  "ppvFatigue": 0
+                },
+                "marketing": {
+                  "sites": [
+                    {
+                      "name": "Forum A",
+                      "note": "",
+                      "aliases": [
+                        "the A board"
+                      ],
+                      "reach": 2,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5,
+                      "fatigue": 1,
+                      "limitPerWeek": 2,
+                      "account": {
+                        "reach": 0.5,
+                        "grow": 0.05
+                      }
+                    },
+                    {
+                      "name": "Board B",
+                      "note": "small, loyal",
+                      "aliases": [],
+                      "reach": 0.5,
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1,
+                      "fatigue": 1
+                    },
+                    {
+                      "name": "Anon C",
+                      "note": "",
+                      "aliases": [],
+                      "reach": 1,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "fatigue": 1,
+                      "accounts": false
+                    }
+                  ],
+                  "ads": [
+                    {
+                      "id": "boost",
+                      "name": "Feed boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 2500,
+                      "views": 300,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2,
+                      "halfLife": 12
+                    },
+                    {
+                      "id": "big",
+                      "name": "Front page",
+                      "site": null,
+                      "note": "",
+                      "costCents": 90000,
+                      "views": 5000,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    },
+                    {
+                      "live": true,
+                      "minutes": 20,
+                      "id": "liveboost",
+                      "name": "Live boost",
+                      "site": null,
+                      "note": "",
+                      "costCents": 1000,
+                      "views": 50,
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 1,
+                      "halfLife": 12
+                    }
+                  ],
+                  "default": {
+                    "follow": 2
+                  },
+                  "phrases": {
+                    "post": [
+                      "{title} on {handle} via {site}"
+                    ]
+                  }
+                },
+                "autoPromote": [
+                  "Forum A",
+                  "Board B"
+                ],
+                "ads": {
+                  "on": false,
+                  "auto": [
+                    "boost",
+                    "big"
+                  ],
+                  "account": "Checking"
+                },
+                "promos": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "agent",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 452,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 451.99990117887796,
+                    "followers": 13.559997035366337,
+                    "subs": 3.6159992094310236,
+                    "buys": 0.9039998023577559,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Beach Day on  via Board B",
+                    "total": 128,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 127.99997201525747,
+                    "followers": 3.839999160457724,
+                    "subs": 3.071999328366179,
+                    "buys": 0.5119998880610299,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 24
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "auto",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 249,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 248.9999999999881,
+                    "followers": 7.469999999999643,
+                    "subs": 1.9919999999999047,
+                    "buys": 1.9919999999999047,
+                    "grossCents": 1500,
+                    "done": true,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "Beach Day on  via Forum A",
+                    "total": 96,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 0.5
+                    },
+                    "views": 95.9999771118164,
+                    "followers": 2.8799993133544923,
+                    "subs": 0.7679998168945313,
+                    "buys": 0.19199995422363283,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "acct": "forum a",
+                    "grow": 0.05,
+                    "fromAcct": 0
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Board B",
+                    "by": "manual",
+                    "text": "Beach Day on  via Board B",
+                    "total": 37,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 36.99999117851257,
+                    "followers": 1.1099997353553772,
+                    "subs": 0.8879997882843018,
+                    "buys": 0.1479999647140503,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 12
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Forum A",
+                    "by": "manual",
+                    "text": "",
+                    "total": 0,
+                    "subTotal": 0,
+                    "views": 0,
+                    "followers": 0,
+                    "subs": 0,
+                    "buys": 0,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "banned": true
+                  },
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "project": "Beach Day",
+                    "site": "Feed boost",
+                    "ad": "boost",
+                    "adName": "Feed boost",
+                    "by": "manual",
+                    "costCents": 2500,
+                    "text": "Beach Day on  via Feed boost",
+                    "total": 307,
+                    "subTotal": 0,
+                    "half": 12,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 1,
+                      "buy": 2
+                    },
+                    "views": 306.99999999998255,
+                    "followers": 9.209999999999477,
+                    "subs": 2.4559999999998605,
+                    "buys": 2.4559999999998605,
+                    "grossCents": 3000,
+                    "done": true,
+                    "promo": true
+                  },
+                  {
+                    "at": "2026-01-03T12:00:00",
+                    "project": "Night Swim",
+                    "site": "Board B",
+                    "by": "agent",
+                    "text": "Night Swim on  via Board B",
+                    "total": 84,
+                    "subTotal": 0,
+                    "conv": {
+                      "follow": 1,
+                      "sub": 3,
+                      "buy": 1
+                    },
+                    "views": 83.99991989135742,
+                    "followers": 2.5199975967407227,
+                    "subs": 2.0159980773925783,
+                    "buys": 0.3359996795654297,
+                    "grossCents": 0,
+                    "done": true,
+                    "promo": true,
+                    "acct": "board b",
+                    "grow": 0.03,
+                    "fromAcct": 25
+                  }
+                ],
+                "adSpendCents": 5000,
+                "adSkipped": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "ad": "big",
+                    "project": "Beach Day",
+                    "why": "not enough in Checking ($75)"
+                  }
+                ],
+                "bans": {
+                  "forum a": "2026-01-31T12:00:00"
+                },
+                "promoSkipped": [
+                  {
+                    "at": "2026-01-01T12:00:00",
+                    "site": "Forum A",
+                    "project": "Beach Day",
+                    "why": "banned until 2026-01-31"
+                  },
+                  {
+                    "at": "2026-01-03T12:00:00",
+                    "site": "Forum A",
+                    "project": "Night Swim",
+                    "why": "banned until 2026-01-31"
+                  }
+                ],
+                "cohorts": [
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 1
+                  },
+                  {
+                    "next": "2026-02-02T12:00:00",
+                    "n": 2
+                  },
+                  {
+                    "next": "2026-02-22T12:00:00",
+                    "n": 1
+                  },
+                  {
+                    "next": "2026-02-22T12:00:00",
+                    "n": 1
+                  },
+                  {
+                    "next": "2026-02-22T12:00:00",
+                    "n": 2
+                  }
+                ]
+              },
+              "Other": {
+                "name": "Other",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 23.32361085242936,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 76.75676080386195,
+                "posts": 3,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-03T12:00:00"
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 8600
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "socials": {
+              "forum a": {
+                "site": "Forum A",
+                "handle": "@sam",
+                "followers": 23.32361085242936,
+                "posts": 2,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-01T12:00:00"
+              },
+              "board b": {
+                "site": "Board B",
+                "handle": "@sam_b",
+                "followers": 0,
+                "posts": 3,
+                "joinedAt": "2026-01-01T09:00:00",
+                "lastPostAt": "2026-01-03T12:00:00",
+                "closed": "2026-01-23T12:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "No account on \"Board B\""
+        }
+      ]
+    }
+  ]
+}
