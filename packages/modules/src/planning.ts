@@ -76,8 +76,8 @@ function accounts(r: Reader, who: string, at?: string): Account[] {
     return own.map(a => ({ ...a, cents: a.cents - later.filter(e => e.account === a.id).reduce((n, e) => n + e.cents, 0) }));
 }
 export const fundsOf = (r: Reader, who: string, at?: string) => accounts(r, who, at).reduce((n, a) => n + Math.max(0, a.cents), 0);
-/** The one account that can pay it all, the fullest first. */
-export const payFrom = (r: Reader, who: string, cents: number, at?: string) => accounts(r, who, at).filter(a => a.cents >= cents).sort((a, b) => b.cents - a.cents || (a.id < b.id ? -1 : 1))[0] ?? null;
+/** The one account that can pay it all after what was `spent` since, the fullest first, then the one opened first. */
+export const payFrom = (r: Reader, who: string, cents: number, at?: string, spent: Readonly<Record<string, number>> = {}) => accounts(r, who, at).map(a => ({ ...a, cents: a.cents - (spent[a.id] ?? 0) })).filter(a => a.cents >= cents).sort((a, b) => b.cents - a.cents)[0] ?? null;
 
 type Thing = { id: string; name: string; owner: string | null; holder: { kind: string; id: string } | null };
 const things = (r: Reader, ref: string) => (r.has('item') ? r.select<Thing[]>('item', 'all').filter(i => i.id === ref || i.name.toLowerCase() === ref.trim().toLowerCase()) : []);

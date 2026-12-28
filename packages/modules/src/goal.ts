@@ -309,7 +309,7 @@ function decide(c: Ctx110, who: string, from: string, to: string): { events: Eve
     const goals = Object.values(s.goals).filter(g => g.who === who && acting(g)).sort(order), left = s.left[who], lo = left && left > from ? left : from;
     const set = (g: Goal110 | null) => { if (g) events.push({ type: 'goal.set', data: g }); };
     const act = (g: Goal110, n: PlanNeeds, title: string, a: string, b: string, coming: string[]) => {
-        const acct = n.cents ? payFrom(r, who, n.cents, a) : null, buys = (n.buys ?? []).map(x => x.slice(0, 80));
+        const acct = n.cents ? payFrom(r, who, n.cents, a, spent) : null, buys = (n.buys ?? []).map(x => x.slice(0, 80));
         if (acct) { spent[acct.id] = (spent[acct.id] ?? 0) + n.cents!; proposals.push(op('money.post', { account: acct.id, cents: -n.cents!, memo: title.slice(0, 200), at: a })); }
         if (r.has('item')) for (const name of buys) proposals.push(op('item.create', { name, holder: { kind: 'carried', ref: who }, owner: who }, 2));
         for (const id of toFetch(r, who, n, coming)) { gone.add(id); proposals.push(op('item.move', { item: id, to: { kind: 'carried', ref: who }, hands: 0 })); }

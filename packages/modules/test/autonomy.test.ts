@@ -198,3 +198,20 @@ test('the prompt says who is waiting for an answer and what was agreed, only to 
     w.do(op('goal.answer', { answer: 'yes' }));
     assert.ok(lines().some(l => /Robin and Sam have agreed/.test(l.text)));
 });
+
+test('what someone spends in the morning is not there in the same morning again, whichever account it came from', () => {
+    const lamp = (n: number) => wants('Robin Vale', `buy lamp ${n}`, { needs: { cents: 3000, minutes: 30, buys: [`lamp ${n}`] } });
+    const cents = (w: W) => w.ask<Array<{ name: string; cents: number }>>('money', 'accounts').map(a => a.cents);
+    const one = town().do(lamp(1), lamp(2), past(DAY));
+    assert.deepEqual([entries(one).length, cents(one)], [1, [2000]], 'fifty is enough for one');
+    assert.match(goalOf(one, 'buy lamp 2').lastWhy!, /not enough money/);
+    const two = town().do(op('money.account', { name: 'Robin tin', owner: 'Robin Vale', cents: 4000 }), lamp(1), lamp(2), lamp(3), past(DAY));
+    assert.deepEqual([entries(two).length, cents(two)], [2, [2000, 1000]], 'one from each, and no account goes under');
+});
+
+test('someone who was told no does not ask again the same day', () => {
+    const w = town().do(op('relation.set', { from: 'Kit Moss', to: 'Robin Vale', summary: 'a grudge', values: { trust: -60 } }), wants('Robin Vale', 'row to the island', { needs: { with: ['Kit Moss'] } }), past(5 * DAY));
+    const at = asks(w).map(a => Date.parse(`${(a as unknown as { asked: string }).asked}Z`)).sort((a, b) => a - b);
+    assert.ok(at.length > 1, 'they do ask again');
+    for (let i = 1; i < at.length; i++) assert.ok(at[i]! - at[i - 1]! >= DAY * 60_000, `${(at[i]! - at[i - 1]!) / 3_600_000} hours later`);
+});
