@@ -131,7 +131,7 @@ export function willingness(r: Reader, who: string, by: string, key: string, opt
     const stance = st?.stance ?? 'neutral';
     let score = LEAN[stance]!;
     const reasons = [st ? stance : 'no recorded stance'];
-    const meter = (k: string) => (r.has('body') ? Number(r.select<number | null>('body', 'meter', who, k) ?? 0) : 0);
+    const meter = (k: string) => (r.has('meter') ? Number(r.select<number | null>('meter', 'value', who, k) ?? 0) : 0);
     const arousal = meter('arousal'), stress = meter('stress');
     const turnedOn = Math.max(0, Math.min(20, Math.round((arousal - 30) / 3)));
     if (turnedOn) { score += turnedOn; reasons.push('worked up'); }
@@ -162,7 +162,7 @@ const Terms = z.union([Text(200), z.array(Text(200)).max(40)]);
 export const consent: ModuleDef<State> = {
     id: 'consent', version: '1.0.0', engine: '^1.0.0',
     summary: 'Agreements and their answers, people\'s limits and stances, pushing after a no, standing go-aheads, and how willing someone is right now.',
-    requires: { actor: '^1.0.0', clock: '^2.0.0' }, optional: { place: '^1.2.0', relation: '^1.0.0' },
+    requires: { actor: '^1.0.0', clock: '^2.0.0' }, optional: { place: '^1.2.0', relation: '^1.0.0', meter: '^1.0.0' },
     state: State, initial: { deals: {}, limits: {}, stances: {}, pushes: [], permits: {} },
     commands: {
         'consent.propose': {

@@ -645,3 +645,116 @@ texting = [
 ]
 family('texting', ['text.add', 'text.read'], texting)
 print('ok 4')
+
+# ---------------------------------------------------------------- body: meters, upkeep, marks, cycles
+def mdef(name, src='user', **kw):
+    ex = split(kw)
+    return S(L('meter.define', name=name, **kw), [V('meter.define', {'name': name, **kw})], src=src, **ex)
+def madd(m, delta, owner=None, src='user', **kw):
+    o = {'owner': owner} if owner else {}
+    return S(L('meter.add', meter=m, delta=delta, **o), [V('meter.add', {'meter': m, 'delta': delta, **o})], src=src, **kw)
+def mset(m, value, owner=None, src='user', **kw):
+    o = {'owner': owner} if owner else {}
+    return S(L('meter.set', meter=m, value=value, **o), [V('meter.set', {'meter': m, 'value': value, **o})], src=src, **kw)
+def upkeep(src='user', **kw):
+    ex = split(kw)
+    return S(L('upkeep.config', **kw), [V('meter.upkeep', kw)], src=src, **ex)
+def clock_to(at, src='user', **kw): return same('clock.set', 'clock.set', {'at': at}, src, **kw)
+def mark_add(on, what, src='user', **kw):
+    ex = split(kw)
+    return S(L('mark.add', on=on, what=what, **kw), [V('mark.add', {'on': on, 'what': what, **kw})], src=src, **ex)
+def mark_clear(src='user', **kw):
+    ex = split(kw)
+    return S(L('mark.clear', **kw), [V('mark.clear', kw)], src=src, **ex)
+def cyc_set(src='user', **kw):
+    ex = split(kw)
+    return S(L('cycle.set', **kw), [V('cycle.set', kw)], src=src, **ex)
+def cyc_start(src='user', **kw):
+    ex = split(kw)
+    return S(L('cycle.start', **kw), [V('cycle.start', kw)], src=src, **ex)
+
+ME, MD, OF, MK, CY = ['meters'], ['meterDefs'], ['offscreen'], ['marks'], ['cycles']
+body_ = [
+    {'name': 'meters: defined, moved within range, drifting back over time', 'steps': [
+        char('Sam', player=True), char('Robin'),
+        mdef('Hunger', expect='ok'),
+        mdef('Stress', decayPerHour=1, unit='pts', bands=[{'atLeast': 70, 'text': 'on edge'}, {'atLeast': 30, 'text': 'tense'}], expect='ok'),
+        mdef('Energy', id='energy', rest=100, decayPerHour=12, expect='ok'),
+        mdef('Tension', scope='world', min=-10, max=10, hidden=True, private=True, describe='How tense the town is', expect='ok', observe=MD),
+        mdef('Luck', min=5, max=5, expect='refused'),
+        mdef('Luck', rest=200, expect='refused'),
+        mdef('Luck', src='model', expect='refused'),
+        mdef('Hunger', describe='again', expect='ok', observe=MD, note='a new meter hunger-2'),
+        madd('hunger', 30, 'Sam', src='model', expect='ok'),
+        madd('Hunger', 100, 'Sam', expect='refused', note='two meters are called Hunger now'),
+        madd('hunger', 100, 'Sam', expect='ok', observe=ME, note='stays within 100'),
+        madd('hunger', 5, expect='refused', note='whose?'),
+        madd('luck', 5, 'Sam', expect='refused'),
+        madd('hunger', 5, 'Nobody', expect='refused'),
+        mset('energy', 40, 'Sam', src='model', expect='ok'),
+        mset('energy', -20, 'Robin', expect='ok', observe=ME, note='stays within 0'),
+        mset('tension', 99, src='model', expect='ok', observe=ME, note='the world\'s, at most 10'),
+        mset('stress', 10, 'Sam', expect='ok'),
+        mset('luck', 3, 'Sam', expect='refused'),
+        mset('stress', 3, 'Nobody', src='model', expect='refused'),
+        adv(1, expect='ok'), adv(1, expect='ok'), adv(1, expect='ok', observe=ME, note='small steps add up as one'),
+        adv(90, expect='ok', observe=ME),
+        mset('stress', 50, 'Robin', expect='ok'),
+        clock_to('2026-01-01T13:00:00', expect='ok', observe=ME, note='setting the clock forward passes time too'),
+        clock_to('2026-01-01T12:00:00', expect='ok', observe=ME, note='back: nothing drifts'),
+    ]},
+    {'name': 'upkeep in skipped time: meals, washing, a night\'s sleep', 'steps': [
+        char('Sam', player=True), char('Robin'),
+        mdef('Hunger', expect='ok'), mdef('Hygiene', id='hygiene', rest=100, expect='ok'), mdef('Energy', id='energy', rest=100, expect='ok'), mdef('Stress', expect='ok'),
+        upkeep(rules=[{'meter': 'hunger', 'after': 240, 'above': 60, 'set': 20, 'awake': True, 'text': 'ate'}, {'meter': 'hygiene', 'after': 600, 'below': 40, 'set': 90}], sleep={'after': 300, 'set': {'stress': 0}, 'add': {'energy': 80}, 'text': 'slept'}, expect='ok', observe=['upkeep']),
+        upkeep(rules=[{'meter': 'hunger', 'after': 240, 'set': 20}], expect='refused', note='above or below'),
+        upkeep(src='model', rules=[], expect='refused'),
+        mset('hunger', 80, 'Sam', expect='ok'), mset('hunger', 50, 'Robin', expect='ok'), mset('hygiene', 30, 'Sam', expect='ok'), mset('energy', 10, 'Sam', expect='ok'), mset('stress', 60, 'Sam', expect='ok'),
+        adv(120, expect='ok', observe=ME + OF, note='too short for anything'),
+        adv(300, expect='ok', observe=ME + OF, note='a meal; Robin was not hungry enough'),
+        mset('hunger', 90, 'Sam', expect='ok'),
+        clock_to('2026-01-02T08:00:00', expect='ok', observe=ME + OF, note='overnight: asleep, so no meal; washed; slept'),
+        adv(1500, expect='ok', observe=ME + OF, note='a day and more: a meal too'),
+        upkeep(expect='ok', observe=['upkeep'], note='nothing: none'),
+    ]},
+    {'name': 'marks: on people, things and rooms; refreshed, fading, cleared', 'steps': [
+        place('Lounge'), char('Sam', 'Lounge', player=True), char('Robin', 'Lounge'),
+        item('Jacket', wornBy='Sam'), item('Rug', at='Lounge'),
+        scene(location='Lounge', expect='ok'),
+        mark_add('Sam', 'mud', where='boots', src='model', expect='ok'),
+        mark_add('Sam', 'Mud', where='Boots', hours=2, expect='ok', observe=MK, note='the same mark: refreshed, now fading'),
+        mark_add('Jacket', 'lipstick', where='collar', clearedBy=['wash', 'dry clean'], src='model', expect='ok'),
+        mark_add('Rug', 'wine stain', clearedBy='scrub', expect='ok'),
+        mark_add("Sam's bed sheets", 'sweat', src='model', expect='ok', observe=MK, note='not tracked: on the room'),
+        mark_add('Sam', 'tan', hours=2000, expect='refused'),
+        mark_add('Sam', '', expect='refused'),
+        mark_add('x' * 70, 'dust', expect='refused', note='too long to be a thing'),
+        adv(150, expect='ok', observe=MK, note='the mud faded'),
+        mark_add('Sam', 'mud', where='boots', expect='ok'),
+        mark_clear(on='Sam', by='scrub', expect='ok', observe=MK, note='mud is washed off, not scrubbed'),
+        mark_clear(on='Jacket', what='lipstick (a smudge)', src='model', expect='ok', observe=MK),
+        mark_clear(on='Rug', where='edge', expect='ok', observe=MK, note='nothing there: fine'),
+        mark_clear(on='the moon', expect='refused'),
+        mark_clear(mark='nothing-here', expect='refused'),
+        mark_clear(on='Lounge', what='wine', expect='ok', observe=MK, note='the rug\'s stain is not on the lounge itself'),
+        mark_clear(on='Sam', expect='ok', observe=MK),
+    ]},
+    {'name': 'cycles: day and phase follow the clock; day 1 begins again', 'steps': [
+        char('Robin'), char('Sam', player=True),
+        cyc_set(owner='Robin', name='Period', length=28, day1='2025-12-30T00:00:00', phases=[{'from': 1, 'to': 5, 'name': 'period', 'text': 'cramps'}, {'from': 12, 'to': 16, 'name': 'fertile'}], private=True, expect='ok', observe=CY),
+        cyc_set(owner='Robin', name='Moon', length=1, expect='refused'),
+        cyc_set(owner='Robin', name='Moon', length=10, phases=[{'from': 3, 'to': 12}], expect='refused'),
+        cyc_set(owner='Nobody', name='Moon', expect='refused'),
+        cyc_set(src='model', owner='Robin', name='Moon', expect='refused'),
+        cyc_set(owner='Sam', name='Training block', length=7, expect='ok'),
+        cyc_set(cycle='Period', length=14, expect='refused', note='a phase runs to day 16'),
+        cyc_set(cycle='Training block', length=10, day1='2026-01-01T00:00:00', expect='ok', observe=CY),
+        adv(10 * 1440, expect='ok', observe=CY),
+        cyc_start(owner='Robin', src='model', expect='ok', observe=CY),
+        cyc_start(cycle='Moon', expect='refused'),
+        cyc_start(owner='Nobody', expect='refused'),
+        cyc_set(cycle='Period', private=False, expect='ok', observe=CY),
+    ]},
+]
+family('body', ['meter.define', 'meter.add', 'meter.set', 'upkeep.config', 'mark.add', 'mark.clear', 'cycle.set', 'cycle.start'], body_)
+print('ok 5a')

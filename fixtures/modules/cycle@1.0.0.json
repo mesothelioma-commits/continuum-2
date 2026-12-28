@@ -1,0 +1,315 @@
+{
+  "module": "cycle",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "cycle",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin's cycle",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cycle.set",
+          "schema": 1,
+          "payload": {
+            "owner": "Robin",
+            "name": "Period",
+            "day1": "2025-12-20T00:00",
+            "phases": [
+              {
+                "from": 1,
+                "to": 5,
+                "name": "period",
+                "text": "cramps"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "cycle.set",
+            "data": {
+              "id": "cycle-2",
+              "owner": "cycle-1",
+              "name": "Period",
+              "length": 28,
+              "day1": "2025-12-20T00:00:00",
+              "phases": [
+                {
+                  "from": 1,
+                  "to": 5,
+                  "text": "cramps",
+                  "name": "period"
+                }
+              ],
+              "private": false
+            }
+          }
+        ],
+        "affected": [
+          "cycle-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "cycle-1": {
+                "id": "cycle-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "cycle": {
+            "cycles": {
+              "cycle-2": {
+                "id": "cycle-2",
+                "owner": "cycle-1",
+                "name": "Period",
+                "length": 28,
+                "day1": "2025-12-20T00:00:00",
+                "phases": [
+                  {
+                    "from": 1,
+                    "to": 5,
+                    "text": "cramps",
+                    "name": "period"
+                  }
+                ],
+                "private": false
+              }
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a phase past the end",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cycle.set",
+          "schema": 1,
+          "payload": {
+            "owner": "Robin",
+            "name": "Period",
+            "length": 10,
+            "phases": [
+              {
+                "from": 1,
+                "to": 12
+              }
+            ]
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.phases.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "set up by the campaign or by hand",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cycle.set",
+          "schema": 1,
+          "payload": {
+            "owner": "Robin",
+            "name": "Period"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "it started today",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "cycle.set",
+          "schema": 1,
+          "payload": {
+            "owner": "Robin",
+            "name": "Period"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cycle.start",
+          "schema": 1,
+          "payload": {
+            "owner": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "cycle.set",
+            "data": {
+              "id": "cycle-2",
+              "owner": "cycle-1",
+              "name": "Period",
+              "length": 28,
+              "day1": "2026-01-01T00:00:00",
+              "phases": [],
+              "private": false
+            }
+          }
+        ],
+        "affected": [
+          "cycle-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "cycle-1": {
+                "id": "cycle-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "cycle": {
+            "cycles": {
+              "cycle-2": {
+                "id": "cycle-2",
+                "owner": "cycle-1",
+                "name": "Period",
+                "length": 28,
+                "day1": "2026-01-01T00:00:00",
+                "phases": [],
+                "private": false
+              }
+            }
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "no such cycle",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "cycle.start",
+          "schema": 1,
+          "payload": {
+            "cycle": "moon"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.cycle"
+          }
+        ]
+      }
+    }
+  ]
+}

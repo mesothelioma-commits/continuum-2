@@ -34,6 +34,7 @@ const physical = await load('src/state/physical.js');
 const { diffMinutes } = await load('src/clock.js');
 const life = await load('src/state/life.js');
 const bonds = await load('src/state/bonds.js');
+const body = await load('src/state/body.js');
 const stances = await load('src/state/stances.js');
 const { dealStatus } = await load('src/state/ops.js');
 
@@ -111,6 +112,13 @@ const OBSERVE = {
         status: p.status, since: p.since ?? null, ...(p.because ? { because: p.because } : {}), ...(p.dropped?.length ? { dropped: p.dropped } : {}), firsts: p.firsts, statuses: bonds.statusesOf(s, p),
     }]).sort()),
     track: s => s.bondConfig ?? null,
+    meters: s => Object.fromEntries(Object.entries(s.meters ?? {}).map(([k, v]) => [k === 'world' ? 'world' : byName(s.characters, k), Object.fromEntries(Object.entries(v).sort())]).sort()),
+    meterDefs: s => Object.values(s.meterDefs ?? {}).map(d => Object.fromEntries(Object.entries(d).sort())).sort((a, b) => a.id.localeCompare(b.id)),
+    offscreen: s => s.offscreen?.text ?? null,
+    upkeep: s => s.upkeep ?? null,
+    marks: s => sortJson(Object.values(s.marks ?? {}).map(m => ({ on: body.targetName(s, m.on), what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt }))),
+    cycles: s => sortJson(Object.values(s.cycles ?? {}).map(c => ({ owner: byName(s.characters, c.owner), name: c.name, length: c.length, day1: c.day1, phases: c.phases, private: c.private,
+        today: (x => ({ day: x?.day ?? 0, phase: x?.phase?.name ?? null }))(body.cyclePhase(s, c)) }))),
     texts: s => (s.texts ?? []).map(x => ({ from: s.characters[x.from]?.name ?? x.from, to: s.characters[x.to]?.name ?? x.to, text: x.text, at: x.at, read: x.read })),
     love: s => ({ on: !!s.loveConf?.on, people: Object.fromEntries(Object.entries(s.love ?? {}).map(([k, v]) => [byName(s.characters, k), v]).sort()) }),
     deals: s => sortJson(Object.values(s.deals ?? {}).map(d => ({

@@ -91,6 +91,14 @@ MAP = {
     'permit.end': ('consent@1.0.0', 'consent.revoke', 'yes', 'consent'),
     'text.add': ('text@1.0.0', 'text.add', 'yes', 'texting'),
     'text.read': ('text@1.0.0', 'text.read', 'yes', 'texting'),
+    'meter.define': ('meter@1.0.0', 'meter.define', 'no', 'body'),
+    'meter.add': ('meter@1.0.0', 'meter.add', 'yes', 'body'),
+    'meter.set': ('meter@1.0.0', 'meter.set', 'yes', 'body'),
+    'upkeep.config': ('meter@1.0.0', 'meter.upkeep', 'no', 'body'),
+    'mark.add': ('mark@1.0.0', 'mark.add', 'yes', 'body'),
+    'mark.clear': ('mark@1.0.0', 'mark.clear', 'yes', 'body'),
+    'cycle.set': ('cycle@1.0.0', 'cycle.set', 'no', 'body'),
+    'cycle.start': ('cycle@1.0.0', 'cycle.start', 'yes', 'body'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -121,6 +129,10 @@ REDESIGNED = {
     'stance.set': 'ids are the engine\'s',
     'permit.add': 'ids are the engine\'s',
     'text.add': 'a text over 600 characters is refused, not cut; ids are the engine\'s; a name two people share is refused',
+    'meter.define': 'numbers must be numbers (v1 also read "12" as 12)',
+    'upkeep.config': 'numbers must be numbers; changing clothes after a night is clothing\'s (see evidence/P06/follow-ups.md)',
+    'mark.add': 'ids are the engine\'s; a name two people or things share is refused',
+    'cycle.set': 'day1 must be a time; naming a cycle that does not exist is refused (v1 made a new one); ids are the engine\'s',
 }
 
 # Legacy operations that cannot be refused at all, so their parity has accepted steps only: op -> why.

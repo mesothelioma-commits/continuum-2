@@ -1,0 +1,2079 @@
+{
+  "family": "body",
+  "ops": [
+    "meter.define",
+    "meter.add",
+    "meter.set",
+    "upkeep.config",
+    "mark.add",
+    "mark.clear",
+    "cycle.set",
+    "cycle.start"
+  ],
+  "scenarios": [
+    {
+      "name": "meters: defined, moved within range, drifting back over time",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Hunger"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Hunger"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Stress",
+            "decayPerHour": 1,
+            "unit": "pts",
+            "bands": [
+              {
+                "atLeast": 70,
+                "text": "on edge"
+              },
+              {
+                "atLeast": 30,
+                "text": "tense"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Stress",
+                "decayPerHour": 1,
+                "unit": "pts",
+                "bands": [
+                  {
+                    "atLeast": 70,
+                    "text": "on edge"
+                  },
+                  {
+                    "atLeast": 30,
+                    "text": "tense"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Energy",
+            "id": "energy",
+            "rest": 100,
+            "decayPerHour": 12
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Energy",
+                "id": "energy",
+                "rest": 100,
+                "decayPerHour": 12
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Tension",
+            "scope": "world",
+            "min": -10,
+            "max": 10,
+            "hidden": true,
+            "private": true,
+            "describe": "How tense the town is"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Tension",
+                "scope": "world",
+                "min": -10,
+                "max": 10,
+                "hidden": true,
+                "private": true,
+                "describe": "How tense the town is"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "meterDefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Luck",
+            "min": 5,
+            "max": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Luck",
+                "min": 5,
+                "max": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Luck",
+            "rest": 200
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Luck",
+                "rest": 200
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Luck"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Luck"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Hunger",
+            "describe": "again"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Hunger",
+                "describe": "again"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a new meter hunger-2",
+          "expect": "ok",
+          "observe": [
+            "meterDefs"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.add",
+            "meter": "hunger",
+            "delta": 30,
+            "owner": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "meter.add",
+              "schema": 1,
+              "payload": {
+                "meter": "hunger",
+                "delta": 30,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.add",
+            "meter": "Hunger",
+            "delta": 100,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.add",
+              "schema": 1,
+              "payload": {
+                "meter": "Hunger",
+                "delta": 100,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "two meters are called Hunger now",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.add",
+            "meter": "hunger",
+            "delta": 100,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.add",
+              "schema": 1,
+              "payload": {
+                "meter": "hunger",
+                "delta": 100,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "stays within 100",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.add",
+            "meter": "hunger",
+            "delta": 5
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.add",
+              "schema": 1,
+              "payload": {
+                "meter": "hunger",
+                "delta": 5
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "whose?",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.add",
+            "meter": "luck",
+            "delta": 5,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.add",
+              "schema": 1,
+              "payload": {
+                "meter": "luck",
+                "delta": 5,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.add",
+            "meter": "hunger",
+            "delta": 5,
+            "owner": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.add",
+              "schema": 1,
+              "payload": {
+                "meter": "hunger",
+                "delta": 5,
+                "owner": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "energy",
+            "value": 40,
+            "owner": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "energy",
+                "value": 40,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "energy",
+            "value": -20,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "energy",
+                "value": -20,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "stays within 0",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "tension",
+            "value": 99
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "tension",
+                "value": 99
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the world's, at most 10",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "stress",
+            "value": 10,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "stress",
+                "value": 10,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "luck",
+            "value": 3,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "luck",
+                "value": 3,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "stress",
+            "value": 3,
+            "owner": "Nobody"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "stress",
+                "value": 3,
+                "owner": "Nobody"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "small steps add up as one",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 90
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 90
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "stress",
+            "value": 50,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "stress",
+                "value": 50,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-01T13:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-01T13:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "setting the clock forward passes time too",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-01T12:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-01T12:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "back: nothing drifts",
+          "expect": "ok",
+          "observe": [
+            "meters"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "upkeep in skipped time: meals, washing, a night's sleep",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Hunger"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Hunger"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Hygiene",
+            "id": "hygiene",
+            "rest": 100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Hygiene",
+                "id": "hygiene",
+                "rest": 100
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Energy",
+            "id": "energy",
+            "rest": 100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Energy",
+                "id": "energy",
+                "rest": 100
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.define",
+            "name": "Stress"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.define",
+              "schema": 1,
+              "payload": {
+                "name": "Stress"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "upkeep.config",
+            "rules": [
+              {
+                "meter": "hunger",
+                "after": 240,
+                "above": 60,
+                "set": 20,
+                "awake": true,
+                "text": "ate"
+              },
+              {
+                "meter": "hygiene",
+                "after": 600,
+                "below": 40,
+                "set": 90
+              }
+            ],
+            "sleep": {
+              "after": 300,
+              "set": {
+                "stress": 0
+              },
+              "add": {
+                "energy": 80
+              },
+              "text": "slept"
+            }
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.upkeep",
+              "schema": 1,
+              "payload": {
+                "rules": [
+                  {
+                    "meter": "hunger",
+                    "after": 240,
+                    "above": 60,
+                    "set": 20,
+                    "awake": true,
+                    "text": "ate"
+                  },
+                  {
+                    "meter": "hygiene",
+                    "after": 600,
+                    "below": 40,
+                    "set": 90
+                  }
+                ],
+                "sleep": {
+                  "after": 300,
+                  "set": {
+                    "stress": 0
+                  },
+                  "add": {
+                    "energy": 80
+                  },
+                  "text": "slept"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "upkeep"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "upkeep.config",
+            "rules": [
+              {
+                "meter": "hunger",
+                "after": 240,
+                "set": 20
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.upkeep",
+              "schema": 1,
+              "payload": {
+                "rules": [
+                  {
+                    "meter": "hunger",
+                    "after": 240,
+                    "set": 20
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "above or below",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "upkeep.config",
+            "rules": []
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "meter.upkeep",
+              "schema": 1,
+              "payload": {
+                "rules": []
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "hunger",
+            "value": 80,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "hunger",
+                "value": 80,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "hunger",
+            "value": 50,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "hunger",
+                "value": 50,
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "hygiene",
+            "value": 30,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "hygiene",
+                "value": 30,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "energy",
+            "value": 10,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "energy",
+                "value": 10,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "stress",
+            "value": 60,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "stress",
+                "value": 60,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 120
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 120
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "too short for anything",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "offscreen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 300
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 300
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a meal; Robin was not hungry enough",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "offscreen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "meter.set",
+            "meter": "hunger",
+            "value": 90,
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.set",
+              "schema": 1,
+              "payload": {
+                "meter": "hunger",
+                "value": 90,
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-02T08:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-02T08:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "overnight: asleep, so no meal; washed; slept",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "offscreen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 1500
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 1500
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a day and more: a meal too",
+          "expect": "ok",
+          "observe": [
+            "meters",
+            "offscreen"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "upkeep.config"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "meter.upkeep",
+              "schema": 1,
+              "payload": {}
+            }
+          ],
+          "role": "owner",
+          "note": "nothing: none",
+          "expect": "ok",
+          "observe": [
+            "upkeep"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "marks: on people, things and rooms; refreshed, fading, cleared",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Lounge",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Jacket",
+            "wornBy": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Jacket",
+                "holder": {
+                  "kind": "worn",
+                  "ref": "Sam"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Rug",
+            "at": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Rug",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Lounge"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "scene.set",
+            "location": "Lounge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "scene.set",
+              "schema": 1,
+              "payload": {
+                "place": "Lounge"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Sam",
+            "what": "mud",
+            "where": "boots"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Sam",
+            "what": "Mud",
+            "where": "Boots",
+            "hours": 2
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Sam",
+                "what": "Mud",
+                "where": "Boots",
+                "hours": 2
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the same mark: refreshed, now fading",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Jacket",
+            "what": "lipstick",
+            "where": "collar",
+            "clearedBy": [
+              "wash",
+              "dry clean"
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Jacket",
+                "what": "lipstick",
+                "where": "collar",
+                "clearedBy": [
+                  "wash",
+                  "dry clean"
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Rug",
+            "what": "wine stain",
+            "clearedBy": "scrub"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Rug",
+                "what": "wine stain",
+                "clearedBy": "scrub"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Sam's bed sheets",
+            "what": "sweat"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Sam's bed sheets",
+                "what": "sweat"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not tracked: on the room",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Sam",
+            "what": "tan",
+            "hours": 2000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Sam",
+                "what": "tan",
+                "hours": 2000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Sam",
+            "what": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Sam",
+                "what": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "what": "dust"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "what": "dust"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "too long to be a thing",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 150
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 150
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the mud faded",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "mark.add",
+            "on": "Sam",
+            "what": "mud",
+            "where": "boots"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.add",
+              "schema": 1,
+              "payload": {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "mark.clear",
+            "on": "Sam",
+            "by": "scrub"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.clear",
+              "schema": 1,
+              "payload": {
+                "on": "Sam",
+                "by": "scrub"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "mud is washed off, not scrubbed",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "mark.clear",
+            "on": "Jacket",
+            "what": "lipstick (a smudge)"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "mark.clear",
+              "schema": 1,
+              "payload": {
+                "on": "Jacket",
+                "what": "lipstick (a smudge)"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "mark.clear",
+            "on": "Rug",
+            "where": "edge"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.clear",
+              "schema": 1,
+              "payload": {
+                "on": "Rug",
+                "where": "edge"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing there: fine",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "mark.clear",
+            "on": "the moon"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.clear",
+              "schema": 1,
+              "payload": {
+                "on": "the moon"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "mark.clear",
+            "mark": "nothing-here"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.clear",
+              "schema": 1,
+              "payload": {
+                "mark": "nothing-here"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "mark.clear",
+            "on": "Lounge",
+            "what": "wine"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.clear",
+              "schema": 1,
+              "payload": {
+                "on": "Lounge",
+                "what": "wine"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "the rug's stain is not on the lounge itself",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "mark.clear",
+            "on": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "mark.clear",
+              "schema": 1,
+              "payload": {
+                "on": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "marks"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cycles: day and phase follow the clock; day 1 begins again",
+      "steps": [
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "owner": "Robin",
+            "name": "Period",
+            "length": 28,
+            "day1": "2025-12-30T00:00:00",
+            "phases": [
+              {
+                "from": 1,
+                "to": 5,
+                "name": "period",
+                "text": "cramps"
+              },
+              {
+                "from": 12,
+                "to": 16,
+                "name": "fertile"
+              }
+            ],
+            "private": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "owner": "Robin",
+                "name": "Period",
+                "length": 28,
+                "day1": "2025-12-30T00:00:00",
+                "phases": [
+                  {
+                    "from": 1,
+                    "to": 5,
+                    "name": "period",
+                    "text": "cramps"
+                  },
+                  {
+                    "from": 12,
+                    "to": 16,
+                    "name": "fertile"
+                  }
+                ],
+                "private": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cycles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "owner": "Robin",
+            "name": "Moon",
+            "length": 1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "owner": "Robin",
+                "name": "Moon",
+                "length": 1
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "owner": "Robin",
+            "name": "Moon",
+            "length": 10,
+            "phases": [
+              {
+                "from": 3,
+                "to": 12
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "owner": "Robin",
+                "name": "Moon",
+                "length": 10,
+                "phases": [
+                  {
+                    "from": 3,
+                    "to": 12
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "owner": "Nobody",
+            "name": "Moon"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "owner": "Nobody",
+                "name": "Moon"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "owner": "Robin",
+            "name": "Moon"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "owner": "Robin",
+                "name": "Moon"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "owner": "Sam",
+            "name": "Training block",
+            "length": 7
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "owner": "Sam",
+                "name": "Training block",
+                "length": 7
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "cycle": "Period",
+            "length": 14
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "cycle": "Period",
+                "length": 14
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "a phase runs to day 16",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "cycle": "Training block",
+            "length": 10,
+            "day1": "2026-01-01T00:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "cycle": "Training block",
+                "length": 10,
+                "day1": "2026-01-01T00:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cycles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 14400
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 14400
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cycles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "cycle.start",
+            "owner": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "cycle.start",
+              "schema": 1,
+              "payload": {
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "cycles"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "cycle.start",
+            "cycle": "Moon"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.start",
+              "schema": 1,
+              "payload": {
+                "cycle": "Moon"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "cycle.start",
+            "owner": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.start",
+              "schema": 1,
+              "payload": {
+                "owner": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "cycle.set",
+            "cycle": "Period",
+            "private": false
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "cycle.set",
+              "schema": 1,
+              "payload": {
+                "cycle": "Period",
+                "private": false
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "cycles"
+          ]
+        }
+      ]
+    }
+  ]
+}

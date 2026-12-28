@@ -46,7 +46,7 @@ export const clock200: ModuleDef<State> = {
                 }
                 const minute = diffMinutes(c.state.start, t);
                 if (minute < 0) return no('payload.at', `the story begins at ${c.state.start}`);
-                return { events: [{ type: 'clock.set', data: { minute: Math.round(minute) } }] };
+                return { events: [{ type: 'clock.set', data: { minute: Math.round(minute), from: c.state.minute } }] };
             },
         },
         'clock.pause': {
@@ -67,7 +67,7 @@ export const clock200: ModuleDef<State> = {
     },
     events: {
         'clock.advanced': { summary: 'The clock moved forward.', data: z.strictObject({ minutes: z.number().int().min(1) }), reduce: (s, d: { minutes: number }) => ({ ...s, minute: s.minute + d.minutes }) },
-        'clock.set': { summary: 'The clock was set to this many minutes after the story began.', data: z.strictObject({ minute: z.number().int().min(0) }), reduce: (s, d: { minute: number }) => ({ ...s, minute: d.minute }) },
+        'clock.set': { summary: 'The clock was set to this many minutes after the story began (from: where it was).', data: z.strictObject({ minute: z.number().int().min(0), from: z.number().int().min(0) }), reduce: (s, d: { minute: number }) => ({ ...s, minute: d.minute }) },
         'clock.paused': { summary: 'The clock was paused or let run.', data: z.strictObject({ paused: z.boolean() }), reduce: (s, d: { paused: boolean }) => ({ ...s, paused: d.paused }) },
         'clock.began': { summary: 'The story begins at this time.', data: z.strictObject({ at: z.string().regex(STAMP) }), reduce: (s, d: { at: string }) => ({ ...s, start: d.at }) },
     },

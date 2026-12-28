@@ -167,7 +167,8 @@
           {
             "type": "clock.set",
             "data": {
-              "minute": 570
+              "minute": 570,
+              "from": 0
             }
           }
         ],

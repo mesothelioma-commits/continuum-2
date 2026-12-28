@@ -1,0 +1,302 @@
+{
+  "module": "mark",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "mark",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "mud on Sam",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "mark.add",
+          "schema": 1,
+          "payload": {
+            "on": "Sam",
+            "what": "mud",
+            "where": "boots",
+            "hours": 12
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "mark.set",
+            "data": {
+              "id": "mark-2",
+              "on": {
+                "kind": "actor",
+                "id": "mark-1"
+              },
+              "what": "mud",
+              "where": "boots",
+              "at": "2026-01-01T09:00:00",
+              "clearedBy": [
+                "wash"
+              ],
+              "expiresAt": "2026-01-01T21:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "mark-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "mark-1": {
+                "id": "mark-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "mark": {
+            "marks": {
+              "mark-2": {
+                "id": "mark-2",
+                "on": {
+                  "kind": "actor",
+                  "id": "mark-1"
+                },
+                "what": "mud",
+                "where": "boots",
+                "at": "2026-01-01T09:00:00",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": "2026-01-01T21:00:00"
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "on nothing known, with no scene",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "mark.add",
+          "schema": 1,
+          "payload": {
+            "on": "the couch",
+            "what": "a stain"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.on"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fades in at most 60 days",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "mark.add",
+          "schema": 1,
+          "payload": {
+            "on": "Sam",
+            "what": "tan",
+            "hours": 5000
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.hours"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam showers",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "mark.add",
+          "schema": 1,
+          "payload": {
+            "on": "Sam",
+            "what": "mud"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "mark.clear",
+          "schema": 1,
+          "payload": {
+            "on": "Sam",
+            "by": "wash"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "mark.cleared",
+            "data": {
+              "ids": [
+                "mark-2"
+              ]
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "mark-1": {
+                "id": "mark-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "mark": {
+            "marks": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "which mark?",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "mark.clear",
+          "schema": 1,
+          "payload": {
+            "what": "mud"
+          }
+        }
+      ],
+      "expect": "invalid",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "invalid",
+            "index": 0,
+            "field": "payload.on"
+          }
+        ]
+      }
+    },
+    {
+      "name": "only the engine fades marks",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "mark.expire",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

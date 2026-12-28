@@ -1,0 +1,1104 @@
+{
+  "family": "body",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "2590bf6713950ab4",
+  "recorded": [
+    {
+      "name": "meters: defined, moved within range, drifting back over time",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meterDefs": [
+              {
+                "bands": [],
+                "decayPerHour": 12,
+                "describe": "",
+                "hidden": false,
+                "id": "energy",
+                "max": 100,
+                "min": 0,
+                "name": "Energy",
+                "private": false,
+                "rest": 100,
+                "scope": "character",
+                "unit": ""
+              },
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "",
+                "hidden": false,
+                "id": "hunger",
+                "max": 100,
+                "min": 0,
+                "name": "Hunger",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": ""
+              },
+              {
+                "bands": [
+                  {
+                    "atLeast": 30,
+                    "text": "tense"
+                  },
+                  {
+                    "atLeast": 70,
+                    "text": "on edge"
+                  }
+                ],
+                "decayPerHour": 1,
+                "describe": "",
+                "hidden": false,
+                "id": "stress",
+                "max": 100,
+                "min": 0,
+                "name": "Stress",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": "pts"
+              },
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "How tense the town is",
+                "hidden": true,
+                "id": "tension",
+                "max": 10,
+                "min": -10,
+                "name": "Tension",
+                "private": true,
+                "rest": -10,
+                "scope": "world",
+                "unit": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "min must be below max"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "rest out of range (0–100)"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"meter.define\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meterDefs": [
+              {
+                "bands": [],
+                "decayPerHour": 12,
+                "describe": "",
+                "hidden": false,
+                "id": "energy",
+                "max": 100,
+                "min": 0,
+                "name": "Energy",
+                "private": false,
+                "rest": 100,
+                "scope": "character",
+                "unit": ""
+              },
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "",
+                "hidden": false,
+                "id": "hunger",
+                "max": 100,
+                "min": 0,
+                "name": "Hunger",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": ""
+              },
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "again",
+                "hidden": false,
+                "id": "hunger-2",
+                "max": 100,
+                "min": 0,
+                "name": "Hunger",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": ""
+              },
+              {
+                "bands": [
+                  {
+                    "atLeast": 30,
+                    "text": "tense"
+                  },
+                  {
+                    "atLeast": 70,
+                    "text": "on edge"
+                  }
+                ],
+                "decayPerHour": 1,
+                "describe": "",
+                "hidden": false,
+                "id": "stress",
+                "max": 100,
+                "min": 0,
+                "name": "Stress",
+                "private": false,
+                "rest": 0,
+                "scope": "character",
+                "unit": "pts"
+              },
+              {
+                "bands": [],
+                "decayPerHour": 0,
+                "describe": "How tense the town is",
+                "hidden": true,
+                "id": "tension",
+                "max": 10,
+                "min": -10,
+                "name": "Tension",
+                "private": true,
+                "rest": -10,
+                "scope": "world",
+                "unit": ""
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Hunger\" is ambiguous (hunger, hunger-2)"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Sam": {
+                "hunger": 100
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"undefined\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown meter \"luck\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 0
+              },
+              "Sam": {
+                "energy": 40,
+                "hunger": 100
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 0
+              },
+              "Sam": {
+                "energy": 40,
+                "hunger": 100
+              },
+              "world": {
+                "tension": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown meter \"luck\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 0.6
+              },
+              "Sam": {
+                "energy": 40.6,
+                "hunger": 100,
+                "stress": 9.95
+              },
+              "world": {
+                "tension": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 18.6
+              },
+              "Sam": {
+                "energy": 58.6,
+                "hunger": 100,
+                "stress": 8.45
+              },
+              "world": {
+                "tension": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 48,
+                "stress": 47.55
+              },
+              "Sam": {
+                "energy": 88,
+                "hunger": 100,
+                "stress": 6
+              },
+              "world": {
+                "tension": 10
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "energy": 48,
+                "stress": 47.55
+              },
+              "Sam": {
+                "energy": 88,
+                "hunger": 100,
+                "stress": 6
+              },
+              "world": {
+                "tension": 10
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "upkeep in skipped time: meals, washing, a night's sleep",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "upkeep": {
+              "rules": [
+                {
+                  "meter": "hunger",
+                  "after": 240,
+                  "above": 60,
+                  "set": 20,
+                  "awake": true,
+                  "text": "ate"
+                },
+                {
+                  "meter": "hygiene",
+                  "after": 600,
+                  "below": 40,
+                  "set": 90
+                }
+              ],
+              "sleep": {
+                "after": 300,
+                "set": {
+                  "stress": 0
+                },
+                "add": {
+                  "energy": 80
+                },
+                "text": "slept"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "rules[0] needs meter, after (minutes), above or below, and set"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"upkeep.config\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "hunger": 50
+              },
+              "Sam": {
+                "energy": 10,
+                "hunger": 80,
+                "hygiene": 30,
+                "stress": 60
+              }
+            },
+            "offscreen": null
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "hunger": 50
+              },
+              "Sam": {
+                "energy": 10,
+                "hunger": 20,
+                "hygiene": 30,
+                "stress": 60
+              }
+            },
+            "offscreen": "ate"
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "hunger": 50
+              },
+              "Sam": {
+                "energy": 90,
+                "hunger": 90,
+                "hygiene": 90,
+                "stress": 0
+              }
+            },
+            "offscreen": "hygiene taken care of, slept"
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "meters": {
+              "Robin": {
+                "hunger": 50
+              },
+              "Sam": {
+                "energy": 100,
+                "hunger": 20,
+                "hygiene": 90,
+                "stress": 0
+              }
+            },
+            "offscreen": "ate, slept"
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "upkeep": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "marks: on people, things and rooms; refreshed, fading, cleared",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": "2026-01-01T11:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Jacket",
+                "what": "lipstick",
+                "where": "collar",
+                "clearedBy": [
+                  "wash",
+                  "dry clean"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Lounge",
+                "what": "sweat",
+                "where": "Sam's bed sheets",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Rug",
+                "what": "wine stain",
+                "where": "",
+                "clearedBy": [
+                  "scrub"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": "2026-01-01T11:00:00"
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "hours must be between 0 and 1440"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing what"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown person, item or place \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Jacket",
+                "what": "lipstick",
+                "where": "collar",
+                "clearedBy": [
+                  "wash",
+                  "dry clean"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Lounge",
+                "what": "sweat",
+                "where": "Sam's bed sheets",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Rug",
+                "what": "wine stain",
+                "where": "",
+                "clearedBy": [
+                  "scrub"
+                ],
+                "expiresAt": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Jacket",
+                "what": "lipstick",
+                "where": "collar",
+                "clearedBy": [
+                  "wash",
+                  "dry clean"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Lounge",
+                "what": "sweat",
+                "where": "Sam's bed sheets",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Rug",
+                "what": "wine stain",
+                "where": "",
+                "clearedBy": [
+                  "scrub"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Lounge",
+                "what": "sweat",
+                "where": "Sam's bed sheets",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Rug",
+                "what": "wine stain",
+                "where": "",
+                "clearedBy": [
+                  "scrub"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Lounge",
+                "what": "sweat",
+                "where": "Sam's bed sheets",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Rug",
+                "what": "wine stain",
+                "where": "",
+                "clearedBy": [
+                  "scrub"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown person, item or place \"the moon\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown mark \"nothing-here\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Lounge",
+                "what": "sweat",
+                "where": "Sam's bed sheets",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Rug",
+                "what": "wine stain",
+                "where": "",
+                "clearedBy": [
+                  "scrub"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Sam",
+                "what": "mud",
+                "where": "boots",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "marks": [
+              {
+                "on": "Lounge",
+                "what": "sweat",
+                "where": "Sam's bed sheets",
+                "clearedBy": [
+                  "wash"
+                ],
+                "expiresAt": null
+              },
+              {
+                "on": "Rug",
+                "what": "wine stain",
+                "where": "",
+                "clearedBy": [
+                  "scrub"
+                ],
+                "expiresAt": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cycles: day and phase follow the clock; day 1 begins again",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cycles": [
+              {
+                "owner": "Robin",
+                "name": "Period",
+                "length": 28,
+                "day1": "2025-12-30T00:00:00",
+                "phases": [
+                  {
+                    "from": 1,
+                    "to": 5,
+                    "text": "cramps",
+                    "name": "period"
+                  },
+                  {
+                    "from": 12,
+                    "to": 16,
+                    "text": "",
+                    "name": "fertile"
+                  }
+                ],
+                "private": true,
+                "today": {
+                  "day": 3,
+                  "phase": "period"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "length must be 2–400 days"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Each phase needs from/to days within the cycle"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"cycle.set\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "A phase runs to day 16: the cycle must be at least that long"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cycles": [
+              {
+                "owner": "Robin",
+                "name": "Period",
+                "length": 28,
+                "day1": "2025-12-30T00:00:00",
+                "phases": [
+                  {
+                    "from": 1,
+                    "to": 5,
+                    "text": "cramps",
+                    "name": "period"
+                  },
+                  {
+                    "from": 12,
+                    "to": 16,
+                    "text": "",
+                    "name": "fertile"
+                  }
+                ],
+                "private": true,
+                "today": {
+                  "day": 3,
+                  "phase": "period"
+                }
+              },
+              {
+                "owner": "Sam",
+                "name": "Training block",
+                "length": 10,
+                "day1": "2026-01-01T00:00:00",
+                "phases": [],
+                "private": false,
+                "today": {
+                  "day": 1,
+                  "phase": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cycles": [
+              {
+                "owner": "Robin",
+                "name": "Period",
+                "length": 28,
+                "day1": "2025-12-30T00:00:00",
+                "phases": [
+                  {
+                    "from": 1,
+                    "to": 5,
+                    "text": "cramps",
+                    "name": "period"
+                  },
+                  {
+                    "from": 12,
+                    "to": 16,
+                    "text": "",
+                    "name": "fertile"
+                  }
+                ],
+                "private": true,
+                "today": {
+                  "day": 13,
+                  "phase": "fertile"
+                }
+              },
+              {
+                "owner": "Sam",
+                "name": "Training block",
+                "length": 10,
+                "day1": "2026-01-01T00:00:00",
+                "phases": [],
+                "private": false,
+                "today": {
+                  "day": 1,
+                  "phase": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cycles": [
+              {
+                "owner": "Robin",
+                "name": "Period",
+                "length": 28,
+                "day1": "2026-01-11T00:00:00",
+                "phases": [
+                  {
+                    "from": 1,
+                    "to": 5,
+                    "text": "cramps",
+                    "name": "period"
+                  },
+                  {
+                    "from": 12,
+                    "to": 16,
+                    "text": "",
+                    "name": "fertile"
+                  }
+                ],
+                "private": true,
+                "today": {
+                  "day": 1,
+                  "phase": "period"
+                }
+              },
+              {
+                "owner": "Sam",
+                "name": "Training block",
+                "length": 10,
+                "day1": "2026-01-01T00:00:00",
+                "phases": [],
+                "private": false,
+                "today": {
+                  "day": 1,
+                  "phase": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown cycle \"Moon\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "cycles": [
+              {
+                "owner": "Robin",
+                "name": "Period",
+                "length": 28,
+                "day1": "2026-01-11T00:00:00",
+                "phases": [
+                  {
+                    "from": 1,
+                    "to": 5,
+                    "text": "cramps",
+                    "name": "period"
+                  },
+                  {
+                    "from": 12,
+                    "to": 16,
+                    "text": "",
+                    "name": "fertile"
+                  }
+                ],
+                "private": false,
+                "today": {
+                  "day": 1,
+                  "phase": "period"
+                }
+              },
+              {
+                "owner": "Sam",
+                "name": "Training block",
+                "length": 10,
+                "day1": "2026-01-01T00:00:00",
+                "phases": [],
+                "private": false,
+                "today": {
+                  "day": 1,
+                  "phase": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'schedule', version: '1.0.0' }, { id: 'calendar', version: '1.0.0' }, { id: 'timer', version: '1.0.0' }, { id: 'await', version: '1.0.0' }, { id: 'environment', version: '1.0.0' },
     { id: 'knowledge', version: '1.0.0' }, { id: 'memory', version: '1.0.0' }, { id: 'privacy', version: '1.0.0' },
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
+    { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -130,6 +131,16 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             status: p.status, since: p.since, ...(p.because ? { because: p.because } : {}), ...(p.dropped?.length ? { dropped: p.dropped } : {}), firsts: p.firsts, statuses: r.select('relation', 'statuses', p.a, p.b),
         }]).sort()),
         track: () => r.select('relation', 'track'),
+        meters: () => Object.fromEntries(Object.entries(r.select<{ values: Record<string, Record<string, number>> }>('meter', 'state').values).map(([k, v]) => [k === 'world' ? 'world' : aname(k), Object.fromEntries(Object.entries(v).sort())]).sort()),
+        meterDefs: () => r.select<Array<{ id: string }>>('meter', 'defs').map(d => Object.fromEntries(Object.entries(d).sort())).sort((a, b) => String(a['id']).localeCompare(String(b['id']))),
+        offscreen: () => r.select<{ text: string } | null>('meter', 'offscreen')?.text ?? null,
+        upkeep: () => r.select('meter', 'upkeep'),
+        marks: () => sortJson(r.select<Array<{ on: { kind: string; id: string }; what: string; where: string; clearedBy: string[]; expiresAt: string | null }>>('mark', 'all').map(m => ({
+            on: m.on.kind === 'actor' ? aname(m.on.id) : r.select<{ name: string } | null>(m.on.kind, 'get', m.on.id)?.name ?? m.on.id, what: m.what, where: m.where, clearedBy: m.clearedBy, expiresAt: m.expiresAt,
+        }))),
+        cycles: () => sortJson(r.select<Array<{ id: string; owner: string; name: string; length: number; day1: string | null; phases: unknown[]; private: boolean }>>('cycle', 'all').map(c => ({
+            owner: aname(c.owner), name: c.name, length: c.length, day1: c.day1, phases: c.phases, private: c.private, today: (({ day, phase }: { day: number; phase: { name: string } | null }) => ({ day, phase: phase?.name ?? null }))(r.select('cycle', 'phase', c.id, r.select<string>('clock', 'at')) ?? { day: 0, phase: null }),
+        }))),
         texts: () => r.select<Array<{ from: { actor: string } | { name: string }; to: { actor: string } | { name: string }; text: string; at: string; read: boolean }>>('text', 'all').map(x => ({
             from: 'actor' in x.from ? aname(x.from.actor) : x.from.name, to: 'actor' in x.to ? aname(x.to.actor) : x.to.name, text: x.text, at: x.at, read: x.read,
         })),

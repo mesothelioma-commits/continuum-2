@@ -186,12 +186,12 @@ The story's date and time. Time moves forward by a command; a model moves it at 
 | Event | What |
 | --- | --- |
 | `clock.advanced` | The clock moved forward. |
-| `clock.set` | The clock was set to this many minutes after the story began. |
+| `clock.set` | The clock was set to this many minutes after the story began (from: where it was). |
 | `clock.paused` | The clock was paused or let run. |
 | `clock.began` | The story begins at this time. |
 
 - `clock.advanced` data: `{"type":"object","properties":{"minutes":{"type":"integer","minimum":1,"maximum":9007199254740991}},"required":["minutes"],"additionalProperties":false}`
-- `clock.set` data: `{"type":"object","properties":{"minute":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["minute"],"additionalProperties":false}`
+- `clock.set` data: `{"type":"object","properties":{"minute":{"type":"integer","minimum":0,"maximum":9007199254740991},"from":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["minute","from"],"additionalProperties":false}`
 - `clock.paused` data: `{"type":"object","properties":{"paused":{"type":"boolean"}},"required":["paused"],"additionalProperties":false}`
 - `clock.began` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["at"],"additionalProperties":false}`
 
@@ -286,7 +286,7 @@ Agreements and their answers, people's limits and stances, pushing after a no, s
 
 - Engine: ^1.0.0
 - Requires: actor ^1.0.0, clock ^2.0.0
-- Works with: place ^1.2.0, relation ^1.0.0
+- Works with: place ^1.2.0, relation ^1.0.0, meter ^1.0.0
 - Conflicts with: none
 - Settings: none
 - Model sees: deals
@@ -361,6 +361,40 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Robin may photograph Sam whenever → ok
 - used → ok
 - taken back → ok
+
+## cycle 1.0.0
+
+Repeating calendars on a person, such as a menstrual cycle: its length, day 1, and phases.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: id, owner, name, private
+- Selectors: all, phase
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `cycle.set` | 1 | owner, player, system | A new cycle (owner, name, length in days, 28 if not said; day1; phases with from and to days; private), or a change to one (cycle: its length, day1 ("" not known), private). By the campaign or by hand. |
+| `cycle.start` | 1 | owner, player, system, model | Day 1 of a cycle begins today (the cycle, or its owner's). |
+
+- `cycle.set` payload: `{"type":"object","properties":{"cycle":{"type":"string","minLength":1,"maxLength":120},"owner":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","maxLength":60},"length":{"type":"number"},"day1":{"anyOf":[{"type":"string","minLength":1,"maxLength":40},{"type":"string","const":""}]},"phases":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"from":{"type":"number"},"to":{"type":"number"},"text":{"type":"string","maxLength":200},"name":{"type":"string","maxLength":40}},"required":["from","to"],"additionalProperties":false}},"private":{"type":"boolean"}},"additionalProperties":false}`
+- `cycle.start` payload: `{"type":"object","properties":{"cycle":{"type":"string","minLength":1,"maxLength":120},"owner":{"type":"string","minLength":1,"maxLength":120}},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `cycle.set` | A cycle, as it now is. |
+
+- `cycle.set` data: `{"type":"object","properties":{"id":{"type":"string"},"owner":{"type":"string"},"name":{"type":"string","minLength":1,"maxLength":60},"length":{"type":"integer","minimum":2,"maximum":400},"day1":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"phases":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"from":{"type":"integer","minimum":1,"maximum":9007199254740991},"to":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"text":{"type":"string","maxLength":200},"name":{"type":"string","maxLength":40}},"required":["from","to","text","name"],"additionalProperties":false}},"private":{"type":"boolean"}},"required":["id","owner","name","length","day1","phases","private"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin's cycle → ok
+- a phase past the end → invalid
+- set up by the campaign or by hand → forbidden
+- it started today → ok
+- no such cycle → not_found
 
 ## environment 1.0.0
 
@@ -643,6 +677,48 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - never from a model → forbidden
 - cleared → ok
 
+## mark 1.0.0
+
+Things on a person, a thing or a place until cleaned off or faded: what, where, what clears it.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0, item ^2.0.0, place ^1.2.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, on, what, where
+- Selectors: all, on
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `mark.add` | 1 | owner, player, system, model | Something on someone or something (on), where on it, what clears it (wash if not said), and hours until it fades (none: until cleared). The same mark again is refreshed. |
+| `mark.clear` | 1 | owner, player, system, model | Marks cleaned off: one mark by its id, or those on someone or something, narrowed by what clears them (by), what, and where. Marks on a room that name the thing go too. |
+| `mark.expire` | 1 | system | Marks whose time is up fade (the engine, as the clock moves). |
+
+- `mark.add` payload: `{"type":"object","properties":{"on":{"type":"string","minLength":1,"maxLength":120},"what":{"type":"string","minLength":1,"maxLength":160},"where":{"type":"string","maxLength":80},"clearedBy":{"anyOf":[{"type":"string","maxLength":40},{"type":"array","items":{"type":"string","maxLength":40}}]},"hours":{"type":"number"}},"required":["on","what"],"additionalProperties":false}`
+- `mark.clear` payload: `{"type":"object","properties":{"mark":{"type":"string","minLength":1,"maxLength":120},"on":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":40},"what":{"type":"string","maxLength":160},"where":{"type":"string","maxLength":200}},"additionalProperties":false}`
+- `mark.expire` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `mark.set` | A mark, as it now is. |
+| `mark.cleared` | Marks are gone. |
+
+- `mark.set` data: `{"type":"object","properties":{"id":{"type":"string"},"on":{"type":"object","properties":{"kind":{"type":"string","enum":["actor","item","place"]},"id":{"type":"string"}},"required":["kind","id"],"additionalProperties":false},"what":{"type":"string","minLength":1,"maxLength":160},"where":{"type":"string","maxLength":200},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"clearedBy":{"maxItems":8,"type":"array","items":{"type":"string","maxLength":40}},"expiresAt":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]}},"required":["id","on","what","where","at","clearedBy","expiresAt"],"additionalProperties":false}`
+- `mark.cleared` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}}},"required":["ids"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Marks whose time is up fade.
+- Hook on `clock.set`: Marks whose time is up fade.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- mud on Sam → ok
+- on nothing known, with no scene → not_found
+- fades in at most 60 days → invalid
+- Sam showers → ok
+- which mark? → invalid
+- only the engine fades marks → forbidden
+
 ## memory 1.0.0
 
 What the story remembers, by weight; pinned memories always reach the story, archived ones are kept and searchable.
@@ -699,6 +775,60 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - pinned → ok
 - a pinned memory is not archived → refused
 - only the engine archives by age → forbidden
+
+## meter 1.0.0
+
+Numbers the campaign defines for a person or the world (hunger, arousal, tension): their ranges, how they drift back over time, and what ordinary life takes care of in skipped time.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: meters, values
+- Selectors: state, defs, def, value, of, upkeep, offscreen, band
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `meter.define` | 1 | owner, system | A meter: name, id (from the name if not given; a meter with that id is defined anew), range (0–100 if not said), scope (a person's, or the world's), rest (where it drifts back to), decayPerHour, unit, hidden, private (shown for people the AI plays, never the player's own), bands (text from a value up), describe, and kinds of contact it holds during. |
+| `meter.add` | 1 | owner, player, system, model | Move a meter by delta for its owner (a person; none for a world meter); it stays within its range. |
+| `meter.set` | 1 | owner, player, system, model | Set a meter for its owner; it stays within its range. |
+| `meter.upkeep` | 1 | owner, system | What ordinary life takes care of in skipped time: rules (after minutes, a meter above or at/below a line is set; awake: not in a skip spent asleep) and sleep (a skip of at least after minutes across 1–5 AM sets and adds to meters). Nothing given: none. |
+| `meter.pass` | 1 | system | Time passed from one time to another: meters drift toward rest, then upkeep runs (the engine, as the clock moves). |
+
+- `meter.define` payload: `{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":60},"id":{"type":"string","minLength":1,"maxLength":48},"min":{"type":"number"},"max":{"type":"number"},"scope":{"type":"string","enum":["character","world"]},"rest":{"type":"number"},"decayPerHour":{"type":"number","minimum":0,"maximum":1000000},"unit":{"type":"string","maxLength":20},"hidden":{"type":"boolean"},"private":{"type":"boolean"},"bands":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"atLeast":{"type":"number"},"text":{"type":"string","maxLength":300}},"required":["atLeast"],"additionalProperties":false}},"describe":{"type":"string","maxLength":300},"holdDuring":{"maxItems":40,"type":"array","items":{"type":"string","minLength":1,"maxLength":60}}},"required":["name"],"additionalProperties":false}`
+- `meter.add` payload: `{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":120},"owner":{"type":"string","minLength":1,"maxLength":120},"delta":{"type":"number","minimum":-1000000000000,"maximum":1000000000000}},"required":["meter","delta"],"additionalProperties":false}`
+- `meter.set` payload: `{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":120},"owner":{"type":"string","minLength":1,"maxLength":120},"value":{"type":"number","minimum":-1000000000000,"maximum":1000000000000}},"required":["meter","value"],"additionalProperties":false}`
+- `meter.upkeep` payload: `{"type":"object","properties":{"rules":{"maxItems":40,"type":"array","items":{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":120},"after":{"type":"number"},"above":{"type":"number"},"below":{"type":"number"},"set":{"type":"number"},"awake":{"type":"boolean"},"text":{"type":"string","maxLength":80}},"required":["meter","after","set"],"additionalProperties":false}},"sleep":{"type":"object","properties":{"after":{"type":"number","exclusiveMinimum":0},"set":{"type":"object","propertyNames":{"type":"string","maxLength":48},"additionalProperties":{"type":"number"}},"add":{"type":"object","propertyNames":{"type":"string","maxLength":48},"additionalProperties":{"type":"number"}},"text":{"type":"string","maxLength":80}},"additionalProperties":false}},"additionalProperties":false}`
+- `meter.pass` payload: `{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `meter.defined` | A meter is defined. |
+| `meter.changed` | A meter has a new value for its owner (any carried fraction is dropped). |
+| `meter.upkeep_set` | Upkeep rules (null: none). |
+| `meter.passed` | Meters after time passed, and what was taken care of off screen. |
+
+- `meter.defined` data: `{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":48},"name":{"type":"string","minLength":1,"maxLength":60},"min":{"type":"number"},"max":{"type":"number"},"scope":{"type":"string","enum":["character","world"]},"rest":{"type":"number"},"decayPerHour":{"type":"number","minimum":0,"maximum":1000000},"unit":{"type":"string","maxLength":20},"hidden":{"type":"boolean"},"private":{"type":"boolean"},"bands":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"atLeast":{"type":"number"},"text":{"type":"string","maxLength":300}},"required":["atLeast","text"],"additionalProperties":false}},"describe":{"type":"string","maxLength":300},"holdDuring":{"maxItems":20,"type":"array","items":{"type":"string","maxLength":60}}},"required":["id","name","min","max","scope","rest","decayPerHour","unit","hidden","private","bands","describe"],"additionalProperties":false}`
+- `meter.changed` data: `{"type":"object","properties":{"owner":{"type":"string"},"meter":{"type":"string"},"value":{"type":"number"}},"required":["owner","meter","value"],"additionalProperties":false}`
+- `meter.upkeep_set` data: `{"anyOf":[{"type":"object","properties":{"rules":{"maxItems":12,"type":"array","items":{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":48},"after":{"type":"number","exclusiveMinimum":0},"above":{"type":"number"},"below":{"type":"number"},"set":{"type":"number"},"awake":{"type":"boolean","const":true},"text":{"type":"string","maxLength":80}},"required":["meter","after","set"],"additionalProperties":false}},"sleep":{"type":"object","properties":{"after":{"type":"number","exclusiveMinimum":0},"set":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"add":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}},"text":{"type":"string","maxLength":80}},"required":["after","set","add"],"additionalProperties":false}},"required":["rules"],"additionalProperties":false},{"type":"null"}]}`
+- `meter.passed` data: `{"type":"object","properties":{"values":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}}},"exact":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"number"}}},"offscreen":{"anyOf":[{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"text":{"type":"string"}},"required":["at","from","text"],"additionalProperties":false},{"type":"null"}]}},"required":["values","exact","offscreen"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Meters drift and upkeep runs as time passes.
+- Hook on `clock.set`: Meters drift and upkeep runs as time passes.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- hunger → ok
+- a range needs room → invalid
+- the story cannot define meters → forbidden
+- Sam gets hungry → ok
+- whose hunger? → invalid
+- the town grows tense → ok
+- no such meter → not_found
+- they eat in skipped time → ok
+- a rule needs a line → invalid
+- only the engine passes time → forbidden
 
 ## place 1.0.0
 
