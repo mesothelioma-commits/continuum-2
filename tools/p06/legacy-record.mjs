@@ -178,6 +178,10 @@ const OBSERVE = {
         priceLevel: p.priceLevel ?? null, offers: Object.fromEntries(Object.entries(p.offers ?? {}).map(([k, o]) => [k, { item: o.item, cents: o.cents, note: o.note ?? '' }]).sort()),
     }]).sort()),
     orders: s => sortJson(Object.values(s.orders ?? {}).map(o => ({ items: o.items, from: o.from, cents: o.cents, arrives: o.arrives, to: byName(s.places, o.to ?? null), status: o.status }))),
+    businesses: s => sortJson(Object.values(s.businesses ?? {}).map(b => ({
+        name: b.name, kind: b.kind, handle: b.handle, person: b.person, about: b.about, place: byName(s.places, b.place), knownBy: b.knownBy.includes('all') ? 'all' : b.knownBy.map(k => byName(s.characters, k)).sort(),
+        client: byName(s.characters, b.client), owner: byName(s.characters, b.owner ?? null), askConvert: b.askConvert ?? null, viewerRate: b.viewerRate ?? null, tiers: b.tiers, referrals: b.referrals, perks: b.perks, bought: b.bought ?? [],
+    }))),
     permits: s => sortJson(Object.values(s.permits ?? {}).map(x => ({ who: byName(s.characters, x.who), from: byName(s.characters, x.from), what: x.what, every: x.every, uses: x.uses ?? 0, lastUsed: x.lastUsed }))),
 };
 function waits(s, chosen) {

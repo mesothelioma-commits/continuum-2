@@ -136,6 +136,9 @@ MAP = {
     'venue.set': ('prices@1.0.0', 'prices.level', 'yes', 'prices'),
     'order.add': ('order@1.0.0', 'order.add', 'yes', 'orders'),
     'order.set': ('order@1.0.0', 'order.update', 'yes', 'orders'),
+    'business.add': ('business@1.0.0', 'business.add', 'yes', 'businesses'),
+    'business.set': ('business@1.0.0', 'business.update', 'yes', 'businesses'),
+    'business.buy': ('business@1.0.0', 'business.buy', 'yes', 'businesses'),
 }
 # Behaviour v2 deliberately does differently (also see the "differs" steps): legacy op -> what changed and why.
 REDESIGNED = {
@@ -183,6 +186,9 @@ REDESIGNED = {
     'bill.set': '"" clears the account, debt or owner (v2 takes no nulls); numbers must be numbers; ids are the engine\'s',
     'job.add': 'ids are the engine\'s; pay goes through the money module (money.post), never written by work itself',
     'venue.offer': 'a piece of creator gear on the list (kit: role and grade) belongs to the media modules (P06.4); numbers must be numbers',
+    'business.add': 'ids are the engine\'s; an unknown place is refused (v1 left the place empty without a word); the client is the scene\'s player',
+    'business.set': '"" clears the handle, client or owner (v2 takes no nulls); knownBy ["all"] for everyone; numbers must be numbers',
+    'business.buy': 'pays through the money module; perks unlock from referrals that naming the business to fans brings (P06.4)',
     'order.add': 'ids are the engine\'s; an order is found by its id or its first thing\'s name (v1: by id only); delivered things are made through the item module',
 }
 

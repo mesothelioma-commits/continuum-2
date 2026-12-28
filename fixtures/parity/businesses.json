@@ -1,0 +1,701 @@
+{
+  "family": "businesses",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "eeee849db473e2e2",
+  "recorded": [
+    {
+      "name": "businesses, their people, and paying there",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell.ink",
+                "person": null,
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "\"inkwell\" already exists"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "handle": null,
+                "person": "Dee",
+                "about": "",
+                "place": null,
+                "knownBy": [
+                  "Ari",
+                  "Robin"
+                ],
+                "client": "Robin",
+                "owner": "Ari",
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell.ink",
+                "person": null,
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "Perks and rates are set by the campaign or by hand"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "Perks and rates are set by the campaign or by hand"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Each tier needs \"at\": referrals needed"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "pct must be 0–100"
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing name"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Bakery",
+                "kind": "business",
+                "handle": null,
+                "person": null,
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 1,
+                "viewerRate": 0,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "handle": null,
+                "person": "Dee",
+                "about": "",
+                "place": null,
+                "knownBy": [
+                  "Ari",
+                  "Robin"
+                ],
+                "client": "Robin",
+                "owner": "Ari",
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell.ink",
+                "person": null,
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "Business details are set by the campaign or by hand"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Bakery",
+                "kind": "business",
+                "handle": null,
+                "person": null,
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 1,
+                "viewerRate": 0,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "handle": null,
+                "person": "Dee",
+                "about": "",
+                "place": null,
+                "knownBy": [
+                  "Ari",
+                  "Robin"
+                ],
+                "client": "Robin",
+                "owner": "Ari",
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell_studio",
+                "person": "Mara",
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 5,
+                "perks": [],
+                "bought": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Bakery",
+                "kind": "business",
+                "handle": null,
+                "person": null,
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 1,
+                "viewerRate": 0,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "handle": null,
+                "person": "Dee",
+                "about": "",
+                "place": null,
+                "knownBy": [
+                  "Sam"
+                ],
+                "client": "Robin",
+                "owner": null,
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell_studio",
+                "person": "Mara",
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": null,
+                "owner": "Robin",
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 5,
+                "perks": [],
+                "bought": []
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown business \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Each tier needs \"at\": referrals needed"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Bakery",
+                "kind": "business",
+                "handle": null,
+                "person": null,
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 1,
+                "viewerRate": 0,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "handle": null,
+                "person": "Dee",
+                "about": "",
+                "place": null,
+                "knownBy": [
+                  "Sam"
+                ],
+                "client": "Robin",
+                "owner": null,
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell_studio",
+                "person": "Mara",
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": null,
+                "owner": "Robin",
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 5,
+                "perks": [],
+                "bought": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a small rose",
+                    "priceCents": 18000,
+                    "paidCents": 18000,
+                    "perk": null
+                  }
+                ]
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 32000
+              }
+            ],
+            "ledger": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "account": "Checking",
+                "cents": -18000,
+                "memo": "Inkwell: a small rose"
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Say which account pays (account)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "priceCents must be 0 or more"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown business \"Nope\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Bakery",
+                "kind": "business",
+                "handle": null,
+                "person": null,
+                "about": "",
+                "place": null,
+                "knownBy": "all",
+                "client": "Sam",
+                "owner": null,
+                "askConvert": 1,
+                "viewerRate": 0,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": []
+              },
+              {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "handle": null,
+                "person": "Dee",
+                "about": "",
+                "place": null,
+                "knownBy": [
+                  "Sam"
+                ],
+                "client": "Robin",
+                "owner": null,
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a flat white",
+                    "priceCents": 450,
+                    "paidCents": 450,
+                    "perk": null
+                  }
+                ]
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell_studio",
+                "person": "Mara",
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": null,
+                "owner": "Robin",
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 5,
+                "perks": [],
+                "bought": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a small rose",
+                    "priceCents": 18000,
+                    "paidCents": 18000,
+                    "perk": null
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a sketch",
+                    "priceCents": 0,
+                    "paidCents": 0,
+                    "perk": null
+                  }
+                ]
+              }
+            ],
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 31550
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "businesses": [
+              {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "handle": null,
+                "person": "Dee",
+                "about": "",
+                "place": null,
+                "knownBy": [
+                  "Sam"
+                ],
+                "client": "Robin",
+                "owner": null,
+                "askConvert": null,
+                "viewerRate": null,
+                "tiers": [],
+                "referrals": 0,
+                "perks": [],
+                "bought": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a flat white",
+                    "priceCents": 450,
+                    "paidCents": 450,
+                    "perk": null
+                  }
+                ]
+              },
+              {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell_studio",
+                "person": "Mara",
+                "about": "Fine-line work",
+                "place": "Main street",
+                "knownBy": "all",
+                "client": null,
+                "owner": "Robin",
+                "askConvert": 0.4,
+                "viewerRate": null,
+                "tiers": [
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  },
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  }
+                ],
+                "referrals": 5,
+                "perks": [],
+                "bought": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a small rose",
+                    "priceCents": 18000,
+                    "paidCents": 18000,
+                    "perk": null
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "what": "a sketch",
+                    "priceCents": 0,
+                    "paidCents": 0,
+                    "perk": null
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

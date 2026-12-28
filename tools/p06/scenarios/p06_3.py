@@ -285,3 +285,52 @@ orders = [
 ]
 family('orders', ['order.add', 'order.set'], orders)
 print('ok 2')
+
+# ---- businesses ----
+def biz(name, src='user', **kw):
+    ex = split(kw)
+    return S(L('business.add', name=name, **kw), [V('business.add', {'name': name, **kw})], src=src, **ex)
+def bset(ref, src='user', **kw):
+    ex = split(kw)
+    return S(L('business.set', business=ref, **kw), [V('business.update', {'business': ref, **v2of(kw)})], src=src, **ex)
+def buy(ref, what, src='user', **kw):
+    ex = split(kw)
+    return S(L('business.buy', business=ref, what=what, **kw), [V('business.buy', {'business': ref, 'what': what, **kw})], src=src, **ex)
+
+BZ = ['businesses']
+TIERS = [{'at': 10, 'text': '20% off', 'pct': 20}, {'at': 3, 'text': 'a free touch-up', 'pct': 100, 'uses': 2}]
+businesses = [
+    {'name': 'businesses, their people, and paying there', 'steps': [
+        place('Main street', kind='street'), char('Sam', 'Main street', player=True), char('Robin'), char('Ari'),
+        acct('Checking', owner='Sam', cents=50000, expect='ok'),
+        biz('Inkwell', kind='tattoo studio', handle='@inkwell.ink', about='Fine-line work', place='Main street', tiers=TIERS, askConvert=0.4, expect='ok', observe=BZ),
+        biz('inkwell', expect='refused'),
+        biz('Corner cafe', src='model', kind='cafe', person='Dee', knownBy=['Robin', 'Ari'], client='Robin', owner='Ari', expect='ok', observe=BZ),
+        biz('Bakery', src='model', tiers=TIERS, expect='refused', note='perks are the campaign\'s'),
+        biz('Bakery', src='model', viewerRate=0.01, expect='refused'),
+        biz('Bakery', knownBy=['Nobody'], expect='refused'),
+        biz('Bakery', client='Nobody', expect='refused'),
+        biz('Bakery', tiers=[{'at': 0, 'text': 'free bread'}], expect='refused'),
+        biz('Bakery', tiers=[{'at': 2, 'text': 'free bread', 'pct': 150}], expect='refused'),
+        biz('', expect='refused'),
+        biz('Bakery', askConvert=3, viewerRate=-1, expect='ok', observe=BZ, note='rates are kept between 0 and 1'),
+        bset('Inkwell', src='model', person='Mara', expect='ok'),
+        bset('Inkwell', src='model', about='Walk-ins welcome', expect='refused'),
+        bset('mara', handle='inkwell_studio', knownBy=['all'], referrals=4.6, expect='ok', observe=BZ, note='found by its person'),
+        bset('@inkwell_studio', client=None, owner='Robin', expect='ok', note='and by its handle'),
+        bset('Corner cafe', owner=None, handle=None, knownBy=['Sam'], expect='ok', observe=BZ),
+        bset('Nope', about='x', expect='refused'),
+        bset('Inkwell', tiers=[{'at': -1, 'text': 'x'}], expect='refused'),
+        bset('Bakery', owner='Nobody', expect='refused'),
+        buy('Inkwell', 'a small rose', priceCents=18000, account='Checking', expect='ok', observe=BZ + AC + LG),
+        buy('Inkwell', 'a sketch', priceCents=0, expect='ok', note='nothing to pay, no account needed'),
+        buy('Inkwell', 'a second rose', priceCents=18000, expect='refused'),
+        buy('Inkwell', 'a second rose', priceCents=-5, account='Checking', expect='refused'),
+        buy('Inkwell', 'a second rose', priceCents=18000, account='Nope', expect='refused'),
+        buy('Nope', 'tea', priceCents=300, account='Checking', expect='refused'),
+        buy('Corner cafe', 'a flat white', src='model', priceCents=450.4, account='Checking', perk=False, expect='ok', observe=BZ + AC),
+        bset('Bakery', remove=True, expect='ok', observe=BZ),
+    ]},
+]
+family('businesses', ['business.add', 'business.set', 'business.buy'], businesses)
+print('ok 3')

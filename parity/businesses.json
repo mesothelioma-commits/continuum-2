@@ -1,0 +1,850 @@
+{
+  "family": "businesses",
+  "ops": [
+    "business.add",
+    "business.set",
+    "business.buy"
+  ],
+  "scenarios": [
+    {
+      "name": "businesses, their people, and paying there",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Main street",
+            "kind": "street"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Main street",
+                "sort": "street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Main street",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Main street"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Ari"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Ari"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 50000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 50000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Inkwell",
+            "kind": "tattoo studio",
+            "handle": "@inkwell.ink",
+            "about": "Fine-line work",
+            "place": "Main street",
+            "tiers": [
+              {
+                "at": 10,
+                "text": "20% off",
+                "pct": 20
+              },
+              {
+                "at": 3,
+                "text": "a free touch-up",
+                "pct": 100,
+                "uses": 2
+              }
+            ],
+            "askConvert": 0.4
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Inkwell",
+                "kind": "tattoo studio",
+                "handle": "@inkwell.ink",
+                "about": "Fine-line work",
+                "place": "Main street",
+                "tiers": [
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  },
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  }
+                ],
+                "askConvert": 0.4
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "businesses"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "inkwell"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "inkwell"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Corner cafe",
+            "kind": "cafe",
+            "person": "Dee",
+            "knownBy": [
+              "Robin",
+              "Ari"
+            ],
+            "client": "Robin",
+            "owner": "Ari"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Corner cafe",
+                "kind": "cafe",
+                "person": "Dee",
+                "knownBy": [
+                  "Robin",
+                  "Ari"
+                ],
+                "client": "Robin",
+                "owner": "Ari"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "businesses"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Bakery",
+            "tiers": [
+              {
+                "at": 10,
+                "text": "20% off",
+                "pct": 20
+              },
+              {
+                "at": 3,
+                "text": "a free touch-up",
+                "pct": 100,
+                "uses": 2
+              }
+            ]
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Bakery",
+                "tiers": [
+                  {
+                    "at": 10,
+                    "text": "20% off",
+                    "pct": 20
+                  },
+                  {
+                    "at": 3,
+                    "text": "a free touch-up",
+                    "pct": 100,
+                    "uses": 2
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "model",
+          "note": "perks are the campaign's",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Bakery",
+            "viewerRate": 0.01
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Bakery",
+                "viewerRate": 0.01
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Bakery",
+            "knownBy": [
+              "Nobody"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Bakery",
+                "knownBy": [
+                  "Nobody"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Bakery",
+            "client": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Bakery",
+                "client": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Bakery",
+            "tiers": [
+              {
+                "at": 0,
+                "text": "free bread"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Bakery",
+                "tiers": [
+                  {
+                    "at": 0,
+                    "text": "free bread"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Bakery",
+            "tiers": [
+              {
+                "at": 2,
+                "text": "free bread",
+                "pct": 150
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Bakery",
+                "tiers": [
+                  {
+                    "at": 2,
+                    "text": "free bread",
+                    "pct": 150
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.add",
+            "name": "Bakery",
+            "askConvert": 3,
+            "viewerRate": -1
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.add",
+              "schema": 1,
+              "payload": {
+                "name": "Bakery",
+                "askConvert": 3,
+                "viewerRate": -1
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "rates are kept between 0 and 1",
+          "expect": "ok",
+          "observe": [
+            "businesses"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "Inkwell",
+            "person": "Mara"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "person": "Mara"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "Inkwell",
+            "about": "Walk-ins welcome"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "about": "Walk-ins welcome"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "mara",
+            "handle": "inkwell_studio",
+            "knownBy": [
+              "all"
+            ],
+            "referrals": 4.6
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "mara",
+                "handle": "inkwell_studio",
+                "knownBy": [
+                  "all"
+                ],
+                "referrals": 4.6
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "found by its person",
+          "expect": "ok",
+          "observe": [
+            "businesses"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "@inkwell_studio",
+            "client": null,
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "@inkwell_studio",
+                "client": "",
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "and by its handle",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "Corner cafe",
+            "owner": null,
+            "handle": null,
+            "knownBy": [
+              "Sam"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "Corner cafe",
+                "owner": "",
+                "handle": "",
+                "knownBy": [
+                  "Sam"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "businesses"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "Nope",
+            "about": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "Nope",
+                "about": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "Inkwell",
+            "tiers": [
+              {
+                "at": -1,
+                "text": "x"
+              }
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "tiers": [
+                  {
+                    "at": -1,
+                    "text": "x"
+                  }
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "Bakery",
+            "owner": "Nobody"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "Bakery",
+                "owner": "Nobody"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.buy",
+            "business": "Inkwell",
+            "what": "a small rose",
+            "priceCents": 18000,
+            "account": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.buy",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "what": "a small rose",
+                "priceCents": 18000,
+                "account": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "businesses",
+            "accounts",
+            "ledger"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.buy",
+            "business": "Inkwell",
+            "what": "a sketch",
+            "priceCents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.buy",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "what": "a sketch",
+                "priceCents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "nothing to pay, no account needed",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "business.buy",
+            "business": "Inkwell",
+            "what": "a second rose",
+            "priceCents": 18000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.buy",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "what": "a second rose",
+                "priceCents": 18000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.buy",
+            "business": "Inkwell",
+            "what": "a second rose",
+            "priceCents": -5,
+            "account": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.buy",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "what": "a second rose",
+                "priceCents": -5,
+                "account": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.buy",
+            "business": "Inkwell",
+            "what": "a second rose",
+            "priceCents": 18000,
+            "account": "Nope"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.buy",
+              "schema": 1,
+              "payload": {
+                "business": "Inkwell",
+                "what": "a second rose",
+                "priceCents": 18000,
+                "account": "Nope"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.buy",
+            "business": "Nope",
+            "what": "tea",
+            "priceCents": 300,
+            "account": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.buy",
+              "schema": 1,
+              "payload": {
+                "business": "Nope",
+                "what": "tea",
+                "priceCents": 300,
+                "account": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "business.buy",
+            "business": "Corner cafe",
+            "what": "a flat white",
+            "priceCents": 450.4,
+            "account": "Checking",
+            "perk": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "business.buy",
+              "schema": 1,
+              "payload": {
+                "business": "Corner cafe",
+                "what": "a flat white",
+                "priceCents": 450.4,
+                "account": "Checking",
+                "perk": false
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "businesses",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "business.set",
+            "business": "Bakery",
+            "remove": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "business.update",
+              "schema": 1,
+              "payload": {
+                "business": "Bakery",
+                "remove": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "businesses"
+          ]
+        }
+      ]
+    }
+  ]
+}

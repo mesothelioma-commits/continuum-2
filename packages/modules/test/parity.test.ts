@@ -21,7 +21,7 @@ export const P06_BUNDLE: Bundle = [
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.0.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
-    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.0.0' },
+    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.0.0' }, { id: 'business', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -201,6 +201,10 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             priceLevel: v.priceLevel ?? null, offers: Object.fromEntries(Object.entries(v.offers).map(([k, o]) => [k, { item: o.item, cents: o.cents, note: o.note ?? '' }]).sort()),
         }]).sort()),
         orders: () => sortJson(r.select<Array<{ items: string[]; from: string; cents: number; arrives: string; to: string | null; status: string }>>('order', 'all').map(o => ({ items: o.items, from: o.from, cents: o.cents, arrives: o.arrives, to: pname(o.to), status: o.status }))),
+        businesses: () => sortJson(r.select<Array<{ name: string; kind: string; handle: string | null; person: string | null; about: string; place: string | null; knownBy: 'all' | string[]; client: string | null; owner?: string; askConvert?: number; viewerRate?: number; tiers: unknown[]; referrals: number; perks: unknown[]; bought: unknown[] }>>('business', 'all').map(b => ({
+            name: b.name, kind: b.kind, handle: b.handle, person: b.person, about: b.about, place: pname(b.place), knownBy: b.knownBy === 'all' ? 'all' : b.knownBy.map(k => aname(k)).sort(),
+            client: aname(b.client), owner: aname(b.owner ?? null), askConvert: b.askConvert ?? null, viewerRate: b.viewerRate ?? null, tiers: b.tiers, referrals: b.referrals, perks: b.perks, bought: b.bought,
+        }))),
         permits: () => sortJson(r.select<Array<{ who: string; from: string; name: string; every: number; uses: number; lastUsed: string | null }>>('consent', 'permits').map(x => ({ who: aname(x.who), from: aname(x.from), what: x.name, every: x.every, uses: x.uses, lastUsed: x.lastUsed }))),
     };
     function at() { return r.select<string>('clock', 'at'); }

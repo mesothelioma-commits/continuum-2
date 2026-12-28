@@ -17,3 +17,10 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | How someone is on a substance for the prompt: bands after tolerance, what is still coming on, mixes, after-effects, cravings for regulars, their profile | src/state/substances.js substanceReadings, substanceLines | prompt (P08); substance exports feltLevel | open |
 | What the tracker may report: forms and stashes | src/state/substances.js substanceGuide, stashGuide | tracker (P07) | open |
 | "About 4 drinks left" on a stash's label | src/state/substances.js stashLabel | web (P09) | open |
+| Naming a business to fans in a reply or on a release (business.tag); fans told decide, seeded, whether they go | src/state/business.js business.tag | business with outlets and projects (P06.4) | open |
+| Referrals: those who decided to go come weeks later; viewers of a tagged release go; a perk tier reached unlocks the perk and the business texts its client | src/state/business.js simulateBusinesses, textClient | business with outlets and texts (P06.4) | open |
+| Businesses the characters know, and the perks they have earned, in the prompt | src/state/business.js businessLines | prompt (P08) | open |
+| Using a service from another story, its owners' replies, and the listings each story publishes (service.list, service.use, service.reply) | src/state/services.js | world history across stories (P06.4 / P10) | open |
+| Sales of releases, tips and subscriptions (sale.record) | src/state/economy.js | media: outlets and projects (P06.4) | open |
+| Creator gear: buying and grading it (kit.buy, kit.set), and gear on a venue's price list (venue.offer kit) | src/state/kit.js, src/state/economy.js | media (P06.4) | open |
+| Prices, jobs and orders in the prompt | src/state/economy.js economyLines, src/state/life.js | prompt (P08) | open |
