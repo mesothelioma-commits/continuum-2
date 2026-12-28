@@ -1,0 +1,1378 @@
+{
+  "family": "outlets",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "fe40eddccac93fdc",
+  "recorded": [
+    {
+      "name": "platforms, projects, sales and payouts",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Fansite": {
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 10
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "a fan site",
+                "suggested": [
+                  "price"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "\"outlet.add\" is not allowed from automatic tracking"
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Outlet \"fansite\" already exists"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "feePct must be a number from 0 to 100"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown account \"Nowhere\""
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "suggested takes price, sub"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": false,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 10
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "a fan site"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "feePct can only be changed by hand or by the campaign"
+        },
+        {
+          "ok": false,
+          "code": "not-allowed",
+          "reason": "Whether a price is only a suggestion is set by hand or by the campaign"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 10
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "settleHour must be a number from 0 to 23",
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 10
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Fansite has no audience simulation"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown outlet \"Nowhere\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 15
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Bad metric name"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Clips is not registered yet"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "That project already exists"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "stage must be one of idea, planned, recording, recorded, editing, ready, archived"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown character \"Nobody\""
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown agreement \"Nope\""
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "editing",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00",
+                "priceCents": 900,
+                "access": "ppv"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "access must be one of: ppv, subscribers, free"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Use project.record to start recording"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Use project.release to release a project"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "missing",
+          "reason": "Missing label"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:00:00",
+                "assets": [
+                  {
+                    "kind": "edit",
+                    "label": "Rough cut",
+                    "at": "2026-01-01T09:00:00",
+                    "detail": ""
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00",
+                "priceCents": 900,
+                "access": "ppv"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already recording"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "recorded",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "edit",
+                    "label": "Rough cut",
+                    "at": "2026-01-01T09:00:00",
+                    "detail": ""
+                  },
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:30:00",
+                    "detail": "30 min"
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00",
+                "priceCents": 900,
+                "access": "ppv"
+              }
+            },
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Beach Day — Take 1",
+                "at": "2026-01-01T09:30:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [],
+                "purpose": "channel",
+                "project": "Beach Day",
+                "minutes": 30,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "the camera it was shot on",
+                    "holder": null,
+                    "at": "2026-01-01T09:30:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:30:00",
+                    "text": "Recorded on the camera it was shot on"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Not recording"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "recorded",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "edit",
+                    "label": "Rough cut",
+                    "at": "2026-01-01T09:00:00",
+                    "detail": ""
+                  },
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:30:00",
+                    "detail": "30 min"
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00",
+                "priceCents": 900,
+                "access": "ppv"
+              },
+              "night swim": {
+                "title": "night swim",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:30:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:30:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Stop recording before releasing"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day": {
+                "title": "Beach Day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "edit",
+                    "label": "Rough cut",
+                    "at": "2026-01-01T09:00:00",
+                    "detail": ""
+                  },
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:30:00",
+                    "detail": "30 min"
+                  }
+                ],
+                "release": {
+                  "outlet": "Clips",
+                  "at": "2026-01-01T09:30:00",
+                  "access": "ppv",
+                  "priceCents": 900,
+                  "title": "Beach Day"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00",
+                "priceCents": 900,
+                "access": "ppv"
+              },
+              "night swim": {
+                "title": "night swim",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:30:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:30:00"
+              }
+            },
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": true,
+                "handle": "@clips",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "registeredAt": "2026-01-01T09:30:00"
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 15,
+                  "likes": 40
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Beach Day — Take 1",
+                "at": "2026-01-01T09:30:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [],
+                "purpose": "channel",
+                "project": "Beach Day",
+                "minutes": 30,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "the camera it was shot on",
+                    "holder": null,
+                    "at": "2026-01-01T09:30:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Clips",
+                    "holder": null,
+                    "at": "2026-01-01T09:30:00",
+                    "online": true,
+                    "public": true,
+                    "via": "uploaded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:30:00",
+                    "text": "Recorded on the camera it was shot on"
+                  },
+                  {
+                    "at": "2026-01-01T09:30:00",
+                    "text": "Uploaded to Clips (online), public"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "Already released"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Beach Day\" is already released. A new video is a new project: project.add it first"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "How a released video is sold is fixed; change it by hand"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "projects": {
+              "Beach Day!": {
+                "title": "Beach Day!",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "edit",
+                    "label": "Rough cut",
+                    "at": "2026-01-01T09:00:00",
+                    "detail": ""
+                  },
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:30:00",
+                    "detail": "30 min"
+                  }
+                ],
+                "release": {
+                  "outlet": "Clips",
+                  "at": "2026-01-01T09:30:00",
+                  "access": "ppv",
+                  "priceCents": 1100,
+                  "title": "Beach Day!"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "golden hour",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00",
+                "priceCents": 900,
+                "access": "ppv"
+              },
+              "night swim": {
+                "title": "night swim",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:30:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:30:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": true,
+                "handle": "@clips",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": "Beach Day!",
+                    "count": 3,
+                    "gross": 3300,
+                    "net": 3300,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-02T09:30:00",
+                    "paid": false,
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 3300,
+                "paidCents": 0,
+                "detail": "",
+                "registeredAt": "2026-01-01T09:30:00"
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 15,
+                  "likes": 40
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "projects": {
+              "Beach Day!": {
+                "title": "Beach Day!",
+                "stage": "released",
+                "kind": "video",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "edit",
+                    "label": "Rough cut",
+                    "at": "2026-01-01T09:00:00",
+                    "detail": ""
+                  },
+                  {
+                    "kind": "take",
+                    "label": "Take 1",
+                    "at": "2026-01-01T09:30:00",
+                    "detail": "30 min"
+                  }
+                ],
+                "release": {
+                  "outlet": "Clips",
+                  "at": "2026-01-01T09:30:00",
+                  "access": "ppv",
+                  "priceCents": 1100,
+                  "title": "Beach Day!"
+                },
+                "sales": 3,
+                "grossCents": 3300,
+                "notes": "golden hour",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00",
+                "priceCents": 900,
+                "access": "ppv"
+              },
+              "night swim": {
+                "title": "night swim",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:30:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:30:00"
+              }
+            }
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown outlet \"undefined\""
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "Sale amount is zero"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nothing has cleared yet; the next sales clear Saturday, January 3, 2026, 9:30 AM"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": true,
+                "handle": "@clips",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": "Beach Day!",
+                    "count": 3,
+                    "gross": 3300,
+                    "net": 3300,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-02T09:30:00",
+                    "paid": false,
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 3300,
+                "paidCents": 0,
+                "detail": "",
+                "registeredAt": "2026-01-01T09:30:00"
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 15,
+                  "likes": 40
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1000,
+                    "net": 800,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-03T09:30:00",
+                    "paid": "2026-01-03T09:30:00",
+                    "memo": "tips"
+                  }
+                ],
+                "grossCents": 1000,
+                "paidCents": 800,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 2000,
+                    "net": 2000,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-01T09:30:00",
+                    "paid": false,
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 2000,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 800
+              }
+            ]
+          }
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": true,
+                "handle": "@clips",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": "Beach Day!",
+                    "count": 3,
+                    "gross": 3300,
+                    "net": 3300,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-02T09:30:00",
+                    "paid": "2026-01-05T09:00:00",
+                    "memo": ""
+                  },
+                  {
+                    "project": "Beach Day!",
+                    "count": 2,
+                    "gross": 2200,
+                    "net": 2200,
+                    "at": "2026-01-03T10:30:00",
+                    "maturesAt": "2026-01-04T10:30:00",
+                    "paid": "2026-01-05T09:00:00",
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 5500,
+                "paidCents": 5500,
+                "detail": "",
+                "registeredAt": "2026-01-01T09:30:00"
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 15,
+                  "likes": 40
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1000,
+                    "net": 800,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-03T09:30:00",
+                    "paid": "2026-01-03T09:30:00",
+                    "memo": "tips"
+                  }
+                ],
+                "grossCents": 1000,
+                "paidCents": 800,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 2000,
+                    "net": 2000,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-01T09:30:00",
+                    "paid": false,
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 2000,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 6300
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Set a payout account first"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "outlets": {
+              "Clips": {
+                "name": "Clips",
+                "registered": true,
+                "handle": "@clips",
+                "feePct": 0,
+                "holdHours": 24,
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "payoutAccount": "Checking",
+                "priceCents": 1000,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": "Beach Day!",
+                    "count": 3,
+                    "gross": 3300,
+                    "net": 3300,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-02T09:30:00",
+                    "paid": "2026-01-05T09:00:00",
+                    "memo": ""
+                  },
+                  {
+                    "project": "Beach Day!",
+                    "count": 2,
+                    "gross": 2200,
+                    "net": 2200,
+                    "at": "2026-01-03T10:30:00",
+                    "maturesAt": "2026-01-04T10:30:00",
+                    "paid": "2026-01-05T09:00:00",
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 5500,
+                "paidCents": 5500,
+                "detail": "",
+                "registeredAt": "2026-01-01T09:30:00"
+              },
+              "Fansite": {
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@sam",
+                "feePct": 20,
+                "holdHours": 48,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 1200,
+                "metrics": {
+                  "followers": 15,
+                  "likes": 40
+                },
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 2,
+                    "gross": 1000,
+                    "net": 800,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-03T09:30:00",
+                    "paid": "2026-01-03T09:30:00",
+                    "memo": "tips"
+                  }
+                ],
+                "grossCents": 1000,
+                "paidCents": 800,
+                "detail": "a fan site",
+                "registeredAt": "2026-01-01T09:00:00"
+              },
+              "Tips jar": {
+                "name": "Tips jar",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": "Checking",
+                "priceCents": 2000,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 1,
+                    "gross": 2000,
+                    "net": 2000,
+                    "at": "2026-01-01T09:30:00",
+                    "maturesAt": "2026-01-01T09:30:00",
+                    "paid": "2026-01-06T10:00:00",
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 2000,
+                "paidCents": 2000,
+                "detail": ""
+              }
+            },
+            "accounts": [
+              {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 8300
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

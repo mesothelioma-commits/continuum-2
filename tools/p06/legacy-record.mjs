@@ -208,6 +208,12 @@ const OBSERVE = {
         return sortJson(Object.values(s.goals ?? {}).map(({ id, ...g }) => ({ ...g, who: byName(s.characters, g.who), ...(g.needs ? { needs: needs(g.needs) } : {}), ...(g.alternatives ? { alternatives: g.alternatives.map(a => ({ ...a, needs: needs(a.needs) })) } : {}) })));
     },
     away: s => (s.absences ?? []).map(({ id, account, items, wears, ...e }) => ({ ...e, who: byName(s.characters, e.who), where: byName(s.places, e.where), with: e.with.map(w => byName(s.characters, w)), knownBy: e.knownBy.map(w => byName(s.characters, w)) })),
+    outlets: s => Object.fromEntries(Object.values(s.outlets ?? {}).map(({ id: _id, ...o }) => [o.name, { ...o, payoutAccount: o.payoutAccount === null ? null : s.accounts?.[o.payoutAccount]?.name ?? `?${o.payoutAccount}`, receipts: o.receipts.map(x => ({ ...x, project: x.project === null ? null : s.projects?.[x.project]?.title ?? `?${x.project}` })) }]).sort()),
+    projects: s => Object.fromEntries(Object.values(s.projects ?? {}).map(({ id: _id, ...p }) => [p.title, { ...p, participants: p.participants.map(w => byName(s.characters, w)), deal: p.deal === null ? null : s.deals?.[p.deal]?.title ?? `?${p.deal}`, release: p.release ? { ...p.release, outlet: s.outlets?.[p.release.outlet]?.name ?? `?${p.release.outlet}` } : null }]).sort()),
+    gallery: s => {
+        const who = x => (x !== null && s.characters[x] ? s.characters[x].name : x);
+        return Object.values(s.media ?? {}).map(({ id: _id, ...m }) => ({ ...m, by: m.by.map(who), shows: m.shows.map(who), project: m.project === null ? null : s.projects?.[m.project]?.title ?? `?${m.project}`, copies: m.copies.map(c => ({ ...c, item: c.item === null ? null : s.items?.[c.item]?.name ?? `?${c.item}`, holder: who(c.holder), ...(c.from ? { from: who(c.from) } : {}) })) })).sort((a, b) => `${a.title}|${a.at}`.localeCompare(`${b.title}|${b.at}`));
+    },
     hours: s => Object.fromEntries(Object.values(s.places).filter(p => p.hours).map(p => [p.name, { hours: p.hours, now: life.openStatus(s, p.id) }]).sort()),
     encounters: s => ({
         defs: Object.fromEntries(Object.entries(s.encounterDefs ?? {}).map(([k, d]) => [k, { ...d, places: d.places.map(p => byName(s.places, p)), needs: d.needs.map(w => byName(s.characters, w)), drawnTo: d.drawnTo.map(w => ({ ...w, who: byName(s.characters, w.who) })) }])),

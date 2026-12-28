@@ -1,0 +1,1718 @@
+{
+  "module": "media",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "media",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "a fan site",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite",
+            "feePct": 20,
+            "holdHours": 24
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 20,
+                  "holdHours": 24,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": ""
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 20,
+                "holdHours": 24,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "projects": {},
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "platforms come from the campaign",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a video idea",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.project",
+          "schema": 1,
+          "payload": {
+            "title": "Beach day"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "projects": {
+                "media-1": {
+                  "id": "media-1",
+                  "title": "Beach day",
+                  "stage": "idea",
+                  "kind": "video",
+                  "participants": [],
+                  "deal": null,
+                  "recording": false,
+                  "recordingSince": null,
+                  "assets": [],
+                  "release": null,
+                  "sales": 0,
+                  "grossCents": 0,
+                  "notes": "",
+                  "script": "",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {
+              "media-1": {
+                "id": "media-1",
+                "title": "Beach day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "posted at $12",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        },
+        {
+          "kind": "media.project",
+          "schema": 1,
+          "payload": {
+            "title": "Beach day"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.release",
+          "schema": 1,
+          "payload": {
+            "project": "Beach day",
+            "outlet": "Fansite",
+            "priceCents": 1200
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": true,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "registeredAt": "2026-01-01T09:00:00"
+                }
+              },
+              "projects": {
+                "media-2": {
+                  "id": "media-2",
+                  "title": "Beach day",
+                  "stage": "released",
+                  "kind": "video",
+                  "participants": [],
+                  "deal": null,
+                  "recording": false,
+                  "recordingSince": null,
+                  "assets": [],
+                  "release": {
+                    "outlet": "media-1",
+                    "at": "2026-01-01T09:00:00",
+                    "access": "ppv",
+                    "priceCents": 1200,
+                    "title": "Beach day"
+                  },
+                  "sales": 0,
+                  "grossCents": 0,
+                  "notes": "",
+                  "script": "",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "registeredAt": "2026-01-01T09:00:00"
+              }
+            },
+            "projects": {
+              "media-2": {
+                "id": "media-2",
+                "title": "Beach day",
+                "stage": "released",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": {
+                  "outlet": "media-1",
+                  "at": "2026-01-01T09:00:00",
+                  "access": "ppv",
+                  "priceCents": 1200,
+                  "title": "Beach day"
+                },
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a photo on Sam's phone",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.add",
+          "schema": 1,
+          "payload": {
+            "kind": "photo",
+            "title": "Sunset",
+            "by": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "media": {
+                "media-2": {
+                  "id": "media-2",
+                  "kind": "photo",
+                  "title": "Sunset",
+                  "at": "2026-01-01T09:00:00",
+                  "by": [
+                    "media-1"
+                  ],
+                  "shows": [],
+                  "purpose": "private",
+                  "project": null,
+                  "minutes": null,
+                  "detail": "",
+                  "copies": [
+                    {
+                      "id": "copy",
+                      "item": null,
+                      "where": "Sam's phone",
+                      "holder": "media-1",
+                      "at": "2026-01-01T09:00:00",
+                      "via": "recorded"
+                    }
+                  ],
+                  "log": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "text": "Taken on Sam's phone"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {
+              "media-2": {
+                "id": "media-2",
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "media-1"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Sam's phone",
+                    "holder": "media-1",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no such photo",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.delete",
+          "schema": 1,
+          "payload": {
+            "media": "Sunset",
+            "all": true
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.media"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Fansite registered",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.outletUpdate",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "registered": true,
+            "handle": "@robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": true,
+                  "handle": "@robin",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {},
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": "",
+                  "registeredAt": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": true,
+                "handle": "@robin",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {},
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": "",
+                "registeredAt": "2026-01-01T09:00:00"
+              }
+            },
+            "projects": {},
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "120 followers",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite",
+            "registered": true
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.metric",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "key": "followers",
+            "value": 120
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": true,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 0,
+                  "metrics": {
+                    "followers": 120
+                  },
+                  "receipts": [],
+                  "grossCents": 0,
+                  "paidCents": 0,
+                  "detail": ""
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": true,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 0,
+                "metrics": {
+                  "followers": 120
+                },
+                "receipts": [],
+                "grossCents": 0,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "projects": {},
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing has cleared",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.payout",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the script",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.project",
+          "schema": 1,
+          "payload": {
+            "title": "Beach day"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.projectUpdate",
+          "schema": 1,
+          "payload": {
+            "project": "Beach day",
+            "script": "a walk, a swim"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "projects": {
+                "media-1": {
+                  "id": "media-1",
+                  "title": "Beach day",
+                  "stage": "idea",
+                  "kind": "video",
+                  "participants": [],
+                  "deal": null,
+                  "recording": false,
+                  "recordingSince": null,
+                  "assets": [],
+                  "release": null,
+                  "sales": 0,
+                  "grossCents": 0,
+                  "notes": "",
+                  "script": "a walk, a swim",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {
+              "media-1": {
+                "id": "media-1",
+                "title": "Beach day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "a walk, a swim",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "rolling",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.project",
+          "schema": 1,
+          "payload": {
+            "title": "Beach day"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.record",
+          "schema": 1,
+          "payload": {
+            "project": "Beach day",
+            "on": true
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "projects": {
+                "media-1": {
+                  "id": "media-1",
+                  "title": "Beach day",
+                  "stage": "recording",
+                  "kind": "video",
+                  "participants": [],
+                  "deal": null,
+                  "recording": true,
+                  "recordingSince": "2026-01-01T09:00:00",
+                  "assets": [],
+                  "release": null,
+                  "sales": 0,
+                  "grossCents": 0,
+                  "notes": "",
+                  "script": "",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {
+              "media-1": {
+                "id": "media-1",
+                "title": "Beach day",
+                "stage": "recording",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": true,
+                "recordingSince": "2026-01-01T09:00:00",
+                "assets": [],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the edit",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.project",
+          "schema": 1,
+          "payload": {
+            "title": "Beach day"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.asset",
+          "schema": 1,
+          "payload": {
+            "project": "Beach day",
+            "kind": "edit",
+            "label": "Rough cut"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "projects": {
+                "media-1": {
+                  "id": "media-1",
+                  "title": "Beach day",
+                  "stage": "idea",
+                  "kind": "video",
+                  "participants": [],
+                  "deal": null,
+                  "recording": false,
+                  "recordingSince": null,
+                  "assets": [
+                    {
+                      "kind": "edit",
+                      "label": "Rough cut",
+                      "at": "2026-01-01T09:00:00",
+                      "detail": ""
+                    }
+                  ],
+                  "release": null,
+                  "sales": 0,
+                  "grossCents": 0,
+                  "notes": "",
+                  "script": "",
+                  "at": "2026-01-01T09:00:00"
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {
+              "media-1": {
+                "id": "media-1",
+                "title": "Beach day",
+                "stage": "idea",
+                "kind": "video",
+                "participants": [],
+                "deal": null,
+                "recording": false,
+                "recordingSince": null,
+                "assets": [
+                  {
+                    "kind": "edit",
+                    "label": "Rough cut",
+                    "at": "2026-01-01T09:00:00",
+                    "detail": ""
+                  }
+                ],
+                "release": null,
+                "sales": 0,
+                "grossCents": 0,
+                "notes": "",
+                "script": "",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "three sold",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "media.outlet",
+          "schema": 1,
+          "payload": {
+            "name": "Fansite",
+            "priceCents": 900
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.sale",
+          "schema": 1,
+          "payload": {
+            "outlet": "Fansite",
+            "count": 3
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "outlets": {
+                "media-1": {
+                  "id": "media-1",
+                  "name": "Fansite",
+                  "registered": false,
+                  "handle": "",
+                  "feePct": 0,
+                  "holdHours": 0,
+                  "settleHour": null,
+                  "minPayoutCents": 0,
+                  "payoutAccount": null,
+                  "priceCents": 900,
+                  "metrics": {},
+                  "receipts": [
+                    {
+                      "project": null,
+                      "count": 3,
+                      "gross": 2700,
+                      "net": 2700,
+                      "at": "2026-01-01T09:00:00",
+                      "maturesAt": "2026-01-01T09:00:00",
+                      "paid": false,
+                      "memo": ""
+                    }
+                  ],
+                  "grossCents": 2700,
+                  "paidCents": 0,
+                  "detail": ""
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Fansite",
+                "registered": false,
+                "handle": "",
+                "feePct": 0,
+                "holdHours": 0,
+                "settleHour": null,
+                "minPayoutCents": 0,
+                "payoutAccount": null,
+                "priceCents": 900,
+                "metrics": {},
+                "receipts": [
+                  {
+                    "project": null,
+                    "count": 3,
+                    "gross": 2700,
+                    "net": 2700,
+                    "at": "2026-01-01T09:00:00",
+                    "maturesAt": "2026-01-01T09:00:00",
+                    "paid": false,
+                    "memo": ""
+                  }
+                ],
+                "grossCents": 2700,
+                "paidCents": 0,
+                "detail": ""
+              }
+            },
+            "projects": {},
+            "media": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "renamed",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "media.add",
+          "schema": 1,
+          "payload": {
+            "title": "Sunset",
+            "by": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.update",
+          "schema": 1,
+          "payload": {
+            "media": "Sunset",
+            "title": "Sunset at the pier"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "media": {
+                "media-2": {
+                  "id": "media-2",
+                  "kind": "photo",
+                  "title": "Sunset at the pier",
+                  "at": "2026-01-01T09:00:00",
+                  "by": [
+                    "media-1"
+                  ],
+                  "shows": [],
+                  "purpose": "private",
+                  "project": null,
+                  "minutes": null,
+                  "detail": "",
+                  "copies": [
+                    {
+                      "id": "copy",
+                      "item": null,
+                      "where": "Sam's phone",
+                      "holder": "media-1",
+                      "at": "2026-01-01T09:00:00",
+                      "via": "recorded"
+                    }
+                  ],
+                  "log": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "text": "Taken on Sam's phone"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {
+              "media-2": {
+                "id": "media-2",
+                "kind": "photo",
+                "title": "Sunset at the pier",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "media-1"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Sam's phone",
+                    "holder": "media-1",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "onto a thumb drive",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "media.add",
+          "schema": 1,
+          "payload": {
+            "title": "Sunset",
+            "by": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.copy",
+          "schema": 1,
+          "payload": {
+            "media": "Sunset",
+            "to": "a thumb drive"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "media": {
+                "media-2": {
+                  "id": "media-2",
+                  "kind": "photo",
+                  "title": "Sunset",
+                  "at": "2026-01-01T09:00:00",
+                  "by": [
+                    "media-1"
+                  ],
+                  "shows": [],
+                  "purpose": "private",
+                  "project": null,
+                  "minutes": null,
+                  "detail": "",
+                  "copies": [
+                    {
+                      "id": "copy",
+                      "item": null,
+                      "where": "Sam's phone",
+                      "holder": "media-1",
+                      "at": "2026-01-01T09:00:00",
+                      "via": "recorded"
+                    },
+                    {
+                      "id": "copy-2",
+                      "item": null,
+                      "where": "a thumb drive",
+                      "holder": null,
+                      "at": "2026-01-01T09:00:00",
+                      "via": "copied"
+                    }
+                  ],
+                  "log": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "text": "Taken on Sam's phone"
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "text": "Copied to a thumb drive"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {
+              "media-2": {
+                "id": "media-2",
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "media-1"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Sam's phone",
+                    "holder": "media-1",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "a thumb drive",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to a thumb drive"
+                  }
+                ]
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody sends to themselves",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "media.add",
+          "schema": 1,
+          "payload": {
+            "title": "Sunset",
+            "by": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.send",
+          "schema": 1,
+          "payload": {
+            "media": "Sunset",
+            "to": "Sam",
+            "via": "airdrop"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "to the cloud",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "media.add",
+          "schema": 1,
+          "payload": {
+            "title": "Sunset",
+            "by": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "media.upload",
+          "schema": 1,
+          "payload": {
+            "media": "Sunset",
+            "to": "Cloud folder"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "media.changed",
+            "data": {
+              "media": {
+                "media-2": {
+                  "id": "media-2",
+                  "kind": "photo",
+                  "title": "Sunset",
+                  "at": "2026-01-01T09:00:00",
+                  "by": [
+                    "media-1"
+                  ],
+                  "shows": [],
+                  "purpose": "private",
+                  "project": null,
+                  "minutes": null,
+                  "detail": "",
+                  "copies": [
+                    {
+                      "id": "copy",
+                      "item": null,
+                      "where": "Sam's phone",
+                      "holder": "media-1",
+                      "at": "2026-01-01T09:00:00",
+                      "via": "recorded"
+                    },
+                    {
+                      "id": "copy-2",
+                      "item": null,
+                      "where": "Cloud folder",
+                      "holder": null,
+                      "at": "2026-01-01T09:00:00",
+                      "online": true,
+                      "public": false,
+                      "via": "uploaded"
+                    }
+                  ],
+                  "log": [
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "text": "Taken on Sam's phone"
+                    },
+                    {
+                      "at": "2026-01-01T09:00:00",
+                      "text": "Uploaded to Cloud folder (online)"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "media-1": {
+                "id": "media-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "media": {
+            "outlets": {},
+            "projects": {},
+            "media": {
+              "media-2": {
+                "id": "media-2",
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "media-1"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Sam's phone",
+                    "holder": "media-1",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Cloud folder",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "online": true,
+                    "public": false,
+                    "via": "uploaded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Uploaded to Cloud folder (online)"
+                  }
+                ]
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine passes time",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "media.pass",
+          "schema": 1,
+          "payload": {
+            "from": "2026-01-01T09:00:00",
+            "to": "2026-01-01T10:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

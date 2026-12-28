@@ -1,0 +1,957 @@
+{
+  "family": "gallery",
+  "ops": [
+    "media.add",
+    "media.set",
+    "media.copy",
+    "media.send",
+    "media.upload",
+    "media.delete"
+  ],
+  "scenarios": [
+    {
+      "name": "photos, videos and every copy",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Phone",
+            "carriedBy": "Sam",
+            "owner": "Sam"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Phone",
+                "holder": {
+                  "kind": "carried",
+                  "ref": "Sam"
+                },
+                "owner": "Sam"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Laptop",
+            "at": "Home",
+            "owner": "Robin"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Laptop",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Home"
+                },
+                "owner": "Robin"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "item.add",
+            "name": "Thumb drive",
+            "at": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "item.create",
+              "schema": 2,
+              "payload": {
+                "name": "Thumb drive",
+                "holder": {
+                  "kind": "place",
+                  "ref": "Home"
+                }
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "resident.add",
+            "name": "Nina Hale"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "resident.add",
+              "schema": 1,
+              "payload": {
+                "name": "Nina Hale"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "kind": "photo",
+            "title": "Sunset",
+            "by": "Sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "kind": "photo",
+                "title": "Sunset",
+                "by": "Sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "kind": "video",
+            "title": "Dance",
+            "by": "Sam and Robin",
+            "shows": "Robin",
+            "on": "Laptop",
+            "minutes": 3.4,
+            "purpose": "channel",
+            "detail": "in the kitchen"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "kind": "video",
+                "title": "Dance",
+                "by": "Sam and Robin",
+                "shows": "Robin",
+                "on": "Laptop",
+                "minutes": 3.4,
+                "purpose": "channel",
+                "detail": "in the kitchen"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "kind": "audio",
+            "title": "Voice note",
+            "holder": "Nina",
+            "on": "Nina's phone"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "kind": "audio",
+                "title": "Voice note",
+                "holder": "Nina",
+                "on": "Nina's phone"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "title": "Selfie"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "title": "Selfie"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "by the player, on their phone",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "kind": "hologram",
+            "title": "x"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "kind": "hologram",
+                "title": "x"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "title": " "
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "title": " "
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "title": "x",
+            "purpose": "secret"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "title": "x",
+                "purpose": "secret"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "title": "x",
+            "project": "Nope"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "title": "x",
+                "project": "Nope"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.add",
+            "title": "sunset"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.add",
+              "schema": 1,
+              "payload": {
+                "title": "sunset"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "already recorded",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.set",
+            "media": "Selfie",
+            "title": "Selfie at home",
+            "purpose": "other",
+            "shows": "Robin, Nina"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.update",
+              "schema": 1,
+              "payload": {
+                "media": "Selfie",
+                "title": "Selfie at home",
+                "purpose": "other",
+                "shows": "Robin, Nina"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.set",
+            "media": "Selfie at home",
+            "purpose": "secret"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.update",
+              "schema": 1,
+              "payload": {
+                "media": "Selfie at home",
+                "purpose": "secret"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.set",
+            "media": "Selfie at home",
+            "title": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.update",
+              "schema": 1,
+              "payload": {
+                "media": "Selfie at home",
+                "title": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.copy",
+            "media": "Sunset",
+            "to": "Laptop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.copy",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Laptop"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.copy",
+            "media": "Sunset",
+            "to": "Laptop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.copy",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Laptop"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.copy",
+            "media": "Sunset",
+            "to": "Robin's tablet"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.copy",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Robin's tablet"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "media.copy",
+            "media": "Sunset",
+            "to": "Thumb drive",
+            "move": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.copy",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Thumb drive",
+                "move": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.copy",
+            "media": "Sunset",
+            "to": "Thumb drive",
+            "from": "Thumb drive",
+            "move": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.copy",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Thumb drive",
+                "from": "Thumb drive",
+                "move": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.copy",
+            "media": "Sunset",
+            "to": "Thumb drive",
+            "from": "Laptop",
+            "move": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.copy",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Thumb drive",
+                "from": "Laptop",
+                "move": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "Sunset",
+            "to": "Robin",
+            "caption": "look!"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Robin",
+                "caption": "look!"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery",
+            "texts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "Sunset",
+            "to": "Robin",
+            "caption": "look!"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Robin",
+                "caption": "look!"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "that text was already sent",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "Sunset",
+            "from": "Robin",
+            "to": "Robin"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "from": "Robin",
+                "to": "Robin"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "Voice note",
+            "from": "Nina",
+            "to": "Sam",
+            "via": "airdrop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "Voice note",
+                "from": "Nina",
+                "to": "Sam",
+                "via": "airdrop"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "Dance",
+            "from": "Nina",
+            "to": "Sam",
+            "via": "airdrop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "Dance",
+                "from": "Nina",
+                "to": "Sam",
+                "via": "airdrop"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "she has no copy",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "Sunset",
+            "to": "Robin",
+            "via": "pigeon"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Robin",
+                "via": "pigeon"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.send",
+            "media": "Sunset",
+            "to": "Ola",
+            "via": "email"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.send",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Ola",
+                "via": "email"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.upload",
+            "media": "Dance",
+            "to": "Cloud",
+            "public": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.upload",
+              "schema": 1,
+              "payload": {
+                "media": "Dance",
+                "to": "Cloud",
+                "public": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.upload",
+            "media": "Dance",
+            "to": "Cloud"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.upload",
+              "schema": 1,
+              "payload": {
+                "media": "Dance",
+                "to": "Cloud"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.delete",
+            "media": "Sunset",
+            "from": "Thumb drive"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.delete",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "from": "Thumb drive"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.delete",
+            "media": "Sunset",
+            "from": "Thumb drive"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.delete",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "from": "Thumb drive"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.delete",
+            "media": "Sunset",
+            "all": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.delete",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "all": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "media.delete",
+            "media": "Sunset",
+            "all": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.delete",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "all": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.copy",
+            "media": "Sunset",
+            "to": "Laptop"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.copy",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Laptop"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.upload",
+            "media": "Sunset",
+            "to": "Cloud"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.upload",
+              "schema": 1,
+              "payload": {
+                "media": "Sunset",
+                "to": "Cloud"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "media.delete",
+            "media": "Nope",
+            "all": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.delete",
+              "schema": 1,
+              "payload": {
+                "media": "Nope",
+                "all": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}

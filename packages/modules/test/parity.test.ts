@@ -21,9 +21,9 @@ export const P06_BUNDLE: Bundle = [
     { id: 'relation', version: '1.0.0' }, { id: 'love', version: '1.0.0' }, { id: 'consent', version: '1.0.0' }, { id: 'text', version: '1.0.0' },
     { id: 'meter', version: '1.1.0' }, { id: 'mark', version: '1.0.0' }, { id: 'cycle', version: '1.0.0' }, { id: 'fluid', version: '1.0.0' },
     { id: 'physique', version: '1.0.0' }, { id: 'touch', version: '1.0.0' }, { id: 'bed', version: '1.0.0' }, { id: 'substance', version: '1.0.0' },
-    { id: 'money', version: '1.0.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.1.0' },
+    { id: 'money', version: '1.1.0' }, { id: 'work', version: '1.0.0' }, { id: 'prices', version: '1.0.0' }, { id: 'order', version: '1.1.0' }, { id: 'business', version: '1.0.0' }, { id: 'gear', version: '1.1.0' },
     { id: 'rules', version: '1.0.0' }, { id: 'voice', version: '1.0.0' }, { id: 'skill', version: '1.0.0' }, { id: 'habit', version: '1.0.0' }, { id: 'notes', version: '1.0.0' }, { id: 'game', version: '1.0.0' },
-    { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' }, { id: 'profile', version: '1.0.0' }, { id: 'story', version: '1.0.0' }, { id: 'city', version: '1.0.0' }, { id: 'travel', version: '1.0.0' }, { id: 'floorplan', version: '1.0.0' }, { id: 'hours', version: '1.0.0' }, { id: 'encounter', version: '1.0.0' },
+    { id: 'resident', version: '1.0.0' }, { id: 'trait', version: '1.0.0' }, { id: 'goal', version: '1.0.0' }, { id: 'profile', version: '1.0.0' }, { id: 'story', version: '1.0.0' }, { id: 'city', version: '1.0.0' }, { id: 'travel', version: '1.0.0' }, { id: 'floorplan', version: '1.0.0' }, { id: 'hours', version: '1.0.0' }, { id: 'encounter', version: '1.0.0' }, { id: 'media', version: '1.0.0' },
 ];
 
 type Step = { legacy: { op: string }; src: string; role: Role; v2: Operation[]; differs?: string; v2expect?: 'ok' | 'refused'; v2seen?: Record<string, unknown>; observe?: string[]; ask?: Array<Record<string, string>>; note?: string };
@@ -231,6 +231,22 @@ export function observe(r: space.Ask, keys: readonly string[], asks?: ReadonlyAr
             return sortJson(r.select<Array<Record<string, any>>>('goal', 'goals').map(({ id: _id, ...g }) => ({ ...g, who: aname(g['who']), ...(g['needs'] ? { needs: needs(g['needs']) } : {}), ...(g['alternatives'] ? { alternatives: g['alternatives'].map((a: Record<string, any>) => ({ ...a, needs: needs(a['needs']) })) } : {}) })));
         },
         away: () => r.select<Array<Record<string, any>>>('goal', 'away').map(({ id: _id, account: _a, items: _i, wears: _w, ...e }) => ({ ...e, who: aname(e['who']), where: pname(e['where']), with: e['with'].map(aname), knownBy: e['knownBy'].map(aname) })),
+        outlets: () => {
+            const accts = Object.fromEntries(r.select<Array<{ id: string; name: string }>>('money', 'accounts').map(x => [x.id, x.name]));
+            const ptitle = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`);
+            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'outlets').map(({ id: _id, ...o }) => [o['name'], { ...o, payoutAccount: o['payoutAccount'] === null ? null : accts[o['payoutAccount']] ?? `?${o['payoutAccount']}`, receipts: o['receipts'].map((x: any) => ({ ...x, project: ptitle(x.project) })) }]).sort());
+        },
+        projects: () => {
+            const oname = (id: string) => r.select<Array<{ id: string; name: string }>>('media', 'outlets').find(o => o.id === id)?.name ?? `?${id}`;
+            const dname = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; name: string }>>('consent', 'deals').find(d => d.id === id)?.name ?? `?${id}`);
+            return Object.fromEntries(r.select<Array<Record<string, any>>>('media', 'projects').map(({ id: _id, ...p }) => [p['title'], { ...p, participants: p['participants'].map(aname), deal: dname(p['deal']), release: p['release'] ? { ...p['release'], outlet: oname(p['release'].outlet) } : null }]).sort());
+        },
+        gallery: () => {
+            const iname = (id: string | null) => (id === null ? null : r.select<{ name: string } | null>('item', 'get', id)?.name ?? `?${id}`);
+            const who = (x: string | null) => (x !== null && r.select<boolean>('actor', 'exists', x) ? aname(x) : x);
+            const ptitle = (id: string | null) => (id === null ? null : r.select<Array<{ id: string; title: string }>>('media', 'projects').find(p => p.id === id)?.title ?? `?${id}`);
+            return r.select<Array<Record<string, any>>>('media', 'media').map(({ id: _id, ...m }) => ({ ...m, by: m['by'].map(who), shows: m['shows'].map(who), project: ptitle(m['project']), copies: m['copies'].map((c: any) => ({ ...c, item: iname(c.item), holder: who(c.holder), ...(c.from ? { from: who(c.from) } : {}) })) }) as Record<string, any>).sort((a, b) => `${a['title']}|${a['at']}`.localeCompare(`${b['title']}|${b['at']}`));
+        },
         hours: () => Object.fromEntries(Object.entries(r.select<Record<string, string>>('hours', 'all')).map(([k, v]) => [pname(k), { hours: v, now: r.select<unknown>('hours', 'status', k, r.select<string>('clock', 'at')) }]).sort()),
         encounters: () => {
             const x = r.select<{ defs: Record<string, any>; encounters: Record<string, any>; visit: { place: string; since: string } | null }>('encounter', 'state');

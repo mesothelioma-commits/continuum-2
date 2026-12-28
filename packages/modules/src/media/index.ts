@@ -1,0 +1,90 @@
+// Media 1.0.0 (P06.4): the creator's business, as Continuum Next 0.99.160 ran it (src/state/production.js, gallery.js,
+// media.js and the files they read). Outlets are platforms and channels with fees, holds, payout hours and payout
+// accounts; projects are videos and photo sets going from idea to release; sales are held, then paid out to an account
+// (shared out at once by its income split). The gallery keeps every photo, video and clip and each of its copies.
+// Commands keep v1's rules and refusals; ids are the engine's.
+import { z } from 'zod';
+import type { ModuleDef, PlanCtx, Role } from '@cn2/core';
+import { op } from '../shared.ts';
+import { addMinutes } from '../when.ts';
+import { INITIAL, State } from './state.ts';
+import { applyPatch, run } from './core.ts';
+import { PRODUCTION, settleOutlets } from './production.ts';
+import { GALLERY } from './gallery.ts';
+
+type Ctx = PlanCtx<State>;
+const V = z.union([z.string().max(4000), z.number(), z.boolean(), z.array(z.union([z.string().max(4000), z.number()])).max(200), z.record(z.string(), z.unknown())]);
+const fields = (names: string[]) => z.strictObject(Object.fromEntries(names.map(n => [n, V.optional()])));
+const ANY: readonly Role[] = ['owner', 'player', 'system', 'model'];
+const HAND: readonly Role[] = ['owner', 'player', 'system'];
+const Time = z.string();
+type Body = (w: import('./core.ts').Work, op: any) => unknown;
+const cmd = (summary: string, names: string[], body: Body, permissions: readonly Role[] = ANY) =>
+    ({ summary, schema: 1, payload: fields(names), permissions: [...permissions], plan: (c: Ctx, p: Record<string, unknown>) => run(c, w => body(w, p)) });
+
+export const media: ModuleDef<State> = {
+    id: 'media', version: '1.0.0', engine: '^1.0.0',
+    summary: 'The creator\'s business: platforms with fees, holds and payouts; projects from idea to release; sales; the gallery of photos, videos and clips and every copy.',
+    requires: { actor: '^1.0.0', clock: '^2.0.0' },
+    optional: { scene: '^1.0.0', item: '^2.0.0', gear: '^1.0.0', resident: '^1.0.0', money: '^1.1.0', text: '^1.0.0', consent: '^1.0.0' },
+    state: State, initial: INITIAL,
+    commands: {
+        'media.outlet': cmd('A platform or channel: name, registered, handle, feePct (0–100), holdHours (how long a sale is held), settleHour (0–23: paid out daily then; else as each sale clears), minPayoutCents, payoutAccount, priceCents (a video\'s price), detail, metrics, suggested (prices that are only the platform\'s suggestion: price, sub). By the campaign or by hand.',
+            ['name', 'registered', 'handle', 'feePct', 'holdHours', 'settleHour', 'minPayoutCents', 'payoutAccount', 'priceCents', 'detail', 'metrics', 'suggested'], PRODUCTION['outlet.add'], HAND),
+        'media.outletUpdate': cmd('Change a platform: registered, handle, priceCents, subPriceCents; by hand or the campaign also feePct, holdHours, settleHour ("": none), minPayoutCents, payoutAccount, suggested.',
+            ['outlet', 'suggested', 'registered', 'handle', 'priceCents', 'subPriceCents', 'feePct', 'holdHours', 'settleHour', 'minPayoutCents', 'payoutAccount'], PRODUCTION['outlet.set']),
+        'media.metric': cmd('A number a platform shows (followers, views…): value, or delta. Only on a registered platform.', ['outlet', 'key', 'value', 'delta'], PRODUCTION['outlet.metric']),
+        'media.payout': cmd('Cash out what has cleared (held sales stay held) to the payout account.', ['outlet'], PRODUCTION['outlet.payout']),
+        'media.project': cmd('A project (a video, a photo set): title, stage (idea if not said), kind, participants, deal (an agreement), notes, script.', ['title', 'stage', 'kind', 'participants', 'deal', 'notes', 'script'], PRODUCTION['project.add']),
+        'media.projectUpdate': cmd('Change a project: title, priceCents, notes, script, access (ppv, subscribers, free), kind, deal, participants, stage.', ['project', 'title', 'priceCents', 'notes', 'script', 'access', 'kind', 'deal', 'participants', 'stage'], PRODUCTION['project.set']),
+        'media.record': cmd('Start (on: true) or stop recording a project; starting one that does not exist adds it. Stopping logs a take and the footage on the camera that shot it.', ['on', 'project', 'title', 'kind'], PRODUCTION['project.record']),
+        'media.asset': cmd('A file or note on a project: kind, label, detail.', ['project', 'kind', 'label', 'detail'], PRODUCTION['project.asset']),
+        'media.release': cmd('Post a project on a platform: access (ppv, subscribers, free), priceCents, handle, title. Posting registers the account.', ['project', 'outlet', 'access', 'priceCents', 'handle', 'title'], PRODUCTION['project.release']),
+        'media.sale': cmd('Sales of a released project, or on a platform: count, priceCents, memo; held for the platform\'s hold time, less its fee.', ['project', 'outlet', 'count', 'priceCents', 'memo'], PRODUCTION['sale.record']),
+        'media.add': cmd('A photo, video or clip is taken: kind, title, by, shows, purpose (private, channel, other), project, on (a device or words), holder, minutes, detail.', ['kind', 'title', 'by', 'shows', 'purpose', 'project', 'on', 'holder', 'minutes', 'detail'], GALLERY['media.add']),
+        'media.update': cmd('Change a photo or video: title, purpose, by, shows, detail.', ['media', 'purpose', 'title', 'by', 'shows', 'detail'], GALLERY['media.set']),
+        'media.copy': cmd('Copied (or moved: move, with from) to another device or place; holder.', ['media', 'to', 'holder', 'from', 'move'], GALLERY['media.copy']),
+        'media.send': cmd('Sent to someone (via text, email, airdrop, message, cable, hand, cloud; text if not said) with a caption; by text it also shows in their texts.', ['media', 'to', 'via', 'from', 'caption'], GALLERY['media.send']),
+        'media.upload': cmd('Uploaded to a site, a cloud folder or a server (public). Posting for sale is media.release.', ['media', 'to', 'public'], GALLERY['media.upload']),
+        'media.delete': cmd('A copy deleted (from), or every copy (all).', ['media', 'all', 'from'], GALLERY['media.delete']),
+        'media.pass': {
+            summary: 'Time passes: held sales clear and are paid out (the engine, when the clock moves).', schema: 1, payload: z.strictObject({ from: Time, to: Time }), permissions: ['system'],
+            plan: (c: Ctx, p: { from: string; to: string }) => run(c, w => settleOutlets(w, p.from, p.to)),
+        },
+    },
+    events: { 'media.changed': { summary: 'Outlets, projects or the gallery changed (by record).', data: z.record(z.string(), z.unknown()), reduce: (s, d: Record<string, unknown>) => applyPatch(s, d) } },
+    selectors: {
+        state: s => s, outlets: s => Object.values(s.outlets), projects: s => Object.values(s.projects), media: s => Object.values(s.media),
+        busy: s => Object.values(s.outlets).some(o => o.receipts.some(r => !r.paid)),
+    },
+    hooks: [
+        { on: 'clock.advanced', summary: 'Held sales clear as time passes.', react: (c, d: { minutes: number }) => { if (d.minutes <= 0 || !c.read.select<boolean>('media', 'busy')) return []; const to = c.read.select<string>('clock', 'at'); return [op('media.pass', { from: addMinutes(to, -d.minutes), to })]; } },
+        { on: 'clock.set', summary: 'Held sales clear as time passes.', react: (c, d: { minute: number; from: number }) => (d.minute > d.from && c.read.select<boolean>('media', 'busy') ? [op('media.pass', { from: addMinutes(c.read.select<string>('clock', 'start'), d.from), to: c.read.select<string>('clock', 'at') })] : []) },
+    ],
+    invariants: s => [
+        ...Object.entries(s.outlets).filter(([k, o]) => k !== o.id).map(([k]) => `outlet ${k} is filed under the wrong id`),
+        ...Object.values(s.projects).filter(p => p.release && !s.outlets[p.release.outlet]).map(p => `project ${p.id} is released on a missing outlet`),
+        ...Object.values(s.media).filter(m => m.project && !s.projects[m.project]).map(m => `media ${m.id} belongs to a missing project`),
+    ],
+    modelView: s => ({ outlets: Object.values(s.outlets).map(o => ({ id: o.id, name: o.name, registered: o.registered })), projects: Object.values(s.projects).map(p => ({ id: p.id, title: p.title, stage: p.stage })) }), modelFields: ['outlets', 'projects'],
+    examples: [
+        { name: 'a fan site', ops: [op('media.outlet', { name: 'Fansite', feePct: 20, holdHours: 24 })], expect: 'ok' },
+        { name: 'platforms come from the campaign', role: 'model', ops: [op('media.outlet', { name: 'Fansite' })], expect: 'forbidden' },
+        { name: 'a video idea', role: 'model', ops: [op('media.project', { title: 'Beach day' })], expect: 'ok' },
+        { name: 'posted at $12', setup: [op('media.outlet', { name: 'Fansite' }), op('media.project', { title: 'Beach day' })], ops: [op('media.release', { project: 'Beach day', outlet: 'Fansite', priceCents: 1200 })], expect: 'ok' },
+        { name: 'a photo on Sam\'s phone', setup: [op('actor.create', { name: 'Sam' })], ops: [op('media.add', { kind: 'photo', title: 'Sunset', by: 'Sam' })], expect: 'ok' },
+        { name: 'no such photo', ops: [op('media.delete', { media: 'Sunset', all: true })], expect: 'not_found' },
+        { name: 'Fansite registered', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.outletUpdate', { outlet: 'Fansite', registered: true, handle: '@robin' })], expect: 'ok' },
+        { name: '120 followers', setup: [op('media.outlet', { name: 'Fansite', registered: true })], ops: [op('media.metric', { outlet: 'Fansite', key: 'followers', value: 120 })], expect: 'ok' },
+        { name: 'nothing has cleared', setup: [op('media.outlet', { name: 'Fansite' })], ops: [op('media.payout', { outlet: 'Fansite' })], expect: 'refused' },
+        { name: 'the script', setup: [op('media.project', { title: 'Beach day' })], ops: [op('media.projectUpdate', { project: 'Beach day', script: 'a walk, a swim' })], expect: 'ok' },
+        { name: 'rolling', setup: [op('media.project', { title: 'Beach day' })], ops: [op('media.record', { project: 'Beach day', on: true })], expect: 'ok' },
+        { name: 'the edit', setup: [op('media.project', { title: 'Beach day' })], ops: [op('media.asset', { project: 'Beach day', kind: 'edit', label: 'Rough cut' })], expect: 'ok' },
+        { name: 'three sold', setup: [op('media.outlet', { name: 'Fansite', priceCents: 900 })], ops: [op('media.sale', { outlet: 'Fansite', count: 3 })], expect: 'ok' },
+        { name: 'renamed', setup: [op('actor.create', { name: 'Sam' }), op('media.add', { title: 'Sunset', by: 'Sam' })], ops: [op('media.update', { media: 'Sunset', title: 'Sunset at the pier' })], expect: 'ok' },
+        { name: 'onto a thumb drive', setup: [op('actor.create', { name: 'Sam' }), op('media.add', { title: 'Sunset', by: 'Sam' })], ops: [op('media.copy', { media: 'Sunset', to: 'a thumb drive' })], expect: 'ok' },
+        { name: 'nobody sends to themselves', setup: [op('actor.create', { name: 'Sam' }), op('media.add', { title: 'Sunset', by: 'Sam' })], ops: [op('media.send', { media: 'Sunset', to: 'Sam', via: 'airdrop' })], expect: 'refused' },
+        { name: 'to the cloud', setup: [op('actor.create', { name: 'Sam' }), op('media.add', { title: 'Sunset', by: 'Sam' })], ops: [op('media.upload', { media: 'Sunset', to: 'Cloud folder' })], expect: 'ok' },
+        { name: 'only the engine passes time', ops: [op('media.pass', { from: '2026-01-01T09:00:00', to: '2026-01-01T10:00:00' })], expect: 'forbidden' },
+    ],
+};

@@ -47,3 +47,6 @@ must be owned (built, or recorded as dropped with a reason) before the P06.5 gat
 | Short closures (a renovation) that close a place with hours for a while; read by openStatus | src/state/citylife.js closedNow | hours 1.1.0 with city 1.1.0 (P07) | open |
 | The encounter roll after each turn (encounter.pass) and the stranger's lines in the prompt (who she is drawn to by now, interests, limits) | src/state/history.js, src/state/encounters.js encounterLines | turn pipeline (P07) | open |
 | What a viewer sees on a floor plan (planView: dark rooms, who is visible, doors, spots, last-known markers) and its drawing | src/state/floorplan.js planView, planSvg, planText | client (P11) | open |
+| A take that ends logs what the cameras captured and puts the footage on each camera that shot it | src/state/production.js project.record, media.js captureNow | media, cameras (P06.4) | open |
+| A release starts the audience wave and the posting agent's automatic marketing; outlet autoPromote sites | src/state/production.js project.release, outlet.set; media.js startWave; marketing.js autoMarketing | media, audience and marketing (P06.4) | open |
+| A video or photo sent to the fan who ordered it delivers their custom | src/state/gallery.js media.send fanOrder | media, fans (P06.4) | open |

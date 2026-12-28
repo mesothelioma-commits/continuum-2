@@ -1,0 +1,1336 @@
+{
+  "family": "outlets",
+  "ops": [
+    "outlet.add",
+    "outlet.set",
+    "outlet.metric",
+    "outlet.payout",
+    "project.add",
+    "project.set",
+    "project.asset",
+    "project.record",
+    "project.release",
+    "sale.record"
+  ],
+  "scenarios": [
+    {
+      "name": "platforms, projects, sales and payouts",
+      "steps": [
+        {
+          "legacy": {
+            "op": "place.add",
+            "name": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "place.create",
+              "schema": 2,
+              "payload": {
+                "name": "Home"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Sam",
+            "location": "Home",
+            "player": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Sam"
+              }
+            },
+            {
+              "kind": "scene.player",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Sam",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "char.add",
+            "name": "Robin",
+            "location": "Home"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "actor.create",
+              "schema": 1,
+              "payload": {
+                "name": "Robin"
+              }
+            },
+            {
+              "kind": "place.move",
+              "schema": 1,
+              "payload": {
+                "actor": "Robin",
+                "to": "Home"
+              }
+            }
+          ],
+          "role": "owner"
+        },
+        {
+          "legacy": {
+            "op": "account.add",
+            "name": "Checking",
+            "owner": "Sam",
+            "cents": 0
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "money.account",
+              "schema": 1,
+              "payload": {
+                "name": "Checking",
+                "owner": "Sam",
+                "cents": 0
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Fansite",
+            "feePct": 20,
+            "holdHours": 48,
+            "payoutAccount": "Checking",
+            "priceCents": 1500,
+            "metrics": {
+              "followers": 10
+            },
+            "suggested": [
+              "price"
+            ],
+            "detail": "a fan site"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Fansite",
+                "feePct": 20,
+                "holdHours": 48,
+                "payoutAccount": "Checking",
+                "priceCents": 1500,
+                "metrics": {
+                  "followers": 10
+                },
+                "suggested": [
+                  "price"
+                ],
+                "detail": "a fan site"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Other"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Other"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "fansite"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "fansite"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Bad",
+            "feePct": 150
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Bad",
+                "feePct": 150
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Bad",
+            "payoutAccount": "Nowhere"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Bad",
+                "payoutAccount": "Nowhere"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Bad",
+            "suggested": [
+              "tip"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Bad",
+                "suggested": [
+                  "tip"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Clips",
+            "settleHour": 9,
+            "minPayoutCents": 5000,
+            "holdHours": 24,
+            "payoutAccount": "Checking",
+            "priceCents": 1000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Clips",
+                "settleHour": 9,
+                "minPayoutCents": 5000,
+                "holdHours": 24,
+                "payoutAccount": "Checking",
+                "priceCents": 1000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.add",
+            "name": "Tips jar",
+            "priceCents": 2000
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outlet",
+              "schema": 1,
+              "payload": {
+                "name": "Tips jar",
+                "priceCents": 2000
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Fansite",
+            "priceCents": 1200,
+            "handle": "@sam"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "priceCents": 1200,
+                "handle": "@sam"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Fansite",
+            "feePct": 5
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "feePct": 5
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Fansite",
+            "suggested": false
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "suggested": false
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Fansite",
+            "registered": true
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "registered": true
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Fansite",
+            "settleHour": ""
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "settleHour": ""
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused",
+          "differs": "v1 takes null for no settle hour and refuses \"\"; v2 takes \"\" (an explicit null is refused everywhere)",
+          "v2expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Fansite",
+            "subPriceCents": 999
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "subPriceCents": 999
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Nowhere",
+            "handle": "x"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Nowhere",
+                "handle": "x"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.metric",
+            "outlet": "Fansite",
+            "key": "Followers",
+            "delta": 5
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.metric",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "key": "Followers",
+                "delta": 5
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outlet.metric",
+            "outlet": "Fansite",
+            "key": "likes",
+            "value": 40
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.metric",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "key": "likes",
+                "value": 40
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.metric",
+            "outlet": "Fansite",
+            "key": "Bad Name!",
+            "value": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.metric",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "key": "Bad Name!",
+                "value": 1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.metric",
+            "outlet": "Clips",
+            "key": "views",
+            "value": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.metric",
+              "schema": 1,
+              "payload": {
+                "outlet": "Clips",
+                "key": "views",
+                "value": 1
+              }
+            }
+          ],
+          "role": "model",
+          "note": "not registered",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Beach Day",
+            "participants": [
+              "Sam",
+              "Robin"
+            ],
+            "notes": "golden hour"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Beach Day",
+                "participants": [
+                  "Sam",
+                  "Robin"
+                ],
+                "notes": "golden hour"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "beach day"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "beach day"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Beach day take 2"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Beach day take 2"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "the same project, named another way",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Late",
+            "stage": "released"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Late",
+                "stage": "released"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Late",
+            "participants": [
+              "Nobody"
+            ]
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Late",
+                "participants": [
+                  "Nobody"
+                ]
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.add",
+            "title": "Late",
+            "deal": "Nope"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.project",
+              "schema": 1,
+              "payload": {
+                "title": "Late",
+                "deal": "Nope"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.set",
+            "project": "Beach Day",
+            "priceCents": 900,
+            "access": "ppv",
+            "script": "a walk, a swim",
+            "stage": "editing"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.projectUpdate",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "priceCents": 900,
+                "access": "ppv",
+                "script": "a walk, a swim",
+                "stage": "editing"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.set",
+            "project": "Beach Day",
+            "access": "bogus"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.projectUpdate",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "access": "bogus"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.set",
+            "project": "Beach Day",
+            "stage": "recording"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.projectUpdate",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "stage": "recording"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.set",
+            "project": "Beach Day",
+            "stage": "released"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.projectUpdate",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "stage": "released"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.asset",
+            "project": "Beach Day",
+            "kind": "edit",
+            "label": "Rough cut"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.asset",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "kind": "edit",
+                "label": "Rough cut"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.asset",
+            "project": "Beach Day",
+            "kind": "edit"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.asset",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "kind": "edit"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.record",
+            "project": "Beach Day",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.record",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.record",
+            "project": "Beach Day",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.record",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 30
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 30
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "project.record",
+            "project": "Beach Day"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.record",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a take, and the footage on the camera",
+          "expect": "ok",
+          "observe": [
+            "projects",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.record",
+            "project": "Beach Day"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.record",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.record",
+            "project": "night-swim",
+            "on": true
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.record",
+              "schema": 1,
+              "payload": {
+                "project": "night-swim",
+                "on": true
+              }
+            }
+          ],
+          "role": "model",
+          "note": "a project that did not exist yet",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Night Swim",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Night Swim",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "still recording",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Beach Day",
+            "outlet": "Clips",
+            "handle": "@clips"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "outlet": "Clips",
+                "handle": "@clips"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "posting registers the account",
+          "expect": "ok",
+          "observe": [
+            "projects",
+            "outlets",
+            "gallery"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "project.release",
+            "project": "Beach Day",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.release",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.set",
+            "project": "Beach Day",
+            "title": "Another"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.projectUpdate",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "title": "Another"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.set",
+            "project": "Beach Day",
+            "access": "subscribers"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.projectUpdate",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "access": "subscribers"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "project.set",
+            "project": "Beach Day",
+            "title": "Beach Day!",
+            "priceCents": 1100
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.projectUpdate",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day",
+                "title": "Beach Day!",
+                "priceCents": 1100
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok",
+          "observe": [
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sale.record",
+            "project": "Beach Day!",
+            "count": 3
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sale",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day!",
+                "count": 3
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "projects"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sale.record",
+            "outlet": "Fansite",
+            "count": 2,
+            "priceCents": 500,
+            "memo": "tips"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sale",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "count": 2,
+                "priceCents": 500,
+                "memo": "tips"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "sale.record",
+            "project": "Night Swim"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sale",
+              "schema": 1,
+              "payload": {
+                "project": "Night Swim"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sale.record",
+            "outlet": "Fansite",
+            "priceCents": 0
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sale",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite",
+                "priceCents": 0
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "sale.record",
+            "outlet": "Tips jar",
+            "count": 1
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sale",
+              "schema": 1,
+              "payload": {
+                "outlet": "Tips jar",
+                "count": 1
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.payout",
+            "outlet": "Fansite"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.payout",
+              "schema": 1,
+              "payload": {
+                "outlet": "Fansite"
+              }
+            }
+          ],
+          "role": "model",
+          "note": "nothing has cleared",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "clock.advance",
+            "minutes": 2940
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.advance",
+              "schema": 1,
+              "payload": {
+                "minutes": 2940
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "Fansite pays as each sale clears; Clips at 9 AM from $50",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "sale.record",
+            "project": "Beach Day!",
+            "count": 2
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.sale",
+              "schema": 1,
+              "payload": {
+                "project": "Beach Day!",
+                "count": 2
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "clock.set",
+            "at": "2026-01-06T10:00:00"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "clock.set",
+              "schema": 1,
+              "payload": {
+                "at": "2026-01-06T10:00:00"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "$55 cleared on Clips: paid at 9 AM",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        },
+        {
+          "legacy": {
+            "op": "outlet.payout",
+            "outlet": "Tips jar"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.payout",
+              "schema": 1,
+              "payload": {
+                "outlet": "Tips jar"
+              }
+            }
+          ],
+          "role": "owner",
+          "note": "no payout account",
+          "expect": "refused"
+        },
+        {
+          "legacy": {
+            "op": "outlet.set",
+            "outlet": "Tips jar",
+            "payoutAccount": "Checking"
+          },
+          "src": "user",
+          "v2": [
+            {
+              "kind": "media.outletUpdate",
+              "schema": 1,
+              "payload": {
+                "outlet": "Tips jar",
+                "payoutAccount": "Checking"
+              }
+            }
+          ],
+          "role": "owner",
+          "expect": "ok"
+        },
+        {
+          "legacy": {
+            "op": "outlet.payout",
+            "outlet": "Tips jar"
+          },
+          "src": "model",
+          "v2": [
+            {
+              "kind": "media.payout",
+              "schema": 1,
+              "payload": {
+                "outlet": "Tips jar"
+              }
+            }
+          ],
+          "role": "model",
+          "expect": "ok",
+          "observe": [
+            "outlets",
+            "accounts"
+          ]
+        }
+      ]
+    }
+  ]
+}

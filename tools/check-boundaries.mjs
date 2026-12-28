@@ -29,13 +29,20 @@ for (const f of ['packages/core/src', 'packages/modules/src'].flatMap(d => files
 }
 
 // 3. A module never imports another module's file: it reads other modules only through the engine (Reader), and only
-//    those it declares. shared.ts, space.ts and the catalog files (index.ts, reference.ts) are not modules.
+//    those it declares. shared.ts, space.ts and the catalog files (index.ts, reference.ts) are not modules. A module may
+//    also be a folder (packages/modules/src/media/): its files import each other, and from the folder above only the
+//    shared helpers.
 const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'when.ts', 'words.ts', 'willing.ts', 'anatomy.ts', 'index.ts', 'reference.ts']);
-for (const f of files(join(ROOT, 'packages/modules/src'))) {
+const SRC = join(ROOT, 'packages/modules/src');
+for (const f of files(SRC)) {
     const name = f.split(/[\\/]/).pop();
-    if (NOT_MODULES.has(name)) continue;
-    for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"]\.\/([\w-]+)\.ts['"]/g)) {
-        if (!NOT_MODULES.has(`${m[1]}.ts`)) problems.push(`cross-module import: ${rel(f)} imports ./${m[1]}.ts`);
+    const inFolder = rel(f).split('/').length > 4;
+    if (NOT_MODULES.has(name) && !inFolder) continue;
+    for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"](\.\.?)\/([\w-]+(?:\/[\w-]+)*)\.ts['"]/g)) {
+        const [, up, path] = m;
+        const ok = inFolder ? (up === '.' && !path.includes('/')) || (up === '..' && NOT_MODULES.has(`${path}.ts`) && path !== 'index' && path !== 'reference')
+            : up === '.' && (NOT_MODULES.has(`${path}.ts`) || (name === 'index.ts' && /^[\w-]+\/index$/.test(path)));
+        if (!ok) problems.push(`cross-module import: ${rel(f)} imports ${up}/${path}.ts`);
     }
 }
 

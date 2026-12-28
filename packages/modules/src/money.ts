@@ -502,3 +502,24 @@ export const money: ModuleDef<State> = {
         { name: 'only the engine runs time', ops: [op('money.pass', { from: '2026-01-01T09:00:00', to: '2026-02-01T09:00:00' })], expect: 'forbidden' },
     ],
 };
+
+/** 1.1.0: money a business or a platform pays in, at the moment it lands, shared out at once by an income split. */
+export const money110: ModuleDef<State> = {
+    ...money, version: '1.1.0',
+    commands: {
+        ...money.commands,
+        'money.credit': {
+            summary: 'Money that lands in an account at a moment (now if not given), such as a platform\'s payout, shared out at once by the account\'s income split (the engine and other modules).',
+            schema: 1, payload: z.strictObject({ account: z.string().min(1), cents: z.number().int().min(1).max(1e11), memo: Text(200), at: Time.optional() }), permissions: ['system'],
+            plan: (c: Ctx, p: { account: string; cents: number; memo: string; at?: string }) => {
+                if (!c.state.accounts[p.account]) return no('payload.account', `Unknown account "${p.account}"`, 'not_found');
+                const b = new Book(c.state, p.at ?? nowOf(c.read));
+                b.move(p.account, p.cents, p.memo);
+                runSplit(b, p.account);
+                return emit('money.paid', b);
+            },
+        },
+    },
+    examples: [...money.examples, { name: 'only the engine credits', ops: [op('money.credit', { account: 'x1', cents: 100, memo: 'x' })], expect: 'forbidden' }],
+    migration: { summary: 'Up from 1.0.0: the same accounts; money.credit is new. Down: the same.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+};

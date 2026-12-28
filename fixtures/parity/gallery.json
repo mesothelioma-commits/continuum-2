@@ -1,0 +1,2039 @@
+{
+  "family": "gallery",
+  "source": "67383a69bcd762fcce3e435f8f2b3c081781d5ff",
+  "scenarios": "f2827c2dcee08b4b",
+  "recorded": [
+    {
+      "name": "photos, videos and every copy",
+      "steps": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "kind must be one of: photo, video, audio"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say what it is (title)"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "purpose must be one of: private, channel, other"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown project \"Nope\""
+        },
+        {
+          "ok": false,
+          "code": "duplicate",
+          "reason": "That is already recorded"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "purpose must be one of: private, channel, other"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Title cannot be empty"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "There is already a copy on Laptop"
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Say where it moves from"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No copy of \"Sunset\" on Thumb drive"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-3",
+                    "item": null,
+                    "where": "Robin's tablet",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  },
+                  {
+                    "id": "copy-4",
+                    "item": "Thumb drive",
+                    "where": "Thumb drive",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "via": "moved"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's tablet"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Moved from Robin's laptop to Thumb drive (shared)"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-3",
+                    "item": null,
+                    "where": "Robin's tablet",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  },
+                  {
+                    "id": "copy-4",
+                    "item": "Thumb drive",
+                    "where": "Thumb drive",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "via": "moved"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Robin's phone",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "text",
+                    "from": "Sam"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's tablet"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Moved from Robin's laptop to Thumb drive (shared)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Robin (text)"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  }
+                ]
+              }
+            ],
+            "texts": [
+              {
+                "from": "Sam",
+                "to": "Robin",
+                "text": "[Photo: Sunset] look!",
+                "at": "2026-01-01T09:00:00",
+                "read": false
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "That was already sent"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nobody sends a copy to themselves"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-3",
+                    "item": null,
+                    "where": "Robin's tablet",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  },
+                  {
+                    "id": "copy-4",
+                    "item": "Thumb drive",
+                    "where": "Thumb drive",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "via": "moved"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Robin's phone",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "text",
+                    "from": "Sam"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's tablet"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Moved from Robin's laptop to Thumb drive (shared)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Robin (text)"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "airdrop",
+                    "from": "Nina Hale"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Nina to Sam (airdrop)"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "Nina Hale has no copy of \"Dance\" to send"
+        },
+        {
+          "ok": false,
+          "code": "invalid",
+          "reason": "via must be one of: text, email, airdrop, message, cable, hand, cloud"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-3",
+                    "item": null,
+                    "where": "Robin's tablet",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  },
+                  {
+                    "id": "copy-4",
+                    "item": "Thumb drive",
+                    "where": "Thumb drive",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "via": "moved"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Robin's phone",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "text",
+                    "from": "Sam"
+                  },
+                  {
+                    "id": "copy-5",
+                    "item": null,
+                    "where": "Ola's email",
+                    "holder": "Ola",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "email",
+                    "from": "Sam"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's tablet"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Moved from Robin's laptop to Thumb drive (shared)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Robin (text)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Ola (email)"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "airdrop",
+                    "from": "Nina Hale"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Nina to Sam (airdrop)"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Cloud",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "online": true,
+                    "public": true,
+                    "via": "uploaded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Uploaded to Cloud (online), public"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-3",
+                    "item": null,
+                    "where": "Robin's tablet",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  },
+                  {
+                    "id": "copy-4",
+                    "item": "Thumb drive",
+                    "where": "Thumb drive",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "via": "moved"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Robin's phone",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "text",
+                    "from": "Sam"
+                  },
+                  {
+                    "id": "copy-5",
+                    "item": null,
+                    "where": "Ola's email",
+                    "holder": "Ola",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "email",
+                    "from": "Sam"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's tablet"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Moved from Robin's laptop to Thumb drive (shared)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Robin (text)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Ola (email)"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "airdrop",
+                    "from": "Nina Hale"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Nina to Sam (airdrop)"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "There is already a copy on Cloud"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Cloud",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "online": true,
+                    "public": true,
+                    "via": "uploaded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Uploaded to Cloud (online), public"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-3",
+                    "item": null,
+                    "where": "Robin's tablet",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "copied"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Robin's phone",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "text",
+                    "from": "Sam"
+                  },
+                  {
+                    "id": "copy-5",
+                    "item": null,
+                    "where": "Ola's email",
+                    "holder": "Ola",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "email",
+                    "from": "Sam"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's tablet"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Moved from Robin's laptop to Thumb drive (shared)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Robin (text)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Ola (email)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Deleted from Thumb drive (shared)"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "airdrop",
+                    "from": "Nina Hale"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Nina to Sam (airdrop)"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No copy of \"Sunset\" on Thumb drive"
+        },
+        {
+          "ok": true,
+          "seen": {
+            "gallery": [
+              {
+                "kind": "video",
+                "title": "Dance",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam",
+                  "Robin"
+                ],
+                "shows": [
+                  "Robin"
+                ],
+                "purpose": "channel",
+                "project": null,
+                "minutes": 3,
+                "detail": "in the kitchen",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Laptop",
+                    "where": "Laptop",
+                    "holder": "Robin",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": null,
+                    "where": "Cloud",
+                    "holder": null,
+                    "at": "2026-01-01T09:00:00",
+                    "online": true,
+                    "public": true,
+                    "via": "uploaded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Uploaded to Cloud (online), public"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Selfie at home",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [
+                  "Robin",
+                  "Nina Hale"
+                ],
+                "purpose": "other",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  }
+                ]
+              },
+              {
+                "kind": "photo",
+                "title": "Sunset",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Sam"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Taken on Sam's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's laptop"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Copied to Robin's tablet"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Moved from Robin's laptop to Thumb drive (shared)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Robin (text)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Sam to Ola (email)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Deleted from Thumb drive (shared)"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Every copy deleted"
+                  }
+                ]
+              },
+              {
+                "kind": "audio",
+                "title": "Voice note",
+                "at": "2026-01-01T09:00:00",
+                "by": [
+                  "Nina Hale"
+                ],
+                "shows": [],
+                "purpose": "private",
+                "project": null,
+                "minutes": null,
+                "detail": "",
+                "copies": [
+                  {
+                    "id": "copy",
+                    "item": null,
+                    "where": "Nina Hale's phone",
+                    "holder": "Nina Hale",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "recorded"
+                  },
+                  {
+                    "id": "copy-2",
+                    "item": "Phone",
+                    "where": "Phone",
+                    "holder": "Sam",
+                    "at": "2026-01-01T09:00:00",
+                    "via": "airdrop",
+                    "from": "Nina Hale"
+                  }
+                ],
+                "log": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Recorded on Nina Hale's phone"
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "text": "Sent by Nina to Sam (airdrop)"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "No copies left"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Sunset\" has no copy left to copy from"
+        },
+        {
+          "ok": false,
+          "code": "conflict",
+          "reason": "\"Sunset\" has no copy left to upload"
+        },
+        {
+          "ok": false,
+          "code": "unknown",
+          "reason": "Unknown photo or video \"Nope\""
+        }
+      ]
+    }
+  ]
+}
