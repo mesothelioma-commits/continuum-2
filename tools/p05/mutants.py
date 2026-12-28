@@ -19,6 +19,10 @@ SHARED = 'packages/modules/src/shared.ts'
 MODS = 'packages/modules/src/index.ts'
 MONEY = 'packages/modules/src/money.ts'
 GEAR = 'packages/modules/src/gear.ts'
+BUSINESS = 'packages/modules/src/business.ts'
+ITEM2 = 'packages/modules/src/item200.ts'
+STORY = 'packages/modules/src/story.ts'
+REFS = 'packages/modules/src/media/referrals.ts'
 
 MUTANTS = [
     ('a module may write another module\'s state', CORE, "if (moduleOf(ev.type) !== id || !a.def.events[ev.type])", "if (!rt.active.get(moduleOf(ev.type))?.def.events[ev.type])"),
@@ -47,6 +51,10 @@ MUTANTS = [
     # P06.3: the economy gate (packages/modules/test/economy.test.ts).
     ('pay day moves money without a ledger line', MONEY, "this.account(id).cents += cents; this.lines.push({ at, account: id, cents, memo }); }", "this.account(id).cents += cents; if (!memo.startsWith('Payday')) this.lines.push({ at, account: id, cents, memo }); }"),
     ('gear outlives its item', GEAR, "react: (c, d: { id: string }) => (c.read.select<Fit | null>('gear', 'of', d.id) ? [op('gear.drop', { item: d.id })] : []) }", "react: () => [] }"),
+    ('a referral perk unlocks without the text to its client', BUSINESS, "if (client && c.read.has('text')) proposals.push(", "if (false) proposals.push("),
+    ('a put-away cup is set down', ITEM2, "|| it.holder?.kind !== 'carried' || it.pocketed || !PUT_DOWN.test(it.name)", "|| it.holder?.kind !== 'carried' || !PUT_DOWN.test(it.name)"),
+    ('a mission is dropped for age', STORY, "t.status === 'open' && !['mission', 'goal'].includes(t.kind) &&", "t.status === 'open' &&"),
+    ('a release tag counts views from before it', REFS, "views0: item ? 0 : (project!.views ?? 0)", "views0: 0"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']
