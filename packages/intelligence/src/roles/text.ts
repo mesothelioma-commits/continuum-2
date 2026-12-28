@@ -54,6 +54,14 @@ export const numbersIn = (t: string): string[] => (plain(t).match(/\d+(?:[.,:]\d
 /** Words that begin with a capital inside a sentence: names, mostly. */
 export const namesIn = (t: string): string[] => [...plain(t).matchAll(/(?<![.!?…"'*]\s*|^\s*|\n\s*)\b\p{Lu}[\p{L}'-]+/gu)].map(m => m[0].replace(/'s$/, ''));
 
+const OPENERS = new Set(('the a an this that these those it he she they we you i his her their its our my your who what when where why how which there here now then '
+    + 'after before while until since because although though during between once as if but and or so with without from to by of for in on at over under above below inside outside '
+    + 'one two three both each all some someone somebody something no nobody nothing not never neither everyone everything any another other only just even still yet soon again '
+    + 'instead meanwhile eventually finally later today tomorrow yesterday maybe perhaps').split(' '));
+/** Names in a text, one that opens a sentence among them unless the word is an everyday one there. */
+export const properNames = (t: string): string[] =>
+    [...namesIn(t), ...sentences(t).flatMap(s => { const w = /^["'*_(]*(\p{Lu}[\p{L}'-]+)/u.exec(plain(s.text))?.[1]?.replace(/'s$/, ''); return w && !OPENERS.has(w.toLowerCase()) ? [w] : []; })];
+
 /** The end of a text, within so many tokens: what happened last matters most. */
 export function tail(text: string, tokens: number): string {
     if (estimateTokens(text) <= tokens) return text;

@@ -34,6 +34,9 @@ const peopleOf = (scene: Scene): Known[] => Object.entries(scene.frame.names).ma
 export function stateText(cat: Catalog, scene: Scene): string {
     const lines = scene.sections.flatMap(s => s.lines.map(l => l.text));
     const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).map(([m, v]) => [m, JSON.stringify(v)] as const).filter(([, v]) => v !== '{}' && v !== 'null');
+    const sub = scene.state.world['substance'] as { config?: { supply?: boolean }; defs?: Record<string, { stashes?: Record<string, { id: string; name: string }> }> } | undefined;
+    const stashes = sub?.config?.supply ? Object.values(sub.defs ?? {}).flatMap(d => Object.values(d.stashes ?? {}).map(x => `${x.id} (${x.name})`)) : [];
+    if (stashes.length) views.push(['kinds of stash', stashes.join('; ')]);
     // The lines stand last: a state too long for the room keeps its end.
     return `${views.map(([m, v]) => `${m}: ${v}`).join('\n')}\n${lines.map(l => `- ${l}`).join('\n')}`;
 }

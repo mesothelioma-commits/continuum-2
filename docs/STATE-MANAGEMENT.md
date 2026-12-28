@@ -54,4 +54,6 @@ The first slice of this design is in code. What exists, and what is still to com
 
 - **Turns that change the world (P08.3).** `turn.committed` carries the operations and events its text caused, or `tracked: false` when it was not read. `event.corrected` may replace what a turn changed (with `revision`, the exact text it was read from); the turn's lines stay. A correction is planned on the state just before that event as it stands now (`before`), with every later correction, undo and edit of what came before it. A send accepts a head that is behind only by the engine's own work (events marked `work` or corrections with a `revision`), so reading a reply never makes the player's next message stale; anything a person did still does.
 
+- **Background results (P08.4).** A `module` event written by the engine's own work carries `work`, the kind of work. It is planned at the head it is written to, by the engine's own principal and the job's key, so a piece of work commits once whatever happens to its worker. A fork gets none of its parent's unfinished work.
+
 Not yet built: staged adjudication, previews of downstream changes beyond one batch, dependent-job holds, multi-world claims and publications (later phases).

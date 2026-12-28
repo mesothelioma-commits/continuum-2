@@ -63,6 +63,7 @@ import { op } from './shared.ts';
 export { resident, trait, goal, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
 export * as when from './when.ts';
 export * as space from './space.ts';
+export { autopilotPlan, autopilotScene, billsDue, crewNote, type Choice, type QueueItem } from './media/plan.ts';
 export { askOf, clockText, dateText, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
 

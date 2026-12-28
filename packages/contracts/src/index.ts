@@ -192,5 +192,6 @@ export const AiSettingsBody = z.strictObject({
 /** `unread`: replies whose changes are still to be read. */
 export const AiView = z.object({ settings: AiSettingsBody, unread: z.number().int(), head: Head });
 export type AiView = z.infer<typeof AiView>;
+export type WorkView = { key: string; what: string; state: 'waiting' | 'running' | 'done' | 'failed' | 'unknown' | 'cancelled'; why: string | null; tries: number; due: string | null; updatedAt: string; account: boolean };
 /** A turn's account of itself: what the model was given and what was left out or kept back, each step, each edit. */
 export type TurnTrace = { key: string; createdAt: string; trace: unknown };

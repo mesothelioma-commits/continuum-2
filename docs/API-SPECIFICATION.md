@@ -70,7 +70,8 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/reviews | | What waits for a decision: changes held back, contradictions, replies that could not be read. The owner only (404 to others), as the next three |
 | POST /stories/{id}/reviews/{id}/preview | `expectedHead` | What applying it would do now, or 422 with why it still does not fit |
 | POST /stories/{id}/reviews/{id}/apply, dismiss | `commandId`, `expectedHead` | Applies the stored proposal whole, or closes it. A decision is made once; a retry gets the first answer |
-| GET /stories/{id}/traces/{key} | | A turn's account of itself (key: its attempt id): what each line of the prompt was given for, each step, correction and veto. Kept 30 days; the owner only |
+| GET /stories/{id}/traces/{key} | | A turn's account of itself (key: its attempt id) or a piece of work's (key: from the list of work): what each line of the prompt was given for, each step, correction and veto. Kept 30 days; the owner only |
+| GET /stories/{id}/work | | What the engine has been doing on the current branch: each piece of work, whether it is `waiting` (and until when), `running`, `done`, `failed` or `unknown`, why, how many tries, and whether it has an account under its `key`. The owner only |
 | GET /stories/{id}/ai, PUT /stories/{id}/ai | the settings | How the story's AI works (reading replies, checking, background work, reply length and so on) and how many replies are unread. Members read, the owner changes |
 | GET /stories/{id}/quality | | How the last replies have been written: length against the wish, questions at the end, repeated openings, the last ten against the last thirty; `trend` is null below ten |
 | GET /modules | | Every module version this build can run, and the base bundle |

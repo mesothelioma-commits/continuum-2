@@ -8,6 +8,7 @@ import type { Ports, ReviewRecord, TraceRecord } from './ports.ts';
 import { aiSettings, readKey } from './scene.ts';
 import { stateAt } from './state.ts';
 import { readTurns, toRead } from './tracking.ts';
+import type { WorkPayload } from './turns.ts';
 
 /** Which items still stand on a branch: the reply each came from is there, in the same words. */
 function standing(p: Ports, branchId: string): (r: ReviewRecord) => boolean {
@@ -82,6 +83,17 @@ export function dismissReview(ctx: Context, p: Ports, storyId: string, id: strin
 /** A turn's or a piece of work's account of itself. The story's owner only: it names what was kept from whom. */
 export function readTrace(ctx: Context, p: Ports, storyId: string, key: string): TraceRecord | null {
     return p.stories.role(storyId, ctx.accountId) === 'owner' ? p.direction.trace(storyId, key) : null;
+}
+
+export type WorkItem = Readonly<{ key: string; what: string; state: 'waiting' | 'running' | 'done' | 'failed' | 'unknown' | 'cancelled'; why: string | null; tries: number; due: string | null; updatedAt: string; account: boolean }>;
+/** What the engine has been doing on the current branch: each piece of work, how it stands and why. The owner only: a reason can quote the story. */
+export function readWork(ctx: Context, p: Ports, storyId: string): WorkItem[] | null {
+    if (p.stories.role(storyId, ctx.accountId) !== 'owner') return null;
+    const STATE = { queued: 'waiting', running: 'running', completed: 'done', failed: 'failed', unknown: 'unknown', cancelled: 'cancelled' } as const;
+    return p.jobs.recent(p.history.currentBranch(storyId).id, ['track', 'work'], 100).map(({ job, due, updatedAt }) => ({
+        key: job.workKey, what: job.kind === 'track' ? 'reading' : (job.payload as WorkPayload).work, state: STATE[job.state], why: job.reason, tries: job.attempts,
+        due: job.state === 'queued' ? due : null, updatedAt, account: p.direction.trace(storyId, job.workKey) !== null,
+    }));
 }
 
 export function readAi(ctx: Context, p: Ports, storyId: string): { settings: AiSettings; unread: number; head: string } | null {

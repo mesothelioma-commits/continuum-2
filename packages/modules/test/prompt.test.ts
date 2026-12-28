@@ -48,3 +48,16 @@ test('consent 1.1.0: a yes given while impaired waits for a sober one; nobody bu
     assert.equal(status(), 'agreed');
     assert.equal(w.try([op('consent.impair', { deal: 'x1', who: 'x2' })], 'model').ok, false, 'only the engine marks a yes');
 });
+
+test('a stranger\'s lines: who they have warmed to by now, what they like and their limits are the writer\'s to know', () => {
+    const w = flat().do(op('place.create', { name: 'Blue Bar', sort: 'bar' }, 2), op('place.move', { actor: 'Sam Reed', to: 'Blue Bar' }))
+        .do(op('encounter.config', { kinds: ['bar'], chance: 1, note: 'Keep it slow.', interestsPick: 1, limitsPick: 1, drawnTo: [{ who: 'Sam Reed', from: 0 }, { who: 'Robin Vale', from: 600 }], pool: { first: ['Mara'], last: ['Holt'], looks: ['tall'], reasons: ['out with a friend'], interests: ['old maps'], limits: ['no photos'] } }))
+        ;
+    assert.ok(w.try([op('encounter.pass', {})], 'system').ok);
+    const lines = w.lines('stranger'), of = (k: string) => lines.find(l => l.id.startsWith(`encounter-${k}`));
+    assert.match(of('drawn')!.text, /drawn to Sam by now/);
+    assert.match(of('likes')!.text, /old maps/);
+    assert.match(of('limits')!.text, /no photos/);
+    assert.equal(of('note')!.text, 'Keep it slow.');
+    for (const k of ['drawn', 'likes', 'limits', 'note']) assert.equal(of(k)!.for, 'narrator');
+});

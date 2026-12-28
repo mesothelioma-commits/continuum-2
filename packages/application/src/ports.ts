@@ -218,8 +218,10 @@ export interface Jobs {
     unknown(kinds: readonly string[]): JobRecord[];
     /** Is there one queued or running about this line? */
     pending(branchId: string, kind: string, occurrence: string): boolean;
-    /** An owner's decision on an unknown job: run it again, or record it as failed. */
-    resolve(workKey: string, decision: 'retry' | 'fail'): boolean;
+    /** What becomes of an unknown job: run again, or recorded as failed, by the owner unless `why` says otherwise. */
+    resolve(workKey: string, decision: 'retry' | 'fail', why?: string): boolean;
+    /** The branch's newest jobs of these kinds, newest first, each with when it is due and when it last changed. */
+    recent(branchId: string, kinds: readonly string[], limit: number): Array<{ job: JobRecord; due: string; updatedAt: string }>;
     derivations(branchId: string): Derivation[];
     /** Queues work outside a commit, from `due` on (now if not given). A known key is left as it is. */
     add(specs: readonly JobSpec[], branchId: string, now: string, due?: string): void;

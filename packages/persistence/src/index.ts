@@ -395,8 +395,9 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         get: workKey => jobOf(one('SELECT * FROM jobs WHERE work_key = ?', workKey)),
         derivations: branchId => all('SELECT * FROM derivations WHERE branch_id = ? ORDER BY of_seq, work_key', branchId)
             .map(r => ({ workKey: String(r['work_key']), kind: String(r['kind']), branchId: String(r['branch_id']), ofSeq: Number(r['of_seq']), text: String(r['text']), sourceRevision: r['source_revision'] === null ? null : String(r['source_revision']) })),
-        resolve: (workKey, decision) => tx(() => run(`UPDATE jobs SET state = ?, reason = ?, updated_at = ? WHERE work_key = ? AND state = 'unknown'`,
-            decision === 'retry' ? 'queued' : 'failed', decision === 'retry' ? 'retried by the owner' : 'marked failed by the owner', new Date().toISOString(), workKey).changes === 1),
+        recent: (branchId, kinds, limit) => (kinds.length ? all(`SELECT * FROM jobs WHERE branch_id = ? AND kind IN (${kinds.map(() => '?').join(',')}) ORDER BY updated_at DESC, created_at DESC, id LIMIT ?`, branchId, ...kinds, limit).map(r => ({ job: jobOf(r)!, due: String(r['due']), updatedAt: String(r['updated_at']) })) : []),
+        resolve: (workKey, decision, why) => tx(() => run(`UPDATE jobs SET state = ?, reason = ?, updated_at = ? WHERE work_key = ? AND state = 'unknown'`,
+            decision === 'retry' ? 'queued' : 'failed', why ?? (decision === 'retry' ? 'retried by the owner' : 'marked failed by the owner'), new Date().toISOString(), workKey).changes === 1),
     };
 
     // ---- the turn's reviews, accounts and settings (P08.3) ----

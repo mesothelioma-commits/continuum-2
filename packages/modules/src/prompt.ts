@@ -15,6 +15,7 @@ import { bandOf } from './bed.ts';
 import { skillBand } from './skill.ts';
 import { diffMinutes } from './when.ts';
 import { sigWords } from './words.ts';
+import { autopilotDid, bookedSoon, crewNote } from './media/plan.ts';
 
 export type Audience = 'all' | 'narrator' | readonly string[];
 export type PromptLine = Readonly<{ id: string; text: string; for: Audience }>;
@@ -357,6 +358,11 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
     }, ALL);
     function stranger(e: Any) {
         line(`encounter:${e.id}`, `${e.name}${e.age ? `, ${e.age}` : ''}: ${[e.look, e.style, e.manner, e.job, e.reason && `here because ${e.reason}`].filter(Boolean).join('; ')}. A stranger: they give their name if asked, and may leave.`);
+        // Whom they have warmed to by now, what they like and the campaign's own word on them: the writer's to know.
+        const def: Any = w['encounter'].defs[e.def], drawn = (def?.drawnTo ?? []).filter((d: Any) => diffMinutes(e.at, now) >= d.from).map((d: Any) => first(d.who));
+        if (drawn.length) line(`encounter-drawn:${e.id}`, `${e.name} is drawn to ${drawn.join(' and ')} by now. They can be turned down, and nothing about it is settled.`, 'narrator');
+        if (e.interests?.length) line(`encounter-likes:${e.id}`, `What ${e.name} is into (it shows only in how they act, or if it comes up): ${e.interests.join('; ')}.`, 'narrator');
+        if (def?.note) line(`encounter-note:${e.id}`, def.note, 'narrator');
         if (e.limits?.length) line(`encounter-limits:${e.id}`, `${e.name}'s limits: ${e.limits.join('; ')}.`, 'narrator');
     }
     section('money', 'Money and work', 2, () => {
@@ -414,6 +420,10 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             }
             for (const [site, s] of Object.entries(m.socials) as Any[]) if (!s.closed && mentioned(site, s.handle, 'post followers')) line(`social:${site}`, `${s.site}${s.handle ? ` (${s.handle})` : ''}: ${Math.round(s.followers).toLocaleString('en-US')} followers, ${s.posts} posts.`);
         });
+        // The fan page's own business: a rule for the narrator, not something everyone in the room knows.
+        section('booked', 'Booked on the fan page, coming up', 1, () => { for (const x of bookedSoon(m, f.now)) line(`booked:${x.id}`, x.text, 'narrator'); }, ALL);
+        section('crew', 'Fan page news someone may bring up', 2, () => { const x = crewNote(m, f.now, f.names, f.present); if (x) line('crew', x.text, 'narrator'); });
+        section('autopilot', 'Done on the fan page in the background (already handled; mention it only if it comes up)', 3, () => { for (const x of autopilotDid(m, f.now).slice(-8)) line(`autopilot:${x.at}:${x.text}`, `${clockText(x.at)}: ${x.text}.`, 'narrator'); });
         section('projects', 'Their videos', 2, () => {
             for (const p of projects.filter(x => x.stage !== 'archived' && !x.recording).slice(-8)) line(`project:${p.id}`, `"${p.title}" (${p.kind}): ${p.release ? `out on ${m.outlets[p.release.outlet]?.name} since ${dateText(p.release.at)}, ${p.sales} sold` : `${p.stage}, not posted anywhere`}.`);
             for (const g of (Object.values(m.media) as Any[]).slice(-6)) if (mentioned(g.title, 'photo picture video')) line(`media:${g.id}`, `${g.kind} "${g.title}", ${dateText(g.at)}${g.shows.length ? `, shows ${who(g.shows)}` : ''}${g.copies.length ? `; on ${g.copies.map((c: Any) => c.where).join(', ')}` : ''}.`, [...new Set([...g.by, ...g.shows, ...g.copies.map((c: Any) => c.holder).filter(Boolean)])] as string[]);

@@ -11,7 +11,7 @@ import { material } from './core.ts';
 import { secretsTold } from './evidence.ts';
 import { operationGuide, type GuideEntry } from './guide.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome, type Role } from './run.ts';
-import { contentWords, namesIn, numbersIn, quotes, tail } from './text.ts';
+import { contentWords, numbersIn, properNames, quotes, tail } from './text.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -108,7 +108,7 @@ const source = (i: BackInput) => `${i.scene.player}\n${i.reply}`;
 const inventions = (text: string, from: string): string | null => {
     const f = from.toLowerCase(), n = numbersIn(text).find(x => !numbersIn(from).includes(x));
     if (n) return `it brings in ${n}`;
-    const w = namesIn(`x ${text}`).find(x => !f.includes(x.toLowerCase()));
+    const w = properNames(text).find(x => !f.includes(x.toLowerCase()));
     return w ? `it brings in ${w}` : null;
 };
 
@@ -143,7 +143,7 @@ export const RELATE: Role<BackInput, z.infer<typeof RelateAnswer>, Value> = {
         const dropped: string[] = [], ops: Operation[] = [], used = new Map<string, string>();
         for (const c of a.changes) {
             const from = person(i.scene, c.from), to = person(i.scene, c.to), words = `${[from, to].sort().join('|')}|${c.quote}`;
-            const bad = !from || !to || from === to ? 'nobody by that name' : from === i.scene.frame.player ? 'the player\'s feelings are the player\'s' : !quotes(source(i), c.quote) ? 'its quote is not in the text'
+            const bad = !from || !to || from === to ? 'nobody by that name' : from === i.scene.frame.player ? 'the player\'s feelings are the player\'s' : !i.scene.frame.present.includes(from) && !quotes(source(i), i.scene.frame.names[from]!.split(' ')[0]!) ? 'they had no part in it' : !quotes(source(i), c.quote) ? 'its quote is not in the text'
                 : used.has(words) && used.get(words) !== from ? 'the same words do not show the other direction' : Math.abs(c.delta) < 1 ? 'no change' : null;
             if (bad) { dropped.push(`${c.from} toward ${c.to}: ${bad}`); continue; }
             used.set(words, from!);

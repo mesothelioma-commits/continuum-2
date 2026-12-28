@@ -137,7 +137,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
             // Changes read before are replaced whole or not at all; "nothing changed" counts only when said outright.
             if (had && staged.refused.length) return giveUp(`The reply was read again, but the story refused part of what it changed (${staged.refused[0]!.why}).`);
             if (had && !got.candidates.length && !got.nothing) return giveUp('The reply was read again, but no changes could be read from it.');
-            const after = afterTurn(scene.state.bundle, staged.world, newId);
+            const after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
             ops = [...staged.ops, ...after.ops]; events = [...staged.events, ...after.events]; world = after.world;
             findings = [...got.findings, ...staged.refused];
         }
@@ -196,7 +196,7 @@ export function settleUnknown(p: Ports): number {
             const x = job.payload as TrackPayload;
             p.direction.record(reviewsOf(p, { storyId, branchId: job.branchId!, occurrence: x.occurrence, revision: x.revision, source: 'tracking' }, [{ kind: 'untracked', why: 'The server stopped while this reply was being read for changes. It may have been billed, so it was not read again by itself.', quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
         }
-        p.jobs.resolve(job.workKey, 'fail');
+        p.jobs.resolve(job.workKey, 'fail', 'the server stopped while it ran; it may have been billed, so it was not run again');
     }
     return list.length;
 }

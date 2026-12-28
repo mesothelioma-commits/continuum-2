@@ -48,9 +48,11 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     // 1. What the state says, each line where the people who may know it are.
     for (const s of scene.sections) for (const [i, l] of s.lines.entries()) {
         const id = `${s.id}/${l.id}`, g = groupFor(listenersOf(l), s.id, here);
-        if (g === null || opts.without?.has(id)) { entries.push({ id, section: s.id, tokens: 0, status: 'withheld', why: g === null ? 'nobody here knows it' : 'it was told where it may not be' }); continue; }
+        if (g === null) { entries.push({ id, section: s.id, tokens: 0, status: 'withheld', why: 'nobody here knows it' }); continue; }
         const priv = g.startsWith(PRIVATE);
+        // A secret left out of this prompt is still one: a draft that tells it again is caught again.
         if (priv && !(frame.player && g.slice(5).split(',').includes(frame.player))) secrets.push({ id, text: l.text });
+        if (opts.without?.has(id)) { entries.push({ id, section: s.id, tokens: 0, status: 'withheld', why: 'it was told where it may not be' }); continue; }
         add(g, priv ? onlyTitle(g) : s.title, id, l.text, s.tier + i / 1000, i < s.keep);
     }
     // 2. What the message is read as, and what the people here might do.
@@ -67,9 +69,10 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
             given.add(id);
             const aud = r.audience === 'story' ? 'narrator' as const : r.audience === 'all' ? 'all' as const : r.kind === 'belief' && r.knower ? [r.knower] : r.audience as readonly string[];
             const g = aud === 'narrator' ? 'happened' : groupFor(aud, 'facts', here);
-            if (g === null || opts.without?.has(id)) { entries.push({ id, section: 'memory', tokens: 0, status: 'withheld', why: g === null ? 'nobody here knows it' : 'it was told where it may not be' }); continue; }
+            if (g === null) { entries.push({ id, section: 'memory', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); continue; }
             const priv = g.startsWith(PRIVATE), text = r.kind === 'belief' ? `${name(r.knower ?? '')} ${r.status === 'inferred' ? 'suspects' : 'believes'}: ${r.text}${r.wrong ? ' (it is not so)' : ''}` : r.text;
             if (priv && !(frame.player && g.slice(5).split(',').includes(frame.player))) secrets.push({ id, text: r.text });
+            if (opts.without?.has(id)) { entries.push({ id, section: 'memory', tokens: 0, status: 'withheld', why: 'it was told where it may not be' }); continue; }
             why.set(id, x.why);
             add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, text, x.near ? rank : 2.5, r.mandatory);
         }

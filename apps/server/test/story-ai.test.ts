@@ -57,6 +57,8 @@ test('P08.3 a turn, its account, a draft that broke off and is kept, and reading
     assert.equal((await w.alex('GET', `${w.story}/ai`)).body.unread, 1);
     assert.equal((await w.alex('POST', `${w.story}/lines/${v.messages.at(-1).id}/track`)).status, 202);
     assert.deepEqual((await w.alex('GET', `${w.story}/reviews`)).body, { reviews: [] });
+    const [job] = (await w.alex('GET', `${w.story}/work`)).body.work;
+    assert.deepEqual([job.what, job.state, job.tries, job.account], ['reading', 'waiting', 0, false]);
     assert.deepEqual((await w.alex('GET', `${w.story}/quality`)).body, { trend: null });
     assert.deepEqual((await w.alex('POST', `${w.story}/stop`)).body, { stopped: false });
 });
@@ -64,7 +66,7 @@ test('P08.3 a turn, its account, a draft that broke off and is kept, and reading
 test('P08.3 a story\'s AI does not exist for anyone else, and settings are checked', async () => {
     const w = await world({ narrate: { text: 'They wait.' } }), some = crypto.randomUUID(), c = await w.cmd();
     const tries: Array<['GET' | 'PUT' | 'POST', string, object?]> = [
-        ['GET', '/ai'], ['PUT', '/ai', {}], ['GET', '/reviews'], ['GET', '/quality'], ['GET', `/traces/${some}`], ['POST', '/stop'], ['POST', `/turns/${some}/keep`, c], ['POST', `/lines/${some}/track`],
+        ['GET', '/ai'], ['PUT', '/ai', {}], ['GET', '/reviews'], ['GET', '/quality'], ['GET', '/work'], ['GET', `/traces/${some}`], ['POST', '/stop'], ['POST', `/turns/${some}/keep`, c], ['POST', `/lines/${some}/track`],
         ['POST', `/reviews/${some}/apply`, c], ['POST', `/reviews/${some}/dismiss`, c], ['POST', `/reviews/${some}/preview`, { expectedHead: c.expectedHead }],
     ];
     for (const [m, u, b] of tries) assert.equal((await w.blair(m, `${w.story}${u}`, b)).status, 404, `${m} ${u}`);

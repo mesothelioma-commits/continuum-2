@@ -1,8 +1,8 @@
 // A story's AI from the outside (P08.3): stop a reply, keep a stopped draft, read a reply again, what waits for a
 // decision, what the owner chose, and a turn's account of itself. Authorization is in the use cases.
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { AiSettingsBody, Decide, Id, KeepDraft, PreviewReview, type AiView, type PreviewReceipt, type ReviewItem, type TurnTrace } from '@cn2/contracts';
-import { applyReview, askToRead, dismissReview, headText, keepDraft, openReviews, previewReview, readAi, readTrace, saveAi, viewStory, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
+import { AiSettingsBody, Decide, Id, KeepDraft, PreviewReview, type AiView, type PreviewReceipt, type ReviewItem, type TurnTrace, type WorkView } from '@cn2/contracts';
+import { applyReview, askToRead, dismissReview, headText, keepDraft, openReviews, previewReview, readAi, readTrace, readWork, saveAi, viewStory, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
 import { qualityTrend } from '@cn2/intelligence';
 import type { RouteKit } from './model-routes.ts';
 
@@ -104,7 +104,13 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         const v = ids(req.params.id) ? viewStory(ctx, p, req.params.id) : null;
         return v ? { trend: qualityTrend(v.messages.filter(m => m.role === 'reply').map(m => m.text), readAi(ctx, p, req.params.id)!.settings.words) } : fail(reply, 'not-found', NONE);
     });
-    // The key of a turn is its attempt id; background work's is in its job.
+    app.get<P>('/api/v2/stories/:id/work', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const work: WorkView[] | null = ids(req.params.id) ? readWork(ctx, p, req.params.id) : null;
+        return work ? { work } : fail(reply, 'not-found', NONE);
+    });
+    // The key of a turn is its attempt id; a piece of work's is in the list above.
     app.get<P>('/api/v2/stories/:id/traces/:key', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
