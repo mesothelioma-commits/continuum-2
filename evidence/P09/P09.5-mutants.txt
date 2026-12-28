@@ -1,0 +1,63 @@
+commit bf511eee5877ee218b8ec2948845b3cb4afba13a, node v24.24.0
+
+CAUGHT  p09a something done can come up again
+    by: exactly at the end of a move counts, one minute short does not, and nothing comes up twice
+CAUGHT  p09a a tier is dated from when it was looked at
+    by: going down is dated from when they left, however the clock is moved; a short step out changes nothing
+CAUGHT  p09a the city begins by how far the first jump goes
+    by: P09.4 a full story: people with lives, money, plans, the city and things coming due are the same after three months
+    by: P09.4 a life of the city nobody dated begins on the same day however far the first jump goes
+    by: P09.4 every module: what its examples leave behind is the same after twelve days, in one jump or in steps
+CAUGHT  p09a walking on as the player is not noticed until time moves
+    by: P05.4 the committed operations reference is exactly what the definitions generate
+    by: P09.4 every module: what its examples leave behind is the same after twelve days, in one jump or in steps
+
+4/4 caught (of 75, chosen by: p09a)
+commit bf511eee5877ee218b8ec2948845b3cb4afba13a, node v24.24.0
+
+CAUGHT  p09b people do things in a shut place
+    by: P09.5 two campaigns share a public closure while its private cause stays private
+    by: someone acts on a goal with their own time, money and things, and only when the place is open
+CAUGHT  p09b people act on what they do not know
+    by: nobody acts on what they do not know, and why is not told to them
+CAUGHT  p09b money is spent twice in one stretch
+    by: what someone spends in the morning is not there in the same morning again, whichever account it came from
+CAUGHT  p09b someone who said no is asked again at once
+    by: someone who was told no does not ask again the same day
+
+4/4 caught (of 75, chosen by: p09b)
+commit bf511eee5877ee218b8ec2948845b3cb4afba13a, node v24.24.0
+
+CAUGHT  p09c why a place shut is published
+    by: P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing
+    by: P09.5 rollback: pause the world, and start it again from its last consistent watermark
+    by: P09.5 two campaigns share a public closure while its private cause stays private
+    by: what another story published arrives on its own day, not at the end of the skip
+CAUGHT  p09c what happens at home is told without the place
+    by: P09.3 nothing private leaves: only the allowlist, only public places, nothing from before it joined
+CAUGHT  p09c news arrives before it happens
+    by: P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing
+    by: P09.5 two campaigns share a public closure while its private cause stays private
+    by: what another story published arrives on its own day, not at the end of the skip
+CAUGHT  p09c a fork from before knows what came after
+    by: P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing
+
+4/4 caught (of 75, chosen by: p09c)
+commit bf511eee5877ee218b8ec2948845b3cb4afba13a, node v24.24.0
+
+CAUGHT  p09d a skip runs over what a person did
+    by: a skip stopped by hand takes no further step; a person's change ends it; a reply being written goes first
+CAUGHT  p09d a page from before a skip can still send
+    by: a skip goes in steps of a day at most, ends on the minute, and a page from before it is out of date
+CAUGHT  p09d a skip passes the world's news by
+    by: what another story published arrives on its own day, not at the end of the skip
+CAUGHT  p09d a skip goes on after it was stopped
+    by: a skip stopped by hand takes no further step; a person's change ends it; a reply being written goes first
+
+4/4 caught (of 75, chosen by: p09d)
+commit bf511eee5877ee218b8ec2948845b3cb4afba13a, node v24.24.0
+
+CAUGHT  p09e who joined a world first is heard first
+    by: ENG-310: two stories claim one thing before the world hears of either: who did it first has it, not who joined first
+
+1/1 caught (of 75, chosen by: p09e)

@@ -75,10 +75,10 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | characters | char.add, char.set, char.move, char.profile, char.remove | 3 | 46 | By hand two people may share a name (v1 refused); an unknown place is refused (v1 made one up); someone who leaves takes their positions, lendings, place, meters and clothing records with them (v1 left dangling references) |
 | residents | resident.add, resident.set, resident.note, population.set, population.meet | 1 | 31 | A resident walking into the scene keeps the record's looks unless the story writes others in the same answer (v1 kept the record's) |
 | personality | trait.set, trait.remove, trait.core, trait.rules, trait.evidence, drive.set, drive.shift | 1 | 34 | None beyond names and ids |
-| goals | goal.set, offscreen.add, offscreen.reveal | 1 | 35 | The planner that acts on a goal off-screen waits for NPC goals (P09.2) |
+| goals | goal.set, offscreen.add, offscreen.reveal | 1 | 35 | The planner that acts on a goal off-screen is goal 1.1.0 (P09.2) |
 | profiles | npc.config, npc.profile, npc.tried, person.config, person.set, person.tried, persona.config, persona.set, persona.tried, persona.suggest, persona.answer | 1 | 42 | The writers that fill profiles are model calls (P08.4) |
 | stories | thread.add, thread.set, slip.add | 2 | 41 | The engine gives a thread its id (v1 took one from the operation when free) |
-| world | city.event, news.add, world.claim, citylife.start | 2 | 29 | Sharing the world between stories waits for world publications (P09.3) |
+| world | city.event, news.add, world.claim, citylife.start | 2 | 29 | Sharing the world between stories is in the application (P09.3) |
 | words | voice.set, voice.tic, narration.set, notes.set, game.hand | 1 | 31 | Dealing a hand with the table's button waits for the game screens (P10.2) |
 | rules | rule.set, capacity.set, macro | 3 | 53 | A happening is all or nothing (v1 applied what it could); the rule pass is rules.run, one rule at a time; conditions on a cast, pack options and the scene stage wait for packs (P12) and narration (P08.2) |
 | skills | skill.set, skill.practice, task.define, task.do, habit.set, habit.done | 1 | 33 | A repair by hand practises through the meter, so it is not in the skill's log; a job does not wear gear by miles or days (both owned by P15) |
@@ -95,7 +95,7 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | autopilot | autopilot.set | 1 | 18 | A queue item's operations are kept as v2 operations; the plan runs with the engine's pass after each turn (P08.4: media/plan.ts); only answering fans in words asks a model. Differences: a queued item goes with today's price; a call moved to tomorrow is asked again when it is due; the crew member's mention counts only if they were there |
 | sponsors | sponsor.add, sponsor.forgive, sponsor.offer, sponsor.accept, sponsor.decline, sponsor.counter, sponsor.deliver, kit.buy | 1 | 61 | A sponsor's own offer names its real reply-by date (v1 named a later one); which listed things are creator gear is kept by media (media.kitOffer) |
 | shoot | shoot.plan, shoot.start, shoot.beat, shoot.mark, shoot.retake, shoot.ooc, shoot.offscript, shoot.wrap, shoot.edit, shoot.concept, shoot.scoring, shoot.drop | 1 | 84 | None beyond names and ids |
-| services | service.list, service.use, service.reply, business.tag | 1 | 69 | Naming a business is media's (media.tag), and the business counts who came (business 1.1.0); the story a listing came from is a field; carrying listings and answers between stories waits for world publications (P09.3) |
+| services | service.list, service.use, service.reply, business.tag | 1 | 69 | Naming a business is media's (media.tag), and the business counts who came (business 1.1.0); the story a listing came from is a field; listings and answers are carried between stories as world publications (P09.3) |
 | timepass | (time passing: item.add, item.move, upkeep.config, clock.advance) | 3 | 42 | Something put away stays put (v1 set down a put-away cup after 30 minutes and left it marked put away) |
 
 ## As built (P07)
@@ -105,5 +105,14 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | senses | (perception: physicalPass, canSee, contact reveal; run as senses.look, senses.feel and the touch hook, with knowledge and memory 1.1.0 and senses 1.0.0, `"bundle": "P07"`) | 2 | 38 | Who knows each fact is compared as well (the `knows` observer); a fact taken out by hand is not learned again by looking |
 
 Retrieval is not compared step by step: v1's ranker was run in shadow at 68% precision on its corpus, and v2's is scored on its own made-up six-month corpus instead (`evidence/P07/P07.3-eval.txt`). The turn running the sight pass after each reply is P08.3 (`evidence/P06/follow-ups.md`).
+
+## As built (P09)
+
+| Family | Legacy behaviour | Scenarios | Steps | Deliberate differences |
+| --- | --- | --- | --- | --- |
+| citylife | citylife.start, clock.advance (the city's weeks, with resident, hours and city 1.1.0, `"bundle": "P09"`) | 3 | 99 | None in what happens; v2 dates a life nobody dated from where the clock first moved from |
+| goalplans | (planOptions, with goal 1.1.0, `"bundle": "P09"`) | 2 | 49 | None in the options. Asking, answering, moving what was agreed and fetching things are new |
+
+Shared worlds are not compared step by step: v1 kept a world as a file merged by writer names and story times, which its re-audits found faults in (APP-303, APP-401, ENG-310, ENG-408, ENG-409, ENG-411). v2 keeps one log with one order; those cases are `apps/server/test/worlds-history.test.ts`. Skipping ahead: v1 stopped at each commitment and handled the fan page; v2 stops daily and at the world's news, because what comes due is dealt with at its own time inside a step. The least a fan page needs without autopilot is with its screen (P10.2).
 
 Also redesigned on purpose: a name two records share never picks one (v1 guessed by who was near), and ids are the engine's (v1 accepted an id field).

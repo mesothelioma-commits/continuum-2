@@ -69,7 +69,7 @@ api:ANY:/api/users,app,api,/api/users,app/server.mjs:353,P03 Platform,preserved,
 api:GET:/api/campaign-library,app,api,GET /api/campaign-library,app/server.mjs:258,P12 Authoring,preserved,,unverified,
 api:GET:/api/campaigns,app,api,GET /api/campaigns,app/server.mjs:159,P12 Authoring,preserved,,unverified,
 api:GET:/api/chats,app,api,GET /api/chats,app/server.mjs:110,P10 Web,preserved,,unverified,
-api:GET:/api/chats/:id/city,app,api,GET /api/chats/:id/city,app/server.mjs:197,P09 Simulation,preserved,,unverified,
+api:GET:/api/chats/:id/city,app,api,GET /api/chats/:id/city,app/server.mjs:197,P09 Simulation,preserved,,verified-offline,"GET /stories/{id}/city; apps/server/test/world-routes.test.ts, worlds.test.ts (P09.3)"
 api:GET:/api/chats/:id/context,app,api,GET /api/chats/:id/context,app/server.mjs:202,P08 AI,preserved,,unverified,
 api:GET:/api/chats/:id/export,app,api,GET /api/chats/:id/export,app/server.mjs:251,P14 Data,preserved,,unverified,
 api:GET:/api/chats/:id/handoff,app,api,GET /api/chats/:id/handoff,app/server.mjs:194,P14 Data,preserved,,unverified,
@@ -79,9 +79,9 @@ api:GET:/api/chats/:id/knows,app,api,GET /api/chats/:id/knows,app/server.mjs:198
 api:GET:/api/chats/:id/media,app,api,GET /api/chats/:id/media,app/server.mjs:228,P10 Web,preserved,,unverified,
 api:GET:/api/chats/:id/memories,app,api,GET /api/chats/:id/memories,app/server.mjs:199,P10 Web,preserved,"engine: records, view and retrieval (P07); the route and screen are P10",unverified,
 api:GET:/api/chats/:id/packs,app,api,GET /api/chats/:id/packs,app/server.mjs:190,P05 Core,preserved,,unverified,
-api:GET:/api/chats/:id/plan,app,api,GET /api/chats/:id/plan,app/server.mjs:192,P09 Simulation,preserved,,unverified,
+api:GET:/api/chats/:id/plan,app,api,GET /api/chats/:id/plan,app/server.mjs:192,P09 Simulation,preserved,,verified-offline,"GET /stories/{id}/plans; apps/server/test/world-routes.test.ts, worlds.test.ts (P09.3)"
 api:GET:/api/chats/:id/review,app,api,GET /api/chats/:id/review,app/server.mjs:221,P08 AI,preserved,,unverified,
-api:GET:/api/chats/:id/world,app,api,GET /api/chats/:id/world,app/server.mjs:195,P09 Simulation,preserved,,unverified,
+api:GET:/api/chats/:id/world,app,api,GET /api/chats/:id/world,app/server.mjs:195,P09 Simulation,preserved,,verified-offline,"GET /stories/{id}/world; apps/server/test/world-routes.test.ts, worlds.test.ts (P09.3)"
 api:GET:/api/diagnostics,app,api,GET /api/diagnostics,app/server.mjs:334,P03 Platform,preserved,,unverified,
 api:GET:/api/import/sillytavern,app,api,GET /api/import/sillytavern,app/server.mjs:316,P14 Data,preserved,,unverified,
 api:GET:/api/library,app,api,GET /api/library,app/server.mjs:268,P12 Authoring,preserved,,unverified,
@@ -102,14 +102,14 @@ api:POST:/api/chats/:id/packs,app,api,POST /api/chats/:id/packs,app/server.mjs:1
 api:POST:/api/chats/:id/persona,app,api,POST /api/chats/:id/persona,app/server.mjs:213,P10 Web,preserved,,unverified,
 api:POST:/api/chats/:id/phone,app,api,POST /api/chats/:id/phone,app/server.mjs:236,P10 Web,preserved,,unverified,
 api:POST:/api/chats/:id/picture,app,api,POST /api/chats/:id/picture,app/server.mjs:229,P10 Web,preserved,,unverified,
-api:POST:/api/chats/:id/plan,app,api,POST /api/chats/:id/plan,app/server.mjs:193,P09 Simulation,preserved,,unverified,
+api:POST:/api/chats/:id/plan,app,api,POST /api/chats/:id/plan,app/server.mjs:193,P09 Simulation,preserved,,verified-offline,"goals are changed with commands (goal.set, goal.ask, goal.answer); apps/server/test/world-routes.test.ts, worlds.test.ts (P09.3)"
 api:POST:/api/chats/:id/remove,app,api,POST /api/chats/:id/remove,app/server.mjs:185,P08 AI,preserved,,unverified,
 api:POST:/api/chats/:id/rename,app,api,POST /api/chats/:id/rename,app/server.mjs:207,P10 Web,preserved,,unverified,
 api:POST:/api/chats/:id/review,app,api,POST /api/chats/:id/review,app/server.mjs:222,P08 AI,preserved,,unverified,
 api:POST:/api/chats/:id/stop,app,api,POST /api/chats/:id/stop,app/server.mjs:180,P08 AI,preserved,,unverified,
 api:POST:/api/chats/:id/update-campaign,app,api,POST /api/chats/:id/update-campaign,app/server.mjs:241,P05 Core,preserved,,unverified,
 api:POST:/api/chats/:id/version,app,api,POST /api/chats/:id/version,app/server.mjs:246,P08 AI,preserved,,unverified,
-api:POST:/api/chats/:id/world,app,api,POST /api/chats/:id/world,app/server.mjs:196,P09 Simulation,preserved,,unverified,
+api:POST:/api/chats/:id/world,app,api,POST /api/chats/:id/world,app/server.mjs:196,P09 Simulation,preserved,,verified-offline,"PUT /stories/{id}/world, POST /stories/{id}/world/leave and /merge; apps/server/test/world-routes.test.ts, worlds.test.ts (P09.3)"
 api:POST:/api/import/sillytavern,app,api,POST /api/import/sillytavern,app/server.mjs:323,P14 Data,preserved,,unverified,
 api:POST:/api/import/sillytavern/setup,app,api,POST /api/import/sillytavern/setup,app/server.mjs:317,P03 Platform,preserved,,unverified,
 api:POST:/api/import/upload,app,api,POST /api/import/upload,app/server.mjs:310,P14 Data,preserved,,unverified,

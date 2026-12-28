@@ -828,37 +828,54 @@
           "id": "P09.1",
           "action": "Implement six tiers and a deterministic event queue",
           "accept": "promotion and demotion preserve identity and debts",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P09/P09.1.md",
+            "evidence/P09/P09.5-tests.txt",
+            "evidence/P09/P09.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "bf511eee5877ee218b8ec2948845b3cb4afba13a"
         },
         {
           "id": "P09.2",
           "action": "Implement NPC goals, schedules and independent decision proposals",
           "accept": "actors can decline or initiate within knowledge and resources",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P09/P09.2.md",
+            "evidence/P09/P09.5-tests.txt",
+            "evidence/P09/P09.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "bf511eee5877ee218b8ec2948845b3cb4afba13a"
         },
         {
           "id": "P09.3",
           "action": "Implement scoped world publications, claims and historical views",
           "accept": "competing campaigns agree at a fixed revision",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P09/P09.3.md",
+            "evidence/P09/P09.5-tests.txt",
+            "evidence/P09/P09.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "bf511eee5877ee218b8ec2948845b3cb4afba13a"
         },
         {
           "id": "P09.4",
           "action": "Profile population updates and time jumps",
           "accept": "documented equivalent invariants survive segmented and bulk advancement",
-          "status": "planned",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P09/P09.4.md",
+            "evidence/P09/P09.4-population.json",
+            "evidence/P09/P09.5-tests.txt",
+            "evidence/P09/P09.5-mutants.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "bf511eee5877ee218b8ec2948845b3cb4afba13a"
         },
         {
           "id": "P09.5",
