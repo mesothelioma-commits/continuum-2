@@ -1,13 +1,14 @@
 // How this device shows the app, for one account (the account's own settings come with P10.4, gap U13).
 import { useCallback, useState } from 'react';
+import { PLACES, type PanelId } from './places.ts';
 
 export const THEMES = ['Graphite', 'AMOLED', 'Light', 'Contrast', 'WarmPaper', 'Monochrome'] as const;
 export const THEME_NAMES: Record<Prefs['theme'], string> = { system: 'Follow the device', Graphite: 'Graphite', AMOLED: 'Black (AMOLED)', Light: 'Light', Contrast: 'High contrast', WarmPaper: 'Warm paper', Monochrome: 'Monochrome' };
 /** The status strip's movable parts, in the player's order. */
 export const STRIP = ['time', 'place', 'people'] as const;
 export type StripPart = (typeof STRIP)[number];
-export type Prefs = Readonly<{ theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[] }>;
-export const DEFAULTS: Prefs = { theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'] };
+export type Prefs = Readonly<{ theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[] }>;
+export const DEFAULTS: Prefs = { theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'] };
 export const SIZES = [0, 16, 18, 20, 22, 26, 32];
 const keyOf = (account: string) => `cn2.10:prefs:${account}`;
 
@@ -21,6 +22,7 @@ export function readPrefs(account: string): Prefs {
         leading: typeof raw.leading === 'number' && raw.leading >= 1.3 && raw.leading <= 2 ? raw.leading : DEFAULTS.leading,
         hideNav: flag('hideNav'), left: flag('left'), mini: flag('mini'),
         strip: Array.isArray(raw.strip) && raw.strip.length === STRIP.length && STRIP.every(x => (raw.strip as unknown[]).includes(x)) ? raw.strip as StripPart[] : DEFAULTS.strip,
+        pins: Array.isArray(raw.pins) && raw.pins.length === 2 && raw.pins[0] !== raw.pins[1] && raw.pins.every(x => PLACES.some(p => p.id === x)) ? raw.pins as PanelId[] : DEFAULTS.pins,
     };
 }
 export function applyPrefs(p: Prefs): void {

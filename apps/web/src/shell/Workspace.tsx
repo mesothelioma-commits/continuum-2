@@ -6,24 +6,26 @@ import { Composer } from '../story/Composer.tsx';
 import { Transcript } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
 import { Thing, Things } from '../present/Things.tsx';
+import { Character, isPart, type Part } from '../present/Character.tsx';
+import { Inventory } from '../present/Inventory.tsx';
 import { ModulesPanel, StoryTime, WorldPanel } from '../story/tools.tsx';
 import { Branches } from '../story/Branches.tsx';
 import { LineOptions } from '../story/LineOptions.tsx';
 import { Waiting } from '../story/Waiting.tsx';
 import { Icon } from './icons.tsx';
-import { PINS, PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
+import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
 import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
 import { Strip } from './Strip.tsx';
 
 /** At this width and above a panel sits beside the story (app.css uses the same). */
 const WIDE = '(min-width: 1000px)';
 const useMedia = (q: string) => useSyncExternalStore(f => { const m = matchMedia(q); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, () => matchMedia(q).matches);
-type Open = { panel: PanelId; thing: string | null; /** How many steps back lead to the story. */ depth: number };
-const openNow = (): Open | null => { const h = history.state as { panel?: unknown; thing?: unknown; depth?: unknown } | null; return h && isPanel(h.panel) ? { panel: h.panel, thing: typeof h.thing === 'string' ? h.thing : null, depth: h.depth === 2 ? 2 : 1 } : null; };
+type Open = { panel: PanelId; /** A thing, a line or a person. */ thing: string | null; /** The part of a person's page. */ part: Part; /** How many steps back lead to the story. */ depth: number; /** The panel Back leads to; null: this one, or the story. */ before: PanelId | null };
+const openNow = (): Open | null => { const h = history.state as { [K in keyof Open]?: unknown } | null; return h && isPanel(h.panel) ? { panel: h.panel, thing: typeof h.thing === 'string' ? h.thing : null, part: isPart(h.part) ? h.part : 'overview', depth: typeof h.depth === 'number' && h.depth >= 1 ? h.depth : 1, before: isPanel(h.before) ? h.before : null } : null; };
 
 /** The open panel lives in the browser's history, so Back closes it first and a reload brings it back. */
 function usePanel() {
-    const [now, setNow] = useState(openNow), panel = now?.panel ?? null, thing = now?.thing ?? null;
+    const [now, setNow] = useState(openNow), panel = now?.panel ?? null;
     /** Done once the panel is closed, instead of going back to what opened it. */
     const after = useRef<(() => void) | null>(null);
     const from = useRef<HTMLElement | null>(null);
@@ -31,18 +33,20 @@ function usePanel() {
     const open = useCallback((id: PanelId, thing: string | null = null) => {
         const was = openNow();
         if (!was || id === 'line') from.current = document.activeElement as HTMLElement | null;
-        history[was ? 'replaceState' : 'pushState']({ panel: id, thing, depth: was?.depth ?? 1 }, '');
+        history[was ? 'replaceState' : 'pushState']({ panel: id, thing, depth: was?.depth ?? 1, before: null }, '');
         setNow(openNow());
     }, []);
-    /** One thing's page, a step further in: Back leads to where it was opened. */
-    const inspect = useCallback((id: string) => { const was = openNow(); if (!was) return; history[was.depth === 2 ? 'replaceState' : 'pushState']({ panel: was.panel, thing: id, depth: 2 }, ''); setNow(openNow()); }, []);
+    /** One thing's or person's page, a step further in: Back leads to where it was opened, as it was. */
+    const step = useCallback((panel: PanelId, thing: string | null) => { const was = openNow(); if (!was) return; history.pushState({ panel, thing, depth: was.depth + 1, before: was.panel }, ''); setNow(openNow()); }, []);
+    /** Another person, or another part of their page, in place of this one. */
+    const turn = useCallback((thing: string | null, part: Part) => { const was = openNow(); if (!was) return; history.replaceState({ ...was, thing, part }, ''); setNow(openNow()); }, []);
     const close = useCallback((then?: () => void) => { const was = openNow(); after.current = then ?? null; if (was) history.go(-was.depth); else setNow(null); }, []);
     const was = useRef(panel);
     useEffect(() => {
         if (was.current && !panel) { const then = after.current; after.current = null; if (then) then(); else if (from.current?.isConnected && from.current.offsetParent) from.current.focus(); else document.getElementById('turn')?.focus({ preventScroll: true }); }
         was.current = panel;
     }, [panel]);
-    return { panel, thing, open, inspect, close };
+    return { panel, thing: now?.thing ?? null, part: now?.part ?? 'overview', depth: now?.depth ?? 0, before: now?.before ?? null, open, step, turn, close };
 }
 
 const PART: Record<StripPart, string> = { time: 'Time', place: 'Place', people: 'People' };
@@ -56,6 +60,7 @@ function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) 
             <p className="sample prose">The lamp hums. <span className="quote">“Stay a while,”</span> says Robin. <span className="action">Robin moves the chair closer.</span></p>
             <label className="check"><input type="checkbox" checked={prefs.hideNav} onChange={e => change({ hideNav: e.target.checked })} /> Hide the bottom bar while writing</label>
             <label className="check"><input type="checkbox" checked={prefs.left} onChange={e => change({ left: e.target.checked })} /> Send button on the left</label>
+            {[0, 1].map(i => <label key={i} className="field">{i ? 'Third' : 'Second'} button at the bottom<select value={prefs.pins[i]} onChange={e => { const id = e.target.value as PanelId, was = prefs.pins; change({ pins: id === was[1 - i] ? [was[1]!, was[0]!] : i ? [was[0]!, id] : [id, was[1]!] }); }}>{PLACES.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>)}
             <fieldset className="order"><legend>Order at the top of the story</legend>
                 {prefs.strip.map((k, i) => <div key={k}><span>{PART[k]}</span>{i > 0 && <button type="button" className="quiet" onClick={() => { const next = [...prefs.strip]; next.splice(i, 1); next.splice(i - 1, 0, k); change({ strip: next }); }}>Move {PART[k]} forward</button>}</div>)}
             </fieldset>
@@ -81,32 +86,34 @@ function Connection({ s, client }: { s: StoryState; client: StoryClient }) {
 export function Workspace({ client, account, name, onHome, onSignOut }: { client: StoryClient; account: string; name: string; onHome: () => void; onSignOut: () => void }) {
     const s = useSyncExternalStore(client.subscribe, client.get);
     const [prefs, change] = usePrefs(account);
-    const { panel, thing, open, inspect, close } = usePanel();
+    const { panel, thing, part, depth, before, open, step, turn, close } = usePanel();
     const options = useCallback((id: string) => open('line', id), [open]);
     const wide = useMedia(WIDE), [typing, setTyping] = useState(false);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
-    useEffect(() => { if (panel) aside.current?.querySelector<HTMLElement>('h2')?.focus(); }, [panel, panel === 'line' && thing]);
-    // Back from a thing: to the thing in the list or picture it was opened from, or the top when it is gone.
-    const last = useRef<{ id: string; region: string | null } | null>(null);
-    const choose = (id: string) => { last.current = { id, region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null }; inspect(id); };
+    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
+    // Back from a thing or a person: to the button they were opened from, or the top when it is gone.
+    const last = useRef<Array<{ id: string; region: string | null; depth: number }>>([]);
+    const into = (to: PanelId, id: string | null) => { last.current = [...last.current.filter(l => l.depth < depth), { id: id ?? '', region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null, depth }]; step(to, id); };
+    const choose = (id: string) => into(panel === 'character' ? 'inventory' : panel!, id);
     useEffect(() => {
-        const l = last.current;
-        if (!l || thing || !panel) return;
-        last.current = null;
-        // A picture's marks are there once it has been measured.
-        const f = requestAnimationFrame(() => {
+        const l = last.current.find(x => x.depth === depth);
+        if (!l || !panel) return;
+        last.current = last.current.filter(x => x.depth < depth);
+        // A picture's marks are there once it has been measured, a list once it has been read.
+        let tries = 90, f = requestAnimationFrame(function look() {
             const all = [...aside.current?.querySelectorAll<HTMLElement>(`[data-thing="${CSS.escape(l.id)}"]`) ?? []];
+            if (!all.length && --tries && (document.activeElement?.tagName === 'H2' || !aside.current?.contains(document.activeElement))) { f = requestAnimationFrame(look); return; }
             (all.find(e => (e.dataset['region'] ?? null) === l.region) ?? all.at(-1) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus();
         });
         return () => cancelAnimationFrame(f);
-    }, [thing, panel]);
+    }, [thing, panel, depth]);
     useEffect(() => {
-        const f = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && panel) { if (thing && panel === 'scene') history.back(); else close(); } };
+        const f = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && panel) { if (before) history.back(); else close(); } };
         addEventListener('keydown', f);
         return () => removeEventListener('keydown', f);
-    }, [panel, thing, close]);
+    }, [panel, before, close]);
     // The room there is, with the on-screen keyboard and the browser's bars taken off once.
     useEffect(() => {
         const v = window.visualViewport;
@@ -118,6 +125,10 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
 
     if (s.status === 'missing') return <main className="page"><h1>Story not found</h1><p>It does not exist, or it is not shared with you.</p><button type="button" className="primary" onClick={onHome}>Back to your stories</button></main>;
     const box = () => document.getElementById('turn')?.focus({ preventScroll: true });
+    const showLine = (line: string) => { if (over) close(() => void client.goTo(line)); else void client.goTo(line); };
+    /** Words for the box, after what is there already. */
+    const ask = (words: string) => { const text = s.draft.trim() ? `${s.draft.trimEnd()}\n\n${words}` : words; client.setDraft(text, text.length, text.length); if (over) close(box); else box(); };
+    const page = (to: string) => <Thing key={thing} s={s} client={client} id={thing!} blocked={blocked} back={() => history.back()} to={to} notice={over} source={showLine} inspect={choose} ask={ask} />;
     const go = (id: PanelId) => (panel === id ? close() : open(id));
     const link = (id: PanelId, icon: ReactNode) => <button key={id} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span></button>;
     const status = s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : '';
@@ -145,8 +156,12 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                         <div className="panel" ref={aside} role={over ? 'dialog' : 'complementary'} aria-labelledby="panel-name">
                             <div className="panel-head"><h2 id="panel-name" tabIndex={-1}>{nameOf(panel)}</h2><button type="button" className="icon" aria-label={`Close ${nameOf(panel)}`} onClick={() => close()}><Icon name="close" /></button></div>
                             <div className="panel-body">
-                                {panel === 'scene' && s.scene && thing && <Thing key={thing} s={s} client={client} id={thing} blocked={blocked} back={() => history.back()} notice={over} source={line => { if (over) close(() => void client.goTo(line)); else void client.goTo(line); }} />}
-                                {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
+                                {panel === 'scene' && s.scene && thing && page('the scene')}
+                                {panel === 'inventory' && s.scene && thing && page(before === 'character' ? 'Character' : 'your things')}
+                                {panel === 'inventory' && s.scene && !thing && <Inventory key={s.branch} s={s} client={client} account={account} inspect={choose} />}
+                                {panel === 'character' && s.scene && <Character s={s} client={client} id={thing ?? s.scene.you.id} part={part} turn={(id, x) => turn(id === s.scene!.you.id ? null : id, x)} item={choose} all={() => into('inventory', null)} source={showLine} />}
+                                {(panel === 'inventory' || panel === 'character') && !s.scene && <p className="muted">{s.status === 'loading' ? 'One moment' : 'The story has not said who you play.'}</p>}
+                                {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} person={id => into('character', id)} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
                                 {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} write={() => close(box)} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
@@ -166,7 +181,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                 </div>
                 <nav className="bottom" aria-label="Story">
                     <button type="button" className="go" aria-current={panel ? undefined : 'page'} onClick={() => { if (panel) close(); }}><Icon name="story" /><span>Story</span></button>
-                    {PINS.map(id => link(id, <Icon name={PLACES.find(p => p.id === id)!.icon} />))}
+                    {prefs.pins.map(id => link(id, <Icon name={PLACES.find(p => p.id === id)!.icon} />))}
                     {link('more', <Icon name="more" />)}
                 </nav>
             </div>

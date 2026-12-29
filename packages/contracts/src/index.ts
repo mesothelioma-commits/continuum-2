@@ -88,17 +88,46 @@ export const SceneView = z.object({
 });
 export type SceneView = z.infer<typeof SceneView>;
 /** One thing by its id (U04), as the player's character may know it. The page shows and offers what is here and nothing else. */
-export const ThingAct = z.enum(['give', 'take', 'drop']);
+export const ThingAct = z.enum(['give', 'take', 'drop', 'wear', 'remove', 'stow', 'lend', 'return']);
+/** What made something so (U06): the line it came with, or none when it was set by hand, came with time, or the line is gone. */
+export const Source = z.object({ line: Id.nullable(), story: z.boolean(), time: z.boolean().default(false), at: z.string().nullable().default(null) });
+export type Source = z.infer<typeof Source>;
+export const Change = z.object({ at: z.string().nullable(), text: z.string(), source: Source });
+const Step = Named.extend({ how: z.enum(['carried', 'worn', 'in', 'on', 'place']) });
+const Loan = z.object({ to: Named, by: Named, until: z.string().nullable() });
 export const ThingView = z.object({
     head: z.lazy(() => Head), id: z.string(), name: z.string(), sort: z.string(), detail: z.string(), condition: z.string(), count: z.number(), unit: z.string(),
     /** null: nobody's, or somebody's the character cannot see. */
     owner: Named.nullable(),
-    where: z.array(Named.extend({ how: z.enum(['carried', 'worn', 'in', 'on', 'place']) })),
+    where: z.array(Step),
+    /** Theirs, lent or borrowed, but out of sight: `where` is where they last knew it to be. */
+    away: z.boolean().default(false),
+    lent: Loan.nullable().default(null),
+    /** What they know to be in it or on it; and what they wear over it, the outermost first. */
+    holds: z.array(Named).default([]), under: z.array(Named).default([]),
     actions: z.array(z.object({ act: ThingAct, to: Named.nullable(), ok: z.boolean(), why: z.string().nullable() })),
     /** Where the story last said where it is: the line, or no line when it was set by hand or the line is gone. */
-    source: z.object({ line: Id.nullable(), story: z.boolean() }).nullable(),
+    source: Source.nullable(),
+    /** Where it went, as far as the character knows, newest first. */
+    history: z.array(Change).default([]),
 });
 export type ThingView = z.infer<typeof ThingView>;
+/** Everything the player's character can tell about (P10.2-2); `you` is null when nobody is played. */
+export const HeldThing = z.object({
+    id: z.string(), name: z.string(), sort: z.string(), condition: z.string(), count: z.number(), unit: z.string(), owner: Named.nullable(), where: z.array(Step), lent: Loan.nullable(),
+    group: z.enum(['worn', 'carried', 'near', 'away']), area: z.string().nullable(), covered: z.boolean(),
+});
+export type HeldThing = z.infer<typeof HeldThing>;
+export const ThingList = z.object({ head: z.lazy(() => Head), you: Named.nullable(), things: z.array(HeldThing) });
+export type ThingList = z.infer<typeof ThingList>;
+/** Someone as the player's character knows them (P10.2-2). `how` says how they know it (null: about themself); `private` stays folded. */
+export const PersonFact = z.object({
+    id: z.string(), part: z.enum(['overview', 'body', 'abilities']), group: z.string(), name: z.string(), text: z.string(), how: z.string().nullable(),
+    since: z.string().nullable(), used: z.string().nullable(), private: z.boolean(), source: Source.nullable(),
+});
+export type PersonFact = z.infer<typeof PersonFact>;
+export const PersonView = Named.extend({ head: z.lazy(() => Head), self: z.boolean(), facts: z.array(PersonFact), wearing: z.array(Named.extend({ covered: z.boolean() })), changes: z.array(Change) });
+export type PersonView = z.infer<typeof PersonView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
 export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head, name: z.string().nullable().default(null) });

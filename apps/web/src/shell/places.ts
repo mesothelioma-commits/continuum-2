@@ -1,17 +1,18 @@
 // Where one can go from a story. A place is offered only once it works; what is still being built is named in More and
-// nowhere else (docs/UX-INTEGRATION.md). The two between Story and More on a phone become the player's choice with P10.2.
+// nowhere else (docs/UX-INTEGRATION.md). The two between Story and More on a phone are the player's choice (prefs.ts).
 import type { IconName } from './icons.tsx';
 
-export type PanelId = 'scene' | 'modules' | 'reading' | 'more' | 'reviews' | 'link' | 'line' | 'branches';
+export type PanelId = 'scene' | 'character' | 'inventory' | 'modules' | 'reading' | 'more' | 'reviews' | 'link' | 'line' | 'branches';
 export type Place = Readonly<{ id: PanelId; name: string; icon: IconName }>;
 export const PLACES: readonly Place[] = [
     { id: 'scene', name: 'Scene', icon: 'scene' },
+    { id: 'character', name: 'Character', icon: 'people' },
+    { id: 'inventory', name: 'Inventory', icon: 'things' },
     { id: 'branches', name: 'Branches', icon: 'branches' },
     { id: 'modules', name: 'Modules', icon: 'modules' },
     { id: 'reading', name: 'Reading', icon: 'reading' },
 ];
-export const PINS: readonly PanelId[] = ['scene', 'reading'];
-export const TO_COME = ['Character', 'Inventory', 'Phone', 'Map', 'Journal', 'Relationships', 'World', 'Assets'] as const;
+export const TO_COME = ['Phone', 'Map', 'Journal', 'Relationships', 'World', 'Assets'] as const;
 /** Opened from More, the status strip or a line only. */
 const OTHERS = { more: 'More', reviews: 'To review', link: 'Connection', line: 'This line' } as const;
 export const isPanel = (x: unknown): x is PanelId => (typeof x === 'string' && Object.hasOwn(OTHERS, x)) || PLACES.some(p => p.id === x);

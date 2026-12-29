@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { StoryView, ThingView } from '@cn2/contracts';
-import { dismissReview, readLines, readThing, viewStory, worldCommand } from '@cn2/application';
+import { PersonView, StoryView, ThingList, ThingView } from '@cn2/contracts';
+import { dismissReview, readLines, readPerson, readThing, readThings, undoEvent, viewStory, worldCommand } from '@cn2/application';
 import { ALEX, BLAIR, NOTHING, id, mk, op, read, setup } from './play.ts';
 import { longStory } from './long.ts';
 
@@ -82,7 +82,7 @@ test('one thing by its id: only what the character may know, the line it came fr
     const act = (thing: string, act: 'give' | 'take' | 'drop', to: string | null = null) => worldCommand(e.ctx(), e.p, e.story, { ...e.cmd(), op: 'act', thing: of(thing), act, to }, e.publish);
     const mug = get('blue mug')!;
     assert.deepEqual([mug.owner!.name, mug.where.map(w => [w.how, w.name])], ['Robin Vale', [['carried', 'Robin Vale']]]);
-    assert.deepEqual(acts('blue mug'), [['take', null, false, 'Robin Vale has it. Ask for it in the story.']]); assert.deepEqual(mug.source, { line: null, story: false });
+    assert.deepEqual(acts('blue mug'), [['take', null, false, 'Robin Vale has it. Ask for it in the story.']]); assert.deepEqual(mug.source, { line: null, story: false, time: false, at: '2026-03-02T15:01:00' });
     assert.equal(get('brass key'), null, 'Kim\'s, across town'); assert.equal(readThing(e.ctx(), e.p, e.story, 'no-such-thing'), null);
     const lamp = get('lamp')!; assert.equal(lamp.owner, null); assert.ok(!JSON.stringify(lamp).includes('Kim'));
     // Asked for anyway: refused in the same words, and nothing changes. A hidden thing is refused like one that is not there.
@@ -92,7 +92,7 @@ test('one thing by its id: only what the character may know, the line it came fr
     await e.turn('I ask Robin for the mug.');
     const robin = e.view().scene!.people[0]!, after = get('blue mug')!;
     assert.deepEqual([after.owner!.name, after.where[0]!.name], ['Robin Vale', 'Sam Reed'], 'handed over, still Robin\'s');
-    assert.deepEqual(after.source, { line: e.view().messages.at(-1)!.id, story: true });
+    assert.deepEqual(after.source, { line: e.view().messages.at(-1)!.id, story: true, time: false, at: '2026-03-02T15:01:00' });
     assert.deepEqual(acts('blue mug'), [['give', 'Robin Vale', true, null], ['drop', null, true, null]]);
     assert.deepEqual(acts('blue mug', BLAIR).map(a => a[2]), [false, false], 'a viewer does nothing');
     assert.equal(act('blue mug', 'give', 'somebody-else').kind, 'refused');
@@ -101,4 +101,37 @@ test('one thing by its id: only what the character may know, the line it came fr
     assert.equal(act('lamp', 'take').kind, 'committed'); assert.equal(act('lamp', 'drop').kind, 'committed');
     e.run(op('actor.create', { name: 'Lee' }), op('place.move', { actor: 'Robin Vale', to: 'Gallery' }));
     assert.equal(get('blue mug'), null, 'gone with Robin');
+});
+
+test('9.2A, Early-T11: asking for the mug changes nothing until the story hands it over, once; both pages follow, and a retry is the same change', async () => {
+    const e = setup({ narrate: [{ text: 'Robin shakes their head and keeps the mug.' }, { text: 'Robin hands you the blue mug.' }], extract: [read(), read({ kind: 'item.give', payload: { item: 'blue mug', to: 'Sam Reed' }, quote: 'Robin hands you the blue mug.' })], review: { text: '{"claims":[]}' } });
+    const all = (e.state().world['item'] as { items: Record<string, { id: string; name: string }> }).items, mug = Object.values(all)[0]!.id;
+    e.run(op('item.update', { item: mug, owner: 'Sam Reed' })); join(e.file, e.story, 'viewer');
+    const get = (who = ALEX) => ThingView.parse(readThing(e.ctx(who), e.p, e.story, mug)), list = (who = ALEX) => ThingList.parse(readThings(e.ctx(who), e.p, e.story)), at = () => [get().owner!.name, get().where[0]!.name, list().things[0]!.group];
+    const act = (a: 'lend' | 'take' | 'give' | 'wear', to: string | null = null) => worldCommand(e.ctx(), e.p, e.story, { ...e.cmd(), op: 'act', thing: mug, act: a, to }, e.publish);
+    assert.deepEqual(at(), ['Sam Reed', 'Robin Vale', 'near']);
+    await e.turn('I ask Robin for my mug back.'); assert.deepEqual(at(), ['Sam Reed', 'Robin Vale', 'near'], 'refused in the story');
+    await e.turn('I ask again, nicely.'); assert.deepEqual(at(), ['Sam Reed', 'Sam Reed', 'carried']);
+    const reply = e.view().messages.at(-1)!.id, me = PersonView.parse(readPerson(e.ctx(), e.p, e.story, e.view().scene!.you.id));
+    assert.deepEqual(me.changes.map(c => [c.text, c.source.line]), [['Got the blue mug from Robin Vale', reply]]); assert.deepEqual(get().history.map(h => h.text), ['With Sam Reed', 'With Robin Vale']);
+    // By hand: a loan, kept apart from handing it over; what is not offered is refused and changes nothing.
+    const robin = e.view().scene!.people[0]!.id, head = e.view().head;
+    for (const r of [act('wear'), act('lend', 'nobody-here'), act('take')]) assert.equal(r.kind, 'refused'); assert.equal(e.view().head, head);
+    assert.equal(act('lend', robin).kind, 'committed'); assert.deepEqual([...at(), get().lent!.by.name], ['Sam Reed', 'Robin Vale', 'near', 'Sam Reed']);
+    // Someone reading along sees the same and can do nothing; a stranger gets no answer at all.
+    assert.deepEqual(list(BLAIR).things, list().things); assert.ok(get(BLAIR).actions.every(a => !a.ok)); assert.equal(readThings(e.ctx(id()), e.p, e.story), null); assert.equal(readPerson(e.ctx(), e.p, e.story, 'nobody'), null);
+});
+
+test('looking where it was: what was put away can be looked for, and only then is it found to be gone; undone changes are no history', () => {
+    const e = setup({ narrate: { text: 'x' }, extract: NOTHING });
+    e.run(op('item.create', { name: 'wooden box', holder: { kind: 'place', ref: 'Kitchen' } })); e.run(mk('coin', 'Sam Reed'));
+    const idOf = (n: string) => Object.values((e.state().world['item'] as { items: Record<string, { id: string; name: string }> }).items).find(i => i.name === n)!.id, coin = idOf('coin');
+    const act = (a: 'stow' | 'take', to: string | null = null) => worldCommand(e.ctx(), e.p, e.story, { ...e.cmd(), op: 'act', thing: coin, act: a, to }, e.publish), get = () => readThing(e.ctx(), e.p, e.story, coin)!;
+    assert.equal(act('stow', idOf('wooden box')).kind, 'committed'); assert.deepEqual([get().away, get().where.map(w => w.name)], [true, ['wooden box', 'Kitchen']]);
+    assert.equal(act('take').kind, 'committed'); assert.equal(get().where[0]!.name, 'Sam Reed');
+    act('stow', idOf('wooden box')); const before = JSON.stringify({ ...get(), head: '' });
+    e.run(op('item.move', { item: coin, to: { kind: 'carried', ref: 'Robin Vale' }, hands: 0 }));
+    assert.equal(JSON.stringify({ ...get(), head: '' }), before, 'nothing says that it was taken');
+    const r = act('take'); assert.equal(r.kind === 'refused' && r.reason, 'It is not where you last knew it to be.');
+    const n = get().history.length; const u = undoEvent(e.ctx(), e.p, e.story, { ...e.cmd(), seq: e.view().undo!.seq }, e.publish); assert.equal(u.kind, 'committed'); assert.equal(get().history.length, n); assert.equal(act('take').kind, 'committed');
 });

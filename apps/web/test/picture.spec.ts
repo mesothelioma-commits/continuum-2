@@ -1,36 +1,9 @@
 // One thing, three ways to it (P10.1-5, UI-EXT-01): a list, a photograph and the keyboard open the same record of the
 // same story. The photograph may be missing, unsafe to show or broken, and the story goes on without it.
 import { test, expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { ask, axe, box, kitchen } from './play.ts';
 
 const W = 1600, H = 1000, MUG = [0.35, 0.42, 0.16, 0.18] as const, KEY = [0.7, 0.5, 0.1, 0.1] as const;
-const box = (page: Page) => page.getByLabel('Your turn');
-const axe = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' ')}`);
-const ask = (page: Page, method: string, path: string, body?: object) => page.evaluate(async ([m, p, b]) => {
-    const me = await (await fetch('/api/v2/me')).json() as { csrf: string };
-    const r = await fetch(`/api/v2${p}`, { method: m as string, headers: { 'x-cn2-csrf': me.csrf, 'x-cn2-protocol': '2.1', ...(b ? { 'content-type': 'application/json' } : {}) }, ...(b ? { body: JSON.stringify(b) } : {}) });
-    const j = await r.json(); if (!r.ok) throw new Error(JSON.stringify(j)); return j;
-}, [method, path, body] as const);
-
-/** Sam (the player's) and Robin in a kitchen: Robin has Sam's blue mug, a brass key lies there; the study is next door. */
-async function kitchen(page: Page, title: string) {
-    await page.goto('/');
-    await page.getByLabel('Name').fill('Alex'); await page.getByLabel('Password').fill('Alex long password');
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.getByLabel('New story title').fill(title);
-    await page.getByRole('button', { name: 'Start story' }).click();
-    await expect(page.getByTestId('strip-link')).toHaveText('Connected');
-    const id = page.url().split('/').at(-1)!.split('?')[0]!, at = `/stories/${id}`;
-    const change = async (path: string, body: object) => ask(page, 'POST', `${at}${path}`, { commandId: crypto.randomUUID(), expectedHead: (await ask(page, 'GET', `${at}/view`)).head, ...body });
-    const cat = await ask(page, 'GET', '/modules') as { modules: Array<{ id: string; version: string }> }, have = new Set((await ask(page, 'GET', `${at}/view`)).modules.installed.map((m: { id: string }) => m.id));
-    const newest = ['actor', 'clock', 'place', 'item', 'scene'].map(m => ({ id: m, version: cat.modules.filter(x => x.id === m).map(x => x.version).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)! }));
-    await change('/modules', { action: 'update', modules: newest.filter(m => have.has(m.id)) }); await change('/modules', { action: 'install', modules: newest.filter(m => !have.has(m.id)) });
-    const op = (kind: string, payload: object, schema = 1) => ({ kind, schema, payload });
-    await change('/commands', { ops: [op('actor.create', { name: 'Sam' }), op('actor.create', { name: 'Robin' }), op('place.create', { name: 'Kitchen' }, 2), op('place.create', { name: 'Study' }, 2), op('place.move', { actor: 'Sam', to: 'Kitchen' }), op('place.move', { actor: 'Robin', to: 'Kitchen' }),
-        op('scene.player', { actor: 'Sam' }), op('clock.begin', { at: '2026-03-02T15:01' }), op('item.create', { name: 'blue mug', holder: { kind: 'carried', ref: 'Robin' }, owner: 'Sam', detail: 'A chip on the rim.' }, 2), op('item.create', { name: 'brass key', holder: { kind: 'place', ref: 'Kitchen' } }, 2)] });
-    const things = (await ask(page, 'GET', `${at}/view`)).world.entities as Array<{ id: string; name: string }>, idOf = (n: string) => things.find(t => t.name === n)!.id;
-    return { change, op, at, story: id, mug: idOf('blue mug'), key: idOf('brass key') };
-}
 const region = (id: string, entity: string, bounds: readonly number[]) => ({ id, entity, labelFrom: 'label', action: 'inspect', shape: 'rect', bounds, fallback: 'builtin.inspectItem' });
 type Look = { version?: string; art?: 'kept' | 'missing' | 'other size'; fit?: 'contain' | 'cover'; focal?: number[]; api?: string; both?: boolean; name?: 'now' | 'before' };
 /** Puts a look on the device by hand, as P12 will do it from the app: a drawn kitchen with the mug where the mark says. */
@@ -69,7 +42,7 @@ test('Early-T26, INT-08: the list, the picture and the keyboard open one record;
     const record = async () => { await expect(title(page)).toHaveText('blue mug'); await expect(title(page)).toBeFocused(); await expect(page.getByTestId('thing-where')).toBeVisible(); return page.locator('.panel-body').innerText(); };
     await row(page, 'blue mug').click(); const byList = await record();
     expect(byList).toContain('held by Robin'); expect(byList).toContain('A chip on the rim.'); expect(byList).toContain('Robin has it. Ask for it in the story.'); await expect(page.getByTestId('thing-owner')).toHaveText('Sam');
-    await expect(page.locator('.panel').getByRole('button', { name: /Take it|Give it|Put it/ })).toHaveCount(0);
+    await expect(page.locator('.panel').getByRole('button', { name: /Take it|Hand it|Put it/ })).toHaveCount(0);
     await page.keyboard.press('Escape'); await expect(row(page, 'blue mug')).toBeFocused();
     await expect(art(page)).toBeVisible(); await page.mouse.click(...await at(page, ...MIDDLE)); expect(await record()).toBe(byList);
     await page.goBack(); await expect(page.getByRole('heading', { name: 'Things here' })).toBeVisible();
@@ -79,7 +52,7 @@ test('Early-T26, INT-08: the list, the picture and the keyboard open one record;
     await mark.focus(); await page.keyboard.press('Enter'); await record();
     await k.change('/commands', { ops: [k.op('item.give', { item: 'blue mug', to: 'Sam' })] });
     await expect(page.getByTestId('thing-where')).toHaveText('held by Sam'); await expect(page.getByTestId('thing-owner')).toHaveText('Sam');
-    await page.getByRole('button', { name: 'Give it to Robin' }).click();
+    await page.getByRole('button', { name: 'Hand it to Robin' }).click();
     await expect(page.getByTestId('thing-where')).toHaveText('held by Robin'); await expect(page.getByTestId('why-not')).toHaveText('Robin has it. Ask for it in the story.');
     await page.getByRole('button', { name: 'Back to the scene' }).click();
     await expect(row(page, 'blue mug')).toContainText('with Robin');
@@ -121,8 +94,10 @@ test('Early-T27: the right thing at every size and crop, beside the picture noth
 
 test('Early-T28: without its picture everything can still be reached; a thing that leaves takes its name, mark, row, picture and open page with it', async ({ page }) => {
     const k = await kitchen(page, 'Missing art');
+    // Robin's own: something of Sam's stays in Sam's mind when it leaves (character.spec.ts).
+    await k.change('/commands', { ops: [k.op('item.update', { item: k.mug, owner: 'Robin' })] });
     for (const kind of ['missing', 'other size'] as const) {
-        await put(page, k, { art: kind }); await page.reload(); if (!await page.locator('.panel').count()) await openScene(page);
+        await put(page, k, { art: kind }); await page.reload(); await expect(page.getByTestId('strip-link')).toHaveText('Connected'); if (!await page.locator('.panel').count()) await openScene(page);
         await expect(page.getByTestId('frame')).toContainText('There is no picture to show.'); await expect(page.locator('.mark-on')).toHaveCount(0); await expect(row(page, 'blue mug')).toBeVisible();
     }
     await put(page, k); await page.reload(); await expect(art(page)).toBeVisible(); await expect(page.locator('.mark-on')).toHaveCount(2);
@@ -164,7 +139,7 @@ test('9.10B: no picture, high contrast, large text, keyboard only: the mug is gi
     const tabTo = async (name: string | RegExp) => { const want = page.getByRole('button', { name }).first(); for (let i = 0; i < 60; i++) { if (await want.evaluate(e => e === document.activeElement).catch(() => false)) return; await page.keyboard.press('Tab'); } throw new Error(`no way to ${name} by keyboard`); };
     await tabTo('Scene'); await page.keyboard.press('Enter');
     await tabTo(/^blue mug/); await page.keyboard.press('Enter'); await expect(title(page)).toBeFocused();
-    await tabTo('Give it to Robin'); await page.keyboard.press('Enter'); await expect(page.getByTestId('thing-where')).toHaveText('held by Robin'); expect(await axe(page)).toEqual([]);
+    await tabTo('Hand it to Robin'); await page.keyboard.press('Enter'); await expect(page.getByTestId('thing-where')).toHaveText('held by Robin'); expect(await axe(page)).toEqual([]);
     await page.keyboard.press('Escape'); await expect(row(page, 'blue mug')).toBeFocused();
     await page.keyboard.down('Shift'); for (let i = 0; i < 8 && !await page.getByRole('button', { name: 'List', exact: true }).evaluate(e => e === document.activeElement); i++) await page.keyboard.press('Tab'); await page.keyboard.up('Shift');
     await page.keyboard.press('Enter'); await expect(page.getByTestId('frame')).toHaveCount(0); await expect(row(page, 'blue mug')).toContainText('with Robin');

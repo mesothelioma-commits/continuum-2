@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, ReviewItem, StoryList, StorySummary, ThingView, type SignIn } from '@cn2/contracts';
+import { Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, PersonView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -46,6 +46,9 @@ export const makeBackup = () => call('POST', '/admin/backups', Backup);
 const Reviews = z.object({ reviews: z.array(ReviewItem) });
 /** One thing as the player's character may know it; a 404 when they cannot. */
 export const readThing = (storyId: string, id: string) => call('GET', `/stories/${storyId}/things/${encodeURIComponent(id)}`, ThingView);
+/** Everything they can tell about, and someone as they know them. */
+export const readThings = (storyId: string) => call('GET', `/stories/${storyId}/things`, ThingList);
+export const readPerson = (storyId: string, id: string) => call('GET', `/stories/${storyId}/people/${encodeURIComponent(id)}`, PersonView);
 /** A line's texts on this branch, oldest first. */
 export const versionsOf = async (storyId: string, line: string) => (await call('GET', `/stories/${storyId}/lines/${line}/revisions`, LineRevisions)).revisions;
 /** The story's branches in the order they were made; naming one or putting it away answers with the new list. */

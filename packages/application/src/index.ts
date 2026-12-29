@@ -6,7 +6,7 @@ import {
     REDUCER_VERSION, type State, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
-import { CATALOG, MUG_TEMPLATE, memberView, worldView } from '@cn2/modules';
+import { CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
 import type { LinesPage, Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
@@ -15,7 +15,7 @@ export { branchRevisions, headOf, headText, parseHead, type ChangeResult, type P
 import { afterWork, bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 export * from './branches.ts';
 import { alternates, lastChange } from './branches.ts';
-export { readThing } from './things.ts';
+export { readPerson, readThing, readThings } from './things.ts';
 import { actOnThing } from './things.ts';
 export * from './models.ts';
 export * from './story-file.ts';
@@ -245,7 +245,7 @@ export function changeModules(ctx: Context, p: Ports, storyId: string, c: { comm
 }
 
 /** The app's world buttons (P04), now module operations: give an item to an actor (or put it down), or move the clock. */
-export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'act'; thing: string; act: 'give' | 'take' | 'drop'; to: string | null } | { op: 'advance'; minutes: number }), publish: Publish): ChangeResult {
+export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'act'; thing: string; act: ThingAct['act']; to: string | null } | { op: 'advance'; minutes: number }), publish: Publish): ChangeResult {
     if (c.op === 'act') return actOnThing(ctx, p, storyId, c, publish);
     const ops: Operation[] = c.op === 'transfer'
         ? [c.to === null ? { kind: 'item.drop', schema: 1, payload: { item: c.item } } : { kind: 'item.give', schema: 1, payload: { item: c.item, to: c.to } }]

@@ -80,7 +80,7 @@ test('folding ten times keeps the words, the selection, the passage and the open
         await expect.poll(async () => { const n = (await at(page))!; return n.id === place.id && Math.abs(n.part - place.part) < 0.05; }, { message: `fold ${i} ${width}` }).toBe(true);
     }
     expect(await page.getByLabel('Your turn').evaluate((e: HTMLTextAreaElement) => [e === (window as any).same, document.activeElement === e, e.value, e.selectionStart, e.selectionEnd])).toEqual([true, true, 'Half a thought, kept.', 5, 9]);
-    await page.getByRole('button', { name: 'Reading', exact: true }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click(); await page.locator('.panel').getByRole('button', { name: 'Reading', exact: true }).click();
     for (const [width, height] of [[390, 560], [824, 618], [390, 560]] as const) { await page.setViewportSize({ width, height }); await expect(page.getByRole('heading', { name: 'Reading' })).toBeVisible(); }
     await page.keyboard.press('Escape');
     await expect.poll(async () => (await at(page))!.id).toBe(place.id);

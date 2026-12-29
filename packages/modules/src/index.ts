@@ -61,7 +61,8 @@ import { love } from './love.ts';
 import { consent, consent110 } from './consent.ts';
 import { willingness } from './willing.ts';
 import { op } from './shared.ts';
-import { characterView, knownThing, type SceneView, type ThingKnown, type WorldEntity, type WorldView } from './pov.ts';
+import { characterView, eyesOf, type SceneView, type WorldEntity, type WorldView } from './pov.ts';
+import { inventory, knownPerson, knownThing, readTrail, thingHistory, type Change, type Entry, type HeldThing, type PersonKnown, type Source, type ThingKnown } from './known.ts';
 import { askOf } from './prompt.ts';
 
 export { queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
@@ -71,7 +72,8 @@ export { DOMAINS as QUEUE_DOMAINS, RUN_MAX as QUEUE_RUN_MAX } from './queue.ts';
 export * as space from './space.ts';
 export { autopilotPlan, autopilotScene, billsDue, crewNote, type Choice, type QueueItem } from './media/plan.ts';
 export { characterView } from './pov.ts';
-export type { ScenePerson, SceneView, ThingAct, ThingKnown, WorldEntity, WorldView } from './pov.ts';
+export type { ScenePerson, SceneView, WorldEntity, WorldView } from './pov.ts';
+export type { Change, Entry, HeldThing, PersonFact, PersonKnown, Source, ThingAct, ThingKnown } from './known.ts';
 export { askOf, clockText, dateText, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
 
@@ -127,10 +129,22 @@ export function memberView(state: State, owner: boolean): { world: WorldView; sc
     const world = worldView(state);
     return { world: owner ? world : { minute: world.minute, entities: [], places: [] }, scene: null };
 }
-/** One thing as a member may know it, and who they play; null when they cannot know of it. */
-export function thingView(state: State, owner: boolean, id: string): (ThingKnown & { you: string | null }) | null {
-    const v = memberView(state, owner), t = knownThing(askOf(CATALOG, state.bundle, state.world), v, id);
-    return t && { ...t, you: v.scene?.you.id ?? null };
+/** What a member may know beyond the glance memberView gives, from the state and the branch's history (known.ts). */
+export function knowing(state: State, owner: boolean, entries: Iterable<Entry>) {
+    const r = askOf(CATALOG, state.bundle, state.world), you = r.has('scene') ? r.select<string | null>('scene', 'player') : null;
+    const eyes = you ? eyesOf(r, state.bundle, you) : null, v = eyes ? characterView(r, state.bundle, you!, eyes) : memberView(state, owner);
+    const trail = readTrail(r, state.bundle, you, entries), hand = eyes && { e: eyes, trail };
+    return {
+        you: v.scene?.you ?? null,
+        /** One thing; null when they cannot know of it. */
+        thing: (id: string): (ThingKnown & { source: Source | null; history: Change[] }) | null => {
+            const t = knownThing(r, v, hand, id);
+            // Out of sight, what last happened to it is not theirs to know: only what they did or saw is.
+            return t && { ...t, source: t.away ? trail.moves(id)[0]?.source ?? null : trail.source(`thing:${id}`), history: hand ? thingHistory(hand, id) : [] };
+        },
+        things: (): HeldThing[] => (hand ? inventory(v, hand) : []),
+        person: (id: string): PersonKnown | null => (hand ? knownPerson(hand, v, id) : null),
+    };
 }
 export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';
 export { PUBLIC_KINDS, publicParts, serviceListings, type Ask, type PublicPart } from './public.ts';

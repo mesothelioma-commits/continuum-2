@@ -62,6 +62,12 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .mark-on.shown { box-shadow: inset 0 0 0 calc(2 * var(--px)) var(--ink), inset 0 0 0 calc(4 * var(--px)) var(--surface); }
 .line:focus { outline: 2px solid var(--accent); outline-offset: 4px; }
 
+/* Someone's page, and everything they have */
+.here h4 { font-size: .9375rem; font-weight: 600; margin: var(--space-2) 0 var(--space-1); } .things h4 { font-size: .8125rem; font-weight: 500; color: var(--muted); }
+.person { gap: var(--space-3); } .here li > details > summary { padding: var(--space-1) 0; } .here li > details[open] { padding-bottom: var(--space-2); } .here details > .quiet { margin-top: var(--space-1); }
+.here .who-is { justify-self: start; padding-left: 0; } .thing .under { width: 100%; } .thing .under:empty { display: none; } .here li:has(> .thing) { padding: 0; } .here li > .thing { border-top-color: transparent; padding-inline: 0; padding-block: var(--space-2); } .here ul + button { margin-top: var(--space-2); } .find input { flex: 1; min-width: 0; margin-left: var(--space-3); }
+.trail { margin: 0; padding: 0; list-style: none; } .private > summary { color: var(--muted); }
+
 /* The workspace */
 .app { display: flex; height: var(--app-h, 100dvh); overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .app *[inert] { user-select: none; }

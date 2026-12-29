@@ -17,7 +17,7 @@ import { diffMinutes } from './when.ts';
 
 export type WorldEntity = { id: string; kind: 'actor' | 'item'; name: string; holder: string | null; place: string | null };
 export type WorldView = { minute: number | null; entities: WorldEntity[]; places: Array<{ id: string; name: string; kind?: string }> };
-type Named = { id: string; name: string };
+export type Named = { id: string; name: string };
 export type ScenePerson = Named & { posture: string | null; activity: string | null; looks: string | null };
 export type SceneView = {
     /** The story's date and time; null when the story never said when it begins. */
@@ -33,16 +33,18 @@ export type SceneView = {
     people: ScenePerson[];
 };
 
-type Holder = { kind: string; id: string } | null;
-type Item = { id: string; name: string; sort: string; condition: string; open?: boolean; owner: string | null; holder: Holder; pocketed?: true; tentative?: { from: { kind: 'carried' | 'worn' | 'in' | 'on' | 'place'; id: string } | null } };
+export type Holder = { kind: string; id: string } | null;
+export type Item = { id: string; name: string; sort: string; condition: string; detail?: string; qty?: number; unit?: string; capacity?: number; open?: boolean; owner: string | null; holder: Holder; inHand?: 1 | 2; pocketed?: true; lent?: { to: string; by: string; since: number | null; until?: number }; tentative?: { from: { kind: 'carried' | 'worn' | 'in' | 'on' | 'place'; id: string } | null } };
 type Place = { id: string; name: string; kind?: string; detail: string; hidden?: true };
 type Door = { id: string; a: string; b: string; name: string; kind: string; state: string };
-type Details = { posture?: string; postureAt?: string; activity?: string; activityAt?: string; appearance?: string; appearanceAt?: string };
+export type Details = { mood?: string; moodAt?: string; description?: string; posture?: string; postureAt?: string; activity?: string; activityAt?: string; appearance?: string; appearanceAt?: string };
 /** How far out a kind of garment is worn. A thing without a layer (a ring, a bag) lies on top. */
 const DEPTH: Readonly<Record<string, number>> = { bra: 0, under: 0, garter: 0, legwear: 0, socks: 0, top: 1, bottom: 1, dress: 1, shoes: 2, outer: 2, robe: 3, towel: 3 };
-const depth = (i: Item) => DEPTH[layerOf(i) ?? ''] ?? 4;
+export const depth = (i: Item) => DEPTH[layerOf(i) ?? ''] ?? 4;
 
-export function characterView(r: Ask & Reader, bundle: Bundle, you: string): { world: WorldView; scene: SceneView } {
+/** What this character can tell about, one question at a time. The scene, the things and the people pages all ask here. */
+export type Eyes = ReturnType<typeof eyesOf>;
+export function eyesOf(r: Ask & Reader, bundle: Bundle, you: string) {
     const actors = r.select<Named[]>('actor', 'all'), self = actors.find(a => a.id === you) ?? { id: you, name: '' };
     const get = (id: string) => r.select<Place | null>('place', 'get', id);
     const placeOf = (id: string) => r.select<string | null>('place', 'placeOf', id);
@@ -81,6 +83,11 @@ export function characterView(r: Ask & Reader, bundle: Bundle, you: string): { w
         return v2('item') ? seen(i.id) : h.kind === 'place' ? same(h.id) && lightAt(r, at!) !== 'dark' : true;
     };
 
+    return { r, bundle, you, self, actors, at, get, placeOf, up, found, same, seen, visible, v2, minute, now, begun, fresh, all, byId, chain, shows, knows };
+}
+
+export function characterView(r: Ask & Reader, bundle: Bundle, you: string, eyes: Eyes = eyesOf(r, bundle, you)): { world: WorldView; scene: SceneView } {
+    const { self, actors, at, get, placeOf, up, found, same, visible, minute, now, begun, fresh, all, knows } = eyes;
     const people = actors.filter(a => a.id === you || visible.has(a.id));
     const world: WorldView = {
         minute,
@@ -113,40 +120,4 @@ export function characterView(r: Ask & Reader, bundle: Bundle, you: string): { w
             people: people.filter(a => a.id !== you && same(placeOf(a.id))).map(person),
         },
     };
-}
-
-/** Something the player's character might do with a thing: whether they can, and if not why, in words they may read. */
-export type ThingAct = { act: 'give' | 'take' | 'drop'; to: Named | null; ok: boolean; why: string | null };
-export type ThingKnown = {
-    id: string; name: string; sort: string; detail: string; condition: string; count: number; unit: string;
-    /** Null when it is nobody's, and when it belongs to someone they cannot see: nothing tells the two apart. */
-    owner: Named | null;
-    /** Where it is, nearest first: in the box, on the shelf, in the lounge. */
-    where: Array<Named & { how: 'carried' | 'worn' | 'in' | 'on' | 'place' }>;
-    actions: ThingAct[];
-};
-type Full = Item & { detail?: string; qty?: number; unit?: string };
-const HOW: Readonly<Record<string, 'carried' | 'in'>> = { actor: 'carried', item: 'in' };
-
-/** One thing out of a view (characterView's, or the owner's of a story without a character). Every name in it is the view's own. */
-export function knownThing(r: Reader, v: { world: WorldView; scene: SceneView | null }, id: string): ThingKnown | null {
-    const known = new Map<string, string>([...v.world.entities, ...v.world.places].map(e => [e.id, e.name])), named = (x: string): Named => ({ id: x, name: known.get(x)! });
-    if (!v.world.entities.some(e => e.id === id && e.kind === 'item')) return null;
-    const get = (x: string) => r.select<Full | null>('item', 'get', x), i = get(id)!;
-    const where: ThingKnown['where'] = [];
-    for (let h = i.holder; h && known.has(h.id) && where.length < 20; h = get(h.id)?.holder ?? null) where.push({ ...named(h.id), how: HOW[h.kind] ?? (h.kind as 'worn') });
-    return { id, name: i.name, sort: i.sort ?? '', detail: i.detail ?? '', condition: i.condition ?? '', count: i.qty ?? 1, unit: i.unit ?? '', owner: i.owner && known.has(i.owner) ? named(i.owner) : null, where, actions: actsOn(r, v, i, where[0]) };
-}
-function actsOn(r: Reader, { scene }: { scene: SceneView | null }, i: Full, at: ThingKnown['where'][number] | undefined): ThingAct[] {
-    const not = (act: ThingAct['act'], why: string): ThingAct[] => [{ act, to: null, ok: false, why }];
-    if (!scene) return not('take', 'The story has not said who you play.');
-    if (!at) return not('take', 'It is not known where it is.');
-    const { you, people } = scene;
-    if (at.how === 'in' || at.how === 'on') return not('take', `It is ${at.how} the ${at.name}. Take it in the story.`);
-    if (at.how === 'place') return at.id === r.select<string | null>('place', 'placeOf', you.id) ? [{ act: 'take', to: null, ok: true, why: null }] : not('take', 'It is out of reach.');
-    if (at.id !== you.id) return not('take', `${at.name} has it. Ask for it in the story.`);
-    return [
-        ...(people.length ? people.map((p): ThingAct => ({ act: 'give', to: { id: p.id, name: p.name }, ok: true, why: null })) : not('give', 'Nobody is here to give it to.')),
-        { act: 'drop', to: null, ok: true, why: null },
-    ];
 }

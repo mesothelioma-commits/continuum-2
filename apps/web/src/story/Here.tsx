@@ -1,7 +1,7 @@
 // Here and now, as far as the player's character can tell. The server decides what that is; nothing is held back here.
 import type { Scene } from '../protocol/story.ts';
 
-export function Here({ scene }: { scene: NonNullable<Scene> }) {
+export function Here({ scene, person }: { scene: NonNullable<Scene>; person: (id: string) => void }) {
     const { place, light, weather, exits, people } = scene, dark = light === 'dark';
     if (!place) return <p className="muted">The story has not said where {scene.you.name} is.</p>;
     return (
@@ -14,7 +14,7 @@ export function Here({ scene }: { scene: NonNullable<Scene> }) {
             </section>
             <section aria-labelledby="here-people">
                 <h3 id="here-people">Here with {scene.you.name}</h3>
-                {people.length ? <ul>{people.map(p => <li key={p.id} data-testid="here-person"><strong>{p.name}</strong>{[p.posture, p.activity, p.looks].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</li>)}</ul>
+                {people.length ? <ul>{people.map(p => <li key={p.id} data-testid="here-person"><button type="button" className="quiet who-is" data-thing={p.id} onClick={() => person(p.id)}><strong>{p.name}</strong></button>{[p.posture, p.activity, p.looks].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</li>)}</ul>
                     : <p className="muted">{dark ? 'It is too dark to see who is here.' : 'Nobody else.'}</p>}
             </section>
             {exits.length > 0 && <section aria-labelledby="here-exits">

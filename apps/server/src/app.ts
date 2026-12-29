@@ -8,7 +8,7 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { AnotherReply, SwitchBranch, UpdateBranch, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readThing, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readPerson, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -223,7 +223,17 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const page = Id.safeParse(req.params.id).success ? readLines(ctx, p, req.params.id, q.data) : null;
         return page ?? fail(reply, 'not-found', NOT_FOUND);
     });
-    // Something the character cannot know of answers as something that does not exist.
+    // What the player's character can tell about: everything, one thing, one person. Something they cannot know of answers as something that does not exist.
+    app.get<{ Params: { id: string } }>('/api/v2/stories/:id/things', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        return (Id.safeParse(req.params.id).success ? readThings(ctx, p, req.params.id) : null) ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.get<{ Params: { id: string; person: string } }>('/api/v2/stories/:id/people/:person', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        return (Id.safeParse(req.params.id).success ? readPerson(ctx, p, req.params.id, req.params.person) : null) ?? fail(reply, 'not-found', NOT_FOUND);
+    });
     app.get<{ Params: { id: string; thing: string } }>('/api/v2/stories/:id/things/:thing', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
