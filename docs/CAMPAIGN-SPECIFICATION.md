@@ -19,3 +19,13 @@ A world defines geography, calendar, institutions, reusable inhabitants, global 
 Open Library and choose World Studio. Give the world a name and at least one place. Define the starting year, days per week and month lengths. Routes have a direction and a positive travel time. Residents reference a home and can name an institution. Rules start private. The preview lists visible places and rules marked for sharing. It is an author preview only.
 
 The tab keeps one unsaved draft per account when session storage is available. Save a copy to keep conflicting edits separately. Reviewing an earlier edition loads it into the editor, and saving makes a new edition. Campaigns will pin an exact world ID and version in P12.2. Packaging and publication review remain separate.
+
+## Campaign Studio (P12.2 through P12.4)
+
+In Library choose Campaign Studio, then Start in a saved world. The world version stays pinned. Choose a visible starting place, day, rights statement, roles, goals and shift hours. Replace the example scenes, choices, effects and endings. The first scene starts the path. A choice may return a named vehicle or complete the optional objective. Every scene must be reachable, loops are refused and there must be two distinct reachable endings.
+
+The optional room editor places circular or square markers at numeric percentages. Nest one level of objects inside a room marker. The playtest includes numbered controls and a text list. Module versions lets an author choose exact pins. Preview campaign checks the graph and dependencies before the temporary sandbox opens. Restarting clears all choices and effects. Approval saves a new immutable campaign edition. Restoring a prior edition also needs preview and approval. This is an author rehearsal of the objective graph. It does not create a live save or advance an NPC simulation.
+
+Review public export shows the complete outgoing data before download. Share only material cleared for distribution. Branches, consequences, cast goals, descriptive text and rights are public. The author secret, hidden locations, routes touching them, unshared rules, noncast residents and all save data stay out. A cast member whose home is hidden prevents export. Literal checks cannot recognize paraphrases. No external upload is made.
+
+A continuum-2/scenario@1 file contains a world projection and scenario with exact module pins and a SHA-256 checksum of canonical payload data. Choose a new campaign or an upgrade target before selecting a package. Inspect the preview and approve. Every import makes a separately pinned world copy. No credentials or executable extensions are accepted. Legacy installations and saves remain separate.

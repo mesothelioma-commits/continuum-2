@@ -619,6 +619,15 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         }),
     };
     const library: Library = {
+        digest: sha256,
+        scenarios: owner => all(`SELECT id, version, json_extract(body, '$.title') AS title FROM campaign_editions
+            WHERE account_id = ? AND (id, version) IN (SELECT id, MAX(version) FROM campaign_editions WHERE account_id = ? GROUP BY id)
+            ORDER BY title COLLATE NOCASE, id`, owner, owner).map(r => ({ id: String(r['id']), version: Number(r['version']), title: String(r['title']) })),
+        edition: (owner, id, version) => {
+            const r = one('SELECT * FROM campaign_editions WHERE account_id = ? AND id = ? AND (? IS NULL OR version = ?) ORDER BY version DESC LIMIT 1', owner, id, version ?? null, version ?? null);
+            return r ? { id, version: Number(r['version']), receipt: String(r['receipt']), scenario: JSON.parse(String(r['body'])), pin: { id: String(r['world_id']), version: Number(r['world_version']) } } : null;
+        },
+        appendEdition: (owner, x) => { run('INSERT INTO campaign_editions VALUES (?, ?, ?, ?, ?, ?, ?)', owner, x.id, x.version, x.pin.id, x.pin.version, JSON.stringify(x.scenario), x.receipt); },
         atomic: tx,
         templates: owner => all(`SELECT id, version, json_extract(body, '$.title') AS title FROM world_templates
             WHERE account_id = ? AND (id, version) IN (SELECT id, MAX(version) FROM world_templates WHERE account_id = ? GROUP BY id)

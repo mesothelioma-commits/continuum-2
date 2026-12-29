@@ -56,3 +56,7 @@ The party application orchestrates synchronous decisions through round.ts and th
 ## World Studio
 
 The Library port keeps private world templates separate from story worlds and cards. The application validates a complete edition with the shared contract. A writer transaction compares the latest version, returns an identical edition on retry or appends the next version. All lookups include the authenticated account. The editor computes its preview locally. Saving publishes nothing to stories, other accounts or providers.
+
+## Campaign editions and sandbox
+
+A campaign edition references an exact owner-scoped world edition. The editor holds a tab-local draft, and the server rechecks schema, graph, references, module resolution and approval on every proposed write. SQLite provides the hashing and writer ports. Preview exercises the installed module implementations on fresh state. Only a confirmed scenario plan can append an edition. Browser rehearsal traverses choices in memory without access to story commands or model calls. A public package is a separate projection. The checksum detects changes and does not establish authorship.

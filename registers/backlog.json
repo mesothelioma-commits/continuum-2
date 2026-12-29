@@ -1099,7 +1099,7 @@
           "id": "P12.2",
           "action": "Build Campaign Studio for cast, roles, objectives, secrets and consequences",
           "accept": "two paths reach distinct outcomes",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1108,7 +1108,7 @@
           "id": "P12.3",
           "action": "Add module resolver, preview, lint, upgrade and packaging",
           "accept": "broken dependency leaves the live library unchanged",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1117,7 +1117,7 @@
           "id": "P12.4",
           "action": "Build a clean import and author playtest sandbox",
           "accept": "exported content installs on an empty instance without private data",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1126,7 +1126,7 @@
           "id": "P12.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "A nondeveloper builds and shares a branching scenario with a vehicle and optional side objective",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

@@ -80,3 +80,7 @@ The Parties page has round rules, optional invitation by ID, standing actions an
 ## World Studio
 
 Library links to /library/worlds. The [P12.1 journey](../evidence/P12/P12.1.md) exercises a standalone setting, draft recovery and version review. Campaign Studio remains under P12.2.
+
+## Campaign Studio
+
+/library/campaigns is linked from Library. The creation path covers guided setup, branches, nested room objects, module review, temporary play and reviewed export or install. [Evidence](../evidence/P12/P12.5.md) separates automated Early-T24 and Early-T30 coverage from the nondeveloper gate.

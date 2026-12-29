@@ -141,6 +141,10 @@ MUTANTS = [
     ('p11b reverse initiative in simultaneous play', 'packages/application/src/round.ts', 'b.initiative - a.initiative', 'a.initiative - b.initiative'),
     ('p11c keep an approval across version changes', 'packages/application/src/round.ts', 'r.approval = null;\n    r.selected =', 'r.selected ='),
     ('p11d accept a length stop as complete', 'packages/application/src/party.ts', 'finish = signal.aborted ? \'cancelled\' : answer.receipt.error ? \'error\' : answer.receipt.finish;', "finish = answer.receipt.finish === 'length' ? 'stop' : answer.receipt.finish;"),
+    ('p12a disclose a hidden route', 'packages/application/src/campaign.ts', 'routes: w.routes.filter(x => visible.has(x.from) && visible.has(x.to))', 'routes: w.routes'),
+    ('p12b grant the optional objective on both paths', 'packages/contracts/src/campaign.ts', 'side ||= c.completesSide', 'side = true'),
+    ('p12c accept changes after approval', 'packages/application/src/campaign.ts', 'if (approve !== receipt)', 'if (false)'),
+    ('p12d ignore a package checksum mismatch', 'packages/application/src/campaign.ts', 'if (packageChecksum(p,source.bundle.payload) !== source.bundle.checksum)', 'if (false)'),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

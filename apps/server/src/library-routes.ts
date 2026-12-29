@@ -2,7 +2,7 @@
 // decided in the use cases; what belongs to another account is not there.
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { ChangeItem, Id, PreviewCard, SaveItem, UseCard } from '@cn2/contracts';
-import { listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
+import { studioIndex, stageScenario, readEdition, packageEdition, listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{ publish: Publish; answer: (reply: FastifyReply, r: ChangeResult) => FastifyReply; refuse: (reply: FastifyReply, reason: string, problems?: WireProblem[]) => FastifyReply }>;
@@ -17,6 +17,22 @@ export function libraryRoutes(app: FastifyInstance, k: Kit): void {
             default: return fail(reply, 'not-found', NONE);
         }
     };
+    app.get('/api/v2/studio', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        return ctx ? studioIndex(ctx, p) : reply;
+    });
+    app.post('/api/v2/studio', { bodyLimit: 1024 * 1024 }, async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        return ctx ? stageScenario(ctx, p, req.body) : reply;
+    });
+    app.get<P & { Querystring: { version?: string; file?: string } }>('/api/v2/studio/:id', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const { version, file } = req.query;
+        if ((file !== undefined && file !== 'public') || !Id.safeParse(req.params.id).success || !version || !/^[1-9][0-9]{0,8}$/.test(version)) return fail(reply, 'malformed', ODD);
+        if (file === 'public') return packageEdition(ctx, p, req.params.id, Number(version)) ?? fail(reply, 'not-found', 'Check the cast, hidden homes and private words before sharing.');
+        return readEdition(ctx, p, req.params.id, Number(version)) ?? fail(reply, 'not-found', NONE);
+    });
     app.get('/api/v2/templates', async (req, reply) => {
         const ctx = contextFor(req, reply);
         return ctx ? listTemplates(ctx, p) : reply;

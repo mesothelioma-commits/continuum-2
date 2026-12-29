@@ -240,3 +240,7 @@ Use seat, revoke, bind, rules, brief, pause, lock and reopen during setup and co
 ## World templates (P12.1)
 
 Authenticated GET /api/v2/templates lists the owner's latest template IDs, titles and versions. GET /api/v2/templates/{id} reads the latest edition, with optional ?version=1 to select a historical edition. A missing edition returns 404. PUT to the same path accepts SaveWorld with base 0 on creation or the current version on edit, and a WorldTemplate body. Equal content returns the current edition. A different stale revision returns 409 and malformed input returns 400. IDs are local to the account. These endpoints never create a story.
+
+## Campaign Studio (P12.2 through P12.4)
+
+The authenticated GET /api/v2/studio lists the owner's latest editions and the engine module catalog. GET /api/v2/studio/{id}?version=1 reads a specific edition. Adding &file=public requests a shareable projection and can fail for a private reference. POST /api/v2/studio takes StudioRequest (up to 1 MiB). The author source pins an existing world version. The import source carries a strict continuum-2/scenario@1 package. API clients must check the result kind. A refused result supplies reasons. A preview returns the proposed world, scenario, activation order, changes and an approval digest. Submit the same request with approve equal to that digest to commit. Stale approvals are refused. Retrying the same approved request against the saved head returns that edition.

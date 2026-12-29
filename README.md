@@ -91,3 +91,7 @@ The historical scenarios support regression testing. Track current audit remedia
 ### World Studio
 
 Open **Library** and choose **World Studio** to build a setting without a campaign. [World Studio instructions](docs/CAMPAIGN-SPECIFICATION.md) cover calendars, travel, residents, rule visibility and version recovery. Saving keeps the template private.
+
+### Campaign Studio
+
+In **Library**, open **Campaign Studio** and start in a saved world. Edit the example branches, preview and try each path before saving. Choose **Review public export** to inspect the complete shareable file. A second installation can preview the package before installing. See the [authoring guide](docs/CAMPAIGN-SPECIFICATION.md).

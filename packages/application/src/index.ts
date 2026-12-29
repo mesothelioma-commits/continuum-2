@@ -497,3 +497,5 @@ export * from './skip.ts';
 export * from './party.ts';
 
 export * from './studio.ts';
+
+export * from './campaign.ts';

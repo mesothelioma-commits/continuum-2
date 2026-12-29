@@ -795,3 +795,5 @@ export const PartyReceipt = z.strictObject({ revision: Counter, roundId: Id, dup
 export type PartyReceipt = z.infer<typeof PartyReceipt>;
 
 export * from './studio.ts';
+
+export * from './campaign.ts';

@@ -359,6 +359,10 @@ export interface Notes {
 /** A card, persona or preset of one account at its newest version (P10.2-6). */
 export type LibraryRecord = LibraryItem & Readonly<{ accountId: string }>;
 export interface Library {
+    digest(text: string): string;
+    scenarios(owner: string): import('@cn2/contracts').StudioIndex['items'];
+    edition(owner: string, id: string, version?: number): import('@cn2/contracts').Edition | null;
+    appendEdition(owner: string, item: import('@cn2/contracts').Edition): void;
     atomic<T>(f: () => T): T;
     templates(owner: string): import('@cn2/contracts').WorldIndex;
     template(owner: string, id: string, version?: number): import('@cn2/contracts').WorldEdition | null;

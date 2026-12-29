@@ -303,4 +303,13 @@ CREATE TABLE world_templates (
   PRIMARY KEY(account_id, id, version)) STRICT;
 CREATE TRIGGER world_templates_fixed BEFORE UPDATE ON world_templates BEGIN SELECT RAISE(ABORT, 'a world edition is immutable'); END;
 ` },
+    {
+        id: 19, name: 'campaign editions pinned to a world', sql: `
+CREATE TABLE campaign_editions (
+  account_id TEXT NOT NULL, id TEXT NOT NULL, version INTEGER NOT NULL CHECK(version > 0),
+  world_id TEXT NOT NULL, world_version INTEGER NOT NULL, body TEXT NOT NULL CHECK(json_valid(body)), receipt TEXT NOT NULL,
+  PRIMARY KEY(account_id,id,version),
+  FOREIGN KEY(account_id,world_id,world_version) REFERENCES world_templates(account_id,id,version) ON DELETE CASCADE) STRICT;
+CREATE TRIGGER campaign_editions_fixed BEFORE UPDATE ON campaign_editions BEGIN SELECT RAISE(ABORT, 'a campaign edition is immutable'); END;
+` },
 ];

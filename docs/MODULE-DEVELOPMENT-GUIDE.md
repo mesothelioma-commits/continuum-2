@@ -195,3 +195,7 @@ Every legacy operation family has a differential fixture (50 families, 263 of 26
 - `world.ts` is a helper like `map.ts`: matters, lines, closures and dates as the character can know them, and what they do to their plans (`troubles`, which the journal uses too).
 - `happensOn(when, date)` in `when.ts` says whether a calendar date falls on a day. Use it. The prompt had its own reading: one-off events never showed under "Today in town", and a yearly "fourth Thursday of November" showed in every month.
 - A loan's `until` is a minute of the story, not a date; `prompt.ts` had read it as a date, and every turn failed once a loan with a time was in the scene. Whatever reads a module's state must know in which of the two a time is kept.
+
+## Campaign Studio locks
+
+The default plan takes the latest base module versions plus gear and its required dependencies. Change pins in Module versions. The server resolves exact versions through the engine catalog including version ranges, conflicts and cycles, then rehearses the change on fresh state before accepting it. A vehicle requires gear. The preview lists changes from the previous edition. Restoring an edition appends a new revision. Installation never loads executable code from the package.

@@ -130,3 +130,8 @@ export const readGiven = (storyId: string, line: string | null) => call<GivenVie
 export const templates = () => call<import('@cn2/contracts').WorldIndex>('GET', '/templates', null);
 export const template = (id: string, version?: number) => call<import('@cn2/contracts').WorldEdition>('GET', `/templates/${id}${version ? '?version=' + version : ''}`, null);
 export const saveTemplate = (id: string, base: number, body: import('@cn2/contracts').WorldTemplate) => call<import('@cn2/contracts').WorldEdition>('PUT', `/templates/${id}`, null, { base, body });
+
+export const studio = () => call<import('@cn2/contracts').StudioIndex>('GET', '/studio', null);
+export const edition = (id: string, version: number) => call<import('@cn2/contracts').Edition>('GET', `/studio/${id}?version=${version}`, null);
+export const publicPackage = (id: string, version: number) => call<import('@cn2/contracts').Package>('GET', `/studio/${id}?version=${version}&file=public`, null);
+export const stage = (input: import('@cn2/contracts').StudioRequest) => call<import('@cn2/contracts').StudioResult>('POST', '/studio', null, input);
