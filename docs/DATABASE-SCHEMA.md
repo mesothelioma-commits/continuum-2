@@ -59,3 +59,5 @@ Migration 16 adds parties (one live collection per story, unique round ID), part
 ## Schema 17 | Approved party delivery
 
 Migration 17 adds a round lookup on party_commands and three tables scoped by story and immutable lock generation. party_resolutions stores adjudication and the resulting story head. party_versions stores one immutable version per audience and attempt. party_delivery has a unique key across story, generation, account and seat with an index for authorized cursor reads. The public GM row uses an empty seat key. Update triggers protect recorded rows. Permanent story deletion cascades. Old schema 16 collections default to round one and simultaneous wait-for-everyone play. A backup contains restricted drafts and receipts. Ordinary story exports omit them.
+
+The schema-3 upgrade regression checks each migration through 17, the existing transcript and receipts, and the absence of party membership and deliveries for the original story.

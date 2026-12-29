@@ -42,6 +42,11 @@ for title in ['only a seat can revise', 'competing GM locks', 'five separate sub
 pilot = re.search(r'P11 pilot (\{.*\})', ci)
 check(pilot and json.loads(pilot[1]) == dict(worlds=2, seats=5, rounds=100, awards=100, prompts=100,
                                            playerDeliveries=500, gmDeliveries=100, retries=300), 'Early-T23 audience matrix')
+acceptance = read(ev / 'P11.5-acceptance.txt').splitlines()
+check(acceptance and acceptance[0] == commit, 'Acceptance build')
+for ending in ('length', 'max_tokens', 'max_output_tokens', 'content_filter', 'incomplete', 'stop'):
+    check('finish ' + ending + (' approved' if ending == 'stop' else ' held') in acceptance, 'PARTY-602: ' + ending)
+check('PASS 51 unique receipts, changed head blocked, rejoined seat isolated' in acceptance, 'Cursor and rejoin isolation')
 mutants = read(ev / 'P11.5-mutants.txt')
 check(mutants.startswith('commit ' + commit + ',') and '4/4 caught' in mutants and 'MISSED' not in mutants and 'BROKEN' not in mutants, 'Fault run')
 for letter in 'abcd':

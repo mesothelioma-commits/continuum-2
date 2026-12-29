@@ -156,7 +156,10 @@ INSERT INTO story_heads VALUES ('${story}', 4, 9);`);
     const backup = join(mkdtempSync(join(tmpdir(), 'cn2-bak-')), 'pre.sqlite');
     s.backup(backup);
     assert.equal(count(backup, 'SELECT COUNT(*) AS n FROM messages'), 4, 'the backup is the old schema, whole');
-    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 'schema 3 to 4 (history), then 5 (previews), 6 (creation digests and note sources), 7 (model connections and calls), 8 (reviews, traces and AI settings), 9 (work), 10 (branch names), 11 (private notes)');
+    assert.deepEqual(s.migrate(new Date('2026-06-01T00:00:00Z')), [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+        'the full sequence from schema 3 through party collection and publication');
+    assert.equal(s.parties.get(story), null, 'migration cannot turn an existing story into a party');
+    assert.deepEqual(s.parties.feed(story, ALEX, '', 0), [], 'migration creates no deliveries');
     assert.equal(s.admins.isAdmin(ALEX), true, 'the first account of an older installation becomes its administrator');
     const clock = fakeClock('2026-06-01T09:00:00.000Z');
     const p = portsOf(s, seqIds(), clock);
