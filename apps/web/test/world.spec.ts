@@ -69,7 +69,12 @@ test('every size: each part, a matter and the skip fit, read well and pass the a
     const k = await harbour(page, 'Sizes'); await k.close(); await page.reload(); const shots = process.env['CN2_SHOTS'];
     const fits = async (what: string, w: number, h: number) => { expect(await panel(page).evaluate(e => { const b = e.querySelector('.panel-body')!; return b.scrollWidth - b.clientWidth; }), `${what} ${w}`).toBeLessThanOrEqual(0); expect(await panel(page).locator('dd').evaluateAll(all => all.filter(e => e.clientWidth < 120).length), `room for words, ${what} ${w}`).toBe(0); expect(await axe(page), `${what} ${w}`).toEqual([]); if (shots) await page.screenshot({ path: `${shots}/world-${what}-${w}x${h}.png` }); };
     for (const [w, h] of SIZES) {
-        await page.setViewportSize({ width: w, height: h }); await page.reload(); if (!await panel(page).isVisible()) await go(page);
+        await page.setViewportSize({ width: w, height: h });
+        await page.reload();
+        // Navigation restores the previous panel during startup. Clicking its toggle again closes it.
+        await live(page);
+        if (!await panel(page).isVisible()) await go(page);
+        await expect(panel(page).getByRole('heading', { name: 'World', exact: true })).toBeVisible();
         for (const part of ['Nearby', 'Calendar', 'News']) { await press(page, part); await fits(part, w, h); }
         await matter(page, CLOSED).click(); await expect(panel(page).locator('#matter')).toBeVisible(); await fits('matter', w, h); await page.keyboard.press('Escape');
         await press(page, 'Nearby'); await press(page, 'Skip ahead'); await expect(panel(page).getByRole('button', { name: /^Skip to/ })).toBeVisible(); await fits('skip', w, h); await page.keyboard.press('Escape');
