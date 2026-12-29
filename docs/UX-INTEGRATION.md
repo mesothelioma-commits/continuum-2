@@ -10,6 +10,8 @@ Decisions are named by their IDs in `ux/design/Index.csv` (UX…), journeys by t
 
 Substeps of the existing tickets. A slice with a gap (U…) starts with the gap, and its screen waits for it.
 
+P10.1-1 and P10.1-2 are built ([evidence](../evidence/P10/P10.1.md)); what each leaves open is listed there. The rest is not started.
+
 | Slice | What | Needs | Journeys |
 | --- | --- | --- | --- |
 | P10.1-1 | Turns and drafts that cannot be lost, repeated or shown to someone else: scope, epochs, frozen sends, composition, full storage | | INT-01–05, Early-T03, T05, T09 |

@@ -1,0 +1,298 @@
+// The page's protocol client without a browser (P10.1-1, docs/UX-INTEGRATION.md): a turn or a draft is never lost,
+// repeated, put on another branch or shown to another account. The server here is scripted, so an answer can be held
+// back, lost or put out of order; the browser tests (story.spec.ts) use the real one.
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { createStoryClient, type StoryClient } from '../src/protocol/story.ts';
+
+const A = randomUUID(), B = randomUUID(), STORY = randomUUID(), MAIN = randomUUID(), FORK = randomUUID();
+const tick = (ms = 0) => new Promise<void>(r => setTimeout(r, ms));
+async function until(what: () => unknown, why: string) { for (let i = 0; i < 300; i++) { if (what()) return; await tick(10); } assert.fail(`never happened: ${why}`); }
+
+class Store {
+    m = new Map<string, string>();
+    full = false;
+    get length() { return this.m.size; }
+    key(i: number) { return [...this.m.keys()][i] ?? null; }
+    getItem(k: string) { return this.m.get(k) ?? null; }
+    setItem(k: string, v: string) { if (this.full) throw new DOMException('full', 'QuotaExceededError'); this.m.set(k, String(v)); }
+    removeItem(k: string) { this.m.delete(k); }
+    clear() { this.m.clear(); }
+}
+class Stream {
+    static all: Stream[] = [];
+    static CONNECTING = 0; static OPEN = 1; static CLOSED = 2;
+    readyState = 1;
+    onopen: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    on = new Map<string, (e: MessageEvent) => void>();
+    url: string;
+    constructor(url: string) { this.url = url; Stream.all.push(this); queueMicrotask(() => this.onopen?.()); }
+    addEventListener(t: string, f: (e: MessageEvent) => void) { this.on.set(t, f); }
+    close() { this.readyState = 2; }
+    /** Delivers even after close: a callback already on its way. */
+    say(id: number, type: string, data: unknown) { this.on.get(type)?.({ lastEventId: String(id), data: JSON.stringify(data) } as MessageEvent); }
+}
+const stream = () => Stream.all.at(-1)!;
+
+type Reply = { status: number; body: unknown };
+type Sent = { commandId: string; expectedHead: string; text: string };
+const LOST = Symbol('lost');
+let store: Store, branch: string, seq: number, lines: Array<{ id: string; role: 'player' | 'reply'; text: string; seq: number }>, attempt: unknown, posts: Sent[], asked: string[];
+let onTurn: (b: Sent) => Promise<Reply | typeof LOST> | Reply | typeof LOST;
+let onAsk: (id: string) => Reply | typeof LOST;
+let onView: () => Promise<Reply | typeof LOST> | Reply | typeof LOST;
+
+const error = (status: number, code: string, message = 'No.', extra = {}): Reply => ({ status, body: { code, message, traceId: 't', retryable: false, ...extra } });
+const receipt = (status = 'running') => ({ status: 202, body: { attemptId: randomUUID(), duplicate: false, status, reason: null } });
+const view = (): Reply => ({ status: 200, body: {
+    story: { id: STORY, title: 'Harbor', role: 'owner', createdAt: '2026-01-01T00:00:00.000Z' }, branch: { id: branch, parentId: null, forkSeq: null, head: `s${seq}@${branch}` }, head: `s${seq}@${branch}`,
+    world: { minute: 0, entities: [], places: [] }, modules: { installed: [], dormant: [], canRollBack: false }, messages: lines, attempt, lastEventId: 0,
+} });
+const open: StoryClient[] = [];
+async function start(account = A, live = true) {
+    const c = createStoryClient(STORY, account);
+    open.push(c); c.start();
+    if (live) await until(() => c.get().status === 'live', 'the story loads');
+    return c;
+}
+/** The stream tells the page its turn began, and later that it is saved. */
+const began = (id: number, commandId: string, playerText: string) => { const attemptId = randomUUID(); stream().say(id, 'started', { attemptId, commandId, playerText, head: `s${seq}@${branch}` }); return attemptId; };
+const saved = (id: number, attemptId: string, text: string) => {
+    seq += 2;
+    const messages = [{ id: randomUUID(), role: 'player' as const, text, seq: seq - 1 }, { id: randomUUID(), role: 'reply' as const, text: 'Fine.', seq }];
+    lines = [...lines, ...messages];
+    stream().say(id, 'committed', { attemptId, head: `s${seq}@${branch}`, messages });
+};
+
+beforeEach(() => {
+    for (const c of open.splice(0)) c.close();
+    Stream.all = []; store = new Store(); branch = MAIN; seq = 0; lines = []; attempt = null; posts = []; asked = [];
+    onTurn = () => receipt(); onAsk = () => error(404, 'not-found'); onView = () => view();
+    Object.assign(globalThis, {
+        localStorage: store, EventSource: Stream,
+        fetch: async (url: string, init: { method: string; body?: string }) => {
+            const path = url.replace(`/api/v2/stories/${STORY}`, '');
+            let r: Reply | typeof LOST;
+            if (path === '/view') r = await onView();
+            else if (path === '/turns') { const b = JSON.parse(init.body!) as Sent; posts.push(b); r = await onTurn(b); }
+            else if (path.startsWith('/turns/')) { asked.push(path.slice(7)); r = onAsk(path.slice(7)); }
+            else r = error(404, 'not-found');
+            if (r === LOST) throw new TypeError('network');
+            return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
+        },
+    });
+});
+
+test('INT-02: what is typed while a turn is on its way stays, whichever answer comes first', async () => {
+    const c = await start();
+    let answer!: (r: Reply) => void;
+    onTurn = () => new Promise<Reply>(r => { answer = r; });
+    c.setDraft('First.');
+    const sending = c.send();
+    await until(() => posts.length === 1, 'the turn is posted');
+    assert.equal(c.get().draft, '', 'the box is free for the next one');
+    c.setDraft('Second.');
+    const at = began(1, posts[0]!.commandId, 'First.');
+    saved(2, at, 'First.');
+    answer(receipt('committed'));
+    await sending;
+    assert.equal(c.get().draft, 'Second.');
+    assert.equal(c.get().messages.filter(m => m.text === 'First.').length, 1);
+    assert.equal(c.get().sent, null, 'nothing is left waiting');
+    c.close();
+    assert.equal((await start()).get().draft, 'Second.', 'and after a reload');
+    assert.equal(posts.length, 1);
+});
+
+test('a turn is sent exactly as typed, and refused text comes back exactly', async () => {
+    const c = await start(), text = '  "Wait,"\n\n*Robin turns.*  \n';
+    onTurn = () => error(422, 'refused', 'Not now.');
+    c.setDraft(text);
+    await c.send();
+    assert.equal(posts[0]!.text, text);
+    assert.equal(c.get().draft, text);
+    assert.match(c.get().notice!, /^Not now\. Your text is back/);
+});
+
+test('refused text never replaces what was typed since: both are kept', async () => {
+    const c = await start();
+    let answer!: (r: Reply) => void;
+    onTurn = () => new Promise<Reply>(r => { answer = r; });
+    c.setDraft('First.');
+    const sending = c.send();
+    await until(() => posts.length === 1, 'the turn is posted');
+    c.setDraft('Second.');
+    answer(error(422, 'refused'));
+    await sending;
+    assert.equal(c.get().draft, 'Second.');
+    assert.equal(c.get().spare?.text, 'First.');
+    c.close();
+    const again = await start();
+    assert.equal(again.get().spare?.text, 'First.', 'still there after a reload');
+    again.takeSpare();
+    assert.equal(again.get().draft, 'First.\n\nSecond.');
+    assert.equal(again.get().spare, null);
+});
+
+test('INT-03: the answer is lost after the server took the turn: asked about, never sent twice', async () => {
+    const c = await start();
+    onTurn = () => LOST;
+    onAsk = () => {
+        seq = 2; lines = [{ id: randomUUID(), role: 'player', text: 'Once.', seq: 1 }, { id: randomUUID(), role: 'reply', text: 'Fine.', seq: 2 }];
+        return { status: 200, body: { attemptId: randomUUID(), status: 'committed', reason: null, playerText: 'Once.', text: '', message: null } };
+    };
+    c.setDraft('Once.');
+    await c.send();
+    await until(() => c.get().sent === null && c.get().messages.length === 2, 'the page learns it was saved');
+    assert.equal(posts.length, 1);
+    assert.equal(asked[0], posts[0]!.commandId);
+    assert.equal(c.get().draft, '');
+});
+
+test('a turn the server never got comes back, and the same words go out under the same id', async () => {
+    const c = await start();
+    onTurn = () => LOST;
+    c.setDraft('Hello.');
+    await c.send();
+    await until(() => c.get().draft === 'Hello.', 'the text comes back');
+    onTurn = () => receipt();
+    await c.send();
+    assert.deepEqual(posts[1], posts[0], 'the frozen request, unchanged');
+});
+
+test('changed words are a new turn with a new id', async () => {
+    const c = await start();
+    onTurn = () => LOST;
+    c.setDraft('Hello.');
+    await c.send();
+    await until(() => c.get().draft === 'Hello.', 'the text comes back');
+    onTurn = () => receipt();
+    c.setDraft('Hello there.');
+    await c.send();
+    assert.notEqual(posts[1]!.commandId, posts[0]!.commandId);
+});
+
+test('while it is not known what became of a turn, no second one goes out', async () => {
+    const c = await start();
+    onTurn = () => LOST; onAsk = () => LOST;
+    c.setDraft('One.');
+    await c.send();
+    c.setDraft('Two.');
+    await c.send();
+    assert.equal(posts.length, 1);
+    assert.equal(c.get().sent?.unsure, true);
+    assert.equal(c.get().draft, 'Two.');
+});
+
+test('an out of date page reads the story again before the text may go', async () => {
+    const c = await start();
+    onTurn = () => { seq = 4; lines = [{ id: randomUUID(), role: 'reply', text: 'Something else happened.', seq: 4 }]; return error(412, 'stale', 'Old.', { head: `s4@${branch}` }); };
+    c.setDraft('Mine.');
+    await c.send();
+    assert.equal(c.get().draft, 'Mine.');
+    await until(() => c.get().messages.length === 1, 'the newer line is on the page');
+    onTurn = () => receipt();
+    await c.send();
+    assert.equal(posts[1]!.expectedHead, `s4@${branch}`);
+    assert.notEqual(posts[1]!.commandId, posts[0]!.commandId);
+});
+
+test('INT-01: a draft and a sent turn belong to one account', async () => {
+    const a = await start(A);
+    a.setDraft('Only mine.');
+    a.close();
+    const b = await start(B);
+    assert.equal(b.get().draft, '');
+    b.setDraft('B writes.');
+    b.close();
+    assert.equal((await start(A)).get().draft, 'Only mine.');
+});
+
+test('INT-01: a page that was closed stays silent whatever still arrives', async () => {
+    let answer!: (r: Reply) => void;
+    onView = () => new Promise<Reply>(r => { answer = r; });
+    const c = createStoryClient(STORY, A);
+    const seen: string[] = [];
+    c.subscribe(s => seen.push(s.status));
+    c.start();
+    await until(() => answer, 'the view is asked for');
+    c.close();
+    const n = seen.length;
+    answer(view());
+    await tick(20);
+    assert.equal(seen.length, n);
+    assert.equal(Stream.all.length, 0, 'no stream is opened for it');
+    assert.equal(c.get().story, null);
+
+    onView = () => view();
+    const d = await start(), old = stream();
+    d.close();
+    old.say(1, 'started', { attemptId: randomUUID(), commandId: randomUUID(), playerText: 'secret', head: `s0@${MAIN}` });
+    assert.equal(d.get().pending, null);
+});
+
+test('a draft stays with its branch, and is offered when the story moves to another', async () => {
+    const c = await start();
+    c.setDraft('For the first branch.');
+    branch = FORK;
+    stream().say(1, 'changed', { branchId: FORK, head: `s0@${FORK}` });
+    await until(() => c.get().branch === FORK, 'the page follows');
+    assert.equal(c.get().draft, '');
+    assert.equal(c.get().spare?.text, 'For the first branch.');
+    c.dropSpare();
+    branch = MAIN;
+    stream().say(2, 'changed', { branchId: MAIN, head: `s0@${MAIN}` });
+    await until(() => c.get().branch === MAIN, 'and back');
+    assert.equal(c.get().draft, 'For the first branch.');
+});
+
+test('11-T10: a full device is said, the text stays on the page, and the turn still goes', async () => {
+    const c = await start();
+    store.full = true;
+    c.setDraft('No room.');
+    assert.equal(c.get().draft, 'No room.');
+    assert.equal(c.get().kept, false);
+    await c.send();
+    assert.equal(posts[0]!.text, 'No room.');
+    store.full = false;
+    c.setDraft('Room again.');
+    assert.equal(c.get().kept, true);
+});
+
+test('INT-05: a repeated event is applied once, and an older view never replaces a newer one', async () => {
+    const c = await start(), at = began(1, randomUUID(), 'Hi.');
+    stream().say(2, 'token', { attemptId: at, text: 'One ' });
+    stream().say(2, 'token', { attemptId: at, text: 'One ' });
+    assert.equal(c.get().pending?.text, 'One ');
+    const held: Array<(r: Reply) => void> = [];
+    onView = () => new Promise<Reply>(r => held.push(r));
+    const old = view();
+    stream().say(3, 'changed', { branchId: MAIN, head: 's1@x' });
+    await until(() => held.length === 1, 'first read');
+    seq = 6;
+    c.reload();
+    await until(() => held.length === 2, 'second read');
+    held[1]!(view()); await tick(20);
+    held[0]!(old); await tick(20);
+    assert.equal(c.get().head, `s6@${MAIN}`);
+});
+
+test('a stream the browser gave up on is opened again', async () => {
+    const c = await start(), n = Stream.all.length;
+    stream().readyState = 2;
+    stream().onerror!();
+    assert.equal(c.get().status, 'offline');
+    await until(() => Stream.all.length > n && c.get().status === 'live', 'it reconnects');
+});
+
+test('an ended session keeps the draft and says so, not "story not found"', async () => {
+    const c = await start();
+    c.setDraft('Unsent.');
+    onTurn = () => error(401, 'unauthenticated');
+    await c.send();
+    assert.equal(c.get().status, 'signed-out');
+    c.close();
+    assert.equal((await start()).get().draft, 'Unsent.');
+});

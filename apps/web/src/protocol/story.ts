@@ -1,134 +1,208 @@
-// One story's live state (ADR-0003, ADR-0005). Loads the view, follows the story's numbered events from the last
-// one applied (the browser's EventSource resends Last-Event-ID when it reconnects), keeps the draft on this device,
-// and sends a turn with a command id and the head it expects. The same command id is kept until the server has
-// answered or the turn shows up in the stream, so a resend can never become a second turn. The text of a sent turn
-// is kept on this device until the turn is committed or discarded (ce9ebc9 audit A04): a turn that never completes
-// gives its text back, also after a reload, because the page asks the server what became of the command.
-// The head is opaque (`s<seq>@<branch>`): the page compares it and sends it back, so a change of branch alone is
-// a change it notices (A01).
+// One story's live state for one account (ADR-0003, ADR-0005, ADR-0006). Loads the view, follows the story's numbered
+// events from the last one applied (the browser's EventSource resends Last-Event-ID when it reconnects), and sends
+// turns. What is typed is kept on this device by drafts.ts.
+//
+// A turn is written down before it is sent, exactly as it will be asked (command id, expected head, text), and the box
+// is free for the next one at once. Until the server has said what became of it, no other turn goes out. Then it is
+// either in the story, or its text comes back: into the box if that is empty, beside it if not. A lost answer is
+// never taken for a refusal: the page asks about the command (ce9ebc9 audit A04).
+//
+// A client is one visit: after close() nothing it was waiting for changes anything, so an answer for one account or
+// story cannot appear in another. The head is opaque (`s<seq>@<branch>`): the page compares it and sends it back (A01).
 import { ChangeReceipt, StoryView, TurnReceipt, TurnStatus, type Message, type StorySummary, type WorldCommand } from '@cn2/contracts';
+import { ApiError, call } from './api.ts';
+import { draftStore, keyOf, type DraftStore, type SentRecord } from './drafts.ts';
 
 export type World = StoryView['world'];
 export type Modules = StoryView['modules'];
 type WorldOp = WorldCommand extends infer W ? W extends unknown ? Omit<W, 'commandId' | 'expectedHead'> : never : never;
-import { ApiError, call } from './api.ts';
 
 export type StoryState = {
-    status: 'loading' | 'live' | 'offline' | 'missing';
+    status: 'loading' | 'live' | 'offline' | 'missing' | 'signed-out';
     story: StorySummary | null;
+    /** The branch on the page; null until the story has been read. */
+    branch: string | null;
     head: string;
     world: World;
     modules: Modules;
     messages: Message[];
     pending: { attemptId: string; playerText: string; text: string } | null;
     draft: string;
+    /** False while this device could not keep what is typed: a reload would lose it. */
+    kept: boolean;
+    /** A turn on its way; `unsure` when its answer was lost and the page is finding out. */
+    sent: { text: string; unsure: boolean } | null;
+    /** Text that has no box: a turn that came back while something else was typed, or another branch's or tab's draft. */
+    spare: { text: string; why: 'sent' | 'branch' | 'tab' } | null;
     notice: string | null;
-    sending: boolean;
+    /** The last turn sent from this page is in the story. */
+    saved: boolean;
 };
 
-export function createStoryClient(storyId: string) {
-    const draftKey = `cn2:draft:${storyId}`, cmdKey = `cn2:command:${storyId}`, sentKey = `cn2:sent:${storyId}`;
-    let state: StoryState = { status: 'loading', story: null, head: '', world: { minute: null, entities: [], places: [] }, modules: { installed: [], dormant: [], canRollBack: false }, messages: [], pending: null, draft: localStorage.getItem(draftKey) ?? '', notice: null, sending: false };
+const EMPTY: StoryState = {
+    status: 'loading', story: null, branch: null, head: '', world: { minute: null, entities: [], places: [] }, modules: { installed: [], dormant: [], canRollBack: false },
+    messages: [], pending: null, draft: '', kept: true, sent: null, spare: null, notice: null, saved: false,
+};
+const RETRY_MS = 1000;
+const BACK = 'Your text is back in the box.', ASIDE = 'Its text is kept below.';
+
+export function createStoryClient(storyId: string, accountId: string) {
+    let state = EMPTY;
     let lastId = 0;
     let es: EventSource | null = null;
     let closed = false;
+    let loads = 0;
     let retry: ReturnType<typeof setTimeout> | undefined;
+    let box: DraftStore | null = null;
+    /** Kept here as well as on the device, which may be full. */
+    let sent: SentRecord | null = null, again: SentRecord | null = null;
+    let typedHere = false;
     const subs = new Set<(s: StoryState) => void>();
-    const set = (patch: Partial<StoryState>) => { state = { ...state, ...patch }; for (const f of subs) f(state); };
-    const add = (ms: Message[]) => [...state.messages, ...ms.filter(m => !state.messages.some(x => x.id === m.id))].sort((a, b) => a.seq - b.seq);
-    const myCommand = (commandId: string) => commandId === localStorage.getItem(cmdKey);
-    /** A turn the server accepted: its text is kept here until it is committed or discarded. */
-    type Sent = { commandId: string; text: string };
-    const sent = (): Sent | null => { try { return JSON.parse(localStorage.getItem(sentKey) ?? 'null') as Sent | null; } catch { return null; } };
-    /** The turn is on its way: the box is cleared, and its text moves to the sent record. */
-    const settleCommand = (text?: string) => {
-        const commandId = localStorage.getItem(cmdKey);
-        if (commandId && text !== undefined) localStorage.setItem(sentKey, JSON.stringify({ commandId, text }));
-        localStorage.removeItem(cmdKey); localStorage.removeItem(draftKey);
-    };
-    /** The sent turn did not happen: its text goes back in the box, unless something new was typed there. */
-    const giveBack = (text: string, notice: string) => {
-        localStorage.removeItem(sentKey);
-        const restore = !state.draft.trim();
-        if (restore) localStorage.setItem(draftKey, text);
-        set({ draft: restore ? text : state.draft, notice });
-    };
-    const INTERRUPTED = 'The reply was interrupted and nothing was saved. Your text is back in the box.';
-    /** What the server says about a turn it did not save (P08.3), or that it was interrupted. */
-    const noticeOf = (message: string | null | undefined) => (message ? `${message} Your text is back in the box.` : INTERRUPTED);
+    const set = (patch: Partial<StoryState>) => { if (closed) return; state = { ...state, ...patch }; for (const f of subs) f(state); };
+    const add = (ms: Message[]) => [...state.messages.filter(m => !ms.some(x => x.id === m.id)), ...ms].sort((a, b) => a.seq - b.seq);
+    const later = () => { clearTimeout(retry); if (!closed) retry = setTimeout(() => void load(), RETRY_MS); };
+    const hangUp = () => { es?.close(); es = null; };
+    const signedOut = () => { hangUp(); set({ status: 'signed-out' }); };
+
+    const keepDraft = (text: string, start?: number, end?: number) =>
+        box?.write('draft', text ? { text, ...(start === undefined ? {} : { start }), ...(end === undefined ? {} : { end }) } : null) ?? false;
+    const forget = () => { sent = null; box?.write('sent', null); set({ sent: null }); };
+    /** The turn is in the story. */
+    const settled = (commandId: string) => { if (sent?.commandId === commandId) { forget(); set({ saved: true, notice: null }); } };
+    /** The turn is not in the story and will not be: its text is the player's again. */
+    function giveBack(rec: SentRecord, notice: string, mayRepeat = false) {
+        if (sent?.commandId !== rec.commandId) return;
+        again = mayRepeat ? rec : null;
+        box?.write('again', again);
+        if (!state.draft.trim()) {
+            const kept = keepDraft(rec.text);
+            forget(); set({ draft: rec.text, kept, notice: `${notice} ${BACK}` });
+        } else {
+            const both = state.spare?.why === 'sent' ? `${state.spare.text}\n\n${rec.text}` : rec.text;
+            const kept = box?.write('spare', both) ?? false;
+            forget(); set({ spare: { text: both, why: 'sent' }, kept, notice: `${notice} ${ASIDE}` });
+        }
+    }
+    const INTERRUPTED = 'The reply was interrupted and nothing was saved.';
+
+    /** The story is on this branch now: its own draft and turn come up, and what was being typed is offered. */
+    function moveTo(branch: string) {
+        const was = state.branch, text = state.draft;
+        box = draftStore({ account: accountId, story: storyId, branch, surface: 'story' });
+        sent = box.read('sent'); again = box.read('again'); typedHere = false;
+        const mine = box.read('spare');
+        set({
+            branch, draft: box.read('draft')?.text ?? '', kept: true, saved: false, sent: sent && { text: sent.text, unsure: true },
+            spare: was && text.trim() ? { text, why: 'branch' } : mine ? { text: mine, why: 'sent' } : null,
+        });
+    }
 
     async function load() {
         if (closed) return;
-        try {
-            const v = await call('GET', `/stories/${storyId}/view`, StoryView);
-            lastId = v.lastEventId;
-            if (v.attempt && myCommand(v.attempt.commandId)) { settleCommand(v.attempt.playerText); set({ draft: '' }); }
-            set({ status: 'live', story: v.story, head: v.head, world: v.world, modules: v.modules, messages: v.messages, pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text } });
-            connect();
-            await recover(v.attempt?.commandId ?? null);
-        } catch (e) {
-            if (e instanceof ApiError && (e.status === 404 || e.status === 401)) return set({ status: 'missing' });
+        const mine = ++loads;
+        clearTimeout(retry);
+        let v: StoryView;
+        try { v = await call('GET', `/stories/${storyId}/view`, StoryView); }
+        catch (e) {
+            if (closed || mine !== loads) return;
+            if (e instanceof ApiError && e.status === 401) return signedOut();
+            if (e instanceof ApiError && (e.status === 404 || e.status === 403)) { hangUp(); box = null; sent = null; return set({ ...EMPTY, status: 'missing' }); }
             set({ status: 'offline' });
-            retry = setTimeout(load, 1000);
+            return later();
         }
+        if (closed || mine !== loads) return; // a newer read is on its way
+        hangUp();
+        lastId = v.lastEventId;
+        if (v.branch.id !== state.branch) moveTo(v.branch.id);
+        set({
+            status: 'live', story: v.story, head: v.head, world: v.world, modules: v.modules, messages: v.messages,
+            pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text },
+        });
+        if (v.attempt) attempts.set(v.attempt.attemptId, v.attempt.commandId);
+        connect();
+        if (sent && sent.commandId !== v.attempt?.commandId) await ask(sent);
+        else if (sent) set({ sent: { text: sent.text, unsure: false } });
     }
-    /** A turn sent from this device whose outcome it never saw: ask the server, and give the text back if it did not happen. */
-    async function recover(running: string | null) {
-        const s = sent();
-        if (!s || s.commandId === running) return;
+    /** What became of a turn whose end this page did not see? */
+    async function ask(rec: SentRecord) {
         try {
-            const st = await call('GET', `/stories/${storyId}/turns/${s.commandId}`, TurnStatus);
-            if (st.status === 'committed') localStorage.removeItem(sentKey);
-            else if (st.status === 'discarded') giveBack(st.playerText, noticeOf(st.message));
+            const st = await call('GET', `/stories/${storyId}/turns/${rec.commandId}`, TurnStatus);
+            if (closed || sent?.commandId !== rec.commandId) return;
+            if (st.status === 'committed') { settled(rec.commandId); void load(); }
+            else if (st.status === 'discarded') giveBack(rec, st.message ?? INTERRUPTED);
+            else set({ sent: { text: rec.text, unsure: false } });
         } catch (e) {
-            // Never received: the text was not sent.
-            if (e instanceof ApiError && e.status === 404) giveBack(s.text, 'Your last turn did not reach the story. Your text is back in the box.');
+            if (closed || sent?.commandId !== rec.commandId) return;
+            if (e instanceof ApiError && e.status === 401) return signedOut();
+            // Never received. The same words to the same story go out as the same request.
+            if (e instanceof ApiError && e.status === 404) return giveBack(rec, 'Your last turn did not reach the story.', true);
+            set({ status: 'offline', sent: { text: rec.text, unsure: true } });
+            later();
         }
     }
     function connect() {
-        es?.close();
-        es = new EventSource(`/api/v2/stories/${storyId}/events?after=${lastId}`);
-        es.onopen = () => set({ status: 'live' });
-        es.onerror = () => { if (es?.readyState !== EventSource.OPEN) set({ status: 'offline' }); };
-        const on = (type: string, f: (d: any) => void) => es!.addEventListener(type, (e: MessageEvent) => {
+        const mine = es = new EventSource(`/api/v2/stories/${storyId}/events?after=${lastId}`);
+        const current = () => !closed && es === mine;
+        mine.onopen = () => { if (current()) set({ status: 'live' }); };
+        mine.onerror = () => {
+            if (!current() || mine.readyState === EventSource.OPEN) return;
+            set({ status: 'offline' });
+            if (mine.readyState === EventSource.CLOSED) later(); // the browser will not try again by itself
+        };
+        const on = (type: string, f: (d: any) => void) => mine.addEventListener(type, (e: MessageEvent) => {
+            if (!current()) return;
             const id = Number(e.lastEventId);
             if (id && id <= lastId) return; // never apply an event twice
             if (id) lastId = id;
             f(JSON.parse(e.data));
         });
         on('started', d => {
-            if (myCommand(d.commandId)) { settleCommand(d.playerText); set({ draft: '', sending: false, notice: null }); } // our turn, even if its answer was lost
-            set({ pending: { attemptId: d.attemptId, playerText: d.playerText, text: '' } });
+            if (sent?.commandId === d.commandId) set({ sent: { text: sent!.text, unsure: false }, notice: null }); // taken, even if its answer was lost
+            set({ pending: { attemptId: d.attemptId, playerText: d.playerText, text: '' }, saved: false });
+            attempts.set(d.attemptId, d.commandId);
         });
         on('token', d => { const p = state.pending; if (p && p.attemptId === d.attemptId) set({ pending: { ...p, text: p.text + d.text } }); });
         on('committed', d => {
-            if (state.pending?.attemptId === d.attemptId) localStorage.removeItem(sentKey);
             set({ messages: add(d.messages), head: d.head, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
+            const commandId = attempts.get(d.attemptId);
+            if (commandId) settled(commandId); else if (sent) void ask(sent);
         });
         on('discarded', d => {
-            const mine = sent()?.commandId === d.commandId;
-            if (state.pending?.attemptId !== d.attemptId && !mine) return;
-            set({ pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
-            giveBack(d.playerText, noticeOf(d.message));
+            if (state.pending?.attemptId === d.attemptId) set({ pending: null });
+            if (sent?.commandId === d.commandId) giveBack(sent!, d.message ?? INTERRUPTED);
         });
-        on('reset', () => { es?.close(); void load(); });
         // Someone changed the branch (a world command, an edit, an undo, a fork): read the view again.
-        on('changed', d => { if (d.head !== state.head) { es?.close(); void load(); } });
+        on('changed', d => { if (d.head !== state.head) void load(); });
     }
+    /** Which command each reply answers, from its started event. */
+    const attempts = new Map<string, string>();
+
+    /** Another tab of this account typed in the same box. */
+    const elsewhere = (e: StorageEvent) => {
+        if (closed || !box || e.key !== keyOf(box.scope, 'draft')) return;
+        const theirs = box.read('draft')?.text ?? '';
+        if (theirs === state.draft) return;
+        if (!typedHere) set({ draft: theirs });
+        else if (theirs.trim()) set({ spare: state.spare?.why === 'sent' ? state.spare : { text: theirs, why: 'tab' } });
+    };
+    globalThis.addEventListener?.('storage', elsewhere as EventListener);
 
     /** Post one change with a fresh command id and the head this page shows; a lost answer is retried with the same id. */
     async function change(path: string, body: Record<string, unknown>) {
-        if (state.status !== 'live' || state.pending) return;
-        const commandId = crypto.randomUUID();
+        if (state.status !== 'live' || state.pending || sent) return;
+        const request = { ...body, commandId: crypto.randomUUID(), expectedHead: state.head };
         for (let i = 0; i < 3; i++) {
             try {
-                const r = await call('POST', `/stories/${storyId}${path}`, ChangeReceipt, { ...body, commandId, expectedHead: state.head });
+                const r = await call('POST', `/stories/${storyId}${path}`, ChangeReceipt, request);
+                if (closed) return;
                 set({ notice: null });
-                if (r.head !== state.head) { es?.close(); await load(); }
+                if (r.head !== state.head) await load();
                 return;
             } catch (e) {
+                if (closed) return;
                 if (e instanceof ApiError) {
-                    if (e.status === 412) { es?.close(); await load(); set({ notice: 'The story changed since this page was drawn. Look again, then retry.' }); }
+                    if (e.status === 401) return signedOut();
+                    if (e.status === 412) { await load(); set({ notice: 'The story changed since this page was drawn. Look again, then retry.' }); }
                     else set({ notice: e.body?.message ?? 'That change was not made.' });
                     return;
                 }
@@ -141,33 +215,55 @@ export function createStoryClient(storyId: string) {
         subscribe(f: (s: StoryState) => void) { subs.add(f); f(state); return () => { subs.delete(f); }; },
         get: () => state,
         start() { void load(); },
-        close() { closed = true; clearTimeout(retry); es?.close(); subs.clear(); },
-        setDraft(text: string) { localStorage.setItem(draftKey, text); set({ draft: text }); },
+        reload() { void load(); },
+        close() { closed = true; clearTimeout(retry); hangUp(); subs.clear(); globalThis.removeEventListener?.('storage', elsewhere as EventListener); },
+        /** The text in the box, with where the caret is. */
+        setDraft(text: string, start?: number, end?: number) {
+            if (!box) return;
+            typedHere = true;
+            const kept = keepDraft(text, start, end);
+            set({ draft: text, kept, ...(text ? { saved: false } : {}) });
+        },
+        /** The caret moved: kept with the draft, for when it comes back. */
+        setCaret(start: number, end: number) { if (state.draft && typedHere) keepDraft(state.draft, start, end); },
+        /** Where the caret was when this branch's draft was last kept. */
+        caret(): { start: number; end: number } | null { const d = box?.read('draft'); return d?.start === undefined ? null : { start: d.start, end: d.end ?? d.start }; },
+        /** Put the text that has no box in front of what is typed; nothing is thrown away. */
+        takeSpare() {
+            const s = state.spare;
+            if (!s || !box) return;
+            const text = state.draft.trim() ? `${s.text}\n\n${state.draft}` : s.text, kept = keepDraft(text);
+            typedHere = true;
+            if (s.why === 'sent') box.write('spare', null);
+            set({ draft: text, kept, spare: null, notice: null });
+        },
+        dropSpare() { if (state.spare?.why === 'sent') box?.write('spare', null); set({ spare: null }); },
         /** A change to the world. One command id per change: a retry after a lost answer is applied once. */
         world(op: WorldOp) { return change('/world', op); },
         /** Install, update, disable or roll back modules (owners only); the whole new set is checked by the server. */
         modules(action: 'install' | 'update' | 'disable' | 'rollback', modules: Array<{ id: string; version?: string }> = []) { return change('/modules', { action, modules }); },
         async send() {
-            const text = state.draft.trim();
-            if (!text || state.status !== 'live' || state.pending || state.sending) return;
-            const commandId = localStorage.getItem(cmdKey) ?? crypto.randomUUID();
-            localStorage.setItem(cmdKey, commandId);
-            set({ sending: true, notice: null });
+            const text = state.draft;
+            if (!text.trim() || !box || state.status !== 'live' || state.pending || sent) return;
+            const rec: SentRecord = again && again.text === text && again.expectedHead === state.head ? again : { commandId: crypto.randomUUID(), expectedHead: state.head, text };
+            // Written down before the box is cleared, so there is always one copy on the device.
+            sent = rec; again = null; typedHere = false;
+            const kept = box.write('sent', rec);
+            box.write('again', null); keepDraft('');
+            set({ draft: '', kept, sent: { text, unsure: false }, notice: null, saved: false });
             try {
-                const r = await call('POST', `/stories/${storyId}/turns`, TurnReceipt, { commandId, expectedHead: state.head, text });
-                if (r.status === 'discarded') {
-                    // A resend of a turn that was interrupted: nothing runs, and the text stays (A04). A new send gets a new id.
-                    localStorage.removeItem(cmdKey);
-                    set({ sending: false, notice: INTERRUPTED });
+                const r = await call('POST', `/stories/${storyId}/turns`, TurnReceipt, rec);
+                if (closed) return;
+                if (r.status === 'discarded') giveBack(rec, INTERRUPTED); // asked again after it had been interrupted: nothing runs
+            } catch (e) {
+                if (closed) return;
+                if (e instanceof ApiError && e.status === 401) return signedOut();
+                if (!(e instanceof ApiError) || !e.body || e.body.code === 'internal') {
+                    if (sent?.commandId === rec.commandId) { set({ sent: { text, unsure: true } }); await ask(rec); }
                     return;
                 }
-                settleCommand(text);
-                set({ draft: '', sending: false });
-            } catch (e) {
-                if (!(e instanceof ApiError)) { set({ sending: false, notice: 'No answer from the server. If the turn arrived it will appear here; otherwise press Send again: it is sent once either way.' }); return; }
-                localStorage.removeItem(cmdKey);
-                if (e.status === 412) set({ head: String(e.body?.['head'] ?? state.head), sending: false, notice: 'The story changed since this page was drawn. Your text is kept: read the latest turn, then send it again.' });
-                else set({ sending: false, notice: e.body?.message ?? 'The turn was not sent.' });
+                if (e.status === 412) { giveBack(rec, 'The story changed since this page was drawn. Read the latest, then send it again.'); await load(); }
+                else giveBack(rec, e.body.message);
             }
         },
     };

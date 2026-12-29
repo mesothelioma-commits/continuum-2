@@ -1,0 +1,37 @@
+// How this device shows the app, for one account (the account's own settings come with P10.4, gap U13).
+import { useCallback, useState } from 'react';
+
+export const THEMES = ['Graphite', 'AMOLED', 'Light', 'Contrast', 'WarmPaper', 'Monochrome'] as const;
+export const THEME_NAMES: Record<Prefs['theme'], string> = { system: 'Follow the device', Graphite: 'Graphite', AMOLED: 'Black (AMOLED)', Light: 'Light', Contrast: 'High contrast', WarmPaper: 'Warm paper', Monochrome: 'Monochrome' };
+export type Prefs = Readonly<{ theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean }>;
+export const DEFAULTS: Prefs = { theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false };
+export const SIZES = [0, 16, 18, 20, 22, 26, 32];
+const keyOf = (account: string) => `cn2.10:prefs:${account}`;
+
+export function readPrefs(account: string): Prefs {
+    let raw: Partial<Record<keyof Prefs, unknown>> = {};
+    try { raw = JSON.parse(localStorage.getItem(keyOf(account)) ?? '{}') ?? {}; } catch { /* the defaults */ }
+    const flag = (k: 'hideNav' | 'left' | 'mini') => raw[k] === true;
+    return {
+        theme: (THEMES as readonly unknown[]).includes(raw.theme) ? raw.theme as Prefs['theme'] : 'system',
+        size: SIZES.includes(raw.size as number) ? raw.size as number : 0,
+        leading: typeof raw.leading === 'number' && raw.leading >= 1.3 && raw.leading <= 2 ? raw.leading : DEFAULTS.leading,
+        hideNav: flag('hideNav'), left: flag('left'), mini: flag('mini'),
+    };
+}
+export function applyPrefs(p: Prefs): void {
+    const root = document.documentElement;
+    if (p.theme === 'system') delete root.dataset['theme']; else root.dataset['theme'] = p.theme;
+    if (p.size) root.style.setProperty('--prose-size', `${p.size / 16}rem`); else root.style.removeProperty('--prose-size');
+    root.style.setProperty('--prose-leading', String(p.leading));
+}
+export function usePrefs(account: string) {
+    const [prefs, set] = useState(() => { const p = readPrefs(account); applyPrefs(p); return p; });
+    const change = useCallback((patch: Partial<Prefs>) => set(old => {
+        const next = { ...old, ...patch };
+        applyPrefs(next);
+        try { localStorage.setItem(keyOf(account), JSON.stringify(next)); } catch { /* it still applies until the page is closed */ }
+        return next;
+    }), [account]);
+    return [prefs, change] as const;
+}

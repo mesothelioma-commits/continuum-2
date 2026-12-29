@@ -1,6 +1,6 @@
 // P03.4 in a real browser against the real server: type a turn, watch the mock reply stream as unsaved text, see
 // it committed once. Reconnects (dropped network, reload, a second browser) show the same reply exactly once.
-import { test, expect, type Page, type Browser } from '@playwright/test';
+import { test, expect, type Page, type Browser, type BrowserContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import net from 'node:net';
 
@@ -22,7 +22,21 @@ function relay(listenPort: number, targetPort: number) {
         url: `http://127.0.0.1:${listenPort}`,
     };
 }
-const net1 = relay(5291, 5290);
+const net1 = relay(5291 + Number(process.env['TEST_PARALLEL_INDEX'] ?? 0), 5290); // one for each worker
+const isClassic = () => test.info().project.name === 'classic';
+const useShell = (c: BrowserContext) => c.addInitScript(s => sessionStorage.setItem('cn2.10:shell', s), isClassic() ? 'classic' : 'new');
+test.beforeEach(({ context }) => useShell(context));
+/** Bring a tool up: the first shell shows them all at once, the new one has one panel. */
+async function see(page: Page, tool: 'Scene' | 'Modules') {
+    if (isClassic()) {
+        const box = page.locator('details.modules');
+        if (tool === 'Modules' && await box.getAttribute('open') === null) await box.locator('summary').click();
+        return;
+    }
+    const b = page.getByRole('navigation', { name: 'Story and tools' }).getByRole('button', { name: tool });
+    if (await b.getAttribute('aria-pressed') !== 'true') await b.click();
+    await expect(page.getByRole('heading', { name: tool, exact: true })).toBeVisible();
+}
 test.beforeAll(() => net1.start());
 test.afterAll(() => net1.stop());
 
@@ -53,6 +67,7 @@ async function expectCommittedOnce(page: Page, player: string) {
 }
 async function secondBrowser(browser: Browser, name: string, url: string) {
     const ctx = await browser.newContext();
+    await useShell(ctx);
     const page = await ctx.newPage();
     await signIn(page, name);
     await page.goto(url);
@@ -149,10 +164,12 @@ test('P04: two tabs of one browser pass the mug and move the clock, and both sho
     await page.getByLabel('New story title').fill('Mug test');
     await page.getByLabel('Start with the test world (Robin, Sam and a mug)').check();
     await page.getByRole('button', { name: 'Start story' }).click();
+    await see(page, 'Scene');
     await expect(page.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
     await expect(page.getByTestId('clock')).toHaveText('Day 1, 00:00');
     const tab2 = await page.context().newPage();
     await tab2.goto(page.url());
+    await see(tab2, 'Scene');
     await expect(tab2.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
 
     await page.getByRole('button', { name: 'Give the mug to Sam' }).click();
@@ -168,6 +185,7 @@ test('P04: two tabs of one browser pass the mug and move the clock, and both sho
     }
     for (const p of [page, tab2]) {
         await p.reload();
+        await see(p, 'Scene');
         await expect(p.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
         await expect(p.getByTestId('clock')).toHaveText('Day 1, 00:20');
     }
@@ -181,10 +199,11 @@ test('P05: two tabs update, disable and roll back the story\'s modules; a refuse
     await page.getByLabel('New story title').fill('Module test');
     await page.getByLabel('Start with the test world (Robin, Sam and a mug)').check();
     await page.getByRole('button', { name: 'Start story' }).click();
+    await see(page, 'Scene');
     await expect(page.getByTestId('places')).toHaveText('Robin: Kitchen · Sam: Kitchen');
     const tab2 = await page.context().newPage();
     await tab2.goto(page.url());
-    for (const p of [page, tab2]) await p.getByText('Modules').click();
+    for (const p of [page, tab2]) await see(p, 'Modules');
     await expect(tab2.getByTestId('module-place')).toContainText('place 1.0.0');
 
     await page.getByRole('button', { name: 'Update place to 1.1.0' }).click();
@@ -199,13 +218,15 @@ test('P05: two tabs update, disable and roll back the story\'s modules; a refuse
     await page.getByRole('button', { name: 'Disable item' }).click();
     for (const p of [page, tab2]) {
         await expect(p.getByTestId('module-item')).toHaveCount(0);
+        await see(p, 'Scene');
         await expect(p.getByTestId('holder-mug')).toHaveCount(0);
     }
+    await see(tab2, 'Modules');
     await tab2.getByRole('button', { name: 'Install item (restores its records)' }).click();
-    for (const p of [page, tab2]) await expect(p.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+    for (const p of [page, tab2]) { await see(p, 'Scene'); await expect(p.getByTestId('holder-mug')).toHaveText('mug: held by Robin'); }
     await page.reload();
     await expect(page.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
-    await page.getByText('Modules').click();
+    await see(page, 'Modules');
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await tab2.close();
 });
@@ -227,11 +248,14 @@ test('A04: a turn this page sent but never saw finish gives its text back on the
     await newStory(page, 'Harbor recover');
     const id = storyIdOf(page);
     // As if the page had sent a turn and closed before learning its fate, and the server never received it.
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [`cn2:sent:${id}`, JSON.stringify({ commandId: crypto.randomUUID(), text: 'The words I sent.' })] as const);
+    const me = (await pageApi(page, 'GET', '/me')).body as { accountId: string };
+    const v = (await pageApi(page, 'GET', `/stories/${id}/view`)).body as { head: string; branch: { id: string } };
+    const key = `cn2.10:sent:${JSON.stringify([me.accountId, id, v.branch.id, 'story'])}`;
+    await page.evaluate(([k, rec]) => localStorage.setItem(k, rec), [key, JSON.stringify({ commandId: crypto.randomUUID(), expectedHead: v.head, text: 'The words I sent.' })] as const);
     await page.reload();
     await expect(page.getByLabel('Your turn')).toHaveValue('The words I sent.');
     await expect(page.getByRole('alert')).toContainText('did not reach the story');
-    expect(await page.evaluate(k => localStorage.getItem(k), `cn2:sent:${id}`)).toBeNull();
+    expect(await page.evaluate(k => localStorage.getItem(k), key)).toBeNull();
     // A turn that is saved leaves nothing to give back.
     await page.getByRole('button', { name: 'Send' }).click();
     await expectCommittedOnce(page, 'The words I sent.');

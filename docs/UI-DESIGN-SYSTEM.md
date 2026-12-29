@@ -4,6 +4,8 @@
 
 The owner's design ([docs/ux](ux/README.md)) is the detail behind this page and wins where the two differ, within the limits of [ADR-0006](../decisions/ADR-0006-interface-design.md). Order of work and gaps: [UX-INTEGRATION](UX-INTEGRATION.md).
 
+**As built (P10.1-1, P10.1-2).** `apps/web/src/`: `protocol/` (client and what is kept on the device), `shell/` (workspace, panels, preferences), `story/` (transcript, voices, composer, tools). `tokens.css` is generated from the design's tokens: `node tools/gen-tokens.ts --write`. The rail and the bottom bar offer only what works; the rest is named in More. Theme, text size, line spacing and hand are kept per account on the device. `?shell=classic` opens the first shell for that tab, `?shell=new` returns.
+
 ## Interaction principles
 
 Put the story, current speakers and player choice first. Keep debugging tools behind source links. Show a concise clock, location, present characters, connection and pending review count. Always distinguish a draft, submitted action, committed action and incomplete response. Never replace a player draft after a background refresh.

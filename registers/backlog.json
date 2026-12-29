@@ -913,7 +913,7 @@
           "id": "P10.1",
           "action": "Build design tokens, navigation, responsive story workspace and identity switch",
           "accept": "mobile and keyboard journeys pass",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

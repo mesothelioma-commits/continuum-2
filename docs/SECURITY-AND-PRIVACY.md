@@ -28,6 +28,8 @@ Treat player content, AI output, uploaded files and third-party metadata as untr
 
 **Incident response** — Suspend affected publication and outbound work, preserve minimal access-controlled evidence, invalidate affected sessions or credentials, identify impacted scopes and notify the owner through the agreed process. Reopen only after tests and review. Define data retention, deletion, backup expiry and age-appropriate access with the owner before public deployment.
 
+**As built (P10.1)** — What is typed is kept in the browser under the account, story, branch and place it was typed, and stays there after signing out so that it can be found again: someone with access to the browser profile can read it. Signing out, or a change of account in another tab, takes everything off the page first and stops whatever was still arriving.
+
 **As built (P08.3)** — A model's proposals run with a model's permissions only: operations meant for people or the engine are refused, whatever the text says. Review, turn accounts and stopped drafts can quote private facts, so in a shared story only the owner reads them, and a draft is not streamed before it is checked. Traces are deleted after 30 days.
 
 **As built (P08.4)** — What background work may change by itself is a fixed list per kind of work (`MAY` in `packages/application/src/work.ts`); the rest goes to Review. The list of work and why it stands as it does is for the story's owner only. A secret left out of a prompt is still looked for in what comes back, and a reply that tells it twice is stopped, not shown.
