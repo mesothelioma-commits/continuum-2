@@ -17,7 +17,7 @@ export function StoryPanel({ client, onBack }: { client: StoryClient; onBack: ()
             <h1>{s.story?.title ?? 'Story'}</h1>
             <WorldPanel world={s.world} scene={s.scene} client={client} disabled={blocked} />
             <ModulesPanel modules={s.modules} client={client} disabled={blocked} />
-            <p className="status" role="status">{s.status === 'offline' ? (s.kept ? 'Offline. Your draft is kept on this device; sending is paused.' : 'Offline. Sending is paused. Copy your text before leaving.') : s.status === 'loading' ? 'Loading the story…' : ''}</p>
+            <p className="status" role="status" aria-label="Story connection">{s.status === 'offline' ? (s.kept ? 'Offline. Your draft is kept on this device; sending is paused.' : 'Offline. Sending is paused. Copy your text before leaving.') : s.status === 'loading' ? 'Loading the story…' : ''}</p>
             <section className="log" role="log" aria-label="Story" aria-live="polite">
                 {s.earlier > 0 && <button type="button" onClick={() => void client.page('before')}>Show earlier lines ({s.earlier})</button>}
                 {s.messages.map(m => (

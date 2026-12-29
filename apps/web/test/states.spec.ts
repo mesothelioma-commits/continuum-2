@@ -414,7 +414,7 @@ test('11-T15 shell: disabled routes explain loading, then navigation and draft h
     const idle = await border();
     await box(page).hover(); await expect.poll(border).not.toBe(idle);
     await box(page).fill('Write locally.');
-    await expect(page.getByTestId('turn-state')).toHaveText('Draft, kept on this device');
+    await expect(page.getByRole('status', { name: 'Turn status' })).toHaveText('Draft, kept on this device');
     await page.reload(); await expect(box(page)).toHaveValue('Write locally.');
 });
 

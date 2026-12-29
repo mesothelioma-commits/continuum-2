@@ -76,6 +76,8 @@ states = list(csv.DictReader(read(ev / 'states.csv').splitlines()))
 contract = list(csv.DictReader(read(root / 'docs/ux/reference/UX01-05/contracts/States.csv').splitlines()))
 expected = {(r['Component'], k) for r in contract for k in r if k != 'Component'}
 require(len(states) == len(expected) and {(r['component'], r['state']) for r in states} == expected, '11-T15: state matrix')
+cues = {(r['Component'], k): r[k] for r in contract for k in r if k != 'Component'}
+require(all(r['cue'] == cues.get((r['component'], r['state'])) for r in states), '11-T15: state cues differ from the contract')
 missing = 0
 for r in states:
     require(r['evidence'] and r['result'] in ('observed', 'deferred', 'open', 'inapplicable'), '11-T15: unsupported state row')
@@ -84,6 +86,9 @@ for r in states:
     elif r['result'] == 'open':
         missing += 1
 require(not missing, f'11-T15: {missing} state checks still open')
+# Verify the generated browser index against its source, suites, screenshots and state rows.
+index = subprocess.run([sys.executable, '-I', str(root / 'tools/p10/gallery.py')], cwd=root, capture_output=True)
+require(index.returncode == 0, 'Early-T36: run python -I tools/p10/gallery.py to check the fixture index')
 gallery = read(ev / 'gallery.md')
 for family in csv.DictReader(read(root / 'docs/ux/reference/UX01-05/contracts/Components.csv').splitlines()):
     require('| ' + family['Family'] + ' |' in gallery, 'Early-T36 gallery: ' + family['Family'])

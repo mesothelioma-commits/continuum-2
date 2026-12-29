@@ -84,3 +84,7 @@ Define app shell, story bubble, composer, character chip, pending state, source 
 ## Recovery cues in the workspace
 
 Connection has a keyboard-operable Turn receipt with a time and outcome. The input status distinguishes delivery checks, conflicting drafts and saved text. Review draft restores focus. While surrounding tools refresh, keep the connection indicator and announce progress. If the read fails, show Refresh story beside the warning. Empty public change previews with no further effects can only be closed. [Focused state checks](../evidence/P10/focused-states.csv) await the next clean run.
+
+## Story announcements
+
+Both readers name the connection status region Story connection. The workspace uses a separate Turn status for draft and delivery updates. Select each by role and accessible name so simultaneous updates can be checked independently.

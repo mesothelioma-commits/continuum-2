@@ -2,7 +2,11 @@
 
 These are real screens from the synthetic browser suite. Run with CN2_SHOTS pointing to an empty local folder to inspect additional sizes. The suite exercises the production components through their public interactions. Paths below are relative to apps/web/src. Test names are relative to apps/web/test and end in .spec.ts.
 
-Coverage is incomplete. Screenshots show selected examples. The following examples cover selected variants in 03-Design-System.md. Other components still need those variants, including stale selections and an identity change during load. See [11-T15](states.csv) for the individual observations and gaps.
+Open the [offline gallery](gallery.html) from the checkout. Search the component name, state or test. Combine a search with the evidence selector, expand the states and follow the source, suite or full-size image link. The index includes the 20 implemented families and three later dependencies. Inputs come from the component signatures. Events and expected results come from the design contract. Each family has a manual exercise below.
+
+Rebuild with `python -I tools/p10/gallery.py --write` after changing the matrix, fixtures or captions. Run the same command without the flag to detect drift. Run `node tools/p10/gallery_check.mjs` separately from other browser checks. It opens the local file offline, exercises keyboard and combined filters, decodes all captures, then expands the full index at four widths with standard and doubled text.
+
+Visual coverage remains incomplete. The full set of visual variants from 03-Design-System.md has not been captured per family. The states suite exercises session change during load, selection across a stale refresh and a lost reply during disconnection. Read-only chips, source links and diagnostic cards have no save action. Send status reports a result and has no selectable value. These account for the seven inapplicable cues in [11-T15](states.csv).
 
 | Family | Example and interaction | Test or dependency |
 | --- | --- | --- |

@@ -53,7 +53,7 @@ async function newStory(page: Page, title: string) {
     await page.getByLabel('New story title').fill(title); await page.getByText('Who, where, when and which world').click(); await page.getByLabel('What it starts with').selectOption('blank');
     await page.getByRole('button', { name: 'Start story' }).click();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveText('');
+    await expect(page.getByRole('status', { name: 'Story connection' })).toHaveText('');
 }
 async function send(page: Page, text: string) {
     await page.getByLabel('Your turn').fill(text);
@@ -82,7 +82,7 @@ test('a turn streams as unsaved text, then is saved once; the draft clears', asy
     await expectCommittedOnce(page, 'I take the mug.');
     await expect(page.getByLabel('Your turn')).toHaveValue('');
     await page.reload(); // a page loaded after the save shows it once too
-    await expect(page.getByRole('status')).toHaveText('');
+    await expect(page.getByRole('status', { name: 'Story connection' })).toHaveText('');
     await expect(messages(page)).toHaveText([`YouI take the mug.`, `Narrator${REPLY}`]);
 });
 
@@ -92,10 +92,10 @@ test('a dropped network mid-reply: the panel says offline, reconnects, and shows
     await send(page, 'I wait.');
     await expect(page.getByTestId('pending')).toContainText('glances');
     net1.cut();
-    await expect(page.getByRole('status')).toContainText('Offline', { timeout: 10_000 });
+    await expect(page.getByRole('status', { name: 'Story connection' })).toContainText('Offline', { timeout: 10_000 });
     await page.waitForTimeout(1500); // words keep arriving on the server meanwhile
     net1.restore();
-    await expect(page.getByRole('status')).toHaveText('', { timeout: 10_000 });
+    await expect(page.getByRole('status', { name: 'Story connection' })).toHaveText('', { timeout: 10_000 });
     await expectCommittedOnce(page, 'I wait.');
 });
 
@@ -137,13 +137,13 @@ test('a draft written offline survives a reload and is sent once back online', a
     await signIn(page, 'Alex', net1.url);
     await newStory(page, 'Harbor five');
     net1.cut();
-    await expect(page.getByRole('status')).toContainText('Offline', { timeout: 10_000 });
+    await expect(page.getByRole('status', { name: 'Story connection' })).toContainText('Offline', { timeout: 10_000 });
     await page.getByLabel('Your turn').fill('Written while offline.');
     await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled();
     net1.restore();
     await page.reload();
     await expect(page.getByLabel('Your turn')).toHaveValue('Written while offline.');
-    await expect(page.getByRole('status')).toHaveText('', { timeout: 10_000 });
+    await expect(page.getByRole('status', { name: 'Story connection' })).toHaveText('', { timeout: 10_000 });
     await page.getByRole('button', { name: 'Send' }).click();
     await expectCommittedOnce(page, 'Written while offline.');
 });
@@ -272,7 +272,7 @@ test('A01: a fork at the same point is a change an open tab notices: its next tu
     const id = storyIdOf(page);
     const tab2 = await page.context().newPage();
     await tab2.goto(page.url());
-    await expect(tab2.getByRole('status')).toHaveText('');
+    await expect(tab2.getByRole('status', { name: 'Story connection' })).toHaveText('');
     const v = (await pageApi(page, 'GET', `/stories/${id}/view`)).body as { head: string; branch: { id: string } };
     const told = tab2.waitForResponse(r => r.url().includes(`/stories/${id}/view`));
     const fork = await pageApi(page, 'POST', `/stories/${id}/forks`, { commandId: crypto.randomUUID(), expectedHead: v.head, atSeq: 0, makeCurrent: true });
