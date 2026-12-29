@@ -147,6 +147,7 @@ test('INT-13: a safe start from the page itself: the standard look, the same bra
     await page.getByRole('button', { name: /^Connection/ }).click(); await page.getByRole('button', { name: 'Safe start' }).click(); await expect(page.getByText('Safe start: the standard look')).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme'); await expect(box(page)).toHaveValue('A draft that stays.'); if (!await page.locator('.things').count()) await openScene(page);
     await expect(page.locator('.things')).toContainText('A safe start leaves it out.'); await expect(art(page)).toHaveCount(0); expect(await axe(page)).toEqual([]);
+    if (process.env['CN2_SHOTS']) await page.screenshot({ path: `${process.env['CN2_SHOTS']}/safe.png` });
     await page.getByRole('button', { name: 'Use the version before' }).click(); await expect(page.getByRole('button', { name: 'Use the version before' })).toHaveCount(0);
     // Home and back stay in it.
     await page.getByRole('button', { name: 'Home', exact: true }).click(); await expect(page.getByText('Safe start: the standard look')).toBeVisible(); await page.getByRole('link', { name: 'Safe start', exact: true }).click(); await expect(box(page)).toHaveValue('A draft that stays.');
@@ -189,4 +190,27 @@ for (const [name, width, height] of [['desk', 1440, 900], ['open fold', 824, 618
     if (process.env['CN2_SHOTS']) await page.screenshot({ path: `${process.env['CN2_SHOTS']}/thing-${name}.png` });
     await page.getByRole('button', { name: 'Show it in the story' }).click();
     await expect(page.locator(`[data-line="${line}"]`)).toBeFocused(); await expect(page.locator('.panel')).toHaveCount(width >= 1000 ? 1 : 0);
+});
+
+test('a broken page offers reload and safe start without losing the draft or replaying a turn', async ({ page }) => {
+    const k = await kitchen(page, 'After the rain'), before = await k.view();
+    await box(page).fill('Wait here.');
+    // Fail each attempt to mount the composer, including React's retry, until a safe start.
+    await page.addInitScript(() => {
+        if (location.search.includes('safe')) return;
+        const create = document.createElement.bind(document);
+        document.createElement = (tag: string, options?: ElementCreationOptions) => {
+            if (tag === 'textarea') throw new Error('Broken composer');
+            return create(tag, options);
+        };
+    });
+    await page.reload();
+    await expect(page.getByRole('alert')).toContainText('Your stories');
+    await page.getByRole('button', { name: 'Load it again' }).click();
+    await expect(page.getByRole('heading', { name: 'This page stopped working' })).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Start with the standard look' }).click();
+    await expect(page.locator('.safe-bar')).toBeVisible();
+    await expect(box(page)).toHaveValue('Wait here.');
+    expect((await k.view()).head).toBe(before.head);
 });

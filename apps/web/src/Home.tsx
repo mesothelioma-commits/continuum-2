@@ -17,9 +17,10 @@ const SILENT = 'The server did not answer. Try again: it is not done twice.';
 
 /** The app was just opened here, not come back to: only then may the last story open by itself. */
 let opened = !SAFE && location.pathname === '/' && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
+export function stayOnHome() { opened = false; }
 const PARTS: Record<HomePart, string> = { resume: 'Where you left off', stories: 'All stories', new: 'New story', restore: 'Restore a story', trash: 'Trash', backups: 'Backup of everything' };
 type Doing = (id: string, x: ChangeStory, said: string) => Promise<boolean>;
-export function Home({ account, name, onOpen, onEnded }: { account: string; name: string; onOpen: (id: string) => void; onEnded: () => void }) {
+export function Home({ account, admin, name, onOpen, onEnded }: { admin: boolean; account: string; name: string; onOpen: (id: string) => void; onEnded: () => void }) {
     const [prefs, choose] = usePrefs(account), home = prefs.home, straight = useRef(home.last); straight.current = home.last;
     const [list, setList] = useState<StoryList | null>(null), [error, setError] = useState<string | null>(null), [said, setSaid] = useState(''), [q, setQ] = useState('');
     const failed = useCallback((e: unknown, other: string) => (e instanceof ApiError && e.status === 401 ? onEnded() : setError(words(e, other))), [onEnded]);
@@ -47,7 +48,7 @@ export function Home({ account, name, onOpen, onEnded }: { account: string; name
         trash: list && list.trash.length > 0 && <details className="trash"><summary>Trash ({list.trash.length})</summary>
                 <p className="muted small">{list.trashDays ? `What has been here for ${list.trashDays} days is deleted.` : 'Nothing here is deleted until you delete it.'}</p>
                 <ul className="stories" aria-label="Trash">{list.trash.map(t => <Trashed key={t.id} t={t} change={change} gone={() => { void load().then(() => setSaid(`${t.title} was deleted for good.`)); }} />)}</ul></details>,
-        backups: <Backups />,
+        backups: admin && <Backups />,
     };
     return (
         <main className="page home">
@@ -55,22 +56,27 @@ export function Home({ account, name, onOpen, onEnded }: { account: string; name
             {error && <p className="alert" role="alert">{error} <button type="button" onClick={() => void load()}>Load again</button></p>}
             <p role="status" className={said ? '' : 'sr-only'}>{list === null && !error ? 'Loading…' : said}</p>
             {home.order.filter(k => !home.hidden.includes(k)).map(k => <Fragment key={k}>{parts[k]}</Fragment>)}
-            <Arrange home={home} choose={x => choose({ home: x })} days={list?.trashDays ?? null} keep={async d => { await savePreferences({ trashDays: d }); await load(); }} failed={failed} />
+            <Arrange admin={admin} home={home} choose={x => choose({ home: x })} days={list?.trashDays ?? null} keep={async d => { await savePreferences({ trashDays: d }); await load(); }} failed={failed} />
         </main>
     );
 }
 
 /** The order of this page's parts, which of them there are, what opening the app does, and how long the trash keeps things. */
-function Arrange({ home, choose, days, keep, failed }: { home: HomePrefs; choose: (x: HomePrefs) => void; days: number | null; keep: (d: number | null) => Promise<void>; failed: (e: unknown, other: string) => void }) {
+function Arrange({ admin, home, choose, days, keep, failed }: { admin: boolean; home: HomePrefs; choose: (x: HomePrefs) => void; days: number | null; keep: (d: number | null) => Promise<void>; failed: (e: unknown, other: string) => void }) {
     const [sure, setSure] = useState<number | null>(null), [busy, setBusy] = useState(false), put = async (d: number | null) => { setBusy(true); try { await keep(d); setSure(null); } catch (e) { failed(e, SILENT); } finally { setBusy(false); } };
-    const up = (i: number) => { const order = [...home.order]; order.splice(i - 1, 0, ...order.splice(i, 1)); choose({ ...home, order }); };
+    const visible = home.order.filter(k => admin || k !== 'backups');
+    const up = (i: number) => {
+        const order = [...home.order], a = order.indexOf(visible[i - 1]!), b = order.indexOf(visible[i]!);
+        [order[a], order[b]] = [order[b]!, order[a]!];
+        choose({ ...home, order });
+    };
     return (
         <details className="arrange"><summary>Arrange this page</summary>
             <div className="stack">
                 <fieldset><legend>Parts, in this order</legend>
-                    {home.order.map((k, i) => <div key={k} className="row"><label className="check"><input type="checkbox" checked={!home.hidden.includes(k)} onChange={e => choose({ ...home, hidden: e.target.checked ? home.hidden.filter(x => x !== k) : [...home.hidden, k] })} /><span>{PARTS[k]}</span></label>{i > 0 && <button type="button" className="quiet" onClick={() => up(i)}>Move up<span className="sr-only"> {PARTS[k]}</span></button>}</div>)}
+                    {visible.map((k, i) => <div key={k} className="row"><label className="check"><input type="checkbox" checked={!home.hidden.includes(k)} onChange={e => choose({ ...home, hidden: e.target.checked ? home.hidden.filter(x => x !== k) : [...home.hidden, k] })} /><span>{PARTS[k]}</span></label>{i > 0 && <button type="button" className="quiet" onClick={() => up(i)}>Move up<span className="sr-only"> {PARTS[k]}</span></button>}</div>)}
                 </fieldset>
-                <label className="check"><input type="checkbox" checked={home.last} onChange={e => choose({ ...home, last: e.target.checked })} /><span>Open the story I played last when I open the app<span className="muted small under">Home stays one step away in the story.</span></span></label>
+                <label className="check"><input type="checkbox" checked={home.last} onChange={e => choose({ ...home, last: e.target.checked })} /><span>Open the story I played last when I open the app<span className="muted small under">Only when already signed in. Home stays one step away in the story.</span></span></label>
                 <label htmlFor="trash-days">The trash deletes a story</label>
                 <select id="trash-days" value={sure ?? days ?? 0} disabled={busy} onChange={e => { const d = Number(e.target.value); if (d) setSure(d === days ? null : d); else void put(null); }}>{[...new Set([0, 7, 30, 90, 365, ...(days ? [days] : [])])].map(d => <option key={d} value={d}>{d ? `after ${d} days` : 'never by itself'}</option>)}</select>
                 {sure !== null && <div className="notice stack"><p>Stories in your trash are then deleted for good after {sure} days, without asking again. What is in it now has {sure} days from today.</p><div className="row"><button type="button" className="danger" disabled={busy} onClick={() => void put(sure)}>Delete after {sure} days</button><button type="button" onClick={() => setSure(null)}>Leave it</button></div></div>}

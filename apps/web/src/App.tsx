@@ -5,7 +5,7 @@ import type { Me } from '@cn2/contracts';
 import { ApiError, me, setCsrf, signIn, signOut } from './protocol/api.ts';
 import { createStoryClient } from './protocol/story.ts';
 import { Workspace } from './shell/Workspace.tsx';
-import { Home } from './Home.tsx';
+import { Home, stayOnHome } from './Home.tsx';
 import { Library } from './Library.tsx';
 import { Account as AccountPage } from './Account.tsx';
 import { Admin } from './Admin.tsx';
@@ -41,7 +41,7 @@ export function App() {
             setCsrf(m.csrf);
             setAccount(was => (typeof was === 'object' && was?.accountId === m.accountId && was.name === m.name && was.admin === m.admin ? was : m));
         } catch (e) {
-            if (e instanceof ApiError && e.status === 401) setAccount(null);
+            if (e instanceof ApiError && e.status === 401) { stayOnHome(); setAccount(null); }
             else if (first) setAccount('unreachable');
         }
     }, []);
@@ -77,7 +77,7 @@ export function App() {
     if (inLibrary(path)) return page(<Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} />);
     if (path === '/account') return page(<AccountPage key={account.accountId} name={account.name} onEnded={ended} />);
     if (/^\/admin(\/|$)/.test(path)) return page(<Admin key={account.accountId} path={path} go={to} onEnded={ended} onDenied={denied} />);
-    return page(<Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} />, false);
+    return page(<Home admin={account.admin} key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} />, false);
 }
 
 /** Asks for the account's look where no story does. */

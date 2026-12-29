@@ -113,5 +113,8 @@ test('the trash deletes nothing by itself until its owner says after how long; t
     e.clock.advance(day); assert.equal(emptyTrash(e.p), 1); assert.deepEqual([bin(), bin(BLAIR)], [[young], [theirs]]);
     savePreferences(e.ctx(), e.p, { trashDays: null }); e.clock.advance(400 * day); assert.equal(emptyTrash(e.p), 0); assert.deepEqual(bin(), [young]);
     savePreferences(e.ctx(), e.p, { trashDays: 1 }); e.clock.advance(2 * day); changeStory(e.ctx(), e.p, young, { trashed: false }); assert.equal(emptyTrash(e.p), 0, 'put back: it stays'); assert.equal(readHome(e.ctx(), e.p).stories.some(s => s.id === young), true);
-    const last = make(); e.clock.advance(2 * day); e.store.accounts.change(ALEX, { disabled: true }); assert.equal(emptyTrash(e.p), 0, 'a closed account loses nothing'); assert.ok(e.p.stories.listFor(ALEX).some(s => s.id === last));
+    const last = make(); e.clock.advance(2 * day); assert.equal(e.store.accounts.change(ALEX, { disabled: true }), 'last-admin');
+    assert.equal(e.store.accounts.change(BLAIR, { admin: true }), 'ok');
+    assert.equal(e.store.accounts.change(ALEX, { disabled: true }), 'ok');
+    assert.equal(emptyTrash(e.p), 0, 'a closed account loses nothing'); assert.ok(e.p.stories.listFor(ALEX).some(s => s.id === last));
 });

@@ -9,7 +9,7 @@ test.describe.configure({ mode: 'serial' });
 const PORT = 5291, BASE = `http://127.0.0.1:${PORT}`, KEY = 'sk-SECRET-typed-here', PASS = 'quite a long password';
 let server: ChildProcess;
 test.beforeAll(async () => {
-    server = spawn(process.execPath, [join(import.meta.dirname, 'serve.mjs'), String(PORT)], { stdio: ['pipe', 'ignore', 'inherit'] });
+    server = spawn(process.execPath, [join(import.meta.dirname, 'serve.mjs'), String(PORT), 'admin'], { stdio: ['pipe', 'ignore', 'inherit'] });
     await expect.poll(() => fetch(`${BASE}/health/ready`).then(r => r.ok, () => false), { timeout: 50_000 }).toBe(true);
 });
 test.afterAll(async () => { const gone = new Promise(r => server.once('exit', r)); server.stdin!.end('stop\n'); await gone; });
