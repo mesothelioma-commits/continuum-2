@@ -105,8 +105,10 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
         last.current = last.current.filter(x => x.depth < depth);
         // A picture's marks are there once it has been measured, a list once it has been read.
         let tries = 90, f = requestAnimationFrame(function look() {
+            // They have put it somewhere themselves by now: it stays there. (A heading is where a page puts it when it opens.)
+            const now = document.activeElement; if (now && aside.current?.contains(now) && !/^H\d$/.test(now.tagName)) return;
             const all = [...aside.current?.querySelectorAll<HTMLElement>(`[data-thing="${CSS.escape(l.id)}"]`) ?? []];
-            if (!all.length && --tries && (document.activeElement?.tagName === 'H2' || !aside.current?.contains(document.activeElement))) { f = requestAnimationFrame(look); return; }
+            if (!all.length && --tries) { f = requestAnimationFrame(look); return; }
             (all.find(e => (e.dataset['region'] ?? null) === l.region) ?? all.at(-1) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus();
         });
         return () => cancelAnimationFrame(f);

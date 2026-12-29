@@ -35,6 +35,16 @@ async function at(page: Page, u: number, v: number, fit: 'contain' | 'cover' = '
 }
 const MIDDLE = [MUG[0] + MUG[2] / 2, MUG[1] + MUG[3] / 2] as const;
 
+test('Back puts the focus where one came from, but never takes it from where the player has put it since', async ({ page }) => {
+    const k = await kitchen(page, 'Quick hands'); await put(page, k); await page.reload(); await openScene(page); await row(page, 'blue mug').click(); await expect(title(page)).toBeFocused();
+    // The mark is chosen as soon as it is there, before the page has drawn once.
+    await page.evaluate(() => new Promise<void>(done => {
+        const o = new MutationObserver(() => { const m = document.querySelector<HTMLElement>('[data-region=mug]'); if (m) { o.disconnect(); m.focus(); requestAnimationFrame(() => requestAnimationFrame(() => done())); } });
+        o.observe(document.body, { childList: true, subtree: true }); history.back();
+    }));
+    await expect(page.locator('[data-region=mug]')).toBeFocused();
+});
+
 test('Early-T26, INT-08: the list, the picture and the keyboard open one record; a handed-over mug changes all of them; looking asks for nothing but the record', async ({ page }) => {
     const k = await kitchen(page, 'Three ways'); await put(page, k); await page.reload(); await openScene(page);
     await expect(art(page)).toBeVisible();
