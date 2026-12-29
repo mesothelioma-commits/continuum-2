@@ -278,3 +278,51 @@ test('the strip follows the story, says when it is too dark to see, and keeps th
     await expect(page.getByTestId('strip-clock')).toBeVisible();
     expect((await order())[0]).toBe('people');
 });
+
+for (const shell of ['workspace', 'classic']) test(`11-T15 draft conflict: caret movement, further typing and reload preserve both tabs with ${shell}`, async ({ page }) => {
+    await signIn(page); await newStory(page, 'Parallel notes');
+    await box(page).fill('First words.');
+    const other = await page.context().newPage();
+    await other.goto(page.url() + (shell === 'classic' ? '?shell=classic' : ''));
+    await expect(box(other)).toHaveValue('First words.');
+    await box(other).fill('Second tab.');
+    const compare = page.getByRole('region', { name: 'Compare drafts' });
+    await expect(compare).toContainText('Second tab.');
+    await box(page).press('Home');
+    await box(page).fill('Edited here.');
+    await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeDisabled();
+    await expect(box(other)).toHaveValue('Second tab.');
+    await page.reload();
+    await expect(box(page)).toHaveValue('Edited here.');
+    await expect(compare).toContainText('Second tab.');
+    await compare.getByRole('button', { name: 'Combine both' }).click();
+    await expect(box(page)).toHaveValue('Second tab.\n\nEdited here.');
+    await expect(compare).toHaveCount(0);
+    await other.getByRole('button', { name: 'Use other draft' }).click();
+    await expect(box(other)).toHaveValue('Second tab.\n\nEdited here.');
+    await page.reload();
+    await expect(box(page)).toHaveValue('Second tab.\n\nEdited here.');
+    await expect(page.getByTestId('message')).toHaveCount(0);
+});
+
+test('11-T15 session race: a late account read cannot reopen the story after sign-out', async ({ page }) => {
+    await signIn(page); await newStory(page, 'Private window');
+    await box(page).fill('Private draft.');
+    const gate = Promise.withResolvers<void>(), ready = Promise.withResolvers<void>();
+    await page.route('**/api/v2/me', async r => {
+        const response = await r.fetch();
+        ready.resolve(); await gate.promise;
+        await r.fulfill({ response });
+    }, { times: 1 });
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await ready.promise;
+    const signedOut = page.waitForResponse('**/sessions/current');
+    await page.getByRole('button', { name: /Sign out/ }).click();
+    await signedOut;
+    const finished = page.waitForResponse('**/api/v2/me');
+    gate.resolve(); await finished;
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.getByRole('heading', { name: 'Sign in to Continuum' })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('Private window');
+    await expect(box(page)).toHaveCount(0);
+});

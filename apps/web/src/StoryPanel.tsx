@@ -1,7 +1,7 @@
 // The first shell (P03–P09), kept while the new one is built: `?shell=classic` opens it. Same client, same drafts.
 import { useSyncExternalStore, type FormEvent, type KeyboardEvent } from 'react';
 import type { StoryClient } from './protocol/story.ts';
-import { DraftWarning } from './story/Composer.tsx';
+import { CompareDrafts, DraftWarning } from './story/Composer.tsx';
 import { ModulesPanel, WorldPanel } from './story/tools.tsx';
 
 export function StoryPanel({ client, onBack }: { client: StoryClient; onBack: () => void }) {
@@ -34,12 +34,13 @@ export function StoryPanel({ client, onBack }: { client: StoryClient; onBack: ()
             </section>
             {!s.kept && <DraftWarning s={s} />}
             {s.notice && <p className="alert" role="alert">{s.notice}</p>}
+            <CompareDrafts s={s} client={client} />
             {s.spare && <p className="note">{s.spare.text} <button type="button" className="quiet" disabled={viewer} onClick={client.takeSpare}>Put it in the box</button></p>}
             <form onSubmit={submit} className="stack">
                 <label htmlFor="turn">Your turn</label>
                 <textarea dir="auto" id="turn" value={s.draft} disabled={!s.branch} readOnly={viewer} onChange={e => client.setDraft(e.target.value)} onKeyDown={keys} aria-describedby="turn-help" />
                 <span id="turn-help" className={viewer ? 'muted' : 'sr-only'}>{viewer ? 'Read only. You can copy your draft, but cannot send a turn.' : 'Enter sends. Shift and Enter starts a new line.'}</span>
-                <button type="submit" disabled={blocked || !s.draft.trim()}>Send</button>
+                <button type="submit" disabled={blocked || s.competing !== null || !s.draft.trim()}>Send</button>
             </form>
         </main>
     );

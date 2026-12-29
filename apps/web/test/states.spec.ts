@@ -292,6 +292,11 @@ test('11-T15 server snapshot: inspect work, refresh once, keep the last check of
     await expect(page.getByText(/Offline. Showing/)).toContainText('Last checked at');
     await expect(check).toBeDisabled();
     await page.context().setOffline(false);
+    // Other workers may have queued jobs on the same synthetic server.
+    await page.route(path, async r => {
+        const response = await r.fetch();
+        await r.fulfill({ response, json: { ...await response.json(), work: [] } });
+    }, { times: 1 });
     await check.click();
     await expect(page.getByText('Nothing waits, and nothing has failed.')).toBeVisible();
     await expect(job).toHaveCount(0);

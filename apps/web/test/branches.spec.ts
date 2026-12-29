@@ -113,3 +113,25 @@ test('a turn taken back, a line taken out and put back; the options are one stop
     await page.reload(); await expect(box(page)).toHaveValue('Two.'); await box(page).fill('Two, but kinder.'); await page.getByRole('button', { name: 'Send' }).click(); await expect(page.getByTestId('message')).toHaveCount(4, { timeout: 15_000 });
     await branches(page); await page.getByRole('button', { name: 'Go to it: Branch 1' }).click(); await expect(line(page, 2)).toContainText('Two.'); await expect(page.getByTestId('message')).toHaveCount(4);
 });
+
+test('11-T15 unfinished reply: failed lookup retries the receipt without replaying the turn', async ({ page }) => {
+    await begin(page, 'No second turn');
+    let posts = 0;
+    page.on('request', r => { if (r.method() === 'POST' && r.url().endsWith('/turns')) posts++; });
+    await box(page).fill('I wait.');
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByTestId('pending')).toContainText('Robin sets', { timeout: 10_000 });
+    await box(page).fill('Next words.');
+    await page.route('**/turns/*', r => r.request().method() === 'GET' ? r.abort() : r.continue());
+    await page.getByRole('button', { name: 'Stop' }).click();
+    const retry = page.getByRole('button', { name: 'Check unfinished reply' });
+    await expect(retry).toBeVisible();
+    await expect(box(page)).toHaveValue('Next words.');
+    await expect(page.getByTestId('stopped')).toHaveCount(0);
+    await page.unroute('**/turns/*');
+    await retry.click();
+    await expect(page.getByTestId('stopped')).toContainText('Robin sets');
+    await expect(box(page)).toHaveValue('Next words.');
+    await expect(page.getByTestId('message')).toHaveCount(0);
+    expect(posts).toBe(1);
+});

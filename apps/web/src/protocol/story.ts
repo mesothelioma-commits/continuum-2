@@ -56,9 +56,12 @@ export type StoryState = {
     /** A turn on its way; `unsure` when its answer was lost and the page is finding out. */
     sent: { text: string; unsure: boolean } | null;
     /** What had been written when a turn was stopped. It is not in the story; it can be kept while nothing came after. */
+    recovery: { commandId: string; status: 'checking' | 'failed' | 'unavailable' | 'keeping' } | null;
     stopped: { commandId: string; playerText: string; text: string } | null;
     /** Text that has no box: a turn that came back while something else was typed, or another branch's or tab's draft. */
-    spare: { text: string; why: 'sent' | 'branch' | 'tab' } | null;
+    spare: { text: string; why: 'sent' | 'branch' } | null;
+    /** The shared draft changed under this tab. Empty means cleared elsewhere. */
+    competing: string | null;
     notice: string | null;
     /** The last turn sent from this page is in the story. */
     saved: boolean;
@@ -72,7 +75,7 @@ type Outcome = { made: string } | { refused: string; status: number } | 'lost' |
 
 const EMPTY: StoryState = {
     status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
-    messages: [], source: null, earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, spare: null, notice: null, saved: false, texts: {},
+    messages: [], source: null, earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, recovery: null, spare: null, competing: null, notice: null, saved: false, texts: {},
 };
 /** Every change answers with where the story is now; another reply only says that it is being written. */
 const Made = z.object({ head: z.string().optional() });
@@ -108,6 +111,10 @@ export function createStoryClient(storyId: string, accountId: string) {
             next.source = { id: next.source.id, status: next.head !== state.head ? 'stale' : 'cached' };
         }
         if (next.source && ['found', 'cached'].includes(next.source.status) && !next.messages.some(m => m.id === next.source?.id)) next.source = null;
+        if (next.head !== state.head || next.branch !== state.branch || next.story?.role !== state.story?.role) {
+            next.recovery = null;
+            next.stopped = null;
+        }
         state = next;
         for (const f of subs) f(state);
     };
@@ -137,6 +144,8 @@ export function createStoryClient(storyId: string, accountId: string) {
         if (sent?.commandId !== rec.commandId) return;
         again = mayRepeat ? rec : null;
         box?.write('again', again);
+        const shared = box?.read('draft')?.text;
+        if (!state.draft && shared) set({ draft: shared });
         if (!state.draft.trim()) {
             const kept = keepDraft(rec.text);
             forget(); set({ draft: rec.text, kept, notice: `${notice} ${BACK}` });
@@ -149,22 +158,36 @@ export function createStoryClient(storyId: string, accountId: string) {
     const INTERRUPTED = 'The reply was interrupted and nothing was saved.';
     /** A stopped turn that had something written: offered to the player, who may keep it as it is. */
     function offer(commandId: string, st: TurnStatus) {
-        if (st.status !== 'discarded' || !st.text?.trim()) return;
+        if (st.status !== 'discarded' || !st.text?.trim() || !['interrupted', 'incomplete', 'failed', 'limit'].includes(st.reason ?? '') || state.story?.role === 'viewer') {
+            box?.write('stopped', null);
+            set({ stopped: null, recovery: null });
+            return;
+        }
         box?.write('stopped', { commandId, head: state.head });
-        set({ stopped: { commandId, playerText: st.playerText, text: st.text } });
+        set({ recovery: null, stopped: { commandId, playerText: st.playerText, text: st.text } });
     }
-    const dropStopped = () => { box?.write('stopped', null); set({ stopped: null }); };
+    const dropStopped = () => { box?.write('stopped', null); set({ stopped: null, recovery: null }); };
     /** Offered again after a reload, for as long as the story has not gone on. */
     async function stoppedBefore() {
+        if (state.recovery || state.story?.role === 'viewer') return;
         const rec = box?.read('stopped');
         if (!rec) { if (state.stopped) set({ stopped: null }); return; }
         if (rec.head !== state.head) return dropStopped();
         if (state.stopped?.commandId !== rec.commandId) await lookAt(rec.commandId);
     }
     async function lookAt(commandId: string) {
-        const head = state.head;
-        try { const st = await call('GET', `/stories/${storyId}/turns/${commandId}`, TurnStatus); if (!closed && state.head === head) offer(commandId, st); }
-        catch { /* only an offer: the words themselves are back already */ }
+        const request = { commandId, status: 'checking' } as const;
+        set({ recovery: request });
+        try {
+            const st = await call('GET', `/stories/${storyId}/turns/${commandId}`, TurnStatus);
+            if (!closed && state.recovery === request) offer(commandId, st);
+        } catch (e) {
+            if (closed || state.recovery !== request) return;
+            if (e instanceof ApiError && e.status === 401) return signedOut();
+            const gone = e instanceof ApiError && [403, 404].includes(e.status);
+            box?.write('stopped', gone ? null : { commandId, head: state.head });
+            set({ stopped: null, recovery: { commandId, status: gone ? 'unavailable' : 'failed' } });
+        }
     }
 
     /** The story is on this branch now: its own draft and turn come up, and what was being typed is offered. */
@@ -178,8 +201,11 @@ export function createStoryClient(storyId: string, accountId: string) {
             if (box.read('draft')?.text.trim()) { mine = mine ? `${mine}\n\n${words}` : words; box.write('spare', mine); } else keepDraft(words);
             words = null;
         }
+        const shared = box.read('draft')?.text ?? '', local = box.displaced();
+        typedHere = local !== null && local !== shared;
+        if (!typedHere && local !== null) box.keepDisplaced(null);
         set({
-            branch, texts: {}, draft: box.read('draft')?.text ?? '', kept: true, saved: false, stopped: null, sent: sent && { text: sent.text, unsure: true },
+            branch, texts: {}, draft: local ?? shared, competing: typedHere ? shared : null, kept: true, saved: false, stopped: null, sent: sent && { text: sent.text, unsure: true },
             spare: was && text.trim() ? { text, why: 'branch' } : mine ? { text: mine, why: 'sent' } : null,
         });
     }
@@ -275,7 +301,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             // Someone further back in a long story does not have its end on the page: it is only counted.
             const all = state.later ? state.messages : add(d.messages), over = atEnd ? Math.max(0, all.length - KEPT) : 0;
             set({ messages: over ? all.slice(over) : all, earlier: state.earlier + over, later: state.later && state.later + d.messages.length, head: d.head, undo: null, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
-            if (state.stopped) dropStopped();
+            if (box?.read('stopped')) dropStopped();
             const commandId = attempts.get(d.attemptId);
             if (commandId) settled(commandId); else if (sent) void ask(sent);
             void around(); // the reply may have moved time, people and things
@@ -296,13 +322,25 @@ export function createStoryClient(storyId: string, accountId: string) {
     /** Which command each reply answers, from its started event. */
     const attempts = new Map<string, string>();
 
-    /** Another tab of this account typed in the same box. */
+    // Do not overwrite a newer draft, even if the browser has not delivered its storage event yet.
+    function displaced(text: string) {
+        if (!box) return false;
+        const shared = box.read('draft')?.text ?? '';
+        if (state.competing === null && (shared === state.draft || !state.kept && !shared)) return false;
+        if (shared === text) {
+            box.keepDisplaced(null);
+            set({ competing: null, draft: text });
+        } else {
+            const kept = box.keepDisplaced(text);
+            set({ competing: shared, draft: text, kept: kept && state.kept });
+        }
+        return true;
+    }
     const elsewhere = (e: StorageEvent) => {
         if (closed || !box || e.key !== keyOf(box.scope, 'draft')) return;
-        const theirs = box.read('draft')?.text ?? '';
-        if (theirs === state.draft) return;
-        if (!typedHere) set({ draft: theirs });
-        else if (theirs.trim()) set({ spare: state.spare?.why === 'sent' ? state.spare : { text: theirs, why: 'tab' } });
+        const shared = box.read('draft')?.text ?? '';
+        if (!typedHere || !state.draft && state.competing === null) set({ draft: shared });
+        else displaced(state.draft);
     };
     globalThis.addEventListener?.('storage', elsewhere as EventListener);
 
@@ -425,6 +463,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         setDraft(text: string, start?: number, end?: number) {
             if (!box || state.story?.role === 'viewer') return;
             typedHere = true;
+            if (displaced(text)) return;
             const wrote = keepDraft(text, start, end);
             // A successful keystroke must not hide a failed write of the other draft.
             const spare = state.spare;
@@ -432,13 +471,23 @@ export function createStoryClient(storyId: string, accountId: string) {
             set({ draft: text, kept, ...(text ? { saved: false } : {}) });
         },
         /** The caret moved: kept with the draft, for when it comes back. */
-        setCaret(start: number, end: number) { if (state.draft && typedHere) keepDraft(state.draft, start, end); },
+        setCaret(start: number, end: number) { if (state.draft && typedHere && state.competing === null && box?.read('draft')?.text === state.draft) keepDraft(state.draft, start, end); },
         /** Where the caret was when this branch's draft was last kept. */
         caret(): { start: number; end: number } | null { const d = box?.read('draft'); return d?.start === undefined ? null : { start: d.start, end: d.end ?? d.start }; },
+        resolveDraft(choice: 'mine' | 'shared' | 'both') {
+            if (!box || state.competing === null || state.story?.role === 'viewer') return;
+            const shared = box.read('draft')?.text ?? '';
+            if (shared !== state.competing) { displaced(state.draft); return; }
+            const text = choice === 'mine' ? state.draft : choice === 'shared' ? shared : [shared, state.draft].filter(Boolean).join('\n\n');
+            if (choice !== 'shared' && !keepDraft(text)) { set({ kept: false }); return; }
+            box.keepDisplaced(null);
+            typedHere = choice !== 'shared';
+            set({ competing: null, draft: text, kept: state.spare?.why !== 'sent' || state.kept || box.write('spare', state.spare.text) });
+        },
         /** Put the text that has no box in front of what is typed; nothing is thrown away. */
         takeSpare() {
             const s = state.spare;
-            if (!s || !box || state.story?.role === 'viewer') return;
+            if (!s || !box || state.story?.role === 'viewer' || displaced(state.draft)) return;
             const text = state.draft.trim() ? `${s.text}\n\n${state.draft}` : s.text, kept = keepDraft(text);
             typedHere = true;
             if (!kept) {
@@ -464,14 +513,24 @@ export function createStoryClient(storyId: string, accountId: string) {
             try { await call('POST', `/stories/${storyId}/stop`, null, {}); }
             catch (e) { if (!closed) { if (e instanceof ApiError && e.status === 401) signedOut(); else set({ notice: 'The server did not answer, so the reply may still be coming.' }); } }
         },
-        /** Keep what a stopped turn had, as the reply it is. */
+        /** Repeat only the read. A new turn requires Send. */
+        retryRecovery() {
+            if (state.recovery?.status === 'failed' && state.status === 'live') return lookAt(state.recovery.commandId);
+        },
         async keep() {
-            const s = state.stopped;
-            if (!s || await change(`/turns/${s.commandId}/keep`, {}) === null) return;
+            const s = state.stopped, original = box;
+            if (!s || state.recovery || state.story?.role === 'viewer' || state.status !== 'live') return;
+            const request = { commandId: s.commandId, status: 'keeping' } as const;
+            set({ recovery: request });
+            const result = await change(`/turns/${s.commandId}/keep`, {}, { head: state.head });
+            if (closed || original !== box) return;
+            if (state.recovery === request) set({ recovery: null });
+            // The receipt can arrive before the stream refresh updates the head.
+            if (result === null || state.stopped && state.stopped.commandId !== s.commandId) return;
             // Its words are in the story now: they need not wait in the box as well.
-            if (state.draft === s.playerText) { keepDraft(''); set({ draft: '' }); }
+            if (state.draft === s.playerText && !displaced(state.draft)) { keepDraft(''); set({ draft: '' }); }
             if (state.spare?.why === 'sent' && state.spare.text === s.playerText) { box?.write('spare', null); set({ spare: null }); }
-            dropStopped();
+            if (!state.recovery) dropStopped();
         },
         dropStopped,
         /** Go on with another branch. */
@@ -553,7 +612,8 @@ export function createStoryClient(storyId: string, accountId: string) {
         async send() {
             if (quiet) await quiet;
             const text = state.draft;
-            if (!text.trim() || !box || state.story?.role === 'viewer' || state.status !== 'live' || state.pending || sent) return;
+            if (!text.trim() || !box || state.story?.role === 'viewer' || state.status !== 'live' || state.pending || sent || state.recovery?.status === 'keeping') return;
+            if (displaced(text)) return;
             const rec: SentRecord = again && again.text === text && again.expectedHead === state.head ? again : { commandId: crypto.randomUUID(), expectedHead: state.head, text };
             // Written down before the box is cleared, so there is always one copy on the device.
             sent = rec; again = null; typedHere = false;
@@ -563,7 +623,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             try {
                 const r = await call('POST', `/stories/${storyId}/turns`, TurnReceipt, rec);
                 if (closed) return;
-                if (r.status === 'discarded') giveBack(rec, INTERRUPTED); // asked again after it had been interrupted: nothing runs
+                if (r.status === 'discarded' && sent?.commandId === rec.commandId) { giveBack(rec, INTERRUPTED); void lookAt(rec.commandId); } // asked again after it had been interrupted: nothing runs
             } catch (e) {
                 if (closed) return;
                 if (e instanceof ApiError && e.status === 401) return signedOut();

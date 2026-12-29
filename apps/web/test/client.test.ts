@@ -516,3 +516,58 @@ test('a superseded or dismissed source answer cannot interrupt the current visit
     assert.equal(c.get().source, null);
     assert.equal(c.get().at, null);
 });
+
+test('a changed draft on disk blocks send and a stale merge before the storage event arrives', async () => {
+    const c = await start();
+    c.setDraft('My words.');
+    const key = [...store.m.keys()].find(k => k.includes(':draft:'))!;
+    const remote = (text: string) => store.setItem(key, JSON.stringify({ text }));
+    remote('A newer draft.');
+    c.setCaret(0, 1);
+    await c.send();
+    assert.equal(posts.length, 0);
+    assert.equal(c.get().competing, 'A newer draft.');
+    remote('Latest words.');
+    c.resolveDraft('both');
+    assert.equal(c.get().draft, 'My words.');
+    assert.equal(c.get().competing, 'Latest words.');
+    store.full = true;
+    c.resolveDraft('both');
+    assert.equal(c.get().kept, false);
+    assert.equal(c.get().competing, 'Latest words.');
+    store.full = false;
+    c.resolveDraft('both');
+    assert.equal(c.get().draft, 'Latest words.\n\nMy words.');
+    assert.equal(c.get().competing, null);
+    assert.equal(c.get().kept, true);
+});
+
+test('an unavailable stopped reply never exposes refused text or replays the turn', async () => {
+    const c = await start();
+    c.setDraft('At dawn.'); await c.send();
+    const commandId = posts[0]!.commandId, attemptId = began(1, commandId, 'At dawn.');
+    onAsk = () => LOST;
+    stream().say(2, 'discarded', { attemptId, commandId, playerText: 'At dawn.', reason: 'interrupted' });
+    await until(() => c.get().recovery?.status === 'failed', 'lost receipt');
+    onAsk = () => error(403, 'forbidden', 'Hidden words.');
+    await c.retryRecovery();
+    assert.equal(c.get().recovery?.status, 'unavailable');
+    assert.equal(c.get().stopped, null);
+    assert.ok(!JSON.stringify(c.get()).includes('Hidden words.'));
+    assert.equal(c.get().draft, 'At dawn.');
+    assert.equal(posts.length, 1);
+    assert.ok(![...store.m.keys()].some(k => k.includes(':stopped:')));
+});
+
+test('a withheld fragment cannot become a stopped reply even if sent in a receipt', async () => {
+    const c = await start();
+    c.setDraft('At dusk.'); await c.send();
+    const commandId = posts[0]!.commandId, attemptId = began(1, commandId, 'At dusk.');
+    onAsk = () => ({ status: 200, body: { attemptId, status: 'discarded', reason: 'withheld', playerText: 'At dusk.', text: 'Hidden fragment.' } });
+    stream().say(2, 'discarded', { attemptId, commandId, playerText: 'At dusk.', reason: 'withheld' });
+    await until(() => !c.get().recovery && asked.length > 0, 'withheld receipt');
+    assert.equal(c.get().stopped, null);
+    assert.ok(!JSON.stringify(c.get()).includes('Hidden fragment.'));
+    await c.keep();
+    assert.equal(changes.length, 0);
+});

@@ -1,6 +1,6 @@
 // The web app: sign in, pick or start a story, play it. Pages are plain URLs (/, /library, /library/<id>, /account, /admin and /stories/<id>). Everything a person
 // may see hangs under their account: another account, or none, and all of it is gone before anything else is drawn.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import type { Me } from '@cn2/contracts';
 import { ApiError, me, setCsrf, signIn, signOut } from './protocol/api.ts';
 import { createStoryClient } from './protocol/story.ts';
@@ -35,23 +35,43 @@ export function App() {
     const who = signedIn ? account.accountId : null;
     useLayoutEffect(() => { applyPrefs(who ? readPrefs(who) : DEFAULTS); }, [who]);
 
+    // A delayed account read must never reopen a page or replace a newer session's CSRF token.
+    const epoch = useRef(0), signedOut = useRef(false);
     const check = useCallback(async (first: boolean) => {
+        if (signedOut.current) return;
+        const mine = ++epoch.current;
         try {
             const m = await me();
+            if (mine !== epoch.current) return;
             setCsrf(m.csrf);
             setAccount(was => (typeof was === 'object' && was?.accountId === m.accountId && was.name === m.name && was.admin === m.admin ? was : m));
         } catch (e) {
-            if (e instanceof ApiError && e.status === 401) { stayOnHome(); setAccount(null); }
-            else if (first) setAccount('unreachable');
+            if (mine !== epoch.current) return;
+            if (e instanceof ApiError && e.status === 401) {
+                if (!first) setWhy('Your session ended. Sign in to go on.');
+                setCsrf(''); stayOnHome(); setAccount(null);
+            }
+            else setAccount(was => first || was === 'loading' ? 'unreachable' : was);
         }
     }, []);
     useEffect(() => {
         void check(true);
         const onPop = () => setPath(location.pathname);
         // The browser's session is shared by its tabs: this page must not go on as someone who left it.
-        const again = () => { if (document.visibilityState === 'visible') void check(false); }, told = () => void check(false);
+        const again = () => { if (document.visibilityState === 'visible') void check(false); };
+        const told = (e: MessageEvent) => {
+            if (e.data !== 'in' && e.data !== 'out') return;
+            epoch.current++;
+            setCsrf('');
+            signedOut.current = e.data === 'out';
+            if (signedOut.current) {
+                stayOnHome(); setWhy('Signed out in another tab.'); setAccount(null);
+            } else {
+                setWhy(null); setAccount('loading'); void check(true);
+            }
+        };
         addEventListener('popstate', onPop); document.addEventListener('visibilitychange', again); tabs?.addEventListener('message', told);
-        return () => { removeEventListener('popstate', onPop); document.removeEventListener('visibilitychange', again); tabs?.removeEventListener('message', told); };
+        return () => { epoch.current++; removeEventListener('popstate', onPop); document.removeEventListener('visibilitychange', again); tabs?.removeEventListener('message', told); };
     }, [check]);
     useEffect(() => {
         if (account !== 'unreachable') return;
@@ -62,16 +82,17 @@ export function App() {
     const to = useCallback((url: string) => { history.pushState(null, '', within(url)); setPath(location.pathname); scrollTo(0, 0); }, []);
     const go = useCallback((id: string | null) => to(id ? `/stories/${id}` : '/'), [to]);
     const leave = useCallback(() => {
+        signedOut.current = true; epoch.current++;
         setWhy(null); setAccount(null); go(null); // first off the page, then off the server
-        signOut().then(() => tabs?.postMessage('out'), e => { if (!(e instanceof ApiError && e.status === 401)) setWhy('The server did not answer, so this browser may still be signed in. Sign in and out again when it does.'); });
+        signOut().then(() => { if (signedOut.current) tabs?.postMessage('out'); }, e => { if (!signedOut.current) return; if (e instanceof ApiError && e.status === 401) tabs?.postMessage('out'); else setWhy('The server did not answer, so this browser may still be signed in. Sign in and out again when it does.'); });
     }, [go]);
-    const ended = useCallback(() => { setWhy('Your session ended. Sign in to go on: what you were writing is kept.'); setAccount(null); }, []);
+    const ended = useCallback(() => { epoch.current++; setCsrf(''); setWhy('Your session ended. Sign in to go on.'); setAccount(null); }, []);
 
     const denied = useCallback(() => { setAccount(a => (typeof a === 'object' && a ? { ...a, admin: false } : a)); }, []);
 
     if (account === 'loading') return <main className="page"><p role="status">Loading…</p></main>;
     if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
-    if (!signedIn) return <SignIn why={why} onIn={m => { setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
+    if (!signedIn) return <SignIn why={why} onIn={m => { epoch.current++; signedOut.current = false; setCsrf(m.csrf); setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onGo={to} onSignOut={leave} onEnded={ended} />;
     const page = (inside: ReactNode, look = true) => <>{look && <Look key={account.accountId} account={account.accountId} />}<Bar me={account} onGo={to} onSignOut={leave} /><SafeBar />{inside}</>;
     if (inLibrary(path)) return page(<Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} />);

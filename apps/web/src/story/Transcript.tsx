@@ -143,11 +143,20 @@ export function Transcript({ s, client, options, covered }: { covered: boolean; 
                         </div>
                     )}
                     {s.later > 0 && <p><button type="button" className="quiet" onClick={() => void client.page('after')}>Show later lines ({s.later.toLocaleString('en-US')} more)</button></p>}
+                    {s.recovery && s.recovery.status !== 'keeping' && !s.pending && !s.sent && !s.later && (
+                        <div className="stopped">
+                            <p role="status">{s.recovery.status === 'checking' ? 'Checking for an unfinished reply…' : s.recovery.status === 'failed' ? 'The unfinished reply could not be checked. Checking again will not send a turn.' : 'The unfinished reply is unavailable.'}</p>
+                            <div className="row">
+                                {s.recovery.status === 'failed' && <button type="button" disabled={blocked} onClick={() => void client.retryRecovery()}>Check unfinished reply</button>}
+                                <button type="button" onClick={client.dropStopped}>Dismiss</button>
+                            </div>
+                        </div>
+                    )}
                     {s.stopped && !s.pending && !s.sent && !s.later && (
                         <div className="stopped" role="group" aria-label="A stopped reply" data-testid="stopped">
                             <p className="muted small">Stopped. This much was written; it is not in the story.</p>
                             <div className="line reply"><Passage text={s.stopped.text} /></div>
-                            <div className="row"><button type="button" disabled={blocked} onClick={() => void client.keep()}>Keep it as the reply</button><button type="button" className="quiet" onClick={client.dropStopped}>Leave it out</button></div>
+                            <div className="row"><button type="button" disabled={blocked || !!s.recovery || !mayWrite} onClick={() => void client.keep()}>Keep it as the reply</button><button type="button" className="quiet" disabled={!!s.recovery} onClick={client.dropStopped}>Leave it out</button></div>
                         </div>
                     )}
                     {s.pending && !s.later && (

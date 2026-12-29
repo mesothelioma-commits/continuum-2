@@ -60,6 +60,8 @@ In a story, `?shell=classic` opens the first interface and `?shell=new` the new 
 
 If device storage fails, copy your text before leaving the page. "Copy it" includes the draft and any text waiting beside it. If the browser denies clipboard access, select and copy the text manually. A read-only story still lets you copy an existing draft.
 
+If two tabs edit the same turn, compare the drafts before sending. Keep this box, use the other draft, or combine both. Resolve the choice before closing the tab. A reload can recover the displaced copy when tab storage works. If a stopped reply cannot be loaded, choose "Check unfinished reply" to look it up again without sending another turn.
+
 When a correction expires, check its effects again before approving. If the reply to an approval is lost, check the refreshed story first. The change may already have happened. Administration → Server shows the time of the last check. Choose "Check again" to refresh it.
 
 Choose "Show it in the story" to check a source on the current branch. If the line has changed, "Compare versions" opens its history. If someone edits a line while you are writing, compare the current words with yours. "Keep my edit" leaves the final save up to you.

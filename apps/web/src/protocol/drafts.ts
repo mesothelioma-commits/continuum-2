@@ -16,6 +16,17 @@ export const keyOf = (s: Scope, kind: keyof Kinds) => `cn2.10:${kind}:${JSON.str
 export function draftStore(scope: Scope) {
     return {
         scope,
+        // Only a displaced composer needs a second copy. Keep it through reload in this tab.
+        displaced(): string | null {
+            try { return sessionStorage.getItem(keyOf(scope, 'draft')); } catch { return null; }
+        },
+        keepDisplaced(text: string | null) {
+            try {
+                const key = keyOf(scope, 'draft');
+                if (text === null) sessionStorage.removeItem(key); else sessionStorage.setItem(key, text);
+                return true;
+            } catch { return false; }
+        },
         read<K extends keyof Kinds>(kind: K): Kinds[K] | null {
             try { return JSON.parse(localStorage.getItem(keyOf(scope, kind)) ?? 'null') as Kinds[K] | null; } catch { return null; }
         },
