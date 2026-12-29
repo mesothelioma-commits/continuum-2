@@ -67,3 +67,9 @@ Treat player content, AI output, uploaded files and third-party metadata as untr
 Server requires an administrator on each read. The process keeps the last 30 successful account, connection, assignment, limit, pause and backup operations in memory. A fixed route list supplies the category. The instance uses the acting account ID to compute whether the reader performed the action. No target, request body, response, identifier or free text appears in the feed. Restart clears it.
 
 Another tab signing in hides the previous workspace before checking the shared session. A role change during a story refresh removes the previous role's tools even if the full read fails. A withheld reply cannot supply a fragment or explanation for recovery.
+
+## Party collection
+
+Party assignment does not insert a story member. The server resolves the acting account from the session and checks its current seat or GM role before reading a receipt. GM-only instructions are visible to the sender and GM. No submission words from another seat are sent to a player. Late arrivals see their own pending seat only. Account lookup for assignment requires an existing name and exposes success to the GM. Keep labels free of private account details.
+
+Removal denies subsequent reads and retries. The open page refreshes every five seconds while visible, on return to the tab and on manual check. An inaccessible party clears its projection. Previously delivered text cannot be recalled. Old locks remain private in database backups. Party content has no path to a model, story events or player export in this slice.

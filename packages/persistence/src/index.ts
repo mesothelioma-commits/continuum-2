@@ -11,7 +11,7 @@ import type {
     Worlds, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
     StorySettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
-    PreferenceStore, Library, LibraryRecord, NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState, Watching, WatchingStore,
+    PartyRecord, PartyStore, PreferenceStore, Library, LibraryRecord, NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState, Watching, WatchingStore,
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
@@ -43,6 +43,7 @@ export type Store = StorageProbe & Readonly<{
     models: ModelStore;
     worlds: Worlds;
     notes: Notes;
+    parties: PartyStore;
     preferences: PreferenceStore;
     library: Library;
     watching: WatchingStore;
@@ -568,6 +569,33 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         body: JSON.parse(String(r['body'])) as LibraryRecord['body'], createdAt: String(r['created_at']), updatedAt: String(r['updated_at']),
     });
     const ITEM = 'SELECT l.*, v.body FROM library l JOIN library_versions v ON v.item_id = l.id AND v.version = l.version';
+    const parties: PartyStore = {
+        atomic: tx,
+        ids: account => all(`SELECT p.story_id FROM parties p JOIN stories s ON s.id = p.story_id
+            WHERE s.owner_id = ? OR EXISTS (SELECT 1 FROM json_each(p.body, '$.seats') j WHERE json_extract(j.value, '$.account') = ?)
+            ORDER BY p.story_id`, account, account).map(r => String(r['story_id'])),
+        get: story => {
+            const r = one('SELECT body FROM parties WHERE story_id = ?', story);
+            return r ? JSON.parse(String(r['body'])) as PartyRecord : null;
+        },
+        story: round => {
+            const r = one('SELECT story_id FROM parties WHERE round_id = ?', round);
+            return r ? String(r['story_id']) : null;
+        },
+        receipt: (story, account, key, digest) => {
+            const r = one('SELECT * FROM party_commands WHERE story_id = ? AND principal = ? AND command_id = ?', story, account, key);
+            if (!r) return null;
+            return r['digest'] === createHash('sha256').update(digest).digest('hex')
+                ? { revision: Number(r['revision']), roundId: String(r['round_id']) } : 'conflict';
+        },
+        save: (party, account, key, digest, action, at) => tx(() => {
+            const body = JSON.stringify(party);
+            run('INSERT INTO parties VALUES (?, ?, ?) ON CONFLICT(story_id) DO UPDATE SET body = excluded.body, round_id = excluded.round_id', party.id, party.roundId, body);
+            run('INSERT INTO party_commands VALUES (?, ?, ?, ?, ?, ?, ?, ?)', party.id, account, key,
+                createHash('sha256').update(digest).digest('hex'), action, party.revision, party.roundId, at);
+            if (action === 'lock') run('INSERT INTO party_locks VALUES (?, ?, ?)', party.id, party.lock, body);
+        }),
+    };
     const preferences: PreferenceStore = {
         having: key => all('SELECT p.account_id AS id FROM preferences p WHERE EXISTS (SELECT 1 FROM json_each(p.body) j WHERE j.key = ? AND j.type <> ?) ORDER BY p.account_id', key, 'null').map(r => String(r['id'])),
         get: id => { const r = one('SELECT rev, body FROM preferences WHERE account_id = ?', id); return r ? { rev: Number(r['rev']), chosen: JSON.parse(String(r['body'])) as Record<string, unknown> } : null; },
@@ -684,7 +712,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, preferences, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, parties, preferences, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -741,5 +769,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { preferences: store.preferences, library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
+    return { parties: store.parties, preferences: store.preferences, library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

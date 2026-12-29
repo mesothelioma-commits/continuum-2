@@ -1004,8 +1004,8 @@
           "id": "P11.1",
           "action": "Create party membership, GM controls, submissions and locking",
           "accept": "stale submit, late join and revocation tests pass",
-          "status": "planned",
-          "evidence": [],
+          "status": "active",
+          "evidence": ["evidence/P11/P11.1.md"],
           "blockers": [],
           "commit": null
         },

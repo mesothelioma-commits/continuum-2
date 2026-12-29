@@ -261,4 +261,19 @@ CREATE TRIGGER library_versions_immutable BEFORE UPDATE ON library_versions BEGI
         id: 15, name: 'preferences', sql: `
 CREATE TABLE preferences (account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, rev INTEGER NOT NULL CHECK (rev >= 1), body TEXT NOT NULL, updated_at TEXT NOT NULL) STRICT;
 ` },
+    {
+        // P11.1: separate from story membership and from the exported story transcript.
+        id: 16, name: 'party collection', sql: `
+CREATE TABLE parties (
+  story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, round_id TEXT NOT NULL UNIQUE,
+  body TEXT NOT NULL CHECK(json_valid(body))) STRICT;
+CREATE TABLE party_commands (
+  story_id TEXT NOT NULL REFERENCES parties(story_id) ON DELETE CASCADE, principal TEXT NOT NULL, command_id TEXT NOT NULL,
+  digest TEXT NOT NULL, action TEXT NOT NULL, revision INTEGER NOT NULL, round_id TEXT NOT NULL, created_at TEXT NOT NULL,
+  PRIMARY KEY(story_id, principal, command_id), UNIQUE(story_id, revision)) STRICT;
+CREATE TABLE party_locks (
+  story_id TEXT NOT NULL REFERENCES parties(story_id) ON DELETE CASCADE, generation INTEGER NOT NULL,
+  body TEXT NOT NULL CHECK(json_valid(body)), PRIMARY KEY(story_id, generation)) STRICT;
+CREATE TRIGGER party_locks_immutable BEFORE UPDATE ON party_locks BEGIN SELECT RAISE(ABORT, 'a lock is immutable'); END;
+` },
 ];

@@ -44,3 +44,7 @@ Serialize conflicting writes at aggregate boundaries, never across unrelated sto
 ## First slice
 
 Create a story with two actors and one mug. Accept a transfer command. Render a mock reply. Reopen in a second browser. Duplicate the command, undo it in a fork and prove the parent remains unchanged. Hold one model response open and show another account can read an unrelated story. This vertical slice exercises every boundary before bulk domain migration.
+
+## Party collection
+
+Party routes use the authenticated context and the application party use cases. The SQLite party port serializes authorization, current branch reads and command receipts. Party state is separate from the story transcript, event stream, prompt inputs and story membership. The React Parties page uses the shared contracts and reads the authorized projection after a write. [Collection rules](MULTIPLAYER-SPECIFICATION.md) define the lock boundary.

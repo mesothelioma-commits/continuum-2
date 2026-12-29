@@ -42,6 +42,12 @@ Prove one turn from a player's command through a validated change, durable histo
 - [Decision record](templates/ADR.md), [evidence record](templates/EVIDENCE.md) and [session handoff](templates/SESSION-HANDOFF.md)
 - [Structural verifier](tools/verify-kit.py) and [first cross-system test](acceptance/one-turn.md)
 
+## Playing with a party
+
+On Home, open **Parties**. The story owner chooses a story and a party name, then adds up to five existing accounts by name. Give each a label safe for the group to see. Players open Parties from their own accounts, write a proposed group action or a note for the GM, or pass. The GM can pause, remove a seat, lock when everyone is ready, or reopen. Copy unsent words before leaving. Only submitted actions survive a reload.
+
+This first [multiplayer slice](docs/MULTIPLAYER-SPECIFICATION.md) ends at a locked round. Resolution, group narration and delivery are still to come. A seat alone cannot read the owner's story.
+
 ## Running Continuum 2.0 locally
 
 Needs Node 24 (`.node-version`) and Python 3 for the kit checks.

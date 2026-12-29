@@ -45,7 +45,7 @@ An independent audit of commit ce9ebc9 reported 16 findings and two open gamepla
 | P08 | Orchestrate narration | P07 | AI | XL | Done |
 | P09 | Simulate a living world | P06 P07 P08 | Simulation | XL | Done |
 | P10 | Deliver the flagship app | P04 P08 | Web | XL | Active |
-| P11 | Support multiplayer | P09 P10 | Platform | XL | Planned |
+| P11 | Support multiplayer | P09 P10 | Platform | XL | Active |
 | P12 | Ship creation tools | P05 P09 P10 | Authoring | L | Planned |
 | P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L | Planned |
 | P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL | Planned |
@@ -189,6 +189,8 @@ Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQ
 ## P11 · Support multiplayer
 
 Read [MULTIPLAYER-SPECIFICATION](MULTIPLAYER-SPECIFICATION.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
+
+[P11.1 collection and locking](../evidence/P11/P11.1.md) is built locally with focused checks. Development continues with Phase 10 still open. The P11 gate retains both dependencies.
 
 - [ ] **P11.1** Create party membership, GM controls, submissions and locking. **Pass when** stale submit, late join and revocation tests pass.
 - [ ] **P11.2** Resolve conflicting simultaneous actions on a frozen roster. **Pass when** ties and failures replay identically.

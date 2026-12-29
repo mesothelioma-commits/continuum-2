@@ -235,3 +235,5 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .receipt summary:hover, .go:enabled:hover { background: var(--raised); color: var(--ink); }
 .receipt[open] { border-inline-start: 3px solid var(--accent); padding-inline-start: var(--space-3); }
 .receipt p { margin-block: var(--space-2); }
+
+.party { overflow-wrap: anywhere; } .party .stack > label { width: 100%; min-width: 0; } .party textarea { display: block; } .party p { white-space: pre-wrap; }

@@ -28,3 +28,11 @@ Pause is an independent flag. Reject new advancement while paused. In-flight res
 - **Recovery** — Preserve a committed resolution if narration fails. Regenerate only from its authorized source. Review incomplete responses explicitly. Never use whichever chat row happens to be last.
 
 **Pilot** — Five actors submit a pursuit, a competing vehicle claim, a private note, a declined action and a delayed observation. Race two GM clients, disconnect a player, revoke a seat, regenerate after editing and restoring words, deliver twice and rejoin. Compare every prompt, feed, notification, attachment, export and memory against an independent audience matrix. Zero unauthorized disclosure, duplicated costs or duplicate state awards. Run both simultaneous and turn-ordered policies.
+
+## P11.1 implemented boundary
+
+A story has one party and the owner is GM. The five player seats are separate from the GM role. The GM can explicitly take a seat. Existing accounts are assigned by exact account lookup. Labels and the party name are shared. The current policy is simultaneous collection with no timeout. Each seat must send an action, a GM note or an explicit pass. A pass can include a GM note. Words intended for the group remain visible only to their author and GM during collection and lock.
+
+The party revision protects GM actions. Seat IDs, collection epochs and seat revisions allow concurrent contributions without a global revision race. An authorized retry returns the original receipt. The lock freezes the whole collection and increments the lock generation. New seats after lock wait for reopening. Removing a locked participant invalidates the current lock and reopens for the remaining seats. The prior snapshot stays immutable. Pausing prevents advancement while allowing revocation.
+
+Reopening increments seat epochs. It keeps submissions on the same head and clears them when rebasing onto a changed story. A replaced seat gets a fresh ID. Account closure or changed authentication epoch invalidates the old seat. Remove and reassign it to restore access. A stale lock cannot be used for resolution. P11.2 must recheck head, current lock, pause, participant epochs and active accounts in the resolution transaction. No resolver, turn order, GM delegation, model call or publication is connected yet.

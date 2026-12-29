@@ -19,8 +19,11 @@ Generate OpenAPI from shared schemas and generate client bindings in CI. Start w
 | POST /reviews/{id}/preview | Resolve target from stored review plus proposed changes | Matches apply at same head |
 | POST /reviews/{id}/apply | Preview token, version and exact proposal | All-or-nothing validation |
 | POST /branches/{id}/fork | Source sequence and world horizon | Immutable parent |
-| POST /parties/{id}/submissions | Seat, input and visibility | Only own seat before lock |
-| POST /rounds/{id}/actions | Lock, resolve, approve, publish, recover | GM authorization at every transition |
+| PUT /stories/{id}/party | OpenParty with commandId, expectedHead and party name | Story owner becomes GM |
+| GET /parties | PartyList of accessible parties | Names and GM flags for this account |
+| GET /parties/{id} | PartyView with readiness and role-specific words | GM or current seat only |
+| POST /parties/{id}/submissions | PartySubmission with roundId, seatId, epoch, seat revision, commandId and words | Own seat before lock |
+| POST /rounds/{id}/actions | PartyControl with commandId and party revision. Seat, revoke, pause, lock or reopen | GM, with expectedHead for lock and reopen. Resolution and publication are future work |
 | POST /imports | Staged manifest, mode and source version | Dry run cannot mutate live history |
 | POST /exports | Scope and asset policy | Download requires current permission |
 | GET /jobs/{id} | Progress, pending prerequisites and error code | Deferred is distinct from complete |
@@ -221,3 +224,7 @@ Since P08 a turn's receipt also carries `message` (why it stopped, in words for 
 The native web app is the only required client ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). Several tabs or devices on one story share the server's accepted history: each request names its expected revision, duplicate deliveries are recognized by their IDs, an interrupted stream resumes or is reported, and a stale edit is refused with the current revision. Old saves are not brought in ([ADR-0007](../decisions/ADR-0007-no-old-saves.md)). Any later external client uses the same public API and owns no generation.
 
 Slack or another transport maps external accounts to approved seats. Deduplicate events, validate audience and keep GM content out of public channels. Disabled by default. Use mocks until external communication is explicitly authorized. Media jobs require a scoped reference manifest, content eligibility, cancellation, expiry and owner-controlled storage. Local TTS and ComfyUI are optional.
+
+## Party writes (P11.1)
+
+The party ID equals the story ID. Round actions use the round ID from the view. Each success returns a PartyReceipt with roundId, revision and duplicate. Use the same command ID and body after a lost response. A different payload for a used ID returns 409. A stale revision or branch returns 412. A missing seat or unauthorized party returns 404. A blocked transition returns 422. Normal session, origin and CSRF checks apply. Use the strict schemas in packages/contracts for the action fields.

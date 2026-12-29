@@ -379,4 +379,18 @@ export interface WatchingStore { get(storyId: string, accountId: string): Watchi
 /** What each account chose for itself. A change is one step: read, merged by name (null: taken out) and written. */
 export interface PreferenceStore { get(accountId: string): PreferencesView | null; change(accountId: string, patch: Readonly<Record<string, unknown>>, now: string): PreferencesView; /** The accounts that chose something for this. */ having(key: string): string[] }
 
-export type Ports = Readonly<{ preferences: PreferenceStore; library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+export type Ports = Readonly<{ parties: PartyStore; preferences: PreferenceStore; library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+
+type Seat = { id: string; account: string; auth: number; label: string; epoch: number; revision: number; next: boolean; words: import('@cn2/contracts').PartyWords | null };
+export type PartyRecord = {
+    id: string; name: string; roundId: string; head: string; revision: number;
+    paused: boolean; locked: boolean; lock: number; seats: Seat[];
+};
+export interface PartyStore {
+    atomic<T>(f: () => T): T;
+    ids(account: string): string[];
+    get(story: string): PartyRecord | null;
+    story(round: string): string | null;
+    receipt(story: string, account: string, key: string, digest: string): 'conflict' | { revision: number; roundId: string } | null;
+    save(party: PartyRecord, account: string, key: string, digest: string, action: string, at: string): void;
+}

@@ -714,3 +714,36 @@ export const MergeView = z.object({ head: Head, revision: Revision, publishes: z
 export type MergeView = z.infer<typeof MergeView>;
 export type WorldSummary = { id: string; name: string; revision: number; paused: boolean; createdAt: string };
 export * from './story-file.ts';
+
+// P11.1: a party is addressed by its story id. A seat grants no other story capability.
+const Counter = z.int().nonnegative();
+const PartyName = z.string().trim().min(1).max(60);
+const PartyText = z.string().trim().max(4000);
+export const OpenParty = z.strictObject({ commandId: Id, expectedHead: Head, name: PartyName });
+export type OpenParty = z.infer<typeof OpenParty>;
+const Control = z.strictObject({ commandId: Id, revision: Counter });
+export const PartyControl = z.discriminatedUnion('action', [
+    Control.extend({ action: z.literal('seat'), account: AccountName, label: PartyName }),
+    Control.extend({ action: z.literal('revoke'), seatId: Id }),
+    Control.extend({ action: z.literal('pause'), paused: z.boolean() }),
+    Control.extend({ action: z.literal('lock'), expectedHead: Head }),
+    Control.extend({ action: z.literal('reopen'), expectedHead: Head }),
+]);
+export type PartyControl = z.infer<typeof PartyControl>;
+export const PartyWords = z.strictObject({ publicText: PartyText, gmNote: PartyText, pass: z.boolean() })
+    .refine(x => x.pass ? !x.publicText : !!(x.publicText || x.gmNote), 'Write an action or pass.');
+export type PartyWords = z.infer<typeof PartyWords>;
+export const PartySubmission = z.strictObject({ commandId: Id, roundId: Id, seatId: Id, epoch: Counter, revision: Counter, words: PartyWords });
+export type PartySubmission = z.infer<typeof PartySubmission>;
+export const PartySummary = z.strictObject({ id: Id, name: PartyName, gm: z.boolean() });
+export const PartyList = z.strictObject({ parties: z.array(PartySummary) });
+export type PartyList = z.infer<typeof PartyList>;
+export const PartyView = PartySummary.extend({
+    roundId: Id, revision: Counter, paused: z.boolean(), state: z.enum(['collecting', 'locked']),
+    currentHead: Head.optional(), stale: z.boolean(), lock: Counter,
+    seats: z.array(z.strictObject({ id: Id, label: PartyName, mine: z.boolean(), epoch: Counter, revision: Counter,
+        status: z.enum(['waiting', 'ready', 'next', 'inactive']), words: PartyWords.optional() })).max(5),
+});
+export type PartyView = z.infer<typeof PartyView>;
+export const PartyReceipt = z.strictObject({ revision: Counter, roundId: Id, duplicate: z.boolean() });
+export type PartyReceipt = z.infer<typeof PartyReceipt>;

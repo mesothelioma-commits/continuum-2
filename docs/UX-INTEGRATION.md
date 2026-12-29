@@ -68,3 +68,7 @@ The fold check now forces a scroll under the modal and verifies the passage on r
 ## Recording
 
 Results go to `evidence/P10/`, never into `docs/ux/`. A prototype pass is not a pass here: every journey starts untested.
+
+## P11.1 | Parties
+
+The account bar opens /parties. A GM starts from an owned story. Party pages use /parties/{storyId} and read their own projection. Players get their own action form and a readiness roster. The GM sees the controls and submitted words. The first slice ends at lock. The historical P10 gallery and its deferred party rows remain scoped to the P10 build. U01 still applies before exposing story command previews to additional players.

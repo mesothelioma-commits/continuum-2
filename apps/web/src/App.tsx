@@ -1,10 +1,11 @@
-// The web app: sign in, pick or start a story, play it. Pages are plain URLs (/, /library, /library/<id>, /account, /admin and /stories/<id>). Everything a person
+// The web app: sign in, pick or start a story, play it. Pages are plain URLs (/, /parties, /parties/<id>, /library, /library/<id>, /account, /admin and /stories/<id>). Everything a person
 // may see hangs under their account: another account, or none, and all of it is gone before anything else is drawn.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import type { Me } from '@cn2/contracts';
 import { ApiError, me, setCsrf, signIn, signOut } from './protocol/api.ts';
 import { createStoryClient } from './protocol/story.ts';
 import { Workspace } from './shell/Workspace.tsx';
+import { Parties } from './Parties.tsx';
 import { Home, stayOnHome } from './Home.tsx';
 import { Library } from './Library.tsx';
 import { Account as AccountPage } from './Account.tsx';
@@ -95,6 +96,8 @@ export function App() {
     if (!signedIn) return <SignIn why={why} onIn={m => { epoch.current++; signedOut.current = false; setCsrf(m.csrf); setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onGo={to} onSignOut={leave} onEnded={ended} />;
     const page = (inside: ReactNode, look = true) => <>{look && <Look key={account.accountId} account={account.accountId} />}<Bar me={account} onGo={to} onSignOut={leave} /><SafeBar />{inside}</>;
+    const party = new RegExp(`^/parties(?:/${ID})?$`).exec(path);
+    if (party) return page(<Parties key={account.accountId + path} id={party[1] ?? null} go={to} onEnded={ended} />);
     if (inLibrary(path)) return page(<Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} />);
     if (path === '/account') return page(<AccountPage key={account.accountId} name={account.name} onEnded={ended} />);
     if (/^\/admin(\/|$)/.test(path)) return page(<Admin key={account.accountId} path={path} go={to} onEnded={ended} onDenied={denied} />);
@@ -106,6 +109,7 @@ function Look({ account }: { account: string }) { usePrefs(account); return null
 const Bar = ({ me: { name, admin }, onGo, onSignOut }: { me: Me; onGo: (path: string) => void; onSignOut: () => void }) => (
     <header className="bar">
         <a className="home-link" href="/" onClick={e => { e.preventDefault(); onGo('/'); }}>Continuum</a>
+        <a href="/parties" onClick={e => { e.preventDefault(); onGo('/parties'); }}>Parties</a>
         <a href="/library" onClick={e => { e.preventDefault(); onGo('/library'); }}>Library</a>
         {admin && <a href="/admin" onClick={e => { e.preventDefault(); onGo('/admin'); }}>Administration</a>}
         <a href="/account" aria-label={`${name}, your account`} onClick={e => { e.preventDefault(); onGo('/account'); }}>{name}</a>
