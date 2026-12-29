@@ -55,6 +55,8 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/journal/entries | `part` (lived, known), `lines` (1 to 200), one of `before`, `after`, `around` (an entry's id), and `kind`, `who`, `place`, `thing`, `by` (story, hand, time), `from`, `to` (days), `q` | A stretch of entries, oldest first, with how many that fit lie before and after; `gone` when the entry asked about is not there any more |
 | GET /stories/{id}/map | | The places the character has found (what each is in, point, outline, hours now, who is seen there, whether they can step straight there), plans, streets, the trip under way with what stopped it, and who is with them |
 | GET /stories/{id}/map/routes | `to` (a place), `with` (people, comma-separated) | The ways there, the fastest that can be taken first: minutes, price, arrival, why not, and what it would mean. 404 for a place they do not know of |
+| GET /stories/{id}/around | | The world as the character can know it: `matters` (each with its versions, newest first), `lines`, `shut` places, public `dates` of the next 21 days, `coming` (their own), what this account `follows`, `fresh` versions, `alerts` and `pages`. 404 for anyone who is not a member |
+| PUT /stories/{id}/around | `follow` (`key`: `matter:`, `line:`, `place:` or `event:` and an id; `on`), `seen` (ids of versions) | This account follows something or stops, and has seen these; answers like GET. Asked again it comes to the same. 422 past 200 followed things |
 | PUT /stories/{id}/notes/{note} | `rev` (0: a new one), `text`, `tags`, `who`, `line`, `remind`, `pinned`, `done` | The account's own note, saved over the version it was written from. The page makes the id, so asking again saves once. 409 with `note` when it was changed elsewhere |
 | DELETE /stories/{id}/notes/{note} | | 204. What the narrator was told of it stays until it is taken back |
 | GET /stories/{id}/pages | | The pages the character runs (`pages`: posts, what is set to go up, comments, messages, paid requests, sponsors, money), what is made and not posted (`drafts`), whether a post can be set for a time (`canSet`), and their `bank` (accounts with their lines, what they owe, bills). 404 for anyone who is not a member |
@@ -105,8 +107,8 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/world/merge | | What bringing an alternate timeline back would do, with every conflict |
 | POST /stories/{id}/world/merge | `expectedHead`, `revision`, `settle` (what it is about: mine or theirs) | Merges exactly as previewed; 409 if the story or the world moved, 422 naming what is not settled |
 | GET /stories/{id}/city | | What is public in town in this story: happenings, news, closures, calendar, claims |
-| GET /stories/{id}/skip | | The latest skip ahead on this timeline: waiting, running, done or stopped and why, from, to, where the clock is, and the head before it. `skip` is null if there was none |
-| POST /stories/{id}/skip | commandId, expectedHead, minutes or to | Asks for a skip ahead of at most a year (202); the same command asks once. 422: a viewer, no clock, not later, one already going; 412: out of date; 409: a reply being written |
+| GET /stories/{id}/skip | | The latest skip ahead on this timeline: waiting, running, done or stopped and why, from, to, where the clock is, the head before it, and what it `did` for the pages (`accepted`, `sent`, `paid`). `skip` is null if there was none |
+| POST /stories/{id}/skip | commandId, expectedHead, minutes or to, `pages` (see to what the fan pages owe) | Asks for a skip ahead of at most a year (202); the same command asks once. 422: a viewer, no clock, not later, one already going; 412: out of date; 409: a reply being written |
 | POST /stories/{id}/skip/stop | | Stops it where it is; what it did stays |
 | GET /stories/{id}/plans | | Each person's goals with their options and why not, what was asked, what clashes. Owner only (422 to players) |
 
@@ -160,6 +162,13 @@ Since P05, `template` may also be `bare` (only the clock module) and the view ca
 - *Leaving.* A trip leaves only on the terms that were shown: when the minutes or the price are others now, it is refused with the new ones. Every way offered has been tried on the engine first.
 - *Going on* moves the clock in one change to the arrival, to the minute asked for, or to the first plan, meeting or message for the player, whichever comes first. What is left of the trip stays in the story; the narrator is told where they are and how many minutes are left.
 - *Not known.* Where the world's map has no point for a place, no time or price is made up (`unmapped`).
+
+**The world (P10.2-4).** Rules in `packages/modules/src/world.ts` and `packages/application/src/around.ts`. Reading it takes no time in the story.
+
+- *A matter* is everything said about one thing. The newest version stands first; what was said before stays below it as it was said. `as` tells how sure it is (announced, reported, rumour, or seen and talked about in town); `change` is what a later version does to the earlier (update, correction, dispute, retraction). `at` is when it was made public, `learned` when the character was told if that was later, `from` the story of the same world it came from.
+- *`affects`* names the character's own plans that a closed line or place stands in the way of, with the reason in words. The journal shows the same under `notes`.
+- *`alerts`* has each matter once while it touches a plan and this account has not looked. Somebody who looks for the first time is not told that everything is new.
+- *Not in it*: anything at a place the character has not found, any line to one, and residents' private lives. Not a count of them either.
 
 **The journal (P10.2-4).** Rules in `packages/modules/src/journal.ts`; entries come from the same reading of the history as sources (`known.ts`).
 

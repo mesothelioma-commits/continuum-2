@@ -22,7 +22,8 @@ export function readCity(ctx: Context, p: Ports, storyId: string): CityView | nu
     const s = stateAt(p, p.history.currentBranch(storyId).id), a = askOf(s), now = a.sel<string>('clock', 'at');
     const place = (id?: string | null) => { const x = id ? a.sel<{ name: string; hidden?: true }>('place', 'get', id) : null; return x && !x.hidden ? x.name : null; };
     const c = a.slice<{ log: Array<{ at: string; text: string; place?: string; from?: string }>; news: Array<{ at: string; headline: string; text?: string; from?: string }>; lived?: Array<{ at: string; text: string }>; claims: Record<string, { resource: string; what: string; by: string }> }>('city');
-    const by = <T extends { at: string }>(l: readonly T[] = []) => l.filter(x => !now || x.at <= now).slice(-LATELY);
+    // What is said about a place nobody has found would tell of it.
+    const by = <T extends { at: string; place?: string }>(l: readonly T[] = []) => l.filter(x => (!now || x.at <= now) && (!x.place || !a.sel('place', 'get', x.place) || place(x.place))).slice(-LATELY);
     return {
         now, happened: by(c?.log).map(x => ({ at: x.at, text: x.text, place: place(x.place), from: x.from ?? null })), news: by(c?.news).map(x => ({ at: x.at, headline: x.headline, text: x.text ?? null, from: x.from ?? null })), lived: by(c?.lived).map(x => ({ at: x.at, text: x.text })),
         closed: Object.entries(a.sel<Record<string, { from: string; until: string | null }>>('hours', 'closures') ?? {}).flatMap(([id, x]) => { const n = place(id); return n && (!now || !x.until || x.until > now) ? [{ place: n, from: x.from, until: x.until }] : []; }),

@@ -16,7 +16,7 @@ import { goal, goal110, goal120 } from './goal.ts';
 import { journalOf, livedOf, type JournalKnown, type Lived } from './journal.ts';
 import { profile } from './profile.ts';
 import { story } from './story.ts';
-import { city, city110 } from './city.ts';
+import { city, city110, city120 } from './city.ts';
 import { clock } from './clock.ts';
 import { item } from './item.ts';
 import { item200, item210 } from './item200.ts';
@@ -71,19 +71,21 @@ import { tiesOf, type TiesKnown } from './ties.ts';
 import { acquaintances, phoneNews, phoneOf, type PhoneKnown } from './contacts.ts';
 import { appsOf, bankOf, pagesNews, pagesOf, type BankKnown, type PagesKnown } from './pages.ts';
 import { mapOf, routesOf, type MapKnown, type RoutesKnown } from './map.ts';
+import { worldOf, type WorldKnown } from './world.ts';
 import { askOf } from './prompt.ts';
 
-export { phone, awaiting110, text110, queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, goal120, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
+export { phone, awaiting110, text110, queue, tier, resident110, city110, city120, hours110, resident, trait, goal, goal110, goal120, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
 export * as when from './when.ts';
 export { DETAIL as TIER_DETAIL, GRACE as TIER_GRACE, TIERS, type Tier } from './tier.ts';
 export { DOMAINS as QUEUE_DOMAINS, RUN_MAX as QUEUE_RUN_MAX } from './queue.ts';
 export * as space from './space.ts';
-export { autopilotPlan, autopilotScene, billsDue, crewNote, type Choice, type QueueItem } from './media/plan.ts';
+export { autopilotPlan, autopilotScene, billsDue, crewNote, leastPlan, reportText, running as pagesRun, type Choice, type QueueItem } from './media/plan.ts';
 export { characterView } from './pov.ts';
 export type { ScenePerson, SceneView, WorldEntity, WorldView } from './pov.ts';
 export { partyRef, type Called, type Contact, type PhoneKnown, type Texted } from './contacts.ts';
 export { MOMENTS } from './known.ts';
 export type { MapKnown, PlaceKnown, RouteKnown, RoutesKnown, TripKnown } from './map.ts';
+export type { DateKnown, LineKnown, MatterKnown, SaidAs, ShutKnown, VersionKnown, WorldKnown } from './world.ts';
 export type { Coming, GoalKnown, JournalKnown, Lived, ThreadKnown } from './journal.ts';
 export type { Change, Entry, HeldThing, PersonFact, PersonKnown, Source, ThingAct, ThingKnown } from './known.ts';
 export { askOf, clockText, dateText, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
@@ -108,7 +110,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
 }
 
 const media110 = newerMedia(media);
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, goal120, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110, text110, awaiting110, phone, media110], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, goal120, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110, city120, text110, awaiting110, phone, media110], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [
@@ -169,6 +171,8 @@ export function knowing(state: State, owner: boolean, entries: Iterable<Entry>) 
         bank: (): BankKnown | null => (hand ? bankOf(hand) : null),
         /** What is coming, their goals, and threads the story named. */
         journal: (): JournalKnown | null => { if (!hand) return null; const things = inventory(v, hand); return journalOf(hand, { ties: tiesOf(hand, things, id => knownThing(r, v, hand, id)?.lent ?? null), pages: pagesOf(hand), bank: bankOf(hand), things }); },
+        /** What goes on in public, and what of it touches what they planned. */
+        around: (coming: Parameters<typeof worldOf>[1]): WorldKnown | null => (hand ? worldOf(hand, coming) : null),
         /** The places they know of, and the trip they are on. */
         map: (): MapKnown | null => (hand && since(state.bundle, 'place', 1, 2) ? mapOf(hand) : null),
         /** The ways to one of them; null when they do not know of it. */

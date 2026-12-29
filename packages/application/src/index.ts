@@ -22,6 +22,7 @@ export { readTies } from './ties.ts';
 export { readPages } from './pages.ts';
 export { deleteNote, readJournal, readLived, saveNote, type JournalAct, type NoteResult } from './journal.ts';
 export { readMap, readRoutes, type MapAct } from './map.ts';
+export { readAround, setAround } from './around.ts';
 import { isMapAct, useMap, type MapAct } from './map.ts';
 import { isJournalAct, useJournal, type JournalAct } from './journal.ts';
 import { usePhone, type PhoneAct } from './phone.ts';

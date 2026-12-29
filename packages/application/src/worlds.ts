@@ -125,7 +125,7 @@ function offered(m: WorldMember, events: readonly HistoryEvent[], log: readonly 
         && (e.audience === null || e.audience === m.storyId) && !(m.mode === 'readonly' && e.storyId === m.storyId))
         .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.rev - b.rev));
 }
-const DATED = new Set(['city.event', 'city.news', 'resident.note']);
+const DATED = new Set(['city.event', 'city.news', 'city.report', 'resident.note']);
 /** When the next thing this branch will be told of happens, after `now`: a skip ahead stops there. */
 export function nextArrival(p: Ports, branchId: string, events: readonly HistoryEvent[], now: string): string | null {
     const m = p.worlds.member(branchId), w = m && p.worlds.get(m.worldId);

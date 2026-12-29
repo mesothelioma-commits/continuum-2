@@ -218,4 +218,11 @@ CREATE TABLE player_notes (
   rev INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL) STRICT;
 CREATE INDEX player_notes_story ON player_notes(story_id, account_id);
 ` },
+    {
+        // P10.2-4: what one account follows in a story's world and what it had seen there. Beside the history, never in it.
+        id: 12, name: 'what is followed', sql: `
+CREATE TABLE player_watching (
+  story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, account_id TEXT NOT NULL REFERENCES accounts(id), body TEXT NOT NULL,
+  PRIMARY KEY (story_id, account_id)) STRICT;
+` },
 ];

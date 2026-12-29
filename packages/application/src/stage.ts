@@ -3,7 +3,7 @@
 // whatever depended on it is refused in its turn. Then the engine's own passes run, as after every turn. The copy is
 // thrown away: only the events go into the commit, with the text they came from.
 import { plan, runtime, type ModuleEvent, type Operation, type Role, type State, type World } from '@cn2/core';
-import { CATALOG, autopilotPlan, autopilotScene, billsDue, crewNote, sceneFrame } from '@cn2/modules';
+import { CATALOG, autopilotPlan, autopilotScene, billsDue, crewNote, leastPlan, sceneFrame } from '@cn2/modules';
 import type { Candidate, Finding } from './director.ts';
 
 export type Staged = Readonly<{ ops: Operation[]; events: ModuleEvent[]; world: World }>;
@@ -24,6 +24,19 @@ export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readon
         ops.push(...r.ops); events.push(...r.events); world = r.world;
     }
     return { ops, events, world, refused };
+}
+
+/** What a page cannot do without while time is skipped (`leastPlan`), each by itself, so one that is refused stops no other. */
+export function keepPages(bundle: State['bundle'], from: World, newId: NewId): Staged {
+    const ops: Operation[] = [], events: ModuleEvent[] = [];
+    let world = from;
+    if (!runtime(CATALOG, bundle).active.has('media')) return { ops, events, world };
+    // Twice: what was accepted long enough ago is sent in the same step.
+    for (let pass = 0; pass < 2; pass++) for (const x of leastPlan(autopilotScene(world, sceneFrame(CATALOG, bundle, world)))) {
+        const r = tryOps(bundle, world, x.ops, 'system', newId);
+        if (!('why' in r)) { ops.push(...r.ops); events.push(...r.events); world = r.world; }
+    }
+    return { ops, events, world };
 }
 
 /**

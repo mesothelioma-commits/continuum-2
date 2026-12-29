@@ -23,6 +23,8 @@ const PUBLIC_PARENTS = new Set(['city', 'district', 'town', 'neighborhood', 'nei
 const PHYSICAL = new Set(['indoor', 'outdoor']);
 type Place = { id: string; name: string; kind: string; sort?: string; parent?: string | null; hidden?: true };
 type Named = { id: string; name: string };
+type Line = Named & { a: string; b: string };
+type Said = { id: string; of: string; headline: string; place?: string; line?: string; from?: string; change?: string };
 type P = Record<string, unknown>;
 const low = (v: unknown) => String(v ?? '').trim().toLowerCase();
 const text = (v: unknown, max = 300) => String(v ?? '').trim().slice(0, max);
@@ -42,7 +44,7 @@ const placeIn = (a: Ask, ref: unknown) => find<Place>(a, 'place', 'find', 'get',
 const sortOf = (p: Place | null) => low(p ? p.sort || (PHYSICAL.has(p.kind) ? '' : p.kind) : '');
 const parentOf = (a: Ask, p: Place) => (p.parent ? a.sel<Place>('place', 'get', p.parent) : null);
 /** Out in the world: a district, or a place in one. Never a room in someone's home, nor a place still to be found. */
-function isPublic(a: Ask, p: Place | null): p is Place {
+export function isPublic(a: Ask, p: Place | null): p is Place {
     return !!p && !p.hidden && (PUBLIC_PARENTS.has(sortOf(p)) || PUBLIC_PARENTS.has(sortOf(parentOf(a, p))));
 }
 /** A business only some people know of is not the world's to know. */
@@ -68,6 +70,15 @@ const RULES: Readonly<Record<string, Rule>> = {
     'city.news': (p, c, at) => {
         const headline = text(p['headline'] ?? p['text'], 160), x = at(p['place']), place = isPublic(c.after, x) ? x : null;
         return !headline || (x && !place) ? null : { op: op('city.news', { headline, ...(p['headline'] && p['text'] ? { text: text(p['text'], 500) } : {}), ...(place ? { place: place.name } : {}) }), text: `News: ${headline}`, entity: null };
+    },
+    // As it stands in the story, not as it was asked for: a correction that names no place is still about one.
+    'city.report': (p, c) => {
+        const all = c.after.sel<Said[]>('city', 'reports') ?? [], r = all.findLast(x => !x.from && x.headline.toLowerCase() === text(p['headline'], 160).toLowerCase());
+        if (!r) return null;
+        const x = r.place ? c.after.sel<Place>('place', 'get', r.place) : null, l = r.line ? (c.after.sel<Line[]>('travel', 'lines') ?? []).find(y => y.id === r.line) ?? null : null, end = (id: string) => isPublic(c.after, c.after.sel<Place>('place', 'get', id));
+        if ((r.place && !isPublic(c.after, x)) || (r.line && !(l && end(l.a) && end(l.b)))) return null;
+        const first = r.change ? all.find(y => y.of === r.of) : null;
+        return { op: op('city.report', { ...pick(r as unknown as P, ['headline', 'text', 'as', 'by', 'change', 'shut', 'starts', 'ends']), ...(x ? { place: x.name } : {}), ...(l ? { line: l.name } : {}), ...(first ? { about: first.headline } : {}) }), text: `News: ${r.headline}`, entity: null };
     },
     'place.create': (p, c) => {
         const x = byRef(c.after.sel<Place[]>('place', 'all'), p['name']), parent = x && parentOf(c.after, x);

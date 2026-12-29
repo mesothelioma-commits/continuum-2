@@ -461,6 +461,75 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - two stories of one world → ok
 - only the engine lives the weeks → forbidden
 
+## city 1.2.0
+
+The shared world beyond the scene: public happenings, local news, scarce things one story holds at a time, and the city's own life, week by week (people's trips, partners, ups and downs, moves; places' news and short renovations). Reports of one matter are kept together, each as it was said, with corrections and retractions; one that shuts a line or a place does so.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0, place ^1.2.0
+- Works with: actor ^1.0.0, resident ^1.1.0, hours ^1.1.0, travel ^1.1.0
+- Conflicts with: none
+- Settings: none
+- Model sees: news, reports
+- Selectors: state, news, log, claims, lived, personOf, lifeNow, lifeOf, weekDue, reports
+- Migration from the previous version: Up from 1.1.0: the same city, with no reports yet. Down: the reports are dropped; what they shut stays shut.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `city.event` | 1 | owner, player, system, model | A noticeable public happening in the city: what, and where (a place it names, if known). The same words at the same time once. |
+| `city.news` | 1 | owner, player, system, model | A local news story: headline (or text), text, place; at, only from the campaign, a hand or another story. The same headline once. |
+| `city.claim` | 1 | owner, player, system, model | Something scarce in the shared world is taken (resource, what) or let go (release: true). Refused while another story holds it. |
+| `city.life` | 1 | owner, player, system | From when the city has a life of its own (a date: its week starts on the Monday before), whether it is off, the trips its people take, and how often things happen to them (0–0.3 a week). By the world. world: the name the world goes by; stories that say the same one live the same weeks. |
+| `city.week` | 1 | system | The weeks of the city's life that have begun and were not lived yet, at most two years of them (the engine, when the clock moves). from: the time it moved from; a life nobody dated begins six weeks before that. |
+| `city.report` | 1 | owner, player, system, model | Something said in public about a matter: headline, text, as (announced, reported or rumour), by (who says it), place or line it is about, starts and ends of what it is about; shut: true when the line or place is closed for that time. More about the same matter: about (the earlier headline) with change (update, correction, dispute, retraction); what is not said again stays. Use this for a closure people are told of. |
+
+- `city.event` payload: `{"type":"object","properties":{"text":{"type":"string","maxLength":4000},"place":{"type":"string","maxLength":200},"at":{"type":"string","maxLength":40},"from":{"type":"string","maxLength":120}},"required":["text"],"additionalProperties":false}`
+- `city.news` payload: `{"type":"object","properties":{"headline":{"type":"string","maxLength":4000},"text":{"type":"string","maxLength":4000},"at":{"type":"string","maxLength":40},"place":{"type":"string","maxLength":200},"from":{"type":"string","maxLength":120}},"additionalProperties":false}`
+- `city.claim` payload: `{"type":"object","properties":{"resource":{"type":"string","maxLength":4000},"what":{"type":"string","maxLength":4000},"release":{"type":"boolean"},"from":{"type":"string","maxLength":120},"chat":{"type":"string","maxLength":120},"rank":{"type":"number"}},"required":["resource"],"additionalProperties":false}`
+- `city.life` payload: `{"type":"object","properties":{"since":{"type":"string","maxLength":40},"off":{"type":"boolean"},"trips":{"maxItems":100,"type":"array","items":{"type":"string","maxLength":200}},"rate":{"type":"number"},"world":{"type":"string","minLength":1,"maxLength":120}},"required":["since"],"additionalProperties":false}`
+- `city.week` payload: `{"type":"object","properties":{"from":{"type":"string","maxLength":40}},"additionalProperties":false}`
+- `city.report` payload: `{"type":"object","properties":{"headline":{"type":"string","minLength":1,"maxLength":160},"text":{"type":"string","maxLength":500},"as":{"type":"string","enum":["announced","reported","rumour"]},"by":{"type":"string","maxLength":120},"about":{"type":"string","maxLength":200},"change":{"type":"string","enum":["update","correction","dispute","retraction"]},"place":{"type":"string","maxLength":200},"line":{"type":"string","maxLength":120},"shut":{"type":"boolean"},"starts":{"type":"string","maxLength":40},"ends":{"type":"string","maxLength":40},"at":{"type":"string","maxLength":40},"from":{"type":"string","maxLength":120}},"required":["headline"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `city.happened` | A public happening. |
+| `city.newsAdded` | A local news story. |
+| `city.claimed` | Who holds a scarce thing (null: nobody). |
+| `city.released` | Where in publication order a story let something go. |
+| `city.lifeSet` | When the city's life begins, and how. |
+| `city.weeksLived` | Weeks of the city's life went by, each once: what happened, and how it left people. |
+| `city.reported` | Something was said in public about a matter; what was said before stays. |
+
+- `city.happened` data: `{"type":"object","properties":{"at":{"type":"string"},"text":{"type":"string","maxLength":300},"place":{"type":"string"},"from":{"type":"string"}},"required":["at","text"],"additionalProperties":false}`
+- `city.newsAdded` data: `{"type":"object","properties":{"at":{"type":"string"},"headline":{"type":"string","maxLength":160},"text":{"type":"string","maxLength":500},"place":{"type":"string"},"from":{"type":"string"}},"required":["at","headline"],"additionalProperties":false}`
+- `city.claimed` data: `{"type":"object","properties":{"key":{"type":"string"},"claim":{"anyOf":[{"type":"object","properties":{"resource":{"type":"string","maxLength":120},"what":{"type":"string","maxLength":200},"by":{"type":"string"},"owner":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"rank":{"type":"number"}},"required":["resource","what","by","owner","at"],"additionalProperties":false},{"type":"null"}]}},"required":["key","claim"],"additionalProperties":false}`
+- `city.released` data: `{"type":"object","properties":{"key":{"type":"string"},"owner":{"type":"string"},"rank":{"type":"number"}},"required":["key","owner","rank"],"additionalProperties":false}`
+- `city.lifeSet` data: `{"type":"object","properties":{"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"off":{"type":"boolean","const":true},"trips":{"maxItems":20,"type":"array","items":{"type":"string"}},"rate":{"type":"number","minimum":0,"maximum":0.3},"world":{"type":"string","minLength":1,"maxLength":120},"through":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["since"],"additionalProperties":false}`
+- `city.weeksLived` data: `{"type":"object","properties":{"life":{"type":"object","properties":{"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"off":{"type":"boolean","const":true},"trips":{"maxItems":20,"type":"array","items":{"type":"string"}},"rate":{"type":"number","minimum":0,"maximum":0.3},"world":{"type":"string","minLength":1,"maxLength":120},"through":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["since"],"additionalProperties":false},"lived":{"maxItems":160,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"kind":{"type":"string","enum":["dating","breakup","engaged","trip","sick","class","up","down","family","pet","move","venue","closed"]},"text":{"type":"string","maxLength":300},"who":{"maxItems":2,"type":"array","items":{"type":"string"}},"place":{"type":"string"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"where":{"type":"string","maxLength":200}},"required":["at","kind","text"],"additionalProperties":false}},"people":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"object","properties":{"partner":{"type":"object","properties":{"id":{"type":"string"},"name":{"type":"string"},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"engaged":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","name","since"],"additionalProperties":false},"away":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"where":{"type":"string","maxLength":200}},"required":["from","until","where"],"additionalProperties":false},"sick":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","until"],"additionalProperties":false},"pet":{"type":"string","maxLength":300}},"additionalProperties":false}}},"required":["life","lived","people"],"additionalProperties":false}`
+- `city.reported` data: `{"type":"object","properties":{"id":{"type":"string"},"of":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"headline":{"type":"string","minLength":1,"maxLength":160},"text":{"type":"string","maxLength":500},"as":{"type":"string","enum":["announced","reported","rumour"]},"by":{"type":"string","maxLength":120},"change":{"type":"string","enum":["update","correction","dispute","retraction"]},"starts":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"ends":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"place":{"type":"string"},"line":{"type":"string"},"shut":{"type":"boolean"},"from":{"type":"string","maxLength":120},"came":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","of","at","headline","as"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: The weeks that have begun are lived.
+- Hook on `clock.set`: The weeks that have begun are lived.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the bridge is closed → ok
+- a happening needs words → refused
+- local news → ok
+- the last loft is taken → ok
+- a claim needs its thing → refused
+- the city has a life from a Monday → ok
+- the world sets it, not the story → forbidden
+- two stories of one world → ok
+- only the engine lives the weeks → forbidden
+- the gallery is shut for a day → ok
+- its time was wrong → ok
+- taken back → ok
+- a correction of nothing → refused
+- about something nobody reported → not_found
+- shut, but what? → refused
+- it ends before it starts → refused
+
 ## clock 1.0.0
 
 Story time in whole minutes. Time only moves forward, and only by a command.

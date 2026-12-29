@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import type { ModuleDef, PlanCtx, Reader } from '@cn2/core';
 import { no, op } from './shared.ts';
-import { STAMP, addMinutes, hash, toMs } from './when.ts';
+import { STAMP, addMinutes, hash, stamp, toMs } from './when.ts';
 
 const CITY_LOG_MAX = 300, NEWS_MAX = 200;
 const Happening = z.strictObject({ at: z.string(), text: z.string().max(300), place: z.string().optional(), from: z.string().optional() });
@@ -345,5 +345,100 @@ export const city110: ModuleDef<State110> = {
         ...city.examples,
         { name: 'two stories of one world', ops: [op('city.life', { since: '2026-08-26', world: 'Harbour' })], expect: 'ok' },
         { name: 'only the engine lives the weeks', ops: [op('city.week', {})], expect: 'forbidden' },
+    ],
+};
+
+// ---- 1.2.0 (P10.2-4): reports that go on ----
+// A report is what was said in public about one matter, by whom, and for what it is worth: an announcement, a report,
+// or a rumour. What is said about the same matter later (an update, a correction, a dispute, a retraction) is a report
+// of its own on the same thread: what was said before stays as it was said. A report that a line or a place is shut
+// shuts it, a correction of its times corrects them, and a retraction opens it again, so that the map, the hours and
+// the news never disagree.
+export const REPORT_AS = ['announced', 'reported', 'rumour'] as const, REPORT_CHANGE = ['update', 'correction', 'dispute', 'retraction'] as const;
+const REPORTS_MAX = 400;
+const Report = z.strictObject({
+    id: z.string(), of: z.string(), at: z.string().regex(STAMP), headline: z.string().min(1).max(160), text: z.string().max(500).optional(), as: z.enum(REPORT_AS), by: z.string().max(120).optional(), change: z.enum(REPORT_CHANGE).optional(),
+    starts: z.string().regex(STAMP).optional(), ends: z.string().regex(STAMP).optional(), place: z.string().optional(), line: z.string().optional(), shut: z.boolean().optional(),
+    from: z.string().max(120).optional(), came: z.string().regex(STAMP).optional(),
+});
+export type Report = z.infer<typeof Report>;
+const State120 = State110.extend({ reports: z.array(Report).max(REPORTS_MAX) });
+type State120 = z.infer<typeof State120>;
+type ReportIn = { headline: string; text?: string; as?: Report['as']; by?: string; about?: string; change?: Report['change']; place?: string; line?: string; shut?: boolean; starts?: string; ends?: string; at?: string; from?: string };
+/** The newest report of the matter this names: by a report's id, or by what any report of it was headed. */
+const matter = (list: readonly Report[], ref: string) => { const r = ref.trim().toLowerCase(), hit = list.findLast(x => x.id === ref || x.headline.toLowerCase() === r); return hit ? list.findLast(x => x.of === hit.of)! : null; };
+/** Room for the new: whole matters go, the longest quiet first, never a part of one. */
+function kept(list: Report[]): Report[] {
+    let out = list;
+    while (out.length > REPORTS_MAX) { const last = new Map(out.map(x => [x.of, x.at])), old = [...last].sort((a, b) => a[1].localeCompare(b[1]))[0]![0]; out = last.size > 1 ? out.filter(x => x.of !== old) : out.slice(-REPORTS_MAX); }
+    return out;
+}
+const upto110 = city110 as unknown as ModuleDef<State120>;
+export const city120: ModuleDef<State120> = {
+    ...upto110, version: '1.2.0',
+    summary: `${city110.summary} Reports of one matter are kept together, each as it was said, with corrections and retractions; one that shuts a line or a place does so.`,
+    optional: { ...city110.optional, travel: '^1.1.0' },
+    state: State120, initial: { ...city110.initial, reports: [] },
+    commands: {
+        ...upto110.commands,
+        'city.report': {
+            summary: 'Something said in public about a matter: headline, text, as (announced, reported or rumour), by (who says it), place or line it is about, starts and ends of what it is about; shut: true when the line or place is closed for that time. More about the same matter: about (the earlier headline) with change (update, correction, dispute, retraction); what is not said again stays. Use this for a closure people are told of.',
+            schema: 1, payload: z.strictObject({
+                headline: z.string().trim().min(1).max(160), text: z.string().trim().max(500).optional(), as: z.enum(REPORT_AS).optional(), by: z.string().trim().max(120).optional(), about: z.string().max(200).optional(), change: z.enum(REPORT_CHANGE).optional(),
+                place: z.string().max(200).optional(), line: z.string().max(120).optional(), shut: z.boolean().optional(), starts: z.string().max(40).optional(), ends: z.string().max(40).optional(), at: z.string().max(40).optional(), from: z.string().max(120).optional(),
+            }), permissions: ['owner', 'player', 'system', 'model'],
+            plan: (c: PlanCtx<State120>, p: ReportIn) => {
+                const now = nowOf(c.read), world = c.role === 'system' && p.from !== undefined, list = c.state.reports, was = p.about ? matter(list, p.about) : null;
+                // The first word on it may never have reached this story: then what arrives is the first.
+                if (p.about && !was && !world) return no('payload.about', `no report "${p.about}"`, 'not_found');
+                if (p.change && !p.about) return no('payload.about', 'which report does it change?');
+                const at = c.role !== 'model' && p.at ? stamp(p.at) : now, times: { starts?: string; ends?: string } = {};
+                if (!at) return no('payload.at', `not a time: ${p.at}`, 'invalid');
+                for (const k of ['starts', 'ends'] as const) { const t = p[k] ? stamp(p[k]!) : was?.[k]; if (t === null) return no(`payload.${k}`, `not a time: ${p[k]}`, 'invalid'); if (t) times[k] = t; }
+                if (times.starts && times.ends && times.ends <= times.starts) return no('payload.ends', 'it would end before it starts');
+                let place = was?.place, line = was?.line;
+                if (p.place) { const id = placeId(c.read, p.place); if (!id && !world) return no('payload.place', `no place "${p.place}"`, 'not_found'); place = id ?? undefined; }
+                if (p.line) {
+                    const all = c.read.has('travel') ? c.read.select<Array<{ id: string; name: string }>>('travel', 'lines') : [], l = all.find(x => x.id === p.line || x.name.toLowerCase() === p.line!.trim().toLowerCase());
+                    if (!l && !world) return no('payload.line', `no line "${p.line}"`, 'not_found');
+                    line = l?.id;
+                }
+                const change = was ? p.change ?? 'update' : undefined, shut = change === 'retraction' ? false : p.shut ?? was?.shut;
+                if (shut && !line && !place && !world) return no('payload.shut', 'say which line or place is shut');
+                const said = { headline: p.headline, ...(p.text ? { text: p.text } : {}), as: p.as ?? was?.as ?? 'reported' as const, ...(p.by ? { by: p.by } : {}), ...(change ? { change } : {}), ...times, ...(place ? { place } : {}), ...(line ? { line } : {}), ...(shut !== undefined ? { shut } : {}) };
+                // The same words again, from wherever, are not news.
+                const same = list.findLast(x => x.headline.toLowerCase() === p.headline.toLowerCase() && (!was || x.of === was.of));
+                if (same && (!was || same.id === was.id) && ['text', 'as', 'by', 'starts', 'ends', 'place', 'line', 'shut'].every(k => (same as Record<string, unknown>)[k] === (said as Record<string, unknown>)[k] || (!was && said[k as 'text'] === undefined))) return {};
+                const id = c.newId(), r: Report = { id, of: was?.of ?? id, at, ...said, ...(world ? { from: p.from || 'another story' } : {}), ...(world && at < now ? { came: now } : {}) };
+                const why = (p.text && p.text.length <= 120 ? p.text : p.headline).slice(0, 120).replace(/\.$/, ''), out = [];
+                if (shut) {
+                    const t = { ...(times.starts ? { from: times.starts } : {}), ...(times.ends ? { until: times.ends } : {}), why };
+                    // Another story's line may be unknown here, and its place with it: then it is news and nothing more.
+                    if (line) out.push(op('travel.closure', { line, ...t })); else if (place && c.read.has('hours')) out.push(op('hours.close', { place, ...t }));
+                } else if (was?.shut) {
+                    if (was.line) out.push(op('travel.closure', { line: was.line, open: true }));
+                    else if (was.place && c.read.has('hours') && c.read.select<Record<string, { until: string | null }>>('hours', 'closures')[was.place] && !(was.ends && was.ends <= now)) out.push(op('hours.reopen', { place: was.place }));
+                }
+                return { events: [{ type: 'city.reported', data: r }], proposals: out };
+            },
+        },
+    },
+    events: { ...upto110.events, 'city.reported': { summary: 'Something was said in public about a matter; what was said before stays.', data: Report, reduce: (s, d: Report) => ({ ...s, reports: kept([...s.reports, d]) }), affected: (d: Report) => (d.place ? [d.place] : []) } },
+    selectors: { ...upto110.selectors, reports: s => s.reports },
+    modelView: s => ({ news: s.news.slice(-5).map(n => n.headline), reports: [...new Map(s.reports.map(r => [r.of, r.headline])).values()].slice(-5) }), modelFields: ['news', 'reports'],
+    migration: {
+        summary: 'Up from 1.1.0: the same city, with no reports yet. Down: the reports are dropped; what they shut stays shut.',
+        up: (prev: unknown) => ({ ...structuredClone(prev as State110), reports: [] }),
+        down: (cur: unknown) => { const { reports: _, ...rest } = structuredClone(cur as State120); return rest; },
+    },
+    examples: [
+        ...city110.examples!,
+        { name: 'the gallery is shut for a day', setup: [op('place.create', { name: 'Gallery' }, 2)], ops: [op('city.report', { headline: 'Gallery closed on Tuesday', as: 'announced', by: 'The gallery', place: 'Gallery' })], expect: 'ok' },
+        { name: 'its time was wrong', role: 'model', setup: [op('city.report', { headline: 'Market opens at nine', as: 'announced' })], ops: [op('city.report', { headline: 'Market opens at ten', about: 'Market opens at nine', change: 'correction' })], expect: 'ok' },
+        { name: 'taken back', setup: [op('city.report', { headline: 'A film star is in town', as: 'rumour' })], ops: [op('city.report', { headline: 'No film star after all', about: 'A film star is in town', change: 'retraction' })], expect: 'ok' },
+        { name: 'a correction of nothing', ops: [op('city.report', { headline: 'It was ten', change: 'correction' })], expect: 'refused' },
+        { name: 'about something nobody reported', ops: [op('city.report', { headline: 'It was ten', about: 'The fair' })], expect: 'not_found' },
+        { name: 'shut, but what?', ops: [op('city.report', { headline: 'It is shut', shut: true })], expect: 'refused' },
+        { name: 'it ends before it starts', ops: [op('city.report', { headline: 'Fair', starts: '2026-05-02T10:00', ends: '2026-05-01T10:00' })], expect: 'refused' },
     ],
 };

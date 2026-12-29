@@ -25,6 +25,8 @@ export type Step = Named & { how: How };
 /** What made something so: `line` is the reply it came with (null: set by hand, or the line is gone), `time` that it came with the passing of time. */
 export type Source = { line: string | null; story: boolean; time: boolean; at: string | null };
 export type Change = { at: string | null; text: string; source: Source };
+/** What a happening or a piece of news is known by: they have no ids of their own. A report goes by its id. */
+export const heardKey = (at: string, words: string) => `${at} ${words}`;
 /** One step of a branch's history: what it changed, and the line it came with. */
 export type Entry = { events: readonly ModuleEvent[]; line: string | null; story: boolean; /** Its place in the history. */ seq?: number; /** What was read from the reply itself, without what the rules made of it. */ ops?: readonly Operation[] };
 export const MOMENTS = ['place', 'self', 'thing', 'learned', 'agreed', 'contact', 'thread'] as const;
@@ -53,6 +55,8 @@ export type Trail = {
     changes: Change[];
     /** What they lived through, in the order it came. */
     moments: Moment[];
+    /** What was said in public, as it reached them: the change it came with, and where they were then. */
+    heard: ReadonlyMap<string, { source: Source; here: string | null }>;
     /** Threads and plans of the story that a reply said in so many words. What the campaign set is not among them. */
     told: ReadonlySet<string>;
 };
@@ -65,6 +69,7 @@ const bandText = (d: Meter, v: number) => [...d.bands].reverse().find(b => v >= 
 
 /** `you` is null when nobody is played: then only what made things so is read. */
 export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Iterable<Entry>): Trail {
+    const heard = new Map<string, { source: Source; here: string | null }>();
     const sources = new Map<string, Source>(), last = new Map<string, Last>(), moves = new Map<string, Array<{ to: Holder; source: Source }>>(), changes: Change[] = [], told = new Set<string>(), threads = new Map<string, string>();
     let moments: Moment[] = [];
     const truth = new Map<string, Last & { away: boolean }>(), where = new Map<string, string | null>(), light = new Map<string, { own?: string; now?: string }>();
@@ -226,6 +231,8 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
                     if (words[d['status']]) moment('agreed', words[d['status']]!, { who: [d['who'], d['to']] });
                     break;
                 }
+                case 'city.happened': case 'city.newsAdded': case 'city.reported': heard.set(ev.type === 'city.reported' ? d['id'] : heardKey(d['at'], d['headline'] ?? d['text']), { source: src(timed), here: (you && where.get(you)) || null }); break;
+                case 'city.weeksLived': for (const l of d['lived'] as Array<{ at: string; text: string }>) heard.set(heardKey(l.at, l.text), { source: { ...src(true), at: l.at }, here: null }); break;
                 case 'goal.set': { const now = JSON.stringify([d['at'], d['agreed']]); if (dates.get(d['id']) !== now) { dates.set(d['id'], now); sources.set(`goal:${d['id']}`, src()); } break; }
                 case 'knowledge.believed': if (!sources.has(`belief:${d['id']}`) && d['who'] === you && !d['outdated']) moment('learned', `You ${d['certainty'] === 'suspects' ? 'suspect' : d['certainty'] === 'sure' ? 'are sure' : 'think'}: ${d['name']}`, { who: [d['from']] }); sources.set(`belief:${d['id']}`, src()); break;
             }
@@ -239,7 +246,7 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
             if (!was || was.to?.id !== t.to.id || was.to.kind !== t.to.kind || was.lent !== t.lent) learn(id, src());
         }
     }
-    return { source: k => sources.get(k) ?? null, last, met, moves: id => [...moves.get(id) ?? []].reverse(), deals: id => deals.get(id)?.steps ?? [], changes: changes.reverse(), moments, told };
+    return { source: k => sources.get(k) ?? null, last, met, moves: id => [...moves.get(id) ?? []].reverse(), deals: id => deals.get(id)?.steps ?? [], changes: changes.reverse(), moments, heard, told };
 }
 export const since = (bundle: Bundle, m: string, major: number, minor = 0) => { const v = bundle.find(x => x.id === m)?.version.split('.').map(Number); return !!v && (v[0]! > major || (v[0] === major && v[1]! >= minor)); };
 /** When the story began; null when it never said, or its clock only counts minutes. */

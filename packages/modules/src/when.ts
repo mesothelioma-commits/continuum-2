@@ -109,6 +109,18 @@ export function parseWhen(v: string): When | null {
     return days ? { every: 'week', days } : null;
 }
 
+/** Does it happen on this date ("2026-10-24")? */
+export function happensOn(w: When, date: string): boolean {
+    const d = new Date(`${date}T00:00:00Z`), dom = d.getUTCDate(), md = date.slice(5);
+    if (w.every === 'week') return w.days.includes(d.getUTCDay());
+    if ('nth' in w) {
+        const last = new Date(d.getTime() + 7 * 864e5).getUTCMonth() !== d.getUTCMonth();
+        return w.day === d.getUTCDay() && (w.nth === Math.ceil(dom / 7) || (w.nth === -1 && last)) && (!('month' in w) || w.month === d.getUTCMonth());
+    }
+    if (w.every === 'once') return date >= w.from && date <= w.to;
+    return w.from <= w.to ? md >= w.from && md <= w.to : md >= w.from || md <= w.to;
+}
+
 /** When a reply someone waits for comes, from stable inputs: a person's 40 minutes to 4 hours on, in waking hours (8 AM to 11 PM); a business's 1 to 6 hours on, in office hours (weekdays 9 to 5). */
 export function replyTime(since: string, key: string, kind: 'person' | 'business'): string {
     const r = parseInt(hash(key).slice(-6), 36);

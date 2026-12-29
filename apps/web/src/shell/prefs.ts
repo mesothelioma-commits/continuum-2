@@ -7,8 +7,8 @@ export const THEME_NAMES: Record<Prefs['theme'], string> = { system: 'Follow the
 /** The status strip's movable parts, in the player's order. */
 export const STRIP = ['time', 'place', 'people'] as const;
 export type StripPart = (typeof STRIP)[number];
-export type Prefs = Readonly<{ theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean }> }>;
-export const DEFAULTS: Prefs = { theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true } };
+export type Prefs = Readonly<{ theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone and world: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean; /** News that touches their plans. */ world: boolean }> }>;
+export const DEFAULTS: Prefs = { theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
 export const SIZES = [0, 16, 18, 20, 22, 26, 32];
 const keyOf = (account: string) => `cn2.10:prefs:${account}`;
 
@@ -24,7 +24,7 @@ export function readPrefs(account: string): Prefs {
         hideNav: flag('hideNav'), left: flag('left'), mini: flag('mini'),
         strip: Array.isArray(raw.strip) && raw.strip.length === STRIP.length && STRIP.every(x => (raw.strip as unknown[]).includes(x)) ? raw.strip as StripPart[] : DEFAULTS.strip,
         pins: Array.isArray(raw.pins) && raw.pins.length === 2 && raw.pins[0] !== raw.pins[1] && raw.pins.every(x => PLACES.some(p => p.id === x)) ? raw.pins as PanelId[] : DEFAULTS.pins,
-        news: { all: news['all'] !== false, messages: news['messages'] !== false, calls: news['calls'] !== false, pages: news['pages'] !== false },
+        news: { all: news['all'] !== false, messages: news['messages'] !== false, calls: news['calls'] !== false, pages: news['pages'] !== false, world: news['world'] !== false },
     };
 }
 export function applyPrefs(p: Prefs): void {

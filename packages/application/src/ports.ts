@@ -331,4 +331,8 @@ export interface Notes {
     delete(id: string): void;
 }
 
-export type Ports = Readonly<{ notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+/** What one account follows in a story's world, and the ids of what it had seen there when it last looked (null: it never did). */
+export type Watching = Readonly<{ follows: readonly string[]; seen: readonly string[] | null }>;
+export interface WatchingStore { get(storyId: string, accountId: string): Watching | null; save(storyId: string, accountId: string, w: Watching): void }
+
+export type Ports = Readonly<{ watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

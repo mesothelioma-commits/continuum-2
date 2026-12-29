@@ -41,6 +41,8 @@ export const StoryContents = z.object({
     settings: z.record(z.string(), z.unknown()).nullable(),
     /** The owner's private notes (P10.2-4). Never anyone else's. */
     journal: z.array(z.object({ id: Uuid, text: z.string().max(8000), tags: z.array(z.string()), who: z.array(z.object({ id: z.string(), name: z.string() })), line: Uuid.nullable(), at: z.string().nullable(), remind: z.string().nullable(), pinned: z.boolean(), done: z.boolean(), told: z.array(z.string()), createdAt: When, updatedAt: When })).optional(),
+    /** What the owner follows in the world, and what they had seen of it. */
+    watching: z.object({ follows: z.array(z.string()), seen: z.array(z.string()).nullable() }).nullable().optional(),
 });
 export type StoryContents = z.infer<typeof StoryContents>;
 export const StoryFile = z.object({

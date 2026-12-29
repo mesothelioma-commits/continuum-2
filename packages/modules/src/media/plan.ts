@@ -116,9 +116,24 @@ export function autopilotPlan(s: AutopilotScene): { go: QueueItem[]; add: Array<
     return { go, add, drop: [...queue.keys()].filter(id => !keys.has(id)) };
 }
 
+/**
+ * The least a page needs while time is skipped and nobody runs it (P10.2-4): what fans asked to have made is accepted
+ * and sent as the autopilot would, up to the same price, and what is owed is paid. A call or a meetup is a time with
+ * someone, and a film takes the people in it: those are for the story. Nothing while the autopilot runs: it does more.
+ */
+export function leastPlan(s: AutopilotScene): Array<{ ops: Operation[]; did: string; tally: Tally }> {
+    if (!s.media || running(s.media)) return [];
+    const made = candidates({ ...s, media: { ...s.media, autopilot: {} } }).filter(c => c.part === 'requests').map(c => ({ ops: c.ops, did: c.did, tally: c.tally ?? {} }));
+    return [...made, ...owed(s)];
+}
+export const running = (media: Any): boolean => !!media?.autopilot?.on && !media.autopilot.paused;
+
 /** Bills due by now: what is owed now, from an account that has it (one that splits income first, then the richest). */
 export function billsDue(s: AutopilotScene): Array<{ ops: Operation[]; did: string; tally: Tally }> {
-    if (!s.money || modeNow(s.media, 'bills') !== 'auto') return [];
+    return modeNow(s.media, 'bills') === 'auto' ? owed(s) : [];
+}
+function owed(s: AutopilotScene): Array<{ ops: Operation[]; did: string; tally: Tally }> {
+    if (!s.money) return [];
     const out: Array<{ ops: Operation[]; did: string; tally: Tally }> = [], { accounts, debts, splits } = s.money;
     // Savings and investments are never drawn on, nor money held for something else.
     const left = new Map<string, number>((Object.values(accounts) as Any[]).filter(a => !a.growth && (a.owner ? a.owner in s.names : !HELD.test(a.name))).map(a => [a.id, a.cents]));

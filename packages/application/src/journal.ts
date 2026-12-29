@@ -2,10 +2,12 @@
 // the account's own private notes. The notes stand beside the story: nothing that writes the story reads them. Telling
 // the narrator one is an act of its own, which makes a memory of the story with the note's words, on this branch.
 import type { Context, Operation, State } from '@cn2/core';
-import type { JournalView, LivedPage, LivedQuery, Note, SaveNote } from '@cn2/contracts';
+import type { ComingUp, JournalView, LivedPage, LivedQuery, Note, SaveNote } from '@cn2/contracts';
 import type { NoteRecord, Ports } from './ports.ts';
 import { commitChange, headOf, planAtHead, refusedBy, type ChangeResult, type Publish } from './change.ts';
 import { know } from './things.ts';
+
+type Know = ReturnType<typeof know>;
 
 type Memory = { id: string; name: string; pinned?: true; archived?: true };
 const memories = (world: Readonly<Record<string, unknown>>) => (world['memory'] as { memories: Memory[] } | undefined)?.memories ?? null;
@@ -16,14 +18,18 @@ const shown = (p: Ports, state: State, n: NoteRecord): Note => {
 };
 const named = <T extends { id: string; name: string }>(list: Iterable<T>) => [...new Map([...list].map(x => [x.id, { id: x.id, name: x.name }])).values()].sort((a, b) => a.name.localeCompare(b.name));
 
+/** What the story has set a time for, and this account's own reminders, soonest first. */
+export function comingOf(p: Ports, k: Know, storyId: string, accountId: string): ComingUp[] {
+    const at = k.at, own = p.notes.list(storyId, accountId).filter(n => n.remind && !n.done).map((n): ComingUp => ({ id: n.id, kind: 'note', title: n.text.split('\n')[0]!.slice(0, 120) || 'A line you marked', at: n.remind!, state: at && n.remind! < at ? 'late' : 'set', who: [...n.who], place: null, open: null, source: null, notes: [] }));
+    return [...k.journal()?.coming ?? [], ...own].sort((x, y) => x.at.localeCompare(y.at));
+}
 export function readJournal(ctx: Context, p: Ports, storyId: string): JournalView | null {
     const role = p.stories.role(storyId, ctx.accountId);
     if (!role) return null;
     const b = p.history.currentBranch(storyId), k = know(p, b.id, role), j = k.journal(), lived = k.lived(), at = k.at;
     const notes = p.notes.list(storyId, ctx.accountId).map(n => shown(p, k.state, n)).reverse(), days = lived.flatMap(x => (x.at ? [x.at.slice(0, 10)] : [])).sort();
-    const reminders = notes.filter(n => n.remind && !n.done).map(n => ({ id: n.id, kind: 'note' as const, title: n.text.split('\n')[0]!.slice(0, 120) || 'A line you marked', at: n.remind!, state: at && n.remind! < at ? 'late' as const : 'set' as const, who: n.who, place: null, open: null, source: null }));
     return {
-        head: headOf(b), you: k.you, at, coming: [...j?.coming ?? [], ...reminders].sort((x, y) => x.at.localeCompare(y.at)), goals: j?.goals ?? [], threads: j?.threads ?? [], notes, canPause: j?.canPause ?? false, canSet: j?.canSet ?? false, canTell: memories(k.state.world) !== null,
+        head: headOf(b), you: k.you, at, coming: comingOf(p, k, storyId, ctx.accountId), goals: j?.goals ?? [], threads: j?.threads ?? [], notes, canPause: j?.canPause ?? false, canSet: j?.canSet ?? false, canTell: memories(k.state.world) !== null,
         people: named(lived.flatMap(x => x.who)), places: named(lived.flatMap(x => (x.place ? [x.place] : []))), days: days.length ? { first: days[0]!, last: days.at(-1)! } : null,
     };
 }

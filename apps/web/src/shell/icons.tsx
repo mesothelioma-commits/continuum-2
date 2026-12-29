@@ -27,6 +27,7 @@ const PATHS = {
     before: "<path d=\"m15 18-6-6 6-6\" />",
     after: "<path d=\"m9 18 6-6-6-6\" />",
     branches: "<path d=\"M6 3v12\" /><circle cx=\"18\" cy=\"6\" r=\"3\" /><circle cx=\"6\" cy=\"18\" r=\"3\" /><path d=\"M18 9a9 9 0 0 1-9 9\" />",
+    world: "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />",
     down: "<path d=\"M12 5v14\" /><path d=\"m19 12-7 7-7-7\" />",
 } as const;
 export type IconName = keyof typeof PATHS;

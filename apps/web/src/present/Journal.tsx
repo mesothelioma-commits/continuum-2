@@ -90,7 +90,7 @@ function Ahead({ s, client, j, open, go, source, reviews }: Page & { reviews: ()
         </>
     );
 }
-const What = ({ c }: { c: ComingUp }) => <><strong>{c.title}</strong><span className="under small"><span className="muted">{COMING[c.kind]} · </span>{whenOf(c.at)}{c.place && `, ${c.place}`}{c.who.length > 0 && <span className="muted"> · with {c.who.map(w => w.name).join(', ')}</span>}</span>{STATE[c.state] && <span className={`under small state ${c.state}`}>{STATE[c.state]}</span>}</>;
+const What = ({ c }: { c: ComingUp }) => <><strong>{c.title}</strong><span className="under small"><span className="muted">{COMING[c.kind]} · </span>{whenOf(c.at)}{c.place && `, ${c.place}`}{c.who.length > 0 && <span className="muted"> · with {c.who.map(w => w.name).join(', ')}</span>}</span>{c.notes.map(n => <span key={n} className="under small state late">{n}</span>)}{STATE[c.state] && <span className={`under small state ${c.state}`}>{STATE[c.state]}</span>}</>;
 
 type Changes = { client: StoryClient; may: boolean; blocked: boolean; source: (line: string) => void };
 function Goal({ g, j, client, may, blocked, source }: Changes & { g: GoalKnown; j: JournalView }) {

@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -60,6 +60,12 @@ export const readLived = (storyId: string, q: Partial<LivedQuery>) => call('GET'
 /** The places the character has found, and the ways to one of them with whoever comes along. */
 export const readMap = (storyId: string) => call('GET', `/stories/${storyId}/map`, MapView);
 export const readRoutes = (storyId: string, to: string, others: readonly string[]) => call('GET', `/stories/${storyId}/map/routes?${new URLSearchParams({ to, with: others.join(',') })}`, RoutesView);
+/** The world as the character can know it; what is followed and what was seen are this account's. */
+export const readAround = (storyId: string) => call('GET', `/stories/${storyId}/around`, AroundView);
+export const setAround = (storyId: string, x: { follow?: { key: string; on: boolean }; seen?: string[] }) => call('PUT', `/stories/${storyId}/around`, AroundView, x);
+export const readSkip = (storyId: string) => call('GET', `/stories/${storyId}/skip`, SkipState);
+export const startSkip = (storyId: string, x: { commandId: string; expectedHead: string; to: string; pages: boolean }) => call('POST', `/stories/${storyId}/skip`, SkipState, x);
+export const stopSkip = (storyId: string) => call('POST', `/stories/${storyId}/skip/stop`, SkipState, {});
 export const saveNote = (storyId: string, id: string, note: SaveNote) => call('PUT', `/stories/${storyId}/notes/${id}`, Note, note);
 export const deleteNote = (storyId: string, id: string) => call('DELETE', `/stories/${storyId}/notes/${id}`, null);
 /** A line's texts on this branch, oldest first. */

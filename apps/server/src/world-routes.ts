@@ -1,8 +1,8 @@
 // Shared worlds from the outside (P09.3): make a world, put a story in it, see how the story stands to it, merge a
 // timeline back; and the city and its people's plans as the story has them. Authorization is in the use cases.
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { Id, JoinWorld, LeaveWorld, MergeWorld, NewWorld, PauseWorld, SkipAhead, type WorldSummary } from '@cn2/contracts';
-import { createWorld, leaveWorld, listWorlds, mergeTimeline, pauseWorld, previewMerge, readCity, readPlans, readSkip, setWorld, startSkip, stopSkip, storyWorld, worldAt, type WorldRecord, type WorldResult } from '@cn2/application';
+import { Id, JoinWorld, LeaveWorld, MergeWorld, NewWorld, PauseWorld, SetAround, SkipAhead, type WorldSummary } from '@cn2/contracts';
+import { readAround, setAround, createWorld, leaveWorld, listWorlds, mergeTimeline, pauseWorld, previewMerge, readCity, readPlans, readSkip, setWorld, startSkip, stopSkip, storyWorld, worldAt, type WorldRecord, type WorldResult } from '@cn2/application';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{ wake: () => void }>;
@@ -77,6 +77,22 @@ export function worldRoutes(app: FastifyInstance, k: Kit): void {
         if (!known(req.params.id)) return fail(reply, 'not-found', NONE);
         const body = MergeWorld.safeParse(req.body);
         return body.success ? answer(reply, mergeTimeline(ctx, p, req.params.id, body.data), () => storyWorld(ctx, p, req.params.id)) : fail(reply, 'malformed', MALFORMED);
+    });
+
+    // The world as the player's character can know it (P10.2-4), and what this account follows in it.
+    app.get<P>('/api/v2/stories/:id/around', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        return (known(req.params.id) ? readAround(ctx, p, req.params.id) : null) ?? fail(reply, 'not-found', NONE);
+    });
+    app.put<P>('/api/v2/stories/:id/around', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!known(req.params.id)) return fail(reply, 'not-found', NONE);
+        const body = SetAround.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', MALFORMED);
+        const r = setAround(ctx, p, req.params.id, body.data);
+        return r.kind === 'ok' ? readAround(ctx, p, req.params.id) : r.kind === 'refused' ? fail(reply, 'refused', r.reason) : fail(reply, 'not-found', NONE);
     });
 
     // Skip ahead (P09.4): the worker moves the clock step by step; the story can be read, and the skip stopped, meanwhile.

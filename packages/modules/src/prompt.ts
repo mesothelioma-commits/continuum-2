@@ -13,7 +13,7 @@ import { dealStatus, recentPushes } from './willing.ts';
 import { feltLevel } from './substance.ts';
 import { bandOf } from './bed.ts';
 import { skillBand } from './skill.ts';
-import { addMinutes, diffMinutes } from './when.ts';
+import { addMinutes, diffMinutes, happensOn } from './when.ts';
 import { DETAIL as TIER_DETAIL, type Tier } from './tier.ts';
 import { ON_THE_WAY, wayText, type Line as TravelLine, type Way } from './travel.ts';
 import { sigWords } from './words.ts';
@@ -253,11 +253,8 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
     }, 3);
     section('calendar', 'Today in town', 3, () => {
         if (!has('calendar')) return;
-        const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10))), md = now.slice(5, 10);
         for (const e of r.select<Any[]>('calendar', 'all')) {
-            const x = e.when, nth = Math.ceil(d.getUTCDate() / 7), last = new Date(d.getTime() + 7 * 864e5).getUTCMonth() !== d.getUTCMonth();
-            const isDay = (x.days ? x.days.includes(d.getUTCDay()) : x.nth !== undefined ? x.day === d.getUTCDay() && (x.nth === nth || (x.nth === -1 && last)) && (x.month === undefined || x.month === d.getUTCMonth() + 1) : x.from !== undefined && (x.from <= x.to ? md >= x.from && md <= x.to : md >= x.from || md <= x.to));
-            if (isDay && !(e.cancelled ?? []).includes(now.slice(0, 10))) line(`event:${e.id}`, `${e.name}${e.from ? `, ${e.from}${e.to ? ` to ${e.to}` : ''}` : ''}${e.place ? ` at ${placeName(e.place)}` : ''}${e.about ? `: ${e.about}` : ''}.`);
+            if (happensOn(e.when, now.slice(0, 10)) && !(e.cancelled ?? []).includes(now.slice(0, 10))) line(`event:${e.id}`, `${e.name}${e.from ? `, ${e.from}${e.to ? ` to ${e.to}` : ''}` : ''}${e.place ? ` at ${placeName(e.place)}` : ''}${e.about ? `: ${e.about}` : ''}.`);
         }
     });
 
@@ -492,6 +489,8 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
     section('city', 'Around town lately', 4, () => {
         if (!has('city')) return;
         for (const n of w['city'].news.slice(-5)) if (ago(n.at) < 10080) line(`news:${n.at}:${n.headline}`, `${n.headline}${n.text ? `. ${n.text}` : ''} (${dateText(n.at)}).`);
+        // The newest word on each matter, said for what it is; what it corrects is not repeated as if it stood.
+        for (const n of [...new Map<string, Any>((w['city'].reports ?? []).map((q: Any) => [q.of, q])).values()].filter(q => q.at <= now && ago(q.at) < 10080).slice(-5)) line(`report:${n.id}`, `${n.as === 'rumour' ? 'Rumour, unconfirmed: ' : ''}${n.change ? `${n.change[0].toUpperCase()}${n.change.slice(1)}: ` : ''}${n.headline}${n.text ? `. ${n.text}` : ''}${n.starts ? `, from ${longText(n.starts)}` : ''}${n.ends ? `, until ${longText(n.ends)}` : ''} (${n.by ? `${n.by}, ` : ''}${dateText(n.at)}).`);
         for (const n of w['city'].log.slice(-3)) if (ago(n.at) < 10080) line(`log:${n.at}`, `${n.text} (${dateText(n.at)}).`);
         if (!cityLives) return;
         const lived = r.select<Any[]>('city', 'lived').filter(n => n.at <= now), cast = Object.values(f.names).map(n => n.toLowerCase().split(' ')[0]!);

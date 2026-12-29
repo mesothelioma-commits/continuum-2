@@ -417,6 +417,8 @@ export function createStoryClient(storyId: string, accountId: string) {
         goToBranch(id: string) { return change(`/branches/${id}/current`, {}); },
         /** A new branch that begins after this line. */
         fork(m: Message) { return change('/forks', { atSeq: m.seq }); },
+        /** The story goes on from this point of its history, on a new branch. */
+        before(seq: number) { return change('/forks', { atSeq: seq }); },
         /** The story goes on from before this turn, on a new branch, with the turn's words back in the box. */
         async takeBack(m: Message) {
             const said = state.messages.find(x => x.seq === m.seq && x.role === 'player');

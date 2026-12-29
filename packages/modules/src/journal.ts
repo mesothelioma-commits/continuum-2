@@ -6,6 +6,7 @@
 import { bodyOwner, zoneOf } from './sight.ts';
 import { LEARNED, since, type Hand, type HeldThing, type Moment, type Source } from './known.ts';
 import { ON_THE_WAY } from './travel.ts';
+import { troubles } from './world.ts';
 import type { Named } from './pov.ts';
 import type { TiesKnown } from './ties.ts';
 import type { BankKnown, PagesKnown } from './pages.ts';
@@ -14,7 +15,7 @@ export type Lived = Omit<Moment, 'who' | 'thing' | 'place' | 'kind'> & { kind: M
 export type GoalKnown = { id: string; title: string; motive: string; status: 'open' | 'paused' | 'done' | 'dropped'; deadline: string | null; place: string | null; with: Named[]; history: Array<{ at: string; text: string }>; source: Source | null };
 export type ThreadKnown = { id: string; title: string; detail: string; status: 'open' | 'done' | 'dropped'; at: string; source: Source | null };
 /** `open`: where it can be dealt with. `state`: `waiting` for the character's answer, `late` when its time has passed. */
-export type Coming = { id: string; kind: 'plan' | 'meeting' | 'goal' | 'request' | 'sponsor' | 'post' | 'bill' | 'debt' | 'loan'; title: string; at: string; state: 'set' | 'waiting' | 'late'; who: Named[]; place: string | null; open: { panel: 'relations' | 'phone' | 'inventory'; id: string } | null; source: Source | null };
+export type Coming = { id: string; kind: 'plan' | 'meeting' | 'goal' | 'request' | 'sponsor' | 'post' | 'bill' | 'debt' | 'loan'; title: string; at: string; state: 'set' | 'waiting' | 'late'; who: Named[]; place: string | null; open: { panel: 'relations' | 'phone' | 'inventory'; id: string } | null; source: Source | null; /** What stands in the way of it, as far as they know. */ notes: string[] };
 export type JournalKnown = { coming: Coming[]; goals: GoalKnown[]; threads: ThreadKnown[]; canPause: boolean; canSet: boolean };
 
 type Goal = { id: string; who: string; title: string; motive?: string; status: 'open' | 'done' | 'abandoned'; kind: string; at: string | null; agreed?: string[]; deadline?: string | null; needs?: { place?: string; with?: string[] }; history: Array<{ at: string; from: string; to: string; why: string }> };
@@ -32,7 +33,7 @@ export function journalOf(h: Hand, x: { ties: TiesKnown; pages: PagesKnown | nul
         place: spot(g.needs?.place), with: (g.needs?.with ?? []).map(who), history: g.history.map(s => ({ at: s.at, text: `${SAID[s.to] ?? 'Taken up again'}${s.why ? `: ${s.why}` : ''}` })), source: trail.source(`goal:${g.id}`),
     })).reverse();
     const threads = (r.has('story') ? r.select<Thread[]>('story', 'threads') : []).filter(t => trail.told.has(t.id)).map((t): ThreadKnown => ({ id: t.id, title: t.title, detail: t.detail, status: t.status, at: t.at, source: trail.source(`thread:${t.id}`) })).reverse();
-    const coming: Coming[] = [], add = (c: Omit<Coming, 'state' | 'who' | 'place' | 'open' | 'source'> & Partial<Coming>) => coming.push({ state: now && c.at < now ? 'late' : 'set', who: [], place: null, open: null, source: null, ...c });
+    const coming: Coming[] = [], add = (c: Omit<Coming, 'state' | 'who' | 'place' | 'open' | 'source' | 'notes'> & Partial<Coming>) => coming.push({ state: now && c.at < now ? 'late' : 'set', who: [], place: null, open: null, source: null, notes: [], ...c });
     if (r.has('schedule')) for (const p of r.select<Plan[]>('schedule', 'all')) if (trail.told.has(p.id) && (p.status === 'pending' || p.status === 'due')) add({ id: p.id, kind: 'plan', title: p.name, at: p.at, source: trail.source(`plan:${p.id}`) });
     const once = new Set<string>();
     for (const p of x.ties.people) for (const m of p.meetings) {
@@ -49,6 +50,7 @@ export function journalOf(h: Hand, x: { ties: TiesKnown; pages: PagesKnown | nul
     for (const b of x.bank?.bills ?? []) if (b.next) add({ id: b.id, kind: 'bill', title: b.name, at: b.next, open: { panel: 'phone', id: '@bank' } });
     for (const b of x.bank?.owed ?? []) if (b.due) add({ id: b.id, kind: 'debt', title: `Owed: ${b.name}`, at: b.due, open: { panel: 'phone', id: '@bank' } });
     for (const t of x.things) if (t.lent?.until) add({ id: t.id, kind: 'loan', title: t.lent.by.id === you ? `${t.name}, back from ${t.lent.to.name}` : `${t.name}, back to ${t.lent.by.name}`, at: t.lent.until, who: [t.lent.by.id === you ? t.lent.to : t.lent.by], open: { panel: 'inventory', id: t.id } });
+    for (const c of coming) c.notes = troubles(h, c).map(t => t.text);
     return { coming: coming.sort((a, b) => a.at.localeCompare(b.at) || a.title.localeCompare(b.title)), goals, threads, canPause: since(e.bundle, 'goal', 1, 2), canSet: r.has('goal') };
 }
 

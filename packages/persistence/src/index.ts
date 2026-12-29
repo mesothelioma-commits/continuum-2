@@ -11,7 +11,7 @@ import type {
     Worlds, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
     AiSettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
-    NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState,
+    NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState, Watching, WatchingStore,
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
@@ -43,6 +43,7 @@ export type Store = StorageProbe & Readonly<{
     models: ModelStore;
     worlds: Worlds;
     notes: Notes;
+    watching: WatchingStore;
     archive: Archive;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
     migrate(now: Date): number[];
@@ -513,6 +514,11 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         delete: id => { run('DELETE FROM player_notes WHERE id = ?', id); },
     };
 
+    const watching: WatchingStore = {
+        get: (story, account) => { const r = one('SELECT body FROM player_watching WHERE story_id = ? AND account_id = ?', story, account); return r ? JSON.parse(String(r['body'])) as Watching : null; },
+        save: (story, account, w) => { run('INSERT INTO player_watching (story_id, account_id, body) VALUES (?, ?, ?) ON CONFLICT(story_id, account_id) DO UPDATE SET body = excluded.body', story, account, JSON.stringify(w)); },
+    };
+
     // ---- a story as a file, and back (P10.4) ----
     const str = (x: unknown) => String(x), orNull = (x: unknown) => (x === null ? null : String(x));
     const archive: Archive = {
@@ -531,6 +537,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
                 identities: all('SELECT * FROM identity_map WHERE story_id = ? ORDER BY rowid', id).map(r => ({ namespace: str(r['namespace']), sourceId: str(r['source_id']), targetId: str(r['target_id']) })),
                 settings: direction.settings(id) as Record<string, unknown> | null,
                 journal: notes.list(id, s.ownerId).map(({ storyId: _s, accountId: _a, rev: _r, ...n }) => ({ ...n, tags: [...n.tags], who: [...n.who], told: [...n.told] })),
+                watching: (w => w && { follows: [...w.follows], seen: w.seen && [...w.seen] })(watching.get(id, s.ownerId)),
             };
         }),
         write: (s, x, key, digest) => tx(() => {
@@ -548,6 +555,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             for (const m of x.identities) run('INSERT INTO identity_map (story_id, namespace, source_id, target_id) VALUES (?, ?, ?, ?)', s.id, m.namespace, m.sourceId, m.targetId);
             if (x.settings) direction.saveSettings(s.id, x.settings as AiSettings);
             for (const n of x.journal ?? []) notes.save({ ...n, storyId: s.id, accountId: s.ownerId }, 0);
+            if (x.watching) watching.save(s.id, s.ownerId, x.watching);
             return { kind: 'created' as const, story: s };
         }),
     };
@@ -597,7 +605,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, notes, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -654,5 +662,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
+    return { watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

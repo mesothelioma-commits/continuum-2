@@ -277,6 +277,7 @@ export type SaveNote = z.infer<typeof SaveNote>;
 const ComingUp = z.object({
     id: z.string(), kind: z.enum(['plan', 'meeting', 'goal', 'request', 'sponsor', 'post', 'bill', 'debt', 'loan', 'note']), title: z.string(), at: z.string(), state: z.enum(['set', 'waiting', 'late']), who: z.array(Named), place: z.string().nullable(),
     open: z.object({ panel: z.enum(['relations', 'phone', 'inventory']), id: z.string() }).nullable(), source: Source.nullable(),
+    /** What stands in the way of it, as far as the character knows. */ notes: z.array(z.string()),
 });
 export type ComingUp = z.infer<typeof ComingUp>;
 export const GoalKnown = z.object({ id: z.string(), title: z.string(), motive: z.string(), status: z.enum(['open', 'paused', 'done', 'dropped']), deadline: z.string().nullable(), place: z.string().nullable(), with: z.array(Named), history: z.array(z.object({ at: z.string(), text: z.string() })), source: Source.nullable() });
@@ -307,6 +308,28 @@ export const MapView = z.object({
     trip: TripKnown.nullable(), canGo: z.boolean(), company: z.array(Named),
 });
 export type MapView = z.infer<typeof MapView>;
+/** One thing said in public. `as`: how sure it is (`seen`: they were there; `talk`: said in town by nobody in particular). `learned`: when it reached them, if later than `at`. */
+export const VersionKnown = z.object({
+    id: z.string(), headline: z.string(), text: z.string(), as: z.enum(['announced', 'reported', 'rumour', 'seen', 'talk']), change: z.enum(['update', 'correction', 'dispute', 'retraction']).nullable(), by: z.string().nullable(), /** Another story of the world. */ from: z.string().nullable(),
+    at: z.string(), learned: z.string().nullable(), starts: z.string().nullable(), ends: z.string().nullable(), source: Source.nullable(),
+});
+export type VersionKnown = z.infer<typeof VersionKnown>;
+/** One matter, newest word first; what was said before stays. `affects`: what it does to something they planned. */
+export const MatterKnown = z.object({ id: z.string(), versions: z.array(VersionKnown).min(1), place: Named.nullable(), line: Named.nullable(), shut: z.boolean(), near: z.boolean(), affects: z.array(z.object({ id: z.string(), title: z.string(), at: z.string(), text: z.string() })) });
+export type MatterKnown = z.infer<typeof MatterKnown>;
+export const LineKnown = z.object({ ...Named.shape, by: z.string(), a: Named, b: Named, near: z.boolean(), shut: z.object({ from: z.string(), until: z.string().nullable(), why: z.string(), now: z.boolean() }).nullable() });
+export type LineKnown = z.infer<typeof LineKnown>;
+export const DateKnown = z.object({ id: z.string(), event: z.string(), title: z.string(), day: z.string(), from: z.string().nullable(), to: z.string().nullable(), about: z.string(), price: z.string().nullable(), place: Named.nullable(), near: z.boolean(), off: z.boolean() });
+export type DateKnown = z.infer<typeof DateKnown>;
+/** GET …/around: the world as the character can know it. `follows`: keys `matter:`, `line:`, `place:` or `event:` and an id. `fresh`: versions not seen on the last look. `alerts`: matters not looked at yet that touch their plans, each once. `pages`: a skip can be asked to see to their pages. */
+export const AroundView = z.object({
+    head: z.lazy(() => Head), you: Named.nullable(), at: z.string().nullable(), matters: z.array(MatterKnown), lines: z.array(LineKnown), shut: z.array(z.object({ place: Named, from: z.string(), until: z.string().nullable(), why: z.string(), near: z.boolean() })),
+    dates: z.array(DateKnown), coming: z.array(z.lazy(() => ComingUp)), follows: z.array(z.string()), fresh: z.array(z.string()), alerts: z.array(z.object({ matter: z.string(), headline: z.string(), title: z.string() })), pages: z.boolean(),
+});
+export type AroundView = z.infer<typeof AroundView>;
+/** PUT …/around: follow one thing or stop, and what was seen (added to what was). */
+export const SetAround = z.strictObject({ follow: z.strictObject({ key: z.string().regex(/^(matter|line|place|event):\S{1,100}$/), on: z.boolean() }).optional(), seen: z.array(z.string().max(100)).max(2000).optional() });
+export type SetAround = z.infer<typeof SetAround>;
 export const RouteKnown = z.object({
     by: z.string(), name: z.string(), kind: z.enum(['walk', 'bike', 'bus', 'rideshare', 'ferry', 'vehicle']), miles: z.number(), minutes: z.number().int(), cents: z.number().int(), arrives: z.string(), ok: z.boolean(), why: z.string().nullable(),
     /** What it would mean, as far as is known now: asked about before leaving. */ notes: z.array(z.string()),
@@ -491,8 +514,15 @@ export const JoinWorld = z.strictObject({
 export const LeaveWorld = z.strictObject({ takeBack: z.boolean().default(false) });
 export const MergeWorld = z.strictObject({ expectedHead: Head, revision: Revision, settle: z.record(z.string().max(400), z.enum(['mine', 'theirs'])).default({}) });
 /** Skip ahead (P09.4): by so many minutes, or to a time in the story. A year at most. */
-export const SkipAhead = z.strictObject({ commandId: Id, expectedHead: Head, minutes: z.number().int().min(1).max(525_600).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional() })
+export const SkipAhead = z.strictObject({ commandId: Id, expectedHead: Head, minutes: z.number().int().min(1).max(525_600).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).optional(), /** See to the character's pages on the way: the least they need while nobody runs them. */ pages: z.boolean().default(false) })
     .refine(x => (x.minutes === undefined) !== (x.to === undefined), 'Say either how many minutes, or until when.');
-export type SkipView = { id: string; state: 'waiting' | 'running' | 'done' | 'stopped'; from: string; to: string; now: string; why: string | null; /** The head it started from: a fork made there goes back to before it. */ before: string };
+/** `did`: what was seen to on the character's pages on the way. */
+export const SkipView = z.object({
+    did: z.object({ accepted: z.number().int(), sent: z.number().int(), paid: z.number().int() }), id: z.string(), state: z.enum(['waiting', 'running', 'done', 'stopped']), from: z.string(), to: z.string(), now: z.string(), why: z.string().nullable(),
+    /** The head it started from: a fork made there goes back to before it. */ before: z.string(),
+});
+export type SkipView = z.infer<typeof SkipView>;
+export const SkipState = z.object({ skip: SkipView.nullable() });
+export type SkipState = z.infer<typeof SkipState>;
 export type WorldSummary = { id: string; name: string; revision: number; paused: boolean; createdAt: string };
 export * from './story-file.ts';

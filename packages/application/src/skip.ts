@@ -5,28 +5,30 @@
 // clock stands: a server that stops in the middle goes on from there, and no step is taken twice. A person comes
 // first: a skip waits for a reply being written, and ends when anyone has changed the story.
 import { canonical, plan, type Context, type HistoryEvent } from '@cn2/core';
-import { CATALOG, addMinutes, diffMinutes, timeOf } from '@cn2/modules';
+import { CATALOG, addMinutes, diffMinutes, pagesRun, timeOf } from '@cn2/modules';
 import type { SkipView } from '@cn2/contracts';
 import { SKIP, afterWork, bind, engineWork, headText, parseHead, type Publish } from './change.ts';
 import type { JobRecord, Ports } from './ports.ts';
-import { afterTurn } from './stage.ts';
+import { afterTurn, keepPages } from './stage.ts';
 import { stateAt } from './state.ts';
 import { commitWork, firstUnread, later, readTurns, whenIdle } from './tracking.ts';
 import type { Handler } from './worker.ts';
 import { clockOf, nextArrival, syncBranch, type WorldResult } from './worlds.ts';
 
 const DAY = 1440, YEAR = 525_600;
-type Payload = Readonly<{ id: string; from: string; to: string; after: number; digest: string }>;
+type Payload = Readonly<{ id: string; from: string; to: string; after: number; digest: string; /** See to the character's pages on the way. */ pages?: true }>;
+/** Whether there are pages that nobody runs: what a skip can be asked to see to. */
+export const pagesToKeep = (world: Readonly<Record<string, unknown>>) => { const m = world['media'] as { outlets?: Record<string, { fans?: unknown }> } | undefined; return !!m && !pagesRun(m) && Object.values(m.outlets ?? {}).some(o => o.fans); };
 const underway = (j: JobRecord | null): j is JobRecord => !!j && ['queued', 'running', 'unknown'].includes(j.state);
 const latest = (p: Ports, branchId: string): JobRecord | null => { const l = p.jobs.recent(branchId, [SKIP], 20).map(x => x.job); return l.find(underway) ?? l[0] ?? null; };
 
 export type SkipResult = WorldResult<{ id: string }> | { kind: 'busy' } | { kind: 'conflict' };
 /** Ask for a skip of so many minutes, or until a time. The worker does it; the same command twice asks once. */
-export function startSkip(ctx: Context, p: Ports, storyId: string, input: { commandId: string; expectedHead: string; until: number | string }): SkipResult {
+export function startSkip(ctx: Context, p: Ports, storyId: string, input: { commandId: string; expectedHead: string; until: number | string; pages?: boolean }): SkipResult {
     const role = p.stories.role(storyId, ctx.accountId), no = (reason: string) => ({ kind: 'refused' as const, reason });
     if (!role) return { kind: 'not-found' };
     if (role === 'viewer') return no('Viewers cannot move time.');
-    const b = p.history.currentBranch(storyId), id = `${SKIP}:${ctx.accountId}:${storyId}:${input.commandId}`, digest = canonical({ until: input.until });
+    const b = p.history.currentBranch(storyId), id = `${SKIP}:${ctx.accountId}:${storyId}:${input.commandId}`, digest = canonical({ until: input.until, ...(input.pages ? { pages: true } : {}) });
     const had = p.jobs.get(id);
     if (had) return (had.payload as Payload).digest === digest ? { kind: 'ok', id } : { kind: 'conflict' };
     if (p.turns.running(storyId)) return { kind: 'busy' };
@@ -38,7 +40,7 @@ export function startSkip(ctx: Context, p: Ports, storyId: string, input: { comm
     const to = typeof input.until === 'number' ? addMinutes(now, input.until) : timeOf(input.until), minutes = to === null ? 0 : diffMinutes(now, to);
     if (to === null || minutes < 1) return no('That is not later than it is now in the story.');
     if (minutes > YEAR) return no('A skip is a year at most.');
-    p.jobs.add([{ workKey: id, kind: SKIP, payload: { id, from: now, to, after: b.head, digest } satisfies Payload }], b.id, ctx.now.toISOString());
+    p.jobs.add([{ workKey: id, kind: SKIP, payload: { id, from: now, to, after: b.head, digest, ...(input.pages ? { pages: true as const } : {}) } satisfies Payload }], b.id, ctx.now.toISOString());
     return { kind: 'ok', id };
 }
 
@@ -59,7 +61,16 @@ export function readSkip(ctx: Context, p: Ports, storyId: string): { skip: SkipV
     if (!j) return { skip: null };
     const x = j.payload as Payload, now = clockOf(stateAt(p, b.id)) ?? x.from;
     const state = j.state === 'queued' ? 'waiting' : j.state === 'running' ? 'running' : j.state === 'completed' && !j.reason ? 'done' : 'stopped';
-    return { skip: { id: j.workKey, state, from: x.from, to: x.to, now, why: j.reason, before: headText(x.after, b.id) } };
+    return { skip: { id: j.workKey, state, from: x.from, to: x.to, now, why: j.reason, before: headText(x.after, b.id), did: didOf(p.history.events(b.id), x.after) } };
+}
+
+/** What was seen to on the pages, counted from what the skip's own steps did. */
+function didOf(events: readonly HistoryEvent[], after: number): { accepted: number; sent: number; paid: number } {
+    const out = { accepted: 0, sent: 0, paid: 0 };
+    for (const e of events) if (e.seq > after && e.body.type === 'module' && e.body.work === SKIP) for (const o of e.body.ops) {
+        if (o.kind === 'media.answer') out.accepted++; else if (o.kind === 'media.deliver') out.sent++; else if (o.kind === 'money.debt') out.paid++;
+    }
+    return out;
 }
 
 /** Did a person change the story since the skip was asked for? */
@@ -92,8 +103,8 @@ export function skipHandler(publish: Publish): Handler {
             const minutes = Math.max(1, Math.ceil(diffMinutes(now, stop)));
             const newId = () => p.ids.next(), moved = plan(CATALOG, s.bundle, s.world, { ops: [{ kind: 'clock.advance', schema: 1, payload: { minutes } }], role: 'system', actorId: null, newId });
             if (!moved.ok) return { failed: `Time cannot pass here: ${moved.errors.map(e => e.message).join('; ')}` };
-            const after = afterTurn(s.bundle, moved.world, newId, s.world);
-            const body = { type: 'module' as const, ops: [...moved.ops, ...after.ops], events: [...moved.events, ...after.events], work: SKIP };
+            const kept = x.pages ? keepPages(s.bundle, moved.world, newId) : { ops: [], events: [], world: moved.world }, after = afterTurn(s.bundle, kept.world, newId, s.world);
+            const body = { type: 'module' as const, ops: [...moved.ops, ...kept.ops, ...after.ops], events: [...moved.events, ...kept.events, ...after.events], work: SKIP };
             if (!commitWork(p, publish, storyId, branchId, { workKey: `${x.id}:${addMinutes(now, minutes)}` }, body, {})) return { failed: 'the story changed as it was written' };
             while (syncBranch(p, publish, branchId)?.more);
         }

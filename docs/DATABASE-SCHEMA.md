@@ -43,3 +43,5 @@ All child lookups include authorized scope through composite keys or explicit jo
 **As built (P10.2-1, schema version 10).** Migration 10 adds to `branches`: `name`, `archived_at` (put away) and `again` (made for another reply). Which replies belong together is not stored: it is read from where the `again` branches begin. A branch whose other reply never came stays as an empty row that no list shows. Story files carry the three as optional fields, so older files still open.
 
 **As built (P10.2-4, schema version 11).** Migration 11 adds `player_notes`: one account's private notes on a story (id, story, account, revision, body as JSON). They stand beside the history, not in it, so they belong to every branch and undo does not touch them. The body names the memories the narrator was told, on any branch. They go with their story.
+
+**As built (P10.2-4, schema version 12).** Migration 12 adds `player_watching`: for one account and story, what is followed in the world and which news it has seen (JSON: at most 200 followed, the last 2,000 seen). Like notes it stands beside the history, on no branch, and goes with its story. The writer's own story file carries it.

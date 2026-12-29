@@ -31,14 +31,14 @@ for (const f of ['packages/core/src', 'packages/modules/src'].flatMap(d => files
 // 3. A module never imports another module's file: it reads other modules only through the engine (Reader), and only
 //    those it declares. shared.ts, space.ts and the catalog files (index.ts, reference.ts) are not modules. A module may
 //    also be a folder (packages/modules/src/media/): its files import each other, and from the folder above only the
-//    shared helpers. prompt.ts, pov.ts, known.ts, contacts.ts, ties.ts, pages.ts, journal.ts and map.ts read the whole catalog, as index.ts does: they may import modules, and no module may
+//    shared helpers. prompt.ts, pov.ts, known.ts, contacts.ts, ties.ts, pages.ts, journal.ts, map.ts and world.ts read the whole catalog, as index.ts does: they may import modules, and no module may
 //    import them.
 const NOT_MODULES = new Set(['shared.ts', 'space.ts', 'when.ts', 'words.ts', 'forgotten.ts', 'sight.ts', 'willing.ts', 'planning.ts', 'public.ts', 'anatomy.ts', 'index.ts', 'reference.ts']);
 const SRC = join(ROOT, 'packages/modules/src');
 for (const f of files(SRC)) {
     const name = f.split(/[\\/]/).pop();
     const inFolder = rel(f).split('/').length > 4;
-    if ((NOT_MODULES.has(name) || name === 'prompt.ts' || name === 'pov.ts' || name === 'known.ts' || name === 'contacts.ts' || name === 'ties.ts' || name === 'pages.ts' || name === 'journal.ts' || name === 'map.ts') && !inFolder) continue;
+    if ((NOT_MODULES.has(name) || name === 'prompt.ts' || name === 'pov.ts' || name === 'known.ts' || name === 'contacts.ts' || name === 'ties.ts' || name === 'pages.ts' || name === 'journal.ts' || name === 'map.ts' || name === 'world.ts') && !inFolder) continue;
     for (const m of readFileSync(f, 'utf8').matchAll(/from\s+['"](\.\.?)\/([\w-]+(?:\/[\w-]+)*)\.ts['"]/g)) {
         const [, up, path] = m;
         const ok = inFolder ? (up === '.' && !path.includes('/')) || (up === '..' && NOT_MODULES.has(`${path}.ts`) && path !== 'index' && path !== 'reference')

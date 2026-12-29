@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { z } from 'zod';
 import { defineCatalog, type ModuleDef, type Operation } from '@cn2/core';
 import { CATALOG, QUEUE_RUN_MAX, promptSections } from '../src/index.ts';
+import { happensOn } from '../src/when.ts';
 import { DAY, W, inSteps, op, past } from './story.ts';
 
 
@@ -212,4 +213,37 @@ test('P09.4 a town moves in at once: as if each came alone, whoever lives here s
     for (const role of ['model', 'player', 'viewer'] as const) assert.equal(many.try([op('resident.many', { people: [{ name: 'Di Elm' }] })], role).ok, false, role);
     const bad = many.try([op('resident.many', { people: [{ name: 'Di Elm' }, { name: '  ' }] })]);
     assert.ok(!bad.ok && bad.errors[0]!.field === 'payload.people.1.name'); assert.equal(names(many).length, 3, 'all or none');
+});
+
+// ---- what is said in town (P10.2-4) ----
+type Told = { id: string; of: string; headline: string; change?: string; at: string };
+const said = (w: W) => (w.world['city'] as { reports: Told[] }).reports;
+const pier = () => new W().do(op('place.create', { name: 'Pier' }, 2), op('place.create', { name: 'Isle' }, 2), op('travel.map', { coords: { Pier: [0, 0], Isle: [4, 0] } }), op('travel.line', { a: 'Pier', b: 'Isle', by: 'ferry', minutes: 20, cents: 500, name: 'Isle ferry' }));
+const shut = (more = {}) => op('city.report', { headline: 'The ferry stops', line: 'Isle ferry', shut: true, starts: '2026-01-02T10:00', ends: '2026-01-02T20:00', ...more });
+
+test('a report that shuts something shuts it; a correction moves the time, a retraction opens it, and every version is kept', () => {
+    const w = pier().do(shut()), line = () => JSON.stringify((w.world['travel'] as { closed?: unknown }).closed ?? w.world['travel']);
+    assert.match(line(), /2026-01-02T20:00/); const first = said(w)[0]!;
+    w.do(shut()); assert.equal(said(w).length, 1, 'the same words again say nothing new');
+    w.do(op('city.report', { headline: 'The ferry is back at noon', about: 'The ferry stops', change: 'correction', ends: '2026-01-02T12:00' }));
+    assert.match(line(), /2026-01-02T12:00/); assert.doesNotMatch(line(), /2026-01-02T20:00/);
+    w.do(op('city.report', { headline: 'The ferry runs after all', about: 'The ferry is back at noon', change: 'retraction' }));
+    assert.doesNotMatch(line(), /2026-01-02T1/); assert.deepEqual(said(w).map(r => r.of), [first.of, first.of, first.of]); assert.deepEqual(said(w)[0], first, 'what was said first stays as it was said');
+});
+
+test('what one is told in the story: today\'s dates by every sort of "when", and the newest word on each matter', () => {
+    const when = (at: string, w: string) => promptSections(CATALOG, new W().bundle, new W().do(op('clock.set', { at }), op('calendar.add', { title: 'Fair', when: w })).world, { recent: '' }).find(s => s.id === 'calendar')?.lines.length ?? 0;
+    for (const [w, yes, no] of [['2026-10-24', '2026-10-24T12:00', '2027-10-24T12:00'], ['10-24', '2027-10-24T12:00', '2027-10-25T12:00'], ['tue', '2026-03-03T12:00', '2026-03-04T12:00']] as const) assert.deepEqual([when(yes, w), when(no, w)], [1, 0], w);
+    const w = pier().do(shut(), op('city.report', { headline: 'It will be noon', about: 'The ferry stops', change: 'correction', ends: '2026-01-02T12:00' }), op('city.report', { headline: 'A whale was seen', as: 'rumour' }));
+    const all = promptSections(CATALOG, w.bundle, w.world, { recent: '' }).flatMap(s => s.lines).filter(l => l.id.startsWith('report:')).map(l => l.text).join('\n');
+    assert.match(all, /Correction: It will be noon/); assert.doesNotMatch(all, /The ferry stops/); assert.match(all, /Rumour, unconfirmed: A whale was seen/);
+});
+
+test('happensOn: weekly, the nth weekday of every month or of one, the last one, a stretch over new year', () => {
+    const on = (w: Parameters<typeof happensOn>[0], ...dates: string[]) => dates.map(d => happensOn(w, d));
+    assert.deepEqual(on({ every: 'week', days: [2] }, '2026-03-03', '2026-03-04'), [true, false]);
+    assert.deepEqual(on({ every: 'year', nth: 4, day: 4, month: 10 } as never, '2026-11-26', '2026-10-22', '2026-11-19'), [true, false, false]);
+    assert.deepEqual(on({ every: 'month', nth: -1, day: 5 } as never, '2026-03-27', '2026-03-20'), [true, false]);
+    assert.deepEqual(on({ every: 'year', from: '12-30', to: '01-02' }, '2026-12-31', '2027-01-02', '2027-01-03'), [true, true, false]);
+    assert.deepEqual(on({ every: 'once', from: '2026-05-01', to: '2026-05-03' }, '2026-05-02', '2027-05-02'), [true, false]);
 });

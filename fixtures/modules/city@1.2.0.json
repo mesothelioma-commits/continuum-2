@@ -1,0 +1,822 @@
+{
+  "module": "city",
+  "version": "1.2.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "city",
+      "version": "1.2.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "the bridge is closed",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.event",
+          "schema": 1,
+          "payload": {
+            "text": "The harbour bridge is closed for repairs."
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.happened",
+            "data": {
+              "at": "2026-01-01T09:00:00",
+              "text": "The harbour bridge is closed for repairs."
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "text": "The harbour bridge is closed for repairs."
+              }
+            ],
+            "news": [],
+            "claims": {},
+            "releases": {},
+            "life": null,
+            "lived": [],
+            "people": {},
+            "reports": []
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a happening needs words",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.event",
+          "schema": 1,
+          "payload": {
+            "text": " "
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "local news",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.news",
+          "schema": 1,
+          "payload": {
+            "headline": "Bakery wins a prize",
+            "text": "The corner bakery took first place."
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.newsAdded",
+            "data": {
+              "at": "2026-01-01T09:00:00",
+              "headline": "Bakery wins a prize",
+              "text": "The corner bakery took first place."
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [],
+            "news": [
+              {
+                "at": "2026-01-01T09:00:00",
+                "headline": "Bakery wins a prize",
+                "text": "The corner bakery took first place."
+              }
+            ],
+            "claims": {},
+            "releases": {},
+            "life": null,
+            "lived": [],
+            "people": {},
+            "reports": []
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the last loft is taken",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.claim",
+          "schema": 1,
+          "payload": {
+            "resource": "Loft 4B",
+            "what": "a lease"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.claimed",
+            "data": {
+              "key": "loft 4b",
+              "claim": {
+                "resource": "Loft 4B",
+                "what": "a lease",
+                "by": "this story",
+                "owner": "self",
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [],
+            "news": [],
+            "claims": {
+              "loft 4b": {
+                "resource": "Loft 4B",
+                "what": "a lease",
+                "by": "this story",
+                "owner": "self",
+                "at": "2026-01-01T09:00:00"
+              }
+            },
+            "releases": {},
+            "life": null,
+            "lived": [],
+            "people": {},
+            "reports": []
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a claim needs its thing",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.claim",
+          "schema": 1,
+          "payload": {
+            "resource": ""
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.resource"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the city has a life from a Monday",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.life",
+          "schema": 1,
+          "payload": {
+            "since": "2026-08-26",
+            "rate": 0.1
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.lifeSet",
+            "data": {
+              "since": "2026-08-24T00:00:00",
+              "rate": 0.1
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [],
+            "news": [],
+            "claims": {},
+            "releases": {},
+            "life": {
+              "since": "2026-08-24T00:00:00",
+              "rate": 0.1
+            },
+            "lived": [],
+            "people": {},
+            "reports": []
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the world sets it, not the story",
+      "role": "model",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.life",
+          "schema": 1,
+          "payload": {
+            "since": "2026-08-26"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "two stories of one world",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.life",
+          "schema": 1,
+          "payload": {
+            "since": "2026-08-26",
+            "world": "Harbour"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.lifeSet",
+            "data": {
+              "since": "2026-08-24T00:00:00",
+              "world": "Harbour"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [],
+            "news": [],
+            "claims": {},
+            "releases": {},
+            "life": {
+              "since": "2026-08-24T00:00:00",
+              "world": "Harbour"
+            },
+            "lived": [],
+            "people": {},
+            "reports": []
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine lives the weeks",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.week",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "the gallery is shut for a day",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Gallery"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "Gallery closed on Tuesday",
+            "as": "announced",
+            "by": "The gallery",
+            "place": "Gallery"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.reported",
+            "data": {
+              "id": "city-2",
+              "of": "city-2",
+              "at": "2026-01-01T09:00:00",
+              "headline": "Gallery closed on Tuesday",
+              "as": "announced",
+              "by": "The gallery",
+              "place": "city-1"
+            }
+          }
+        ],
+        "affected": [
+          "city-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [],
+            "news": [],
+            "claims": {},
+            "releases": {},
+            "life": null,
+            "lived": [],
+            "people": {},
+            "reports": [
+              {
+                "id": "city-2",
+                "of": "city-2",
+                "at": "2026-01-01T09:00:00",
+                "headline": "Gallery closed on Tuesday",
+                "as": "announced",
+                "by": "The gallery",
+                "place": "city-1"
+              }
+            ]
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {
+              "city-1": {
+                "id": "city-1",
+                "name": "Gallery",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "its time was wrong",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "Market opens at nine",
+            "as": "announced"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "Market opens at ten",
+            "about": "Market opens at nine",
+            "change": "correction"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.reported",
+            "data": {
+              "id": "city-2",
+              "of": "city-1",
+              "at": "2026-01-01T09:00:00",
+              "headline": "Market opens at ten",
+              "as": "announced",
+              "change": "correction"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [],
+            "news": [],
+            "claims": {},
+            "releases": {},
+            "life": null,
+            "lived": [],
+            "people": {},
+            "reports": [
+              {
+                "id": "city-1",
+                "of": "city-1",
+                "at": "2026-01-01T09:00:00",
+                "headline": "Market opens at nine",
+                "as": "announced"
+              },
+              {
+                "id": "city-2",
+                "of": "city-1",
+                "at": "2026-01-01T09:00:00",
+                "headline": "Market opens at ten",
+                "as": "announced",
+                "change": "correction"
+              }
+            ]
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "taken back",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "A film star is in town",
+            "as": "rumour"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "No film star after all",
+            "about": "A film star is in town",
+            "change": "retraction"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "city.reported",
+            "data": {
+              "id": "city-2",
+              "of": "city-1",
+              "at": "2026-01-01T09:00:00",
+              "headline": "No film star after all",
+              "as": "rumour",
+              "change": "retraction",
+              "shut": false
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "city": {
+            "log": [],
+            "news": [],
+            "claims": {},
+            "releases": {},
+            "life": null,
+            "lived": [],
+            "people": {},
+            "reports": [
+              {
+                "id": "city-1",
+                "of": "city-1",
+                "at": "2026-01-01T09:00:00",
+                "headline": "A film star is in town",
+                "as": "rumour"
+              },
+              {
+                "id": "city-2",
+                "of": "city-1",
+                "at": "2026-01-01T09:00:00",
+                "headline": "No film star after all",
+                "as": "rumour",
+                "change": "retraction",
+                "shut": false
+              }
+            ]
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a correction of nothing",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "It was ten",
+            "change": "correction"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.about"
+          }
+        ]
+      }
+    },
+    {
+      "name": "about something nobody reported",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "It was ten",
+            "about": "The fair"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.about"
+          }
+        ]
+      }
+    },
+    {
+      "name": "shut, but what?",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "It is shut",
+            "shut": true
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.shut"
+          }
+        ]
+      }
+    },
+    {
+      "name": "it ends before it starts",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "city.report",
+          "schema": 1,
+          "payload": {
+            "headline": "Fair",
+            "starts": "2026-05-02T10:00",
+            "ends": "2026-05-01T10:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.ends"
+          }
+        ]
+      }
+    }
+  ]
+}

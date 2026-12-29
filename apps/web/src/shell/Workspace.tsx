@@ -2,6 +2,7 @@
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
+import { readAround } from '../protocol/api.ts';
 import { Composer } from '../story/Composer.tsx';
 import { Transcript } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
@@ -11,6 +12,7 @@ import { Inventory } from '../present/Inventory.tsx';
 import { Relations } from '../present/Relations.tsx';
 import { Journal } from '../present/Journal.tsx';
 import { MapPage } from '../present/Map.tsx';
+import { WorldPage } from '../present/World.tsx';
 import { Phone } from '../present/Phone.tsx';
 import { ModulesPanel, StoryTime, WorldPanel } from '../story/tools.tsx';
 import { Branches } from '../story/Branches.tsx';
@@ -87,16 +89,24 @@ function Connection({ s, client }: { s: StoryState; client: StoryClient }) {
     );
 }
 
+/** How many matters touch the character's plans and have not been looked at: each once, however often it is said. Asked only while it may be marked. */
+function useAlerts(s: StoryState, on: boolean, again: number): number {
+    const [n, set] = useState(0), story = s.story?.id, quiet = s.status !== 'live';
+    useEffect(() => { if (!on || !story) { set(0); return; } if (quiet) return; let here = true; readAround(story).then(v => { if (here) set(v.alerts.length); }, () => undefined); return () => { here = false; }; }, [on, story, quiet, s.head, again]);
+    return n;
+}
+
 export function Workspace({ client, account, name, onHome, onSignOut }: { client: StoryClient; account: string; name: string; onHome: () => void; onSignOut: () => void }) {
     const s = useSyncExternalStore(client.subscribe, client.get);
     const [prefs, change] = usePrefs(account);
     const { panel, thing, part, depth, before, open, step, turn, close } = usePanel();
     const options = useCallback((id: string) => open('line', id), [open]);
     const wide = useMedia(WIDE), [typing, setTyping] = useState(false), [returning, setReturning] = useState<{ note: string | null } | null>(null);
+    const [looks, setLooks] = useState(0), alerts = useAlerts(s, prefs.news.all && prefs.news.world, looks), looked = useCallback(() => setLooks(n => n + 1), []);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
-    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note, #place') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
+    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note, #place, #matter') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
     // Back from a thing or a person: to the button they were opened from, or the top when it is gone.
     const last = useRef<Array<{ id: string; region: string | null; depth: number }>>([]);
     const into = (to: PanelId, id: string | null) => { last.current = [...last.current.filter(l => l.depth < depth), { id: id ?? '', region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null, depth }]; step(to, id); };
@@ -141,7 +151,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const go = (id: PanelId) => (panel === id ? close() : open(id));
     // The character's phone marks the app only as far as the player lets it; what is on the phone is there either way.
     const phone = s.scene?.phone, ringing = prefs.news.all && prefs.news.calls ? phone?.ringing ?? null : null, unread = prefs.news.all && prefs.news.messages ? phone?.unread ?? 0 : 0, waiting = prefs.news.all && prefs.news.pages ? s.scene?.waiting ?? 0 : 0;
-    const news = (id: PanelId) => (id === 'phone' || (id === 'more' && !prefs.pins.includes('phone'))) && (unread + waiting > 0 || ringing) && <span className="news">{unread + waiting || '!'}<span className="sr-only">{[unread > 0 && `${unread} unread`, waiting > 0 && `${waiting} waiting on your pages`, ringing && `${ringing} is calling`].filter(Boolean).join(', ')}</span></span>;
+    const news = (id: PanelId) => (id === 'world' || (id === 'more' && !(unread + waiting > 0 || ringing) && !prefs.pins.includes('world'))) && alerts > 0 ? <span className="news">{alerts}<span className="sr-only"> {alerts === 1 ? 'piece of news touches your plans' : 'pieces of news touch your plans'}</span></span> : (id === 'phone' || (id === 'more' && !prefs.pins.includes('phone'))) && (unread + waiting > 0 || ringing) && <span className="news">{unread + waiting || '!'}<span className="sr-only">{[unread > 0 && `${unread} unread`, waiting > 0 && `${waiting} waiting on your pages`, ringing && `${ringing} is calling`].filter(Boolean).join(', ')}</span></span>;
     const link = (id: PanelId, icon: ReactNode) => <button key={id} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span>{news(id)}</button>;
     const status = s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : '';
 
@@ -180,6 +190,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                                 {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} person={id => into('character', id)} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
                                 {panel === 'map' && s.story && <MapPage key={s.branch} s={s} client={client} account={account} wide={wide} to={thing} notice={over} open={id => into('map', id)} turn={id => turn(id, 'overview')} back={() => history.back()} person={id => into('character', id)} ask={ask} />}
+                                {panel === 'world' && s.story && <WorldPage key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={id => into('world', id)} back={() => history.back()} go={into} ask={ask} source={showLine} looked={looked} news={prefs.news} quiet={n => change({ news: n })} />}
                                 {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} note={id => step('journal', `new:${id}`)} write={() => close(box)} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
                                 {panel === 'reviews' && s.story && <Waiting story={s.story.id} count={s.reviews} head={s.head} />}
@@ -187,7 +198,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
                                 {panel === 'reading' && <Reading prefs={prefs} change={change} />}
                                 {panel === 'more' && <>
-                                    {PLACES.map(p => <button key={p.id} type="button" className="go" onClick={() => open(p.id)}><Icon name={p.icon} /><span>{p.name}</span>{p.id === 'phone' && news('phone')}</button>)}
+                                    {PLACES.map(p => <button key={p.id} type="button" className="go" onClick={() => open(p.id)}><Icon name={p.icon} /><span>{p.name}</span>{(p.id === 'phone' || p.id === 'world') && news(p.id)}</button>)}
                                     <button type="button" className="go" onClick={onHome}><Icon name="home" /><span>Home</span></button>
                                     <button type="button" className="go" onClick={onSignOut}><Icon name="lock" /><span>Sign out {name}</span></button>
                                     <p className="muted small">Still being built: {TO_COME.join(', ')}.</p>
