@@ -40,10 +40,10 @@ export function Strip({ s, names, order, ringing, open, inert }: { /** Who is ca
     const word = linkWord(s), good = word === 'Connected';
     return (
         <header className="strip" inert={inert}>
-            {order.map(k => parts[k]())}
+            {s.tools === 'ready' && order.map(k => parts[k]())}
             <span className="fill" />
-            {ringing && <Part id="ring" icon="phone" long={`${ringing} is calling`} short="Call" unit={`from ${ringing}`} tone="warn" go={() => open('phone')} />}
-            {!!s.reviews && <Part id="reviews" icon="review" long={`${s.reviews} to review`} short={String(s.reviews)} unit="to review" tone="warn" go={() => open('reviews')} />}
+            {s.tools === 'ready' && ringing && <Part id="ring" icon="phone" long={`${ringing} is calling`} short="Call" unit={`from ${ringing}`} tone="warn" go={() => open('phone')} />}
+            {s.tools === 'ready' && !!s.reviews && <Part id="reviews" icon="review" long={`${s.reviews} to review`} short={String(s.reviews)} unit="to review" tone="warn" go={() => open('reviews')} />}
             <Part id="link" icon="link" before="Connection" long={word} short={good ? '' : word} unit={good ? word : ''} tone={s.status === 'live' ? 'good' : 'warn'} go={() => open('link')} />
         </header>
     );

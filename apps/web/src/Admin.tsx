@@ -2,7 +2,7 @@
 // administrator; the server asks again at every request, and one "no" takes the whole page away. It shows no story, no
 // title and no key.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import type { AccountView, ServerState } from '@cn2/contracts';
+import { ModelConnection, privateOption, type AccountView, type AdminActivity, type ServerState } from '@cn2/contracts';
 import { ApiError, addAccount, assignModels, changeAccount, modelSettings, pauseModels, readAccounts, readServer, removeConnection, saveConnection, setLimits, type Connection, type ModelSettings } from './protocol/api.ts';
 import { Part, useAct } from './Account.tsx';
 import { Backups } from './Home.tsx';
@@ -99,7 +99,7 @@ function Models({ tab, act, busy, failed }: Ways & { tab: 'ai' | 'limits' }) {
 
 function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; taken: readonly string[]; busy: boolean; save: (what: () => Promise<unknown>, done: string) => Promise<void>; close: () => void; remove?: () => Promise<void> }) {
     const price = (x: number | undefined) => (x === undefined ? '' : String(x / 1e6));
-    const [f, set] = useState(() => ({ sort: c ? sortOf(c).id as string : 'openai', name: c?.name ?? '', url: c?.baseUrl ?? 'https://', model: c?.model ?? '', key: '', drop: false, holds: String(c?.contextTokens ?? 128000), writes: String(c?.maxOutput ?? 8000), input: price(c?.prices?.input), output: price(c?.prices?.output), on: c?.enabled ?? true }));
+    const [f, set] = useState(() => ({ sort: c ? sortOf(c).id as string : 'openai', name: c?.name ?? '', url: c?.baseUrl ?? 'https://', model: c?.model ?? '', key: '', drop: false, holds: String(c?.contextTokens ?? 128000), writes: String(c?.maxOutput ?? 8000), input: price(c?.prices?.input), output: price(c?.prices?.output), options: c && Object.keys(c.extra).length ? JSON.stringify(c.extra, null, 2) : '', on: c?.enabled ?? true }));
     const [wrong, setWrong] = useState<string | null>(null), [sure, setSure] = useState(false), top = useRef<HTMLHeadingElement>(null), id = c?.id ?? 'new', sort = SORTS.find(s => s.id === f.sort)!;
     useLayoutEffect(() => top.current?.focus(), []);
     const put = (x: Partial<typeof f>) => { set({ ...f, ...x }); setWrong(null); };
@@ -109,7 +109,13 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
         if (Number.isNaN(input) || Number.isNaN(output) || (input === null) !== (output === null)) return setWrong('Give both prices in dollars, like 0.25, or neither.');
         if (!(Number.isInteger(holds) && holds >= 1000 && holds <= 10_000_000 && Number.isInteger(writes) && writes >= 100 && writes <= 1_000_000)) return setWrong('The model holds at least 1,000 tokens and writes at least 100.');
         let slug = f.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '') || 'connection'; for (let n = 2, base = slug; taken.includes(slug); n++) slug = `${base}-${n}`;
-        const connection: Connection = { id: c?.id ?? slug, name: f.name.trim(), adapter: sort.adapter, kind: sort.kind, baseUrl: f.url.trim(), model: f.model.trim(), contextTokens: holds, maxOutput: writes, prices: input === null || output === null ? null : { input, output }, extra: c?.extra ?? {}, enabled: f.on };
+        let extra: Connection['extra'];
+        try {
+            const value: unknown = JSON.parse(f.options.trim() || '{}');
+            if (privateOption(value)) return setWrong('Use the separate key field for credentials.');
+            extra = ModelConnection.shape.extra.parse(value);
+        } catch { return setWrong('Provider options need a JSON object. Check the names, quotes and values.'); }
+        const connection: Connection = { id: c?.id ?? slug, name: f.name.trim(), adapter: sort.adapter, kind: sort.kind, baseUrl: f.url.trim(), model: f.model.trim(), contextTokens: holds, maxOutput: writes, prices: input === null || output === null ? null : { input, output }, extra, enabled: f.on };
         void save(() => saveConnection(connection, f.drop ? '' : f.key.trim() || undefined), `${connection.name} is saved.`);
     };
     const text = (k: 'name' | 'url' | 'model' | 'holds' | 'writes' | 'input' | 'output', label: string, help?: string, more: object = {}) => <Part id={`${id}-${k}`} label={label} {...(help ? { help } : {})}><input id={`${id}-${k}`} value={f[k]} onChange={e => put({ [k]: e.target.value })} autoComplete="off" spellCheck={false} {...(help ? { 'aria-describedby': `${id}-${k}-h` } : {})} {...more} /></Part>;
@@ -122,6 +128,10 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
             {c?.hasKey && <label className="check"><input type="checkbox" checked={f.drop} onChange={e => put({ drop: e.target.checked })} /> Forget the key that is kept</label>}
             <details><summary>What it holds and costs</summary><div className="stack">{text('holds', 'Tokens it can hold', undefined, { inputMode: 'numeric' })}{text('writes', 'Tokens it may write in one answer', undefined, { inputMode: 'numeric' })}
                 {text('input', 'Dollars for a million tokens read', 'Empty: not known. Then its cost is not counted, and a limit in dollars stops it.', { inputMode: 'decimal' })}{text('output', 'Dollars for a million tokens written', undefined, { inputMode: 'decimal' })}</div></details>
+            <details><summary>Provider options</summary>
+                <p className="muted small" id={id + '-options-help'}>Optional JSON object sent to this model service. Leave blank for defaults. Other administrators can read these options. Keep credentials in the key field.</p>
+                <label className="field">Request options<textarea rows={5} spellCheck={false} autoComplete="off" aria-describedby={id + '-options-help'} value={f.options} onChange={e => put({ options: e.target.value })} /></label>
+            </details>
             <label className="check"><input type="checkbox" checked={f.on} onChange={e => put({ on: e.target.checked })} /> It may be used</label>
             {wrong && <p className="alert" role="alert">{wrong}</p>}
             <div className="row"><button type="submit" className="primary" disabled={busy}>Save</button><button type="button" onClick={close}>Cancel</button>{remove && !sure && <button type="button" onClick={() => setSure(true)}>Remove it</button>}</div>
@@ -155,6 +165,11 @@ function Limits({ m, busy, does }: { m: ModelSettings; busy: boolean; does: (wha
 
 const size = (b: number) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} kB` : b < 1e9 ? `${(b / 1e6).toFixed(1)} MB` : `${(b / 1e9).toFixed(1)} GB`);
 const WORK: Record<string, string> = { track: 'Reading replies for what changed', work: 'Work after a turn', skip: 'Skipping ahead' }, STATE: Record<string, string> = { queued: 'waiting', running: 'being done', failed: 'failed', unknown: 'stopped midway, nobody knows whether it was done' };
+const ACTION: Record<AdminActivity['action'], string> = {
+    create: 'Created an account', account: 'Changed an account', connection: 'Saved a connection',
+    remove: 'Removed a connection', assign: 'Changed model assignments', limits: 'Changed spending limits',
+    pause: 'Changed the pause setting', backup: 'Created a backup',
+};
 function Server({ failed }: Ways) {
     const [snapshot, set] = useState<{ data: ServerState; at: string } | null>(null);
     const [again, refresh] = useState(0), [checking, checkingNow] = useState(true);
@@ -199,6 +214,10 @@ function Server({ failed }: Ways) {
                         {selected === key && <p>Last update {when(w.at)}. {w.state === 'failed' ? 'Check the affected story under To review.' : 'This summary is read only.'}</p>}
                     </li>;
                 })}</ul> : <p>Nothing waits, and nothing has failed.</p>}<p className="muted small">A reply that could not be read for changes can be read again in its story, under To review.</p></section>
+            {x.activity && <section aria-labelledby="activity"><h2 id="activity">Recent administrator actions</h2>
+                <p className="muted small">The last 30 successful changes through this app since this server started.</p>
+                {x.activity.length ? <ol>{x.activity.map((a, i) => <li key={i}>{ACTION[a.action]} · {a.you ? 'You' : 'Another administrator'} · {when(a.at)}</li>)}</ol> : <p>No changes yet.</p>}
+            </section>}
             <Backups />
         </>
     );

@@ -86,3 +86,16 @@ test('P08.1 a story\'s calls are shown to its members only', async () => {
     assert.deepEqual((await w.alex('GET', `/stories/${id}/calls`)).json(), { calls: [] });
     assert.equal((await w.blair('GET', `/stories/${id}/calls`)).statusCode, 404);
 });
+
+test('P10 administration: successful actions only, with no connection details and no nested credentials', async () => {
+    const w = await world();
+    const save = (extra: object) => w.alex('PUT', '/admin/models/connections', { connection: { ...CONN, extra } });
+    assert.equal((await save({ options: [{ authorization: null }] })).statusCode, 422);
+    assert.equal((await save({ options: { temperature: 0.6 } })).statusCode, 200);
+    const activity = (await w.alex('GET', '/admin/server')).json().activity;
+    assert.equal(activity.length, 1);
+    assert.deepEqual(Object.keys(activity[0]).sort(), ['action', 'at', 'you']);
+    assert.equal(activity[0].action, 'connection');
+    assert.equal(activity[0].you, true);
+    assert.equal((await w.blair('GET', '/admin/server')).statusCode, 403);
+});

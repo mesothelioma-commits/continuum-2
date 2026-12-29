@@ -1,0 +1,51 @@
+component,state,cue,result,evidence
+App shell,Hover,Highlight enabled action,pending-ci,11-T15 shell:
+App shell,Disabled,Blocked route reason,pending-ci,11-T15 shell:
+App shell,Saving,Persist layout,pending-ci,11-T15 layout:
+App shell,Conflict,Session changed · Reload,pending-ci,11-T15 session refresh:
+App shell,Partial,Story only · Tools loading,pending-ci,11-T15 tools:
+App shell,Stale,Reload current view,pending-ci,11-T15 tools:
+Story message,Unavailable,Reply unavailable,pending-ci,11-T15 failed reply:
+Story message,Refused,Private · Hide content,pending-ci,11-T15 failed reply:
+Story message,Error,Reply failed · Retry narration,pending-ci,11-T15 failed reply:
+Input box,Hover,Highlight enabled action,pending-ci,11-T15 shell:
+Input box,Saving,Writing draft locally,pending-ci,11-T15 shell:
+Input box,Partial,Draft fragment · Review,pending-ci,11-T15 refusal:
+Input box,Stale,Compare drafts,pending-ci,11-T15 draft conflict:
+Character chip,Hover,Highlight enabled action,pending-ci,11-T15 character offline:
+Character chip,Disabled,Explain availability,pending-ci,11-T15 character offline:
+Character chip,Read-only,Inspect only,pending-ci,11-T15 character reader:
+Character chip,Empty,No one else here,pending-ci,11-T15 character reader:
+Character chip,Offline,Last seen · 9:40,pending-ci,11-T15 character offline:
+Character chip,Refused,Hide identity,pending-ci,11-T15 presence mismatch:
+Character chip,Conflict,Presence changed · Check,pending-ci,11-T15 presence mismatch:
+Character chip,Partial,Name only,pending-ci,11-T15 presence mismatch:
+Character chip,Stale,Refresh presence,pending-ci,11-T15 presence mismatch:
+Send status,Hover,Highlight enabled action,pending-ci,11-T15 tools:
+Send status,Read-only,Inspect receipt,pending-ci,11-T15 tools:
+Send status,Partial,Saved · Reply incomplete,pending-ci,"Early-T06, INT-07:"
+Change review,Selected,Chosen change,pending-ci,what waits is counted
+Change review,Disabled,Explain prerequisites,pending-ci,11-T15 approval uncertainty:
+Change review,Read-only,Compare only,pending-ci,11-T15 review offline:
+Change review,Empty,All reviewed,pending-ci,what waits is counted
+Change review,Offline,Offline · Review only,pending-ci,11-T15 review offline:
+Change review,Refused,No edit access,pending-ci,11-T15 confirmation:
+Change review,Partial,Missing facts · Hold,pending-ci,what waits is counted
+Change review,Error,Apply failed · Recheck,pending-ci,11-T15 approval uncertainty:
+Confirmation,Read-only,Summary only,pending-ci,11-T15 review offline:
+Confirmation,Empty,No change · Close,pending-ci,11-T15 empty confirmation:
+Confirmation,Offline,Offline · Cancel,pending-ci,11-T15 review offline:
+Confirmation,Unavailable,Action unavailable,pending-ci,11-T15 confirmation:
+Confirmation,Refused,Blocked · Explain,pending-ci,11-T15 confirmation:
+Confirmation,Partial,Incomplete · Hold,pending-ci,11-T15 empty confirmation:
+Confirmation,Error,Failed · Check result,pending-ci,11-T15 approval uncertainty:
+Confirmation,Restricted,Close safely,pending-ci,11-T15 confirmation:
+Diagnostic card,Hover,Highlight enabled action,pending-ci,11-T15 server snapshot:
+Diagnostic card,Selected,Current job,pending-ci,11-T15 server snapshot:
+Diagnostic card,Disabled,Explain action limit,pending-ci,11-T15 server snapshot:
+Diagnostic card,Read-only,Status only,pending-ci,11-T15 server snapshot:
+Diagnostic card,Empty,No events,pending-ci,11-T15 server snapshot:
+Diagnostic card,Offline,Last check · 9:40,pending-ci,11-T15 server snapshot:
+Diagnostic card,Conflict,Stale · Recheck,pending-ci,11-T15 server snapshot:
+Diagnostic card,Partial,Some checks pending,pending-ci,11-T15 server snapshot:
+Diagnostic card,Stale,Last check time,pending-ci,11-T15 server snapshot:

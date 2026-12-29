@@ -72,3 +72,7 @@ The first slice of this design is in code. What exists, and what is still to com
 - **What an account chose (P10.4-1).** Not state of a story. The server's word counts; the device keeps a copy that is drawn at once and serves without a connection. A choice is kept beside it until the server has it, and is sent again at the next visit, over whatever came in meanwhile. An answer that was asked for before a newer choice is asked for again. The first time an account comes with nothing kept, what its device had becomes the account's.
 
 Not yet built: staged adjudication, previews of downstream changes beyond one batch, dependent-job holds (later phases).
+
+## Workspace recovery
+
+The latest turn receipt is local to a visit and records the result and observation time. A branch or role change or a new send clears it. Only the turn command and its existing status protocol establish delivery. Reviewing a draft never posts it. A failed refresh leaves saved lines readable, hides stale strip details and offers a full read. Account changes invalidate earlier session requests. Reading preferences report a queued account write separately from device storage failure.

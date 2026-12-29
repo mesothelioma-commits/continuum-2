@@ -277,6 +277,10 @@ test('11-T15 server snapshot: inspect work, refresh once, keep the last check of
     }, { times: 1 });
     await page.goto('/admin/server');
     const job = page.getByRole('button', { name: /Reading replies for what changed/ });
+    await page.mouse.move(0, 0);
+    const background = () => job.evaluate(el => getComputedStyle(el).backgroundColor);
+    const before = await background();
+    await job.hover(); await expect.poll(background).not.toBe(before);
     await job.click();
     await expect(job).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText(/Last update/)).toContainText('read only');
@@ -363,4 +367,104 @@ test('11-T15 character reader: no one in sight and no correction controls', asyn
     await expect(panel).toContainText('Read only.');
     await panel.getByTestId('fact').filter({ hasText: 'calm' }).locator('summary').click();
     await expect(panel.getByRole('button', { name: /Put it right|Take it out/ })).toHaveCount(0);
+});
+
+test('11-T15 tools: keep the saved story during a delayed refresh and retry a stale view', async ({ page }) => {
+    await kitchen(page, 'After the rain');
+    await connected(page);
+    const pending = await hold(page, '**/view?lines=1', r => r.abort());
+    await box(page).fill('A quiet walk.');
+    await send(page).click();
+    await pending.arrived;
+    await expect(page.getByTestId('message')).toHaveCount(2);
+    await expect(page.locator('#story-status')).toContainText('Updating story tools');
+    await expect(page.getByTestId('strip-people')).toHaveCount(0);
+    pending.release();
+    const refresh = page.getByRole('button', { name: 'Refresh story', exact: true });
+    await expect(refresh).toBeVisible();
+    await shot(page, 'stale-tools');
+    await refresh.click();
+    await expect(page.getByTestId('strip-people')).toContainText('Robin');
+    await expect(page.getByTestId('message')).toHaveCount(2);
+    await page.getByRole('button', { name: /^Connection/ }).click();
+    const summary = page.getByText('Turn receipt', { exact: true });
+    const background = () => summary.evaluate(el => getComputedStyle(el).backgroundColor);
+    const before = await background();
+    await summary.hover(); await expect.poll(background).not.toBe(before);
+    await summary.click();
+    await expect(page.locator('.receipt')).toContainText('Your turn and the reply were saved.');
+    await shot(page, 'turn-receipt');
+    await expect(page.locator('.receipt button')).toHaveCount(0);
+    await expect(page.locator('.receipt')).not.toContainText('A quiet walk.');
+});
+
+test('11-T15 shell: disabled routes explain loading, then navigation and draft hover respond', async ({ page }) => {
+    await kitchen(page, 'A new page');
+    const view = await hold(page, '**/stories/*/view*');
+    await page.reload(); await view.arrived;
+    const nav = page.locator('.rail').getByRole('button', { name: 'Inventory', exact: true });
+    await expect(nav).toBeDisabled();
+    await expect(nav).toHaveAccessibleDescription(/Loading the story/);
+    view.release(); await connected(page);
+    await expect(nav).toBeEnabled();
+    const colour = () => nav.evaluate(e => getComputedStyle(e).backgroundColor);
+    const old = await colour();
+    await nav.hover(); await expect.poll(colour).not.toBe(old);
+    const border = () => page.locator('.write').evaluate(e => getComputedStyle(e).borderColor);
+    const idle = await border();
+    await box(page).hover(); await expect.poll(border).not.toBe(idle);
+    await box(page).fill('Write locally.');
+    await expect(page.getByTestId('turn-state')).toHaveText('Draft, kept on this device');
+    await page.reload(); await expect(box(page)).toHaveValue('Write locally.');
+});
+
+test('11-T15 session refresh: hide the old story until the new identity is verified', async ({ page }) => {
+    await kitchen(page, 'Across the water');
+    await connected(page);
+    await box(page).fill('I stay here.');
+    const read = await hold(page, '**/api/v2/me', r => r.abort());
+    await page.evaluate(() => {
+        const events = new BroadcastChannel('cn2-account');
+        events.postMessage('in'); events.close();
+    });
+    await read.arrived;
+    await expect(page.getByText(/Checking a new session/)).toBeVisible();
+    await expect(box(page)).toHaveCount(0);
+    await expect(page.getByText('Across the water')).toHaveCount(0);
+    read.release();
+    await page.getByRole('button', { name: 'Check session now' }).click();
+    await connected(page);
+    await expect(box(page)).toHaveValue('I stay here.');
+});
+
+test('11-T15 failed reply: review without retry, withhold private text and explain a missing fragment', async ({ page }) => {
+    await kitchen(page, 'The footbridge');
+    await connected(page);
+    let posts = 0;
+    const attemptId = crypto.randomUUID();
+    await page.route('**/turns', r => r.fulfill({ status: 202, json: {
+        attemptId, duplicate: false, status: 'discarded', reason: ['failed', 'withheld', 'interrupted'][posts++],
+    } }));
+    let reads = 0;
+    await page.route('**/turns/*', r => ++reads === 1
+        ? r.fulfill({ json: { attemptId, status: 'discarded', reason: 'failed', playerText: 'I wait.', text: '' } })
+        : r.fulfill({ status: 404, json: { code: 'missing', message: 'Gone', traceId: 'test', retryable: false } }));
+    await box(page).fill('I wait.');
+    await send(page).click();
+    await expect.poll(() => reads).toBe(1);
+    await page.getByRole('button', { name: 'Review draft' }).click();
+    await expect(box(page)).toBeFocused();
+    await expect(box(page)).toHaveValue('I wait.');
+    expect(posts).toBe(1);
+    await send(page).click();
+    await expect(page.getByRole('alert')).toContainText('withheld for privacy');
+    await page.getByRole('button', { name: /^Connection/ }).click();
+    await page.getByText('Turn receipt', { exact: true }).click();
+    await expect(page.locator('.receipt')).toContainText('withheld for privacy');
+    await page.keyboard.press('Escape');
+    expect(reads).toBe(1);
+    await send(page).click();
+    await expect(page.getByText('The unfinished reply is unavailable.')).toBeVisible();
+    await expect(box(page)).toHaveValue('I wait.');
+    expect(posts).toBe(3);
 });

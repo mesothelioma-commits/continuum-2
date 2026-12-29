@@ -94,6 +94,10 @@ test('Early-T06, INT-07: a reply is stopped; what was written is offered as it i
     await page.getByRole('button', { name: 'Keep it as the reply' }).click();
     await expect(page.getByTestId('message')).toHaveCount(2); await expect(line(page, 0)).toContainText('I ask about the time.'); await expect(line(page, 1)).toContainText('Robin sets'); await expect(line(page, 1)).not.toContainText('reaching for her coat');
     await expect(stopped).toHaveCount(0); await expect(box(page)).toHaveValue('And then I leave.'); await expect(page.getByRole('group', { name: 'Text kept for you' })).toHaveCount(0);
+    await page.getByRole('button', { name: /^Connection/ }).click();
+    await page.getByText('Turn receipt', { exact: true }).click();
+    await expect(page.locator('.receipt')).toContainText('unfinished reply were saved as written');
+    await page.keyboard.press('Escape');
     // Another reply that is stopped: the story is as it was.
     await page.getByRole('button', { name: 'Another reply' }).click(); await expect(page.getByTestId('pending')).toBeVisible(); await page.getByRole('button', { name: 'Stop' }).click();
     await expect(page.getByRole('alert')).toContainText('The story is as it was.'); await expect(page.getByTestId('message')).toHaveCount(2); await expect(box(page)).toHaveValue('And then I leave.'); await expect(page.getByRole('group', { name: /^Reply \d/ })).toHaveCount(0);

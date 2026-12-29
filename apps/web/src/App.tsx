@@ -67,7 +67,7 @@ export function App() {
             if (signedOut.current) {
                 stayOnHome(); setWhy('Signed out in another tab.'); setAccount(null);
             } else {
-                setWhy(null); setAccount('loading'); void check(true);
+                setWhy('Checking a new session from another tab…'); setAccount('loading'); void check(true);
             }
         };
         addEventListener('popstate', onPop); document.addEventListener('visibilitychange', again); tabs?.addEventListener('message', told);
@@ -90,8 +90,8 @@ export function App() {
 
     const denied = useCallback(() => { setAccount(a => (typeof a === 'object' && a ? { ...a, admin: false } : a)); }, []);
 
-    if (account === 'loading') return <main className="page"><p role="status">Loading…</p></main>;
-    if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
+    if (account === 'loading') return <main className="page"><p role="status">{why ?? 'Loading…'}</p></main>;
+    if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p><button type="button" onClick={() => void check(true)}>Check session now</button></main>;
     if (!signedIn) return <SignIn why={why} onIn={m => { epoch.current++; signedOut.current = false; setCsrf(m.csrf); setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onGo={to} onSignOut={leave} onEnded={ended} />;
     const page = (inside: ReactNode, look = true) => <>{look && <Look key={account.accountId} account={account.accountId} />}<Bar me={account} onGo={to} onSignOut={leave} /><SafeBar />{inside}</>;

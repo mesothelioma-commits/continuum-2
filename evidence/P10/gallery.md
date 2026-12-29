@@ -74,3 +74,10 @@ In source.spec.ts the scripted turn supplies real lines. The item response attac
 ![Offline source marked as a saved copy](gallery/source-offline.png)
 ![Edited source and Compare versions on a narrow screen](gallery/source-revised.png)
 ![Competing words, local draft and disabled Save](gallery/source-comparison.png)
+
+## Connection and turn recovery
+
+The scripted workspace at 1280 by 720 keeps both saved lines visible when the tool refresh fails. A full read restores the strip. The expanded receipt gives an outcome without repeating the prose. Both captures were reviewed. These are two additional Early-T36 examples.
+
+![Saved lines and a retry after the tools failed to update](gallery/stale-tools.png)
+![Connection with a saved turn receipt and a separate refresh button](gallery/turn-receipt.png)

@@ -77,3 +77,28 @@ test('every part at five sizes: nothing sticks out, targets are big enough, no a
         expect(await page.locator(':is(button, a, summary, select, input:not([type=checkbox]))').evaluateAll(all => all.filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return `${(e.textContent || e.id).slice(0, 20)} ${Math.round(r.width)}x${Math.round(r.height)}`; }).filter(x => { const [, a, b] = /(\d+)x(\d+)$/.exec(x)!; return Number(a) < 44 || Number(b) < 44; })), `${at} ${w}`).toEqual([]);
     }
 });
+
+test('11-T15 operator: configure nested options and inspect bounded administrator activity', async ({ page }) => {
+    await signIn(page, 'Alex'); await home(page);
+    await page.getByRole('link', { name: 'Administration' }).click(); await tab(page, 'AI');
+    await page.getByRole('button', { name: 'Add a connection' }).click();
+    await page.getByLabel('What it is').selectOption({ label: 'Ollama on a computer of yours' });
+    await page.getByLabel('Called').fill('Synthetic service');
+    await page.getByLabel('Model', { exact: true }).fill('test-only');
+    await page.getByText('Provider options', { exact: true }).click();
+    const options = page.getByLabel('Request options');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await options.fill('[]'); await save.click();
+    await expect(page.getByRole('alert')).toContainText('JSON object');
+    await options.fill('{"options":{"authorization":null}}'); await save.click();
+    await expect(page.getByRole('alert')).toContainText('credentials');
+    await options.fill('{"options":{"temperature":0.6}}'); await save.click();
+    await page.getByRole('button', { name: 'Change Synthetic service' }).click();
+    await page.getByText('Provider options', { exact: true }).click();
+    expect(JSON.parse(await options.inputValue())).toEqual({ options: { temperature: 0.6 } });
+    await tab(page, 'Server');
+    const activity = page.getByRole('region', { name: 'Recent administrator actions' });
+    await expect(activity).toContainText('Saved a connection');
+    await expect(activity).not.toContainText(/Synthetic service|temperature|test-only/);
+    expect(await axe(page)).toEqual([]);
+});

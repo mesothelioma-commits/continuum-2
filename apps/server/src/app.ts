@@ -16,6 +16,7 @@ import { modelRoutes } from './model-routes.ts';
 import { storyAiRoutes } from './story-ai-routes.ts';
 import { worldRoutes } from './world-routes.ts';
 import { fileRoutes } from './file-routes.ts';
+import type { AdminActivity } from '@cn2/contracts';
 import { accountRoutes } from './account-routes.ts';
 import { libraryRoutes } from './library-routes.ts';
 import type { Backups } from './backups.ts';
@@ -107,7 +108,20 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             if (req.signed && !signingIn && req.headers['x-cn2-csrf'] !== req.signed.csrf) return fail(reply, 'forbidden', 'This page is out of date. Reload to continue.');
         }
     });
+    // A bounded view of successful operations on this instance. Never collect parameters or bodies.
+    const actions: Record<string, AdminActivity['action']> = {
+        'POST /api/v2/admin/accounts': 'create', 'PATCH /api/v2/admin/accounts/:aid': 'account',
+        'PUT /api/v2/admin/models/connections': 'connection', 'DELETE /api/v2/admin/models/connections/:cid': 'remove',
+        'PUT /api/v2/admin/models/assignments': 'assign', 'PUT /api/v2/admin/models/limits': 'limits',
+        'PUT /api/v2/admin/models/pause': 'pause', 'POST /api/v2/admin/backups': 'backup',
+    };
+    const recent: Array<Omit<AdminActivity, 'you'> & { by: string }> = [];
     app.addHook('onResponse', async (req, reply) => {
+        const action = actions[`${req.method} ${req.routeOptions.url}`];
+        if (action && req.signed && reply.statusCode >= 200 && reply.statusCode < 300) {
+            recent.unshift({ action, at: p.clock.now().toISOString(), by: req.signed.account.id });
+            if (recent.length > 30) recent.pop();
+        }
         req.log.info({
             traceId: req.id, method: req.method, route: req.routeOptions.url ?? 'unmatched', status: reply.statusCode,
             ms: Number(process.hrtime.bigint() - req.started) / 1e6, account: req.signed?.account.id ?? null,
@@ -532,7 +546,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     fileRoutes(app, { ports: p, backups: deps.backups ?? null, contextFor, fail });
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
-    accountRoutes(app, { ports: p, contextFor, fail, limiter, session: req => req.signed!.tokenHash, server: async () => ({ build: deps.build, storage: { detail: '', ...await deps.storage.check() }, ...(deps.disk?.() ?? { bytes: null, free: null }) }) });
+    accountRoutes(app, { ports: p, contextFor, fail, limiter, session: req => req.signed!.tokenHash, server: async account => ({ activity: recent.map(({ action, at, by }) => ({ action, at, you: by === account })), build: deps.build, storage: { detail: '', ...await deps.storage.check() }, ...(deps.disk?.() ?? { bytes: null, free: null }) }) });
     libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });
     storyAiRoutes(app, {
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,

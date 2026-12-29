@@ -175,3 +175,27 @@ test('11-T15 review offline: compare the open change, hold approval and cancel w
     await page.unroute('**/stories/*/view*');
     expect((await k.view()).head).toBe(before);
 });
+
+test('11-T15 empty confirmation: close without applying, hold a missing choice', async ({ page }) => {
+    const k = await kitchen(page, 'Nothing to apply');
+    await toMug(page);
+    const initial = (await k.view()).head;
+    await page.route('**/corrections/preview', async r => {
+        const response = await r.fetch();
+        await r.fulfill({ response, json: { ...await response.json(), words: { rows: [], more: false } } });
+    }, { times: 1 });
+    await propose(page, 'With Sam');
+    const proposal = page.getByTestId('proposal');
+    await expect(proposal).toContainText('It makes no difference');
+    await expect(proposal.getByRole('button', { name: 'Change it' })).toHaveCount(0);
+    await proposal.getByRole('button', { name: 'Close', exact: true }).click();
+    expect((await k.view()).head).toBe(initial);
+    await page.route('**/corrections/things/*', async r => {
+        const response = await r.fetch();
+        await r.fulfill({ response, json: { ...await response.json(), where: [] } });
+    });
+    await k.change('/commands', { ops: [k.op('item.drop', { item: k.mug })] });
+    await expect(panel(page)).toContainText('A choice is no longer available');
+    await expect(panel(page).getByRole('button', { name: 'See what it changes', exact: true })).toBeDisabled();
+    await press(page, 'Cancel');
+});

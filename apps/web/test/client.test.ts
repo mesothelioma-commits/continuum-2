@@ -559,13 +559,38 @@ test('an unavailable stopped reply never exposes refused text or replays the tur
     assert.ok(![...store.m.keys()].some(k => k.includes(':stopped:')));
 });
 
-test('a withheld fragment cannot become a stopped reply even if sent in a receipt', async () => {
+test('a role downgrade closes owner tools even if the next full read fails', async () => {
+    const c = await start();
+    let reads = 0;
+    onView = () => ++reads === 1 ? view('viewer') : LOST;
+    stream().say(1, 'changed', { branchId: MAIN, head: c.get().head, refresh: true });
+    await until(() => c.get().status === 'offline', 'full read failed');
+    assert.equal(c.get().story?.role, 'viewer');
+    assert.equal(c.get().reviews, null);
+    assert.equal(c.get().tools, 'stale');
+    c.close();
+});
+
+test('a lost response recovered as withheld exposes neither fragment nor explanation', async () => {
+    const c = await start();
+    onTurn = () => LOST;
+    onAsk = () => ({ status: 200, body: { attemptId: randomUUID(), status: 'discarded', reason: 'withheld', playerText: 'At dusk.', text: 'Hidden fragment.', message: 'Hidden message.' } });
+    c.setDraft('At dusk.'); await c.send();
+    await until(() => c.get().receipt?.outcome === 'withheld', 'privacy receipt');
+    assert.equal(c.get().draft, 'At dusk.');
+    assert.equal(c.get().stopped, null);
+    assert.ok(!JSON.stringify(c.get()).includes('Hidden'));
+    c.close();
+});
+
+test('a withheld fragment is never requested or offered for keeping', async () => {
     const c = await start();
     c.setDraft('At dusk.'); await c.send();
     const commandId = posts[0]!.commandId, attemptId = began(1, commandId, 'At dusk.');
     onAsk = () => ({ status: 200, body: { attemptId, status: 'discarded', reason: 'withheld', playerText: 'At dusk.', text: 'Hidden fragment.' } });
     stream().say(2, 'discarded', { attemptId, commandId, playerText: 'At dusk.', reason: 'withheld' });
-    await until(() => !c.get().recovery && asked.length > 0, 'withheld receipt');
+    assert.equal(c.get().receipt?.outcome, 'withheld');
+    assert.equal(asked.length, 0, 'no need to fetch withheld words');
     assert.equal(c.get().stopped, null);
     assert.ok(!JSON.stringify(c.get()).includes('Hidden fragment.'));
     await c.keep();

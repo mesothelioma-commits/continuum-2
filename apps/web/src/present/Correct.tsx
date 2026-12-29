@@ -58,9 +58,11 @@ export function Proposal({ s, client, blocked, look, make, label, top, cancel, d
         return () => clearTimeout(timer);
     }, [until]);
     const old = !!shown && (!!missed || shown.head !== s.head);
+    // A deliberately private effect is still a change. Only an entirely empty preview is a no-op.
+    const empty = shown && !shown.words.rows.length && !shown.words.more;
     const removed = got && 'failed' in got && got.denied;
     const go = async () => {
-        if (!shown || busy || blocked || old) return;
+        if (!shown || empty || busy || blocked || old) return;
         if (Date.now() >= until) return setMissed('This preview has expired.');
         const mine = request.current;
         setBusy(true);
@@ -83,13 +85,13 @@ export function Proposal({ s, client, blocked, look, make, label, top, cancel, d
             {got && 'failed' in got && <p role="alert" className="warn">{got.failed}</p>}
             {shown && <Words words={shown.words} you={s.scene?.you.name ?? null} />}
             {old && !busy && <p role="alert" className="warn">{missed || 'The story has changed since this was shown.'} Look at it again before you decide.</p>}
-            {blocked && !busy && shown && <p role="status">{offline ? 'Offline. You can review these words or cancel. Reconnect to approve.' : 'Wait for the current turn to finish before approving.'}</p>}
+            {blocked && !busy && shown && <p role="status">{offline ? 'Offline. You can review these words or cancel. Reconnect to approve.' : s.tools === 'stale' ? 'Refresh the story before approving.' : 'Wait for the current turn to finish before approving.'}</p>}
             {busy && <p role="status">Saving the change…</p>}
             <div className="row">
-                {removed ? null : got && (old || 'failed' in got) ? <button type="button" className="primary" disabled={busy || offline} onClick={ask}>See what it changes now</button> : <button type="button" className="primary" disabled={blocked || busy || !shown} onClick={() => void go()}>{label}</button>}
-                <button type="button" className="quiet" disabled={busy} onClick={cancel}>Cancel</button>
+                {removed || (empty && !old) ? null : got && (old || 'failed' in got) ? <button type="button" className="primary" disabled={busy || offline} onClick={ask}>See what it changes now</button> : <button type="button" className="primary" disabled={blocked || busy || !shown} onClick={() => void go()}>{label}</button>}
+                <button type="button" className="quiet" disabled={busy} onClick={cancel}>{empty ? 'Close' : 'Cancel'}</button>
             </div>
-            {shown && !old && <p className="muted small">It can be undone until something else happens.</p>}
+            {shown && !old && !empty && <p className="muted small">It can be undone until something else happens.</p>}
         </section>
     );
 }

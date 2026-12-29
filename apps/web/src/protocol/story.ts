@@ -22,7 +22,13 @@ type WorldOp = WorldCommand extends infer W ? W extends unknown ? Omit<W, 'comma
 // The initial streamed pair has occurrence IDs only. Its first full read must still match that draft.
 export const editBase = (m: Message) => (m.revisions ?? 1) === 1 ? m.id : m.revision;
 
+type OutcomeLabel = 'saved' | 'returned' | 'partial' | 'kept' | 'withheld' | 'failed' | 'missing';
+const receipt = (outcome: OutcomeLabel) => ({ outcome, at: new Date().toISOString() });
+
 export type StoryState = {
+    /** This visit only. Never retain provider text, identifiers or the words of a turn here. */
+    receipt: ReturnType<typeof receipt> | null;
+    tools: 'ready' | 'refreshing' | 'stale';
     status: 'loading' | 'live' | 'offline' | 'missing' | 'signed-out';
     story: StoryRef | null;
     /** The branch on the page; null until the story has been read. */
@@ -74,7 +80,7 @@ export type Outgoing = Readonly<{ text: string; kept: boolean; sent: { text: str
 type Outcome = { made: string } | { refused: string; status: number } | 'lost' | 'busy' | 'over';
 
 const EMPTY: StoryState = {
-    status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
+    receipt: null, tools: 'ready', status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
     messages: [], source: null, earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, recovery: null, spare: null, competing: null, notice: null, saved: false, texts: {},
 };
 /** Every change answers with where the story is now; another reply only says that it is being written. */
@@ -111,6 +117,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             next.source = { id: next.source.id, status: next.head !== state.head ? 'stale' : 'cached' };
         }
         if (next.source && ['found', 'cached'].includes(next.source.status) && !next.messages.some(m => m.id === next.source?.id)) next.source = null;
+        if (next.branch !== state.branch || next.story?.role !== state.story?.role) next.receipt = null;
         if (next.head !== state.head || next.branch !== state.branch || next.story?.role !== state.story?.role) {
             next.recovery = null;
             next.stopped = null;
@@ -138,10 +145,13 @@ export function createStoryClient(storyId: string, accountId: string) {
         box?.write('draft', text ? { text, ...(start === undefined ? {} : { start }), ...(end === undefined ? {} : { end }) } : null) ?? false;
     const forget = () => { sent = null; box?.write('sent', null); set({ sent: null }); };
     /** The turn is in the story. */
-    const settled = (commandId: string) => { if (sent?.commandId === commandId) { forget(); set({ saved: true, notice: null }); } };
+    const settled = (commandId: string) => { if (sent?.commandId === commandId) { forget(); set({ receipt: receipt('saved'), saved: true, notice: null }); } };
     /** The turn is not in the story and will not be: its text is the player's again. */
-    function giveBack(rec: SentRecord, notice: string, mayRepeat = false) {
+    function giveBack(rec: SentRecord, notice: string, mayRepeat = false, reason?: string | null) {
         if (sent?.commandId !== rec.commandId) return;
+        if (reason === 'failed' && notice === INTERRUPTED) notice = 'The reply failed. Nothing was saved.';
+        if (reason === 'withheld') notice = 'The reply was withheld for privacy. Nothing was saved.';
+        set({ receipt: receipt(mayRepeat ? 'missing' : reason === 'withheld' ? 'withheld' : reason === 'failed' ? 'failed' : 'returned') });
         again = mayRepeat ? rec : null;
         box?.write('again', again);
         const shared = box?.read('draft')?.text;
@@ -164,7 +174,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             return;
         }
         box?.write('stopped', { commandId, head: state.head });
-        set({ recovery: null, stopped: { commandId, playerText: st.playerText, text: st.text } });
+        set({ receipt: receipt('partial'), recovery: null, stopped: { commandId, playerText: st.playerText, text: st.text } });
     }
     const dropStopped = () => { box?.write('stopped', null); set({ stopped: null, recovery: null }); };
     /** Offered again after a reload, for as long as the story has not gone on. */
@@ -231,7 +241,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         lastId = v.lastEventId;
         if (v.branch.id !== state.branch) moveTo(v.branch.id);
         set({
-            status: 'live', story: v.story, branchName: v.branch.name, branches: v.branches, undo: v.undo, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
+            tools: 'ready', status: 'live', story: v.story, branchName: v.branch.name, branches: v.branches, undo: v.undo, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
             ...(toPlace && v.messages.some(m => m.id === toPlace!.id) ? { at: toPlace } : {}),
             pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text },
         });
@@ -246,17 +256,31 @@ export function createStoryClient(storyId: string, accountId: string) {
     /** What surrounds the story (time, place, people, what waits), read again without touching its lines or its stream. */
     async function around() {
         const mine = ++reads, at = loads;
+        set({ tools: 'refreshing' });
         try {
             const v = await call('GET', `/stories/${storyId}/view?lines=1`, StoryView);
             // An older answer, or a whole read since: that one is right.
-            if (closed || mine !== reads || at !== loads || v.branch.id !== state.branch) return;
+            if (closed || mine !== reads || at !== loads) return;
+            if (v.story.role !== state.story?.role) {
+                // Close privileged tools immediately, even if the follow-up read never arrives.
+                hangUp();
+                set({ story: v.story, tools: 'stale', status: 'loading', pending: null, texts: {},
+                    messages: [], world: EMPTY.world, modules: EMPTY.modules, scene: null, reviews: null, undo: null });
+                return load();
+            }
+            if (v.branch.id !== state.branch || v.head !== state.head) {
+                set({ tools: 'stale' });
+                return load();
+            }
             const newest = v.messages.at(-1);
             set({
-                world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, branchName: v.branch.name, branches: v.branches, ...(v.head === state.head ? { undo: v.undo } : {}),
+                tools: 'ready', world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, branchName: v.branch.name, branches: v.branches, ...(v.head === state.head ? { undo: v.undo } : {}),
                 // A reply just saved may be one of several.
                 ...(newest?.alternates ? { messages: state.messages.map(m => (m.id === newest.id ? newest : m)) } : {}),
             });
-        } catch (e) { if (!closed && mine === reads && at === loads) deniedView(e); /* otherwise the stream reports the outage */ }
+        } catch (e) {
+            if (!closed && mine === reads && at === loads && !deniedView(e)) set({ tools: 'stale' });
+        }
     }
     /** What became of a turn whose end this page did not see? */
     async function ask(rec: SentRecord) {
@@ -264,7 +288,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             const st = await call('GET', `/stories/${storyId}/turns/${rec.commandId}`, TurnStatus);
             if (closed || sent?.commandId !== rec.commandId) return;
             if (st.status === 'committed') { settled(rec.commandId); void load(); }
-            else if (st.status === 'discarded') { giveBack(rec, st.message ?? INTERRUPTED); offer(rec.commandId, st); }
+            else if (st.status === 'discarded') { giveBack(rec, st.message ?? INTERRUPTED, false, st.reason); offer(rec.commandId, st); }
             else set({ sent: { text: rec.text, unsure: false } });
         } catch (e) {
             if (closed || sent?.commandId !== rec.commandId) return;
@@ -309,7 +333,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         on('discarded', d => {
             const what: string | undefined = stopping === d.attemptId ? 'Stopped. Nothing was saved.' : d.message;
             if (state.pending?.attemptId === d.attemptId) set({ pending: null });
-            if (sent?.commandId === d.commandId) { giveBack(sent!, what ?? INTERRUPTED); void lookAt(d.commandId); }
+            if (sent?.commandId === d.commandId) { giveBack(sent!, what ?? INTERRUPTED, false, d.reason); if (d.reason !== 'withheld') void lookAt(d.commandId); }
             if (!d.head) return;
             // Another reply that did not come: the story is back on the branch it was asked from.
             const mine = other === d.commandId;
@@ -527,6 +551,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             if (state.recovery === request) set({ recovery: null });
             // The receipt can arrive before the stream refresh updates the head.
             if (result === null || state.stopped && state.stopped.commandId !== s.commandId) return;
+            set({ receipt: receipt('kept') });
             // Its words are in the story now: they need not wait in the box as well.
             if (state.draft === s.playerText && !displaced(state.draft)) { keepDraft(''); set({ draft: '' }); }
             if (state.spare?.why === 'sent' && state.spare.text === s.playerText) { box?.write('spare', null); set({ spare: null }); }
@@ -619,11 +644,12 @@ export function createStoryClient(storyId: string, accountId: string) {
             sent = rec; again = null; typedHere = false;
             const kept = box.write('sent', rec);
             box.write('again', null); keepDraft('');
-            set({ draft: '', kept, sent: { text, unsure: false }, notice: null, saved: false });
+            set({ draft: '', kept, sent: { text, unsure: false }, receipt: null, notice: null, saved: false });
             try {
                 const r = await call('POST', `/stories/${storyId}/turns`, TurnReceipt, rec);
                 if (closed) return;
-                if (r.status === 'discarded' && sent?.commandId === rec.commandId) { giveBack(rec, INTERRUPTED); void lookAt(rec.commandId); } // asked again after it had been interrupted: nothing runs
+                if (r.status === 'committed' && sent?.commandId === rec.commandId) { settled(rec.commandId); await load(); }
+                if (r.status === 'discarded' && sent?.commandId === rec.commandId) { giveBack(rec, INTERRUPTED, false, r.reason); if (r.reason !== 'withheld') void lookAt(rec.commandId); } // asked again after it had been interrupted: nothing runs
             } catch (e) {
                 if (closed) return;
                 if (e instanceof ApiError && e.status === 401) return signedOut();
@@ -632,7 +658,7 @@ export function createStoryClient(storyId: string, accountId: string) {
                     return;
                 }
                 if (e.status === 412) { giveBack(rec, 'The story changed since this page was drawn. Read the latest, then send it again.'); await load(); }
-                else giveBack(rec, e.body.message);
+                else giveBack(rec, e.status === 403 ? 'This account cannot send this turn.' : e.body.message);
             }
         },
     };

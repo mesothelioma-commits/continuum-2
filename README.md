@@ -58,6 +58,8 @@ docker compose up --build -d             # the same server in a container (compo
 
 In a story, `?shell=classic` opens the first interface and `?shell=new` the new one (P10, [what is built](docs/UX-INTEGRATION.md)).
 
+Open Connection in the story to inspect the latest turn receipt. Check again and Refresh story only read the story. Review draft puts the cursor back in your words. Send is a separate action. Reading settings show when an account update needs another try.
+
 If device storage fails, copy your text before leaving the page. "Copy it" includes the draft and any text waiting beside it. If the browser denies clipboard access, select and copy the text manually. A read-only story still lets you copy an existing draft.
 
 If two tabs edit the same turn, compare the drafts before sending. Keep this box, use the other draft, or combine both. Resolve the choice before closing the tab. A reload can recover the displaced copy when tab storage works. If a stopped reply cannot be loaded, choose "Check unfinished reply" to look it up again without sending another turn.

@@ -61,3 +61,9 @@ Treat player content, AI output, uploaded files and third-party metadata as untr
 **As built (P09.3)** — What a story tells other stories of its world is an allowlist of operations and fields (`packages/modules/src/public.ts`), judged on where it happened: nothing from a home, a place still to be found or a business only some people know, and never why a place shut. A message to a service goes to the one story that runs it and is left out of every view of the world. Other stories get a name only if the owner gives one. A world and its log are visible only to the account that made it. What lies ahead in the world, and what everyone plans, is shown to a story's owner alone.
 
 **As built (P10.3-1)** — A change in words is written from the two views of the player's character, before and after, never from the events. What they could not tell is not named, only that there is more. A correction can choose only among people, places and things they know of, and a refusal does not give the engine's reason. `POST …/commands/preview` and the review routes still answer the owner with the events as well; a page does not show them. Filtering those for other members comes with P11.
+
+## Recent administrator activity and account changes
+
+Server requires an administrator on each read. The process keeps the last 30 successful account, connection, assignment, limit, pause and backup operations in memory. A fixed route list supplies the category. The instance uses the acting account ID to compute whether the reader performed the action. No target, request body, response, identifier or free text appears in the feed. Restart clears it.
+
+Another tab signing in hides the previous workspace before checking the shared session. A role change during a story refresh removes the previous role's tools even if the full read fails. A withheld reply cannot supply a fragment or explanation for recovery.

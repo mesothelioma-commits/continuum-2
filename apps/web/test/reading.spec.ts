@@ -79,3 +79,22 @@ test('the voices at five sizes: nothing sticks out, targets are big enough, no a
         expect(await page.locator('.panel :is(button, a, summary, select, input:not([type=checkbox]))').evaluateAll(all => all.filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return `${(e.textContent || e.id).slice(0, 20)} ${Math.round(r.width)}x${Math.round(r.height)}`; }).filter(x => { const [, a, b] = /(\d+)x(\d+)$/.exec(x)!; return Number(a) < 44 || Number(b) < 44; })), `${w}`).toEqual([]);
     }
 });
+
+test('11-T15 layout: save progress, a failed patch and explicit retry on one account', async ({ page }) => {
+    await kitchen(page, 'A new arrangement', [], 'Linden');
+    await open(page);
+    const gate = Promise.withResolvers<void>();
+    let attempts = 0;
+    await page.route('**/me/preferences', async r => {
+        if (r.request().method() !== 'PATCH' || ++attempts > 1) return r.continue();
+        await gate.promise; await r.abort();
+    });
+    await panel(page).getByLabel('Line spacing').selectOption('1.75');
+    await expect(panel(page)).toContainText('Saving reading settings');
+    gate.resolve();
+    await expect(panel(page)).toContainText('Waiting to save');
+    await panel(page).getByRole('button', { name: 'Retry saving' }).click();
+    await expect(panel(page)).toContainText('Reading settings saved');
+    expect(attempts).toBe(2);
+    expect((await chosen(page)).leading).toBe(1.75);
+});

@@ -49,10 +49,16 @@ export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryC
     // A draft kept on this device comes back with its caret, unless the player is already there.
     useEffect(() => { const c = client.caret(), t = box.current; if (c && t && document.activeElement !== t) t.setSelectionRange(c.start, c.end); }, [client, s.branch]);
 
-    const where = !s.kept ? null : s.pending ? 'Writing' : s.sent ? 'Sent' : s.draft ? 'Draft, kept on this device' : s.saved ? 'Saved' : '';
+    const where = !s.kept ? null : s.pending ? 'Writing' : s.sent?.unsure ? 'Checking delivery' : s.sent ? 'Sent' :
+        s.competing !== null ? 'Compare drafts' : s.draft ? 'Draft, kept on this device' : s.saved ? 'Saved' : '';
+    const returned = s.receipt?.outcome === 'failed' || s.receipt?.outcome === 'missing';
     return (
         <form className={big ? 'composer big' : 'composer'} onSubmit={e => { e.preventDefault(); send(); }}>
             {s.notice && <p className="alert" role="alert">{s.notice}</p>}
+            {returned && !viewer && !s.spare && s.draft && <div className="row">
+                <span className="muted small">Review your words before sending again.</span>
+                <button type="button" className="quiet" onClick={() => box.current?.focus()}>Review draft</button>
+            </div>}
             {!s.kept && <DraftWarning s={s} />}
             <CompareDrafts s={s} client={client} />
             {s.spare && (
@@ -71,7 +77,7 @@ export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryC
                     onKeyDown={keys} onFocus={() => onFocus(true)} onBlur={() => onFocus(false)} />
                 {viewer ? <span id="turn-help" className="muted small">Read only. You can copy your draft, but cannot send a turn.</span> : <span id="turn-help" className="sr-only">{big || !enterSends() ? 'Enter starts a new line.' : 'Enter sends.'} Shift and Enter always starts a new line, Control or Command and Enter always sends.</span>}
                 <div className="write-tools">
-                    <span className="muted small" data-testid="turn-state">{where}</span>
+                    <span className="muted small" role="status" data-testid="turn-state">{where}</span>
                     {s.pending && s.story?.role !== 'viewer' && <button type="button" onClick={() => void client.stop()}><Icon name="stop" /><span>Stop</span></button>}
                     <button type="button" className="icon" aria-pressed={big} aria-label="Write on the full page" onClick={() => { setBig(!big); box.current?.focus(); }}><Icon name={big ? 'close' : 'expand'} /></button>
                     <button type="submit" className="primary" disabled={blocked || !s.draft.trim()}><Icon name="send" /><span>Send</span></button>

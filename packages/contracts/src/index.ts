@@ -469,7 +469,12 @@ export type AccountView = z.infer<typeof AccountView>;
 export const AccountList = z.object({ accounts: z.array(AccountView) });
 export type AccountList = z.infer<typeof AccountList>;
 /** `work`: background work by kind and state, with when the newest of them last changed. `free`: bytes left on the disk, null when it cannot be told. */
-export const ServerState = z.object({ build: z.string(), storage: z.object({ ok: z.boolean(), detail: z.string() }), bytes: z.number().nullable(), free: z.number().nullable(), work: z.array(z.object({ kind: z.string(), state: z.string(), count: z.number().int(), at: z.string() })) });
+export const AdminActivity = z.object({
+    action: z.enum(['create', 'account', 'connection', 'remove', 'assign', 'limits', 'pause', 'backup']),
+    at: z.iso.datetime(), you: z.boolean(),
+});
+export type AdminActivity = z.infer<typeof AdminActivity>;
+export const ServerState = z.object({ activity: z.array(AdminActivity).max(30).optional(), build: z.string(), storage: z.object({ ok: z.boolean(), detail: z.string() }), bytes: z.number().nullable(), free: z.number().nullable(), work: z.array(z.object({ kind: z.string(), state: z.string(), count: z.number().int(), at: z.string() })) });
 export type ServerState = z.infer<typeof ServerState>;
 
 /** How narration, speech or actions look; what is missing follows the theme. `size`: percent of the text size. */
@@ -530,6 +535,13 @@ export type StoryEvent =
 // ---- AI connections (P08.1). Administrators only; a key is written, never read back. ----------------------------
 
 /** An extra field sent to the provider with every request: plain settings only. */
+// Options can nest inside lists and provider-specific objects. Credentials belong in the key field.
+export function privateOption(value: unknown): boolean {
+    if (!value || typeof value !== 'object') return false;
+    return Object.entries(value).some(([name, child]) =>
+        (/key|token|secret|password|authorization|cookie|credential/i.test(name) && !/^(max_(completion_)?tokens|max_new_tokens|max_output_tokens)$/.test(name)) ||
+        privateOption(child));
+}
 const Setting: z.ZodType<unknown> = z.lazy(() => z.union([z.string().max(2000), z.number(), z.boolean(), z.null(), z.array(Setting).max(50), z.record(z.string().max(80), Setting)]));
 export const ModelConnection = z.strictObject({
     id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),

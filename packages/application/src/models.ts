@@ -2,6 +2,7 @@
 // The application asks for work by purpose; which connection and model answer it is the owner's choice. Every call
 // leaves one receipt in one shape, whatever the provider: what it was for, who answered, timing, attempts, how it
 // ended, what it used and what it cost. What is not known stays unknown (null), never zero.
+import { privateOption } from '@cn2/contracts';
 import type { Context } from '@cn2/core';
 
 export type ChatMessage = Readonly<{ role: 'system' | 'user' | 'assistant'; content: string }>;
@@ -157,8 +158,6 @@ export type AdminResult<T> = { kind: 'forbidden' } | { kind: 'refused'; reason: 
 export type ConnectionView = Connection & { hasKey: boolean };
 export type ModelSettings = { connections: ConnectionView[]; assignments: Assignment[]; limits: Limit[]; paused: Pause; today: { all: Spending; background: Spending } };
 
-const PRIVATE_FIELD = /key|token|secret|password|authorization/i;
-const TOKEN_COUNT = /^(max_(completion_)?tokens|max_new_tokens|max_output_tokens)$/;
 /** What is wrong with a connection, or null. */
 export function connectionProblem(c: Connection): string | null {
     let u: URL;
@@ -168,11 +167,10 @@ export function connectionProblem(c: Connection): string | null {
     if (u.search || u.hash) return 'The address must not carry a query.';
     if (c.kind === 'api' && u.protocol !== 'https:') return 'A provider\'s address must use https. For an address without it, choose a local service.';
     if (c.maxOutput >= c.contextTokens) return 'The model must be able to hold more than it writes.';
-    const secret = Object.keys(c.extra).find(k => PRIVATE_FIELD.test(k) && !TOKEN_COUNT.test(k));
-    if (secret) return `Extra settings must not hold a key (${secret}).`;
+    if (privateOption(c.extra)) return 'Extra settings must not hold credentials. Use the separate key field.';
     return null;
 }
-const view = (p: AdminPorts, c: Connection): ConnectionView => ({ ...c, hasKey: p.secrets.has(c.id) });
+const view = (p: AdminPorts, c: Connection): ConnectionView => ({ ...c, extra: privateOption(c.extra) ? {} : c.extra, hasKey: p.secrets.has(c.id) });
 const isAdmin = (ctx: Context, p: AdminPorts) => p.admins.isAdmin(ctx.accountId);
 
 /** Everything about connections but their keys. Administrators only. */

@@ -67,9 +67,14 @@ function usePanel() {
 }
 
 const PART: Record<StripPart, string> = { time: 'Time', place: 'Place', people: 'People' };
-function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) => void }) {
+function Reading({ prefs, change, saving }: { saving: ReturnType<typeof usePrefs>[2]; prefs: Prefs; change: (p: Partial<Prefs>) => void }) {
     return (
         <div className="stack">
+            {saving.temporary && <p role="alert">This device could not keep every choice. Some settings may be lost when you leave.</p>}
+            {saving.sync !== 'idle' && <div className="row">
+                <span className="small" role="status">{saving.sync === 'saving' ? 'Saving reading settings…' : saving.sync === 'saved' ? 'Reading settings saved to your account.' : 'Waiting to save reading settings to your account.'}</span>
+                {saving.sync === 'waiting' && <button type="button" onClick={() => void saving.retry()}>Retry saving</button>}
+            </div>}
             <p className="muted small">These follow you to your other devices. What is marked “this device” stays here.</p>
             <label className="field">Colours<select value={prefs.theme} onChange={e => change({ theme: e.target.value as Prefs['theme'] })}>{(['system', ...THEMES] as const).map(t => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}</select></label>
             <label className="field">Text size, this device<select value={prefs.size} onChange={e => change({ size: Number(e.target.value) })}>{SIZES.map(z => <option key={z} value={z}>{z ? `${z} px` : 'Fits the screen'}</option>)}</select></label>
@@ -90,17 +95,45 @@ function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) 
 
 const WRITERS = { api: 'An AI service writes them.', local: 'An AI on your own machines writes them.', mock: 'They come from a script, set up for trying things out. No AI writes them.', none: 'Nobody writes them yet: no AI connection is set up. An administrator can add one under Administration.' };
 /** What the connection chip stands for, and who writes the replies: a script is never taken for an AI, nor an AI for a script. */
+const RESULTS = {
+    saved: 'Your turn and the reply were saved.',
+    kept: 'Your turn and the unfinished reply were saved as written.',
+    partial: 'An unfinished reply was returned. It was not saved in the story.',
+    missing: 'The server has no record of this turn. Review your words before sending again.',
+    returned: 'The turn was not saved. Your words were returned.',
+    withheld: 'The reply was withheld for privacy. No turn was saved.',
+    failed: 'The reply failed. Review your words before sending again.',
+};
+function Receipt({ s }: { s: StoryState }) {
+    const message = s.sent?.unsure ? 'Waiting for confirmation. Do not resend this turn.' :
+        s.pending ? 'A reply is being written. Neither line is saved yet.' :
+        s.sent ? 'Waiting for the server to confirm this turn.' :
+        s.receipt ? RESULTS[s.receipt.outcome] : 'No turn receipt on this visit.';
+    return <details className="receipt">
+        <summary>Turn receipt</summary>
+        <p role="status">{message}</p>
+        {!s.pending && !s.sent && s.receipt && <p className="muted small">Last update {new Date(s.receipt.at).toLocaleString()}</p>}
+        {s.status !== 'live' && <p className="muted small">Offline. The server may have newer information.</p>}
+        <p className="muted small">Checking the connection refreshes the story without sending a turn.</p>
+    </details>;
+}
+
 function Connection({ s, client }: { s: StoryState; client: StoryClient }) {
     const [by, setBy] = useState<keyof typeof WRITERS | null>(null), practice = !!s.practice;
-    useEffect(() => { if (!practice) capabilities().then(c => setBy(c.providers.find(p => p.available)?.kind ?? 'none'), () => setBy(null)); }, [practice, s.status]);
+    useEffect(() => {
+        let current = true;
+        if (!practice) capabilities().then(c => { if (current) setBy(c.providers.find(p => p.available)?.kind ?? 'none'); }, () => { if (current) setBy(null); });
+        return () => { current = false; };
+    }, [practice, s.status]);
     return (
         <div className="here">
             <ul>
                 <li><strong>Server</strong><span>{s.status === 'live' ? 'Connected' : s.status === 'loading' ? 'Connecting' : 'No answer. It is tried again by itself.'}</span></li>
                 <li><strong>Story</strong><span>{s.pending ? 'A reply is being written. It is saved when it is finished.' : s.sent ? 'Your turn is on its way.' : s.status === 'live' ? 'The story is saved.' : 'The last saved story may have newer lines.'}</span></li>
                 {(practice || by) && <li><strong>Replies</strong><span data-testid="writer">{practice ? 'They come from a script. This is a practice story: no AI is asked for anything.' : WRITERS[by!]}</span></li>}
-                <li><strong>Your draft</strong><span>{s.kept ? 'Kept on this device.' : 'Not kept. Reloading may lose your text.'}</span></li>
+                <li><strong>Your draft</strong><span>{s.kept ? s.competing !== null ? 'Compare both drafts before closing this tab.' : 'Kept on this device.' : 'Not kept. Reloading may lose your text.'}</span></li>
             </ul>
+            <Receipt s={s} />
             <button type="button" onClick={client.reload}>Check again</button>
             {!SAFE && <><p className="muted small">If the page looks or works wrong, start it with the standard look and no picture views. Nothing you chose is deleted.</p><button type="button" className="quiet" onClick={startSafe}>Safe start</button></>}
         </div>
@@ -116,7 +149,7 @@ function useAlerts(s: StoryState, on: boolean, again: number): number {
 
 export function Workspace({ client, account, name, onGo, onSignOut }: { client: StoryClient; account: string; name: string; onGo: (path: string) => void; onSignOut: () => void }) {
     const s = useSyncExternalStore(client.subscribe, client.get), onHome = () => onGo('/');
-    const [prefs, change] = usePrefs(account);
+    const [prefs, change, saving] = usePrefs(account);
     const { panel, thing, part, depth, before, open, step, turn, close } = usePanel();
     const options = useCallback((id: string) => open('line', id), [open]);
     const wide = useMedia(WIDE), [typing, setTyping] = useState(false), [returning, setReturning] = useState<{ note: string | null } | null>(null);
@@ -125,7 +158,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
     const [finding, setFinding] = useState(false), owner = s.story?.role === 'owner', places = PLACES.filter(p => !p.owner || owner);
     const practice = usePractice(s, account, panel);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
-    const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
+    const blocked = s.status !== 'live' || s.tools === 'stale' || !!s.pending || !!s.sent;
 
     useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note, #place, #matter') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing, jumps]);
     // Back from a thing or a person: to the button they were opened from, or the top when it is gone.
@@ -205,8 +238,10 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
     // The character's phone marks the app only as far as the player lets it; what is on the phone is there either way.
     const phone = s.scene?.phone, ringing = prefs.news.all && prefs.news.calls ? phone?.ringing ?? null : null, unread = prefs.news.all && prefs.news.messages ? phone?.unread ?? 0 : 0, waiting = prefs.news.all && prefs.news.pages ? s.scene?.waiting ?? 0 : 0;
     const news = (id: PanelId) => (id === 'world' || (id === 'more' && !(unread + waiting > 0 || ringing) && !prefs.pins.includes('world'))) && alerts > 0 ? <span className="news">{alerts}<span className="sr-only"> {alerts === 1 ? 'piece of news touches your plans' : 'pieces of news touch your plans'}</span></span> : (id === 'phone' || (id === 'more' && !prefs.pins.includes('phone'))) && (unread + waiting > 0 || ringing) && <span className="news">{unread + waiting || '!'}<span className="sr-only">{[unread > 0 && `${unread} unread`, waiting > 0 && `${waiting} waiting on your pages`, ringing && `${ringing} is calling`].filter(Boolean).join(', ')}</span></span>;
-    const link = (id: PanelId, icon: ReactNode) => <button key={id} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span>{news(id)}</button>;
-    const status = s.status === 'offline' ? (s.kept ? 'Offline. Your draft is kept on this device; sending is paused.' : 'Offline. Sending is paused. Copy your text before leaving.') : s.status === 'loading' ? 'Loading the story…' : '';
+    const restricted = panel && s.story && !owner && ['cards', 'teller', 'shared'].includes(panel);
+    const needsStory = (id: PanelId) => !s.story && !['more', 'reading', 'link'].includes(id);
+    const link = (id: PanelId, icon: ReactNode) => <button key={id} disabled={needsStory(id)} aria-describedby={needsStory(id) ? 'story-status' : undefined} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span>{news(id)}</button>;
+    const status = s.status === 'offline' ? (s.kept ? 'Offline. Your draft is kept on this device; sending is paused.' : 'Offline. Sending is paused. Copy your text before leaving.') : s.status === 'loading' ? 'Loading the story…' : s.tools === 'refreshing' ? 'Updating story tools…' : s.tools === 'stale' ? 'Story tools may be out of date.' : '';
 
     return (
         <div className={['app', prefs.mini && 'mini', prefs.left && 'left', typing && 'typing', prefs.hideNav && 'hide-nav'].filter(Boolean).join(' ')}>
@@ -230,13 +265,14 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                         {practice && <Guide p={practice} home={onHome} show={g => { const id = g.thing && s.world.entities.find(e => e.name === g.thing)?.id; if (id) jump('inventory', id); else jump(g.panel === 'inventory' ? 'scene' : g.panel); }} />}
                         <SourceStatus s={s} client={client} options={options} />
                         <Transcript covered={over} s={s} client={client} options={options} />
-                        <p className="status" role="status">{status}</p>
+                        <p id="story-status" className="status" role="status">{status}{s.tools === 'stale' && s.status === 'live' && <> <button type="button" onClick={client.reload}>Refresh story</button></>}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />
                     </main>
                     {panel && (
                         <div className="panel" ref={aside} role={over ? 'dialog' : 'complementary'} aria-labelledby="panel-name">
                             <div className="panel-head"><h2 id="panel-name" tabIndex={-1}>{nameOf(panel)}</h2><button type="button" className="icon" aria-label={`Close ${nameOf(panel)}`} onClick={() => close()}><Icon name="close" /></button></div>
                             <div className="panel-body">
+                                {restricted && <p role="alert">Only the owner can open this tool. Close this panel to return to the story.</p>}
                                 {practice && over && <StepHere p={practice} />}
                                 {panel === 'scene' && s.scene && thing && page('the scene')}
                                 {panel === 'inventory' && s.scene && thing && page(before === 'character' ? 'Character' : before === 'relations' ? 'Relationships' : 'your things')}
@@ -252,15 +288,15 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                 {panel === 'world' && s.story && <WorldPage key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={id => into('world', id)} back={() => history.back()} go={into} ask={ask} source={showLine} looked={looked} news={prefs.news} quiet={n => change({ news: n })} shared={owner ? () => into('shared', null) : null} />}
                                 {panel === 'shared' && s.story && owner && <Shared key={s.branch} s={s} back={before === 'world' ? () => history.back() : null} onEnded={client.reload} />}
                                 {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} note={id => step('journal', `new:${id}`)} given={owner ? id => into('teller', id) : null} write={() => close(box)} />}
-                                {panel === 'cards' && s.story && <Cards key={s.branch} s={s} client={client} blocked={blocked} notice={over} library={id => onGo(id ? `/library/${id}` : '/library')} modules={() => open('modules')} />}
-                                {panel === 'teller' && s.story && !thing && <Teller s={s} client={client} account={account} given={() => into('teller', 'next')} library={() => onGo('/library')} />}
-                                {panel === 'teller' && s.story && thing && <Given key={thing} s={s} client={client} line={thing === 'next' ? null : thing} back={() => history.back()} />}
+                                {panel === 'cards' && owner && s.story && <Cards key={s.branch} s={s} client={client} blocked={blocked} notice={over} library={id => onGo(id ? `/library/${id}` : '/library')} modules={() => open('modules')} />}
+                                {panel === 'teller' && owner && s.story && !thing && <Teller s={s} client={client} account={account} given={() => into('teller', 'next')} library={() => onGo('/library')} />}
+                                {panel === 'teller' && owner && s.story && thing && <Given key={thing} s={s} client={client} line={thing === 'next' ? null : thing} back={() => history.back()} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
                                 {panel === 'reviews' && !owner && <p role="alert">Only the owner can review changes.</p>}
                                 {panel === 'reviews' && s.story && owner && <Reviews key={s.branch} s={s} client={client} blocked={blocked} notice={over} line={id => into('line', id)} source={showLine} />}
                                 {panel === 'link' && <Connection s={s} client={client} />}
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
-                                {panel === 'reading' && <Reading prefs={prefs} change={change} />}
+                                {panel === 'reading' && <Reading saving={saving} prefs={prefs} change={change} />}
                                 {panel === 'more' && <>
                                     {find}
                                     {places.map(p => <button key={p.id} type="button" className="go" onClick={() => open(p.id)}><Icon name={p.icon} /><span>{p.name}</span>{(p.id === 'phone' || p.id === 'world') && news(p.id)}</button>)}

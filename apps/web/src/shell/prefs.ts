@@ -32,7 +32,7 @@ const part = (p: Partial<Prefs>): Follows => Object.fromEntries(FOLLOWS.filter(k
 export const patchOf = (x: Follows): PreferencesPatch => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, same(v, DEFAULTS[k as keyof Prefs]) ? null : v])) as PreferencesPatch;
 
 const kept = (key: string): Record<string, unknown> => { try { const x: unknown = JSON.parse(localStorage.getItem(key) ?? '{}'); return typeof x === 'object' && x && !Array.isArray(x) ? x as Record<string, unknown> : {}; } catch { return {}; } };
-const keep = (key: string, x: object | null) => { try { if (x) localStorage.setItem(key, JSON.stringify(x)); else localStorage.removeItem(key); } catch { /* it still applies until the page is closed */ } };
+const keep = (key: string, x: object | null) => { try { if (x) localStorage.setItem(key, JSON.stringify(x)); else localStorage.removeItem(key); return true; } catch { return false; } };
 export const readPrefs = (account: string): Prefs => (SAFE ? DEFAULTS : checked(kept(keyOf(account))));
 /** Parts not known here are left out; those it does not name come last, as they would for an older choice. */
 function readHome(raw: unknown): HomePrefs {
@@ -68,22 +68,31 @@ export function applyPrefs(p: Prefs): void {
 /** The account's choices as the server has them, over this device's own; what it has not heard of yet comes last. */
 export const joined = (here: Prefs, chosen: Record<string, unknown>, unsent: Record<string, unknown>): Prefs => checked({ ...here, ...Object.fromEntries(FOLLOWS.map(k => [k, DEFAULTS[k]])), ...part(chosen as Partial<Prefs>), ...part(unsent as Partial<Prefs>) });
 export function usePrefs(account: string) {
+    const [sync, status] = useState<'idle' | 'saving' | 'waiting' | 'saved'>('idle');
+    const [temporary, warn] = useState(false);
     const [prefs, set] = useState(() => { const p = readPrefs(account); applyPrefs(p); return p; }), now = useRef(prefs), on = useRef(true), sending = useRef(false), moves = useRef(0);
     const put = useCallback((next: Prefs) => { const was = now.current; now.current = next; applyPrefs(next); set(next);
         // In a safe start only what is changed there is kept: the rest is as it was before it.
-        keep(keyOf(account), SAFE ? { ...kept(keyOf(account)), ...Object.fromEntries(Object.entries(next).filter(([k, v]) => !same(v, was[k as keyof Prefs]))) } : next); }, [account]);
+        const written = keep(keyOf(account), SAFE ? { ...kept(keyOf(account)), ...Object.fromEntries(Object.entries(next).filter(([k, v]) => !same(v, was[k as keyof Prefs]))) } : next); warn(!written); }, [account]);
     const send = useCallback(async () => {
         if (sending.current) return;
+        if (!Object.keys(kept(unsentOf(account))).length) return;
         sending.current = true;
+        status('saving');
         try {
             for (let x = kept(unsentOf(account)); Object.keys(x).length; x = kept(unsentOf(account))) {
                 const right = checked(x), own = Object.fromEntries(FOLLOWS.filter(k => k in x).map(k => [k, right[k]]));
                 await savePreferences(patchOf(own)); moves.current++;
                 // What was changed again meanwhile is still to be sent.
                 const left = Object.fromEntries(Object.entries(kept(unsentOf(account))).filter(([k, v]) => !same(v, x[k])));
-                keep(unsentOf(account), Object.keys(left).length ? left : null);
+                if (!keep(unsentOf(account), Object.keys(left).length ? left : null)) {
+                    if (on.current) { warn(true); status('waiting'); }
+                    return;
+                }
+                if (!on.current) return;
             }
-        } catch { /* it stays kept, and goes with the next change or visit */ } finally { sending.current = false; }
+            if (on.current) status('saved');
+        } catch { if (on.current) status('waiting'); } finally { sending.current = false; }
     }, [account]);
     const read = useCallback(async () => {
         if (SAFE) return;
@@ -106,9 +115,10 @@ export function usePrefs(account: string) {
     const change = useCallback((patch: Partial<Prefs>) => {
         moves.current++;
         const mine = part(patch), next = { ...now.current, ...patch };
-        if (Object.keys(mine).length) keep(unsentOf(account), { ...kept(unsentOf(account)), ...mine });
+        const queued = !Object.keys(mine).length || keep(unsentOf(account), { ...kept(unsentOf(account)), ...mine });
         put(next);
+        if (!queued) { warn(true); status('idle'); return; }
         if (Object.keys(mine).length) void send();
     }, [account, put, send]);
-    return [prefs, change] as const;
+    return [prefs, change, { sync, temporary, retry: send }] as const;
 }

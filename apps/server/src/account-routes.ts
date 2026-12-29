@@ -6,7 +6,7 @@ import { addAccount, changeAccount, readAccounts, readPreferences, renewSessions
 import { hashPassword, verifyPassword, type SignInLimiter } from './auth.ts';
 import type { RouteKit } from './model-routes.ts';
 
-type Kit = Omit<RouteKit, 'admin'> & Readonly<{ limiter: SignInLimiter; session: (req: FastifyRequest) => string; server: () => Promise<Omit<ServerState, 'work'>> }>;
+type Kit = Omit<RouteKit, 'admin'> & Readonly<{ limiter: SignInLimiter; session: (req: FastifyRequest) => string; server: (account: string) => Promise<Omit<ServerState, 'work'>> }>;
 export function accountRoutes(app: FastifyInstance, k: Kit): void {
     const { ports: p, contextFor, fail } = k;
     app.get('/api/v2/me/preferences', async (req, reply) => { const ctx = contextFor(req, reply); return ctx ? readPreferences(ctx, p) : reply; });
@@ -63,7 +63,7 @@ export function accountRoutes(app: FastifyInstance, k: Kit): void {
         if (!ctx) return reply;
         const work = workState(ctx, p);
         if (work.kind !== 'ok') return send(reply, work);
-        const out: ServerState = { ...await k.server(), work: work.value };
+        const out: ServerState = { ...await k.server(ctx.accountId), work: work.value };
         return out;
     });
 }

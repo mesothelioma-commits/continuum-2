@@ -24,7 +24,7 @@ Generate OpenAPI from shared schemas and generate client bindings in CI. Start w
 | POST /imports | Staged manifest, mode and source version | Dry run cannot mutate live history |
 | POST /exports | Scope and asset policy | Download requires current permission |
 | GET /jobs/{id} | Progress, pending prerequisites and error code | Deferred is distinct from complete |
-| GET /admin/server | Storage, room on the disk, background work by kind and state (P10.4-1) | Administrators only |
+| GET /admin/server | Storage, disk space, background work and optional `activity` (up to 30 recent successful operations on this instance, newest first, each with action category, ISO time `at` and caller-relative boolean `you`) | Administrators only |
 ### Example turn
 
 ```http
