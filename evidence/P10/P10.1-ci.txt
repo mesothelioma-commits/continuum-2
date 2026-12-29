@@ -1,0 +1,55 @@
+ci: 463b731466ee6882b40f4c871bb9e712658f2325 on node v24.24.0, npm 11.21.3, in /tmp/tmp.w0J8gfLBs8/cn2-ci
+== install (lockfile only)
+== type check
+== dependency boundaries
+== generated module reference
+== unit and server tests
+ℹ 662 operations accepted, 338 refused; 365 ledger lines, 7 split transfers, 100 charges from other modules
+ℹ tests 440
+ℹ suites 0
+ℹ pass 440
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63856.031
+== browser (chromium)
+== browser tests: fake turns
+  ok  2 [workspace] › test\story.spec.ts:149:1 › axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming (3.2s)
+  ok  5 [workspace] › test\story.spec.ts:162:1 › P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload (1.9s)
+  ok  1 [workspace] › test\story.spec.ts:77:1 › a turn streams as unsaved text, then is saved once; the draft clears (5.3s)
+  ok  3 [workspace] › test\story.spec.ts:112:1 › a second browser opened mid-reply follows the same reply, and both show it once (5.3s)
+  ok  4 [workspace] › test\story.spec.ts:246:1 › A04: a turn this page sent but never saw finish gives its text back on the next load (5.7s)
+  ok  8 [workspace] › test\story.spec.ts:125:1 › another account opening the story's address sees only "not found" (1.5s)
+  ok  6 [workspace] › test\story.spec.ts:197:1 › P05: two tabs update, disable and roll back the story's modules; a refused change is explained and changes nothing (2.7s)
+  ok  7 [workspace] › test\story.spec.ts:89:1 › a dropped network mid-reply: the panel says offline, reconnects, and shows the reply exactly once (4.6s)
+  ok  9 [workspace] › test\story.spec.ts:267:1 › A01: a fork at the same point is a change an open tab notices: its next turn names the new branch (5.1s)
+  ok 10 [workspace] › test\story.spec.ts:134:1 › a draft written offline survives a reload and is sent once back online (4.7s)
+  ok 12 [workspace] › test\story.spec.ts:102:1 › a reload mid-reply resumes the same reply and saves it once (4.4s)
+  ok 11 [workspace] › test\workspace.spec.ts:36:5 › desk 1440x900: a turn, every panel, no sideways scrolling, no axe finding (6.4s)
+  ok 13 [workspace] › test\workspace.spec.ts:36:5 › open fold 824x618: a turn, every panel, no sideways scrolling, no axe finding (7.0s)
+  ok 14 [workspace] › test\workspace.spec.ts:36:5 › phone 390x844: a turn, every panel, no sideways scrolling, no axe finding (6.8s)
+  ok 17 [workspace] › test\workspace.spec.ts:57:1 › Back closes the panel before it leaves the story, a reload keeps it, and focus goes back to what opened it (760ms)
+  ok 16 [workspace] › test\workspace.spec.ts:36:5 › narrowest 320x640: a turn, every panel, no sideways scrolling, no axe finding (6.6s)
+  ok 15 [workspace] › test\workspace.spec.ts:36:5 › cover 390x560: a turn, every panel, no sideways scrolling, no axe finding (6.8s)
+  ok 21 [workspace] › test\workspace.spec.ts:131:1 › another account in this browser sees nothing of the first, in any tab; each finds its own draft again (1.7s)
+  ok 18 [workspace] › test\workspace.spec.ts:74:1 › keyboard: Enter sends, Shift+Enter does not, and choosing a word does not; the full page keeps the same box and caret (4.7s)
+  ok 19 [workspace] › test\workspace.spec.ts:94:1 › touch: Enter starts a new line and Send sends (4.7s)
+  ok 22 [workspace] › test\workspace.spec.ts:150:1 › a session that ended: back to signing in, and then to the same story with the draft (852ms)
+  ok 25 [classic] › test\story.spec.ts:112:1 › a second browser opened mid-reply follows the same reply, and both show it once (4.6s)
+  ok 24 [classic] › test\story.spec.ts:77:1 › a turn streams as unsaved text, then is saved once; the draft clears (4.8s)
+  ok 26 [classic] › test\story.spec.ts:125:1 › another account opening the story's address sees only "not found" (1.3s)
+  ok 23 [workspace] › test\workspace.spec.ts:162:1 › every colour theme passes axe with the story, a panel and the voices on screen; the choice stays (7.8s)
+  ok 29 [classic] › test\story.spec.ts:149:1 › axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming (1.9s)
+  ok 27 [classic] › test\story.spec.ts:89:1 › a dropped network mid-reply: the panel says offline, reconnects, and shows the reply exactly once (4.4s)
+  ok 28 [classic] › test\story.spec.ts:134:1 › a draft written offline survives a reload and is sent once back online (4.6s)
+  ok 30 [classic] › test\story.spec.ts:162:1 › P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload (2.5s)
+  ok 31 [classic] › test\story.spec.ts:102:1 › a reload mid-reply resumes the same reply and saves it once (4.8s)
+  ok 33 [classic] › test\story.spec.ts:197:1 › P05: two tabs update, disable and roll back the story's modules; a refused change is explained and changes nothing (4.2s)
+  ok 32 [classic] › test\story.spec.ts:246:1 › A04: a turn this page sent but never saw finish gives its text back on the next load (6.2s)
+  ok 20 [workspace] › test\workspace.spec.ts:105:1 › someone reading further up stays there while a reply is written, a panel opens and the window changes (21.4s)
+  ok 34 [classic] › test\story.spec.ts:267:1 › A01: a fork at the same point is a change an open tab notices: its next turn names the new branch (5.7s)
+  34 passed (1.1m)
+== kit structure
+Structure OK. Verified tickets 50/95, gates 10/19.
+ci: PASS 463b731466ee6882b40f4c871bb9e712658f2325
