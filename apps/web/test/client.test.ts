@@ -48,8 +48,8 @@ let onView: () => Promise<Reply | typeof LOST> | Reply | typeof LOST;
 
 const error = (status: number, code: string, message = 'No.', extra = {}): Reply => ({ status, body: { code, message, traceId: 't', retryable: false, ...extra } });
 const receipt = (status = 'running') => ({ status: 202, body: { attemptId: randomUUID(), duplicate: false, status, reason: null } });
-const view = (): Reply => ({ status: 200, body: {
-    story: { id: STORY, title: 'Harbor', role: 'owner', createdAt: '2026-01-01T00:00:00.000Z' }, branch: { id: branch, parentId: null, forkSeq: null, head: `s${seq}@${branch}` }, head: `s${seq}@${branch}`,
+const view = (role = 'owner'): Reply => ({ status: 200, body: {
+    story: { id: STORY, title: 'Harbor', role, createdAt: '2026-01-01T00:00:00.000Z' }, branch: { id: branch, parentId: null, forkSeq: null, head: `s${seq}@${branch}` }, head: `s${seq}@${branch}`,
     world: { minute: 0, entities: [], places: [] }, modules: { installed: [], dormant: [], canRollBack: false }, messages: lines, attempt, lastEventId: 0,
 } });
 const open: StoryClient[] = [];
@@ -444,4 +444,39 @@ test('Early-T06: a stopped reply is offered with what was written, after a reloa
     // The story went on elsewhere: nothing is offered any more.
     d.close(); store.setItem([...store.m.keys()].find(k => k.includes(':draft:'))?.replace(':draft:', ':stopped:') ?? `cn2.10:stopped:${JSON.stringify([A, STORY, MAIN, 'story'])}`, JSON.stringify({ commandId: cmd, head: `s0@${MAIN}` }));
     const e = await start(); await tick(30); assert.equal(e.get().stopped, null); assert.ok(![...store.m.keys()].some(k => k.includes(':stopped:')));
+});
+
+test('11-T15: becoming a viewer leaves the local draft intact and cannot post it', async () => {
+    const c = await start();
+    c.setDraft('Keep this.');
+    onView = () => view('viewer');
+    c.reload();
+    await until(() => c.get().story?.role === 'viewer', 'viewer projection');
+    c.setDraft('Replace it.');
+    await c.send();
+    assert.equal(posts.length, 0);
+    assert.equal(c.get().draft, 'Keep this.');
+});
+
+test('11-T15: a full device cannot discard either draft on a failed merge', async () => {
+    const c = await start();
+    let answer!: (r: Reply) => void;
+    onTurn = () => new Promise<Reply>(r => { answer = r; });
+    c.setDraft('Before.');
+    const sending = c.send();
+    await until(() => posts.length === 1, 'pending');
+    c.setDraft('After.');
+    answer(error(422, 'refused'));
+    await sending;
+    store.full = true;
+    c.takeSpare();
+    assert.match(c.get().notice!, /combine/);
+    assert.equal(c.get().spare?.text, 'Before.');
+    c.close();
+    const restored = await start();
+    assert.equal(restored.get().draft, 'After.');
+    assert.equal(restored.get().spare?.text, 'Before.');
+    store.full = false;
+    restored.takeSpare();
+    assert.equal(restored.get().draft, 'Before.\n\nAfter.');
 });

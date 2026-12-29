@@ -5,10 +5,22 @@ import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { Icon } from '../shell/icons.tsx';
 import { enterSends } from '../shell/prefs.ts';
 
+export function DraftWarning({ s }: { s: StoryState }) {
+    const [failed, setFailed] = useState(false);
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText([s.spare?.text, s.sent?.text, s.draft].filter(Boolean).join('\n\n'));
+            setFailed(false);
+        } catch { setFailed(true); }
+    };
+    return <p className="alert" role="alert">This device could not save all your text. Copy it before leaving this page. <button type="button" className="quiet" onClick={() => void copy()}>Copy it</button>{failed && ' Copy failed. Select the text and copy it before leaving.'}</p>;
+}
+
 export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryClient; onFocus: (on: boolean) => void }) {
     const box = useRef<HTMLTextAreaElement>(null);
     const [big, setBig] = useState(false);
-    const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
+    const viewer = s.story?.role === 'viewer';
+    const blocked = viewer || s.status !== 'live' || !!s.pending || !!s.sent;
     const send = () => { if (!blocked && s.draft.trim()) { setBig(false); void client.send(); } };
     const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.nativeEvent.isComposing || e.keyCode === 229) return; // choosing a word is not sending
@@ -28,22 +40,22 @@ export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryC
     return (
         <form className={big ? 'composer big' : 'composer'} onSubmit={e => { e.preventDefault(); send(); }}>
             {s.notice && <p className="alert" role="alert">{s.notice}</p>}
-            {!s.kept && <p className="alert" role="alert">This device has no room to keep your text. It is safe only while this page is open. <button type="button" className="quiet" onClick={() => void navigator.clipboard.writeText(s.draft || s.sent?.text || s.spare?.text || '')}>Copy it</button></p>}
+            {!s.kept && <DraftWarning s={s} />}
             {s.spare && (
                 <div className="spare" role="group" aria-label="Text kept for you">
                     <p className="muted small">{s.spare.why === 'branch' ? 'You were writing this when the story moved to another branch. It is still kept there.' : s.spare.why === 'tab' ? 'Another tab has this text for the same story.' : 'This was not sent into the story:'}</p>
-                    <p className="spare-text">{s.spare.text}</p>
-                    <button type="button" className="quiet" onClick={() => { client.takeSpare(); box.current?.focus(); }}>Put it in the box</button>
+                    <p className="spare-text" dir="auto">{s.spare.text}</p>
+                    <button type="button" disabled={viewer} className="quiet" onClick={() => { client.takeSpare(); box.current?.focus(); }}>Put it in the box</button>
                     <button type="button" className="quiet" onClick={client.dropSpare}>{s.spare.why === 'sent' ? 'Throw it away' : 'Leave it there'}</button>
                 </div>
             )}
             <div className="write">
                 <label htmlFor="turn" className="sr-only">Your turn</label>
-                <textarea id="turn" ref={box} rows={1} value={s.draft} disabled={!s.branch} placeholder="What do you do?" aria-describedby="turn-help" enterKeyHint={big || !enterSends() ? 'enter' : 'send'}
+                <textarea dir="auto" id="turn" ref={box} rows={1} value={s.draft} disabled={!s.branch} readOnly={viewer} placeholder={viewer ? undefined : "What do you do?"} aria-describedby="turn-help" enterKeyHint={big || !enterSends() ? 'enter' : 'send'}
                     onChange={e => client.setDraft(e.target.value, e.target.selectionStart, e.target.selectionEnd)}
                     onSelect={e => client.setCaret(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)}
                     onKeyDown={keys} onFocus={() => onFocus(true)} onBlur={() => onFocus(false)} />
-                <span id="turn-help" className="sr-only">{big || !enterSends() ? 'Enter starts a new line.' : 'Enter sends.'} Shift and Enter always starts a new line, Control or Command and Enter always sends.</span>
+                {viewer ? <span id="turn-help" className="muted small">Read only. You can copy your draft, but cannot send a turn.</span> : <span id="turn-help" className="sr-only">{big || !enterSends() ? 'Enter starts a new line.' : 'Enter sends.'} Shift and Enter always starts a new line, Control or Command and Enter always sends.</span>}
                 <div className="write-tools">
                     <span className="muted small" data-testid="turn-state">{where}</span>
                     {s.pending && s.story?.role !== 'viewer' && <button type="button" onClick={() => void client.stop()}><Icon name="stop" /><span>Stop</span></button>}

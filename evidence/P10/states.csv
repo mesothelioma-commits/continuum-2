@@ -5,10 +5,10 @@ App shell,Focus,Ring on actionable target,observed,Back closes the panel
 App shell,Pressed,Acknowledge activation,observed,Back closes the panel
 App shell,Selected,Active route,observed,Back closes the panel
 App shell,Disabled,Blocked route reason,open,No independent browser assertion recorded
-App shell,Read-only,Browse only,open,No independent browser assertion recorded
-App shell,Loading,Opening story…,open,No independent browser assertion recorded
+App shell,Read-only,Browse only,observed,11-T15 reader:
+App shell,Loading,Opening story…,observed,11-T15 reader:
 App shell,Empty,Start a story,observed,Early-T02: Quick Play
-App shell,Pending,View requested,open,No independent browser assertion recorded
+App shell,Pending,View requested,observed,11-T15 reader:
 App shell,Saving,Persist layout,open,No independent browser assertion recorded
 App shell,Saved,Layout saved,observed,Home as one arranges it
 App shell,Offline,Offline · Read saved,observed,a dropped network mid-reply
@@ -25,10 +25,10 @@ Story message,Hover,Highlight enabled action,open,No independent browser asserti
 Story message,Focus,Ring on actionable target,observed,the options are one stop for Tab
 Story message,Pressed,Acknowledge activation,observed,the options are one stop for Tab
 Story message,Selected,Current alternate,observed,"another reply, desk"
-Story message,Disabled,Cannot revise now,open,No independent browser assertion recorded
-Story message,Read-only,Copy allowed text,open,No independent browser assertion recorded
+Story message,Disabled,Cannot revise now,observed,11-T15 permission:
+Story message,Read-only,Copy allowed text,observed,11-T15 permission:
 Story message,Loading,Writing reply…,observed,a reload mid-reply
-Story message,Empty,Write first action,open,No independent browser assertion recorded
+Story message,Empty,Write first action,observed,11-T15 refusal:
 Story message,Pending,Await receipt,observed,a reload mid-reply
 Story message,Saving,Keep edited revision,observed,"INT-06, Early-T07"
 Story message,Saved,Saved revision,observed,a turn streams as unsaved text
@@ -38,7 +38,7 @@ Story message,Refused,Private · Hide content,open,No independent browser assert
 Story message,Conflict,Edited · Compare,open,No independent browser assertion recorded
 Story message,Partial,Incomplete · Resume,observed,"Early-T06, INT-07"
 Story message,Error,Reply failed · Retry narration,open,No independent browser assertion recorded
-Story message,Restricted,Remove hidden passage,open,No independent browser assertion recorded
+Story message,Restricted,Remove hidden passage,observed,11-T15 permission:
 Story message,Stale,Compare revisions,open,No independent browser assertion recorded
 Story message,Recovering,Resume narration only,observed,INT-14: switch to classic
 Input box,Default,Draft · Send,observed,keyboard: Enter sends
@@ -46,49 +46,49 @@ Input box,Hover,Highlight enabled action,open,No independent browser assertion r
 Input box,Focus,Ring on actionable target,observed,folding ten times
 Input box,Pressed,Acknowledge activation,observed,keyboard: Enter sends
 Input box,Selected,Selected text,observed,folding ten times
-Input box,Disabled,Explain lock,open,No independent browser assertion recorded
-Input box,Read-only,Preserve draft,open,No independent browser assertion recorded
-Input box,Loading,Restoring draft…,open,No independent browser assertion recorded
-Input box,Empty,Write your action,open,No independent browser assertion recorded
+Input box,Disabled,Explain lock,observed,11-T15 storage:
+Input box,Read-only,Preserve draft,observed,11-T15 reader:
+Input box,Loading,Restoring draft…,observed,11-T15 reader:
+Input box,Empty,Write your action,observed,11-T15 refusal:
 Input box,Pending,"Sent, awaiting receipt",observed,a turn streams as unsaved text
 Input box,Saving,Writing draft locally,open,No independent browser assertion recorded
 Input box,Saved,Draft on device,observed,9.9A: closed
 Input box,Offline,Local draft · Send off,observed,a draft written offline
-Input box,Unavailable,Turn locked · Keep draft,open,No independent browser assertion recorded
-Input box,Refused,Read only · Explain,open,No independent browser assertion recorded
-Input box,Conflict,Two drafts · Compare,open,No independent browser assertion recorded
+Input box,Unavailable,Turn locked · Keep draft,observed,11-T15 refusal:
+Input box,Refused,Read only · Explain,observed,11-T15 reader:
+Input box,Conflict,Two drafts · Compare,observed,11-T15 refusal:
 Input box,Partial,Draft fragment · Review,open,No independent browser assertion recorded
-Input box,Error,Save failed · Copy text,open,No independent browser assertion recorded
+Input box,Error,Save failed · Copy text,observed,11-T15 storage:
 Input box,Restricted,Clear audience view,observed,another account in this browser
 Input box,Stale,Compare drafts,open,No independent browser assertion recorded
 Input box,Recovering,Restore scoped draft,observed,a broken page offers reload
 Character chip,Default,Robin · Here,observed,"the status strip, phone"
 Character chip,Hover,Highlight enabled action,open,No independent browser assertion recorded
-Character chip,Focus,Ring on actionable target,open,No independent browser assertion recorded
+Character chip,Focus,Ring on actionable target,observed,11-T15 person:
 Character chip,Pressed,Acknowledge activation,observed,"the status strip, phone"
-Character chip,Selected,Inspected person,open,No independent browser assertion recorded
+Character chip,Selected,Inspected person,observed,11-T15 person:
 Character chip,Disabled,Explain availability,open,No independent browser assertion recorded
 Character chip,Read-only,Inspect only,open,No independent browser assertion recorded
-Character chip,Loading,Checking…,open,No independent browser assertion recorded
+Character chip,Loading,Checking…,observed,11-T15 person:
 Character chip,Empty,No one else here,open,No independent browser assertion recorded
-Character chip,Pending,Opening record,open,No independent browser assertion recorded
+Character chip,Pending,Opening record,observed,11-T15 person:
 Character chip,Saving,—,inapplicable,No interaction defined in States.csv
 Character chip,Saved,—,inapplicable,No interaction defined in States.csv
 Character chip,Offline,Last seen · 9:40,open,No independent browser assertion recorded
-Character chip,Unavailable,Unknown person,open,No independent browser assertion recorded
+Character chip,Unavailable,Unknown person,observed,11-T15 person:
 Character chip,Refused,Hide identity,open,No independent browser assertion recorded
 Character chip,Conflict,Presence changed · Check,open,No independent browser assertion recorded
 Character chip,Partial,Name only,open,No independent browser assertion recorded
-Character chip,Error,Status failed · Retry,open,No independent browser assertion recorded
+Character chip,Error,Status failed · Retry,observed,11-T15 person:
 Character chip,Restricted,Omit identity,observed,"the status strip, narrowest"
 Character chip,Stale,Refresh presence,open,No independent browser assertion recorded
-Character chip,Recovering,Restore eligible roster,open,No independent browser assertion recorded
+Character chip,Recovering,Restore eligible roster,observed,11-T15 person:
 Send status,Default,Sent · Awaiting save,observed,a turn streams as unsaved text
 Send status,Hover,Highlight enabled action,open,No independent browser assertion recorded
-Send status,Focus,Ring on actionable target,open,No independent browser assertion recorded
-Send status,Pressed,Acknowledge activation,open,No independent browser assertion recorded
+Send status,Focus,Ring on actionable target,observed,11-T15 refusal:
+Send status,Pressed,Acknowledge activation,observed,11-T15 refusal:
 Send status,Selected,—,inapplicable,No interaction defined in States.csv
-Send status,Disabled,Prevent duplicate,open,No independent browser assertion recorded
+Send status,Disabled,Prevent duplicate,observed,11-T15 refusal:
 Send status,Read-only,Inspect receipt,open,No independent browser assertion recorded
 Send status,Loading,Sending…,observed,a turn streams as unsaved text
 Send status,Empty,Idle · Hidden,observed,a reload mid-reply
@@ -96,13 +96,13 @@ Send status,Pending,Awaiting receipt,observed,a turn streams as unsaved text
 Send status,Saving,Await durable commit,observed,a turn streams as unsaved text
 Send status,Saved,Committed,observed,a turn streams as unsaved text
 Send status,Offline,Unsent · Draft kept,observed,a dropped network mid-reply
-Send status,Unavailable,Paused · Details,open,No independent browser assertion recorded
-Send status,Refused,Refused · Edit draft,open,No independent browser assertion recorded
-Send status,Conflict,Check receipt first,open,No independent browser assertion recorded
+Send status,Unavailable,Paused · Details,observed,11-T15 storage:
+Send status,Refused,Refused · Edit draft,observed,11-T15 refusal:
+Send status,Conflict,Check receipt first,observed,11-T15 receipt:
 Send status,Partial,Saved · Reply incomplete,open,No independent browser assertion recorded
-Send status,Error,Check status · Retry if unsent,open,No independent browser assertion recorded
-Send status,Restricted,Purge private status,open,No independent browser assertion recorded
-Send status,Stale,Query command ID,open,No independent browser assertion recorded
+Send status,Error,Check status · Retry if unsent,observed,11-T15 receipt:
+Send status,Restricted,Purge private status,observed,11-T15 permission:
+Send status,Stale,Query command ID,observed,11-T15 receipt:
 Send status,Recovering,Reconcile before retry,observed,INT-14: switch to classic
 Source drawer,Default,Turn 184 · Open,observed,"9.5B, 390x844"
 Source drawer,Hover,Highlight enabled action,open,No independent browser assertion recorded
@@ -126,16 +126,16 @@ Source drawer,Restricted,Remove private sources,open,No independent browser asse
 Source drawer,Stale,Re-fetch permitted version,open,No independent browser assertion recorded
 Source drawer,Recovering,Restore prior anchor,observed,"9.5B, 1440x900"
 Change review,Default,Calm → Uneasy,observed,INT-10: a wrong holder
-Change review,Hover,Highlight enabled action,open,No independent browser assertion recorded
-Change review,Focus,Ring on actionable target,open,No independent browser assertion recorded
+Change review,Hover,Highlight enabled action,observed,11-T15 correction:
+Change review,Focus,Ring on actionable target,observed,11-T15 correction:
 Change review,Pressed,Acknowledge activation,observed,INT-10: a wrong holder
 Change review,Selected,Chosen change,open,No independent browser assertion recorded
 Change review,Disabled,Explain prerequisites,open,No independent browser assertion recorded
 Change review,Read-only,Compare only,open,No independent browser assertion recorded
-Change review,Loading,Loading changes…,open,No independent browser assertion recorded
+Change review,Loading,Loading changes…,observed,11-T15 correction:
 Change review,Empty,All reviewed,open,No independent browser assertion recorded
-Change review,Pending,Preview requested,open,No independent browser assertion recorded
-Change review,Saving,Applying once,open,No independent browser assertion recorded
+Change review,Pending,Preview requested,observed,11-T15 correction:
+Change review,Saving,Applying once,observed,11-T15 correction:
 Change review,Saved,Refresh head,observed,INT-10: a wrong holder
 Change review,Offline,Offline · Review only,open,No independent browser assertion recorded
 Change review,Unavailable,Change expired,observed,a proposal that took too long
@@ -147,16 +147,16 @@ Change review,Restricted,Remove unauthorized diff,observed,a fact on a page is p
 Change review,Stale,Invalidate preview,observed,"INT-09, Early-T08"
 Change review,Recovering,Verify receipt,observed,a proposal that took too long
 Confirmation,Default,Move mug? · Move,observed,Home as one arranges it
-Confirmation,Hover,Highlight enabled action,open,No independent browser assertion recorded
-Confirmation,Focus,Ring on actionable target,open,No independent browser assertion recorded
+Confirmation,Hover,Highlight enabled action,observed,11-T15 correction:
+Confirmation,Focus,Ring on actionable target,observed,11-T15 correction:
 Confirmation,Pressed,Acknowledge activation,observed,Home as one arranges it
 Confirmation,Selected,Chosen option,observed,what does not go together is settled first
 Confirmation,Disabled,Explain unmet condition,observed,what does not go together is settled first
 Confirmation,Read-only,Summary only,open,No independent browser assertion recorded
-Confirmation,Loading,Checking…,open,No independent browser assertion recorded
+Confirmation,Loading,Checking…,observed,11-T15 correction:
 Confirmation,Empty,No change · Close,open,No independent browser assertion recorded
-Confirmation,Pending,Checking scope,open,No independent browser assertion recorded
-Confirmation,Saving,One command,open,No independent browser assertion recorded
+Confirmation,Pending,Checking scope,observed,11-T15 correction:
+Confirmation,Saving,One command,observed,11-T15 correction:
 Confirmation,Saved,Show result,observed,Home as one arranges it
 Confirmation,Offline,Offline · Cancel,open,No independent browser assertion recorded
 Confirmation,Unavailable,Action unavailable,open,No independent browser assertion recorded
@@ -211,22 +211,22 @@ Asset thumbnail,Stale,Refresh manifest,deferred,P13.3 Assets
 Asset thumbnail,Recovering,Reopen authorized preview,deferred,P13.3 Assets
 Diagnostic card,Default,Connected · Details,observed,every part at five sizes
 Diagnostic card,Hover,Highlight enabled action,open,No independent browser assertion recorded
-Diagnostic card,Focus,Ring on actionable target,open,No independent browser assertion recorded
-Diagnostic card,Pressed,Acknowledge activation,open,No independent browser assertion recorded
+Diagnostic card,Focus,Ring on actionable target,observed,11-T15 diagnostics:
+Diagnostic card,Pressed,Acknowledge activation,observed,11-T15 diagnostics:
 Diagnostic card,Selected,Current job,open,No independent browser assertion recorded
 Diagnostic card,Disabled,Explain action limit,open,No independent browser assertion recorded
 Diagnostic card,Read-only,Status only,open,No independent browser assertion recorded
-Diagnostic card,Loading,Checking…,open,No independent browser assertion recorded
+Diagnostic card,Loading,Checking…,observed,11-T15 diagnostics:
 Diagnostic card,Empty,No events,open,No independent browser assertion recorded
-Diagnostic card,Pending,Check requested,open,No independent browser assertion recorded
+Diagnostic card,Pending,Check requested,observed,11-T15 diagnostics:
 Diagnostic card,Saving,—,inapplicable,No interaction defined in States.csv
 Diagnostic card,Saved,—,inapplicable,No interaction defined in States.csv
 Diagnostic card,Offline,Last check · 9:40,open,No independent browser assertion recorded
-Diagnostic card,Unavailable,Check unavailable,open,No independent browser assertion recorded
-Diagnostic card,Refused,Admin only,open,No independent browser assertion recorded
+Diagnostic card,Unavailable,Check unavailable,observed,11-T15 storage:
+Diagnostic card,Refused,Admin only,observed,11-T15 diagnostics:
 Diagnostic card,Conflict,Stale · Recheck,open,No independent browser assertion recorded
 Diagnostic card,Partial,Some checks pending,open,No independent browser assertion recorded
-Diagnostic card,Error,Check failed · Retry,open,No independent browser assertion recorded
+Diagnostic card,Error,Check failed · Retry,observed,11-T15 diagnostics:
 Diagnostic card,Restricted,Remove privileged data,observed,INT-12: whoever
 Diagnostic card,Stale,Last check time,open,No independent browser assertion recorded
-Diagnostic card,Recovering,Reconnect check,open,No independent browser assertion recorded
+Diagnostic card,Recovering,Reconnect check,observed,11-T15 diagnostics:

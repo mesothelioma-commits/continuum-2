@@ -63,7 +63,7 @@ These stay open until someone runs them; the simulated sizes do not stand in for
 
 ## P10.5 audit
 
-[Ten tested destinations and three dependencies](../evidence/P10/destinations.csv) account for all thirteen. [The hour and rollback](../evidence/P10/P10.5.md) passed offline. [State evidence](../evidence/P10/states.csv) and the [gallery](../evidence/P10/gallery.md) remain partial. P10.3 and P10.4 have offline evidence for their parent criteria. The five-player study remains open.
+[Ten tested destinations and three dependencies](../evidence/P10/destinations.csv) account for all thirteen. [The hour and rollback](../evidence/P10/P10.5.md) passed offline. [State evidence](../evidence/P10/states.csv) has 112 observed and 70 open cells. The [gallery](../evidence/P10/gallery.md) now includes 200% text, forced colours, RTL, reduced motion and combined recovery examples. Other variants remain open. P10.3 and P10.4 have offline evidence for their parent criteria. The five-player study remains open.
 
 ## Recording
 

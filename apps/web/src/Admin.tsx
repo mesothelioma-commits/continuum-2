@@ -16,7 +16,7 @@ export function Admin({ path, go, onEnded, onDenied }: { path: string; go: (path
     const tab = TABS.find(t => path === `/admin/${t[0]}`)?.[0] ?? 'accounts', top = useRef<HTMLHeadingElement>(null);
     const [denied, setDenied] = useState(false), [error, setError] = useState<string | null>(null), { busy, act, say } = useAct(onEnded);
     useLayoutEffect(() => top.current?.focus(), []);
-    const failed = useCallback((e: unknown) => { if (e instanceof ApiError && e.status === 401) onEnded(); else if (e instanceof ApiError && e.status === 403) { setDenied(true); onDenied(); } else setError('It could not be loaded. Reload to try again.'); }, [onEnded, onDenied]);
+    const failed = useCallback((e: unknown) => { if (e instanceof ApiError && e.status === 401) onEnded(); else if (e instanceof ApiError && e.status === 403) { setDenied(true); onDenied(); } else setError('It could not be loaded.'); }, [onEnded, onDenied]);
     // A right taken away while the page is open: whatever is asked next closes it.
     const ask: Act = async (what, done) => act(async () => { try { return await what(); } catch (e) { if (e instanceof ApiError && e.status === 403) failed(e); throw e; } }, done);
     if (denied) return <main className="page home"><h1 ref={top} tabIndex={-1}>Administration</h1><p>Only an administrator can open this page.</p></main>;
@@ -24,9 +24,9 @@ export function Admin({ path, go, onEnded, onDenied }: { path: string; go: (path
     return (
         <main className="page home library admin">
             <h1 ref={top} tabIndex={-1}>Administration</h1><p className="muted">For this server. What people play and write is not shown here.</p>
-            <nav className="row" aria-label="Administration">{TABS.map(([id, name]) => <a key={id} className="copy" href={`/admin/${id}`} aria-current={tab === id ? 'page' : undefined} onClick={e => { e.preventDefault(); go(`/admin/${id}`); }}>{name}</a>)}</nav>
-            {error && <p className="alert" role="alert">{error}</p>}{say}
-            {tab === 'accounts' ? <Accounts {...ways} /> : tab === 'server' ? <Server {...ways} /> : <Models key={tab} tab={tab} {...ways} />}
+            <nav className="row" aria-label="Administration">{TABS.map(([id, name]) => <a key={id} className="copy" href={`/admin/${id}`} aria-current={tab === id ? 'page' : undefined} onClick={e => { e.preventDefault(); setError(null); go(`/admin/${id}`); }}>{name}</a>)}</nav>
+            {error && <p className="alert" role="alert">{error}{tab !== 'server' && ' Reload to try again.'}</p>}{say}
+            {error && tab === 'server' ? <button type="button" onClick={() => setError(null)}>Try again</button> : tab === 'accounts' ? <Accounts {...ways} /> : tab === 'server' ? <Server {...ways} /> : <Models key={tab} tab={tab} {...ways} />}
         </main>
     );
 }
@@ -157,7 +157,11 @@ const size = (b: number) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} kB` 
 const WORK: Record<string, string> = { track: 'Reading replies for what changed', work: 'Work after a turn', skip: 'Skipping ahead' }, STATE: Record<string, string> = { queued: 'waiting', running: 'being done', failed: 'failed', unknown: 'stopped midway, nobody knows whether it was done' };
 function Server({ failed }: Ways) {
     const [x, set] = useState<ServerState | null>(null);
-    useEffect(() => { readServer().then(set, failed); }, [failed]);
+    useEffect(() => {
+        let active = true;
+        readServer().then(x => { if (active) set(x); }, e => { if (active) failed(e); });
+        return () => { active = false; };
+    }, [failed]);
     if (!x) return <p role="status">Loading…</p>;
     const low = x.free !== null && x.free < Math.max(1e9, 3 * (x.bytes ?? 0)), fact = (k: string, v: ReactNode) => <div><dt>{k}</dt><dd>{v}</dd></div>;
     return (

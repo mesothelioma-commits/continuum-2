@@ -51,6 +51,7 @@ export function Proposal({ s, client, blocked, look, make, label, top, cancel, d
             {got && 'failed' in got && <p role="alert" className="warn">{got.failed}</p>}
             {shown && <Words words={shown.words} you={s.scene?.you.name ?? null} />}
             {old && !busy && <p role="alert" className="warn">{missed && s.notice ? s.notice : 'The story has changed since this was shown.'} Nothing was changed. Look at it again before you decide.</p>}
+            {busy && <p role="status">Saving the change…</p>}
             <div className="row">
                 {got && (old || 'failed' in got) ? <button type="button" className="primary" disabled={busy} onClick={ask}>See what it changes now</button> : <button type="button" className="primary" disabled={blocked || busy || !shown} onClick={() => void go()}>{label}</button>}
                 <button type="button" className="quiet" disabled={busy} onClick={cancel}>Cancel</button>

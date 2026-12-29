@@ -96,9 +96,9 @@ function Connection({ s, client }: { s: StoryState; client: StoryClient }) {
         <div className="here">
             <ul>
                 <li><strong>Server</strong><span>{s.status === 'live' ? 'Connected' : s.status === 'loading' ? 'Connecting' : 'No answer. It is tried again by itself.'}</span></li>
-                <li><strong>Story</strong><span>{s.pending ? 'A reply is being written. It is saved when it is finished.' : s.sent ? 'Your turn is on its way.' : s.status === 'live' ? 'Everything on the page is saved.' : 'What is on the page is saved. There may be more.'}</span></li>
+                <li><strong>Story</strong><span>{s.pending ? 'A reply is being written. It is saved when it is finished.' : s.sent ? 'Your turn is on its way.' : s.status === 'live' ? 'The story is saved.' : 'The last saved story may have newer lines.'}</span></li>
                 {(practice || by) && <li><strong>Replies</strong><span data-testid="writer">{practice ? 'They come from a script. This is a practice story: no AI is asked for anything.' : WRITERS[by!]}</span></li>}
-                <li><strong>Your draft</strong><span>{s.kept ? 'Kept on this device.' : 'Not kept: this device is full. Reloading would lose it.'}</span></li>
+                <li><strong>Your draft</strong><span>{s.kept ? 'Kept on this device.' : 'Not kept. Reloading may lose your text.'}</span></li>
             </ul>
             <button type="button" onClick={client.reload}>Check again</button>
             {!SAFE && <><p className="muted small">If the page looks or works wrong, start it with the standard look and no picture views. Nothing you chose is deleted.</p><button type="button" className="quiet" onClick={startSafe}>Safe start</button></>}
@@ -205,7 +205,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
     const phone = s.scene?.phone, ringing = prefs.news.all && prefs.news.calls ? phone?.ringing ?? null : null, unread = prefs.news.all && prefs.news.messages ? phone?.unread ?? 0 : 0, waiting = prefs.news.all && prefs.news.pages ? s.scene?.waiting ?? 0 : 0;
     const news = (id: PanelId) => (id === 'world' || (id === 'more' && !(unread + waiting > 0 || ringing) && !prefs.pins.includes('world'))) && alerts > 0 ? <span className="news">{alerts}<span className="sr-only"> {alerts === 1 ? 'piece of news touches your plans' : 'pieces of news touch your plans'}</span></span> : (id === 'phone' || (id === 'more' && !prefs.pins.includes('phone'))) && (unread + waiting > 0 || ringing) && <span className="news">{unread + waiting || '!'}<span className="sr-only">{[unread > 0 && `${unread} unread`, waiting > 0 && `${waiting} waiting on your pages`, ringing && `${ringing} is calling`].filter(Boolean).join(', ')}</span></span>;
     const link = (id: PanelId, icon: ReactNode) => <button key={id} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span>{news(id)}</button>;
-    const status = s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : '';
+    const status = s.status === 'offline' ? (s.kept ? 'Offline. Your draft is kept on this device; sending is paused.' : 'Offline. Sending is paused. Copy your text before leaving.') : s.status === 'loading' ? 'Loading the story…' : '';
 
     return (
         <div className={['app', prefs.mini && 'mini', prefs.left && 'left', typing && 'typing', prefs.hideNav && 'hide-nav'].filter(Boolean).join(' ')}>

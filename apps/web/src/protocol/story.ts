@@ -116,7 +116,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             forget(); set({ draft: rec.text, kept, notice: `${notice} ${BACK}` });
         } else {
             const both = state.spare?.why === 'sent' ? `${state.spare.text}\n\n${rec.text}` : rec.text;
-            const kept = box?.write('spare', both) ?? false;
+            const kept = !!box?.write('spare', both) && state.kept;
             forget(); set({ spare: { text: both, why: 'sent' }, kept, notice: `${notice} ${ASIDE}` });
         }
     }
@@ -373,9 +373,12 @@ export function createStoryClient(storyId: string, accountId: string) {
         close() { closed = true; clearTimeout(retry); hangUp(); subs.clear(); globalThis.removeEventListener?.('storage', elsewhere as EventListener); },
         /** The text in the box, with where the caret is. */
         setDraft(text: string, start?: number, end?: number) {
-            if (!box) return;
+            if (!box || state.story?.role === 'viewer') return;
             typedHere = true;
-            const kept = keepDraft(text, start, end);
+            const wrote = keepDraft(text, start, end);
+            // A successful keystroke must not hide a failed write of the other draft.
+            const spare = state.spare;
+            const kept = wrote && (spare?.why !== 'sent' || state.kept || box.write('spare', spare.text));
             set({ draft: text, kept, ...(text ? { saved: false } : {}) });
         },
         /** The caret moved: kept with the draft, for when it comes back. */
@@ -385,9 +388,13 @@ export function createStoryClient(storyId: string, accountId: string) {
         /** Put the text that has no box in front of what is typed; nothing is thrown away. */
         takeSpare() {
             const s = state.spare;
-            if (!s || !box) return;
+            if (!s || !box || state.story?.role === 'viewer') return;
             const text = state.draft.trim() ? `${s.text}\n\n${state.draft}` : s.text, kept = keepDraft(text);
             typedHere = true;
+            if (!kept) {
+                set({ notice: 'There is no room to combine these drafts. Copy both before leaving.' });
+                return;
+            }
             if (s.why === 'sent') box.write('spare', null);
             set({ draft: text, kept, spare: null, notice: null });
         },
@@ -481,7 +488,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         async send() {
             if (quiet) await quiet;
             const text = state.draft;
-            if (!text.trim() || !box || state.status !== 'live' || state.pending || sent) return;
+            if (!text.trim() || !box || state.story?.role === 'viewer' || state.status !== 'live' || state.pending || sent) return;
             const rec: SentRecord = again && again.text === text && again.expectedHead === state.head ? again : { commandId: crypto.randomUUID(), expectedHead: state.head, text };
             // Written down before the box is cleared, so there is always one copy on the device.
             sent = rec; again = null; typedHere = false;

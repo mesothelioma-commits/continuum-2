@@ -129,8 +129,8 @@ export function Transcript({ s, client, options }: { s: StoryState; client: Stor
         <div className="read-area">
             <div className="read" ref={box} onScroll={scrolled} tabIndex={0} role="region" aria-label="Story">
                 <div className="measure" ref={inner} onKeyDown={rove}>
-                    <h1>{s.story?.title ?? 'Story'}</h1>
-                    {s.status === 'live' && !s.messages.length && !s.pending && !s.sent && !s.stopped && <p className="muted">Nothing has happened yet. Write the first turn below.</p>}
+                    <h1 dir="auto">{s.story?.title ?? 'Story'}</h1>
+                    {s.status === 'live' && !s.messages.length && !s.pending && !s.sent && !s.stopped && <p className="muted" dir="auto">Nothing has happened yet.{mayWrite && ' Write the first turn below.'}</p>}
                     {s.earlier > 0 && <p><button type="button" className="quiet" onClick={() => void client.page('before')}>Show earlier lines ({s.earlier.toLocaleString('en-US')} more)</button></p>}
                     {s.messages.map(m => <Fragment key={m.id}><Line m={m} stop={m.id === stop} options={options} />{m !== newest && <Replies m={m} blocked={blocked || !mayWrite} go={go} />}</Fragment>)}
                     {!s.messages.length && s.undo && mayWrite && !s.pending && !s.sent && <div className="row end"><button type="button" className="quiet" disabled={blocked} onClick={() => void client.undo()}>{UNDO[s.undo.what][s.undo.redo ? 1 : 0]}</button></div>}

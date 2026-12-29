@@ -2,7 +2,7 @@
 
 These are real screens from the synthetic browser suite. Run with CN2_SHOTS pointing to an empty local folder to inspect additional sizes. The suite exercises the production components through their public interactions. Paths below are relative to apps/web/src. Test names are relative to apps/web/test and end in .spec.ts.
 
-Coverage is incomplete. Screenshots show selected examples. The full variant gallery requested in 03-Design-System.md, including RTL, forced colours, 200% text and combined transition states, is still open. See [11-T15](states.csv) for the individual observations and gaps.
+Coverage is incomplete. Screenshots show selected examples. The following examples cover selected variants in 03-Design-System.md. Other components still need those variants, including stale selections and an identity change during load. See [11-T15](states.csv) for the individual observations and gaps.
 
 | Family | Example and interaction | Test or dependency |
 | --- | --- | --- |
@@ -43,3 +43,25 @@ Coverage is incomplete. Screenshots show selected examples. The full variant gal
 
 ![Character](gallery/character-390x560.png)
 ![Correction](gallery/changes-390x560.png)
+
+## 11-T15 | Recovery and access
+
+Run states.spec.ts with CN2_SHOTS. The tests hold selected HTTP responses and observe the real controls before releasing each request. Viewer and denial responses are simulated on a disposable installation. The tests do not change a real account.
+
+| Action | What to check | Capture |
+| --- | --- | --- |
+| Start another draft while a send waits | Send stays disabled until the first answer | [Waiting](gallery/waiting.png) |
+| Refuse that turn | The two texts remain separate until combined by hand | [Refused](gallery/refused.png) |
+| Lose a send response | The original command ID is checked before retry | [Checking the receipt](gallery/receipt.png) |
+| Block writes and clipboard access, then go offline | The page and Connection agree the draft is at risk | [Storage and offline](gallery/storage.png) |
+| Change access to read-only | Existing text remains selectable, sending stays disabled | [Workspace](gallery/reader-new.png), [classic](gallery/reader-classic.png) |
+| Approve a correction | Show the saving status, prevent a second approval, then undo | [Saving](gallery/applying.png) |
+| Fail a server check | Loading ends and a retry is offered | [Retry](gallery/diagnostics.png) |
+
+## Text, keyboard and direction
+
+The same story and draft are retained while changing dimensions. Chromium emulates reduced motion throughout this sequence. The second capture doubles the root font size. The third sets document direction to RTL and checks English and Hebrew draft directions. This does not establish translation or native input support.
+
+![Keyboard focus in forced colours at 390 by 844](gallery/forced.png)
+![200 percent text at 824 by 618](gallery/large.png)
+![RTL layout with Hebrew input](gallery/rtl.png)

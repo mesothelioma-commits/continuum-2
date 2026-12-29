@@ -1,0 +1,267 @@
+// P10.5, 11-T15. Stop individual responses, never timers, to inspect transitions on the real pages.
+import { test, expect, type Page, type Route } from '@playwright/test';
+import { axe, box, kitchen } from './play.ts';
+
+const connected = (p: Page) => expect(p.getByTestId('strip-link')).toHaveText('Connected');
+const send = (p: Page) => p.getByRole('button', { name: 'Send', exact: true });
+const shot = async (page: Page, name: string) => {
+    const folder = process.env['CN2_SHOTS'];
+    if (folder) await page.screenshot({ path: folder + '/' + name + '.png', animations: 'disabled' });
+};
+async function hold(page: Page, path: string, finish: (r: Route) => Promise<void> = r => r.continue()) {
+    const arrived = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+    await page.route(path, async r => { arrived.resolve(); await release.promise; await finish(r); }, { times: 1 });
+    return { arrived: arrived.promise, release: release.resolve };
+}
+
+test('11-T15 refusal: pending locks Send, both drafts return, recover after reload', async ({ page }) => {
+    const k = await kitchen(page, 'Waiting for the tide');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByText('Nothing has happened yet.', { exact: false })).toBeVisible();
+    await expect(box(page)).toHaveValue('');
+    const head = (await k.view()).head, posts: string[] = [];
+    page.on('request', r => { if (r.url().endsWith('/turns')) posts.push(r.method()); });
+    const pending = await hold(page, '**/turns', r => r.fulfill({ status: 422, json: { code: 'refused', message: 'Please check the time.', traceId: 'test', retryable: false } }));
+    await box(page).fill('I wait.');
+    await send(page).focus();
+    await expect(send(page)).toBeFocused();
+    await send(page).press('Enter');
+    await pending.arrived;
+    await expect(page.getByTestId('sent')).toContainText('Waiting for the story');
+    await box(page).fill('I look up.');
+    await box(page).press('Enter');
+    await expect(send(page)).toBeDisabled();
+    await shot(page, 'waiting');
+    pending.release();
+    await expect(page.getByRole('alert')).toContainText('Please check the time.');
+    await expect(page.locator('.spare-text')).toHaveText('I wait.');
+    await expect(box(page)).toHaveValue('I look up.');
+    await expect(send(page)).toBeEnabled();
+    await shot(page, 'refused');
+    await page.reload(); await connected(page);
+    await page.getByRole('button', { name: 'Put it in the box' }).click();
+    await expect(box(page)).toHaveValue('I wait.\n\nI look up.');
+    expect(posts).toEqual(['POST']);
+    expect((await k.view()).head).toBe(head);
+});
+
+test('11-T15 receipt: a lost answer is checked by ID before sending is enabled', async ({ page }) => {
+    await kitchen(page, 'Receipt check');
+    let id = '', queries = 0;
+    const status = await hold(page, '**/turns/*', async r => {
+        queries++;
+        expect(r.request().url().endsWith('/turns/' + id)).toBe(true);
+        await r.continue();
+    });
+    await page.route('**/turns', async r => { id = r.request().postDataJSON().commandId; await r.abort(); }, { times: 1 });
+    await box(page).fill('A lost answer.');
+    await send(page).click(); await status.arrived;
+    await expect(page.getByTestId('sent')).toContainText('Finding out whether it arrived');
+    await expect(send(page)).toBeDisabled();
+    await shot(page, 'receipt');
+    status.release();
+    await expect(box(page)).toHaveValue('A lost answer.');
+    await expect(page.getByRole('alert')).toContainText('did not reach');
+    const retry = page.waitForRequest(r => r.url().endsWith('/turns'));
+    await send(page).click();
+    expect((await retry).postDataJSON().commandId).toBe(id);
+    await expect(page.getByTestId('message')).toHaveCount(2, { timeout: 15_000 });
+    expect(queries).toBe(1);
+});
+
+test('11-T15 reader: loading and read-only access preserve a draft in both shells', async ({ page }) => {
+    await kitchen(page, 'Read by the window');
+    await box(page).fill('Before the change.');
+    const url = page.url(), posts: string[] = [];
+    page.on('request', r => { if (r.method() === 'POST') posts.push(r.url()); });
+    await page.route('**/stories/*/view*', async r => {
+        const response = await r.fetch(), j = await response.json();
+        await r.fulfill({ response, json: { ...j, story: { ...j.story, role: 'viewer' } } });
+    });
+    const wait = await hold(page, '**/stories/*/view*', r => r.fallback());
+    await page.reload(); await wait.arrived;
+    await expect(page.getByText('Loading the story…')).toBeVisible();
+    await expect(box(page)).toBeDisabled();
+    wait.release();
+    for (const shell of ['new', 'classic']) {
+        if (shell === 'classic') await page.goto(url + '?shell=classic');
+        await expect(page.getByText(/^Read only\./)).toBeVisible();
+        await expect(box(page)).toHaveValue('Before the change.');
+        await expect(box(page)).not.toBeEditable();
+        await box(page).press('Enter');
+        await expect(send(page)).toBeDisabled();
+        await expect(page.getByText(/Write the first turn/)).toHaveCount(0);
+        await shot(page, 'reader-' + shell);
+    }
+    expect(posts).toEqual([]);
+});
+
+test('11-T15 storage: failed writes and a failed copy leave the text selectable', async ({ page }) => {
+    await kitchen(page, 'No room');
+    await page.evaluate(() => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, value) {
+            if (k.startsWith('cn2.10:draft:')) throw new DOMException('Full', 'QuotaExceededError');
+            write.call(this, k, value);
+        };
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('Unavailable'); } } });
+    });
+    await box(page).fill('This must stay.');
+    await page.getByRole('button', { name: 'Copy it' }).click();
+    await expect(page.getByRole('alert')).toContainText('Copy failed.');
+    await expect(box(page)).toHaveValue('This must stay.');
+    await expect(page.getByTestId('turn-state')).not.toContainText('kept');
+    const connection = page.getByRole('button', { name: /^Connection/ });
+    await connection.focus(); await expect(connection).toBeFocused();
+    await connection.press('Enter');
+    await expect(page.locator('.panel')).toContainText('Not kept');
+    await page.context().setOffline(true);
+    await page.getByRole('button', { name: 'Check again' }).click();
+    await expect(page.locator('.status')).toContainText('Copy your text');
+    await expect(page.locator('.status')).not.toContainText('kept');
+    await expect(send(page)).toBeDisabled();
+    await expect(box(page)).toHaveValue('This must stay.');
+    await expect(page.locator('.panel')).toContainText('No answer');
+    await expect(page.locator('.panel')).not.toContainText('on the page is saved');
+    await shot(page, 'storage');
+    await page.context().setOffline(false);
+    await connected(page);
+    await expect(box(page)).toHaveValue('This must stay.');
+});
+
+test('11-T15 diagnostics: loading, failed read, retry and administration denial', async ({ page }) => {
+    await kitchen(page, 'Private story');
+    const state = await hold(page, '**/api/v2/admin/server', r => r.abort());
+    await page.goto('/admin/server'); await state.arrived;
+    await expect(page.locator('main').getByRole('status').filter({ hasText: 'Loading' })).toBeVisible();
+    state.release();
+    await expect(page.getByRole('alert')).toContainText('could not be loaded');
+    await expect(page.getByText('Loading…')).toHaveCount(0);
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await retry.focus(); await expect(retry).toBeFocused();
+    await shot(page, 'diagnostics');
+    await retry.press('Enter');
+    await expect(page.getByRole('heading', { name: 'How it stands' })).toBeVisible();
+    await expect(page.locator('main dl')).toContainText('Storage');
+    await expect(page.locator('main')).not.toContainText('Private story');
+    await page.route('**/api/v2/admin/server', r => r.fulfill({ status: 403, json: { code: 'forbidden', message: 'Denied', retryable: false, traceId: 'test' } }));
+    await page.reload();
+    await expect(page.getByText('Only an administrator can open this page.')).toBeVisible();
+    await expect(page.locator('main dl')).toHaveCount(0);
+});
+
+test('Early-T36 gallery: keyboard, folded, large type, forced colours, reduced motion and RTL', async ({ page }) => {
+    await kitchen(page, 'Watching the light on a long stretch of water');
+    await box(page).fill('The wind shifts.');
+    await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await box(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Write on the full page' })).toBeFocused();
+    await shot(page, 'forced');
+    await page.emulateMedia({ forcedColors: 'none' });
+    await page.setViewportSize({ width: 824, height: 618 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await expect(box(page)).toHaveValue('The wind shifts.');
+    await expect(send(page)).toBeInViewport();
+    await shot(page, 'large');
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.documentElement.dir = 'rtl'; });
+    await expect(send(page)).toBeInViewport();
+    await expect(box(page)).toHaveValue('The wind shifts.');
+    expect(await axe(page)).toEqual([]);
+    await expect(box(page)).toHaveCSS('direction', 'ltr');
+    await box(page).fill('\u05e9\u05dc\u05d5\u05dd');
+    await expect(box(page)).toHaveCSS('direction', 'rtl');
+    await shot(page, 'rtl');
+});
+
+test('11-T15 person: keyboard selection, pending, failure, retry and missing record', async ({ page }) => {
+    await kitchen(page, 'In the doorway');
+    const chip = page.getByRole('button', { name: /^Here with you/ }).first();
+    await chip.focus(); await expect(chip).toBeFocused();
+    await chip.press('Enter');
+    const panel = page.locator('.panel');
+    const read = await hold(page, '**/people/*', r => r.abort());
+    await panel.getByRole('button', { name: 'Robin', exact: true }).first().click();
+    await read.arrived;
+    await expect(panel.locator('#person')).toHaveText('One moment');
+    await expect(panel.getByRole('button', { name: 'Robin', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    read.release();
+    await expect(panel).toContainText('It could not be loaded');
+    await panel.getByRole('button', { name: 'Try again' }).click();
+    await expect(panel.locator('#person')).toHaveText('Robin');
+    await page.route('**/people/*', r => r.fulfill({ status: 404, json: { code: 'not-found', message: 'Missing', retryable: false, traceId: 'test' } }));
+    await panel.getByRole('button', { name: /Sam/ }).first().click();
+    await expect(panel.locator('#person')).toHaveText('Not here any more');
+    await expect(panel.getByTestId('fact')).toHaveCount(0);
+});
+
+test('11-T15 correction: preview and approval each wait once and expose the pending state', async ({ page }) => {
+    const k = await kitchen(page, 'A decision'), panel = page.locator('.panel');
+    const press = (name: string) => panel.getByRole('button', { name, exact: true }).click();
+    await page.getByRole('button', { name: 'Inventory', exact: true }).first().click();
+    await panel.locator('.thing').filter({ has: page.getByText('blue mug', { exact: true }) }).click();
+    await press('Something here is not right');
+    await panel.getByRole('combobox', { name: 'Where it is', exact: true }).selectOption({ label: 'With Sam' });
+    const proposal = page.getByTestId('proposal'), approve = proposal.getByRole('button', { name: 'Change it' });
+    const preview = await hold(page, '**/corrections/preview');
+    await press('See what it changes'); await preview.arrived;
+    await expect(proposal.getByRole('heading')).toBeFocused();
+    await expect(proposal.getByRole('status')).toContainText('Looking');
+    await expect(approve).toBeDisabled();
+    preview.release();
+    await expect(proposal).toContainText('Now: with Robin');
+    await expect(proposal).toContainText('Then: with you');
+    await expect(approve).toBeEnabled();
+    const ring = () => approve.evaluate(el => getComputedStyle(el).boxShadow);
+    await page.mouse.move(0, 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const beforeHover = await ring();
+    await approve.hover();
+    await expect.poll(ring).not.toBe(beforeHover);
+    const head = (await k.view()).head;
+    const apply = await hold(page, '**/commands/apply');
+    let count = 0;
+    page.on('request', r => { if (r.url().endsWith('/commands/apply')) count++; });
+    await approve.focus(); await approve.press('Enter'); await apply.arrived;
+    await page.keyboard.press('Enter');
+    await expect(proposal.getByRole('status')).toContainText('Saving the change');
+    await expect(approve).toBeDisabled();
+    await expect(proposal.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await expect(proposal.getByRole('status')).toBeInViewport({ ratio: 1 });
+    await shot(page, 'applying');
+    expect((await k.view()).head).toBe(head);
+    apply.release();
+    await expect(page.getByTestId('thing-where')).toHaveText('held by Sam');
+    expect(count).toBe(1);
+    await press('Undo it');
+    await expect(page.getByTestId('thing-where')).toHaveText('held by Robin');
+});
+
+test('11-T15 permission: a pending ID and private prose disappear when the story becomes inaccessible', async ({ page }) => {
+    const k = await kitchen(page, 'A private room');
+    const url = page.url();
+    await box(page).fill('A private line.');
+    await send(page).click();
+    await expect(page.getByTestId('pending')).toContainText('A private line.');
+    await box(page).fill('My unfinished words.');
+    await page.route('**/stories/*/view*', r => r.fulfill({ status: 404, json: { code: 'not-found', message: 'Missing', traceId: 'test', retryable: false } }), { times: 1 });
+    await page.goto(url);
+    await expect(page.getByRole('heading', { name: 'Story not found' })).toBeVisible();
+    await expect(page.getByTestId('pending')).toHaveCount(0);
+    await expect(box(page)).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('A private');
+    await page.goto(url);
+    await expect(page.getByTestId('message')).toHaveCount(2, { timeout: 15_000 });
+    await expect(box(page)).toHaveValue('My unfinished words.');
+    await page.route('**/stories/*/view*', async r => {
+        const response = await r.fetch(), j = await response.json();
+        await r.fulfill({ response, json: { ...j, story: { ...j.story, role: 'viewer' } } });
+    });
+    await page.reload(); await connected(page);
+    await page.getByRole('button', { name: 'Options for your words' }).click();
+    await expect(page.locator('.panel .sample')).toHaveText('A private line.');
+    await expect(page.locator('.panel').getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+    await expect(page.locator('.panel').getByRole('button', { name: 'Take this line out' })).toHaveCount(0);
+    expect((await k.view()).messages).toHaveLength(2);
+});

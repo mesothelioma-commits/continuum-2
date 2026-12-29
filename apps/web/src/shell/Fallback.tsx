@@ -9,7 +9,7 @@ export class Fallback extends Component<{ children: ReactNode }, { down: boolean
         return this.state.down ? (
             <main className="page">
                 <h1>This page stopped working</h1>
-                <p role="alert">Your stories are on the server as they were. What you typed is kept on this device.</p>
+                <p role="alert">Your stories are on the server. Drafts can be restored if this device had room to save them.</p>
                 <div className="row"><button type="button" className="primary" onClick={() => location.reload()}>Load it again</button>{!SAFE && <button type="button" onClick={startSafe}>Start with the standard look</button>}</div>
                 {!SAFE && <p className="muted">If it stops again, the standard look leaves out your colours, voices, keys and picture views until you end it. They are not deleted.</p>}
             </main>
