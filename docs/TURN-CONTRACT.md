@@ -37,6 +37,8 @@ The branch head is the latest committed revision. Every write names the head it 
 
 ## Import boundary
 
+Not built: old saves are not brought in ([ADR-0007](../decisions/ADR-0007-no-old-saves.md)). Stories saved by 2.0 come back as described in [API-SPECIFICATION](API-SPECIFICATION.md), "Story files". The rules below hold for any importer made later.
+
 The importer reads SillyTavern files and legacy saves read-only and writes a versioned neutral bundle: conversations, branches, messages with every revision and its source lineage (file, position, legacy id if any, text hash), operations with their legacy turn keys, assets with fingerprints. Matching never uses position or text alone. An uncertain match is quarantined for review. Importing the same bundle twice changes nothing.
 
 ## Trace

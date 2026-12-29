@@ -1149,7 +1149,7 @@
     },
     {
       "id": "P14",
-      "title": "Migrate real data safely",
+      "title": "Keep and recover data safely",
       "dependsOn": [
         "P06",
         "P11",
@@ -1165,8 +1165,8 @@
       "tasks": [
         {
           "id": "P14.1",
-          "action": "Build an optional read-only converter from SillyTavern files and legacy saves to a versioned neutral bundle",
-          "accept": "every source row is classified or quarantined and no source is written",
+          "action": "Make backups by the clock, daily and monthly, and let them expire as the owner decided (R01)",
+          "accept": "daily copies last 14 days and monthly ones 6 months, each is checked, and a backup made by hand is never removed",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -1174,8 +1174,8 @@
         },
         {
           "id": "P14.2",
-          "action": "Implement mapping, asset relink and dependency validation",
-          "accept": "duplicate, swapped and missing IDs have clear outcomes",
+          "action": "Keep story files whole as the engine grows: pictures, worlds and packages they depend on",
+          "accept": "a file from every released version comes back, and what is missing is named",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -1183,8 +1183,8 @@
         },
         {
           "id": "P14.3",
-          "action": "Create dry-run report, staging import, restart and reconciliation",
-          "accept": "a second import changes nothing, retries create no extra entities or awards, and nothing synchronizes live (G08)",
+          "action": "Interrupt backups, exports and restores at every step",
+          "accept": "nothing half done is ever listed or opened, and a retry makes nothing twice",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -1192,7 +1192,7 @@
         },
         {
           "id": "P14.4",
-          "action": "Test restoration and reverse cutover including v2-only changes",
+          "action": "Rehearse putting a backup back, and going back to the build before",
           "accept": "no rollback silently discards new play",
           "status": "planned",
           "evidence": [],
@@ -1202,7 +1202,7 @@
         {
           "id": "P14.5",
           "action": "Run the phase gate and archive evidence",
-          "accept": "Approved copies pass two independent migration rehearsals with consistent totals",
+          "accept": "Two independent recovery rehearsals end with the same story, state and totals",
           "status": "planned",
           "evidence": [],
           "blockers": [],

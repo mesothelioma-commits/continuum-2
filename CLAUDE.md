@@ -1,6 +1,6 @@
 # Continuum 2.0 implementation rules
 
-Build a new standalone roleplay engine and web application in this repository. The native web app is the only required client; SillyTavern material comes in only through an optional read-only importer ([ADR-0002](decisions/ADR-0002-standalone-app.md)). Study the pinned legacy implementation for observable behavior and compatibility. Keep its production installation operational. Never silently remove capabilities or carry unresolved defects into the new design.
+Build a new standalone roleplay engine and web application in this repository. The native web app is the only required client; it does not run in SillyTavern ([ADR-0002](decisions/ADR-0002-standalone-app.md)) and brings in no old saves ([ADR-0007](decisions/ADR-0007-no-old-saves.md)). Study the pinned legacy implementation for observable behavior and compatibility. Keep its production installation operational. Never silently remove capabilities or carry unresolved defects into the new design.
 
 ## Before changing code
 

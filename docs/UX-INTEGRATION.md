@@ -30,7 +30,7 @@ P10.1-1 and P10.1-2 ([evidence](../evidence/P10/P10.1.md)) and P10.4-0 ([evidenc
 | P10.4-1 | Tutorial, appearance and formatting, notifications, owner screens, accounts | U13, U14 | Early-T01, T19–T21, T25, 11-T09–T11, INT-12, INT-13 |
 | P10.5 | Gate | all | Early-T36, 11-T14, T15, INT-14 |
 
-`UI-EXT-01` is P10.1-5 for the boundary and P12 for authoring. Early-T35 (old saves) belongs to P14, Early-T23 to P11, Early-T24 and T30 to P12, 9.8A/B and Early-T15 (pictures) to P13.3. INT-07 is met by there being no Continue.
+`UI-EXT-01` is P10.1-5 for the boundary and P12 for authoring. Early-T35 (old saves) does not apply ([ADR-0007](../decisions/ADR-0007-no-old-saves.md)); Early-T23 belongs to P11, Early-T24 and T30 to P12, 9.8A/B and Early-T15 (pictures) to P13.3. INT-07 is met by there being no Continue.
 
 ## What the engine lacks
 

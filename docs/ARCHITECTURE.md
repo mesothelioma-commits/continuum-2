@@ -9,7 +9,6 @@ Use a strict TypeScript modular monolith on supported Node.js, PostgreSQL for th
 ```mermaid
 flowchart TD
  W[Responsive web UI] --> API[Versioned API]
- I[Optional read-only importer] --> API
  X[Group and media adapters] --> API
  API --> A[Authorization and sessions]
  A --> U[Application services]
@@ -29,7 +28,6 @@ flowchart TD
 | apps/server | HTTP, auth, streaming, lifecycle | Direct model decisions |
 | apps/worker | Claim and execute durable work | Process-global current story |
 | apps/web | Accessible browser UI | Authoritative state writes |
-| tools/importers | Optional read-only conversion of SillyTavern files and legacy saves to a neutral bundle ([ADR-0002](../decisions/ADR-0002-standalone-app.md)) | Runtime use by the app; writes to any source |
 | packages/contracts | Wire and state schemas, error codes | Runtime host imports |
 | packages/core | Immutable context, command planning, pure reduction | Network, storage, ambient clock |
 | packages/modules | Domain contracts and event handlers (one package; one file per module version since P05; helper files shared by modules without being modules since P06: space.ts answers questions about space, when.ts about times, words.ts about names, willing.ts about willingness, anatomy.ts about bodies, sight.ts about what can be seen and felt of a body, forgotten.ts about words taken out by hand, planning.ts about what people can do and when, public.ts about what other stories may be told; the media module alone is a folder of files, media/, which import each other and the shared helpers only). Since P08 prompt.ts reads every installed module's state into lines, each with who may know it; like index.ts it may import modules, and no module may import it | Direct cross-domain writes; importing another module's file; I/O |

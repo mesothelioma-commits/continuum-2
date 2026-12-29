@@ -2,6 +2,8 @@
 
 [Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
 
+**Old saves are not brought in** (owner, 28 December 2026, [ADR-0007](../decisions/ADR-0007-no-old-saves.md)). The operating rule and steps 6 and 7 still hold; the table and steps 1–5 are kept as a record of how it was to be done.
+
 ## Operating rule
 
 Never run v2 schema changes in the legacy database. Freeze a copy and record its checksum, application version, schema, user counts, media and package inventory. Require an independent restore before conversion. Preserve the legacy service for rollback. No dual authoritative writes.

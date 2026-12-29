@@ -39,7 +39,7 @@ Each row needs preserved, redesigned, superseded, retired or unresolved disposit
 
 ### Clients and the legacy host
 
-The native web app is the only required client ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). Everything a player did inside the SillyTavern extension is either native behavior of the app or retired with that integration ([registers/host-dependencies.csv](../registers/host-dependencies.csv)); SillyTavern material reaches v2 only through the optional read-only importer. Two tabs or devices on one story need the same state authority, turn revisions, corrections, narratives and permission semantics. Parity is proved against frozen legacy observations, not a running legacy host.
+The native web app is the only required client ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). Everything a player did inside the SillyTavern extension is either native behavior of the app or retired with that integration ([registers/host-dependencies.csv](../registers/host-dependencies.csv)); old saves are not brought in ([ADR-0007](../decisions/ADR-0007-no-old-saves.md)). Two tabs or devices on one story need the same state authority, turn revisions, corrections, narratives and permission semantics. Parity is proved against frozen legacy observations, not a running legacy host.
 
 ## As built (P06)
 

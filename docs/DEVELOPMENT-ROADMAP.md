@@ -40,7 +40,7 @@ An independent audit of commit ce9ebc9 reported 16 findings and two open gamepla
 | P11 | Support multiplayer | P09 P10 | Platform | XL |
 | P12 | Ship creation tools | P05 P09 P10 | Authoring | L |
 | P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L |
-| P14 | Migrate real data safely | P06 P11 P12 P13 | Data | XL |
+| P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL |
 | P15 | Prove functional parity | P14 | QA | XL |
 | P16 | Qualify gameplay | P15 | QA | XL |
 | P17 | Independent acceptance | P16 | Review | L |
@@ -214,17 +214,17 @@ Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md),
 
 **Rollback** — Disable adapters and preserve queued work for explicit reconciliation.
 
-## P14 · Migrate real data safely
+## P14 · Keep and recover data safely
 
-Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCHEMA.md).
+Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCHEMA.md). Old saves are not brought in ([ADR-0007](../decisions/ADR-0007-no-old-saves.md)).
 
-- [ ] **P14.1** Build an optional read-only converter from SillyTavern files and legacy saves to a versioned neutral bundle. **Pass when** every source row is classified or quarantined and no source is written.
-- [ ] **P14.2** Implement mapping, asset relink and dependency validation. **Pass when** duplicate, swapped and missing IDs have clear outcomes.
-- [ ] **P14.3** Create dry-run report, staging import, restart and reconciliation. **Pass when** a second import changes nothing, retries create no extra entities or awards, and nothing synchronizes live (G08).
-- [ ] **P14.4** Test restoration and reverse cutover including v2-only changes. **Pass when** no rollback silently discards new play.
-- [ ] **P14.5** Run the phase gate and archive evidence. **Pass when** Approved copies pass two independent migration rehearsals with consistent totals.
+- [ ] **P14.1** Make backups by the clock, daily and monthly, and let them expire as the owner decided (R01). **Pass when** daily copies last 14 days and monthly ones 6 months, each is checked, and a backup made by hand is never removed.
+- [ ] **P14.2** Keep story files whole as the engine grows: pictures, worlds and packages they depend on. **Pass when** a file from every released version comes back, and what is missing is named.
+- [ ] **P14.3** Interrupt backups, exports and restores at every step. **Pass when** nothing half done is ever listed or opened, and a retry makes nothing twice.
+- [ ] **P14.4** Rehearse putting a backup back, and going back to the build before. **Pass when** no rollback silently discards new play.
+- [ ] **P14.5** Run the phase gate and archive evidence. **Pass when** Two independent recovery rehearsals end with the same story, state and totals.
 
-**Rollback** — Switch back to untouched legacy and preserve a v2 recovery bundle.
+**Rollback** — Turn scheduled backups off; those already made stay.
 
 ## P15 · Prove functional parity
 

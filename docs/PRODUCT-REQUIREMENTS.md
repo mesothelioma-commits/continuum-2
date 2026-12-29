@@ -6,7 +6,7 @@
 
 A player can close a device in the middle of a scene, resume elsewhere and encounter the same people, possessions, knowledge, obligations and consequences. Two campaigns may inhabit one world without leaking a private cause into another story. A creator can author a new setting without editing engine code.
 
-**Product names** — Continuum 2.0 is the platform. Continuum Core is the reusable engine. Continuum Web is the flagship app. SillyTavern material is imported, not hosted ([ADR-0002](../decisions/ADR-0002-standalone-app.md)). These are working names. Confirm branding before publishing.
+**Product names** — Continuum 2.0 is the platform. Continuum Core is the reusable engine. Continuum Web is the flagship app. SillyTavern is not a host ([ADR-0002](../decisions/ADR-0002-standalone-app.md)), and old saves are not brought in ([ADR-0007](../decisions/ADR-0007-no-old-saves.md)). These are working names. Confirm branding before publishing.
 
 ## People and acceptance journeys
 

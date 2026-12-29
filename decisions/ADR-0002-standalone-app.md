@@ -1,6 +1,6 @@
 # ADR-0002 A standalone app; SillyTavern only through an optional read-only importer
 
-27 December 2026 · Owner decision · Accepted · Amends CLAUDE.md, acceptance/one-turn.md, ARCHITECTURE, API-SPECIFICATION, PRODUCT-REQUIREMENTS, MIGRATION-STRATEGY, TESTING-REQUIREMENTS, the roadmap and ledger tickets P02.3, P10.2, P13.1, P13.2, P13.5, P14.1, P14.3, P15.1, P15.3 and P16.5. Resolves DT-001.
+27 December 2026 · Owner decision · Accepted · Amends CLAUDE.md, acceptance/one-turn.md, ARCHITECTURE, API-SPECIFICATION, PRODUCT-REQUIREMENTS, MIGRATION-STRATEGY, TESTING-REQUIREMENTS, the roadmap and ledger tickets P02.3, P10.2, P13.1, P13.2, P13.5, P14.1, P14.3, P15.1, P15.3 and P16.5. Resolves DT-001. Decision 2 narrowed by [ADR-0007](ADR-0007-no-old-saves.md): old saves are not brought in.
 
 ## Problem and constraints
 
