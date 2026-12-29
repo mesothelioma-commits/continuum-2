@@ -96,6 +96,13 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
         };
         for (const ev of e.events) {
             const d = ev.data as Record<string, any>;
+            // A payment, and a post going up or being set to. What time brings (a bill, a post at its time, a payout nobody asked for, which the platform's memo calls so) came with time.
+            const timed = e.events.some(x => x.type === 'clock.advanced' || x.type === 'clock.set');
+            if (ev.type.startsWith('money.') && Array.isArray(d['ledger'])) for (const l of d['ledger'] as Array<{ at: string; account: string; cents: number; memo: string }>) sources.set(`money:${l.account}:${l.at}:${l.cents}:${l.memo}`, { ...src(), at: l.at, ...(ev.type === 'money.passed' || (timed && / payout$/.test(l.memo)) ? { line: null, time: true } : {}) });
+            if (ev.type === 'media.changed') {
+                for (const [id, p] of Object.entries((d['projects'] ?? {}) as Record<string, { release: { at: string } | null } | null>)) if (p?.release && !sources.has(`post:${id}`)) { const due = timed && !!dates.get(`dated:${id}`); sources.set(`post:${id}`, { ...src(due), at: p.release.at }); }
+                if (d['dated']) for (const [id, x] of Object.entries(d['dated'] as Record<string, { set: string }>)) if (dates.get(`dated:${id}`) !== x.set) { dates.set(`dated:${id}`, x.set); sources.set(`dated:${id}`, src()); }
+            }
             switch (ev.type) {
                 case 'clock.advanced': minute += d['minutes']; break;
                 case 'clock.set': minute = d['minute']; break;

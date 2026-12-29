@@ -82,6 +82,12 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .relations li > .row { margin: var(--space-2) 0; }
 .relations .terms { padding-left: var(--space-5); list-style: disc; } .relations .terms li { display: list-item; border: 0; padding: 2px 0; }
 
+/* The pages they run, and their bank */
+.figures, .pages .terms { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); } .pages dd { margin: 0; overflow-wrap: anywhere; } .figures dd { font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pages li { overflow-wrap: anywhere; } .pages li > p { margin: 0; } .pages li > .row { margin: var(--space-2) 0; } .pages .tabs { gap: var(--space-1); } .state.scheduled, .state.new, .state.offered, .state.countered, .state.accepted { color: var(--warning); } .state.failed, .state.lapsed { color: var(--error); } .state.delivered { color: var(--positive); }
+.post-form { display: grid; gap: var(--space-2); width: 100%; margin-top: var(--space-2); } .post-form .field > :is(input, select, textarea) { flex: 1; min-width: 0; max-width: none; } .post-form textarea { width: 100%; resize: vertical; } .preview { padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--raised); } .preview p { margin: 0; }
+.answered { padding-left: var(--space-3); border-left: 2px solid var(--line); } .balance { margin: 0; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
 /* The workspace */
 .app { display: flex; height: var(--app-h, 100dvh); overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .app *[inert] { user-select: none; }

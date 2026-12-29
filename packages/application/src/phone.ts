@@ -11,7 +11,7 @@ export function readPhone(ctx: Context, p: Ports, storyId: string): PhoneView | 
     const role = p.stories.role(storyId, ctx.accountId);
     if (!role) return null;
     const b = p.history.currentBranch(storyId), k = know(p, b.id, role);
-    return { head: headOf(b), you: k.you, phone: k.phone() };
+    return { head: headOf(b), you: k.you, phone: k.phone(), apps: k.apps() };
 }
 
 export type PhoneAct = { op: 'text'; to: string; text: string } | { op: 'call'; to: string } | { op: 'answer' | 'decline' | 'hangup' | 'seen'; to: string };

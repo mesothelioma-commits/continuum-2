@@ -37,6 +37,7 @@ import { queue } from './queue.ts';
 import { tier } from './tier.ts';
 import { encounter } from './encounter.ts';
 import { media } from './media/index.ts';
+import { media110 as newerMedia } from './media/v110.ts';
 import { clock200 } from './clock200.ts';
 import { schedule } from './schedule.ts';
 import { calendar } from './calendar.ts';
@@ -66,6 +67,7 @@ import { characterView, eyesOf, type SceneView, type WorldEntity, type WorldView
 import { inventory, knownPerson, knownThing, readTrail, thingHistory, type Change, type Entry, type HeldThing, type PersonKnown, type Source, type ThingKnown } from './known.ts';
 import { tiesOf, type TiesKnown } from './ties.ts';
 import { acquaintances, phoneNews, phoneOf, type PhoneKnown } from './contacts.ts';
+import { appsOf, bankOf, pagesNews, pagesOf, type BankKnown, type PagesKnown } from './pages.ts';
 import { askOf } from './prompt.ts';
 
 export { phone, awaiting110, text110, queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
@@ -99,7 +101,8 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110, text110, awaiting110, phone], base: BASE_BUNDLE, legacy: legacyEvents });
+const media110 = newerMedia(media);
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110, text110, awaiting110, phone, media110], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [
@@ -129,7 +132,7 @@ export function worldView(state: State): WorldView {
  */
 export function memberView(state: State, owner: boolean): { world: WorldView; scene: SceneView | null } {
     const r = askOf(CATALOG, state.bundle, state.world), you = r.has('scene') ? r.select<string | null>('scene', 'player') : null;
-    if (you) { const e = eyesOf(r, state.bundle, you), v = characterView(r, state.bundle, you, e); return { ...v, scene: { ...v.scene, phone: phoneNews(e) } }; }
+    if (you) { const e = eyesOf(r, state.bundle, you), v = characterView(r, state.bundle, you, e); return { ...v, scene: { ...v.scene, phone: phoneNews(e), waiting: pagesNews(e) } }; }
     const world = worldView(state);
     return { world: owner ? world : { minute: world.minute, entities: [], places: [] }, scene: null };
 }
@@ -152,6 +155,10 @@ export function knowing(state: State, owner: boolean, entries: Iterable<Entry>) 
         ties: (): TiesKnown | null => (hand ? tiesOf(hand, inventory(v, hand), id => knownThing(r, v, hand, id)?.lent ?? null) : null),
         /** Their phone; null when the story has none. */
         phone: (): PhoneKnown | null => (hand ? phoneOf(hand) : null),
+        /** What else is on it: the pages they run, and their money. */
+        apps: () => (hand ? appsOf(hand) : { pages: [], bank: false }),
+        pages: (): PagesKnown | null => (hand ? pagesOf(hand) : null),
+        bank: (): BankKnown | null => (hand ? bankOf(hand) : null),
     };
 }
 export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';

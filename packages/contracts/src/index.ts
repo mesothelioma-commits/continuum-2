@@ -87,6 +87,8 @@ export const SceneView = z.object({
     people: z.array(Named.extend({ posture: z.string().nullable(), activity: z.string().nullable(), looks: z.string().nullable() })),
     /** What waits on their phone; null when the story has none. */
     phone: z.object({ unread: z.number().int(), ringing: z.string().nullable() }).nullable().default(null),
+    /** Requests and sponsors waiting for an answer on the pages the character runs. */
+    waiting: z.number().int().default(0),
 });
 export type SceneView = z.infer<typeof SceneView>;
 /** One thing by its id (U04), as the player's character may know it. The page shows and offers what is here and nothing else. */
@@ -142,8 +144,54 @@ export const PhoneView = z.object({
         calls: z.array(z.object({ id: z.string(), who: Contact, mine: z.boolean(), at: z.string(), status: z.enum(['ringing', 'connected', 'missed', 'declined', 'ended']), answered: z.string().nullable(), over: z.string().nullable(), minutes: z.number().nullable(), dropped: z.boolean(), source: Source.nullable() })),
         people: z.array(Contact),
     }).nullable(),
+    /** What else is on it: the pages they run (GET …/pages), and whether they have an account. */
+    apps: z.object({ pages: z.array(Named.extend({ waiting: z.number().int() })), bank: z.boolean() }),
 });
 export type PhoneView = z.infer<typeof PhoneView>;
+const Access = z.enum(['ppv', 'subscribers', 'free']), Cents = z.number().int();
+/** A comment or a private message on a page. `mine`: the page wrote first. */
+export const FanLine = z.object({
+    id: z.string(), user: z.string(), text: z.string(), at: z.string(), unread: z.boolean(), mine: z.boolean(), badge: z.string().nullable(), tipCents: Cents.nullable(), post: z.string().nullable(),
+    reply: z.object({ text: z.string(), by: z.string().nullable(), at: z.string().nullable() }).nullable(), pinned: z.boolean(),
+});
+export type FanLine = z.infer<typeof FanLine>;
+/** A paid request. `cents` is all of it; `can`: it waits for the character's answer. */
+export const AskKnown = z.object({
+    id: z.string(), user: z.string(), kind: z.string(), text: z.string(), at: z.string(), status: z.enum(['new', 'offered', 'countered', 'accepted', 'declined', 'refused', 'expired', 'missed', 'cancelled', 'delivered']), offered: z.boolean(), booked: z.boolean(),
+    cents: Cents, perMinuteCents: Cents.nullable(), minutes: z.number().nullable(), counterCents: Cents.nullable(), due: z.string().nullable(), paidCents: Cents.nullable(), unread: z.boolean(), can: z.boolean(),
+});
+export type AskKnown = z.infer<typeof AskKnown>;
+export const SponsorKnown = z.object({
+    id: z.string(), name: z.string(), person: z.string().nullable(), about: z.string(), pay: z.enum(['cash', 'credit']), cents: Cents, place: z.string().nullable(), leftCents: Cents.nullable(), deliver: z.string(), who: z.string(), at: z.string(),
+    status: z.enum(['offered', 'accepted', 'declined', 'expired', 'lapsed', 'done']), respondBy: z.string(), due: z.string().nullable(), days: z.number(), countered: z.boolean(), post: z.string().nullable(), can: z.boolean(),
+});
+export type SponsorKnown = z.infer<typeof SponsorKnown>;
+/** A page the character runs in the story. Its money is told apart: expected (nothing earned yet), held, ready to cash out, paid out. */
+export const PageKnown = z.object({
+    id: z.string(), name: z.string(), handle: z.string(), kind: z.string().nullable(), open: z.boolean(), followers: z.number().nullable(), subscribers: z.number().nullable(), views: z.number().nullable(), priceCents: Cents, subPriceCents: z.number().nullable(), feePct: z.number(),
+    posts: z.array(z.object({ id: z.string(), title: z.string(), kind: z.string(), access: Access, priceCents: Cents, at: z.string(), views: z.number(), sold: z.number(), grossCents: Cents, comments: z.number(), source: Source.nullable() })),
+    dated: z.array(z.object({ id: z.string(), title: z.string(), at: z.string(), access: Access, priceCents: Cents, failed: z.string().nullable(), source: Source.nullable() })),
+    banked: z.array(Named), plan: z.object({ perWeek: z.number(), days: z.array(z.string()), time: z.string() }).nullable(),
+    comments: z.array(FanLine), messages: z.array(FanLine), asks: z.array(AskKnown), sponsors: z.array(SponsorKnown), unread: z.object({ comments: z.number().int(), messages: z.number().int() }), waiting: z.number().int(),
+    money: z.object({
+        account: z.string().nullable(), minPayoutCents: Cents, settleHour: z.number().nullable(), holdHours: z.number(), expectedCents: Cents,
+        held: z.array(z.object({ id: z.string(), what: z.string(), count: z.number(), at: z.string(), grossCents: Cents, feeCents: Cents, netCents: Cents, clears: z.string() })), heldCents: Cents, availableCents: Cents, can: z.boolean(), why: z.string(),
+        payouts: z.array(z.object({ at: z.string(), cents: Cents, sales: z.number() })), grossCents: Cents, paidCents: Cents,
+    }),
+});
+export type PageKnown = z.infer<typeof PageKnown>;
+/** Something made and not posted. */
+export const DraftKnown = z.object({ id: z.string(), title: z.string(), kind: z.string(), stage: z.string(), with: z.array(Named), agreement: z.object({ name: z.string(), status: z.string() }).nullable(), file: z.string().nullable(), can: z.boolean(), why: z.string() });
+export type DraftKnown = z.infer<typeof DraftKnown>;
+/** GET …/pages: the pages the character runs and their bank, all of it the story's. `canSet`: a post can be set for a time. */
+export const PagesView = z.object({
+    head: z.lazy(() => Head), you: Named.nullable(), pages: z.array(PageKnown), drafts: z.array(DraftKnown), canSet: z.boolean(),
+    bank: z.object({
+        accounts: z.array(Named.extend({ cents: Cents, lines: z.array(z.object({ at: z.string(), cents: Cents, memo: z.string(), source: Source.nullable() })) })),
+        owed: z.array(Named.extend({ cents: Cents, due: z.string().nullable() })), bills: z.array(Named.extend({ cents: Cents, next: z.string().nullable(), auto: z.boolean() })),
+    }).nullable(),
+});
+export type PagesView = z.infer<typeof PagesView>;
 const SourceOf = Source.nullable(), Reply = z.enum(['pending', 'yes', 'no', 'maybe', 'withdrawn']);
 /** Something agreed, or to be agreed, that the character is part of. `revised`: the terms changed and someone has yet to answer; `recheck`: a yes has to be asked again. */
 export const DealKnown = z.object({
@@ -214,6 +262,15 @@ export const WorldCommand = z.discriminatedUnion('op', [
     z.object({ ...change, op: z.literal('withdraw'), deal: z.string().max(100) }),
     z.object({ ...change, op: z.literal('reply'), ask: z.string().max(100), say: z.enum(['yes', 'no', 'later']), at: z.string().max(40).nullable().default(null) }),
     z.object({ ...change, op: z.literal('revoke'), goAhead: z.string().max(100) }),
+    /** On a page they run (GET …/pages). `at` null: now; else a time of the story. */
+    z.object({ ...change, op: z.literal('post'), project: z.string().max(100), page: z.string().max(100), access: Access, priceCents: Cents.min(0).max(10_000_000).nullable().default(null), title: z.string().trim().max(120).nullable().default(null), at: z.string().max(40).nullable().default(null) }),
+    z.object({ ...change, op: z.literal('unpost'), project: z.string().max(100) }),
+    z.object({ ...change, op: z.literal('cashOut'), page: z.string().max(100) }),
+    z.object({ ...change, op: z.literal('pageSeen'), page: z.string().max(100), what: z.enum(['comments', 'inbox']) }),
+    z.object({ ...change, op: z.literal('answerFan'), page: z.string().max(100), item: z.string().max(100), text: z.string().trim().min(1).max(300) }),
+    /** `cents`: all of it, for a counter. */
+    z.object({ ...change, op: z.literal('request'), page: z.string().max(100), request: z.string().max(100), say: z.enum(['accept', 'decline', 'counter']), cents: Cents.min(1).max(10_000_000).nullable().default(null) }),
+    z.object({ ...change, op: z.literal('sponsor'), page: z.string().max(100), deal: z.string().max(100), say: z.enum(['accept', 'decline', 'counter']), cents: Cents.min(1).max(10_000_000).nullable().default(null) }),
 ]);
 export type WorldCommand = z.infer<typeof WorldCommand>;
 export const EditLine = z.object({ ...change, text: z.string().trim().min(1).max(20_000) });

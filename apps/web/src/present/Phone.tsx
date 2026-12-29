@@ -8,6 +8,7 @@ import { Icon } from '../shell/icons.tsx';
 import type { Prefs } from '../shell/prefs.ts';
 import { touch } from '../story/Composer.tsx';
 import { useLoaded } from './loaded.ts';
+import { BANK, Pages, pageKey } from './Pages.tsx';
 import { From, whenOf } from './Source.tsx';
 
 type On = NonNullable<PhoneView['phone']>;
@@ -38,7 +39,11 @@ export function Phone({ s, client, account, to, fromPhone, notice, news, quiet, 
     if (got === 'failed' || got === 'gone') return <p>The phone could not be loaded. <button type="button" onClick={client.reload}>Try again</button></p>;
     if (!got) return <p className="muted">One moment</p>;
     const f = got.phone;
-    if (!f || !got.you) return <div className="here"><p className="muted">{got.you ? 'There is no phone in this story. Messages come with the module “text”, calls with “phone”.' : 'The story has not said who you play.'}</p>{got.you && <button type="button" onClick={modules}>Modules</button>}</div>;
+    if (got.you && to !== null && (to === BANK || to.startsWith('@page:'))) return <Pages key={to} s={s} client={client} account={account} to={to} notice={notice} back={back} source={source} />;
+    const apps = got.apps, rest = (apps.pages.length > 0 || apps.bank) && <div className="row" role="group" aria-label="Also on it">
+        {apps.pages.map(p => <button key={p.id} type="button" data-thing={pageKey(p.id)} onClick={() => open(pageKey(p.id))}>{p.name}{p.waiting > 0 && <span className="news">{p.waiting}<span className="sr-only"> waiting for your answer</span></span>}</button>)}
+        {apps.bank && <button type="button" data-thing={BANK} onClick={() => open(BANK)}>Bank</button>}</div>;
+    if (!f || !got.you) return <div className="here">{got.you && rest}<p className="muted">{got.you ? 'There is no phone in this story. Messages come with the module “text”, calls with “phone”.' : 'The story has not said who you play.'}</p>{got.you && <button type="button" onClick={modules}>Modules</button>}</div>;
 
     const may = s.story!.role !== 'viewer', blocked = !may || s.status !== 'live' || !!s.pending || !!s.sent, live = f.calls.find(c => c.status === 'connected') ?? f.calls.find(c => c.status === 'ringing');
     const now = live && <Now c={live} blocked={blocked} may={may} client={client} ask={ask} />;
@@ -51,7 +56,7 @@ export function Phone({ s, client, account, to, fromPhone, notice, news, quiet, 
     const others = f.people.filter(p => !f.threads.some(t => t.who.key === p.key));
     return (
         <div className="here things phone">
-            {state}{now}
+            {state}{now}{rest}
             <div className="row" role="group" aria-label="What to show">{VIEWS.map(v => <button key={v} type="button" aria-pressed={view === v} onClick={() => choose(v)}>{NAME[v]}</button>)}</div>
             {view === 'messages' && <>
                 {!f.threads.length && <p className="muted">No messages yet.</p>}
@@ -70,7 +75,7 @@ export function Phone({ s, client, account, to, fromPhone, notice, news, quiet, 
             <details><summary>Marks for news</summary>
                 <p className="muted small">For this device. Whatever is off here, messages and calls stay on this page, and warnings about your own text always show.</p>
                 <label className="check"><input type="checkbox" checked={news.all} onChange={e => quiet({ ...news, all: e.target.checked })} /> Mark news from the phone</label>
-                {(['messages', 'calls'] as const).map(k => <label key={k} className="check"><input type="checkbox" disabled={!news.all} checked={news[k]} onChange={e => quiet({ ...news, [k]: e.target.checked })} /> {NAME[k]}</label>)}
+                {([...(['messages', 'calls'] as const), ...(apps.pages.length ? ['pages' as const] : [])]).map(k => <label key={k} className="check"><input type="checkbox" disabled={!news.all} checked={news[k]} onChange={e => quiet({ ...news, [k]: e.target.checked })} /> {k === 'pages' ? 'Requests and sponsors on your pages' : NAME[k]}</label>)}
             </details>
         </div>
     );

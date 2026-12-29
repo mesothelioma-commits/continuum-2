@@ -76,8 +76,8 @@ export const text: ModuleDef<State> = {
 };
 
 /**
- * Text 1.1.0 (P10.2-3): a person may write the same words again ("OK"); only the story and its engine, which may read
- * one text twice, are still refused it. A member writes and reads only as their own character, and with the phone module
+ * Text 1.1.0 (P10.2-3): a person may write the same words again ("OK"). The story, which may read one text twice, is
+ * still refused it; the engine only for the same moment (a sponsor may well say the same thing twice, months apart). A member writes and reads only as their own character, and with the phone module
  * nobody sends from a phone that is off or has no reception.
  */
 const mine = (c: Ctx, p: Party, field: string) => {
@@ -98,7 +98,7 @@ export const text110: ModuleDef<State> = {
                 if (!body) return no('payload.text', 'a text needs text', 'invalid');
                 let at = now;
                 if (p.at !== undefined) { const x = stamp(p.at); if (!x) return no('payload.at', 'at must be a time like 2026-10-05T09:15', 'invalid'); at = x; }
-                if ((c.role === 'model' || c.role === 'system') && c.state.texts.some(x => sameParty(c.read, x.from, f.party) && sameParty(c.read, x.to, t.party) && x.text === body)) return no('payload.text', 'that text is already recorded');
+                if ((c.role === 'model' || c.role === 'system') && c.state.texts.some(x => (c.role === 'model' || diffMinutes(x.at, at) === 0) && sameParty(c.read, x.from, f.party) && sameParty(c.read, x.to, t.party) && x.text === body)) return no('payload.text', 'that text is already recorded');
                 if (c.read.has('phone') && 'actor' in f.party && diffMinutes(now, at) === 0) {
                     const s = c.read.select<{ dark: string[]; off: string[] }>('phone', 'state'), where = c.read.has('place') ? c.read.select<string | null>('place', 'placeOf', f.party.actor) : null;
                     if (s.off.includes(f.party.actor) || (where && c.read.select<string[]>('place', 'up', where).some(x => s.dark.includes(x)))) return no('payload.from', 'their phone is off or has no reception');

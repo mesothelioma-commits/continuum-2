@@ -135,8 +135,8 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const page = (to: string) => <Thing key={thing} s={s} client={client} id={thing!} blocked={blocked} back={() => history.back()} to={to} notice={over} source={showLine} inspect={choose} ask={ask} />;
     const go = (id: PanelId) => (panel === id ? close() : open(id));
     // The character's phone marks the app only as far as the player lets it; what is on the phone is there either way.
-    const phone = s.scene?.phone, ringing = prefs.news.all && prefs.news.calls ? phone?.ringing ?? null : null, unread = prefs.news.all && prefs.news.messages ? phone?.unread ?? 0 : 0;
-    const news = (id: PanelId) => (id === 'phone' || (id === 'more' && !prefs.pins.includes('phone'))) && (unread > 0 || ringing) && <span className="news">{unread || '!'}<span className="sr-only">{[unread > 0 && `${unread} unread`, ringing && `${ringing} is calling`].filter(Boolean).join(', ')}</span></span>;
+    const phone = s.scene?.phone, ringing = prefs.news.all && prefs.news.calls ? phone?.ringing ?? null : null, unread = prefs.news.all && prefs.news.messages ? phone?.unread ?? 0 : 0, waiting = prefs.news.all && prefs.news.pages ? s.scene?.waiting ?? 0 : 0;
+    const news = (id: PanelId) => (id === 'phone' || (id === 'more' && !prefs.pins.includes('phone'))) && (unread + waiting > 0 || ringing) && <span className="news">{unread + waiting || '!'}<span className="sr-only">{[unread > 0 && `${unread} unread`, waiting > 0 && `${waiting} waiting on your pages`, ringing && `${ringing} is calling`].filter(Boolean).join(', ')}</span></span>;
     const link = (id: PanelId, icon: ReactNode) => <button key={id} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span>{news(id)}</button>;
     const status = s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : '';
 

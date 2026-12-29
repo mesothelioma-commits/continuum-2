@@ -71,4 +71,4 @@ A life of the city that nobody dated begins six weeks before the time the clock 
 
 **Many residents at once.** `resident.many` (owner or engine) brings up to 20,000 people in one operation, each as `resident.add` would. Costs are in docs/PERFORMANCE-REQUIREMENTS.md.
 
-Not built: the least a fan page needs during a skip when its autopilot is off (accept, deliver, pay, film) comes with its screen (P10.2).
+Not built: the least a fan page needs during a skip when its autopilot is off (accept, deliver, pay, film) comes with the screen for skipping ahead (P10.2-4). Since P10.2-3 a post can be set for a time (media 1.1.0) and goes up at that time inside a skip.

@@ -8,7 +8,7 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { AnotherReply, SwitchBranch, UpdateBranch, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readPerson, readPhone, readTies, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readPerson, readPhone, readTies, readPages, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -243,6 +243,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
         return (Id.safeParse(req.params.id).success ? readTies(ctx, p, req.params.id) : null) ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.get<{ Params: { id: string } }>('/api/v2/stories/:id/pages', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        return (Id.safeParse(req.params.id).success ? readPages(ctx, p, req.params.id) : null) ?? fail(reply, 'not-found', NOT_FOUND);
     });
     app.get<{ Params: { id: string; thing: string } }>('/api/v2/stories/:id/things/:thing', async (req, reply) => {
         const ctx = contextFor(req, reply);
