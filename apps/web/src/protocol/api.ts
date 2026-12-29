@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { CorrectionChoices, CorrectionPreview, ReviewPreview, type Correction, AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -49,6 +49,11 @@ export const importStory = (file: File, key: string) => call('POST', '/stories/i
 export const listBackups = () => call('GET', '/admin/backups', BackupList);
 export const makeBackup = () => call('POST', '/admin/backups', Backup);
 const Reviews = z.object({ reviews: z.array(ReviewItem) });
+/** What a decision would change now, and what a correction would: in words. */
+export const previewReview = (storyId: string, id: string, expectedHead: string) => call('POST', `/stories/${storyId}/reviews/${id}/preview`, ReviewPreview, { expectedHead });
+export const previewCorrection = (storyId: string, x: Correction) => call('POST', `/stories/${storyId}/corrections/preview`, CorrectionPreview, x);
+export const readChoices = (storyId: string, thing: string) => call('GET', `/stories/${storyId}/corrections/things/${encodeURIComponent(thing)}`, CorrectionChoices);
+export const readAgain = (storyId: string, line: string) => call('POST', `/stories/${storyId}/lines/${line}/track`, null);
 /** One thing as the player's character may know it; a 404 when they cannot. */
 export const readThing = (storyId: string, id: string) => call('GET', `/stories/${storyId}/things/${encodeURIComponent(id)}`, ThingView);
 /** Everything they can tell about, and someone as they know them. */

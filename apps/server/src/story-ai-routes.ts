@@ -77,7 +77,7 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         switch (r.kind) {
             case 'not-found': return fail(reply, 'not-found', NONE);
             case 'refused': return k.refuse(reply, r.reason, r.problems);
-            case 'preview': { const out: Pick<PreviewReceipt, 'head' | 'events' | 'affected'> = { head: headText(r.head, r.branchId), events: r.events, affected: r.affected }; return out; }
+            case 'preview': { const out: Pick<PreviewReceipt, 'head' | 'events' | 'affected' | 'words'> = { head: headText(r.head, r.branchId), words: r.words, events: r.events, affected: r.affected }; return out; }
             default: return k.answer(reply, r);
         }
     });

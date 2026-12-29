@@ -68,7 +68,7 @@ import { consent, consent110 } from './consent.ts';
 import { willingness } from './willing.ts';
 import { op } from './shared.ts';
 import { characterView, eyesOf, type SceneView, type WorldEntity, type WorldView } from './pov.ts';
-import { inventory, knownPerson, knownThing, readTrail, since, thingHistory, type Change, type Entry, type HeldThing, type PersonKnown, type Source, type ThingKnown } from './known.ts';
+import { inventory, knownPerson, knownThing, readTrail, since, spotsFor, thingHistory, type Change, type Entry, type HeldThing, type PersonKnown, type Source, type Spot, type ThingKnown } from './known.ts';
 import { tiesOf, type TiesKnown } from './ties.ts';
 import { acquaintances, phoneNews, phoneOf, type PhoneKnown } from './contacts.ts';
 import { appsOf, bankOf, pagesNews, pagesOf, type BankKnown, type PagesKnown } from './pages.ts';
@@ -153,6 +153,12 @@ export function knowing(state: State, owner: boolean, entries: Iterable<Entry>) 
     const trail = readTrail(r, state.bundle, you, entries), hand = eyes && { e: eyes, trail };
     return {
         you: v.scene?.you ?? null,
+        scene: v.scene,
+        /** Ids to ask about; most of them will answer null. */
+        items: r.has('item') ? r.select<Array<{ id: string }>>('item', 'all').map(i => i.id) : [],
+        people: r.has('actor') ? r.select<Array<{ id: string }>>('actor', 'all').map(a => a.id) : [],
+        /** Where a thing can be said to be: with someone they know, in a place they know of, in something they see. */
+        spots: (id: string): Spot[] => spotsFor(r, v, hand, id, hand ? [...acquaintances(hand).values()] : [], hand && since(state.bundle, 'place', 1, 2) ? mapOf(hand).places : []),
         /** The story's date and time, when it has said one. */
         at: v.scene?.at ?? null,
         /** One thing; null when they cannot know of it. */

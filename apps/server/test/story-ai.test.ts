@@ -68,6 +68,7 @@ test('P08.3 a story\'s AI does not exist for anyone else, and settings are check
     const tries: Array<['GET' | 'PUT' | 'POST', string, object?]> = [
         ['GET', '/ai'], ['PUT', '/ai', {}], ['GET', '/reviews'], ['GET', '/quality'], ['GET', '/work'], ['GET', `/traces/${some}`], ['POST', '/stop'], ['POST', `/turns/${some}/keep`, c], ['POST', `/lines/${some}/track`],
         ['POST', `/reviews/${some}/apply`, c], ['POST', `/reviews/${some}/dismiss`, c], ['POST', `/reviews/${some}/preview`, { expectedHead: c.expectedHead }],
+        ['GET', `/corrections/things/${some}`], ['POST', '/corrections/preview', { expectedHead: c.expectedHead, of: { kind: 'thing', id: some, set: { name: 'cup' } } }],
     ];
     for (const [m, u, b] of tries) assert.equal((await w.blair(m, `${w.story}${u}`, b)).status, 404, `${m} ${u}`);
     const now = (await w.alex('GET', `${w.story}/ai`)).body.settings;

@@ -8,6 +8,8 @@ import { readKey } from './scene.ts';
 import { stateAt } from './state.ts';
 import { readTurns, refresh } from './tracking.ts';
 import type { WorkPayload } from './turns.ts';
+import { wordsFor } from './wording.ts';
+import type { ChangeWords } from '@cn2/contracts';
 
 /** Which items still stand on a branch: the reply each came from is there, in the same words. */
 function standing(p: Ports, branchId: string): (r: ReviewRecord) => boolean {
@@ -34,7 +36,7 @@ function toApply(p: Ports, storyId: string, id: string, branchId: string, role: 
     if (!standing(p, branchId)(r)) return { refused: 'That reply has changed since. There is nothing left to decide here.' };
     return r.finding.ops.length ? r : { refused: 'There is nothing to apply. Edit the reply, or dismiss this.' };
 }
-export type ReviewPreview = Extract<ChangeResult, { kind: 'not-found' | 'refused' | 'stale' | 'busy' }> | { kind: 'preview'; head: number; branchId: string; events: ModuleEvent[]; affected: string[] };
+export type ReviewPreview = Extract<ChangeResult, { kind: 'not-found' | 'refused' | 'stale' | 'busy' }> | { kind: 'preview'; head: number; branchId: string; events: ModuleEvent[]; affected: string[]; words: ChangeWords };
 /** What applying it would do now. Nothing is written; applying plans it again at the same head, so it does the same. */
 export function previewReview(ctx: Context, p: Ports, storyId: string, id: string, expectedHead: string): ReviewPreview {
     const role = p.stories.role(storyId, ctx.accountId);
@@ -45,7 +47,7 @@ export function previewReview(ctx: Context, p: Ports, storyId: string, id: strin
     if (!fresh) return staleOf(b);
     const out = planAtHead(p, b.id, r.finding.ops, role);
     if (!out.ok) { const bad = refusedBy(out.errors); return { kind: 'refused', reason: bad.refused, problems: bad.problems }; }
-    return { kind: 'preview', head: b.head, branchId: b.id, events: [...out.events], affected: [...out.affected] };
+    return { kind: 'preview', head: b.head, branchId: b.id, events: [...out.events], affected: [...out.affected], words: wordsFor(p, b.id, role, out) };
 }
 
 export function applyReview(ctx: Context, p: Ports, storyId: string, id: string, c: { commandId: string; expectedHead: string }, publish: Publish): ChangeResult {

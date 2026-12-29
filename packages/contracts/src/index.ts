@@ -152,6 +152,8 @@ export type ThingList = z.infer<typeof ThingList>;
 export const PersonFact = z.object({
     id: z.string(), part: z.enum(['overview', 'body', 'abilities']), group: z.string(), name: z.string(), text: z.string(), how: z.string().nullable(),
     since: z.string().nullable(), used: z.string().nullable(), private: z.boolean(), source: Source.nullable(),
+    /** How the owner can put it right from here: with other words (or none), only by taking it out, or not. */
+    fix: z.enum(['words', 'removal']).nullable().default(null),
 });
 export type PersonFact = z.infer<typeof PersonFact>;
 export const PersonView = Named.extend({ head: z.lazy(() => Head), self: z.boolean(), /** In sight now; if not, when they were last together (null: not known). */ here: z.boolean().default(true), met: z.string().nullable().default(null), facts: z.array(PersonFact), wearing: z.array(Named.extend({ covered: z.boolean() })), changes: z.array(Change) });
@@ -433,7 +435,30 @@ export const RunCommand = z.object({ ...change, ops: z.array(z.unknown()).max(50
 export const PreviewCommand = z.object({ expectedHead: Head, ops: z.array(z.unknown()).max(50) });
 export const ApplyPreview = z.object({ commandId: Id, token: Id });
 export const Problem = z.object({ code: z.string(), index: z.number().int(), field: z.string().optional(), message: z.string(), candidates: z.array(z.object({ id: z.string(), name: z.string() })).optional() });
-export const PreviewReceipt = z.object({ token: Id, head: Head, events: z.array(z.object({ type: z.string(), data: z.unknown() })), affected: z.array(z.string()), expiresAt: z.iso.datetime() });
+/** One thing the character could tell the difference of. `what` is empty for a whole record that comes (`was` is null) or goes (`then` is null). `time`: both are story times. */
+export const ChangeRow = z.object({ kind: z.enum(['time', 'place', 'person', 'thing', 'plan', 'mind', 'money']), name: z.string(), what: z.string(), was: z.string().nullable(), then: z.string().nullable(), time: z.boolean() });
+export type ChangeRow = z.infer<typeof ChangeRow>;
+/** A change in words (P10.3-1). `more`: it also changes something they could not tell; what is not said. */
+export const ChangeWords = z.object({ rows: z.array(ChangeRow), more: z.boolean() });
+export type ChangeWords = z.infer<typeof ChangeWords>;
+/** What the owner says is so, about a thing or about one fact on someone's page (its id and name there; no words: take it out). */
+export const Correction = z.strictObject({ expectedHead: Head, of: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('thing'), id: z.string().min(1).max(120), set: z.strictObject({
+        where: Step.pick({ how: true, id: true }).optional(), owner: z.string().max(120).nullable().optional(), name: z.string().trim().min(1).max(120).optional(), detail: z.string().trim().max(2000).optional(), condition: z.string().trim().max(200).optional(),
+        count: z.number().min(0).max(1_000_000).optional(), gone: z.literal(true).optional(),
+    }) }),
+    z.strictObject({ kind: z.literal('person'), id: z.string().min(1).max(120), fact: z.string().min(1).max(400), name: z.string().max(400), text: z.string().trim().max(1500) }),
+]) });
+export type Correction = z.infer<typeof Correction>;
+export const CorrectionPreview = z.object({ token: Id, head: Head, words: ChangeWords, expiresAt: z.iso.datetime() });
+export type CorrectionPreview = z.infer<typeof CorrectionPreview>;
+/** Where a thing can be said to be, and whose. `can`: the rest of it can be put right; `remove`: it can be taken out of the story. */
+export const CorrectionChoices = z.object({ head: Head, where: z.array(Step), owners: z.array(Named), can: z.boolean(), remove: z.boolean() });
+export type CorrectionChoices = z.infer<typeof CorrectionChoices>;
+/** What a decision would change now. */
+export const ReviewPreview = z.object({ head: Head, words: ChangeWords });
+export type ReviewPreview = z.infer<typeof ReviewPreview>;
+export const PreviewReceipt = z.object({ words: ChangeWords, token: Id, head: Head, events: z.array(z.object({ type: z.string(), data: z.unknown() })), affected: z.array(z.string()), expiresAt: z.iso.datetime() });
 export type PreviewReceipt = z.infer<typeof PreviewReceipt>;
 export const ChangeModules = z.object({ ...change, action: z.enum(['install', 'update', 'disable', 'rollback']), modules: z.array(z.object({ id: z.string().min(1).max(40), version: z.string().max(20).optional() })).max(20).default([]) });
 export type ChangeModules = z.infer<typeof ChangeModules>;

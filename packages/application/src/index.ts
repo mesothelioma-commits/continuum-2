@@ -17,6 +17,8 @@ export * from './branches.ts';
 import { alternates, lastChange } from './branches.ts';
 export { readPerson, readThing, readThings } from './things.ts';
 import { actOnThing } from './things.ts';
+export { previewCorrection, readChoices } from './corrections.ts';
+export { previewCommand, PREVIEW_MINUTES, type PreviewResult } from './preview.ts';
 export { readPhone } from './phone.ts';
 export { readTies } from './ties.ts';
 export { readPages } from './pages.ts';
@@ -180,34 +182,6 @@ export function runCommand(ctx: Context, p: Ports, storyId: string, c: { command
             return r.ok ? { body: { type: 'module', ops: [...r.ops], events: [...r.events] } } : refusedBy(r.errors);
         },
     }, publish);
-}
-
-export const PREVIEW_MINUTES = 10;
-export type PreviewResult =
-    | { kind: 'not-found' } | { kind: 'refused'; reason: string; problems?: WireProblem[] } | { kind: 'busy' } | { kind: 'stale'; head: number; branchId: string }
-    | { kind: 'preview'; token: string; head: number; branchId: string; events: Array<{ type: string; data: unknown }>; affected: string[]; expiresAt: string };
-
-/**
- * Plan without committing: the same pipeline as runCommand, on a disposable copy. The plan is kept under a single-use
- * token for this account and head; applying it commits exactly this plan or asks for a new preview. A refused or
- * stale preview stores nothing.
- */
-export function previewCommand(ctx: Context, p: Ports, storyId: string, c: { expectedHead: string; ops: unknown }): PreviewResult {
-    const role = p.stories.role(storyId, ctx.accountId);
-    if (!role) return { kind: 'not-found' };
-    if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot change the story.' };
-    if (p.turns.running(storyId)) return { kind: 'busy' };
-    const { current: b, fresh } = bind(p, storyId, c.expectedHead);
-    if (!fresh) return staleOf(b);
-    const r = planAtHead(p, b.id, c.ops, role);
-    if (!r.ok) { const x = refusedBy(r.errors); return { kind: 'refused', reason: x.refused, problems: x.problems }; }
-    const body: EventBody = { type: 'module', ops: [...r.ops], events: [...r.events] };
-    try { validate(CATALOG, p.history.events(b.id), body); }
-    catch (e) { if (e instanceof InvalidEvent) return { kind: 'refused', reason: e.message }; throw e; }
-    const token = p.ids.next();
-    const expiresAt = new Date(ctx.now.getTime() + PREVIEW_MINUTES * 60_000).toISOString();
-    p.history.savePreview({ token, storyId, branchId: b.id, principal: ctx.accountId, head: b.head, body, createdAt: ctx.now.toISOString(), expiresAt, consumedAt: null });
-    return { kind: 'preview', token, head: b.head, branchId: b.id, events: r.events.map(e => ({ type: e.type, data: e.data })), affected: [...r.affected], expiresAt };
 }
 
 /** Commit a stored preview, once, only while the branch is still at the head it was planned against. */

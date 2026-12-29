@@ -467,6 +467,10 @@ export function createStoryClient(storyId: string, accountId: string) {
             try { await quiet; } finally { quiet = null; }
         },
         takeOut(line: string) { return change(`/lines/${line}/delete`, {}); },
+        /** Carry out a preview: once, and only on the story it was shown for. */
+        apply(token: string) { return change('/commands/apply', { token }); },
+        /** Decide on something that waits. What is applied is what was shown, so `head` is the story it was shown for. */
+        decide(id: string, how: 'apply' | 'dismiss', head?: string) { return change(`/reviews/${id}/${how}`, {}, head === undefined ? {} : { head }); },
         /** Undo the last thing done by hand, or do it again. */
         async undo() { if (state.undo) await change('/undo', { seq: state.undo.seq }); },
         /** New words for a line that are not saved yet, kept on this device like the box is. */

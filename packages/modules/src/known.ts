@@ -386,6 +386,25 @@ function actsOn(e: Eyes | null, { scene, world }: View, i: Item, where: Step[]):
     return out;
 }
 
+export type Spot = Step;
+/** Where a thing can be said to be by hand (P10.3-1). Only what they know of; whether it fits there is the engine's to say. */
+export function spotsFor(r: R, v: View, h: Hand | null, id: string, known: ReadonlyArray<{ id: string | null; name: string }>, places: readonly Named[]): Spot[] {
+    const all = h?.e.all ?? (r.has('item') ? r.select<Item[]>('item', 'all') : []), byId = new Map(all.map(i => [i.id, i])), out = new Map<string, Spot>(), you = h?.e.self ?? null;
+    const put = (how: How, n: Named) => { const k = `${how} ${n.id}`; if (!out.has(k)) out.set(k, { id: n.id, name: n.name, how }); };
+    const inside = (x: Item) => { const seen = new Set<string>(); for (let i: Item | undefined = x; i && !seen.has(i.id); i = i.holder && inThing(i.holder) ? byId.get(i.holder.id) : undefined) { if (i.id === id) return true; seen.add(i.id); } return false; };
+    if (you) { put('carried', you); put('worn', you); }
+    for (const p of [...v.scene?.people ?? [], ...v.world.entities.filter(e => e.kind === 'actor'), ...known.filter((k): k is Named => k.id !== null)]) put('carried', p);
+    if (v.scene?.place) put('place', v.scene.place);
+    for (const p of [...v.world.places, ...places]) put('place', p);
+    for (const x of v.world.entities) {
+        const box = x.kind === 'item' ? byId.get(x.id) : undefined; if (!box || inside(box)) continue;
+        const holds = (how: How) => v.world.entities.some(o => o.kind === 'item' && o.holder === box.id && howOf(byId.get(o.id)?.holder?.kind ?? '') === how);
+        if (box.open !== undefined || box.capacity !== undefined || BOX.test(`${box.name} ${box.sort}`) || holds('in')) put('in', x);
+        if (holds('on') || /\b(table|desk|counter|shelf|shelves|bench|chair|sofa|couch|bed|tray|rack)\b/i.test(`${box.name} ${box.sort}`)) put('on', x);
+    }
+    return [...out.values()];
+}
+
 /** Everything they can tell about: on them, in sight, and theirs elsewhere. Worn things from the skin out. */
 export function inventory(v: View, h: Hand): HeldThing[] {
     const { e } = h, out: Array<HeldThing & { d: number }> = [];

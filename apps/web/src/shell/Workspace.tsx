@@ -17,7 +17,7 @@ import { Phone } from '../present/Phone.tsx';
 import { ModulesPanel, StoryTime, WorldPanel } from '../story/tools.tsx';
 import { Branches } from '../story/Branches.tsx';
 import { LineOptions } from '../story/LineOptions.tsx';
-import { Waiting } from '../story/Waiting.tsx';
+import { Reviews } from '../story/Reviews.tsx';
 import { Icon } from './icons.tsx';
 import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
 import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
@@ -224,7 +224,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                 {panel === 'scene' && s.scene && thing && page('the scene')}
                                 {panel === 'inventory' && s.scene && thing && page(before === 'character' ? 'Character' : before === 'relations' ? 'Relationships' : 'your things')}
                                 {panel === 'inventory' && s.scene && !thing && <Inventory key={s.branch} s={s} client={client} account={account} inspect={choose} />}
-                                {panel === 'character' && s.scene && <Character s={s} client={client} id={thing ?? s.scene.you.id} part={part} turn={(id, x) => turn(id === s.scene!.you.id ? null : id, x)} item={choose} all={() => into('inventory', null)} tie={id => into('relations', id)} source={showLine} />}
+                                {panel === 'character' && s.scene && <Character s={s} client={client} blocked={blocked} id={thing ?? s.scene.you.id} part={part} turn={(id, x) => turn(id === s.scene!.you.id ? null : id, x)} item={choose} all={() => into('inventory', null)} tie={id => into('relations', id)} source={showLine} />}
                                 {(panel === 'inventory' || panel === 'character') && !s.scene && <p className="muted">{s.status === 'loading' ? 'One moment' : 'The story has not said who you play.'}</p>}
                                 {panel === 'phone' && s.story && <Phone key={s.branch} s={s} client={client} account={account} to={thing} fromPhone={before !== 'relations'} notice={over} news={prefs.news} quiet={n => change({ news: n })} open={key => into('phone', key)} back={() => history.back()} source={showLine} ask={ask} modules={() => open('modules')} />}
                                 {panel === 'relations' && s.story && <Relations key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={key => into('relations', key)} back={() => history.back()} character={id => into('character', id)} phone={key => into('phone', key)} item={id => into('inventory', id)} source={showLine} ask={ask} />}
@@ -238,7 +238,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                 {panel === 'teller' && s.story && !thing && <Teller s={s} client={client} account={account} given={() => into('teller', 'next')} library={() => onGo('/library')} />}
                                 {panel === 'teller' && s.story && thing && <Given key={thing} s={s} client={client} line={thing === 'next' ? null : thing} back={() => history.back()} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
-                                {panel === 'reviews' && s.story && <Waiting story={s.story.id} count={s.reviews} head={s.head} />}
+                                {panel === 'reviews' && s.story && <Reviews key={s.branch} s={s} client={client} blocked={blocked} notice={over} line={id => into('line', id)} source={showLine} />}
                                 {panel === 'link' && <Connection s={s} client={client} />}
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
                                 {panel === 'reading' && <Reading prefs={prefs} change={change} />}

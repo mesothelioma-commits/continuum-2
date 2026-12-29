@@ -80,7 +80,9 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/turns/{commandId} | | What became of a turn this account sent: `running`, `committed`, `discarded` (with the reason, such as `interrupted`), or 404 if the server never received it |
 
 | POST /stories/{id}/commands | `ops`: a list of module operations | One event with all their effects, or 422 with `problems` (code, input index, field, candidates) and nothing written |
-| POST /stories/{id}/commands/preview | `expectedHead`, `ops` | The planned events and a single-use `token` (10 minutes); nothing written to the story |
+| POST /stories/{id}/commands/preview | `expectedHead`, `ops` | The planned events, the same in `words` (below) and a single-use `token` (10 minutes); nothing written to the story |
+| GET /stories/{id}/corrections/things/{id} | | Where a thing can be said to be and whose, of what the player's character knows of (P10.3-1). The owner only (404 to others) |
+| POST /stories/{id}/corrections/preview | `expectedHead`, `of`: a thing with what is so (`where`, `owner`, `name`, `detail`, `condition`, `count`, or `gone`), or one fact on a person's page (`id`, `fact`, `name`) with its `text` (empty: take it out) | `words` and a `token` for `commands/apply`; never the events. The owner only. 422 when it is so already, cannot be, or is not a matter of words (`fix` on each fact of a person says which); the engine's own reason is not repeated, for it can name what the character does not know |
 | POST /stories/{id}/commands/apply | `token` | Commits exactly the previewed events, once, if the head has not moved; otherwise 412 or 422 |
 | POST /stories/{id}/modules | `action` (`install`, `update`, `disable`, `rollback`), `modules` (`id`, optional `version`) | The whole new module set is checked and committed as one event, or 422 with the reasons; owners only |
 | GET /admin/models | | AI connections (whether each has a key, never the key), what each purpose uses, limits, the pause and today's spending; administrators only, 403 to others, as every `/admin` route |
@@ -92,7 +94,7 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | POST /stories/{id}/turns/{commandId}/keep | `commandId`, `expectedHead` | Keeps a stopped turn's draft as the reply, once, only while the story is where that turn began; it is then read for changes. In a shared story, the owner only |
 | POST /stories/{id}/lines/{line}/track | | Reads a reply again for what it changed: 202, or 422 if the line is not such a reply |
 | GET /stories/{id}/reviews | | What waits for a decision: changes held back, contradictions, replies that could not be read. The owner only (404 to others), as the next three |
-| POST /stories/{id}/reviews/{id}/preview | `expectedHead` | What applying it would do now, or 422 with why it still does not fit |
+| POST /stories/{id}/reviews/{id}/preview | `expectedHead` | What applying it would do now, in events and in `words`, or 422 with why it still does not fit |
 | POST /stories/{id}/reviews/{id}/apply, dismiss | `commandId`, `expectedHead` | Applies the stored proposal whole, or closes it. A decision is made once; a retry gets the first answer |
 | GET /stories/{id}/traces/{key} | | A turn's account of itself (key: its attempt id) or a piece of work's (key: from the list of work): what each line of the prompt was given for, each step, correction and veto. Kept 30 days; the owner only |
 | GET /stories/{id}/work | | What the engine has been doing on the current branch: each piece of work, whether it is `waiting` (and until when), `running`, `done`, `failed` or `unknown`, why, how many tries, and whether it has an account under its `key`. The owner only |
@@ -138,6 +140,8 @@ Since P05, `template` may also be `bare` (only the clock module) and the view ca
 | Things | On themselves; in sight; what others hold or visibly wear | Put away, in something closed, under other clothes, an outfit pick the story has not shown, someone else's thing slipped into their closed bag |
 | Places | Those found, and where they are | Hidden places and what is inside them |
 | `scene` | `at`, `you`, `place` (`within`: what it is in), `light`, `weather`, `exits`, `people` (posture, activity, looks) | A date the story never gave (`at` is null), weather older than four hours, looks older than two; the name of a door to a place not found (`to` is null) |
+
+`words` (P10.3-1) is a change as the player's character could tell it: `rows` of `kind`, `name`, `what`, `was` and `then` (`what` empty: the whole of it is new or goes; `time`: both are story times), and `more` when it also changes something they could not tell, without saying what.
 
 `scene` is null, and `world` is everything, for the owner of a story that has not said who the player's character is; any other member of such a story gets only the time. `reviews` counts what waits for the owner and is null for others. All of this is added to protocol 2.1; an older page ignores it.
 

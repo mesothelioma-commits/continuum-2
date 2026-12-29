@@ -5,6 +5,7 @@ import type { ThingView } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { readThing } from '../protocol/api.ts';
 import { useLoaded } from './loaded.ts';
+import { ThingFix, Undo } from './Correct.tsx';
 import { Trail, whenOf } from './Source.tsx';
 import { Guard, Picture } from './Picture.tsx';
 import { packStore, shotFor } from './packs.ts';
@@ -79,7 +80,9 @@ export function Thing({ s, client, id, blocked, back, to, source, inspect, ask, 
                     {holder && <p className="muted small">Asking writes it in your box. Nothing changes hands until the story says so.</p>}
                     {t.source && !t.source.line && <p className="muted small">{t.source.story ? 'The line that said where it is has been taken out.' : 'Where it is was set by hand, not by a line of the story.'}</p>}
                     {t.history.length > 0 && <details><summary>Where it has been</summary><Trail changes={t.history} show={source} /></details>}
+                    {s.story?.role === 'owner' && <ThingFix {...{ s, client, blocked, t }} />}
                 </>}
+                <Undo {...{ s, client, blocked }} />
                 {notice && s.notice && <p role="status" className="warn">{s.notice}</p>}
             </section>
         </div>

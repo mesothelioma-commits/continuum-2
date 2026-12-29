@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { AnotherReply, SwitchBranch, UpdateBranch, ChangeStory, DeleteStory, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, LivedQuery, RoutesQuery, SaveNote, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, readHome, changeStory, deleteStory, CreateRefused, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readMap, readRoutes, readLived, saveNote, deleteNote, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { Correction, type CorrectionPreview, AnotherReply, SwitchBranch, UpdateBranch, ChangeStory, DeleteStory, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, LivedQuery, RoutesQuery, SaveNote, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
+import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, readHome, changeStory, deleteStory, CreateRefused, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readMap, readRoutes, readLived, saveNote, deleteNote, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, previewCorrection, readChoices, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -440,8 +440,25 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'refused': return refuse(reply, r.reason, r.problems);
             case 'busy': return fail(reply, 'busy', 'A reply is being written. Try again when it is saved.', true);
             case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
-            case 'preview': { const out: PreviewReceipt = { token: r.token, head: headText(r.head, r.branchId), events: r.events, affected: r.affected, expiresAt: r.expiresAt }; return out; }
+            case 'preview': { const out: PreviewReceipt = { token: r.token, head: headText(r.head, r.branchId), words: r.words, events: r.events, affected: r.affected, expiresAt: r.expiresAt }; return out; }
         }
+    });
+    // Putting a wrong fact right from its page (P10.3-1): applied like any other preview.
+    app.get<{ Params: { id: string; thing: string } }>('/api/v2/stories/:id/corrections/things/:thing', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        return (Id.safeParse(req.params.id).success ? readChoices(ctx, p, req.params.id, req.params.thing) : null) ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.post<P>('/api/v2/stories/:id/corrections/preview', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
+        const body = Correction.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = previewCorrection(ctx, p, req.params.id, body.data);
+        // Only the words go out: the events could name what the character does not know.
+        if (r.kind === 'preview') { const out: CorrectionPreview = { token: r.token, head: headText(r.head, r.branchId), words: r.words, expiresAt: r.expiresAt }; return out; }
+        return answer(reply, r);
     });
     app.get('/api/v2/modules', async (req, reply) => {
         if (!contextFor(req, reply)) return reply;
