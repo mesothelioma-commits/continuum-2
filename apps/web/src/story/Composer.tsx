@@ -5,7 +5,7 @@ import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { Icon } from '../shell/icons.tsx';
 
 /** Enter sends where there is a keyboard and a pointer; on a touch screen it starts a new line, and Send sends. */
-const touch = () => matchMedia('(pointer: coarse)').matches;
+export const touch = () => matchMedia('(pointer: coarse)').matches;
 
 export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryClient; onFocus: (on: boolean) => void }) {
     const box = useRef<HTMLTextAreaElement>(null);

@@ -17,6 +17,8 @@ export * from './branches.ts';
 import { alternates, lastChange } from './branches.ts';
 export { readPerson, readThing, readThings } from './things.ts';
 import { actOnThing } from './things.ts';
+export { readPhone } from './phone.ts';
+import { usePhone, type PhoneAct } from './phone.ts';
 export * from './models.ts';
 export * from './story-file.ts';
 export * from './director.ts';
@@ -245,8 +247,9 @@ export function changeModules(ctx: Context, p: Ports, storyId: string, c: { comm
 }
 
 /** The app's world buttons (P04), now module operations: give an item to an actor (or put it down), or move the clock. */
-export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'act'; thing: string; act: ThingAct['act']; to: string | null } | { op: 'advance'; minutes: number }), publish: Publish): ChangeResult {
+export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'act'; thing: string; act: ThingAct['act']; to: string | null } | { op: 'advance'; minutes: number } | PhoneAct), publish: Publish): ChangeResult {
     if (c.op === 'act') return actOnThing(ctx, p, storyId, c, publish);
+    if (c.op !== 'transfer' && c.op !== 'advance') return usePhone(ctx, p, storyId, c, publish);
     const ops: Operation[] = c.op === 'transfer'
         ? [c.to === null ? { kind: 'item.drop', schema: 1, payload: { item: c.item } } : { kind: 'item.give', schema: 1, payload: { item: c.item, to: c.to } }]
         : [{ kind: 'clock.advance', schema: 1, payload: { minutes: c.minutes } }];

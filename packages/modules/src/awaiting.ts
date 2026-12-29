@@ -126,3 +126,14 @@ export const awaiting: ModuleDef<State> = {
         { name: 'only the engine says they met', ops: [op('await.met', { actor: 'x' })], expect: 'forbidden' },
     ],
 };
+
+/** Await 1.1.0 (P10.2-3): two who talk on the phone need not wait for each other's reply any more. */
+export const awaiting110: ModuleDef<State> = {
+    ...awaiting, version: '1.1.0', optional: { ...awaiting.optional, phone: '^1.0.0' },
+    hooks: [...awaiting.hooks!, {
+        on: 'phone.call_set', summary: 'A call that is answered ends the wait for a reply between the two.',
+        react: (_c, d: { from: Party; to: Party; status: string; answered?: string }): Operation[] => (d.status === 'connected' && d.answered
+            ? [op('await.replied', { from: d.from, to: d.to, at: d.answered }), op('await.replied', { from: d.to, to: d.from, at: d.answered })] : []),
+    }],
+    migration: { summary: 'Up from 1.0.0: the same waits. Down: the same.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+};

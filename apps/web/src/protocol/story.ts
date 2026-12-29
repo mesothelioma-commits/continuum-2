@@ -55,11 +55,17 @@ export type StoryState = {
     notice: string | null;
     /** The last turn sent from this page is in the story. */
     saved: boolean;
+    /** What is being written on the character's phone, by whom it is for (only those opened on this visit). */
+    texts: Readonly<Record<string, Outgoing>>;
 };
+/** Words for one contact. `sent`: a text on its way; `unsure` when its answer was lost, until it is asked again. */
+export type Outgoing = Readonly<{ text: string; kept: boolean; sent: { text: string; unsure: boolean } | null; /** Why the last one did not go. */ said: string | null }>;
+/** What became of a change: made, refused in words, or not known because every answer was lost. */
+type Outcome = { made: string } | { refused: string } | 'lost' | 'busy' | 'over';
 
 const EMPTY: StoryState = {
     status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, modules: { installed: [], dormant: [], canRollBack: false },
-    messages: [], earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, spare: null, notice: null, saved: false,
+    messages: [], earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, spare: null, notice: null, saved: false, texts: {},
 };
 /** Every change answers with where the story is now; another reply only says that it is being written. */
 const Made = z.object({ head: z.string().optional() });
@@ -145,7 +151,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             words = null;
         }
         set({
-            branch, draft: box.read('draft')?.text ?? '', kept: true, saved: false, stopped: null, sent: sent && { text: sent.text, unsure: true },
+            branch, texts: {}, draft: box.read('draft')?.text ?? '', kept: true, saved: false, stopped: null, sent: sent && { text: sent.text, unsure: true },
             spare: was && text.trim() ? { text, why: 'branch' } : mine ? { text: mine, why: 'sent' } : null,
         });
     }
@@ -272,32 +278,58 @@ export function createStoryClient(storyId: string, accountId: string) {
     };
     globalThis.addEventListener?.('storage', elsewhere as EventListener);
 
-    /**
-     * Post one change with a fresh command id and the head this page shows; a lost answer is retried with the same id.
-     * Answers with where the story is once it was made, and null when it was not.
-     */
-    async function change(path: string, body: Record<string, unknown>, at: { head?: string; commandId?: string } = {}): Promise<string | null> {
-        if (state.status !== 'live' || state.pending || sent) return null;
+    /** A change nobody asked for by name (a thread was opened): what they do ask for waits for it, so that it is not refused for having been overtaken. */
+    let quiet: Promise<unknown> | null = null;
+    /** Post one change with a fresh command id and the head this page shows; a lost answer is retried with the same id. */
+    async function attempt(path: string, body: Record<string, unknown>, at: { head?: string; commandId?: string } = {}): Promise<Outcome> {
+        if (state.status !== 'live' || state.pending || sent) return 'busy';
         const request = { ...body, commandId: at.commandId ?? crypto.randomUUID(), expectedHead: at.head ?? state.head };
         for (let i = 0; i < 3; i++) {
             try {
                 const r = await call('POST', `/stories/${storyId}${path}`, Made, request);
-                if (closed) return null;
-                set({ notice: null });
+                if (closed) return 'over';
                 if (r.head !== state.head) await load();
-                return r.head ?? state.head;
+                return { made: r.head ?? state.head };
             } catch (e) {
-                if (closed) return null;
+                if (closed) return 'over';
                 if (e instanceof ApiError) {
-                    if (e.status === 401) { signedOut(); return null; }
-                    if (e.status === 412) { await load(); set({ notice: 'The story changed since this page was drawn. Look again, then retry.' }); }
-                    else set({ notice: e.body?.message ?? 'That change was not made.' });
-                    return null;
+                    if (e.status === 401) { signedOut(); return 'over'; }
+                    if (e.status === 412) await load();
+                    return { refused: e.status === 412 ? 'The story changed since this page was drawn. Look again, then retry.' : e.body?.message ?? 'That change was not made.' };
                 }
             }
         }
-        set({ notice: 'No answer from the server. Reload to see whether the change was made.' });
-        return null;
+        return 'lost';
+    }
+    /** The same, said beside the box. Answers with where the story is once it was made, and null when it was not. */
+    async function change(path: string, body: Record<string, unknown>, at: { head?: string; commandId?: string } = {}): Promise<string | null> {
+        if (quiet) await quiet;
+        const r = await attempt(path, body, at);
+        if (closed || r === 'busy' || r === 'over') return null;
+        set({ notice: r === 'lost' ? 'No answer from the server. Reload to see whether the change was made.' : 'refused' in r ? r.refused : null });
+        return r !== 'lost' && 'made' in r ? r.made : null;
+    }
+
+    /** Texts on their way, for when this device could not keep them. */
+    const tries = new Map<string, SentRecord>();
+    const NOTHING: Outgoing = { text: '', kept: true, sent: null, said: null };
+    const toBox = (to: string) => draftStore({ account: accountId, story: storyId, branch: state.branch ?? '', surface: `to ${to}` });
+    const outgoing = (to: string, patch: Partial<Outgoing>) => set({ texts: { ...state.texts, [to]: { ...(state.texts[to] ?? NOTHING), ...patch } } });
+    /**
+     * Send the words written for one contact, or ask again about the ones whose answer was lost: that is the same
+     * request, so it is made once. Written down before it goes, like a turn; the story's own draft has no part in it.
+     */
+    async function post(to: string, rec: SentRecord) {
+        const at = toBox(to), here = state.branch;
+        const mine = () => !closed && state.branch === here;
+        const r = await attempt('/world', { op: 'text', to, text: rec.text }, { commandId: rec.commandId, head: rec.expectedHead });
+        if (r === 'over') return;
+        if (r === 'lost' || r === 'busy') { if (mine()) outgoing(to, { sent: { text: rec.text, unsure: true } }); return; }
+        at.write('sent', null);
+        if ('made' in r) { if (mine()) outgoing(to, { sent: null, said: null }); return; }
+        // Not sent, and it will not be: the words are the player's again, before whatever they wrote since.
+        const since = (mine() ? state.texts[to]?.text : at.read('draft')?.text) ?? '', text = since.trim() ? `${rec.text}\n${since}` : rec.text, kept = at.write('draft', { text });
+        if (mine()) outgoing(to, { sent: null, text, kept, said: `Not sent. ${r.refused}` });
     }
     const lineBox = (id: string) => draftStore({ account: accountId, story: storyId, branch: state.branch ?? '', surface: `line ${id}` });
 
@@ -399,6 +431,37 @@ export function createStoryClient(storyId: string, accountId: string) {
             return head && change(`/lines/${m.id}/revisions`, { text }, { head });
         },
         restore(line: string, revision: string) { return change(`/lines/${line}/restore`, { revision }); },
+        /** What this device has kept for one contact on this branch. */
+        openThread(to: string) {
+            if (!state.branch || state.texts[to]) return;
+            const at = toBox(to), rec = at.read('sent');
+            outgoing(to, { text: at.read('draft')?.text ?? '', sent: rec && { text: rec.text, unsure: true } });
+        },
+        writeText(to: string, text: string) { if (state.branch) outgoing(to, { text, kept: toBox(to).write('draft', text ? { text } : null) }); },
+        async sendText(to: string) {
+            if (quiet) await quiet;
+            const now = state.texts[to], text = now?.text.trim();
+            if (!text || now!.sent || state.status !== 'live' || state.pending || sent) return;
+            const rec: SentRecord = { commandId: crypto.randomUUID(), expectedHead: state.head, text }, at = toBox(to), kept = at.write('sent', rec);
+            at.write('draft', null); tries.set(rec.text + to, rec);
+            outgoing(to, { text: '', kept, sent: { text, unsure: false }, said: null });
+            await post(to, rec);
+        },
+        /** Ask again about a text whose answer was lost. */
+        async askText(to: string) {
+            const now = state.texts[to]?.sent;
+            if (!now?.unsure || state.status !== 'live' || state.pending || sent) return;
+            const rec = toBox(to).read('sent') ?? tries.get(now.text + to);
+            if (!rec) return;
+            outgoing(to, { sent: { text: rec.text, unsure: false } });
+            await post(to, rec);
+        },
+        /** They have opened a thread. Nothing is said when it does not work: it stays unread. */
+        async seen(to: string) {
+            if (quiet || state.status !== 'live' || state.pending || sent) return;
+            quiet = attempt('/world', { op: 'seen', to });
+            try { await quiet; } finally { quiet = null; }
+        },
         takeOut(line: string) { return change(`/lines/${line}/delete`, {}); },
         /** Undo the last thing done by hand, or do it again. */
         async undo() { if (state.undo) await change('/undo', { seq: state.undo.seq }); },
@@ -406,6 +469,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         lineDraft: (id: string) => lineBox(id).read('draft')?.text ?? null,
         keepLine: (id: string, text: string | null) => lineBox(id).write('draft', text === null ? null : { text }),
         async send() {
+            if (quiet) await quiet;
             const text = state.draft;
             if (!text.trim() || !box || state.status !== 'live' || state.pending || sent) return;
             const rec: SentRecord = again && again.text === text && again.expectedHead === state.head ? again : { commandId: crypto.randomUUID(), expectedHead: state.head, text };

@@ -85,6 +85,8 @@ export const SceneView = z.object({
     light: z.enum(['lit', 'dim', 'dark']).nullable(), weather: z.string().nullable(),
     exits: z.array(z.object({ name: z.string(), state: z.string(), to: z.string().nullable() })),
     people: z.array(Named.extend({ posture: z.string().nullable(), activity: z.string().nullable(), looks: z.string().nullable() })),
+    /** What waits on their phone; null when the story has none. */
+    phone: z.object({ unread: z.number().int(), ringing: z.string().nullable() }).nullable().default(null),
 });
 export type SceneView = z.infer<typeof SceneView>;
 /** One thing by its id (U04), as the player's character may know it. The page shows and offers what is here and nothing else. */
@@ -128,6 +130,20 @@ export const PersonFact = z.object({
 export type PersonFact = z.infer<typeof PersonFact>;
 export const PersonView = Named.extend({ head: z.lazy(() => Head), self: z.boolean(), facts: z.array(PersonFact), wearing: z.array(Named.extend({ covered: z.boolean() })), changes: z.array(Change) });
 export type PersonView = z.infer<typeof PersonView>;
+/** Someone they can reach; `key` names them in a request, also when the story only knows a name. */
+export const Contact = z.object({ key: z.string(), id: z.string().nullable(), name: z.string(), here: z.boolean() });
+export type Contact = z.infer<typeof Contact>;
+/** The character's phone (P10.2-3), as they see it: a text they sent is sent, never "read"; a call turned down is one nobody answered. */
+export const PhoneView = z.object({
+    head: z.lazy(() => Head), you: Named.nullable(),
+    phone: z.object({
+        reception: z.boolean().nullable(), on: z.boolean(), can: z.object({ text: z.boolean(), call: z.boolean() }),
+        threads: z.array(z.object({ who: Contact, texts: z.array(z.object({ id: z.string(), mine: z.boolean(), text: z.string(), at: z.string(), unread: z.boolean(), source: Source.nullable() })), unread: z.number().int(), waiting: z.boolean() })),
+        calls: z.array(z.object({ id: z.string(), who: Contact, mine: z.boolean(), at: z.string(), status: z.enum(['ringing', 'connected', 'missed', 'declined', 'ended']), answered: z.string().nullable(), over: z.string().nullable(), minutes: z.number().nullable(), dropped: z.boolean(), source: Source.nullable() })),
+        people: z.array(Contact),
+    }).nullable(),
+});
+export type PhoneView = z.infer<typeof PhoneView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
 export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head, name: z.string().nullable().default(null) });
@@ -164,6 +180,9 @@ export const WorldCommand = z.discriminatedUnion('op', [
     /** What the player's character does with a thing they can reach (U04): checked as `GET …/things/{id}` shows it. */
     z.object({ ...change, op: z.literal('act'), thing: z.string().max(100), act: ThingAct, to: z.string().max(100).nullable().default(null) }),
     z.object({ ...change, op: z.literal('advance'), minutes: z.number().int().min(1).max(525_600) }),
+    /** What they do with their phone (U07). `to`: a key from GET …/phone. */
+    z.object({ ...change, op: z.literal('text'), to: z.string().max(100), text: z.string().trim().min(1).max(600) }),
+    ...(['call', 'answer', 'decline', 'hangup', 'seen'] as const).map(op => z.object({ ...change, op: z.literal(op), to: z.string().max(100) })),
 ]);
 export type WorldCommand = z.infer<typeof WorldCommand>;
 export const EditLine = z.object({ ...change, text: z.string().trim().min(1).max(20_000) });

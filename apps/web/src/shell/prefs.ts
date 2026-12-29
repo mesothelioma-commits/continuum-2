@@ -7,14 +7,15 @@ export const THEME_NAMES: Record<Prefs['theme'], string> = { system: 'Follow the
 /** The status strip's movable parts, in the player's order. */
 export const STRIP = ['time', 'place', 'people'] as const;
 export type StripPart = (typeof STRIP)[number];
-export type Prefs = Readonly<{ theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[] }>;
-export const DEFAULTS: Prefs = { theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'] };
+export type Prefs = Readonly<{ theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean }> }>;
+export const DEFAULTS: Prefs = { theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true } };
 export const SIZES = [0, 16, 18, 20, 22, 26, 32];
 const keyOf = (account: string) => `cn2.10:prefs:${account}`;
 
 export function readPrefs(account: string): Prefs {
     let raw: Partial<Record<keyof Prefs, unknown>> = {};
     try { raw = JSON.parse(localStorage.getItem(keyOf(account)) ?? '{}') ?? {}; } catch { /* the defaults */ }
+    const news = (typeof raw.news === 'object' && raw.news ? raw.news : {}) as Record<string, unknown>;
     const flag = (k: 'hideNav' | 'left' | 'mini') => raw[k] === true;
     return {
         theme: (THEMES as readonly unknown[]).includes(raw.theme) ? raw.theme as Prefs['theme'] : 'system',
@@ -23,6 +24,7 @@ export function readPrefs(account: string): Prefs {
         hideNav: flag('hideNav'), left: flag('left'), mini: flag('mini'),
         strip: Array.isArray(raw.strip) && raw.strip.length === STRIP.length && STRIP.every(x => (raw.strip as unknown[]).includes(x)) ? raw.strip as StripPart[] : DEFAULTS.strip,
         pins: Array.isArray(raw.pins) && raw.pins.length === 2 && raw.pins[0] !== raw.pins[1] && raw.pins.every(x => PLACES.some(p => p.id === x)) ? raw.pins as PanelId[] : DEFAULTS.pins,
+        news: { all: news['all'] !== false, messages: news['messages'] !== false, calls: news['calls'] !== false },
     };
 }
 export function applyPrefs(p: Prefs): void {

@@ -1,0 +1,882 @@
+{
+  "module": "phone",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "phone",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Jo calls Sam",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "phone.call_set",
+            "data": {
+              "id": "phone-2",
+              "from": {
+                "name": "Jo"
+              },
+              "to": {
+                "actor": "phone-1"
+              },
+              "at": "2026-01-01T09:00:00",
+              "status": "ringing",
+              "reached": true
+            }
+          }
+        ],
+        "affected": [
+          "phone-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "phone-1": {
+                "id": "phone-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "phone": {
+            "calls": [
+              {
+                "id": "phone-2",
+                "from": {
+                  "name": "Jo"
+                },
+                "to": {
+                  "actor": "phone-1"
+                },
+                "at": "2026-01-01T09:00:00",
+                "status": "ringing",
+                "reached": true
+              }
+            ],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "one call at a time",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Sam",
+            "to": "the landlord"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.from"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam picks up",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.answer",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "phone.call_set",
+            "data": {
+              "id": "phone-2",
+              "from": {
+                "name": "Jo"
+              },
+              "to": {
+                "actor": "phone-1"
+              },
+              "at": "2026-01-01T09:00:00",
+              "status": "connected",
+              "reached": true,
+              "answered": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "phone-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "phone-1": {
+                "id": "phone-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "phone": {
+            "calls": [
+              {
+                "id": "phone-2",
+                "from": {
+                  "name": "Jo"
+                },
+                "to": {
+                  "actor": "phone-1"
+                },
+                "at": "2026-01-01T09:00:00",
+                "status": "connected",
+                "reached": true,
+                "answered": "2026-01-01T09:00:00"
+              }
+            ],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody is calling Jo",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.answer",
+          "schema": 1,
+          "payload": {
+            "who": "Jo"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the story says later that Sam took it",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        },
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 5
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.answer",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "phone.call_set",
+            "data": {
+              "id": "phone-2",
+              "from": {
+                "name": "Jo"
+              },
+              "to": {
+                "actor": "phone-1"
+              },
+              "at": "2026-01-01T09:00:00",
+              "status": "connected",
+              "reached": true,
+              "answered": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "phone-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "phone-1": {
+                "id": "phone-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 5,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "phone": {
+            "calls": [
+              {
+                "id": "phone-2",
+                "from": {
+                  "name": "Jo"
+                },
+                "to": {
+                  "actor": "phone-1"
+                },
+                "at": "2026-01-01T09:00:00",
+                "status": "connected",
+                "reached": true,
+                "answered": "2026-01-01T09:00:00"
+              }
+            ],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "too late by hand",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        },
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 5
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.answer",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not now",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.decline",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "phone.call_set",
+            "data": {
+              "id": "phone-2",
+              "from": {
+                "name": "Jo"
+              },
+              "to": {
+                "actor": "phone-1"
+              },
+              "at": "2026-01-01T09:00:00",
+              "status": "declined",
+              "reached": true,
+              "over": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "phone-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "phone-1": {
+                "id": "phone-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "phone": {
+            "calls": [
+              {
+                "id": "phone-2",
+                "from": {
+                  "name": "Jo"
+                },
+                "to": {
+                  "actor": "phone-1"
+                },
+                "at": "2026-01-01T09:00:00",
+                "status": "declined",
+                "reached": true,
+                "over": "2026-01-01T09:00:00"
+              }
+            ],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "they talk, and hang up",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        },
+        {
+          "kind": "phone.answer",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        },
+        {
+          "kind": "clock.advance",
+          "schema": 1,
+          "payload": {
+            "minutes": 12
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.hangup",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "phone.call_set",
+            "data": {
+              "id": "phone-2",
+              "from": {
+                "name": "Jo"
+              },
+              "to": {
+                "actor": "phone-1"
+              },
+              "at": "2026-01-01T09:00:00",
+              "status": "ended",
+              "reached": true,
+              "answered": "2026-01-01T09:00:00",
+              "over": "2026-01-01T09:12:00"
+            }
+          }
+        ],
+        "affected": [
+          "phone-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "phone-1": {
+                "id": "phone-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 12,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "phone": {
+            "calls": [
+              {
+                "id": "phone-2",
+                "from": {
+                  "name": "Jo"
+                },
+                "to": {
+                  "actor": "phone-1"
+                },
+                "at": "2026-01-01T09:00:00",
+                "status": "ended",
+                "reached": true,
+                "answered": "2026-01-01T09:00:00",
+                "over": "2026-01-01T09:12:00"
+              }
+            ],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a call ends once",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "phone.call",
+          "schema": 1,
+          "payload": {
+            "from": "Jo",
+            "to": "Sam"
+          }
+        },
+        {
+          "kind": "phone.answer",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        },
+        {
+          "kind": "phone.hangup",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.hangup",
+          "schema": 1,
+          "payload": {
+            "who": "Sam"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no reception in the cellar",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "place.create",
+          "schema": 2,
+          "payload": {
+            "name": "Cellar"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.signal",
+          "schema": 1,
+          "payload": {
+            "place": "Cellar",
+            "on": false
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "phone.reception",
+            "data": {
+              "place": "phone-1",
+              "on": false
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "phone": {
+            "calls": [],
+            "dark": [
+              "phone-1"
+            ],
+            "off": []
+          },
+          "place": {
+            "places": {
+              "phone-1": {
+                "id": "phone-1",
+                "name": "Cellar",
+                "kind": "indoor",
+                "parent": null,
+                "sort": "",
+                "detail": ""
+              }
+            },
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "Sam's phone is off",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "phone.power",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "on": false
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "phone.power",
+            "data": {
+              "who": "phone-1",
+              "on": false
+            }
+          }
+        ],
+        "affected": [
+          "phone-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "phone-1": {
+                "id": "phone-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "phone": {
+            "calls": [],
+            "dark": [],
+            "off": [
+              "phone-1"
+            ]
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          }
+        }
+      }
+    },
+    {
+      "name": "only the engine ends calls that cannot go on",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "phone.check",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

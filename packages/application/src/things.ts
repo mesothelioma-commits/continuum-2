@@ -19,7 +19,7 @@ function* entriesOf(events: readonly HistoryEvent[], lines: State['lines']): Ite
         yield { events: evs, line: said && there.has(said) ? said : null, story: said !== null };
     }
 }
-function know(p: Ports, branch: string, role: Role) {
+export function know(p: Ports, branch: string, role: Role) {
     const state = stateAt(p, branch);
     return { state, ...knowing(state, role === 'owner', entriesOf(p.history.events(branch), state.lines)) };
 }

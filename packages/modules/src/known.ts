@@ -41,6 +41,8 @@ export type Trail = {
     last: ReadonlyMap<string, Last>;
     /** Where a thing went, as far as they know, newest first. */
     moves: (item: string) => Array<{ to: Holder; source: Source }>;
+    /** Who has been where they were, in the light, and when that was last so (null: the story does not say when it began). */
+    met: ReadonlyMap<string, string | null>;
     /** What changed about the character, newest first. */
     changes: Change[];
 };
@@ -54,11 +56,11 @@ const bandText = (d: Meter, v: number) => [...d.bands].reverse().find(b => v >= 
 export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Iterable<Entry>): Trail {
     const sources = new Map<string, Source>(), last = new Map<string, Last>(), moves = new Map<string, Array<{ to: Holder; source: Source }>>(), changes: Change[] = [];
     const truth = new Map<string, Last & { away: boolean }>(), where = new Map<string, string | null>(), light = new Map<string, { own?: string; now?: string }>();
-    const people = new Map<string, Details>(), meters = new Map<string, number>(), facts = new Map<string, string>();
+    const people = new Map<string, Details>(), met = new Map<string, string | null>(), rooms = new Map<string, boolean>(), meters = new Map<string, number>(), facts = new Map<string, string>();
     const name = (m: 'actor' | 'item' | 'place', id: string) => r.has(m) ? r.select<Named | null>(m, 'get', id)?.name ?? null : null;
     const defs = new Map(r.has('meter') ? r.select<Meter[]>('meter', 'defs').map(d => [d.id, d]) : []);
     const start = startOf(r, bundle);
-    let minute = 0;
+    let minute = 0, near: string[] = [];
     const said = (to: Holder, from: Holder, item: string): string | null => {
         const it = name('item', item); if (!it || !to) return null;
         const how = howOf(to.kind), into = name(how === 'place' ? 'place' : how === 'in' || how === 'on' ? 'item' : 'actor', to.id);
@@ -66,6 +68,8 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
         if (!into) return null;
         return onPerson(to) ? `Passed the ${it} to ${into}` : how === 'place' ? `Left the ${it} in ${into}` : `Put the ${it} ${how} the ${into}`;
     };
+    /** One place to talk in (a seat and its room), asked once of each pair. */
+    const together = (a: string, b: string | null) => { if (a === b || !b) return a === b; const k = `${a} ${b}`; let is = rooms.get(k); if (is === undefined) rooms.set(k, is = name('place', a) !== null && name('place', b) !== null && r.select<string>('place', 'relation', a, b) === 'same'); return is; };
     for (const e of entries) {
         let looked = false;
         const src = (time = false): Source => ({ line: time ? null : e.line, story: e.story, time, at: start && addMinutes(start, minute) });
@@ -96,7 +100,7 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
                 case 'environment.visited': for (const p of d['reset'] as string[]) { const own = light.get(p)?.own; light.set(p, own ? { own } : {}); } looked = true; break;
                 case 'environment.forgot': light.delete(d['place']); break;
                 case 'place.entered': where.set(d['actor'], d['place']); looked = true; break;
-                case 'place.left': where.set(d['actor'], null); break;
+                case 'place.left': where.set(d['actor'], null); looked = true; break;
                 case 'item.created': case 'item.moved': {
                     const made = ev.type === 'item.created', id: string = made ? d['id'] : d['item'], was = truth.get(id), to: Holder = made ? d['holder'] ?? null : d['to'], from: Holder = made ? null : was?.to ?? d['from'] ?? null;
                     const lent: Lent | null = made ? null : d['lent'] === false ? null : d['lent'] ?? (was?.lent && !(onPerson(to) && to!.id === was.lent.by) ? was.lent : null);
@@ -127,18 +131,22 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
                     if (facts.get(d['id']) !== now) { facts.set(d['id'], now); sources.set(`fact:${d['id']}`, src()); }
                     break;
                 }
+                case 'text.sent': sources.set(`text:${d['id']}`, src()); break;
+                case 'phone.call_set': if (!sources.has(`call:${d['id']}`) || d['status'] === 'connected') sources.set(`call:${d['id']}`, src()); break;
                 case 'knowledge.believed': sources.set(`belief:${d['id']}`, src()); break;
             }
         }
         // What lies where they are, or is openly held there, they see. While any place is dark that is not relied on.
         const here = you && where.get(you);
+        if (looked) near = here && ![...light.values()].some(l => (l.now ?? l.own) === 'dark') ? [...where].flatMap(([who, at]) => (who !== you && together(here, at) ? [who] : [])) : [];
+        for (const who of near) met.set(who, start && addMinutes(start, minute));
         if (!looked || !here || [...light.values()].some(l => (l.now ?? l.own) === 'dark')) continue;
         for (const [id, t] of truth) if (t.to && !t.away && (howOf(t.to.kind) === 'place' ? t.to.id === here : howOf(t.to.kind) === 'carried' && t.to.id !== you && where.get(t.to.id) === here)) {
             const was = last.get(id);
             if (!was || was.to?.id !== t.to.id || was.to.kind !== t.to.kind || was.lent !== t.lent) learn(id, src());
         }
     }
-    return { source: k => sources.get(k) ?? null, last, moves: id => [...moves.get(id) ?? []].reverse(), changes: changes.reverse() };
+    return { source: k => sources.get(k) ?? null, last, met, moves: id => [...moves.get(id) ?? []].reverse(), changes: changes.reverse() };
 }
 const since = (bundle: Bundle, m: string, major: number, minor = 0) => { const v = bundle.find(x => x.id === m)?.version.split('.').map(Number); return !!v && (v[0]! > major || (v[0] === major && v[1]! >= minor)); };
 /** When the story began; null when it never said, or its clock only counts minutes. */

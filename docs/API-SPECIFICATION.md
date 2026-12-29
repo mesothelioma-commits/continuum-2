@@ -49,8 +49,9 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/lines | `lines`, and `before` or `after` (a line's id) | The lines next to one the page has |
 | GET /stories/{id}/things | | Everything the player's character can tell about: worn, carried, near, and theirs elsewhere (`group`), each with where it is and whether it is lent |
 | GET /stories/{id}/people/{person} | | Someone as the player's character knows them: themself, or someone here with them; 404 for anyone else |
+| GET /stories/{id}/phone | | The character's phone: `reception`, `on`, `threads`, `calls` and `people` they know; `phone` is null in a story without one; 404 for anyone who is not a member |
 | GET /stories/{id}/things/{thing} | | One thing: what it is, whose, where, the line that last said where, and what the player's character can do with it or why not; 404 for one they cannot know of |
-| POST /stories/{id}/world | `op: act` with `thing`, `act` (give, take, drop, wear, remove, stow, lend, return) and, to give, stow or lend, `to`; `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
+| POST /stories/{id}/world | `op: act` with `thing`, `act` (give, take, drop, wear, remove, stow, lend, return) and, to give, stow or lend, `to`; `op: text` with `to`, `text`; `op: call`, `answer`, `decline`, `hangup` or `seen` with `to` (a contact's `key`); `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
 | POST /stories/{id}/lines/{line}/revisions | `text` | A new revision of the line |
 | GET /stories/{id}/lines/{line}/revisions | | Every revision of the line in the current branch, oldest first |
 | POST /stories/{id}/lines/{line}/restore | `revision` | A new revision with an old revision's text; a revision from another branch is refused |
@@ -123,6 +124,13 @@ Since P05, `template` may also be `bare` (only the clock module) and the view ca
 - *Their own page.* Moods, states, looks, traits, body, skills. A state is said in the campaign's words; without words, with its unit; without either, as so much of its range. Hidden meters are left out. `private` marks what a page keeps folded: private meters, intimate measurements and marks, a cycle.
 - *Someone else's page.* Posture, activity, looks, clothes and marks that show, and what the character knows, thinks or remembers about them, each with `how` they know it. Never their mood, states, skills, traits, notes or description. A mark on a part of the body the rules cannot place is left out.
 - *Where a fact came from (U06).* `source` on a fact, a thing and each change: the reply it came with (`line`), or none when it was set by hand (`story: false`), came with time (`time: true`) or its line was taken out; `at` is the story's time.
+
+**The phone (P10.2-3).** Rules in `packages/modules/src/contacts.ts`; calls are the module `phone`, texts the module `text`.
+
+- *Whom they know.* Whoever they have been in the same place with (in the light), wrote to or called, or have a tie to. A `key` is a person's id, or `~name` for someone the story only names. A key that is not in `people` is refused, so nobody can be reached by guessing an id.
+- *What they can tell.* A text they sent is sent; whether it was read is not in the answer. A call of theirs that was declined, missed or never rang is `missed` for all three, without the time it stopped ringing. A text that has not arrived yet is not mentioned.
+- *Sending once.* A text goes out with a `commandId` like any change. Asked again after a lost answer with the same body, it answers as the first time (`duplicate: true`), wherever the story has got to; a 412 or 422 means it was not sent.
+- *Time.* A call lasts from `answered` to `over` by the story's clock, and neither texting nor calling moves that clock. `scene.phone` in the view has the number unread and who is calling.
 
 **One thing (P10.1-5).** `actions` says what the player's character can do themselves: give what they carry to someone here, put it down, pick up what lies where they are, and since P10.2-2 wear it, take it off, put it in a container, take it out, lend it and give a borrowed thing back. An action that cannot be done has `ok: false` and `why`. `op: act` works the same answer out again and refuses in the same words, so what a page believed never decides. Every name in the answer is one the view already gives; an owner out of sight is `null`, like no owner. `source.line` is `null` when the thing was put there by hand (`story: false`) or its line was taken out. `op: transfer` stays as it was: it moves a thing for anyone who holds it.
 

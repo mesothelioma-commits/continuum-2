@@ -268,6 +268,26 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             if (unread.length && id === player) line(`unread:${id}`, `${first(id)}'s phone has ${unread.length} unread (from ${[...new Set(unread.map(t => side(t.from)))].join(', ')}). Only ${first(id)} decides when to read.`, [id]);
             for (const t of (id === player ? mine.filter(x => x.read) : mine).slice(-4)) line(`text:${t.id}`, `Text from ${side(t.from)} to ${first(id)}, ${clockText(t.at)}${t.read ? '' : ' (unread)'}: "${t.text}"`, [id, ...(t.from.actor ? [t.from.actor] : [])]);
         }
+        if (has('phone')) {
+            const s = w['phone'], both = (x: Any) => [x.from, x.to].flatMap((p: Any) => (p.actor ? [p.actor] : []));
+            for (const x of s.calls as Any[]) {
+                const a = x.from.actor, b = x.to.actor;
+                if (x.status === 'connected' && (here.has(a) || here.has(b))) line(`call:${x.id}`, `${side(x.from)} and ${side(x.to)} are on the phone, since ${clockText(x.answered)}. They hear each other; neither sees the other.`, both(x));
+                if (x.status === 'ringing' && here.has(b) && x.reached) line(`call:${x.id}`, `${first(b)}'s phone is ringing: ${side(x.from)}. ${b === player ? `Only ${first(b)} decides whether to answer.` : 'Nobody has answered yet.'}`, [b]);
+                if (x.status === 'ringing' && here.has(a)) line(`calling:${x.id}`, `${first(a)} is calling ${side(x.to)}: it rings, and nobody has answered yet.`, [a]);
+                if ((x.status === 'missed' || x.status === 'declined') && ago(x.over) <= 1440) {
+                    if (here.has(a)) line(`called:${x.id}`, `${first(a)} called ${side(x.to)} at ${clockText(x.at)}; nobody answered.`, [a]);
+                    if (here.has(b) && x.reached) line(`missed:${x.id}`, `${first(b)} ${x.status === 'missed' ? 'missed' : 'turned down'} a call from ${side(x.from)} at ${clockText(x.at)}.`, [b]);
+                }
+            }
+            for (const id of present) if (s.off.includes(id)) line(`off:${id}`, `${first(id)}'s phone is off.`, [id]);
+            if (place && r.select<string[]>('place', 'up', place).some(x => s.dark.includes(x))) line('reception', 'Phones have no reception here.');
+        }
+        // What they wrote to someone who is not here, and has not answered (with the phone page a player texts without a line of the story).
+        if (has('phone') && has('text')) for (const id of present) {
+            const all = r.select<Any[]>('text', 'arrived', now), same = (p: Any, q: Any) => side(p).toLowerCase() === side(q).toLowerCase();
+            for (const t of all.filter((x, i) => x.from.actor === id && !here.has(x.to.actor) && ago(x.at) <= 1440 && !all.slice(i + 1).some(y => y.to.actor === id && same(y.from, x.to))).slice(-4)) line(`sent:${t.id}`, `${first(id)} texted ${side(t.to)}, ${clockText(t.at)}: "${t.text}". No answer yet.`, [id]);
+        }
         if (has('await')) for (const x of r.select<Any[]>('await', 'open', now)) if (!x.due) line(`wait:${x.id}`, `${side(x.who)} is waiting to hear from ${side(x.from)} about ${x.about}. No answer exists yet.`, x.who.actor ? [x.who.actor] : 'all');
         if (has('order')) for (const o of r.select<Any[]>('order', 'all')) if (['ordered', 'arrived'].includes(o.status)) line(`order:${o.id}`, `${o.items.join(', ')}${o.from ? ` from ${o.from}` : ''}: ${o.status === 'ordered' ? `arrives ${longText(o.arrives)}` : 'delivered, waiting'}.`);
     });

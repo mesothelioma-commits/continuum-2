@@ -132,6 +132,53 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the engine says a text came → forbidden
 - only the engine says they met → forbidden
 
+## await 1.1.0
+
+Replies people are waiting for, and when each will come. A wait ends when the reply comes or the two meet.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0, place ^1.2.0, text ^1.0.0, phone ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: id, about, at
+- Selectors: get, all, open, between
+- Migration from the previous version: Up from 1.0.0: the same waits. Down: the same.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `await.add` | 1 | owner, player, system, model | Someone (who) is waiting to hear back from someone (from) about something; kind person or business (a place in the story is a business); at: when the reply comes, else the engine picks. |
+| `await.done` | 1 | owner, player, system, model | A wait is over another way: answered (a call, in person) or dropped (given up). who: only that person's wait. |
+| `await.replied` | 1 | system | A text came from the one someone was waiting on, to them: the wait is answered (the engine, when a text is sent). |
+| `await.met` | 1 | system | Two who are together now talk in person: the wait between them is answered (the engine, when someone moves). |
+
+- `await.add` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"about":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["person","business"]},"at":{"type":"string","minLength":1,"maxLength":40}},"required":["who","from","about"],"additionalProperties":false}`
+- `await.done` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"how":{"type":"string","enum":["answered","dropped"]}},"required":["from"],"additionalProperties":false}`
+- `await.replied` payload: `{"type":"object","properties":{"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"to":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to","at"],"additionalProperties":false}`
+- `await.met` payload: `{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `await.added` | Someone is waiting for a reply, due at this time. |
+| `await.closed` | A wait is over: answered (in person, when the two met) or dropped. |
+
+- `await.added` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"about":{"type":"string","minLength":1,"maxLength":200},"kind":{"type":"string","enum":["person","business"]},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["waiting","answered","dropped"]},"answeredAt":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"how":{"type":"string","const":"in person"}},"required":["id","who","from","about","kind","since","at","status"],"additionalProperties":false}`
+- `await.closed` data: `{"type":"object","properties":{"id":{"type":"string"},"status":{"type":"string","enum":["answered","dropped"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"how":{"type":"string","const":"in person"}},"required":["id","status","at"],"additionalProperties":false}`
+
+- Hook on `text.sent`: A text from the one someone was waiting on answers the wait.
+- Hook on `place.entered`: Someone who goes where the other side of their wait is talks to them in person.
+- Hook on `phone.call_set`: A call that is answered ends the wait for a reply between the two.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- waiting to hear from the building manager → ok
+- nobody waits on themselves → refused
+- a reply cannot come before now → refused
+- she called instead → ok
+- nobody is waiting on Jo → not_found
+- only the engine says a text came → forbidden
+- only the engine says they met → forbidden
+
 ## bed 1.0.0
 
 Arousal over an intimate scene, orgasms and recovery, and each person's profile of what works for them.
@@ -2726,6 +2773,66 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - nobody by that name → not_found
 - only the engine says someone moved → forbidden
 
+## phone 1.0.0
+
+Phone calls (ringing, answered, declined, missed, ended), and where and whose phone works.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0
+- Works with: place ^1.2.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: from, to, status, at
+- Selectors: state, calls, open, busy
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `phone.call` | 1 | owner, player, system, model | Someone (from) calls someone (to; in the story or named only): it rings until it is answered or declined, and is missed after a minute. |
+| `phone.answer` | 1 | owner, player, system, model | The one whose phone rings (who) answers (with: who is calling, if not the latest). |
+| `phone.decline` | 1 | owner, player, system, model | The one whose phone rings (who) turns the call down. |
+| `phone.hangup` | 1 | owner, player, system, model | Someone (who) hangs up: the call has ended, or, when nobody had answered, it is missed. |
+| `phone.signal` | 1 | owner, system, model | Whether phones have reception in a place and everything in it (on: false for none). |
+| `phone.power` | 1 | owner, player, system, model | Someone's phone is switched off (on: false; also an empty battery, or left behind) or on again. |
+| `phone.check` | 1 | system | Calls that cannot go on (a phone out of reception or off, someone gone from the story) and ones nobody answered in time are over (the engine). |
+
+- `phone.call` payload: `{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120}},"required":["from","to"],"additionalProperties":false}`
+- `phone.answer` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"with":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `phone.decline` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"with":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `phone.hangup` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"with":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `phone.signal` payload: `{"type":"object","properties":{"place":{"type":"string","minLength":1,"maxLength":120},"on":{"type":"boolean"}},"required":["place","on"],"additionalProperties":false}`
+- `phone.power` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"on":{"type":"boolean"}},"required":["who","on"],"additionalProperties":false}`
+- `phone.check` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `phone.call_set` | A call, as it now stands. |
+| `phone.reception` | Phones have reception in a place, or none. |
+| `phone.power` | Someone's phone is on or off. |
+
+- `phone.call_set` data: `{"type":"object","properties":{"id":{"type":"string"},"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"to":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["ringing","connected","missed","declined","ended"]},"reached":{"type":"boolean"},"answered":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"over":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"dropped":{"type":"boolean","const":true}},"required":["id","from","to","at","status","reached"],"additionalProperties":false}`
+- `phone.reception` data: `{"type":"object","properties":{"place":{"type":"string"},"on":{"type":"boolean"}},"required":["place","on"],"additionalProperties":false}`
+- `phone.power` data: `{"type":"object","properties":{"who":{"type":"string"},"on":{"type":"boolean"}},"required":["who","on"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: A call nobody answered is missed.
+- Hook on `clock.set`: A call nobody answered is missed.
+- Hook on `place.entered`: A call drops where there is no reception.
+- Hook on `actor.removed`: Calls with someone who left the story are over.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Jo calls Sam → ok
+- one call at a time → refused
+- Sam picks up → ok
+- nobody is calling Jo → not_found
+- the story says later that Sam took it → ok
+- too late by hand → not_found
+- not now → ok
+- they talk, and hang up → ok
+- a call ends once → not_found
+- no reception in the cellar → ok
+- Sam's phone is off → ok
+- only the engine ends calls that cannot go on → forbidden
+
 ## physique 1.0.0
 
 Body measurements, what someone's body has, and the campaign's physical settings.
@@ -3975,6 +4082,43 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a text needs text → invalid
 - the same text twice → refused
 - Sam reads them → ok
+
+## text 1.1.0
+
+Phone texts: who sent what to whom and when, and whether it has been read.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0
+- Works with: actor ^1.0.0, scene ^1.0.0, phone ^1.0.0, place ^1.2.0
+- Conflicts with: none
+- Settings: none
+- Model sees: from, to, text, at, read
+- Selectors: all, arrived, unread
+- Migration from the previous version: Up from 1.0.0: the same texts. Down: the same.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `text.add` | 1 | owner, player, system, model | A text from someone to someone (people in the story or named only). at: when it was sent or will arrive (now if not said); read: the one it is to has read it. |
+| `text.read` | 1 | owner, player, system, model | Someone read the texts that have reached them (from: only those from one person). |
+
+- `text.add` payload: `{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":80},"to":{"type":"string","minLength":1,"maxLength":80},"text":{"type":"string","minLength":1,"maxLength":600},"at":{"type":"string","minLength":1,"maxLength":40},"read":{"type":"boolean"}},"required":["from","to","text"],"additionalProperties":false}`
+- `text.read` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":80},"from":{"type":"string","minLength":1,"maxLength":80}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `text.sent` | A text was sent. |
+| `text.read` | Texts were read. |
+
+- `text.sent` data: `{"type":"object","properties":{"id":{"type":"string"},"from":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"to":{"anyOf":[{"type":"object","properties":{"actor":{"type":"string"}},"required":["actor"],"additionalProperties":false},{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80}},"required":["name"],"additionalProperties":false}]},"text":{"type":"string","minLength":1,"maxLength":600},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"read":{"type":"boolean"}},"required":["id","from","to","text","at","read"],"additionalProperties":false}`
+- `text.read` data: `{"type":"object","properties":{"ids":{"minItems":1,"type":"array","items":{"type":"string"}}},"required":["ids"],"additionalProperties":false}`
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the landlord texts Sam → ok
+- a text needs text → invalid
+- Sam reads them → ok
+- the same words again → ok
+- the story does not record a text twice → refused
 
 ## tier 1.0.0
 

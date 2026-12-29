@@ -31,6 +31,8 @@ export type SceneView = {
     exits: Array<{ name: string; state: string; to: string | null }>;
     /** Who is here with them, as far as they can tell. */
     people: ScenePerson[];
+    /** What waits on their phone; null when the story has none (index.ts adds it, from contacts.ts). */
+    phone: { unread: number; ringing: string | null } | null;
 };
 
 export type Holder = { kind: string; id: string } | null;
@@ -118,6 +120,7 @@ export function characterView(r: Ask & Reader, bundle: Bundle, you: string, eyes
                 return { name: known && d.name && !d.name.includes(' – ') ? d.name : d.kind, state: d.state, to: known ? get(to)!.name : null };
             }) : [],
             people: people.filter(a => a.id !== you && same(placeOf(a.id))).map(person),
+            phone: null,
         },
     };
 }

@@ -41,14 +41,15 @@ import { clock200 } from './clock200.ts';
 import { schedule } from './schedule.ts';
 import { calendar } from './calendar.ts';
 import { timer } from './timer.ts';
-import { awaiting } from './awaiting.ts';
+import { awaiting, awaiting110 } from './awaiting.ts';
 import { environment } from './environment.ts';
 import { knowledge, knowledge110 } from './knowledge.ts';
 import { memory, memory110 } from './memory.ts';
 import { senses } from './senses.ts';
 import { privacy } from './privacy.ts';
 import { relation } from './relation.ts';
-import { text } from './text.ts';
+import { text, text110 } from './text.ts';
+import { phone } from './phone.ts';
 import { meter, meter110 } from './meter.ts';
 import { mark } from './mark.ts';
 import { cycle } from './cycle.ts';
@@ -63,9 +64,10 @@ import { willingness } from './willing.ts';
 import { op } from './shared.ts';
 import { characterView, eyesOf, type SceneView, type WorldEntity, type WorldView } from './pov.ts';
 import { inventory, knownPerson, knownThing, readTrail, thingHistory, type Change, type Entry, type HeldThing, type PersonKnown, type Source, type ThingKnown } from './known.ts';
+import { phoneNews, phoneOf, type PhoneKnown } from './contacts.ts';
 import { askOf } from './prompt.ts';
 
-export { queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
+export { phone, awaiting110, text110, queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
 export * as when from './when.ts';
 export { DETAIL as TIER_DETAIL, GRACE as TIER_GRACE, TIERS, type Tier } from './tier.ts';
 export { DOMAINS as QUEUE_DOMAINS, RUN_MAX as QUEUE_RUN_MAX } from './queue.ts';
@@ -73,6 +75,7 @@ export * as space from './space.ts';
 export { autopilotPlan, autopilotScene, billsDue, crewNote, type Choice, type QueueItem } from './media/plan.ts';
 export { characterView } from './pov.ts';
 export type { ScenePerson, SceneView, WorldEntity, WorldView } from './pov.ts';
+export { partyRef, type Called, type Contact, type PhoneKnown, type Texted } from './contacts.ts';
 export type { Change, Entry, HeldThing, PersonFact, PersonKnown, Source, ThingAct, ThingKnown } from './known.ts';
 export { askOf, clockText, dateText, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
@@ -95,7 +98,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
     });
 }
 
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110, text110, awaiting110, phone], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [
@@ -125,7 +128,7 @@ export function worldView(state: State): WorldView {
  */
 export function memberView(state: State, owner: boolean): { world: WorldView; scene: SceneView | null } {
     const r = askOf(CATALOG, state.bundle, state.world), you = r.has('scene') ? r.select<string | null>('scene', 'player') : null;
-    if (you) return characterView(r, state.bundle, you);
+    if (you) { const e = eyesOf(r, state.bundle, you), v = characterView(r, state.bundle, you, e); return { ...v, scene: { ...v.scene, phone: phoneNews(e) } }; }
     const world = worldView(state);
     return { world: owner ? world : { minute: world.minute, entities: [], places: [] }, scene: null };
 }
@@ -144,6 +147,8 @@ export function knowing(state: State, owner: boolean, entries: Iterable<Entry>) 
         },
         things: (): HeldThing[] => (hand ? inventory(v, hand) : []),
         person: (id: string): PersonKnown | null => (hand ? knownPerson(hand, v, id) : null),
+        /** Their phone; null when the story has none. */
+        phone: (): PhoneKnown | null => (hand ? phoneOf(hand) : null),
     };
 }
 export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';
