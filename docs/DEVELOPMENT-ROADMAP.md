@@ -204,12 +204,12 @@ Read [MULTIPLAYER-SPECIFICATION](MULTIPLAYER-SPECIFICATION.md), [SECURITY-AND-PR
 
 Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md), [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md).
 
-[World Studio](../evidence/P12/P12.1.md) and [Campaign Studio](../evidence/P12/P12.5.md) are available locally in Library. The gate also requires a nondeveloper sharing exercise. P10 remains a prerequisite for the phase gate.
+[World Studio](../evidence/P12/P12.1.md) and [Campaign Studio](../evidence/P12/P12.5.md) passed offline verification. The [gate](../evidence/P12/P12.5-gate.txt) still requires a nondeveloper sharing exercise. P10 remains a prerequisite for the phase gate.
 
 - [x] **P12.1** Build World Studio for places, routes, calendars, population and shared rules. **Pass when** world template validates without a campaign.
-- [ ] **P12.2** Build Campaign Studio for cast, roles, objectives, secrets and consequences. **Pass when** two paths reach distinct outcomes.
-- [ ] **P12.3** Add module resolver, preview, lint, upgrade and packaging. **Pass when** broken dependency leaves the live library unchanged.
-- [ ] **P12.4** Build a clean import and author playtest sandbox. **Pass when** exported content installs on an empty instance without private data.
+- [x] **P12.2** Build Campaign Studio for cast, roles, objectives, secrets and consequences. **Pass when** two paths reach distinct outcomes.
+- [x] **P12.3** Add module resolver, preview, lint, upgrade and packaging. **Pass when** broken dependency leaves the live library unchanged.
+- [x] **P12.4** Build a clean import and author playtest sandbox. **Pass when** exported content installs on an empty instance without private data.
 - [ ] **P12.5** Run the phase gate and archive evidence. **Pass when** A nondeveloper builds and shares a branching scenario with a vehicle and optional side objective.
 
 **Rollback** — Return to a prior immutable bundle revision.

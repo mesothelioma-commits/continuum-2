@@ -21,7 +21,7 @@ tests/audit7.test.js,faadbdc65a7ed11033e412d57ebb5b9d87d69636f3a070dd120bfbff437
 tests/audit8.test.js,c9d2d0028009fff84b596f7100702cb7ddc96b4b0e63e4580bb9d37d5daabb48,pending,,unverified,
 tests/audit9.test.js,a7f1046cf63ec3de99eb7eb70392987ca1f230fceb655940d2e383762a6fc5a7,pending,,unverified,
 tests/author.test.js,503243211f39c0497cb6e59219a15a2df682d897a767625e77f213c3b4dad312,pending,,unverified,
-tests/authoring.test.js,20bc129cdc58dde22d2bc460b777ec016afa12692aa46570e6a79321b983427c,pending,,unverified,
+tests/authoring.test.js,20bc129cdc58dde22d2bc460b777ec016afa12692aa46570e6a79321b983427c,reviewed,apps/server/test/campaign.test.ts,partial,evidence/P12/P12.5.md (native packages only)
 tests/autopilot.test.js,acba751592b9239b1d1164d3f01ca94a70bbcfadd8bc96c5fdbb731786539943,pending,,unverified,
 tests/autoreply.test.js,519090a270eb9774406a4c9faf28705193a4bbd2363012fcd25974f5f55a7af9,pending,,unverified,
 tests/await-in-person.test.js,53bfc6ced69cd4bfd92b0f29255dc598566081e6edea5420e5b9a30e8f498262,pending,,unverified,
@@ -115,7 +115,7 @@ tests/op-fields.test.js,85e88416e0103d19f6e3d40df561a8df805ad6c0d1048f0eded7c1c0
 tests/operator.test.js,346e559702d0d2396a29a2c6b379affdf603e586d36a9cbb46d6f58a71af2f77,pending,,unverified,
 tests/outfits.test.js,58d333db565bea1be9bf0cbc8bb38d439a82ff10bf7ace2ddd4905cf687e1302,pending,,unverified,
 tests/own-choices-firm.test.js,2b731def9557f4e512d65274b0497a13877f057545fe51f9ff0f8090ce890f2d,pending,,unverified,
-tests/packs.test.js,b9f3f96cfa7d61848e6c132afa71d3c687e872ee379fa96e0ff94a608c483f16,pending,,unverified,
+tests/packs.test.js,b9f3f96cfa7d61848e6c132afa71d3c687e872ee379fa96e0ff94a608c483f16,reviewed,apps/server/test/campaign.test.ts,partial,evidence/P12/P12.5.md (native packages only)
 tests/panel-parity.test.js,9ef9b6eae22225196ca867fa267dbef2472892640b05588ee1c3abe1b7c32668,pending,,unverified,
 tests/party.test.js,9c2bf3168dc34ab2830e068bec000fc9c0bad89629a385d1ff06a67c34c3b666,reviewed,apps/server/test/party.test.ts and party-pilot.test.ts,partial,evidence/P11/P11.5.md (external transport pending P13.4)
 tests/past-days.test.js,c10f3277cb730a614856e63c50356b1850be26db1f999213b40bda8e43700117,pending,,unverified,

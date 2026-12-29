@@ -1,0 +1,12 @@
+commit 52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10, node v24.24.0
+
+CAUGHT  p12a disclose a hidden route
+    by: P12.4 Early-T24 clean import, privacy, checksum, atomic failure and no live play writes
+CAUGHT  p12b grant the optional objective on both paths
+    by: P12.2 distinct branches, optional side objective, vehicle, unreachable and cyclic choices
+CAUGHT  p12c accept changes after approval
+    by: P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions
+CAUGHT  p12d ignore a package checksum mismatch
+    by: P12.4 Early-T24 clean import, privacy, checksum, atomic failure and no live play writes
+
+4/4 caught (of 87, chosen by: p12)

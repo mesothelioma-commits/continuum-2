@@ -1099,37 +1099,51 @@
           "id": "P12.2",
           "action": "Build Campaign Studio for cast, roles, objectives, secrets and consequences",
           "accept": "two paths reach distinct outcomes",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P12/P12.5.md",
+            "evidence/P12/P12.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10"
         },
         {
           "id": "P12.3",
           "action": "Add module resolver, preview, lint, upgrade and packaging",
           "accept": "broken dependency leaves the live library unchanged",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P12/P12.5.md",
+            "evidence/P12/P12.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10"
         },
         {
           "id": "P12.4",
           "action": "Build a clean import and author playtest sandbox",
           "accept": "exported content installs on an empty instance without private data",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P12/P12.5.md",
+            "evidence/P12/P12.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10"
         },
         {
           "id": "P12.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "A nondeveloper builds and shares a branching scenario with a vehicle and optional side objective",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P12/P12.5.md",
+            "evidence/P12/P12.5-ci.txt",
+            "evidence/P12/P12.5-mutants.txt",
+            "evidence/P12/P12.5-gate.txt"
+          ],
+          "blockers": ["P10.5 remains open.", "No observed nondeveloper authoring and sharing exercise."],
+          "commit": "52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10"
         }
       ],
       "rollback": "Return to a prior immutable bundle revision"

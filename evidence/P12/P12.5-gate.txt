@@ -1,0 +1,3 @@
+P12 gate: 2 problems
+ - P10 prerequisite gate is open
+ - Nondeveloper authoring and sharing observation outstanding

@@ -66,8 +66,8 @@ api:ANY:/api/connections/…,app,api,/api/connections/…,app/server.mjs:139,P10
 api:ANY:/api/images/…,app,api,/api/images/…,app/server.mjs:270,P10 Web,preserved,,unverified,
 api:ANY:/api/personas/…,app,api,/api/personas/…,app/server.mjs:122,P10 Web,preserved,,unverified,
 api:ANY:/api/users,app,api,/api/users,app/server.mjs:353,P03 Platform,preserved,,unverified,
-api:GET:/api/campaign-library,app,api,GET /api/campaign-library,app/server.mjs:258,P12 Authoring,preserved,,unverified,
-api:GET:/api/campaigns,app,api,GET /api/campaigns,app/server.mjs:159,P12 Authoring,preserved,,unverified,
+api:GET:/api/campaign-library,app,api,GET /api/campaign-library,app/server.mjs:258,P12 Authoring,preserved,GET /studio for scenario editions,unverified,evidence/P12/P12.5.md
+api:GET:/api/campaigns,app,api,GET /api/campaigns,app/server.mjs:159,P12 Authoring,preserved,GET /studio and /stories serve separate author and play lists,unverified,evidence/P12/P12.5.md
 api:GET:/api/chats,app,api,GET /api/chats,app/server.mjs:110,P10 Web,preserved,,unverified,
 api:GET:/api/chats/:id/city,app,api,GET /api/chats/:id/city,app/server.mjs:197,P09 Simulation,preserved,,verified-offline,"GET /stories/{id}/city; apps/server/test/world-routes.test.ts, worlds.test.ts (P09.3)"
 api:GET:/api/chats/:id/context,app,api,GET /api/chats/:id/context,app/server.mjs:202,P08 AI,preserved,,unverified,
@@ -84,15 +84,15 @@ api:GET:/api/chats/:id/review,app,api,GET /api/chats/:id/review,app/server.mjs:2
 api:GET:/api/chats/:id/world,app,api,GET /api/chats/:id/world,app/server.mjs:195,P09 Simulation,preserved,,verified-offline,"GET /stories/{id}/world; apps/server/test/world-routes.test.ts, worlds.test.ts (P09.3)"
 api:GET:/api/diagnostics,app,api,GET /api/diagnostics,app/server.mjs:334,P03 Platform,preserved,,unverified,
 api:GET:/api/import/sillytavern,app,api,GET /api/import/sillytavern,app/server.mjs:316,P14 Data,preserved,,unverified,
-api:GET:/api/library,app,api,GET /api/library,app/server.mjs:268,P12 Authoring,preserved,,unverified,
+api:GET:/api/library,app,api,GET /api/library,app/server.mjs:268,P12 Authoring,preserved,GET /library and /templates plus /studio,unverified,evidence/P12/P12.5.md
 api:GET:/api/me,app,api,GET /api/me,app/server.mjs:109,P03 Platform,preserved,,unverified,
 api:GET:/api/media/export,app,api,GET /api/media/export,app/server.mjs:272,P14 Data,preserved,,unverified,
 api:GET:/api/parties,app,api,GET /api/parties,app/server.mjs:146,P11 Platform,preserved,GET /parties,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
 api:GET:/api/settings,app,api,GET /api/settings,app/server.mjs:130,P10 Web,preserved,,unverified,
 api:GET:/api/st-image,app,api,GET /api/st-image,app/server.mjs:284,P10 Web,preserved,,unverified,
 api:POST:/api/backups,app,api,POST /api/backups,app/server.mjs:347,P03 Platform,preserved,,unverified,
-api:POST:/api/campaign-library,app,api,POST /api/campaign-library,app/server.mjs:259,P12 Authoring,preserved,,unverified,
-api:POST:/api/campaign-library/sillytavern,app,api,POST /api/campaign-library/sillytavern,app/server.mjs:264,P12 Authoring,preserved,,unverified,
+api:POST:/api/campaign-library,app,api,POST /api/campaign-library,app/server.mjs:259,P12 Authoring,preserved,POST /studio for native preview and installation,unverified,evidence/P12/P12.5.md
+api:POST:/api/campaign-library/sillytavern,app,api,POST /api/campaign-library/sillytavern,app/server.mjs:264,P12 Authoring,preserved,Separate import review under P14,unverified,
 api:POST:/api/chats,app,api,POST /api/chats,app/server.mjs:111,P10 Web,preserved,,unverified,
 api:POST:/api/chats/:id/continue,app,api,POST /api/chats/:id/continue,app/server.mjs:227,P14 Data,preserved,,unverified,
 api:POST:/api/chats/:id/edit,app,api,POST /api/chats/:id/edit,app/server.mjs:181,P08 AI,preserved,,unverified,
