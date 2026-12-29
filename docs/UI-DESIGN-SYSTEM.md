@@ -4,6 +4,8 @@
 
 The owner's design ([docs/ux](ux/README.md)) is the detail behind this page and wins where the two differ, within the limits of [ADR-0006](../decisions/ADR-0006-interface-design.md). Order of work and gaps: [UX-INTEGRATION](UX-INTEGRATION.md).
 
+**As built (P10.1-4).** A story opens where the account was reading on this device, or at its end. Lines are fetched ahead of the reader in both directions, and by the buttons at either end; the passage in front of them does not move when lines, a panel, a fold or another text size change the layout. The height an on-screen keyboard leaves is taken once, from the visible part of the page (`--app-h`).
+
 **As built (P10.1-3).** The status strip (`shell/Strip.tsx`): time, place and people, in an order the player sets under Reading; then what waits for review (owner) and the connection. Each opens its detail: Scene (`story/Here.tsx`), To review (`story/Waiting.tsx`, for reading only until P10.3-1), Connection. Under 720 px the words shorten and the full ones stay in the accessible name. Story dates carry no time zone (`story/when.ts`).
 
 **As built (P10.1-1, P10.1-2).** `apps/web/src/`: `protocol/` (client and what is kept on the device), `shell/` (workspace, panels, preferences), `story/` (transcript, voices, composer, tools). `tokens.css` is generated from the design's tokens: `node tools/gen-tokens.ts --write`. The rail and the bottom bar offer only what works; the rest is named in More. Theme, text size, line spacing and hand are kept per account on the device. `?shell=classic` opens the first shell for that tab, `?shell=new` returns.

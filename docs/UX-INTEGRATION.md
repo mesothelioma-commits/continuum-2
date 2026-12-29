@@ -10,7 +10,7 @@ Decisions are named by their IDs in `ux/design/Index.csv` (UX…), journeys by t
 
 Substeps of the existing tickets. A slice with a gap (U…) starts with the gap, and its screen waits for it.
 
-P10.1-1 to P10.1-3 ([evidence](../evidence/P10/P10.1.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built; what each leaves open is listed there. The rest is not started.
+P10.1-1 to P10.1-4 ([evidence](../evidence/P10/P10.1.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built; what each leaves open is listed there. The rest is not started.
 
 | Slice | What | Needs | Journeys |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Most of the rules exist in the modules. What is missing is mainly the way out: `
 | Gap | Missing | Blocks | Slice that adds it |
 | --- | --- | --- | --- |
 | U01 | **What one character may know.** Closed for here and now by P10.1-3: the view carries only what the player's character sees or has on them, and their scene (rules in `packages/modules/src/pov.ts`, [API](API-SPECIFICATION.md)). Still missing, each with its screen: what they know and remember (`knowledge.viewOf`), people who are not here, things they own and left elsewhere, whose name they have learned (the engine does not record it), and an owner's view of everything for corrections | Every gameplay screen | P10.1-3; the rest P10.2-2 to P10.2-4, P10.3-1 |
-| U02 | Pages of a long story. The view sends the whole of it | 1,000 and 10,000 turn targets | P10.1-4 |
+| U02 | Closed by P10.1-4: the view and `GET /stories/{id}/lines` give a long story in parts. (Was: the view sends the whole of it) | 1,000 and 10,000 turn targets | P10.1-4 |
 | U03 | Alternatives of one reply. Today: undo and send again, or fork. (Continuing a reply: not wanted, owner, 28 December 2026) | Alternate arrows, choosing between replies | P10.2-1 |
 | U04 | A record by ID with what may be done to it and why not (owner, holder, container path, allowed actions) | Inventory, photographs, any detail panel | P10.1-5 |
 | U05 | Listing, naming, comparing, archiving and switching branches; renaming, archiving, deleting and "last played" of stories. Storage can list and switch branches; no route does | Branch picker, Home | P10.2-1, P10.2-5 |

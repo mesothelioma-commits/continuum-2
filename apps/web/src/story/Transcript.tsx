@@ -2,7 +2,7 @@
 // reading further up is never moved: not by new words, a panel, a fold or another text size.
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Message } from '@cn2/contracts';
-import type { StoryState } from '../protocol/story.ts';
+import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { prose, type Piece } from './prose.ts';
 import { Icon } from '../shell/icons.tsx';
 
@@ -10,8 +10,9 @@ const Pieces = ({ parts }: { parts: readonly Piece[] }) => parts.map((p, i) => (
 const Passage = memo(({ text }: { text: string }) => <span className="prose"><Pieces parts={prose(text)} /></span>);
 const Line = memo(({ m }: { m: Message }) => <div className={`line ${m.role}`} data-line={m.id} data-testid="message"><span className="who">{m.role === 'player' ? 'You' : 'Narrator'}</span><Passage text={m.text} /></div>);
 
-const NEAR = 48;
-export function Transcript({ s }: { s: StoryState }) {
+/** This close to the end counts as being there; this close to the edge of what is loaded, more is fetched. */
+const NEAR = 48, AHEAD = 900;
+export function Transcript({ s, client }: { s: StoryState; client: StoryClient }) {
     const box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
     const following = useRef(true), place = useRef<{ id: string; part: number } | null>(null);
     /** The size the place was last put right for, and where that left the scroll: neither is the reader moving. */
@@ -20,6 +21,8 @@ export function Transcript({ s }: { s: StoryState }) {
     const [away, setAway] = useState(false), [fresh, setFresh] = useState(false);
 
     const toEnd = useCallback(() => { const b = box.current; if (b) b.scrollTop = b.scrollHeight; }, []);
+    /** The end may not be loaded: until it is, scrolling is the page's own. */
+    const jumping = useRef(false);
     /** The first line in view, and how far into it the top edge is: what stays put when everything is laid out again. */
     const remember = () => {
         const b = box.current;
@@ -42,16 +45,50 @@ export function Transcript({ s }: { s: StoryState }) {
     }, [toEnd]);
     const scrolled = () => {
         const b = box.current!;
+        if (jumping.current) return;
         if (sizeOf(b) !== laid.current || (!following.current && b.scrollTop === own.current)) return;
-        const atEnd = b.scrollHeight - b.scrollTop - b.clientHeight < NEAR;
+        const below = b.scrollHeight - b.scrollTop - b.clientHeight, atEnd = below < NEAR && !s.later;
+        const crossed = following.current !== atEnd;
         following.current = atEnd;
         setAway(!atEnd);
         if (atEnd) setFresh(false);
         remember();
+        if (crossed) keepNow(); else keep();
+        if (s.earlier && b.scrollTop < AHEAD) void client.page('before');
+        else if (s.later && below < AHEAD) void client.page('after');
     };
 
-    const last = s.messages.at(-1)?.id, words = s.pending?.text.length ?? 0, waiting = !!s.sent;
-    useLayoutEffect(() => { if (following.current) toEnd(); else setFresh(true); }, [last, words, waiting, toEnd]);
+    /** The reading place is written down when the reader comes to rest, and when the page goes away. */
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const keepNow = useCallback(() => { clearTimeout(timer.current); timer.current = undefined; client.keepPlace(following.current ? null : place.current); }, [client]);
+    const keep = () => { clearTimeout(timer.current); timer.current = setTimeout(keepNow, 250); };
+    useEffect(() => {
+        const f = () => { if (timer.current) keepNow(); };
+        addEventListener('pagehide', f); document.addEventListener('visibilitychange', f);
+        return () => { f(); removeEventListener('pagehide', f); document.removeEventListener('visibilitychange', f); };
+    }, [keepNow]);
+
+    const jump = async () => {
+        clearTimeout(timer.current); timer.current = undefined;
+        following.current = jumping.current = true; setFresh(false); setAway(false);
+        await client.latest();
+        requestAnimationFrame(() => { toEnd(); jumping.current = false; });
+    };
+
+    // Back where they were on their last visit.
+    useLayoutEffect(() => { if (s.at) { following.current = false; place.current = s.at; setAway(true); restore(); } }, [s.at, restore]);
+    // Lines came or went at the edges: what is in front of the reader stays where it is.
+    const edge = s.messages[0]?.id, all = s.earlier + s.messages.length + s.later;
+    // The last scroll may not have been reported yet: look once more while the old lines are still there.
+    const drawn = useRef(''), now = `${edge}|${s.later}`;
+    if (now !== drawn.current && drawn.current && box.current && !following.current && sizeOf(box.current) === laid.current) remember();
+    useLayoutEffect(() => { drawn.current = now; if (!following.current) restore(); }, [now, restore]);
+    const last = s.later ? '' : s.messages.at(-1)?.id, words = s.pending?.text.length ?? 0, waiting = !!s.sent;
+    const known = useRef(0);
+    useLayoutEffect(() => {
+        if (following.current) toEnd(); else if (known.current && (all > known.current || words || waiting)) setFresh(true);
+        known.current = all;
+    }, [last, all, words, waiting, toEnd]);
     useEffect(() => {
         const seen = new ResizeObserver(restore);
         seen.observe(box.current!); seen.observe(inner.current!);
@@ -64,15 +101,17 @@ export function Transcript({ s }: { s: StoryState }) {
                 <div className="measure" ref={inner}>
                     <h1>{s.story?.title ?? 'Story'}</h1>
                     {s.status === 'live' && !s.messages.length && !s.pending && !s.sent && <p className="muted">Nothing has happened yet. Write the first turn below.</p>}
+                    {s.earlier > 0 && <p><button type="button" className="quiet" onClick={() => void client.page('before')}>Show earlier lines ({s.earlier.toLocaleString('en-US')} more)</button></p>}
                     {s.messages.map(m => <Line key={m.id} m={m} />)}
-                    {s.pending && (
+                    {s.later > 0 && <p><button type="button" className="quiet" onClick={() => void client.page('after')}>Show later lines ({s.later.toLocaleString('en-US')} more)</button></p>}
+                    {s.pending && !s.later && (
                         <div aria-busy="true" data-testid="pending">
                             <div className="line player"><span className="who">You</span><Passage text={s.pending.playerText} /></div>
                             <div className="line reply"><span className="who">Narrator</span><Passage text={s.pending.text} /></div>
                             <p className="muted small">Writing… not saved yet</p>
                         </div>
                     )}
-                    {s.sent && !s.pending && (
+                    {s.sent && !s.pending && !s.later && (
                         <div data-testid="sent">
                             <div className="line player"><span className="who">You</span><Passage text={s.sent.text} /></div>
                             <p className="muted small">{s.sent.unsure ? 'Sent, but no answer yet. Finding out whether it arrived…' : 'Sent. Waiting for the story…'}</p>
@@ -80,7 +119,7 @@ export function Transcript({ s }: { s: StoryState }) {
                     )}
                 </div>
             </div>
-            {away && <button type="button" className="jump" onClick={() => { following.current = true; toEnd(); setFresh(false); setAway(false); }}><Icon name="down" />{fresh ? 'New below. Jump to latest' : 'Jump to latest'}</button>}
+            {away && <button type="button" className="jump" onClick={() => void jump()}><Icon name="down" />{fresh ? 'New below. Jump to latest' : 'Jump to latest'}</button>}
         </div>
     );
 }

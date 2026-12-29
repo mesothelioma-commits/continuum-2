@@ -73,7 +73,7 @@ const Bar = ({ name, onHome, onSignOut }: { name: string; onHome: () => void; on
 /** One visit to one story by one account: its client is made and closed with it. */
 function Story({ account, storyId, onHome, onSignOut, onEnded }: { account: Me; storyId: string; onHome: () => void; onSignOut: () => void; onEnded: () => void }) {
     const client = useMemo(() => createStoryClient(storyId, account.accountId), [storyId, account.accountId]);
-    useEffect(() => { client.start(); return () => client.close(); }, [client]);
+    useEffect(() => { client.start(!classic); return () => client.close(); }, [client]);
     const status = useSyncExternalStore(client.subscribe, () => client.get().status);
     useEffect(() => { if (status === 'signed-out') onEnded(); }, [status, onEnded]);
     return classic

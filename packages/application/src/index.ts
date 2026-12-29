@@ -3,11 +3,11 @@
 // validate against the branch's history with the pure reducer, then commit with the expected head and the command's
 // receipt in one transaction (docs/STATE-MANAGEMENT.md, "Transaction recipe").
 import {
-    REDUCER_VERSION, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
+    REDUCER_VERSION, type State, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
 import { CATALOG, MUG_TEMPLATE, memberView, worldView } from '@cn2/modules';
-import type { Message, StorySummary, StoryView } from '@cn2/contracts';
+import type { LinesPage, Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
 export type * from './ports.ts';
@@ -85,17 +85,37 @@ function previousBundle(p: Ports, branchId: string): readonly BundleEntry[] | nu
     return last ? stateAt(p, branchId, last.seq - 1).bundle : null;
 }
 
-export function viewStory(ctx: Context, p: Ports, storyId: string): StoryView | null {
+/** The lines from `start` up to `end`, as a page shows them. */
+function shown(p: Ports, branchId: string, lines: State['lines'], start: number, end: number): Message[] {
+    const part = lines.slice(start, end), counts = branchRevisions(p.history.events(branchId)), texts = new Map(p.history.revisions(part.map(l => l.revision)).map(r => [r.id, r.text]));
+    return part.map(l => ({ id: l.occurrence, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1 }));
+}
+export type LineWindow = Readonly<{ lines?: number | undefined; from?: string | undefined; around?: string | undefined }>;
+/** Where a window starts and ends. A line that is not on the branch (taken out, or another branch's) gives the newest. */
+function windowOf(lines: State['lines'], w: LineWindow): [number, number] {
+    if (w.lines === undefined) return [0, lines.length];
+    const at = lines.findIndex(l => l.occurrence === (w.from ?? w.around)), newest = Math.max(0, lines.length - w.lines);
+    // Near the end there is less after a line than asked for: more from before it fills the page.
+    const start = at < 0 ? newest : w.from ? at : Math.max(0, Math.min(newest, at - Math.floor(w.lines / 2)));
+    return [start, Math.min(lines.length, start + w.lines)];
+}
+/** The lines just before or after one the page has; the newest when that line is gone. */
+export function readLines(ctx: Context, p: Ports, storyId: string, w: { lines: number; before?: string | undefined; after?: string | undefined }): LinesPage | null {
+    if (!p.stories.role(storyId, ctx.accountId)) return null;
+    const b = p.history.currentBranch(storyId), { lines } = stateAt(p, b.id), at = lines.findIndex(l => l.occurrence === (w.before ?? w.after));
+    const [start, end] = at < 0 ? windowOf(lines, { lines: w.lines }) : w.before ? [Math.max(0, at - w.lines), at] : [at + 1, Math.min(lines.length, at + 1 + w.lines)];
+    return { head: headOf(b), messages: shown(p, b.id, lines, start, end), earlier: start, later: lines.length - end };
+}
+
+export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow = {}): StoryView | null {
     const story = readStory(ctx, p, storyId);
     if (!story) return null;
     const b = p.history.currentBranch(storyId);
     const state = stateAt(p, b.id);
-    const counts = branchRevisions(p.history.events(b.id));
-    const texts = new Map(p.history.revisions(state.lines.map(l => l.revision)).map(r => [r.id, r.text]));
-    const messages: Message[] = state.lines.map(l => ({ id: l.occurrence, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1 }));
+    const [start, end] = windowOf(state.lines, w), messages = shown(p, b.id, state.lines, start, end);
     const a = p.turns.running(storyId);
     return {
-        story, head: headOf(b), messages, lastEventId: p.turns.lastEventId(storyId),
+        story, head: headOf(b), messages, earlier: start, later: state.lines.length - end, lastEventId: p.turns.lastEventId(storyId),
         branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headOf(b) },
         ...memberView(state, story.role === 'owner'),
         reviews: openReviews(ctx, p, storyId)?.length ?? null,

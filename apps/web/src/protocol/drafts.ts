@@ -5,7 +5,9 @@ export type Scope = Readonly<{ account: string; story: string; branch: string; s
 /** A turn on its way: exactly what was asked, so that asking again is the same request. */
 export type SentRecord = Readonly<{ commandId: string; expectedHead: string; text: string }>;
 export type DraftRecord = Readonly<{ text: string; start?: number; end?: number }>;
-type Kinds = { draft: DraftRecord; sent: SentRecord; again: SentRecord; spare: string };
+/** Where someone was reading: a line, and how far into it the top of the page was. */
+export type Place = Readonly<{ id: string; part: number }>;
+type Kinds = { place: Place; draft: DraftRecord; sent: SentRecord; again: SentRecord; spare: string };
 
 export const keyOf = (s: Scope, kind: keyof Kinds) => `cn2.10:${kind}:${JSON.stringify([s.account, s.story, s.branch, s.surface])}`;
 

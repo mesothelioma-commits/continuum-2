@@ -10,6 +10,14 @@ Every phase has four implementation tickets and an evidence gate. The JSON ledge
 
 S, M, L and XL describe relative engineering uncertainty. Split large tickets into PRs that fit one session, retaining the parent acceptance criterion. Give a calendar forecast only after the P03 and P04 vertical slices supply actual velocity. Start near 50% shared engine, 35% app, 15% integration effort. Reallocate for evidence gaps.
 
+## Status (28 December 2026)
+
+Copied from [the ledger](../registers/backlog.json), which decides if the two differ. A ticked box is a verified ticket.
+
+- **Done:** P00 to P09, 10 of 19 phases and 50 of 95 tickets. All were verified offline except P00.2, verified live.
+- **Active:** P10. P10.1 has slices 1 to 3 of 5 built ([evidence](../evidence/P10/P10.1.md)); P10.4 has its first slice, story files and backups from Home ([evidence](../evidence/P10/P10.4.md)). Neither ticket is verified yet. P10.2, P10.3 and the P10.5 gate are planned. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
+- **Planned:** P11 to P18.
+
 ## Milestone decisions
 
 - **P00–02, design baseline.** Capture real behavior and settle technology, hosting, privacy and migration decisions.
@@ -24,37 +32,37 @@ An independent audit of commit ce9ebc9 reported 16 findings and two open gamepla
 
 ## Quick index
 
-| Phase | Outcome | Needs | Lead | Size |
-| --- | --- | --- | --- | --- |
-| P00 | Freeze the reference | Start | Release | S |
-| P01 | Inventory behavior | P00 | QA | L |
-| P02 | Approve architecture | P01 | Architecture | M |
-| P03 | Build the foundation | P02 | Platform | M |
-| P04 | Create durable history | P03 | Core | XL |
-| P05 | Create the module system | P04 | Core | L |
-| P06 | Rebuild gameplay domains | P05 | Simulation | XL |
-| P07 | Build memory and knowledge | P05 P06 | Core | L |
-| P08 | Orchestrate narration | P07 | AI | XL |
-| P09 | Simulate a living world | P06 P07 P08 | Simulation | XL |
-| P10 | Deliver the flagship app | P04 P08 | Web | XL |
-| P11 | Support multiplayer | P09 P10 | Platform | XL |
-| P12 | Ship creation tools | P05 P09 P10 | Authoring | L |
-| P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L |
-| P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL |
-| P15 | Prove functional parity | P14 | QA | XL |
-| P16 | Qualify gameplay | P15 | QA | XL |
-| P17 | Independent acceptance | P16 | Review | L |
-| P18 | Launch Continuum 2.0 | P17 | Release | L |
+| Phase | Outcome | Needs | Lead | Size | Status |
+| --- | --- | --- | --- | --- | --- |
+| P00 | Freeze the reference | Start | Release | S | Done |
+| P01 | Inventory behavior | P00 | QA | L | Done |
+| P02 | Approve architecture | P01 | Architecture | M | Done |
+| P03 | Build the foundation | P02 | Platform | M | Done |
+| P04 | Create durable history | P03 | Core | XL | Done |
+| P05 | Create the module system | P04 | Core | L | Done |
+| P06 | Rebuild gameplay domains | P05 | Simulation | XL | Done |
+| P07 | Build memory and knowledge | P05 P06 | Core | L | Done |
+| P08 | Orchestrate narration | P07 | AI | XL | Done |
+| P09 | Simulate a living world | P06 P07 P08 | Simulation | XL | Done |
+| P10 | Deliver the flagship app | P04 P08 | Web | XL | Active |
+| P11 | Support multiplayer | P09 P10 | Platform | XL | Planned |
+| P12 | Ship creation tools | P05 P09 P10 | Authoring | L | Planned |
+| P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L | Planned |
+| P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL | Planned |
+| P15 | Prove functional parity | P14 | QA | XL | Planned |
+| P16 | Qualify gameplay | P15 | QA | XL | Planned |
+| P17 | Independent acceptance | P16 | Review | L | Planned |
+| P18 | Launch Continuum 2.0 | P17 | Release | L | Planned |
 
 ## P00 · Freeze the reference
 
 Read [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md), [DEPLOYMENT](DEPLOYMENT.md).
 
-- [ ] **P00.1** Create a separate v2 workspace and mount a disposable legacy checkout read-only. **Pass when** path and SHA guards reject the production directory.
-- [ ] **P00.2** Record supported runtimes, actual host versions and installed module versions. **Pass when** a repeatable environment manifest exists without keys.
-- [ ] **P00.3** Run reference tests and capture canonical public fixtures. **Pass when** failures and skips are explicit and golden files remain unedited.
-- [ ] **P00.4** Rehearse backup and restore on a separate volume. **Pass when** messages, assets and histories survive a restart.
-- [ ] **P00.5** Run the phase gate and archive evidence. **Pass when** A second operator can reproduce the reference run and restore.
+- [x] **P00.1** Create a separate v2 workspace and mount a disposable legacy checkout read-only. **Pass when** path and SHA guards reject the production directory.
+- [x] **P00.2** Record supported runtimes, actual host versions and installed module versions. **Pass when** a repeatable environment manifest exists without keys.
+- [x] **P00.3** Run reference tests and capture canonical public fixtures. **Pass when** failures and skips are explicit and golden files remain unedited.
+- [x] **P00.4** Rehearse backup and restore on a separate volume. **Pass when** messages, assets and histories survive a restart.
+- [x] **P00.5** Run the phase gate and archive evidence. **Pass when** A second operator can reproduce the reference run and restore.
 
 **Rollback** — Discard the disposable workspace and keep v1 serving.
 
@@ -62,11 +70,11 @@ Read [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md), [DEPLOYMENT](DEPLOYMENT.md
 
 Read [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md), [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md).
 
-- [ ] **P01.1** Triage every indexed file and user journey including undocumented commands. **Pass when** every entry has a disposition and owner.
-- [ ] **P01.2** Map each operation, authorization, pack and setting to a contract. **Pass when** every row has a migration or approval path.
-- [ ] **P01.3** Turn all historical failure cases into test obligations. **Pass when** each scenario has an owner and executable-test target.
-- [ ] **P01.4** Capture paired host outputs and representative saves. **Pass when** sanitized fixtures cover empty, duplicate, branched and group states.
-- [ ] **P01.5** Run the phase gate and archive evidence. **Pass when** No unknowns lack a decision ticket and no feature is silently removed.
+- [x] **P01.1** Triage every indexed file and user journey including undocumented commands. **Pass when** every entry has a disposition and owner.
+- [x] **P01.2** Map each operation, authorization, pack and setting to a contract. **Pass when** every row has a migration or approval path.
+- [x] **P01.3** Turn all historical failure cases into test obligations. **Pass when** each scenario has an owner and executable-test target.
+- [x] **P01.4** Capture paired host outputs and representative saves. **Pass when** sanitized fixtures cover empty, duplicate, branched and group states.
+- [x] **P01.5** Run the phase gate and archive evidence. **Pass when** No unknowns lack a decision ticket and no feature is silently removed.
 
 **Rollback** — Restore the immutable manifest and repeat only affected captures.
 
@@ -74,11 +82,11 @@ Read [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md), [TESTING-REQUIREMENTS](T
 
 Read [ARCHITECTURE](ARCHITECTURE.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
 
-- [ ] **P02.1** Compare PostgreSQL and SQLite with identical concurrent updates and recovery. **Pass when** record lock wait, portability and operator effort.
-- [ ] **P02.2** Prototype the same streaming story panel in React and Svelte. **Pass when** accessibility, reconnection and maintenance comparison recorded.
-- [ ] **P02.3** Approve native session ownership, trust boundaries, offline behavior, reconnect and API versioning. **Pass when** the app boots and plays with no SillyTavern directory, cookie, endpoint, SDK or plugin; decision record signed off.
-- [ ] **P02.4** Model failures and review privacy, content, data retention and licensing. **Pass when** release-blocking uncertainties have owners.
-- [ ] **P02.5** Run the phase gate and archive evidence. **Pass when** Record ADRs, acceptance budgets and supported runtime pins before irreversible choices.
+- [x] **P02.1** Compare PostgreSQL and SQLite with identical concurrent updates and recovery. **Pass when** record lock wait, portability and operator effort.
+- [x] **P02.2** Prototype the same streaming story panel in React and Svelte. **Pass when** accessibility, reconnection and maintenance comparison recorded.
+- [x] **P02.3** Approve native session ownership, trust boundaries, offline behavior, reconnect and API versioning. **Pass when** the app boots and plays with no SillyTavern directory, cookie, endpoint, SDK or plugin; decision record signed off.
+- [x] **P02.4** Model failures and review privacy, content, data retention and licensing. **Pass when** release-blocking uncertainties have owners.
+- [x] **P02.5** Run the phase gate and archive evidence. **Pass when** Record ADRs, acceptance budgets and supported runtime pins before irreversible choices.
 
 **Rollback** — Drop spikes and revise contracts.
 
@@ -86,11 +94,11 @@ Read [ARCHITECTURE](ARCHITECTURE.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENT
 
 Read [ARCHITECTURE](ARCHITECTURE.md), [API-SPECIFICATION](API-SPECIFICATION.md), [DEPLOYMENT](DEPLOYMENT.md).
 
-- [ ] **P03.1** Create strict TypeScript workspace, dependency boundaries and lockfile. **Pass when** clean install, type check and import lint pass.
-- [ ] **P03.2** Add environment validation, local Compose and isolated database. **Pass when** fresh boot and readiness check pass without AI secrets.
-- [ ] **P03.3** Wire request identity, authorization, telemetry and mock provider. **Pass when** two accounts cannot read each other's stories.
-- [ ] **P03.4** Implement a minimal story input and streamed mock response. **Pass when** browser reconnect shows the same response once.
-- [ ] **P03.5** Run the phase gate and archive evidence. **Pass when** CI launches from a clean checkout and exercises a complete fake turn.
+- [x] **P03.1** Create strict TypeScript workspace, dependency boundaries and lockfile. **Pass when** clean install, type check and import lint pass.
+- [x] **P03.2** Add environment validation, local Compose and isolated database. **Pass when** fresh boot and readiness check pass without AI secrets.
+- [x] **P03.3** Wire request identity, authorization, telemetry and mock provider. **Pass when** two accounts cannot read each other's stories.
+- [x] **P03.4** Implement a minimal story input and streamed mock response. **Pass when** browser reconnect shows the same response once.
+- [x] **P03.5** Run the phase gate and archive evidence. **Pass when** CI launches from a clean checkout and exercises a complete fake turn.
 
 **Rollback** — Return to empty scaffold without touching legacy.
 
@@ -98,11 +106,11 @@ Read [ARCHITECTURE](ARCHITECTURE.md), [API-SPECIFICATION](API-SPECIFICATION.md),
 
 Read [ENTITY-IDENTITY](ENTITY-IDENTITY.md), [STATE-MANAGEMENT](STATE-MANAGEMENT.md), [DATABASE-SCHEMA](DATABASE-SCHEMA.md).
 
-- [ ] **P04.1** Implement versioned records, immutable revisions and owner constraints. **Pass when** equal text survives edit, deletion and reimport.
-- [ ] **P04.2** Implement expected-head checks, command receipts and transactional outbox. **Pass when** two matching requests yield one committed result.
-- [ ] **P04.3** Build checkpoint rebuild, fork and correction. **Pass when** cold, warm and branch replay agree at each boundary.
-- [ ] **P04.4** Build worker leases, cancellation and uncertain result recovery. **Pass when** crash at each boundary conserves committed events.
-- [ ] **P04.5** Run the phase gate and archive evidence. **Pass when** Transfer a mug, advance time, restart and recover one exact state under concurrent tabs.
+- [x] **P04.1** Implement versioned records, immutable revisions and owner constraints. **Pass when** equal text survives edit, deletion and reimport.
+- [x] **P04.2** Implement expected-head checks, command receipts and transactional outbox. **Pass when** two matching requests yield one committed result.
+- [x] **P04.3** Build checkpoint rebuild, fork and correction. **Pass when** cold, warm and branch replay agree at each boundary.
+- [x] **P04.4** Build worker leases, cancellation and uncertain result recovery. **Pass when** crash at each boundary conserves committed events.
+- [x] **P04.5** Run the phase gate and archive evidence. **Pass when** Transfer a mug, advance time, restart and recover one exact state under concurrent tabs.
 
 **Rollback** — Disable writes and restore the paired pre-migration snapshot.
 
@@ -110,11 +118,11 @@ Read [ENTITY-IDENTITY](ENTITY-IDENTITY.md), [STATE-MANAGEMENT](STATE-MANAGEMENT.
 
 Read [ENGINE-CONTRACTS](ENGINE-CONTRACTS.md), [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md).
 
-- [ ] **P05.1** Define schemas, reducers, selectors, hooks, permissions and dependency graph. **Pass when** cycles, conflicts and undeclared writes are refused.
-- [ ] **P05.2** Build shared validation for preview and commit. **Pass when** stale and malformed requests mutate nothing.
-- [ ] **P05.3** Implement clock, item, place and actor exemplar modules. **Pass when** golden handoff and ambiguous-item controls pass.
-- [ ] **P05.4** Generate operation docs, fixtures and contract tests from definitions. **Pass when** CI detects drift and unknown fields.
-- [ ] **P05.5** Run the phase gate and archive evidence. **Pass when** Install, update, disable and roll back a dependency chain atomically.
+- [x] **P05.1** Define schemas, reducers, selectors, hooks, permissions and dependency graph. **Pass when** cycles, conflicts and undeclared writes are refused.
+- [x] **P05.2** Build shared validation for preview and commit. **Pass when** stale and malformed requests mutate nothing.
+- [x] **P05.3** Implement clock, item, place and actor exemplar modules. **Pass when** golden handoff and ambiguous-item controls pass.
+- [x] **P05.4** Generate operation docs, fixtures and contract tests from definitions. **Pass when** CI detects drift and unknown fields.
+- [x] **P05.5** Run the phase gate and archive evidence. **Pass when** Install, update, disable and roll back a dependency chain atomically.
 
 **Rollback** — Pin previous module bundle and restore compatible history.
 
@@ -122,11 +130,11 @@ Read [ENGINE-CONTRACTS](ENGINE-CONTRACTS.md), [MODULE-DEVELOPMENT-GUIDE](MODULE-
 
 Read [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md), [WORLD-SIMULATION](WORLD-SIMULATION.md), [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md).
 
-- [ ] **P06.1** Implement spatial, physical, inventory and clothing systems. **Pass when** location, reach, layering and containers agree.
-- [ ] **P06.2** Implement time, health, relationships, privacy and communication. **Pass when** private observations and scheduled consequences occur once.
-- [ ] **P06.3** Implement economies, business, property, equipment and vehicles. **Pass when** ledger balances and ownership invariants survive transfers.
-- [ ] **P06.4** Implement creator systems, media references, objectives, habits, skills, games and remaining packs. **Pass when** every operation has a test route.
-- [ ] **P06.5** Run the phase gate and archive evidence. **Pass when** All registered legacy operation families have differential fixtures and no unowned behavior.
+- [x] **P06.1** Implement spatial, physical, inventory and clothing systems. **Pass when** location, reach, layering and containers agree.
+- [x] **P06.2** Implement time, health, relationships, privacy and communication. **Pass when** private observations and scheduled consequences occur once.
+- [x] **P06.3** Implement economies, business, property, equipment and vehicles. **Pass when** ledger balances and ownership invariants survive transfers.
+- [x] **P06.4** Implement creator systems, media references, objectives, habits, skills, games and remaining packs. **Pass when** every operation has a test route.
+- [x] **P06.5** Run the phase gate and archive evidence. **Pass when** All registered legacy operation families have differential fixtures and no unowned behavior.
 
 **Rollback** — Disable one module at its version boundary without deleting records.
 
@@ -134,11 +142,11 @@ Read [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md), [WORLD-SIMULATION]
 
 Read [MEMORY-ARCHITECTURE](MEMORY-ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
 
-- [ ] **P07.1** Implement scoped memory records and sources. **Pass when** a forgotten or corrected fact cannot silently return.
-- [ ] **P07.2** Build observer and audience logic and separate beliefs. **Pass when** observers, absent actors and overhearers see different facts.
-- [ ] **P07.3** Add lexical retrieval, optional semantic search and ranking evaluation. **Pass when** private material is excluded before ranking.
-- [ ] **P07.4** Add AI-assisted consolidation and branch-aware invalidation. **Pass when** summaries keep citations and revoke stale dependencies.
-- [ ] **P07.5** Run the phase gate and archive evidence. **Pass when** Reconstruct a six-month callback for one actor without exposing the same fact to another.
+- [x] **P07.1** Implement scoped memory records and sources. **Pass when** a forgotten or corrected fact cannot silently return.
+- [x] **P07.2** Build observer and audience logic and separate beliefs. **Pass when** observers, absent actors and overhearers see different facts.
+- [x] **P07.3** Add lexical retrieval, optional semantic search and ranking evaluation. **Pass when** private material is excluded before ranking.
+- [x] **P07.4** Add AI-assisted consolidation and branch-aware invalidation. **Pass when** summaries keep citations and revoke stale dependencies.
+- [x] **P07.5** Run the phase gate and archive evidence. **Pass when** Reconstruct a six-month callback for one actor without exposing the same fact to another.
 
 **Rollback** — Disable derived indexes and rebuild from visible sources.
 
@@ -146,11 +154,11 @@ Read [MEMORY-ARCHITECTURE](MEMORY-ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECUR
 
 Read [AI-ORCHESTRATION](AI-ORCHESTRATION.md), [NARRATIVE-INTELLIGENCE](NARRATIVE-INTELLIGENCE.md), [API-SPECIFICATION](API-SPECIFICATION.md).
 
-- [ ] **P08.1** Implement the provider-neutral AI gateway (OpenAI-compatible, native and local adapters), owner-set spending limits and deterministic model doubles. **Pass when** request receipts normalize stream, usage, errors and termination.
-- [ ] **P08.2** Compose the role graph, intent, context and actor views. **Pass when** active instructions and newest player action survive trimming.
-- [ ] **P08.3** Stage extraction, continuity review and corrections before commit. **Pass when** interrupted or stale proposals cannot replace accepted actions.
-- [ ] **P08.4** Add independent background work and diagnostics. **Pass when** out-of-order results rescope or expire with no hidden writes.
-- [ ] **P08.5** Run the phase gate and archive evidence. **Pass when** All 14 responsibilities have input, output, failure and evaluation cases.
+- [x] **P08.1** Implement the provider-neutral AI gateway (OpenAI-compatible, native and local adapters), owner-set spending limits and deterministic model doubles. **Pass when** request receipts normalize stream, usage, errors and termination.
+- [x] **P08.2** Compose the role graph, intent, context and actor views. **Pass when** active instructions and newest player action survive trimming.
+- [x] **P08.3** Stage extraction, continuity review and corrections before commit. **Pass when** interrupted or stale proposals cannot replace accepted actions.
+- [x] **P08.4** Add independent background work and diagnostics. **Pass when** out-of-order results rescope or expire with no hidden writes.
+- [x] **P08.5** Run the phase gate and archive evidence. **Pass when** All 14 responsibilities have input, output, failure and evaluation cases.
 
 **Rollback** — Pin the previous prompt graph and stop new dispatch while preserving drafts.
 
@@ -158,11 +166,11 @@ Read [AI-ORCHESTRATION](AI-ORCHESTRATION.md), [NARRATIVE-INTELLIGENCE](NARRATIVE
 
 Read [WORLD-SIMULATION](WORLD-SIMULATION.md), [CHARACTER-AUTONOMY](CHARACTER-AUTONOMY.md).
 
-- [ ] **P09.1** Implement six tiers and a deterministic event queue. **Pass when** promotion and demotion preserve identity and debts.
-- [ ] **P09.2** Implement NPC goals, schedules and independent decision proposals. **Pass when** actors can decline or initiate within knowledge and resources.
-- [ ] **P09.3** Implement scoped world publications, claims and historical views. **Pass when** competing campaigns agree at a fixed revision.
-- [ ] **P09.4** Profile population updates and time jumps. **Pass when** documented equivalent invariants survive segmented and bulk advancement.
-- [ ] **P09.5** Run the phase gate and archive evidence. **Pass when** Two campaigns share a public closure while its private cause stays private.
+- [x] **P09.1** Implement six tiers and a deterministic event queue. **Pass when** promotion and demotion preserve identity and debts.
+- [x] **P09.2** Implement NPC goals, schedules and independent decision proposals. **Pass when** actors can decline or initiate within knowledge and resources.
+- [x] **P09.3** Implement scoped world publications, claims and historical views. **Pass when** competing campaigns agree at a fixed revision.
+- [x] **P09.4** Profile population updates and time jumps. **Pass when** documented equivalent invariants survive segmented and bulk advancement.
+- [x] **P09.5** Run the phase gate and archive evidence. **Pass when** Two campaigns share a public closure while its private cause stays private.
 
 **Rollback** — Pause world workers and replay from last consistent watermark.
 

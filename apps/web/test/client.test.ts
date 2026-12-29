@@ -75,7 +75,7 @@ beforeEach(() => {
         fetch: async (url: string, init: { method: string; body?: string }) => {
             const path = url.replace(`/api/v2/stories/${STORY}`, '');
             let r: Reply | typeof LOST;
-            if (path === '/view') r = await onView();
+            if (path.startsWith('/view')) r = await onView();
             else if (path === '/turns') { const b = JSON.parse(init.body!) as Sent; posts.push(b); r = await onTurn(b); }
             else if (path.startsWith('/turns/')) { asked.push(path.slice(7)); r = onAsk(path.slice(7)); }
             else r = error(404, 'not-found');
@@ -324,4 +324,63 @@ test('told that something else changed, the page looks again; an answer that com
     await until(() => held.length === 3, 'asked');
     c.close(); held[2]!(around(0, 5)); await tick(20);
     assert.equal(c.get().reviews, 2);
+});
+
+/** A server with so many lines, answering for the part asked for, as the real one does. */
+function longServer(count: number) {
+    lines = Array.from({ length: count }, (_, i) => ({ id: randomUUID(), role: i % 2 ? 'reply' as const : 'player' as const, text: `Line ${i}`, seq: 1 + Math.floor(i / 2) }));
+    seq = Math.floor(count / 2);
+    const asks: string[] = [], real = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+        const u = new URL(url, 'http://x'), q = Object.fromEntries(u.searchParams), n = Number(q['lines']);
+        if (!/\/(view|lines)$/.test(u.pathname)) return real(url, init);
+        if (q['lines'] !== '1') asks.push(u.pathname.split('/').at(-1) + u.search);
+        const at = lines.findIndex(l => l.id === (q['from'] ?? q['around'] ?? q['before'] ?? q['after'])), newest = Math.max(0, lines.length - n);
+        const start = at < 0 ? newest : q['from'] ? at : q['around'] ? Math.max(0, Math.min(newest, at - Math.floor(n / 2))) : q['before'] ? Math.max(0, at - n) : at + 1, end = q['before'] && at >= 0 ? at : Math.min(lines.length, start + n);
+        const page = { messages: lines.slice(start, end), earlier: start, later: lines.length - end };
+        return new Response(JSON.stringify(u.pathname.endsWith('/lines') ? { head: `s${seq}@${branch}`, ...page } : { ...(view().body as object), ...page }), { status: 200 });
+    }) as typeof fetch;
+    return { asks, now: (c: StoryClient) => c.get().messages.map(m => Number(m.text.slice(5))) };
+}
+const run = (a: number, b: number) => Array.from({ length: b - a }, (_, i) => a + i);
+
+test('a long story opens at its end and is paged both ways; what is far away is let go; the counts always add up', async () => {
+    const srv = longServer(1000), c = await start();
+    assert.deepEqual(srv.now(c), run(940, 1000));
+    c.keepPlace({ id: lines[945]!.id, part: 0 });
+    for (let i = 0; i < 6; i++) { await c.page('before'); const s = c.get(); assert.equal(s.earlier + s.messages.length + s.later, 1000); }
+    assert.deepEqual(srv.now(c), run(580, 880), 'no more than is kept');
+    await c.page('after');
+    assert.deepEqual(srv.now(c), run(640, 940));
+    // A reply arrives while the end is not on the page: counted, not shown out of place.
+    saved(5, began(4, randomUUID(), 'x'), 'x');
+    assert.deepEqual(srv.now(c), run(640, 940)); assert.equal(c.get().later, 62);
+    await c.latest();
+    assert.equal(c.get().later, 0); assert.equal(c.get().messages.at(-1)!.text, 'Fine.');
+});
+
+test('the story changed while someone reads further back: they keep the same part; two pages at once are one', async () => {
+    const srv = longServer(400), c = await start();
+    c.keepPlace({ id: lines[350]!.id, part: 0.5 });
+    await Promise.all([c.page('before'), c.page('before')]);
+    assert.deepEqual(srv.now(c), run(280, 400)); assert.equal(srv.asks.filter(a => a.startsWith('lines')).length, 1);
+    lines[300] = { ...lines[300]!, text: 'Line 9999' }; seq++;
+    stream().say(9, 'changed', { branchId: MAIN, head: `s${seq}@${branch}` });
+    await until(() => srv.now(c).includes(9999), 'the edit shows');
+    assert.equal(srv.now(c)[0], 280); assert.equal(c.get().messages.length, 120); assert.equal(c.get().later, 0);
+});
+
+test('the reading place is kept for the next visit, for this account alone, and forgotten at the end of the story', async () => {
+    const srv = longServer(1000), c = await start();
+    c.keepPlace({ id: lines[200]!.id, part: 0.25 }); c.close();
+    const open2 = async (account: string) => { const d = createStoryClient(STORY, account); open.push(d); d.start(true); await until(() => d.get().status === 'live', 'open'); return d; };
+    const d = await open2(A);
+    assert.deepEqual(d.get().at, { id: lines[200]!.id, part: 0.25 }); assert.deepEqual(srv.now(d), run(170, 230));
+    d.close();
+    assert.equal((await open2(B)).get().at, null);
+    const gone = lines[200]!.id; lines = lines.filter(l => l.id !== gone);
+    const e = await open2(A);
+    assert.equal(e.get().at, null); assert.equal(e.get().later, 0, 'the line is gone: the end of the story');
+    e.keepPlace(null); e.close();
+    assert.equal((await open2(A)).get().at, null);
 });

@@ -112,7 +112,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                 <Strip s={s} names={wide ? 3 : 1} order={prefs.strip} open={id => (panel === id ? close() : open(id))} inert={over} />
                 <div className="split">
                     <main className="story" inert={over}>
-                        <Transcript s={s} />
+                        <Transcript s={s} client={client} />
                         <p className="status" role="status">{status}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />
                     </main>

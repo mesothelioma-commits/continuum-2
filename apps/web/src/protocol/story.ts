@@ -9,9 +9,9 @@
 //
 // A client is one visit: after close() nothing it was waiting for changes anything, so an answer for one account or
 // story cannot appear in another. The head is opaque (`s<seq>@<branch>`): the page compares it and sends it back (A01).
-import { ChangeReceipt, StoryView, TurnReceipt, TurnStatus, type Message, type StorySummary, type WorldCommand } from '@cn2/contracts';
+import { ChangeReceipt, LinesPage, MAX_LINES, StoryView, TurnReceipt, TurnStatus, type Message, type StorySummary, type WorldCommand } from '@cn2/contracts';
 import { ApiError, call } from './api.ts';
-import { draftStore, keyOf, type DraftStore, type SentRecord } from './drafts.ts';
+import { draftStore, keyOf, type DraftStore, type Place, type SentRecord } from './drafts.ts';
 
 export type World = StoryView['world'];
 export type Scene = StoryView['scene'];
@@ -30,7 +30,12 @@ export type StoryState = {
     /** Decisions waiting for the owner; null for anyone else. */
     reviews: number | null;
     modules: Modules;
+    /** The part of the story on the page, and how many lines there are before and after it. */
     messages: Message[];
+    earlier: number;
+    later: number;
+    /** Where to put the reader once: where they were on their last visit. */
+    at: Place | null;
     pending: { attemptId: string; playerText: string; text: string } | null;
     draft: string;
     /** False while this device could not keep what is typed: a reload would lose it. */
@@ -46,9 +51,11 @@ export type StoryState = {
 
 const EMPTY: StoryState = {
     status: 'loading', story: null, branch: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, modules: { installed: [], dormant: [], canRollBack: false },
-    messages: [], pending: null, draft: '', kept: true, sent: null, spare: null, notice: null, saved: false,
+    messages: [], earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, spare: null, notice: null, saved: false,
 };
 const RETRY_MS = 1000;
+/** Lines asked for at a time, and the most kept on the page while someone pages through a long story. */
+export const PAGE = 60, KEPT = 300;
 const BACK = 'Your text is back in the box.', ASIDE = 'Its text is kept below.';
 
 export function createStoryClient(storyId: string, accountId: string) {
@@ -62,6 +69,11 @@ export function createStoryClient(storyId: string, accountId: string) {
     /** Kept here as well as on the device, which may be full. */
     let sent: SentRecord | null = null, again: SentRecord | null = null;
     let typedHere = false;
+    /** The reading place is kept for the story, whichever branch is current: branches share their lines. */
+    const places = draftStore({ account: accountId, story: storyId, branch: '', surface: 'story' });
+    let toPlace: Place | null = null, paging = false;
+    /** The reader is at the end of the story, so the page keeps its end; else it keeps what is in front of them. */
+    let atEnd = true;
     const subs = new Set<(s: StoryState) => void>();
     const set = (patch: Partial<StoryState>) => { if (closed) return; state = { ...state, ...patch }; for (const f of subs) f(state); };
     const add = (ms: Message[]) => [...state.messages.filter(m => !ms.some(x => x.id === m.id)), ...ms].sort((a, b) => a.seq - b.seq);
@@ -104,10 +116,12 @@ export function createStoryClient(storyId: string, accountId: string) {
 
     async function load() {
         if (closed) return;
-        const mine = ++loads;
+        const mine = ++loads, first = atEnd ? undefined : state.messages[0]?.id, n = state.messages.length;
         clearTimeout(retry);
+        // Where they left off; or the end of the story; or the same part again, with what was added if it reached the end.
+        const part = toPlace ? `lines=${PAGE}&around=${toPlace.id}` : first ? `lines=${state.later ? n : Math.min(MAX_LINES, n + PAGE)}&from=${first}` : `lines=${Math.max(PAGE, Math.min(n, KEPT))}`;
         let v: StoryView;
-        try { v = await call('GET', `/stories/${storyId}/view`, StoryView); }
+        try { v = await call('GET', `/stories/${storyId}/view?${part}`, StoryView); }
         catch (e) {
             if (closed || mine !== loads) return;
             if (e instanceof ApiError && e.status === 401) return signedOut();
@@ -116,13 +130,17 @@ export function createStoryClient(storyId: string, accountId: string) {
             return later();
         }
         if (closed || mine !== loads) return; // a newer read is on its way
+        if (!toPlace && first && (atEnd || state.messages[0]?.id !== first)) return load(); // the reader moved on meanwhile
         hangUp();
         lastId = v.lastEventId;
         if (v.branch.id !== state.branch) moveTo(v.branch.id);
         set({
-            status: 'live', story: v.story, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, messages: v.messages,
+            status: 'live', story: v.story, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
+            ...(toPlace && v.messages.some(m => m.id === toPlace!.id) ? { at: toPlace } : {}),
             pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text },
         });
+        if (toPlace && state.at === toPlace) atEnd = false;
+        toPlace = null;
         if (v.attempt) attempts.set(v.attempt.attemptId, v.attempt.commandId);
         connect();
         if (sent && sent.commandId !== v.attempt?.commandId) await ask(sent);
@@ -132,7 +150,7 @@ export function createStoryClient(storyId: string, accountId: string) {
     async function around() {
         const mine = ++reads, at = loads;
         try {
-            const v = await call('GET', `/stories/${storyId}/view`, StoryView);
+            const v = await call('GET', `/stories/${storyId}/view?lines=1`, StoryView);
             // An older answer, or a whole read since: that one is right.
             if (!closed && mine === reads && at === loads && v.branch.id === state.branch) set({ world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules });
         } catch (e) { if (!closed && e instanceof ApiError && e.status === 401) signedOut(); /* anything else: the stream says so too */ }
@@ -177,7 +195,9 @@ export function createStoryClient(storyId: string, accountId: string) {
         });
         on('token', d => { const p = state.pending; if (p && p.attemptId === d.attemptId) set({ pending: { ...p, text: p.text + d.text } }); });
         on('committed', d => {
-            set({ messages: add(d.messages), head: d.head, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
+            // Someone further back in a long story does not have its end on the page: it is only counted.
+            const all = state.later ? state.messages : add(d.messages), over = atEnd ? Math.max(0, all.length - KEPT) : 0;
+            set({ messages: over ? all.slice(over) : all, earlier: state.earlier + over, later: state.later && state.later + d.messages.length, head: d.head, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
             const commandId = attempts.get(d.attemptId);
             if (commandId) settled(commandId); else if (sent) void ask(sent);
             void around(); // the reply may have moved time, people and things
@@ -229,7 +249,31 @@ export function createStoryClient(storyId: string, accountId: string) {
     return {
         subscribe(f: (s: StoryState) => void) { subs.add(f); f(state); return () => { subs.delete(f); }; },
         get: () => state,
-        start() { void load(); },
+        /** `resume`: open where this account was reading on its last visit. */
+        start(resume = false) { toPlace = resume ? places.read('place') : null; void load(); },
+        /** Where the reader is, for their next visit; null at the end of the story. */
+        keepPlace(p: Place | null) { if (closed) return; atEnd = !p; places.write('place', p); },
+        /** The lines before or after the ones on the page. Far more than fit are let go at the other end. */
+        async page(way: 'before' | 'after') {
+            const edge = way === 'before' ? state.messages[0] : state.messages.at(-1);
+            if (paging || !edge || !(way === 'before' ? state.earlier : state.later)) return;
+            paging = true;
+            try {
+                const got = await call('GET', `/stories/${storyId}/lines?lines=${PAGE}&${way}=${edge.id}`, LinesPage);
+                // The page moved on (read again, or taken to the end) while this was on its way.
+                if (closed || (way === 'before' ? state.messages[0] : state.messages.at(-1))?.id !== edge.id) return;
+                const have = new Set(state.messages.map(m => m.id)), more = got.messages.filter(m => !have.has(m.id));
+                const all = way === 'before' ? [...more, ...state.messages] : [...state.messages, ...more], over = Math.max(0, all.length - KEPT);
+                if (way === 'before') set({ messages: over ? all.slice(0, -over) : all, earlier: got.earlier, later: state.later + over });
+                else set({ messages: all.slice(over), later: got.later, earlier: state.earlier + over });
+            } catch (e) { if (!closed && e instanceof ApiError && e.status === 401) signedOut(); /* else: asked again at the next scroll */ }
+            finally { paging = false; }
+        },
+        /** To the newest lines. */
+        async latest() {
+            atEnd = true; places.write('place', null);
+            if (state.later) await load();
+        },
         reload() { void load(); },
         close() { closed = true; clearTimeout(retry); hangUp(); subs.clear(); globalThis.removeEventListener?.('storage', elsewhere as EventListener); },
         /** The text in the box, with where the caret is. */

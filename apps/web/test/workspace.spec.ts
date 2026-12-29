@@ -234,7 +234,7 @@ async function evening(page: Page, title: string) {
 for (const [name, width, height] of [['desk', 1440, 900], ['open fold', 824, 618], ['phone', 390, 844], ['cover', 390, 560], ['narrowest', 320, 640]] as const) {
     test(`the status strip, ${name} ${width}x${height}: when, where, who, what waits; each opens its detail; nobody else is named`, async ({ page }) => {
         // What waits comes from a model in real use; here the answers are filled in on their way.
-        await page.route('**/stories/*/view', async r => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...await a.json(), reviews: 2 } }); });
+        await page.route(/\/stories\/[^/]+\/view/, async r => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...await a.json(), reviews: 2 } }); });
         await page.route('**/stories/*/reviews', r => r.fulfill({ json: { reviews: [{ id: '00000000-0000-4000-8000-000000000001', source: 'tracking', kind: 'held', why: 'Robin does not have the key.', quote: 'Robin hands over the key', ops: [], cites: [], line: null, createdAt: '2026-01-01T00:00:00.000Z' }] } }));
         await page.setViewportSize({ width, height });
         await signIn(page); await evening(page, `Strip ${name}`);

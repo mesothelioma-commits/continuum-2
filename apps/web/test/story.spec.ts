@@ -272,7 +272,7 @@ test('A01: a fork at the same point is a change an open tab notices: its next tu
     await tab2.goto(page.url());
     await expect(tab2.getByRole('status')).toHaveText('');
     const v = (await pageApi(page, 'GET', `/stories/${id}/view`)).body as { head: string; branch: { id: string } };
-    const told = tab2.waitForResponse(r => r.url().endsWith(`/stories/${id}/view`));
+    const told = tab2.waitForResponse(r => r.url().includes(`/stories/${id}/view`));
     const fork = await pageApi(page, 'POST', `/stories/${id}/forks`, { commandId: crypto.randomUUID(), expectedHead: v.head, atSeq: 0, makeCurrent: true });
     expect(fork.status).toBe(201);
     const child = (fork.body as { branchId: string }).branchId;

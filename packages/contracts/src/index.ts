@@ -93,8 +93,20 @@ export const StoryView = z.object({ story: StorySummary, branch: Branch, head: H
     scene: SceneView.nullable().default(null),
     /** How many decisions wait for the owner; null for anyone else. */
     reviews: z.number().int().nullable().default(null),
-    modules: StoryModules, messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
+    modules: StoryModules, messages: z.array(Message),
+    /** How many lines of the story come before and after the ones sent. */
+    earlier: z.number().int().default(0), later: z.number().int().default(0),
+    attempt: Attempt.nullable(), lastEventId: z.number().int() });
 export type StoryView = z.infer<typeof StoryView>;
+/** The most lines one answer carries when it is asked for in pages (P10.1-4). */
+export const MAX_LINES = 1000;
+const Lines = z.coerce.number().int().min(1).max(MAX_LINES);
+/** Which lines a view carries: the newest `lines`, or as many from one line on, or with one line in the middle. None said: all. */
+export const ViewQuery = z.object({ lines: Lines.optional(), from: Id.optional(), around: Id.optional() }).refine(q => !(q.from && q.around) && (q.lines !== undefined || !(q.from || q.around)), 'Say how many lines, and from or around, not both.');
+export const LinesQuery = z.object({ lines: Lines, before: Id.optional(), after: Id.optional() }).refine(q => !!q.before !== !!q.after, 'Say before or after which line.');
+/** Lines next to one the page has. */
+export const LinesPage = z.object({ head: Head, messages: z.array(Message), earlier: z.number().int(), later: z.number().int() });
+export type LinesPage = z.infer<typeof LinesPage>;
 export const SendTurn = z.object({ commandId: Id, expectedHead: Head, text: z.string().trim().min(1).max(8000) });
 
 // Changes to a branch's history (P04). Each names the head it expects and carries a command id: a retry returns the

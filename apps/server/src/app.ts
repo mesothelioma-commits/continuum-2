@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { createStory, listStories, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
+import { createStory, listStories, readLines, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -210,8 +210,18 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     app.get<{ Params: { id: string } }>('/api/v2/stories/:id/view', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
-        const view = Id.safeParse(req.params.id).success ? viewStory(ctx, p, req.params.id) : null;
+        const q = ViewQuery.safeParse(req.query);
+        if (!q.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const view = Id.safeParse(req.params.id).success ? viewStory(ctx, p, req.params.id, q.data) : null;
         return view ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.get<{ Params: { id: string } }>('/api/v2/stories/:id/lines', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const q = LinesQuery.safeParse(req.query);
+        if (!q.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const page = Id.safeParse(req.params.id).success ? readLines(ctx, p, req.params.id, q.data) : null;
+        return page ?? fail(reply, 'not-found', NOT_FOUND);
     });
     app.post<{ Params: { id: string } }>('/api/v2/stories/:id/turns', async (req, reply) => {
         const ctx = contextFor(req, reply);
