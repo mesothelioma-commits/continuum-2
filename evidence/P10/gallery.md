@@ -85,3 +85,15 @@ The scripted workspace at 1280 by 720 keeps both saved lines visible when the to
 
 ![Saved lines and a retry after the tools failed to update](gallery/stale-tools.png)
 ![Connection with a saved turn receipt and a separate refresh button](gallery/turn-receipt.png)
+
+## Review and interrupted turns
+
+These four examples were captured with scripted data during the 00f4696 interface batch, before the status regions received distinct accessible names. The folded strip collapses the location and retains the people count. On a narrow screen the line editor keeps the revision action below the text. The selected review shows the prior and proposed holder together. At desktop width a stopped reply, returned turn and newer draft remain separate.
+
+![Folded empty story with a compact location and people count](gallery/strip-cover.png)
+
+![Editing a reply at 320 pixels with Save disabled before changes](gallery/line-narrowest.png)
+
+![Selected review with Apply and Cancel at cover size](gallery/decide-390x560.png)
+
+![Unfinished reply with returned words and a separate newer draft](gallery/stopped.png)

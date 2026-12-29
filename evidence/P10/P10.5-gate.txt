@@ -1,5 +1,5 @@
 P10 gate: 4 problems
  - P10.1: blocked 11-T03 needs physical input and folding phone evidence. Early-T16 six-hour play remains untested.
- - P10.2: blocked 11-T05 needs assistive technology. 11-T15 still lacks complete evidence for stale records and recovery across actions.
- - 11-T15: 50 state checks still open
+ - P10.2: blocked 11-T05 needs a screen reader exercise with assistive technology.
+ - 11-T14: full hour
  - Early-T36: gallery incomplete
