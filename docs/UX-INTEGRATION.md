@@ -1,0 +1,63 @@
+# Building the interface design (P10)
+
+[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md) · [The design](ux/README.md) · [ADR-0006](../decisions/ADR-0006-interface-design.md)
+
+**Baseline.** The design is pinned to c47f89c448b7c7df1e81985656404ad996763ef4, which was `main` when it arrived: no drift. Its P04 and P08 dependencies are verified. Its 53 routes match `apps/server/src`.
+
+Decisions are named by their IDs in `ux/design/Index.csv` (UX…), journeys by theirs in `ux/qa/Production.csv` (Early-T…, 9.…, 11-T…, INT-…).
+
+## Slices
+
+Substeps of the existing tickets. A slice with a gap (U…) starts with the gap, and its screen waits for it.
+
+| Slice | What | Needs | Journeys |
+| --- | --- | --- | --- |
+| P10.1-1 | Turns and drafts that cannot be lost, repeated or shown to someone else: scope, epochs, frozen sends, composition, full storage | | INT-01–05, Early-T03, T05, T09 |
+| P10.1-2 | Tokens, themes, shell (rail, status, story, composer, inspector, bottom bar, More), Jump to latest, classic shell kept | | 9.10A, 11-T02, 11-T04, Early-T18, T22, T33 |
+| P10.1-3 | Status strip complete: story date, place, who is here, reviews waiting | U01 | UX03-19–25, UX09.10.01 |
+| P10.1-4 | Folding, keyboard heights, long stories in pages, reading place kept between visits | U02 | 11-T01, T02, T13, Early-T04, T16, T17 |
+| P10.1-5 | Presentation registry; one item in a list, a photograph region and an accessible list | U04 | Early-T26–T29, 9.10B, INT-08 |
+| P10.2-1 | Edit, versions, restore, delete, undo, branches, stop, keep | U03, U05 | Early-T06, T07, INT-06, INT-07 |
+| P10.2-2 | Character and Inventory | U01, U04, U06 | 9.1A/B, 9.2A/B, Early-T10, T11 |
+| P10.2-3 | Phone and Relationships | U01, U04, U07 | 9.3A/B, 9.4A/B, 11-T06–T08, Early-T12 |
+| P10.2-4 | Journal, Map, World (city, plans, worlds, merging, skipping) | U01, U04, U08, U09 | 9.5A/B, 9.6A/B, 9.7A/B, Early-T13, T14 |
+| P10.2-5 | Assets and Home | U05, U10 | 9.8A/B, 9.9A/B, Early-T02, T15 |
+| P10.2-6 | Card, persona, preset, prompt inspection | U11 | Early-T34 |
+| P10.3-1 | Preview in words, sources, correction, review queue | U06, U12 | INT-09–11, Early-T08, 11-T12 |
+| P10.4-1 | Tutorial, appearance and formatting, notifications, owner screens, accounts | U10, U13, U14 | Early-T01, T19–T21, T25, 11-T09–T11, INT-12, INT-13 |
+| P10.5 | Gate | all | Early-T36, 11-T14, T15, INT-14 |
+
+`UI-EXT-01` is P10.1-5 for the boundary and P12 for authoring. Early-T35 (old saves) belongs to P14, Early-T23 to P11, Early-T24 and T30 to P12.
+
+## What the engine lacks
+
+Most of the rules exist in the modules. What is missing is mainly the way out: `GET /stories/{id}/view` carries people, things, places and minutes, and `city`, `plans`, `reviews`, `world` and `skip` have their own routes. Nothing else of a story's state can be read by a screen.
+
+| Gap | Missing | Blocks | Slice that adds it |
+| --- | --- | --- | --- |
+| U01 | **What one character may know.** The view gives every member every person's place, every thing and hidden places. There is no projection from the player's character's point of view, nor its scene (date, place, who is present). `knowledge.viewOf`, `sight` and `privacy` hold the rules; no route uses them | Every gameplay screen; the full status strip | P10.1-3 |
+| U02 | Pages of a long story. The view sends the whole of it | 1,000 and 10,000 turn targets | P10.1-4 |
+| U03 | Alternatives of one reply, and continuing a reply. Today: undo and send again, or fork | Alternate arrows, Continue, choosing between replies | P10.2-1 |
+| U04 | A record by ID with what may be done to it and why not (owner, holder, container path, allowed actions) | Inventory, photographs, any detail panel | P10.1-5 |
+| U05 | Listing, naming, comparing, archiving and switching branches; renaming, archiving, deleting and "last played" of stories. Storage can list and switch branches; no route does | Branch picker, Home | P10.2-1, P10.2-5 |
+| U06 | Where a fact came from: from a value on the screen to the line, its time and its version. Reviews carry citations; ordinary facts do not | "Where did this come from?", correction from a fact | P10.2-2 |
+| U07 | Phone calls as records (ringing, missed, declined, ended). Texts, fans, posts, sponsors, payouts and accounts exist | Calls | P10.2-3 |
+| U08 | Private notes, bookmarks, tags | Journal | P10.2-4 |
+| U09 | A trip that can be interrupted and resumed, and a route comparison to read. A trip is one step today | 9.6B, Map | P10.2-4 |
+| U10 | Pictures: storage, import, versions, permissions, jobs. Export of a story, and restoring it as a copy | Assets, photographs, backup on Home | P10.2-5, P10.4-1 (see ADR-0006 C3, C4) |
+| U11 | Character cards, personas and presets as versioned records | Those three screens | P10.2-6 |
+| U12 | A preview in words. Previews answer with raw events, which a page must not show | Every confirmation of a change | P10.3-1, pulled forward to the first screen that changes something |
+| U13 | A place for account, campaign and device preferences on the server | Settings that follow the account | P10.4-1 (until then: this device) |
+| U14 | Accounts and administrators from the app (today a command on the server), and backup status | Administration | P10.4-1 |
+
+A story started from the app gets the base modules (clock, people, places, things in their first versions). The other systems are there only if the owner installs them one by one, so P10.2-5 also needs a complete starting set.
+
+U01 is also a rule of this repository (CLAUDE.md, invariant 2): it is harmless while every story has one member, and must be closed before stories are shared (P11).
+
+## Only the owner can test
+
+These stay open until someone runs them; the simulated sizes do not stand in for them: a real folding phone and its keyboard (11-T03), NVDA, TalkBack and VoiceOver (11-T05), iOS Safari, five first-time players (Early-T01; also P16.4).
+
+## Recording
+
+Results go to `evidence/P10/`, never into `docs/ux/`. A prototype pass is not a pass here: every journey starts untested.

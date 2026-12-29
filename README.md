@@ -26,6 +26,7 @@ Prove one turn from a player's command through a validated change, durable histo
 - [Five-player and GM play](docs/MULTIPLAYER-SPECIFICATION.md)
 - [Typed API and external adapters](docs/API-SPECIFICATION.md)
 - [Flagship application and design system](docs/UI-DESIGN-SYSTEM.md)
+- [Building the interface design: slices, conflicts and gaps](docs/UX-INTEGRATION.md)
 - [World and campaign authoring](docs/CAMPAIGN-SPECIFICATION.md)
 - [Behavior inventory and parity decisions](docs/FEATURE-PARITY-MATRIX.md)
 - [Verification plan and release gates](docs/TESTING-REQUIREMENTS.md)

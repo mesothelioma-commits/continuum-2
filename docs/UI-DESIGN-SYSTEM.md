@@ -2,6 +2,8 @@
 
 [Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
 
+The owner's design ([docs/ux](ux/README.md)) is the detail behind this page and wins where the two differ, within the limits of [ADR-0006](../decisions/ADR-0006-interface-design.md). Order of work and gaps: [UX-INTEGRATION](UX-INTEGRATION.md).
+
 ## Interaction principles
 
 Put the story, current speakers and player choice first. Keep debugging tools behind source links. Show a concise clock, location, present characters, connection and pending review count. Always distinguish a draft, submitted action, committed action and incomplete response. Never replace a player draft after a background refresh.

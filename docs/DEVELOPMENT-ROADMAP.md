@@ -168,7 +168,7 @@ Read [WORLD-SIMULATION](WORLD-SIMULATION.md), [CHARACTER-AUTONOMY](CHARACTER-AUT
 
 ## P10 · Deliver the flagship app
 
-Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md).
+Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md), [UX-INTEGRATION](UX-INTEGRATION.md) (the owner's design, its slices under these tickets, and what the engine must gain first).
 
 - [ ] **P10.1** Build design tokens, navigation, responsive story workspace and identity switch. **Pass when** mobile and keyboard journeys pass.
 - [ ] **P10.2** Build chat (edit, alternatives, branch, continue), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map, world and assets screens. **Pass when** every action resolves through API receipts, with undo and accessible pending states.
@@ -176,7 +176,7 @@ Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQ
 - [ ] **P10.4** Implement onboarding, preferences, owner controls and accessible setup. **Pass when** tutorial works without credentials and private controls stay restricted.
 - [ ] **P10.5** Run the phase gate and archive evidence. **Pass when** Complete all 13 navigation areas or link their tracked studio dependencies for P12.
 
-**Rollback** — Keep previous UI build compatible with the API during rollback.
+**Rollback** — Keep previous UI build compatible with the API during rollback. While the new shell is being built, `?shell=classic` opens the first one on the same client and drafts.
 
 ## P11 · Support multiplayer
 

@@ -1,5 +1,6 @@
-// Notes 1.0.0 (P06.4, legacy notes.set): the player's own notes for this story (at most 4000 characters), kept with it
-// and never sent to the story. Follows Continuum Next 0.99.160 (src/state/ops.js notes.set).
+// Notes 1.0.0 (P06.4, legacy notes.set): the player's continuity notes for this story (at most 4000 characters). The
+// writer is given them with the story's rules, as in Continuum Next 0.99.160 (src/state/ops.js notes.set, render.js);
+// a model never writes them. They are not private: notes kept from the narrator are gap U08 in docs/UX-INTEGRATION.md.
 import { z } from 'zod';
 import type { ModuleDef } from '@cn2/core';
 import { op } from './shared.ts';

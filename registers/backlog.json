@@ -905,7 +905,8 @@
       "owner": "Web",
       "spec": [
         "UI-DESIGN-SYSTEM",
-        "PRODUCT-REQUIREMENTS"
+        "PRODUCT-REQUIREMENTS",
+        "UX-INTEGRATION"
       ],
       "tasks": [
         {

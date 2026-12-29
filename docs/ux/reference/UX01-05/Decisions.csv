@@ -1,0 +1,319 @@
+ID,Phase,Question,Area,Decision status,Approved direction or owner context
+UX01-01,1,1,Product,Approved,Continuum in product. Version in About and update screens.
+UX01-02,1,2,Product,Approved,"First prove solo play, correction, continuity and resume. Preserve multiplayer, creation and operations in the roadmap."
+UX01-03,1,3,Product,Approved,"Several sessions daily, sessions over six hours. Test short returns and sustained reading."
+UX01-04,1,4,Product,Approved,"Owner, experienced and new friends, tabletop players, GMs, creators, general and nontechnical users, potential commercial customers. No sales system implied."
+UX01-05,1,5,Product,Approved,Optional interactive tutorial with contextual hints. Allow immediate skip.
+UX01-06,1,6,Product,Approved,"Prioritize mobile, settings discovery, reading position, consistency, corrections, appearance, click cost, character/campaign/inventory management, navigation and AI spend clarity."
+UX01-07,1,7,Device,Approved,Windows 11 across browsers and Galaxy Z Fold8 Wide are references. Support varied platforms and devices.
+UX01-08,1,8,Device,Approved,"Cover Firefox, Chrome, Edge, Samsung Internet and iOS Safari."
+UX01-09,1,9,Device,Approved,Mostly closed Fold8 in portrait with frequent open/close and one- or two-handed use.
+UX01-10,1,10,Device,Approved,On unfold preserve passage and offer panels. Configure unfolded layout.
+UX01-11,1,11,Device,Approved,Convert active secondary work to compact equivalent without losing edits.
+UX01-12,1,12,Device,Approved,"Keyboard retains composer, Send, essential status and recent story."
+UX01-13,1,13,Device,Approved,"Optimize all secondary tasks including creation, GM, AI, media, administration and transfers for phone."
+UX01-14,1,14,Device,Approved,Grow composer to a bound and offer full-screen editor sharing the draft.
+UX01-15,1,15,Navigation,Approved,Personalized Home with Resume and selectable startup.
+UX01-16,1,16,Navigation,Approved,Story plus two configurable destinations and More.
+UX01-17,1,17,Navigation,Approved,"Collapsible desktop navigation, centered prose, optional contextual panel."
+UX01-18,1,18,Navigation,Approved,Speaker and relevant exceptions with discreet Details. Configurable disclosure.
+UX01-19,1,19,Navigation,Approved,"Unified correction from queue, fact, natural language and source message with scope preview."
+UX01-20,1,20,Navigation,Approved,Unified scoped search with filters and permission-aware results.
+UX01-21,1,21,Navigation,Approved,Visible multiplayer audience with isolated drafts.
+UX01-22,1,22,Navigation,Approved,"GM conflicts and recipient previews first, customizable."
+UX01-23,1,23,Appearance,Approved,Premium reader with restrained cinematic campaign treatment. Solo narrative is primary.
+UX01-24,1,24,Appearance,Approved,Graphite with teal accent.
+UX01-25,1,25,Appearance,Approved,Follow system with overrides. First-class dedicated AMOLED and optional campaign themes.
+UX01-26,1,26,Appearance,Approved,"Modern sans controls, selectable prose fonts. Independent family, size and color for plain, quoted and asterisk spans."
+UX01-27,1,27,Appearance,Approved,Balanced density and selectable modes.
+UX01-28,1,28,Appearance,Approved,"Text and spacing adjustments, contrast, non-color cues, screen readers, keyboard, handedness, target and UI scaling, clutter reduction, voice compatibility, readable fonts."
+UX01-29,1,29,Appearance,Approved,Account preferences plus device and posture layout profiles.
+UX01-30,1,30,Appearance,Approved,No preferred chat app. Optimize narrated one-on-one roleplay before multiplayer.
+UX01-31,1,31,Appearance,Approved,"Avoid excessive rounding, transparency, glass, gradients, hamburger menus, unlabeled icons and dashboard cards. Adjustable patterns."
+UX01-32,1,32,Tools,Approved,"Support timeline, map, relationship graph, statistics, finance, ownership, condition, campaign analytics, AI spend, events, branches and knowledge."
+UX01-33,1,33,Tools,Approved,"Central searchable settings, scope labels, basic/advanced and contextual links."
+UX01-34,1,34,Tools,Approved,"All optional notifications can be switched off together or per category. Include push, in-app, background, turn and campaign controls. Conceal private previews."
+UX01-35,1,35,Tools,Approved,"Configurable Enter behavior by device. Desktop Enter sends, Shift+Enter newline. Mobile Enter newline. Full editor modifier+Enter sends."
+UX01-36,1,36,Tools,Approved,"Campaign destinations, device apps, contextual menus, tools directory, pins and author-defined navigation."
+UX01-37,1,37,Tools,Approved,"Test slow, lost, interrupted and resumed generation, handover, background, fold, refresh, restart, concurrency, long histories, assets, scale, party, save/auth/provider errors and memory pressure."
+UX01-38,1,38,Tools,Approved,"Shared architecture and tokens, then phased prototypes, owner decisions, Claude implementation and independent review."
+UX02-01,2,1,Structure,Approved,"Workspaces Home, Play, Library, Create, Multiplayer, Settings and Administration."
+UX02-02,2,2,Structure,Approved,Gameplay navigation includes dependable Home exit.
+UX02-03,2,3,Structure,Approved,Expose permitted relevant features dynamically. Users may hide more.
+UX02-04,2,4,Structure,Approved,Progressively disclose advanced settings and remember expansions.
+UX02-05,2,5,Structure,Approved,World contains setting. Campaign defines scenario. Playthrough is a live instance. Chapter segments play. Branch diverges. Scene is current situation. Turn is action plus processing.
+UX02-06,2,6,Structure,Approved,Quick Play creates required structure with optional assisted setup.
+UX02-07,2,7,Home,Approved,"Home orders Resume, recent, new, Quick Play, relevant invitations, pins, Library/Create and notices."
+UX02-08,2,8,Home,Approved,"Resume shows title, art, player, place, story date/time, real activity, branch, chapter, save and generation. Contextual recap, goal and party. Privacy hides previews."
+UX02-09,2,9,Home,Approved,Recent defaults to structured list with thumbnail. Compact and gallery alternatives.
+UX02-10,2,10,Home,Approved,"Expandable Since you last played, distinguish recorded events and generated recap."
+UX02-11,2,11,Home,Approved,"Reorder, hide, pin, default or auto-resume and reset Home per device."
+UX02-12,2,12,Library,Approved,"Unified Library for playthroughs, campaigns, worlds, characters, personas, places, packs, rules, presets, media, templates, imports and archive."
+UX02-13,2,13,Library,Approved,"Nested folders, tags, favorites, collections, automatic categories and saved searches."
+UX02-14,2,14,Library,Approved,Reusable character templates with separate live state. Explicit shared-world scope for persistent characters.
+UX02-15,2,15,Library,Approved,"Reusable personas, campaign overrides and selectable existing player character."
+UX02-16,2,16,Library,Approved,"Preview, edit, duplicate, organize, archive, transfer, share, inspect dependencies, compare/restore versions, bulk and guarded delete."
+UX02-17,2,17,Library,Approved,"Stage imports with classification, duplicate detection, conflict review and optional advanced preview."
+UX02-18,2,18,Library,Approved,"Archive, recoverable trash, configurable retention and deliberate permanent deletion with dependency checks."
+UX02-19,2,19,Playthrough,Approved,"Guided setup starts from campaign or Quick Play, player, world, preferences, begin. Offer saved defaults and optional assistance."
+UX02-20,2,20,Playthrough,Approved,"Explain existing, fresh and isolated world choices subject to compatibility."
+UX02-21,2,21,Playthrough,Approved,Continuous play with optional chapters and meaningful transition suggestions. No state reset.
+UX02-22,2,22,Playthrough,Approved,Simple branch selector plus optional detailed tree. Distinguish alternate from branch.
+UX02-23,2,23,Playthrough,Approved,"Automatic save, visible status, named checkpoints and protection before major changes."
+UX02-24,2,24,Playthrough,Approved,"Resume at prior anchor with recap and Latest, configurable."
+UX02-25,2,25,Story,Approved,"Narrative surface, integrated composer, contextual tools, optional portraits and modular panels."
+UX02-26,2,26,Story,Approved,"Compact date/time, location, presence, connection, generation, review and save cues."
+UX02-27,2,27,Story,Approved,"Provide story, character, cast, inventory, relationships, journal, map, phone, world, goals, finances, calendar, memory, assets, history, campaign settings, AI, corrections, party and campaign tools."
+UX02-28,2,28,Story,Approved,"Use responsive inspectors, sheets, full pages and editors by task complexity."
+UX02-29,2,29,Story,Approved,"Keep story visible when space permits, user configurable."
+UX02-30,2,30,Story,Approved,"Shortcut favorites, contextual controls, palette, slash, context menu, keyboard and supplemental long press."
+UX02-31,2,31,Story,Approved,Natural language and structured actions share validated effects. Configurable narrative echo.
+UX02-32,2,32,Story,Approved,"Immersive reading with accessible composer and configurable hiding, optional full-screen or auto-hide."
+UX02-33,2,33,World and entities,Approved,"Character overview links appearance, personality, history, condition, gear, inventory, skills, social, knowledge, memories, goals, schedule, property, media and portrayal."
+UX02-34,2,34,World and entities,Approved,Shared character structure with role-sensitive data and actions.
+UX02-35,2,35,World and entities,Approved,"Active character viewpoint by default. Separate authorized inspection, stricter campaign rules allowed."
+UX02-36,2,36,World and entities,Approved,"Searchable inventory list with containers, location and actions. Optional grid, spatial, categories, filters, layers, owner/holder and history."
+UX02-37,2,37,World and entities,Approved,"Relationships use descriptions, graph, timeline, agreements, experiences and authorized perspectives. Optional numeric mechanics."
+UX02-38,2,38,World and entities,Approved,"Known map, list, hierarchy, plans, rooms, routes, travel cost/time, authorized people, history and points of interest."
+UX02-39,2,39,World and entities,Approved,"Journal includes active/completed objectives, private notes, memories, commitments, timeline, discoveries, open questions and bookmarks."
+UX02-40,2,40,World and entities,Approved,"World offers public dated news, events, maps, communications, history and directory alongside narrative."
+UX02-41,2,41,Campaign apps,Approved,In-world device uses available space with optional styling. Tools also independently reachable.
+UX02-42,2,42,Campaign apps,Approved,"Campaign apps may cover texts, calls, contacts, bank, calendar, maps, social, camera, shopping, business, work, news, transport, weather, notes, email, property, platforms, entertainment and custom apps."
+UX02-43,2,43,Campaign apps,Approved,"Genre-specific device, book or object with neutral directory fallback."
+UX02-44,2,44,Campaign apps,Approved,Apply validated actions and narrate where warranted. Campaign policy governs consequences.
+UX02-45,2,45,Campaign apps,Approved,"Authors may theme, add apps/actions/panels, recommend pins and adjust terminology. Protect essential navigation and user preferences."
+UX02-46,2,46,AI and review,Approved,Reusable capability-specific model profiles with permitted campaign overrides and advanced routing.
+UX02-47,2,47,AI and review,Approved,"Separate real costs from fictional money. Response, campaign, account, admin, history and optional compact views."
+UX02-48,2,48,AI and review,Approved,"Explain AI summary, included/excluded context, reasons, memory sources, allocation, privileged prompt inspection and comparisons."
+UX02-49,2,49,AI and review,Approved,"Review and Correct unifies editing, reports, fact/source inspection, turn changes, comparisons, rejected items and checkpoint recovery."
+UX02-50,2,50,AI and review,Approved,Pending count and queue. Interrupt only for meaningful integrity risk.
+UX02-51,2,51,AI and review,Approved,"Keep versions, alternate navigation, diff, consequence preview, branching, revalidation and recovery."
+UX02-52,2,52,Creation and party,Approved,"Create workspace includes World, Campaign, Character, Persona, Map, Packs, Rules, Presets and Assets."
+UX02-53,2,53,Creation and party,Approved,"Forms, guided steps, visual graph, optional AI, templates, advanced structured data, validation and playtest."
+UX02-54,2,54,Creation and party,Approved,Multiplayer shares Story plus a dedicated management workspace.
+UX02-55,2,55,Creation and party,Approved,"Roster, ready, public/private/GM submissions, optional countdown, revisions until lock, round/connection state, authorized history, OOC, pause, recovery and GM review."
+UX02-56,2,56,Settings,Approved,"Search settings across Account, Appearance, Reading, Workspace, Gameplay, AI, Media, Accessibility, Notifications, Privacy, Controls, Devices, Storage, Advanced and About."
+UX02-57,2,57,Settings,Approved,"Predefined layouts with reordered/hidden navigation, supported panel placement and sizing, status, shortcuts, posture profiles, import/export and reset. Defer unrestricted floating layout."
+UX02-58,2,58,Settings,Approved,Policy constraints then scoped defaults and overrides with source and reset. Preserve personal accessibility.
+UX02-59,2,59,Settings,Approved,"Restricted Administration for users, AI, limits, jobs, health, storage, backups, content, party, updates, diagnostics, audit and configuration."
+UX02-60,2,60,Settings,Approved,Unified search and command palette with distinct result categories.
+UX02-61,2,61,Privacy and expansion,Approved,"Optional device privacy controls for art, names, previews, lock notices, instant concealment, resume shield and reauthentication."
+UX02-62,2,62,Privacy and expansion,Approved,"Minimal, Standard, Rich, Reader, Traditional, GM, Creator and Custom presets share components."
+UX02-63,2,63,Privacy and expansion,Approved,Optional per-campaign workspace assignments and creator recommendations.
+UX02-64,2,64,Privacy and expansion,Approved,"Integrate new features logically with dismissible explanation, optional pin and layout preservation."
+UX02-65,2,65,Privacy and expansion,Approved,Hide irrelevant systems and allow authorized opt-in.
+UX03-01,3,1,Navigation,Approved,"Collapsible left navigation, adjustable placement."
+UX03-02,3,2,Navigation,Approved,"Expanded, compact, hidden, temporary, responsive and resizable states."
+UX03-03,3,3,Navigation,Approved,"Logo/Home, playthrough switcher, Story, pins, gameplay, exploration, apps, assets, search/settings/collapse."
+UX03-04,3,4,Navigation,Approved,Remember group expansion with optional flat list.
+UX03-05,3,5,Navigation,Approved,"Switcher shows current campaign, branch, chapter, recent, pinned, new and Library."
+UX03-06,3,6,Navigation,Approved,Application settings at sidebar foot and via search. Campaign scope distinct.
+UX03-07,3,7,Navigation,Approved,"Profile near settings with privacy, identity and sign-out."
+UX03-08,3,8,Navigation,Approved,"Browser and application Back, breadcrumbs, shortcuts, history and native gestures restore previous context."
+UX03-09,3,9,Desktop,Approved,"Desktop supports navigation, story and optional inspector."
+UX03-10,3,10,Desktop,Approved,"Sidebar 240 expanded, 64 compact, adjustable 200–360 CSS px."
+UX03-11,3,11,Desktop,Approved,Prose 65–80ch when possible with per-monitor or profile width.
+UX03-12,3,12,Desktop,Approved,Center within available workspace and retain anchor on panel shifts.
+UX03-13,3,13,Desktop,Approved,"Inspector initially closed, remember state, pin and resize. Never open from routine background updates."
+UX03-14,3,14,Desktop,Approved,"Scene overview with place, people, objects, activity, goals, schedule and actions. Last view and custom default options."
+UX03-15,3,15,Desktop,Approved,Inspector 360 adjustable 300–520 CSS px when space permits.
+UX03-16,3,16,Desktop,Approved,One tabbed inspector and optional second on wide displays.
+UX03-17,3,17,Desktop,Approved,"Ultrawide margins, adjustable panels, second inspector and optional art."
+UX03-18,3,18,Status,Approved,Fixed top status independent of narrative scroll.
+UX03-19,3,19,Status,Approved,"Date/time, place, people, flexible gap, generation/save, connection, review. Allow reordering."
+UX03-20,3,20,Status,Approved,"Clock opens time, weather, schedule, calendar, permitted advancement, source and correction."
+UX03-21,3,21,Status,Approved,"Location opens room, building, district, exits, routes, objects and map."
+UX03-22,3,22,Status,Approved,Compact name chips with optional portraits and labeled overflow.
+UX03-23,3,23,Status,Approved,"Character overview links profile, name insertion and contextual actions."
+UX03-24,3,24,Status,Approved,"Compact connection opens server, provider, jobs, save sync and recovery details."
+UX03-25,3,25,Status,Approved,Labeled pending count independent from notifications.
+UX03-26,3,26,Status,Approved,"Optional weather, finance, condition, goals, branch, chapter, usage, spend, model, changes and activity with overflow management."
+UX03-27,3,27,Reading,Approved,Prose separated by spacing and speaker cues with alternate styles.
+UX03-28,3,28,Reading,Approved,"Player accent rule and name, configurable including seamless mode."
+UX03-29,3,29,Reading,Approved,Discoverable action control with contextual shortcuts for each message.
+UX03-30,3,30,Reading,Approved,"Latest AI response offers regenerate, previous/next when available, edit, continue, correct and More. Customizable."
+UX03-31,3,31,Reading,Approved,Separate destructive section with stronger safeguards for deleting subsequent history.
+UX03-32,3,32,Reading,Approved,"Alternate arrows, count, shortcuts, compare and optional nonconflicting swipe."
+UX03-33,3,33,Reading,Approved,"Native text selection, copy, quote, bookmark, facts, correct, optional image and read aloud."
+UX03-34,3,34,Reading,Approved,Jump to Latest centered just above composer without obscuring text.
+UX03-35,3,35,Reading,Approved,Only auto-follow at latest. Preserve older passage and show new-content cue.
+UX03-36,3,36,Composer,Approved,Composer anchors to bottom of story.
+UX03-37,3,37,Composer,Approved,Compact auto-growing multiline composer.
+UX03-38,3,38,Composer,Approved,"Send inside lower right, support left hand and reserve text space."
+UX03-39,3,39,Composer,Approved,"Send, distinct Stop when active, quick actions, expand and applicable audience. Pin attachment and voice."
+UX03-40,3,40,Composer,Approved,"Expandable categorized toolbar, favorites, slash, saved configurations and optional suggestions."
+UX03-41,3,41,Composer,Approved,"Actions for people, items, travel, time, communications, finances, environment, needs, campaign, direction, OOC, images, custom and separated diagnostics."
+UX03-42,3,42,Composer,Approved,"Mixed default, dialogue, action, OOC, direction, private, commands and custom formatting shortcuts."
+UX03-43,3,43,Composer,Approved,"Wrap selection, preview, names, snippets and undo. Optional automatic quotation and asterisk pairing."
+UX03-44,3,44,Composer,Approved,"Allow writing and navigation during generation. Compact progress, expanded detail, distinct Stop. Queue only with revalidation."
+UX03-45,3,45,Composer,Approved,"Draft isolation by account, playthrough, branch and audience. Restore, optional sync, history, conflict resolution and explicit discard."
+UX03-46,3,46,Mobile,Approved,Bottom navigation by default with top alternative.
+UX03-47,3,47,Mobile,Approved,"Four slots Story, Character, Phone or equivalent, More. Two middle slots replaceable."
+UX03-48,3,48,Mobile,Approved,Labels and icons with customization. Keep accessible names.
+UX03-49,3,49,Mobile,Approved,"More opens bottom sheet, can expand to page."
+UX03-50,3,50,Mobile,Approved,"Stable grouped list, favorites and search. Optional recents."
+UX03-51,3,51,Mobile,Approved,"Home and settings in More and switcher, heading shortcut if room."
+UX03-52,3,52,Mobile,Approved,"Adaptive two rows pairing clock/place with presence, connection and review."
+UX03-53,3,53,Mobile,Approved,"Hide bottom destinations during keyboard by default, configurable."
+UX03-54,3,54,Mobile,Approved,"Native Back, long press and sheet dismissal. Optional response swipe, zoom and double tap after testing."
+UX03-55,3,55,Mobile,Approved,"Reposition frequent actions, individual controls and one-handed mode. Preserve text order."
+UX03-56,3,56,Fold,Approved,Prioritize portrait Fold cover.
+UX03-57,3,57,Fold,Approved,Expanded reading with optional secondary workspace on inner display.
+UX03-58,3,58,Fold,Approved,Preserve activity without unsolicited new panel. Optional preferred panel.
+UX03-59,3,59,Fold,Approved,Adaptive rail or bottom bar based on space and preferences.
+UX03-60,3,60,Fold,Approved,Transform task during folding with no work loss.
+UX03-61,3,61,Fold,Approved,"Usable tabletop, optional reading above controls, manual split if needed. Media mode later."
+UX03-62,3,62,Fold,Approved,"Separate posture layout, font and widths with shared content and drafts."
+UX03-63,3,63,Overlays,Approved,"Inspectors/sheets for quick details, panels/pages for inventory, drawer for sources, diff for review, native simple selection, full long editor, focused destructive confirmation, guided setup, settings and media views."
+UX03-64,3,64,Overlays,Approved,Inspector Back and breadcrumbs through related records.
+UX03-65,3,65,Overlays,Approved,Recover drafts and confirm meaningful irreversible loss only.
+UX03-66,3,66,Overlays,Approved,"Consistent nearby or sticky actions. Live preference previews, explicit consequential commits."
+UX03-67,3,67,Search,Approved,"Search in sidebar, More, Home, keyboard and local contexts."
+UX03-68,3,68,Search,Approved,Ctrl/Cmd+K configurable with browser-safe fallback. Preserve Find.
+UX03-69,3,69,Search,Approved,"Shortcuts for search, composer, send/stop, gameplay tools, panels, immersive, alternatives, settings, latest, checkpoints, privacy, help and custom actions. Guard typing."
+UX03-70,3,70,Search,Approved,"Favorites for destinations, entities, tools, commands, playthroughs and settings per campaign/device."
+UX03-71,3,71,Recovery,Approved,"Temporary notices desktop bottom right or above mobile navigation, adjustable, avoid focus and input."
+UX03-72,3,72,Recovery,Approved,"Inline corrective errors, persistent global failures, recovery page or immediate decision dialog by severity."
+UX03-73,3,73,Recovery,Approved,Compact background indicator opens activity panel and job manager.
+UX03-74,3,74,Recovery,Approved,"Select facts or Inspection mode, source links and optional contextual shortcuts."
+UX03-75,3,75,Recovery,Approved,"Explicit workspace customization with reorder, pins, hide, resize, toolbar, preview, undo/redo, named profiles, restore/reset and non-drag controls."
+UX04-01,4,1,Identity,Approved,"Understated reader with restrained cinematic, literary and campaign treatment."
+UX04-02,4,2,Identity,Approved,"Brand visible on Home, understated in play, user control."
+UX04-03,4,3,Identity,Approved,Original minimal geometric C with branching or converging timelines.
+UX04-04,4,4,Identity,Approved,"Future logo, mark, wordmark, favicon, home icon, monochromes, theme variants, loading and appropriate splash."
+UX04-05,4,5,Theme,Approved,"Graphite reference with system, AMOLED, Light and High Contrast."
+UX04-06,4,6,Theme,Approved,"Independent AMOLED surfaces, edges, brightness and accent tuning with adjustable black levels."
+UX04-07,4,7,Theme,Approved,Teal accent. Graphite #76DFCA.
+UX04-08,4,8,Theme,Approved,"Presets, custom accent/background/panel/border/text/control/status colors, import/export and profiles with validation."
+UX04-09,4,9,Theme,Approved,"System sync, day/night schedules, per-device choices."
+UX04-10,4,10,Theme,Approved,"Teal primary, green success, amber pending, red error, blue info, muted inactive, accent plus shape for selection. Validate overrides."
+UX04-11,4,11,Typography,Approved,Charter narrative default.
+UX04-12,4,12,Typography,Approved,Inter UI default and selectable.
+UX04-13,4,13,Typography,Approved,"Curated serif, sans, mono, book, high legibility, handwriting, device and local import where supported."
+UX04-14,4,14,Typography,Approved,"Mobile and cover 18/28, inner and tablet 19/30, desktop 20/32."
+UX04-15,4,15,Typography,Approved,"Family, size, weight, color, italic, line, letter, word, paragraph and message spacing, measure, alignment, indent and device overrides."
+UX04-16,4,16,Typography,Approved,"Standard, Book, Modern, Compact, Large Print, Readability, Traditional and Custom presets."
+UX04-17,4,17,Formatting,Approved,"Graphite narration #EEF2EF, dialogue #A2ECE0 and actions #D7C6F4."
+UX04-18,4,18,Formatting,Approved,"Plain, quoted and asterisk spans required. Optional player, identified dialogue, thoughts, OOC, system, environment, texts, documents, commentary, party and custom categories where reliably tagged."
+UX04-19,4,19,Formatting,Approved,Complete independent type profile or inherited values per category.
+UX04-20,4,20,Formatting,Approved,"Hide asterisks, italic and separate action color by default. Configurable display with unchanged source."
+UX04-21,4,21,Formatting,Approved,Display typographic quotation marks with independent styling. Preserve raw text.
+UX04-22,4,22,Formatting,Approved,Manual or campaign character dialogue colors opt-in only.
+UX04-23,4,23,Formatting,Approved,"Configurable delimiter pairs with typography, safe streaming and Markdown compatibility. Advanced patterns later."
+UX04-24,4,24,Formatting,Approved,"Live sample and authorized campaign preview, before/after, device preview and per-category reset."
+UX04-25,4,25,Messages,Approved,"Player accent rule and speaker by default, customizable."
+UX04-26,4,26,Messages,Approved,Narrator continuous prose with optional identification.
+UX04-27,4,27,Messages,Approved,"Portraits for presence, profiles, relationships, illustration and inspector. Optional beside passages."
+UX04-28,4,28,Messages,Approved,"Significant story transitions and details timestamps, configurable."
+UX04-29,4,29,Messages,Approved,"Major transitions show place, date/time and chapter treatment with optional art."
+UX04-30,4,30,Messages,Approved,"Draft, sent, saved and writing distinctly labeled. Separate interruption recovery."
+UX04-31,4,31,Controls,Approved,Small radii and solid primary actions.
+UX04-32,4,32,Controls,Approved,"Corner radii 4 small, 6 buttons, 8 inputs and panels, 12 dialogs. Avatar and global customization."
+UX04-33,4,33,Controls,Approved,"Solid primary, outlined secondary, quiet tertiary, destructive wording and explained disabled."
+UX04-34,4,34,Controls,Approved,Outlined icons with filled selected variants and appropriate custom app icons.
+UX04-35,4,35,Controls,Approved,"Surface changes, thin separators and whitespace."
+UX04-36,4,36,Controls,Approved,Selection background and indicator plus text/icon/check as applicable.
+UX04-37,4,37,Controls,Approved,"Focus 3 px with 2 px offset, enhanced option."
+UX04-38,4,38,Density,Approved,Standard default plus Compact and Relaxed.
+UX04-39,4,39,Density,Approved,Separate UI and narrative densities per device.
+UX04-40,4,40,Density,Approved,"Spacing 4, 8, 12, 16, 24, 32 plus 40, 48, 64 for larger layouts."
+UX04-41,4,41,Density,Approved,"At least 44 px interactive targets, prefer 48 mobile. Larger controls and scaling, compact visuals permitted."
+UX04-42,4,42,Art,Approved,"Optional static, location, time, weather and user backgrounds off by default."
+UX04-43,4,43,Art,Approved,"Art on Home, Library, overview, loading, chapters, location, margins, profiles and immersive. Protect prose contrast."
+UX04-44,4,44,Art,Approved,"Optional contextual backgrounds, accents, illustration and visual elements with intensity and off."
+UX04-45,4,45,Art,Approved,Responsive device-inspired Phone using shared controls and optional app branding.
+UX04-46,4,46,Feedback,Approved,"Restrained functional transitions, adjustable intensity."
+UX04-47,4,47,Feedback,Approved,"Feedback 80, hover 100, menu 120, panel 160, sheet and workspace 200 ms. Zero nonessential motion when reduced."
+UX04-48,4,48,Feedback,Approved,Natural streaming default. User-selectable finished or buffered delivery without artificial delay.
+UX04-49,4,49,Feedback,Approved,"Optional supported haptics for submission, confirmation, errors and long press."
+UX04-50,4,50,Feedback,Approved,"Optional send, complete, notices, device and campaign audio, separate volume, off by default."
+UX04-51,4,51,Profiles,Approved,"Combined profiles with independently applicable theme, type, formatting, controls, density, layout, artwork and motion."
+UX04-52,4,52,Profiles,Approved,"Appearance editor with forms, full screen, live/side-by-side, device preview, undo/redo, resets, save as and transfer."
+UX04-53,4,53,Profiles,Approved,"Declarative export/import, local account sharing, campaign bundling, future community option."
+UX04-54,4,54,Profiles,Approved,"Explicit user acceptance for campaign themes, global disable and personal accessibility priority."
+UX04-55,4,55,Profiles,Approved,"Initial Graphite, AMOLED, Light, Contrast, Warm Paper, Monochrome and Custom. Midnight, Forest and Traditional visual presets later."
+UX05-01,5,1,Architecture,Approved,"Reusable components, semantic tokens, shared behavior and replaceable presentation."
+UX05-02,5,2,Architecture,Approved,"Foundations, primitives, composites, gameplay, workspace and custom component layers."
+UX05-03,5,3,Architecture,Approved,Separate behavior and visuals wherever practical.
+UX05-04,5,4,Architecture,Approved,"Raw, semantic, component, theme, campaign, user and device token hierarchy."
+UX05-05,5,5,Architecture,Approved,Version design system separately with documented compatibility.
+UX05-06,5,6,Architecture,Approved,Interactive development gallery with all states and standalone regression fixtures.
+UX05-07,5,7,Tokens,Approved,"Surfaces, text, narrative, actions, statuses, interaction, structure, gameplay and privacy colors. Namespaced extensions."
+UX05-08,5,8,Tokens,Approved,"Compact, standard, comfortable, touch variants, responsive constraints and scaling."
+UX05-09,5,9,Tokens,Approved,"Visual heights compact/standard/comfortable buttons 32/40/48, inputs 36/44/52, rows 36/48/60, navigation 40/48/56, icons 16/20/24 and avatars 24/36/48. Preserve hit areas."
+UX05-10,5,10,Tokens,Approved,"Separate title, headings, body, narrative, dialogue, action, label, caption, metadata, numeric, technical, notification and in-world typography."
+UX05-11,5,11,Tokens,Approved,Decorative and functional borders use separate contrast rules.
+UX05-12,5,12,Tokens,Approved,"Surfaces, edges, dimming and layers with restrained shadows where needed."
+UX05-13,5,13,Tokens,Approved,"Central motion tokens, campaign transitions and user settings subject to reduced motion."
+UX05-14,5,14,Controls,Approved,"Primary, secondary, tertiary, destructive, icon, split, toggle, segmented, loading, link, image and contextual buttons."
+UX05-15,5,15,Controls,Approved,One dominant action per functional group.
+UX05-16,5,16,Controls,Approved,Hide irrelevant controls. Explain unavailable actions and recovery where authorized.
+UX05-17,5,17,Controls,Approved,"Prevent duplicate action, pending progress, stable size, allowed cancellation, outcome and preserved input."
+UX05-18,5,18,Controls,Approved,"Select, search select, multi, checkbox, radio, switch, segments, image, entity, hierarchy, color and font controls."
+UX05-19,5,19,Controls,Approved,"Expanded selection with search, filter, sort, recent, favorites, mobile page and preview."
+UX05-20,5,20,Controls,Approved,"Immediate toggles, exclusive radio, independent checkbox, slider plus number, explanation, reset and provenance."
+UX05-21,5,21,Editors,Approved,"Validate after completion and submission, inline plus summary and focus links."
+UX05-22,5,22,Editors,Approved,"Tabs, collapsible groups, search, guided steps, advanced disclosure and persistent anchors."
+UX05-23,5,23,Editors,Approved,"Shared long editor with plain/Markdown, preview, find/replace, counts, undo, full screen, drafts, comparison, optional lines and syntax."
+UX05-24,5,24,Editors,Approved,"Edit/preview, revision, source/result, references and single-pane alternatives."
+UX05-25,5,25,Editors,Approved,"Tables support sort, filters, search, column control, bulk, inline edit, saved views, mobile alternatives, export and accessible virtualization."
+UX05-26,5,26,Editors,Approved,"Appropriate list, table, grid, gallery, tree, timeline, map, graph and custom views of same data."
+UX05-27,5,27,Navigation,Approved,"Sidebar, rail, bottom bar, breadcrumbs, tabs, Back, switcher, palette, contextual and overflow menus, inspector history and workspace selector."
+UX05-28,5,28,Navigation,Approved,"Modal, nonmodal, drawer, sheet, popover, tooltip, mobile full sheet, confirmation, media viewer and inspector."
+UX05-29,5,29,Navigation,Approved,One primary overlay with limited confirmations. Use internal history and restore prior focus.
+UX05-30,5,30,Navigation,Approved,"Escape, Back, focus return, inert modal background, scroll retention, protected work, touch alternatives and reduced motion."
+UX05-31,5,31,Navigation,Approved,"Layers from artwork, workspace, navigation, panel, popover, modal, critical confirmation to privacy/recovery."
+UX05-32,5,32,Gameplay,Approved,"Narrative, player, dialogue, system, scene, chapter, time, image, document, device message, alternates, menu, source, warning, stream and interruption."
+UX05-33,5,33,Gameplay,Approved,"Clock, calendar, weather, chips, portraits, status, location, item, slot, container, balance, relationship, condition, progress, goal, event, count, knowledge, memory, source and custom metric."
+UX05-34,5,34,Gameplay,Approved,"Text, numbers, icons, bars, dials, graphs, labels, illustrations, photography and custom representations with accessible equivalents."
+UX05-35,5,35,Gameplay,Approved,"Source inspection from component, history, mode, context and keyboard."
+UX05-36,5,36,Gameplay,Approved,"Static/conditional portraits by mood, gear, location and time, user, campaign, generated, fallback and privacy. No silent paid generation."
+UX05-37,5,37,Gameplay,Approved,"Context menu, selection, drag with alternatives, keyboard, action sheet and approved campaign actions. Direct frequent controls."
+UX05-38,5,38,States,Approved,Implement all 21 applicable component states.
+UX05-39,5,39,States,Approved,"Spinner, skeleton, progress, description, retained safe data, reliable estimates and cancellation by operation."
+UX05-40,5,40,States,Approved,"Plain errors with preservation, next step, retry, identifier, authorized details, diagnostics and safe return."
+UX05-41,5,41,States,Approved,"Local undo for text, customization, settings and organization. Supported inverse gameplay actions and checkpoint restoration with consequences."
+UX05-42,5,42,Framework,Approved,"Documented versioned packages, several per campaign and reuse across campaigns."
+UX05-43,5,43,Framework,Approved,"Replace components, panels, whole gameplay, devices, navigation, interactive environments and immersive visuals within protected shell."
+UX05-44,5,44,Framework,Approved,"Authorized typed API, visual bindings, events and validated actions."
+UX05-45,5,45,Framework,Approved,"Layouts, photos, illustration, rooms, positioned objects, visual novels, RPG, maps, devices, documents, dashboards, layered media, text and accessible forms."
+UX05-46,5,46,Framework,Approved,"Text, images, buttons, icons, inputs, lists, tables, containers, panels, tabs, meters, charts, regions, conditional layers, gameplay parts, scrollers, galleries, video, audio, navigation and templates."
+UX05-47,5,47,Framework,Approved,Bundle with content or install independently.
+UX05-48,5,48,Framework,Approved,"Replace panel, component or screen. Combine compatible packages, keep defaults and individually reset."
+UX05-49,5,49,Framework,Approved,"Declare interface API, capabilities, packs, layouts, dependencies, fallbacks, permissions, assets, version, author and licensing."
+UX05-50,5,50,Framework,Approved,"Preserve incompatible install, isolate errors, fallback, explain, repair, replace and roll back."
+UX05-51,5,51,Photo,Approved,"Rectangle, ellipse, polygon, freeform, alpha mask, movable objects, layered photo, clickable background, conditions, pointer and touch feedback."
+UX05-52,5,52,Photo,Approved,"Hover, reveal, discovery mode, adjustable visibility and accessible list. Optional outlines, icons and proximity."
+UX05-53,5,53,Photo,Approved,"Vary daylight, weather, lighting, doors, objects, clothing, furniture, presence, condition, seasons, progression and events."
+UX05-54,5,54,Photo,Approved,"Transparent overlays, entity sprites, state replacements, optional animation and simple prerendered scenes."
+UX05-55,5,55,Photo,Approved,"Uniform fit, focal crop, pan/zoom, alternate compositions/assets, independent overlays, normalized coordinates and safe regions."
+UX05-56,5,56,Photo,Approved,"Connected photographs, directions, zoom and closeups. Panorama and 360 later."
+UX05-57,5,57,Photo,Approved,"Linked scenes allow room to wardrobe to garment, action and return."
+UX05-58,5,58,Photo,Approved,"Variants, groups, replacement, positioning, opacity, responsive assets and shared references."
+UX05-59,5,59,Photo,Approved,"Placeholder, icon, text, manual assignment and explicitly requested generation for missing art."
+UX05-60,5,60,Studio,Approved,"Visual builder, inspector, advanced declarative editor, preview, templates, wizard and optional AI."
+UX05-61,5,61,Studio,Approved,"Toolbar, component and asset browser, canvas, properties, layers, validation/events/diagnostics. Customizable workspace."
+UX05-62,5,62,Studio,Approved,"Drag, resize, guides, snap, distribute, relative/absolute, anchors, min/max, groups, layers, lock, multi, copy, duplicate, keyboard, numeric and accessible alternatives."
+UX05-63,5,63,Studio,Approved,"Crop, resize, rotate, flip, opacity, brightness, contrast, focal, masks, tracing, alpha hits, ratio preview, blend, nondestructive edits and compatible source swap."
+UX05-64,5,64,Studio,Approved,"Reusable components, groups, screens and interactions with properties, linked instances, overrides, propagation and library exchange."
+UX05-65,5,65,Studio,Approved,"Simulate sample/custom data, time, character, empty, missing, refused, offline, party, screens, long text, restricted and fold states. Isolate from live saves."
+UX05-66,5,66,Studio,Approved,"Lint assets, routes, bindings, capabilities, reachability, overlap, contrast, labels, targets, layouts, cycles, permissions, fallback and performance with severities."
+UX05-67,5,67,Bindings,Approved,"Searchable binding browser, property selection, dragging, presets, declarative expressions, preview and manual editing."
+UX05-68,5,68,Bindings,Approved,"Authorized time, weather, place, people, inventory, clothing, conditions, social, objectives, schedules, money, property, vehicles, messages, events, campaign systems, media, history and metrics."
+UX05-69,5,69,Bindings,Approved,"Conditional visibility, availability, text, images, colors, position, actions, screens, appearance, guidance, motion and sound."
+UX05-70,5,70,Bindings,Approved,"Comparisons, contains, existence, Boolean groups, math, time, ownership, location, character predicates and reusable nested conditions."
+UX05-71,5,71,Bindings,Approved,"Navigate, inspect, inform, inventory, travel, interact, communicate, transaction, device, insert, submit, request media, play, confirm and bounded approved sequences."
+UX05-72,5,72,Bindings,Approved,"Reactive subscriptions, conditional reevaluation, batching, targeted updates and reconnect."
+UX05-73,5,73,Bindings,Approved,Declarative rules only in ordinary packages. Separate future extension SDK review.
+UX05-74,5,74,Distribution,Approved,"PNG, JPEG, WebP, AVIF, sanitized SVG, animated WebP, GIF, WebM, MP4, WOFF2, sequences and panorama as supported."
+UX05-75,5,75,Distribution,Approved,"Thumbs, responsive images, lazy load, bounded prefetch, deduplication, compression, originals, cache, eviction, reduced data, mobile and unused detection."
+UX05-76,5,76,Distribution,Approved,"Campaign, world, standalone, private, local and library distribution. Community and commercial are future considerations."
+UX05-77,5,77,Distribution,Approved,"Notes, preview, compatibility, retain overrides, backup, rollback, pin and dependency changes. Optional compatible auto-update only."
+UX05-78,5,78,Distribution,Approved,"Install summary includes identity, author, version, previews, devices, systems, permissions, storage, dependencies, replacement scope, accessibility and rights."
+UX05-79,5,79,Recovery,Approved,Generate accessible equivalent where possible. Require explicit alternatives otherwise. Immediate default switch.
+UX05-80,5,80,Recovery,Approved,"Protected keyboard, menu and mobile recovery with visible alternative, safe startup, isolate package, restore workspace and preserve save/draft."
+UX05-81,5,81,Recovery,Approved,"User text scaling, contrast, motion, keyboard, assistive semantics, targets, high contrast, audio and simplified view override packages."
+UX05-82,5,82,Recovery,Approved,"Warn, select compatible layout, fallback or simplify, explain unavailable features, preserve supported gameplay."
+UX05-83,5,83,Testing,Approved,"Component acceptance covers purpose, props, variants, states, accessibility, responsiveness, keyboard, themes, automation, visual and manual tests, examples and custom support."
+UX05-84,5,84,Testing,Approved,"Initial fixtures standard, apartment, photographic inventory, accessible and broken package. Also require minimal text, phone, fantasy, financial and adaptive Fold."
+UX05-85,5,85,Testing,Approved,Contracts before production UI. Default and custom share capabilities. Studio later. Verify photo interfaces before framework completion.

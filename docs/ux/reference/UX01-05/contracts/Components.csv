@@ -1,0 +1,24 @@
+Family,Decision,Inputs,Interaction and output,Verification
+Shell,UX03-03,identity and capabilities,route and safe switch,No previous projection after switch
+Navigation,UX05-27,active ID and visible routes,select and restore history,Keyboard Back returns focus
+Button,UX05-14,variant and action state,one activation per intent,Enter Space and pointer have equivalent effects
+Selection,UX05-18,items multiple value scope,change choice and reset,Search and keyboard selection retain value
+Form,UX05-21,labels draft constraints,validate and link errors,Invalid submission keeps data
+Text editor,UX05-23,source revision and draft,preview undo diff commit,Raw source round trips
+Data view,UX05-25,permitted rows sort and filters,select bulk edit export,Alternate mobile list retains filters
+Chart,UX05-26,authorized series and units,inspect point or table,Underlying values equally accessible
+Overlay,UX05-28,trigger layer and dirty state,close restore or confirm,One modal and no orphaned focus
+Story message,UX05-32,revision speaker spans and status,alternates context edit and source,No source mutation
+Composer,UX03-45,session draft audience and receipt,send expand and recover,No draft loss on keyboard or fold
+Send status,UX04-30,receipt and narration status,stop or inspect pending,No duplicate effects
+Character chip,UX03-23,visible identity portrait presence,open profile or actions,No unauthorized names
+Gameplay record,UX05-33,entity projection and allowed actions,inspect and request action,Standard and custom use same permission
+Source drawer,UX05-35,permitted provenance and revision,jump to source and correct,Return to fact
+Change review,UX02-49,preview and current head,apply dismiss or refresh,Expired and stale tokens cannot commit
+Confirmation,UX03-65,scope consequences and return target,confirm once or cancel,Cancel leaves data intact
+Party roster,UX02-55,seat membership round and audience,ready revise lock review,Revocation removes sensitive data
+Asset thumbnail,UX05-75,asset permission variant and fallback,preview or relink,Missing media preserves action
+Diagnostic card,UX05-40,redacted identifiers and status,inspect retry or copy ID,Restricted detail absent
+Photo region,UX05-51,geometry entity and fallback,activate or use equivalent list,Correct after resize rotate crop
+Studio canvas,UX05-62,layout tree and selection,edit draft through pointer or numeric fields,Keyboard parity and no live mutation
+Notification,UX01-34,scope category priority and preferences,announce or dismiss,Master mute with inline errors retained

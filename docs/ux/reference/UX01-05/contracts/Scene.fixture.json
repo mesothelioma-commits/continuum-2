@@ -1,0 +1,4 @@
+{
+  "storyId":"sample", "head":"s32@main", "scopeEpoch":"sample-sam-1",
+  "items":[{"id":"mug-01","label":"Blue mug","ownerLabel":"Sam","holderLabel":"Robin","allowed":["inspect","source"],"sourceRef":"sample-turn-184"}]
+}

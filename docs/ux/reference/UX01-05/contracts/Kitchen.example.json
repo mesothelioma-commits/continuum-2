@@ -1,0 +1,8 @@
+{
+  "id":"example.kitchen", "version":"1.0.0", "author":"Continuum design review", "interfaceApi":"1.x-proposal",
+  "permissions":["visibleItems.read","visibleFacts.inspect"],"required":["inventory"],"optional":["media"],
+  "layouts":["compact","expanded","desktop"],"slot":"inventory.detail","fallback":"builtin.inventoryList",
+  "assets":[{"id":"kitchen","path":"images/kitchen.webp","rights":"Supply a locally authorized test image","optional":true}],
+  "image":{"asset":"kitchen","width":1600,"height":1000,"fit":"contain","focal":[0.5,0.5]},
+  "regions":[{"id":"inspect-mug","entity":"mug-01","labelFrom":"label","action":"inspect","shape":"rect","bounds":[0.35,0.42,0.16,0.18],"fallback":"builtin.inspectItem"}]
+}
