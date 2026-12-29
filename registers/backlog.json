@@ -1088,10 +1088,12 @@
           "id": "P12.1",
           "action": "Build World Studio for places, routes, calendars, population and shared rules",
           "accept": "world template validates without a campaign",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P12/P12.1.md"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "fef8fba4f49ceabef9f339ad1e4f629570b3f30e"
         },
         {
           "id": "P12.2",

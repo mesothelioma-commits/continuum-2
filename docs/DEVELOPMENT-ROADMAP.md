@@ -206,7 +206,7 @@ Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GU
 
 [World Studio](../evidence/P12/P12.1.md) is available locally in Library. P10 remains a prerequisite for the phase gate.
 
-- [ ] **P12.1** Build World Studio for places, routes, calendars, population and shared rules. **Pass when** world template validates without a campaign.
+- [x] **P12.1** Build World Studio for places, routes, calendars, population and shared rules. **Pass when** world template validates without a campaign.
 - [ ] **P12.2** Build Campaign Studio for cast, roles, objectives, secrets and consequences. **Pass when** two paths reach distinct outcomes.
 - [ ] **P12.3** Add module resolver, preview, lint, upgrade and packaging. **Pass when** broken dependency leaves the live library unchanged.
 - [ ] **P12.4** Build a clean import and author playtest sandbox. **Pass when** exported content installs on an empty instance without private data.
