@@ -156,19 +156,49 @@ function Limits({ m, busy, does }: { m: ModelSettings; busy: boolean; does: (wha
 const size = (b: number) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} kB` : b < 1e9 ? `${(b / 1e6).toFixed(1)} MB` : `${(b / 1e9).toFixed(1)} GB`);
 const WORK: Record<string, string> = { track: 'Reading replies for what changed', work: 'Work after a turn', skip: 'Skipping ahead' }, STATE: Record<string, string> = { queued: 'waiting', running: 'being done', failed: 'failed', unknown: 'stopped midway, nobody knows whether it was done' };
 function Server({ failed }: Ways) {
-    const [x, set] = useState<ServerState | null>(null);
+    const [snapshot, set] = useState<{ data: ServerState; at: string } | null>(null);
+    const [again, refresh] = useState(0), [checking, checkingNow] = useState(true);
+    const [stale, markStale] = useState(false), [offline, disconnected] = useState(!navigator.onLine);
+    const [selected, select] = useState('');
+    useEffect(() => {
+        const lost = () => { disconnected(true); markStale(true); };
+        const back = () => disconnected(false);
+        window.addEventListener('offline', lost); window.addEventListener('online', back);
+        return () => { window.removeEventListener('offline', lost); window.removeEventListener('online', back); };
+    }, []);
     useEffect(() => {
         let active = true;
-        readServer().then(x => { if (active) set(x); }, e => { if (active) failed(e); });
+        checkingNow(true);
+        readServer().then(data => {
+            if (!active) return;
+            set({ data, at: new Date().toLocaleString() });
+            markStale(false); checkingNow(false);
+            select(old => data.work.some(w => `${w.kind} ${w.state}` === old) ? old : '');
+        }, e => {
+            if (!active) return;
+            checkingNow(false);
+            if (e instanceof ApiError || !again) failed(e);
+            else markStale(true);
+        });
         return () => { active = false; };
-    }, [failed]);
-    if (!x) return <p role="status">Loading…</p>;
+    }, [failed, again]);
+    if (!snapshot) return <p role="status">Loading…</p>;
+    const x = snapshot.data;
     const low = x.free !== null && x.free < Math.max(1e9, 3 * (x.bytes ?? 0)), fact = (k: string, v: ReactNode) => <div><dt>{k}</dt><dd>{v}</dd></div>;
     return (
         <>
-            <section aria-labelledby="state"><h2 id="state">How it stands</h2><dl>{fact('Storage', x.storage.ok ? 'Works, checked just now' : `Not in order: ${x.storage.detail}`)}{fact('Stories and accounts take', x.bytes === null ? 'Not known' : size(x.bytes))}{fact('Room left on the disk', x.free === null ? 'Not known' : size(x.free))}{fact('Version', x.build)}</dl>
+            <section aria-labelledby="state"><h2 id="state">How it stands</h2>
+                <p role="status">{offline ? 'Offline. Showing the last check.' : checking ? 'Checking again. Previous results are shown.' : stale ? 'These results may be out of date. Check again.' : 'Check complete.'} Last checked at {snapshot.at}.</p>
+                <button type="button" disabled={checking || offline} onClick={() => refresh(n => n + 1)}>Check again</button>
+                <dl>{fact('Storage', x.storage.ok ? 'Works' : `Not in order: ${x.storage.detail}`)}{fact('Stories and accounts take', x.bytes === null ? 'Not known' : size(x.bytes))}{fact('Room left on the disk', x.free === null ? 'Not known' : size(x.free))}{fact('Version', x.build)}</dl>
                 {low && <p className="alert" role="alert">There is little room left. A backup needs as much again as the stories take.</p>}</section>
-            <section aria-labelledby="work"><h2 id="work">Work in the background</h2>{x.work.length ? <ul>{x.work.map(w => <li key={`${w.kind} ${w.state}`}>{WORK[w.kind] ?? 'Housekeeping'}: {w.count} {STATE[w.state] ?? w.state}, last {when(w.at)}</li>)}</ul> : <p>Nothing waits, and nothing has failed.</p>}<p className="muted small">A reply that could not be read for changes can be read again in its story, under To review.</p></section>
+            <section aria-labelledby="work"><h2 id="work">Work in the background</h2>{x.work.length ? <ul>{x.work.map(w => {
+                    const key = `${w.kind} ${w.state}`;
+                    return <li key={key}>
+                        <button type="button" aria-expanded={selected === key} onClick={() => select(selected === key ? '' : key)}>{WORK[w.kind] ?? 'Housekeeping'}: {w.count} {STATE[w.state] ?? 'unknown'}</button>
+                        {selected === key && <p>Last update {when(w.at)}. {w.state === 'failed' ? 'Check the affected story under To review.' : 'This summary is read only.'}</p>}
+                    </li>;
+                })}</ul> : <p>Nothing waits, and nothing has failed.</p>}<p className="muted small">A reply that could not be read for changes can be read again in its story, under To review.</p></section>
             <Backups />
         </>
     );

@@ -29,3 +29,21 @@ export async function kitchen(page: Page, title: string, more: readonly string[]
     const things = (await ask(page, 'GET', `${at}/view`)).world.entities as Array<{ id: string; name: string }>, idOf = (n: string) => things.find(t => t.name === n)!.id;
     return { change, op, at, view: () => ask(page, 'GET', `${at}/view`), story: id, mug: idOf('blue mug'), key: idOf('brass key') };
 }
+
+// Close the active scripted stream. Chromium can leave an existing stream open in offline mode.
+export async function interruptibleStream(page: Page) {
+    await page.addInitScript(() => {
+        window.EventSource = class extends EventSource {
+            constructor(url: string | URL, init?: EventSourceInit) {
+                super(url, init);
+                window.addEventListener('disconnect-test', () => {
+                    this.close(); this.dispatchEvent(new Event('error'));
+                });
+            }
+        };
+    });
+    return async () => {
+        await page.route('**/stories/*/view*', r => r.abort());
+        await page.evaluate(() => window.dispatchEvent(new Event('disconnect-test')));
+    };
+}

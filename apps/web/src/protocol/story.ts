@@ -68,7 +68,7 @@ export type StoryState = {
 /** Words for one contact. `sent`: a text on its way; `unsure` when its answer was lost, until it is asked again. */
 export type Outgoing = Readonly<{ text: string; kept: boolean; sent: { text: string; unsure: boolean } | null; /** Why the last one did not go. */ said: string | null }>;
 /** What became of a change: made, refused in words, or not known because every answer was lost. */
-type Outcome = { made: string } | { refused: string } | 'lost' | 'busy' | 'over';
+type Outcome = { made: string } | { refused: string; status: number } | 'lost' | 'busy' | 'over';
 
 const EMPTY: StoryState = {
     status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
@@ -323,7 +323,7 @@ export function createStoryClient(storyId: string, accountId: string) {
                 if (e instanceof ApiError) {
                     if (e.status === 401) { signedOut(); return 'over'; }
                     if (e.status === 412) await load();
-                    return { refused: e.status === 412 ? 'The story changed since this page was drawn. Look again, then retry.' : e.body?.message ?? 'That change was not made.' };
+                    return { status: e.status, refused: e.status === 412 ? 'The story changed since this page was drawn. Look again, then retry.' : e.body?.message ?? 'That change was not made.' };
                 }
             }
         }
@@ -529,9 +529,23 @@ export function createStoryClient(storyId: string, accountId: string) {
         },
         takeOut(line: string) { return change(`/lines/${line}/delete`, {}); },
         /** Carry out a preview: once, and only on the story it was shown for. */
-        apply(token: string) { return change('/commands/apply', { token }); },
+        /** The preview owns its receipt. A missing answer cannot establish that nothing changed. */
+        async approve(head: string, action: { token: string } | { review: string }) {
+            if (quiet) await quiet;
+            if (closed || state.story?.role !== 'owner') return 'denied';
+            if (state.head !== head) return 'stale';
+            const r = 'token' in action
+                ? await attempt('/commands/apply', { token: action.token }, { head })
+                : await attempt(`/reviews/${action.review}/apply`, {}, { head });
+            if (r === 'busy') return 'busy';
+            if (r === 'lost' || r === 'over') return 'unknown';
+            if ('made' in r) return 'saved';
+            if (r.status === 403 || r.status === 404) return 'denied';
+            if (r.status === 412) return 'stale';
+            return r.status >= 500 ? 'unknown' : { failed: r.refused };
+        },
         /** Decide on something that waits. What is applied is what was shown, so `head` is the story it was shown for. */
-        decide(id: string, how: 'apply' | 'dismiss', head?: string) { return change(`/reviews/${id}/${how}`, {}, head === undefined ? {} : { head }); },
+        dismissReview(id: string, head: string) { return change(`/reviews/${id}/dismiss`, {}, { head }); },
         /** Undo the last thing done by hand, or do it again. */
         async undo() { if (state.undo) await change('/undo', { seq: state.undo.seq }); },
         /** New words for a line that are not saved yet, kept on this device like the box is. */

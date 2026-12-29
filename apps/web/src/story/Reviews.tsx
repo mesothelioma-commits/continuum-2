@@ -17,6 +17,7 @@ export function Reviews({ s, client, blocked, notice, line, source }: { s: Story
         <div className="here">
             <p ref={told} tabIndex={-1} role="status" className={said ? 'good' : 'muted small'} data-testid="decided">{said || 'None of this has changed the story. It can wait as long as you like.'}</p>
             <Undo {...{ s, client, blocked }} />
+            {blocked && <p className="muted small">{s.status !== 'live' ? 'Offline. Only already loaded changes can be reviewed.' : 'Wait for the current turn to finish before deciding.'}</p>}
             {items === null && <p className="muted">Loading…</p>}
             {items === 'failed' && <p className="muted">These could not be loaded. <button type="button" onClick={() => setAgain(n => n + 1)}>Try again</button></p>}
             {Array.isArray(items) && !items.length && <p className="muted">Nothing waits for you.</p>}
@@ -28,21 +29,28 @@ export function Reviews({ s, client, blocked, notice, line, source }: { s: Story
 
 function Item({ s, client, blocked, x, line, source, done }: { s: StoryState; client: StoryClient; blocked: boolean; x: ReviewItem; line: (id: string) => void; source: (line: string) => void; done: (words: string) => void }) {
     const [open, setOpen] = useState(false), [failed, setFailed] = useState(''), look = useRef<HTMLButtonElement>(null), unread = x.kind === 'untracked', why = `why-${x.id}`;
-    const read = () => void readAgain(s.story!.id, x.line!).then(() => done('It is being read again. What it changed will show by itself.'), (e: unknown) => setFailed(e instanceof ApiError && e.body ? e.body.message : 'The server did not answer. Try again.'));
-    const dismiss = () => void client.decide(x.id, 'dismiss').then(r => { if (r !== null) done(unread ? 'Noted: that reply changed nothing.' : 'Dismissed. The story stays as it is.'); });
+    const [pending, setPending] = useState(false);
+    const run = async (action: () => Promise<void>) => {
+        if (blocked || pending) return;
+        setPending(true); setFailed('');
+        try { await action(); } finally { setPending(false); }
+    };
+    const read = () => readAgain(s.story!.id, x.line!).then(() => done('It is being read again. What it changed will show by itself.'), (e: unknown) => setFailed(e instanceof ApiError && e.body ? e.body.message : 'The server did not answer. Try again.'));
+    const dismiss = () => client.dismissReview(x.id, s.head).then(r => { if (r !== null) done(unread ? 'Noted: that reply changed nothing.' : 'Dismissed. The story stays as it is.'); else setFailed('Dismissal was not confirmed. Check the list before trying again.'); });
     return (
-        <li data-testid="waiting">
+        <li data-testid="waiting" aria-current={open ? true : undefined}>
             <strong>{KIND[x.kind]}</strong><span id={why}>{x.why}</span>{x.quote && <q className="muted">{x.quote}</q>}
             {x.kind === 'conflict' && !x.cites.length && <span className="muted small">No fact was named that shows this.</span>}
-            {open ? <Proposal {...{ s, client, blocked }} look={head => previewReview(s.story!.id, x.id, head)} make={p => client.decide(x.id, 'apply', p.head)} label="Apply it" top cancel={() => { setOpen(false); queueMicrotask(() => look.current?.focus()); }} done={() => done('Applied. The story has it now.')} /> : <>
+            {open ? <Proposal {...{ s, client, blocked }} look={head => previewReview(s.story!.id, x.id, head)} make={p => client.approve(p.head, { review: x.id })} label="Apply it" top cancel={() => { setOpen(false); queueMicrotask(() => look.current?.focus()); }} done={() => done('Applied. The story has it now.')} /> : <>
                 <div className="row">
-                    {x.ops.length > 0 && <button type="button" ref={look} aria-describedby={why} onClick={() => setOpen(true)}>See what it would change</button>}
-                    {unread && x.line && <button type="button" aria-describedby={why} disabled={blocked} onClick={read}>Read it again</button>}
+                    {x.ops.length > 0 && <button type="button" ref={look} disabled={pending || s.status !== 'live'} aria-describedby={why} onClick={() => setOpen(true)}>See what it would change</button>}
+                    {unread && x.line && <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(read)}>Read it again</button>}
                     {!unread && !x.ops.length && x.line && <button type="button" aria-describedby={why} data-thing={x.line} onClick={() => line(x.line!)}>Change the reply’s words</button>}
-                    <button type="button" aria-describedby={why} disabled={blocked} onClick={dismiss}>{unread ? 'It changed nothing' : 'Dismiss'}</button>
+                    <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(dismiss)}>{unread ? 'It changed nothing' : 'Dismiss'}</button>
                     {x.line && <button type="button" className="quiet" aria-describedby={why} onClick={() => source(x.line!)}>Show it in the story</button>}
                 </div>
                 <p className="muted small">{unread ? 'If it did change something, read it again, or put that right on the page of the thing or person.' : 'Dismissed, it is gone from here and the story stays as it is.'}</p>
+                {pending && <p role="status">Waiting for confirmation…</p>}
                 {failed && <p role="alert" className="warn">{failed}</p>}
             </>}
         </li>

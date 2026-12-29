@@ -256,7 +256,8 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                 {panel === 'teller' && s.story && !thing && <Teller s={s} client={client} account={account} given={() => into('teller', 'next')} library={() => onGo('/library')} />}
                                 {panel === 'teller' && s.story && thing && <Given key={thing} s={s} client={client} line={thing === 'next' ? null : thing} back={() => history.back()} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
-                                {panel === 'reviews' && s.story && <Reviews key={s.branch} s={s} client={client} blocked={blocked} notice={over} line={id => into('line', id)} source={showLine} />}
+                                {panel === 'reviews' && !owner && <p role="alert">Only the owner can review changes.</p>}
+                                {panel === 'reviews' && s.story && owner && <Reviews key={s.branch} s={s} client={client} blocked={blocked} notice={over} line={id => into('line', id)} source={showLine} />}
                                 {panel === 'link' && <Connection s={s} client={client} />}
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
                                 {panel === 'reading' && <Reading prefs={prefs} change={change} />}

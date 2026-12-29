@@ -34,6 +34,8 @@ The owner's design ([docs/ux](ux/README.md)) is the detail behind this page and 
 
 **As built (P10.4-1c).** Home offers a skippable practice guide and Arrange this page. Section order, visibility and optional resume follow the account. Resume applies on a fresh visit to / while signed in. Signing in there, returning Home, reloading Home and safe start all stay on Home. Choosing 7, 30, 90 or 365 days for the trash requires confirmation. World opens Shared world for owners, with listening, publishing, separate play, a merge preview with choices, pause and leave. A broken page offers reload or standard settings. Safe start keeps the current path and suppresses custom settings and pictures until ended.
 
+**Recovery during play.** Show the last check time on offline Character details and server snapshots. If presence disagrees with the scene, hide the record and offer a fresh check. Keep Undo outside the changing fact list. A change awaiting approval stays readable offline with Cancel available. Explain why approval is disabled. An expired comparison requires a fresh preview.
+
 **Primary actions.** Enabled and disabled colours change together. Hover adds the inset ring without fading the background behind the label.
 
 **Reading under a modal.** While a panel covers the story, layout scrolls cannot change the saved passage. Restore the reading anchor on reveal even if rapid folds leave the reader at its original size. A side panel on a wide screen leaves the transcript interactive.

@@ -63,7 +63,7 @@ These stay open until someone runs them; the simulated sizes do not stand in for
 
 ## P10.5 audit
 
-The fold check now forces a scroll under the modal and verifies the passage on return. [Ten tested destinations and three dependencies](../evidence/P10/destinations.csv) account for all thirteen. [The hour and rollback](../evidence/P10/P10.5.md) passed offline. [State evidence](../evidence/P10/states.csv) has 132 observed and 50 open cells. The [gallery](../evidence/P10/gallery.md) now includes 200% text, forced colours, RTL, reduced motion and combined recovery examples. Other variants remain open. P10.3 and P10.4 have offline evidence for their parent criteria. The five-player study remains open.
+The fold check now forces a scroll under the modal and verifies the passage on return. [Ten tested destinations and three dependencies](../evidence/P10/destinations.csv) account for all thirteen. [The hour and rollback](../evidence/P10/P10.5.md) passed offline. The last full [state audit](../evidence/P10/states.csv) has 132 observed and 50 open cells. The [focused checks](../evidence/P10/P10.5.md) cover additional states awaiting the next full run. The [gallery](../evidence/P10/gallery.md) now includes 200% text, forced colours, RTL, reduced motion and combined recovery examples. Other variants remain open. P10.3 and P10.4 have offline evidence for their parent criteria. The five-player study remains open.
 
 ## Recording
 

@@ -1,7 +1,7 @@
 // Preview in words, putting right, and what waits for a decision (P10.3-1): INT-09, INT-10, Early-T08, 11-T12, at the
 // screen sizes the design names, by pointer and by keyboard.
 import { test, expect, type Page } from '@playwright/test';
-import { ask, axe, kitchen } from './play.ts';
+import { ask, axe, interruptibleStream, kitchen } from './play.ts';
 
 const SIZES = [[390, 560], [420, 690], [390, 844], [824, 618], [1440, 900]] as const;
 const panel = (page: Page) => page.locator('.panel'), row = (page: Page, name: string) => panel(page).locator('.thing').filter({ has: page.getByText(name, { exact: true }) });
@@ -85,6 +85,7 @@ test('what waits is counted, says why, shows what it would do, and is applied, d
     await expect(page.getByLabel('Your turn')).toBeEnabled(); await page.getByRole('button', { name: '3 to review' }).click(); await expect(page.getByTestId('waiting')).toHaveCount(3);
     await expect(w.item('brass key')).toContainText('No fact was named that shows this'); await expect(w.item('brass key').getByRole('button', { name: 'See what it would change' })).toHaveCount(0); await expect(w.item('brass key').getByRole('button', { name: 'Change the reply’s words' })).toBeVisible();
     const held = w.item('who took the mug'); await held.getByRole('button', { name: 'See what it would change' }).click(); await expect(change(page)).toHaveText('blue mug: WhereNow: with RobinThen: with you');
+    await expect(held).toHaveAttribute('aria-current', 'true');
     await held.getByRole('button', { name: 'Cancel' }).click(); await expect(held.getByRole('button', { name: 'See what it would change' })).toBeFocused(); await held.getByRole('button', { name: 'See what it would change' }).click(); await expect(change(page)).toBeVisible();
     await k.change('/commands', { ops: [k.op('item.drop', { item: k.mug })] }); await expect(held.getByRole('alert')).toContainText('has changed since'); await held.getByRole('button', { name: 'See what it changes now' }).click(); await expect(change(page)).toContainText('Now: in Kitchen');
     await held.getByRole('button', { name: 'Apply it' }).click(); await expect(page.getByTestId('decided')).toHaveText('Applied. The story has it now.'); await expect(page.getByTestId('decided')).toBeFocused(); await expect(page.getByTestId('waiting')).toHaveCount(2);
@@ -108,4 +109,69 @@ test('at every size: nothing cut off sideways, every target big enough, nothing 
         await go(page, 'Character'); const f = panel(page).getByTestId('fact').filter({ hasText: 'calm' }); await f.locator('summary').click(); await f.getByRole('button', { name: /^Put it right/ }).click(); await fits(`fact ${at}`); await page.keyboard.press('Escape'); await expect(panel(page)).toHaveCount(0);
         await page.getByRole('button', { name: '3 to review' }).click(); await expect(page.getByTestId('waiting')).toHaveCount(3); await fits(`review ${at}`); await page.getByRole('button', { name: 'See what it would change' }).click(); await expect(change(page)).toBeVisible(); await fits(`decide ${at}`); await page.keyboard.press('Escape'); await expect(panel(page)).toHaveCount(0);
     }
+});
+
+test('11-T15 confirmation: an expired preview cannot post, denial removes the comparison', async ({ page }) => {
+    const k = await kitchen(page, 'Closing time');
+    await toMug(page);
+    await page.route('**/corrections/preview', async r => {
+        const response = await r.fetch();
+        await r.fulfill({ response, json: { ...await response.json(), expiresAt: new Date(Date.now() - 1000).toISOString() } });
+    }, { times: 1 });
+    const before = (await k.view()).head;
+    await propose(page, 'With Sam');
+    const proposal = page.getByTestId('proposal');
+    await expect(proposal).toContainText('expired');
+    await expect(proposal.getByRole('button', { name: 'Change it' })).toHaveCount(0);
+    await page.route('**/corrections/preview', r => r.fulfill({ status: 403, json: { code: 'forbidden', message: 'Private detail', traceId: 'test', retryable: false } }));
+    await press(page, 'See what it changes now');
+    await expect(proposal).toContainText('no longer available');
+    await expect(proposal).not.toContainText('Private detail');
+    await expect(change(page)).toHaveCount(0);
+    await press(page, 'Cancel');
+    await expect(proposal).toHaveCount(0);
+    expect((await k.view()).head).toBe(before);
+});
+
+test('11-T15 approval uncertainty: a saved change with three lost answers is checked once', async ({ page }) => {
+    const k = await kitchen(page, 'A quiet answer');
+    await toMug(page);
+    await press(page, 'Something here is not right');
+    const preview = panel(page).getByRole('button', { name: 'See what it changes', exact: true });
+    await expect(preview).toBeDisabled();
+    await expect(panel(page)).toContainText('Choose or edit something');
+    await where(page).selectOption('With Sam');
+    await preview.click();
+    const ids: string[] = [];
+    await page.route('**/commands/apply', async r => {
+        ids.push(r.request().postDataJSON().commandId);
+        await r.fetch(); await r.abort();
+    });
+    const start = seq((await k.view()).head);
+    await press(page, 'Change it');
+    await expect(page.getByTestId('proposal')).toContainText('The result is uncertain');
+    await expect(panel(page)).not.toContainText('Nothing was changed');
+    await expect(page.getByTestId('thing-where')).toHaveText('held by Sam');
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(1);
+    expect(seq((await k.view()).head)).toBe(start + 1);
+});
+
+test('11-T15 review offline: compare the open change, hold approval and cancel without writing', async ({ page }) => {
+    const disconnect = await interruptibleStream(page);
+    const k = await kitchen(page, 'Quiet kitchen'), w = await waiting(page, k);
+    const before = (await k.view()).head;
+    await page.getByRole('button', { name: '3 to review' }).click();
+    const held = w.item('who took the mug');
+    await held.getByRole('button', { name: 'See what it would change' }).click();
+    await expect(change(page)).toContainText('with Robin');
+    await disconnect();
+    await expect(held).toContainText('Reconnect to approve.');
+    await expect(change(page)).toContainText('with Robin');
+    await expect(held.getByRole('button', { name: 'Apply it' })).toBeDisabled();
+    await held.getByRole('button', { name: 'Cancel' }).click();
+    await expect(held.getByRole('button', { name: 'Dismiss' })).toBeDisabled();
+    await expect(page.getByTestId('proposal')).toHaveCount(0);
+    await page.unroute('**/stories/*/view*');
+    expect((await k.view()).head).toBe(before);
 });

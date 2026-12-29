@@ -1,6 +1,6 @@
 // P10.5, 11-T15. Stop individual responses, never timers, to inspect transitions on the real pages.
 import { test, expect, type Page, type Route } from '@playwright/test';
-import { axe, box, kitchen } from './play.ts';
+import { axe, box, interruptibleStream, kitchen } from './play.ts';
 
 const connected = (p: Page) => expect(p.getByTestId('strip-link')).toHaveText('Connected');
 const send = (p: Page) => p.getByRole('button', { name: 'Send', exact: true });
@@ -266,4 +266,96 @@ test('11-T15 permission: a pending ID and private prose disappear when the story
     await expect(page.locator('.panel').getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
     await expect(page.locator('.panel').getByRole('button', { name: 'Take this line out' })).toHaveCount(0);
     expect((await k.view()).messages).toHaveLength(2);
+});
+
+test('11-T15 server snapshot: inspect work, refresh once, keep the last check offline and remove it on denial', async ({ page }) => {
+    await kitchen(page, 'At the harbour');
+    const path = '**/api/v2/admin/server';
+    await page.route(path, async r => {
+        const response = await r.fetch();
+        await r.fulfill({ response, json: { ...await response.json(), work: [{ kind: 'track', state: 'running', at: new Date().toISOString(), count: 2 }] } });
+    }, { times: 1 });
+    await page.goto('/admin/server');
+    const job = page.getByRole('button', { name: /Reading replies for what changed/ });
+    await job.click();
+    await expect(job).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText(/Last update/)).toContainText('read only');
+    const check = page.getByRole('button', { name: 'Check again', exact: true });
+    const pending = await hold(page, path, r => r.abort());
+    await check.click(); await pending.arrived;
+    await expect(check).toBeDisabled();
+    await expect(page.getByText(/Checking again/)).toContainText('Last checked at');
+    await expect(job).toBeVisible();
+    pending.release();
+    await expect(page.getByText(/out of date/)).toBeVisible();
+    await page.context().setOffline(true);
+    await expect(page.getByText(/Offline. Showing/)).toContainText('Last checked at');
+    await expect(check).toBeDisabled();
+    await page.context().setOffline(false);
+    await check.click();
+    await expect(page.getByText('Nothing waits, and nothing has failed.')).toBeVisible();
+    await expect(job).toHaveCount(0);
+    await page.route(path, r => r.fulfill({ status: 403, json: { code: 'forbidden', message: 'Denied', retryable: false, traceId: 'test' } }));
+    await check.click();
+    await expect(page.getByText('Only an administrator can open this page.')).toBeVisible();
+    await expect(page.locator('main dl')).toHaveCount(0);
+});
+
+test('11-T15 presence mismatch: hide conflicting details, refresh and show only a permitted name', async ({ page }) => {
+    await kitchen(page, 'The quay');
+    await connected(page);
+    await page.route('**/people/*', async r => {
+        const response = await r.fetch(), j = await response.json();
+        await r.fulfill({ response, json: { ...j, here: false, name: 'A mismatched record' } });
+    }, { times: 1 });
+    await page.getByRole('button', { name: /^Here with you/ }).first().click();
+    const panel = page.locator('.panel');
+    await panel.getByRole('button', { name: 'Robin', exact: true }).first().click();
+    await expect(panel.getByRole('alert')).toContainText('no longer agree');
+    await expect(panel).not.toContainText('A mismatched record');
+    await expect(panel.getByTestId('fact')).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Check who is here' }).click();
+    await expect(panel.locator('#person')).toHaveText('Robin');
+    await expect(panel).toContainText('Nothing you have noticed or been told.');
+    await page.route('**/people/*', r => r.fulfill({ status: 403, json: { code: 'forbidden', message: 'Private detail', traceId: 'test', retryable: false } }));
+    await panel.getByRole('button', { name: /Sam/ }).first().click();
+    await expect(panel.locator('#person')).toHaveText('Not here any more');
+    await expect(panel).not.toContainText('Private detail');
+    await expect(panel.getByRole('button', { name: /Sam/ })).toHaveCount(0);
+});
+
+test('11-T15 character offline: inspect the last check without current clothing or live actions', async ({ page }) => {
+    const disconnect = await interruptibleStream(page);
+    await kitchen(page, 'Still waters');
+    await connected(page);
+    const chip = page.getByRole('button', { name: /^Here with you/ }).first();
+    await page.mouse.move(0, 0);
+    const colour = () => chip.evaluate(e => getComputedStyle(e).backgroundColor);
+    const initial = await colour();
+    await chip.hover();
+    await expect.poll(colour).not.toBe(initial);
+    await chip.click();
+    const panel = page.locator('.panel');
+    await panel.getByRole('button', { name: 'Robin', exact: true }).first().click();
+    await expect(panel.locator('#person')).toHaveText('Robin');
+    await disconnect();
+    await expect(panel).toContainText('Offline. Last checked at');
+    await expect(panel).not.toContainText('Wearing');
+    await expect(panel.getByRole('button', { name: 'Relationship', exact: true })).toBeDisabled();
+});
+
+test('11-T15 character reader: no one in sight and no correction controls', async ({ page }) => {
+    const k = await kitchen(page, 'The last guest', ['person']);
+    await k.change('/commands', { ops: [k.op('person.set', { who: 'Sam', mood: 'calm' })] });
+    await page.route('**/stories/*/view*', async r => {
+        const response = await r.fetch(), j = await response.json();
+        await r.fulfill({ response, json: { ...j, story: { ...j.story, role: 'viewer' }, scene: { ...j.scene, people: [] } } });
+    });
+    await page.reload(); await connected(page);
+    await page.getByRole('button', { name: 'Character', exact: true }).first().click();
+    const panel = page.locator('.panel');
+    await expect(panel).toContainText('No one else is in sight.');
+    await expect(panel).toContainText('Read only.');
+    await panel.getByTestId('fact').filter({ hasText: 'calm' }).locator('summary').click();
+    await expect(panel.getByRole('button', { name: /Put it right|Take it out/ })).toHaveCount(0);
 });

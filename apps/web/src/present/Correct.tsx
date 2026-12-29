@@ -23,26 +23,58 @@ export function Words({ words, you }: { words: ChangeWords; you: string | null }
     );
 }
 
-export type Shown = { head: string; words: ChangeWords; token?: string };
+export type Shown = { head: string; words: ChangeWords; token?: string; expiresAt?: string };
 export function Proposal({ s, client, blocked, look, make, label, top, cancel, done }: {
     s: StoryState; client: StoryClient; blocked: boolean; look: (head: string) => Promise<Shown>;
-    /** Carries out what was shown; null when it was not. */
-    make: (x: Shown) => Promise<string | null>; label: string; /** Straight under the panel's own heading. */ top?: boolean; cancel: () => void; done: () => void;
+    make: (x: Shown) => ReturnType<StoryClient['approve']>; label: string; /** Straight under the panel's own heading. */ top?: boolean; cancel: () => void; done: () => void;
 }) {
-    const [got, set] = useState<Shown | { failed: string } | null>(null), [missed, setMissed] = useState(false), [busy, setBusy] = useState(false), head = useRef<HTMLHeadingElement>(null), on = useRef(true), id = useId();
+    const [got, set] = useState<Shown | { failed: string; denied?: boolean } | null>(null);
+    const [missed, setMissed] = useState(''), [busy, setBusy] = useState(false);
+    const head = useRef<HTMLHeadingElement>(null), request = useRef(0), id = useId();
+    const offline = s.status !== 'live';
+    const denied = () => {
+        set({ failed: 'This change is no longer available to you. Close it to return.', denied: true });
+        client.reload();
+    };
     const ask = () => {
-        set(null); setMissed(false); head.current?.focus();
-        look(s.head).then(x => { if (on.current) set(x); }, (e: unknown) => {
-            if (!on.current) return;
+        const mine = ++request.current;
+        set(null); setMissed(''); head.current?.focus();
+        if (offline) return set({ failed: 'Reconnect to see the change.' });
+        look(s.head).then(x => { if (mine === request.current) set(x); }, (e: unknown) => {
+            if (mine !== request.current) return;
+            if (e instanceof ApiError && [401, 403, 404].includes(e.status)) return denied();
             const old = e instanceof ApiError && e.status === 412;
             if (old) client.reload();
-            set({ failed: old ? 'The story changed just now. Look again.' : e instanceof ApiError && e.status === 404 ? 'It is not here any more.' : e instanceof ApiError && e.body ? e.body.message : 'The server did not answer. Try again.' });
+            set({ failed: old ? 'The story changed just now. Look again.' : e instanceof ApiError && e.body ? e.body.message : 'The server did not answer. Try again.' });
         });
     };
-    // Asked once when it opens; later only by the player, so that what they approve is what they were shown.
-    useEffect(() => { on.current = true; ask(); return () => { on.current = false; }; }, []);
-    const shown = got && 'words' in got ? got : null, old = !!shown && (missed || shown.head !== s.head);
-    const go = async () => { if (!shown) return; setBusy(true); const r = await make(shown); /* What it was about can be gone from the page by now; the focus still has to go somewhere. */ if (r !== null) done(); if (!on.current) return; setBusy(false); if (r === null) setMissed(true); };
+    // Approval is always explicit, including after the story moves or a preview expires.
+    useEffect(() => { ask(); return () => { request.current++; }; }, []);
+    const shown = got && 'words' in got ? got : null;
+    const until = shown?.expiresAt ? Date.parse(shown.expiresAt) : Infinity;
+    useEffect(() => {
+        if (!Number.isFinite(until)) return;
+        const timer = setTimeout(() => setMissed(m => m || 'This preview has expired.'), Math.max(0, until - Date.now()));
+        return () => clearTimeout(timer);
+    }, [until]);
+    const old = !!shown && (!!missed || shown.head !== s.head);
+    const removed = got && 'failed' in got && got.denied;
+    const go = async () => {
+        if (!shown || busy || blocked || old) return;
+        if (Date.now() >= until) return setMissed('This preview has expired.');
+        const mine = request.current;
+        setBusy(true);
+        const result = await make(shown);
+        if (result === 'saved') return done();
+        if (mine !== request.current) return;
+        setBusy(false);
+        if (result === 'denied') return denied();
+        if (result === 'unknown') {
+            setMissed('The result is uncertain. Check the story before trying again.');
+            client.reload();
+        } else setMissed(result === 'stale' ? 'The story changed. Nothing was changed by this approval.' :
+            result === 'busy' ? 'Wait for the current turn to finish.' : result.failed);
+    };
     const H = top ? 'h3' : 'h4';
     return (
         <section aria-labelledby={id} className="stack proposal" data-testid="proposal">
@@ -50,10 +82,11 @@ export function Proposal({ s, client, blocked, look, make, label, top, cancel, d
             {!got && <p className="muted" role="status">Looking…</p>}
             {got && 'failed' in got && <p role="alert" className="warn">{got.failed}</p>}
             {shown && <Words words={shown.words} you={s.scene?.you.name ?? null} />}
-            {old && !busy && <p role="alert" className="warn">{missed && s.notice ? s.notice : 'The story has changed since this was shown.'} Nothing was changed. Look at it again before you decide.</p>}
+            {old && !busy && <p role="alert" className="warn">{missed || 'The story has changed since this was shown.'} Look at it again before you decide.</p>}
+            {blocked && !busy && shown && <p role="status">{offline ? 'Offline. You can review these words or cancel. Reconnect to approve.' : 'Wait for the current turn to finish before approving.'}</p>}
             {busy && <p role="status">Saving the change…</p>}
             <div className="row">
-                {got && (old || 'failed' in got) ? <button type="button" className="primary" disabled={busy} onClick={ask}>See what it changes now</button> : <button type="button" className="primary" disabled={blocked || busy || !shown} onClick={() => void go()}>{label}</button>}
+                {removed ? null : got && (old || 'failed' in got) ? <button type="button" className="primary" disabled={busy || offline} onClick={ask}>See what it changes now</button> : <button type="button" className="primary" disabled={blocked || busy || !shown} onClick={() => void go()}>{label}</button>}
                 <button type="button" className="quiet" disabled={busy} onClick={cancel}>Cancel</button>
             </div>
             {shown && !old && <p className="muted small">It can be undone until something else happens.</p>}
@@ -74,7 +107,7 @@ export function FactFix({ s, client, blocked, who, f }: ForFix & { who: string; 
     const [text, setText] = useState<string | null>(null), [ask, setAsk] = useState<string | null>(null), open = useRef<HTMLButtonElement>(null), box = useRef<HTMLTextAreaElement>(null), was = useRef(false), id = useId();
     useLayoutEffect(() => { if (text !== null) { if (ask === null) box.current?.focus(); } else if (was.current && ask === null) open.current?.focus(); was.current = text !== null || ask !== null; }, [text === null, ask]);
     const name = f.name ? `${f.name}: ${f.text}` : f.text;
-    if (ask !== null) return <Proposal {...{ s, client, blocked }} look={correct(s, { kind: 'person', id: who, fact: f.id, name: f.name, text: ask })} make={x => client.apply(x.token!)} label={ask ? 'Change it' : 'Take it out'} cancel={() => setAsk(null)} done={() => { if (!ask) was.current = false; setAsk(null); setText(null); if (!ask) document.getElementById('person')?.focus(); }} />;
+    if (ask !== null) return <Proposal {...{ s, client, blocked }} look={correct(s, { kind: 'person', id: who, fact: f.id, name: f.name, text: ask })} make={x => client.approve(x.head, { token: x.token! })} label={ask ? 'Change it' : 'Take it out'} cancel={() => setAsk(null)} done={() => { if (!ask) was.current = false; setAsk(null); setText(null); if (!ask) document.getElementById('person')?.focus(); }} />;
     if (text === null) return <div className="row"><button type="button" className="quiet" ref={open} aria-label={`${f.fix === 'removal' ? 'Take it out' : 'Put it right'}: ${name}`} onClick={() => (f.fix === 'removal' ? setAsk('') : setText(f.text))}>{f.fix === 'removal' ? 'Take it out' : 'Put it right'}</button></div>;
     return (
         <div className="stack">
@@ -97,7 +130,7 @@ function ThingForm({ s, client, blocked, t, close }: ForFix & { t: ThingView; /*
     // What is typed, against nothing: a field not touched follows the story.
     const [x, set] = useState<Partial<Record<'where' | 'owner' | 'name' | 'count' | 'condition' | 'detail', string>>>({}), [ask, setAsk] = useState<Set | null>(null), head = useRef<HTMLHeadingElement>(null), id = useId();
     useLayoutEffect(() => { if (!ask) head.current?.focus(); }, [ask]);
-    if (ask) return <Proposal {...{ s, client, blocked }} look={correct(s, { kind: 'thing', id: t.id, set: ask })} make={y => client.apply(y.token!)} label={ask.gone ? 'Take it out of the story' : 'Change it'} cancel={() => setAsk(null)} done={() => { close(ask.gone); if (ask.gone) document.getElementById('thing')?.focus(); }} />;
+    if (ask) return <Proposal {...{ s, client, blocked }} look={correct(s, { kind: 'thing', id: t.id, set: ask })} make={y => client.approve(y.head, { token: y.token! })} label={ask.gone ? 'Take it out of the story' : 'Change it'} cancel={() => setAsk(null)} done={() => { close(ask.gone); if (ask.gone) document.getElementById('thing')?.focus(); }} />;
     const put = (k: keyof typeof x) => (e: { target: { value: string } }) => set(o => ({ ...o, [k]: e.target.value })), c = got !== null && typeof got === 'object' ? got : null;
     const count = x.count === undefined ? undefined : Number(x.count), bad = x.name?.trim() === '' ? 'It needs a name.' : count !== undefined && (x.count!.trim() === '' || !(count >= 0 && count <= 1_000_000)) ? 'How many is a number, from 0 up.' : null;
     const spot = c?.where.find(w => `${w.how} ${w.id}` === x.where), said: Set = {
@@ -105,24 +138,30 @@ function ThingForm({ s, client, blocked, t, close }: ForFix & { t: ThingView; /*
         ...(count !== undefined && count !== t.count ? { count } : {}), ...(x.condition !== undefined && x.condition.trim() !== t.condition ? { condition: x.condition.trim() } : {}), ...(x.detail !== undefined && x.detail.trim() !== t.detail ? { detail: x.detail.trim() } : {}),
     };
     const owners = c ? [...(t.owner && !c.owners.some(o => o.id === t.owner!.id) ? [t.owner] : []), ...c.owners] : [];
+    const missing = !!x.where && !spot || !!x.owner && !owners.some(o => o.id === x.owner);
+    const reason = s.status !== 'live' ? 'Reconnect before checking this change.' :
+        c?.head !== s.head || t.head !== s.head ? 'Checking the latest choices.' :
+        missing ? 'A choice is no longer available. Choose again or cancel.' :
+        bad || (!Object.keys(said).length ? 'Choose or edit something to see what changes.' : null);
     return (
         <section aria-labelledby={id} className="stack" data-testid="fix-thing">
             <h4 id={id} ref={head} tabIndex={-1}>What is so</h4>
             <p className="muted small">Set by hand from now on. The line it came with stays as it is.</p>
             {got === null && <p className="muted">Loading…</p>}
             {(got === 'failed' || got === 'gone') && <p>This could not be loaded. <button type="button" onClick={client.reload}>Try again</button></p>}
+            {!c && <button type="button" onClick={() => close()}>Cancel</button>}
             {c && <>
-                <label className="field">Where it is<select value={x.where ?? ''} onChange={put('where')}><option value="">As it is</option>{c.where.map(w => <option key={`${w.how} ${w.id}`} value={`${w.how} ${w.id}`}>{HOW[w.how]} {w.name}</option>)}</select></label>
+                <label className="field">Where it is<select value={x.where ?? ''} onChange={put('where')}><option value="">As it is</option>{x.where && !spot && <option value={x.where} disabled>Unavailable</option>}{c.where.map(w => <option key={`${w.how} ${w.id}`} value={`${w.how} ${w.id}`}>{HOW[w.how]} {w.name}</option>)}</select></label>
                 {c.can && <>
-                    <label className="field">Belongs to<select value={x.owner ?? t.owner?.id ?? ''} onChange={put('owner')}><option value="">Nobody</option>{owners.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+                    <label className="field">Belongs to<select value={x.owner ?? t.owner?.id ?? ''} onChange={put('owner')}><option value="">Nobody</option>{x.owner && !owners.some(o => o.id === x.owner) && <option value={x.owner} disabled>Unavailable</option>}{owners.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
                     <label className="field">Name<input value={x.name ?? t.name} maxLength={120} onChange={put('name')} /></label>
                     {!t.away && <><label className="field">How many<input inputMode="decimal" value={x.count ?? String(t.count)} onChange={put('count')} /></label>
                         <label className="field">Condition<input value={x.condition ?? t.condition} maxLength={200} onChange={put('condition')} /></label>
                         <label className="field">Description<textarea rows={2} value={x.detail ?? t.detail} maxLength={2000} onChange={put('detail')} /></label></>}
                 </>}
-                {bad && <p role="status" className="warn">{bad}</p>}
-                <div className="row"><button type="button" className="primary" disabled={!!bad || !Object.keys(said).length} onClick={() => setAsk(said)}>See what it changes</button><button type="button" className="quiet" onClick={() => close()}>Cancel</button></div>
-                {c.remove && <div className="row"><button type="button" onClick={() => setAsk({ gone: true })}>There is no such thing</button></div>}
+                {reason && <p role="status" className={missing || bad ? 'warn' : 'muted small'}>{reason}</p>}
+                <div className="row"><button type="button" className="primary" disabled={!!reason} onClick={() => setAsk(said)}>See what it changes</button><button type="button" className="quiet" onClick={() => close()}>Cancel</button></div>
+                {c.remove && <div className="row"><button type="button" disabled={s.status !== 'live' || c.head !== s.head || t.head !== s.head} onClick={() => setAsk({ gone: true })}>There is no such thing</button></div>}
             </>}
         </section>
     );

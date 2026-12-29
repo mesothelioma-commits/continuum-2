@@ -1,6 +1,6 @@
 // 11-T15. Scripted prose makes no world changes, so attach a source to the item read.
 import { test, expect, type Page } from '@playwright/test';
-import { axe, box, kitchen } from './play.ts';
+import { axe, box, interruptibleStream, kitchen } from './play.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const around = /\/view\?.*around=/;
@@ -148,20 +148,10 @@ test('11-T15 source reader: permitted trace has no edit controls', async ({ page
 });
 
 test('11-T15 source offline: trace only the saved copy', async ({ page }) => {
-    await page.addInitScript(() => {
-        window.EventSource = class extends EventSource {
-            constructor(url: string | URL, init?: EventSourceInit) {
-                super(url, init);
-                window.addEventListener('disconnect-test', () => {
-                    this.close(); this.dispatchEvent(new Event('error'));
-                });
-            }
-        };
-    });
+    const disconnect = await interruptibleStream(page);
     const { line, reply } = await story(page);
     const show = await item(page, line);
-    await page.route('**/stories/*/view*', r => r.abort());
-    await page.evaluate(() => window.dispatchEvent(new Event('disconnect-test')));
+    await disconnect();
     await show.click();
     await expect(reply).toBeFocused();
     await expect(page.locator('.source-status')).toContainText('Saved copy');
