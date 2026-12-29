@@ -1,7 +1,7 @@
-269349ecd804c1000730542f6dad7ef908dcd421
-[WebServer] (node:9536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+db5b35151fba0e921e742a51aea5b62b1a62055d
+[WebServer] (node:36532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:33548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:42644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 [WebServer] ../../node_modules/zod/v4/core/regexes.js (74:0): A comment
 [WebServer]
@@ -20,21 +20,21 @@
 [WebServer] - Using dynamic import() to code-split the application
 [WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[WebServer] (node:7332) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+[WebServer] (node:12344) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 Running 1 test using 1 worker
 
-(node:15228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:50632) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-SAMPLE {"stage":"start","seconds":0,"laps":0,"turns":0,"heap":6047760,"nodes":304,"jsEventListeners":224,"medianMs":16.700000047683716,"maxMs":17.700000047683716}
-SAMPLE {"stage":"minute-10","seconds":607,"laps":63,"turns":6,"heap":8049516,"nodes":557,"jsEventListeners":236,"medianMs":16.5,"maxMs":18.700000047683716}
-SAMPLE {"stage":"minute-20","seconds":1211,"laps":125,"turns":11,"heap":8427492,"nodes":700,"jsEventListeners":246,"medianMs":16.5,"maxMs":19.40000009536743}
-SAMPLE {"stage":"minute-30","seconds":1808,"laps":186,"turns":16,"heap":8560796,"nodes":843,"jsEventListeners":256,"medianMs":16.399999976158142,"maxMs":17.40000009536743}
-SAMPLE {"stage":"minute-40","seconds":2406,"laps":247,"turns":21,"heap":8649652,"nodes":989,"jsEventListeners":266,"medianMs":16.600000023841858,"maxMs":18}
-SAMPLE {"stage":"minute-50","seconds":3005,"laps":308,"turns":26,"heap":8803904,"nodes":1134,"jsEventListeners":276,"medianMs":16.600000023841858,"maxMs":18.600000023841858}
-SAMPLE {"stage":"end","seconds":3608,"laps":369,"turns":30,"heap":8903104,"nodes":1249,"jsEventListeners":284,"medianMs":16.300000071525574,"maxMs":17.899999976158142}
-SAMPLE {"stage":"cleanup","seconds":3608,"laps":369,"turns":30,"heap":6435340,"nodes":1054,"jsEventListeners":284,"medianMs":16.600000023841858,"maxMs":18.5}
+SAMPLE {"stage":"start","seconds":0,"laps":0,"turns":0,"heap":5893336,"nodes":304,"jsEventListeners":224,"medianMs":17,"maxMs":18.700000047683716}
+SAMPLE {"stage":"minute-10","seconds":607,"laps":63,"turns":6,"heap":8063696,"nodes":557,"jsEventListeners":236,"medianMs":16.399999976158142,"maxMs":17.600000023841858}
+SAMPLE {"stage":"minute-20","seconds":1212,"laps":125,"turns":11,"heap":8441036,"nodes":700,"jsEventListeners":246,"medianMs":16.600000023841858,"maxMs":17.800000071525574}
+SAMPLE {"stage":"minute-30","seconds":1808,"laps":186,"turns":16,"heap":8590576,"nodes":843,"jsEventListeners":256,"medianMs":16.799999952316284,"maxMs":17.700000047683716}
+SAMPLE {"stage":"minute-40","seconds":2406,"laps":247,"turns":21,"heap":8678220,"nodes":989,"jsEventListeners":266,"medianMs":16.399999976158142,"maxMs":17.5}
+SAMPLE {"stage":"minute-50","seconds":3005,"laps":308,"turns":26,"heap":8824900,"nodes":1134,"jsEventListeners":276,"medianMs":16.600000023841858,"maxMs":18}
+SAMPLE {"stage":"end","seconds":3612,"laps":369,"turns":31,"heap":8889968,"nodes":1279,"jsEventListeners":286,"medianMs":16.5,"maxMs":17.5}
+SAMPLE {"stage":"cleanup","seconds":3613,"laps":369,"turns":31,"heap":6293800,"nodes":1059,"jsEventListeners":285,"medianMs":16.600000023841858,"maxMs":19.399999976158142}
   ok 1 [workspace] › test\picture.spec.ts:252:38 › 11-T14: an hour of reading, composing, folding and opening pictures (1.0h)
 
   Slow test file: [workspace] › test\picture.spec.ts (1.0h)
