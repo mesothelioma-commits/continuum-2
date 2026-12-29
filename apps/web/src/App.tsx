@@ -1,4 +1,4 @@
-// The web app: sign in, pick or start a story, play it. Pages are plain URLs (/ and /stories/<id>). Everything a person
+// The web app: sign in, pick or start a story, play it. Pages are plain URLs (/, /library, /library/<id> and /stories/<id>). Everything a person
 // may see hangs under their account: another account, or none, and all of it is gone before anything else is drawn.
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
 import type { Me } from '@cn2/contracts';
@@ -6,9 +6,11 @@ import { ApiError, me, setCsrf, signIn, signOut } from './protocol/api.ts';
 import { createStoryClient } from './protocol/story.ts';
 import { Workspace } from './shell/Workspace.tsx';
 import { Home } from './Home.tsx';
+import { Library } from './Library.tsx';
 import { StoryPanel } from './StoryPanel.tsx';
 
-const storyFromPath = () => /^\/stories\/([0-9a-f-]{36})$/.exec(location.pathname)?.[1] ?? null;
+const ID = '([0-9a-f-]{36})', storyIn = (path: string) => new RegExp(`^/stories/${ID}$`).exec(path)?.[1] ?? null;
+const inLibrary = (path: string) => /^\/library(\/|$)/.test(path);
 /** ?shell=classic opens the first shell for this tab, ?shell=new goes back (ADR-0006 point 5). */
 const classic = (() => {
     const asked = new URLSearchParams(location.search).get('shell');
@@ -20,7 +22,7 @@ const tabs = 'BroadcastChannel' in globalThis ? new BroadcastChannel('cn2-accoun
 type Account = Me | 'loading' | 'unreachable' | null;
 export function App() {
     const [account, setAccount] = useState<Account>('loading');
-    const [storyId, setStoryId] = useState(storyFromPath);
+    const [path, setPath] = useState(() => location.pathname), storyId = storyIn(path);
     const [why, setWhy] = useState<string | null>(null);
     const signedIn = typeof account === 'object' && account !== null;
 
@@ -36,7 +38,7 @@ export function App() {
     }, []);
     useEffect(() => {
         void check(true);
-        const onPop = () => setStoryId(storyFromPath());
+        const onPop = () => setPath(location.pathname);
         // The browser's session is shared by its tabs: this page must not go on as someone who left it.
         const again = () => { if (document.visibilityState === 'visible') void check(false); }, told = () => void check(false);
         addEventListener('popstate', onPop); document.addEventListener('visibilitychange', again); tabs?.addEventListener('message', told);
@@ -48,7 +50,8 @@ export function App() {
         return () => clearInterval(t);
     }, [account, check]);
 
-    const go = useCallback((id: string | null) => { history.pushState(null, '', id ? `/stories/${id}` : '/'); setStoryId(id); }, []);
+    const to = useCallback((url: string) => { history.pushState(null, '', url); setPath(location.pathname); scrollTo(0, 0); }, []);
+    const go = useCallback((id: string | null) => to(id ? `/stories/${id}` : '/'), [to]);
     const leave = useCallback(() => {
         setWhy(null); setAccount(null); go(null); // first off the page, then off the server
         signOut().then(() => tabs?.postMessage('out'), e => { if (!(e instanceof ApiError && e.status === 401)) setWhy('The server did not answer, so this browser may still be signed in. Sign in and out again when it does.'); });
@@ -58,27 +61,29 @@ export function App() {
     if (account === 'loading') return <main className="page"><p role="status">Loading…</p></main>;
     if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
     if (!signedIn) return <SignIn why={why} onIn={m => { setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
-    if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onHome={() => go(null)} onSignOut={leave} onEnded={ended} />;
-    return <><Bar name={account.name} onHome={() => go(null)} onSignOut={leave} /><Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} /></>;
+    if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onGo={to} onSignOut={leave} onEnded={ended} />;
+    if (inLibrary(path)) return <><Bar name={account.name} onGo={to} onSignOut={leave} /><Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} /></>;
+    return <><Bar name={account.name} onGo={to} onSignOut={leave} /><Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} /></>;
 }
 
-const Bar = ({ name, onHome, onSignOut }: { name: string; onHome: () => void; onSignOut: () => void }) => (
+const Bar = ({ name, onGo, onSignOut }: { name: string; onGo: (path: string) => void; onSignOut: () => void }) => (
     <header className="bar">
-        <a href="/" onClick={e => { e.preventDefault(); onHome(); }}>Continuum</a>
+        <a className="home-link" href="/" onClick={e => { e.preventDefault(); onGo('/'); }}>Continuum</a>
+        <a href="/library" onClick={e => { e.preventDefault(); onGo('/library'); }}>Library</a>
         <span>{name}</span>
         <button type="button" className="quiet" onClick={onSignOut}>Sign out</button>
     </header>
 );
 
 /** One visit to one story by one account: its client is made and closed with it. */
-function Story({ account, storyId, onHome, onSignOut, onEnded }: { account: Me; storyId: string; onHome: () => void; onSignOut: () => void; onEnded: () => void }) {
+function Story({ account, storyId, onGo, onSignOut, onEnded }: { account: Me; storyId: string; onGo: (path: string) => void; onSignOut: () => void; onEnded: () => void }) {
     const client = useMemo(() => createStoryClient(storyId, account.accountId), [storyId, account.accountId]);
     useEffect(() => { client.start(!classic); return () => client.close(); }, [client]);
     const status = useSyncExternalStore(client.subscribe, () => client.get().status);
     useEffect(() => { if (status === 'signed-out') onEnded(); }, [status, onEnded]);
     return classic
-        ? <><Bar name={account.name} onHome={onHome} onSignOut={onSignOut} /><StoryPanel client={client} onBack={onHome} /></>
-        : <Workspace client={client} account={account.accountId} name={account.name} onHome={onHome} onSignOut={onSignOut} />;
+        ? <><Bar name={account.name} onGo={onGo} onSignOut={onSignOut} /><StoryPanel client={client} onBack={() => onGo('/')} /></>
+        : <Workspace client={client} account={account.accountId} name={account.name} onGo={onGo} onSignOut={onSignOut} />;
 }
 
 function SignIn({ onIn, why }: { onIn: (m: Me) => void; why: string | null }) {

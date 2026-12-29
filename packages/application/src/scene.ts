@@ -1,13 +1,15 @@
 // The scene a Director is given (P08.2, P08.3): a branch's state, history and talk at one moment, what the state says
 // in lines that carry who may know them, the notes that still hold, and what the owner chose. Built fresh for every
 // call from stored history; nothing here is kept between calls.
-import type { HistoryEvent, State } from '@cn2/core';
+import type { Context, HistoryEvent, State } from '@cn2/core';
+import { headOf } from './change.ts';
 import { CATALOG, promptSections, sceneFrame } from '@cn2/modules';
-import { AI_DEFAULTS, type AiSettings, type Scene, type StoryLine, type StoryNote } from './director.ts';
+import type { AiSettings, Scene, StoryLine, StoryNote, Trace } from './director.ts';
 import type { Derivation, Ports } from './ports.ts';
+import { settingsOf } from './settings.ts';
 import { stateAt } from './state.ts';
 
-export const aiSettings = (p: Ports, storyId: string): AiSettings => ({ ...AI_DEFAULTS, ...p.direction.settings(storyId) });
+export const aiSettings = (p: Ports, storyId: string): AiSettings => settingsOf(p, storyId).settings;
 /** Which revisions of a turn's two lines something was read from. */
 export const readKey = (player: string, reply: string) => `${player}|${reply}`;
 
@@ -33,6 +35,19 @@ export function notesOf(p: Ports, branchId: string, state: State): StoryNote[] {
     const newest = (kind: string) => out.filter(n => n.kind === kind).at(-1);
     const turns = state.lines.filter(l => l.role === 'reply').map(l => l.seq);
     return out.filter(n => (n.kind === 'campaign' || n.kind === 'scene' ? n === newest(n.kind) : true) && (n.kind !== 'campaign' || turns.filter(s => s > n.ofSeq).length < 6));
+}
+
+/**
+ * What one reply was written from, or (no line) what the next would be: the scene again, as it was, and the account the
+ * turn left. For the owner, as a trace is; which of it they may read is decided where it is laid out (GivenView).
+ */
+export function sceneOf(ctx: Context, p: Ports, storyId: string, line: string | null): { scene: Scene; trace: Trace | null; head: string } | null {
+    if (p.stories.role(storyId, ctx.accountId) !== 'owner') return null;
+    const b = p.history.currentBranch(storyId), head = headOf(b), of = (seq: number, player: string, attemptId: string | null) => sceneAt(p, { storyId, branchId: b.id, seq, player, attemptId });
+    if (line === null) return { scene: of(b.head, '', null), trace: null, head };
+    const e = p.history.events(b.id).find(x => x.body.type === 'turn.committed' && x.body.reply.occurrence === line);
+    if (e?.body.type !== 'turn.committed') return null;
+    return { scene: of(e.seq - 1, p.history.revision(e.body.player.revision)?.text ?? '', e.body.attemptId), trace: p.direction.trace(storyId, e.body.attemptId)?.trace ?? null, head };
 }
 
 export type SceneOf = Readonly<{ storyId: string; branchId: string; seq: number; player: string; attemptId: string | null }>;

@@ -355,6 +355,42 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a model cannot move it to Wednesdays → refused
 - it ends → ok
 
+## cast 1.0.0
+
+Which card or persona someone was written from, and at which version.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0
+- Works with: clock ^2.0.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: of, all
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `cast.use` | 1 | owner, player, system | Someone was written from this version of a card or persona; wrote: a fingerprint of each part taken from it. Parts taken from the same card before and not named now keep theirs. A persona is for the player's character only, a card for anyone else. |
+| `cast.drop` | 1 | owner, player, system | Someone has nothing to do with their card any more. What is known of them stays as it is. |
+
+- `cast.use` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"card":{"type":"string","format":"uuid","pattern":"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"},"version":{"type":"integer","minimum":1,"maximum":9007199254740991},"title":{"type":"string","minLength":1,"maxLength":120},"kind":{"type":"string","enum":["card","persona"]},"wrote":{"type":"object","propertyNames":{"type":"string","enum":["name","age","gender","pronouns","looks","about","manner","phrases","never","examples","traits","values","belief"]},"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{16}$"}}},"required":["who","card","version","title","kind","wrote"],"additionalProperties":false}`
+- `cast.drop` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1}},"required":["who"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `cast.used` | The card someone was written from (null: none). |
+
+- `cast.used` data: `{"type":"object","properties":{"who":{"type":"string"},"used":{"anyOf":[{"type":"object","properties":{"card":{"type":"string"},"version":{"type":"integer","minimum":1,"maximum":9007199254740991},"title":{"type":"string"},"kind":{"type":"string","enum":["card","persona"]},"wrote":{"type":"object","propertyNames":{"type":"string","enum":["name","age","gender","pronouns","looks","about","manner","phrases","never","examples","traits","values","belief"]},"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{16}$"}},"at":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]}},"required":["card","version","title","kind","wrote","at"],"additionalProperties":false},{"type":"null"}]}},"required":["who","used"],"additionalProperties":false}`
+
+- Hook on `actor.removed`: Whoever leaves the story leaves their card.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin comes from a card → ok
+- a later version keeps what it did not write → ok
+- a persona is the player's → refused
+- not the story's to say → forbidden
+- no card any more → ok
+
 ## city 1.0.0
 
 The shared world beyond the scene: public happenings, local news, scarce things one story holds at a time, and when the city's own life begins.

@@ -244,4 +244,16 @@ CREATE TRIGGER story_played AFTER UPDATE OF head ON branches WHEN NEW.head > OLD
     (SELECT author_id FROM occurrences WHERE branch_id = NEW.id AND created_seq = NEW.head AND author_id IS NOT NULL LIMIT 1));
 END;
 ` },
+    {
+        // P10.2-6: an account's cards, personas and presets. A version is never rewritten: a story names the one it used.
+        id: 14, name: 'library', sql: `
+CREATE TABLE library (
+  id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK (kind IN ('card', 'persona', 'preset')),
+  version INTEGER NOT NULL CHECK (version >= 1), archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)), standard INTEGER NOT NULL DEFAULT 0 CHECK (standard = 0 OR (standard = 1 AND kind = 'preset' AND archived = 0)),
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL) STRICT;
+CREATE INDEX library_account ON library(account_id, kind);
+CREATE UNIQUE INDEX library_standard ON library(account_id) WHERE standard = 1;
+CREATE TABLE library_versions (item_id TEXT NOT NULL REFERENCES library(id) ON DELETE CASCADE, version INTEGER NOT NULL CHECK (version >= 1), body TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (item_id, version)) STRICT;
+CREATE TRIGGER library_versions_immutable BEFORE UPDATE ON library_versions BEGIN SELECT RAISE(ABORT, 'a version is never rewritten'); END;
+` },
 ];

@@ -75,3 +75,18 @@ test('P08.3 a story\'s AI does not exist for anyone else, and settings are check
     assert.equal((await w.alex('PUT', `${w.story}/ai`, { ...now, economy: true })).status, 400, 'there is no such mode');
     assert.deepEqual((await w.alex('PUT', `${w.story}/ai`, { ...now, words: [100, 200], background: false })).body.settings, { ...now, words: [100, 200], background: false });
 });
+
+test('P10.2-6 the library, a card into a story and what the storyteller is given, over the wire', async () => {
+    const w = await world({ narrate: { text: 'They wait.' } }), some = crypto.randomUUID(), it = crypto.randomUUID(), c = await w.cmd();
+    const body = { title: 'Kit', name: 'Kit Marlow', looks: 'A wool cap' }, made = await w.alex('PUT', `/library/${it}`, { kind: 'card', base: 0, body });
+    assert.deepEqual([made.status, made.body.version, made.body.body.phrases, 'accountId' in made.body], [200, 1, [], false]);
+    assert.equal((await w.alex('PUT', `/library/${it}`, { kind: 'card', base: 0, body: { ...body, looks: 'No cap' } })).status, 409);
+    for (const bad of [{ kind: 'card', base: 1, body: { ...body, age: 12 } }, { kind: 'persona', base: 0, body: { ...body, manner: 'x' } }, { kind: 'preset', base: 0, body: { title: 'x', values: { economy: true } } }]) assert.equal((await w.alex('PUT', `/library/${crypto.randomUUID()}`, bad)).status, 400);
+    const take = { card: it, version: 1, who: null }, tries: Array<['GET' | 'PUT' | 'POST', string, object?]> = [['GET', '/cast'], ['GET', '/given'], ['PUT', '/ai/preset', { preset: null }], ['POST', '/cast/preview', { ...take, expectedHead: c.expectedHead }], ['POST', '/cast', { ...c, ...take, parts: ['looks'] }]];
+    for (const [m, u, b] of tries) assert.equal((await w.blair(m, `${w.story}${u}`, b)).status, 404, `${m} ${u}`);
+    assert.equal((await w.blair('GET', `/library/${it}/versions`)).status, 404); assert.deepEqual((await w.blair('GET', '/library')).body, { items: [] });
+    assert.equal((await w.alex('GET', `${w.story}/given?line=${some}`)).status, 404); const g = (await w.alex('GET', `${w.story}/given`)).body; assert.deepEqual([g.sent, g.line, g.rules.length > 3], [false, null, true]);
+    const ai = (await w.alex('GET', `${w.story}/ai`)).body; assert.deepEqual([ai.models[0].does, ai.models[0].model, ai.preset], ['write', null, null]);
+    assert.equal((await w.alex('PUT', `${w.story}/ai/preset`, { preset: { id: some, version: 1 } })).status, 422);
+    assert.equal((await w.alex('POST', `${w.story}/cast/preview`, { ...take, expectedHead: 's0' })).status, 412);
+});

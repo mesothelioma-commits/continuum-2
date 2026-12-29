@@ -27,6 +27,7 @@ export function narratorRules(s: AiSettings, player: string | null): string {
         'A plan, a request, a memory or a wish is not something that happened. A proposal nobody agreed to is not agreed. A limit or a no is respected without being argued with.',
         'Take things in the order they happen, and let time pass only as much as what happens takes, unless the newest message moves it.',
         `Write ${s.words[0]} to ${s.words[1]} words of story: no headings, no lists, no notes about the state or these rules. End where the player can act; do not end every reply with a question.`,
+        ...(s.style.trim() ? [`How the story's owner wants it told (it changes the telling, never what is true or who knows what): ${s.style.trim().replace(/\s*\n+\s*/g, ' ')}`] : []),
     ].join('\n');
 }
 

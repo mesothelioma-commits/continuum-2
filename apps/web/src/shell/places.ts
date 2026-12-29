@@ -2,8 +2,8 @@
 // nowhere else (docs/UX-INTEGRATION.md). The two between Story and More on a phone are the player's choice (prefs.ts).
 import type { IconName } from './icons.tsx';
 
-export type PanelId = 'scene' | 'character' | 'inventory' | 'phone' | 'relations' | 'journal' | 'map' | 'world' | 'modules' | 'reading' | 'more' | 'reviews' | 'link' | 'line' | 'branches';
-export type Place = Readonly<{ id: PanelId; name: string; icon: IconName }>;
+export type PanelId = 'scene' | 'character' | 'inventory' | 'phone' | 'relations' | 'journal' | 'map' | 'world' | 'modules' | 'reading' | 'more' | 'reviews' | 'link' | 'line' | 'branches' | 'cards' | 'teller';
+export type Place = Readonly<{ id: PanelId; name: string; icon: IconName; /** For the story's owner alone. */ owner?: true }>;
 export const PLACES: readonly Place[] = [
     { id: 'scene', name: 'Scene', icon: 'scene' },
     { id: 'character', name: 'Character', icon: 'people' },
@@ -14,6 +14,8 @@ export const PLACES: readonly Place[] = [
     { id: 'map', name: 'Map', icon: 'map' },
     { id: 'world', name: 'World', icon: 'world' },
     { id: 'branches', name: 'Branches', icon: 'branches' },
+    { id: 'cards', name: 'Cards', icon: 'cards', owner: true },
+    { id: 'teller', name: 'Storyteller', icon: 'teller', owner: true },
     { id: 'modules', name: 'Modules', icon: 'modules' },
     { id: 'reading', name: 'Reading', icon: 'reading' },
 ];

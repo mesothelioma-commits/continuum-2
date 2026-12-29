@@ -317,6 +317,9 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             line(`voice:${id}`, `${name(id)}: ${bits.join('; ')}.`);
             for (const h of v.habits ?? []) if (h.when.some((x: string) => (opts.recent ?? '').toLowerCase().includes(x))) line(`habit-of:${id}:${h.when[0]}`, `When ${h.when.join(' or ')} comes up, ${first(id)} ${h.does}.`);
         };
+        // Who the player plays, for the narrator to answer to; how they talk and what they do is the player's.
+        const own: Any = player && has('person') ? r.select('person', 'get', player) : null;
+        line(`profile:${player}`, own?.profile && `${name(player)} (the player's; never written for them): ${own.profile.replace(/\s*\n+\s*/g, ' ')}`, 'narrator');
         for (const id of present) if (id !== player) {
             sheet(id);
             const d: Any = has('person') ? r.select('person', 'get', id) : null;

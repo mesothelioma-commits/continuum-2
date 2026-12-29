@@ -2,12 +2,11 @@
 // could not be read, and suggestions. Applying one plans it on the story as it is now, as the person applying it; an
 // item whose reply has changed since has expired and changes nothing.
 import type { Context, ModuleEvent } from '@cn2/core';
-import { bind, commitChange, headOf, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish } from './change.ts';
-import type { AiSettings } from './director.ts';
+import { bind, commitChange, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish } from './change.ts';
 import type { Ports, ReviewRecord, TraceRecord } from './ports.ts';
-import { aiSettings, readKey } from './scene.ts';
+import { readKey } from './scene.ts';
 import { stateAt } from './state.ts';
-import { readTurns, refresh, toRead } from './tracking.ts';
+import { readTurns, refresh } from './tracking.ts';
 import type { WorkPayload } from './turns.ts';
 
 /** Which items still stand on a branch: the reply each came from is there, in the same words. */
@@ -97,17 +96,4 @@ export function readWork(ctx: Context, p: Ports, storyId: string): WorkItem[] | 
         key: job.workKey, what: job.kind === 'track' ? 'reading' : (job.payload as WorkPayload).work, state: STATE[job.state], why: job.reason, tries: job.attempts,
         due: job.state === 'queued' ? due : null, updatedAt, account: p.direction.trace(storyId, job.workKey) !== null,
     }));
-}
-
-export function readAi(ctx: Context, p: Ports, storyId: string): { settings: AiSettings; unread: number; head: string } | null {
-    if (!p.stories.role(storyId, ctx.accountId)) return null;
-    const b = p.history.currentBranch(storyId);
-    return { settings: aiSettings(p, storyId), unread: toRead(p.history.events(b.id), stateAt(p, b.id)).length, head: headOf(b) };
-}
-export function saveAi(ctx: Context, p: Ports, storyId: string, s: AiSettings): { kind: 'not-found' | 'forbidden' } | { kind: 'ok'; settings: AiSettings } {
-    const role = p.stories.role(storyId, ctx.accountId);
-    if (!role) return { kind: 'not-found' };
-    if (role !== 'owner') return { kind: 'forbidden' };
-    p.direction.saveSettings(storyId, s);
-    return { kind: 'ok', settings: aiSettings(p, storyId) };
 }

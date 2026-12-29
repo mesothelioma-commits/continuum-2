@@ -9,14 +9,14 @@ import { saveNote, versionsOf } from '../protocol/api.ts';
 const SOURCE: Record<string, string> = { typed: 'As you wrote it', generated: 'As it was written', edited: 'Edited', restored: 'Brought back' };
 const lines = (n: number) => (n === 1 ? '1 line' : `${n.toLocaleString('en-US')} lines`);
 
-export function LineOptions({ s, client, id, blocked, notice, close, note, write }: { s: StoryState; client: StoryClient; id: string; blocked: boolean; notice: boolean; close: () => void; /** A private note about it. */ note: (id: string) => void; write: () => void }) {
+export function LineOptions({ s, client, id, blocked, notice, close, note, given, write }: { s: StoryState; client: StoryClient; id: string; blocked: boolean; notice: boolean; close: () => void; /** A private note about it. */ note: (id: string) => void; /** What this reply was given to write from; the owner only. */ given: ((id: string) => void) | null; write: () => void }) {
     const at = s.messages.findIndex(m => m.id === id), m = s.messages[at];
     if (!m) return <p className="muted">This line is not in the story here any more. It may be on another branch.</p>;
     const later = s.messages.length - 1 - at + s.later;
-    return <Options key={`${s.branch} ${id}`} {...{ s, client, m, later, blocked, notice, close, note, write }} />;
+    return <Options key={`${s.branch} ${id}`} {...{ s, client, m, later, blocked, notice, close, note, given, write }} />;
 }
 
-function Options({ s, client, m, later, blocked, notice, close, note, write }: { s: StoryState; client: StoryClient; m: Message; later: number; blocked: boolean; notice: boolean; close: () => void; note: (id: string) => void; write: () => void }) {
+function Options({ s, client, m, later, blocked, notice, close, note, given, write }: { s: StoryState; client: StoryClient; m: Message; later: number; blocked: boolean; notice: boolean; close: () => void; note: (id: string) => void; given: ((id: string) => void) | null; write: () => void }) {
     const [text, setText] = useState(() => client.lineDraft(m.id) ?? m.text), [sure, setSure] = useState(false);
     const mayWrite = s.story?.role !== 'viewer', changed = text.trim() !== '' && text !== m.text, stay = later ? `The ${lines(later)} after it ${later === 1 ? 'stays' : 'stay'} as ${later === 1 ? 'it is' : 'they are'} and may no longer fit.` : 'Nothing comes after it.';
     const put = (t: string) => { setText(t); client.keepLine(m.id, t === m.text ? null : t); };
@@ -44,6 +44,7 @@ function Options({ s, client, m, later, blocked, notice, close, note, write }: {
                 </section>
             </>}
             {s.story && <Mark key={m.id} story={s.story.id} line={m.id} note={() => note(m.id)} />}
+            {given && m.role === 'reply' && <section aria-labelledby="was-given" className="stack"><h3 id="was-given">How it was written</h3><button type="button" data-thing={m.id} onClick={() => given(m.id)}>What it was given</button></section>}
             {(m.revisions ?? 1) > 1 && s.story && <Versions story={s.story.id} m={m} blocked={blocked || !mayWrite} use={r => void client.restore(m.id, r)} />}
             {mayWrite && <section aria-labelledby="take-out" className="stack">
                 <h3 id="take-out">Take it out</h3>

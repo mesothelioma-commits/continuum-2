@@ -6,6 +6,8 @@ import { actor, actor110 } from './actor.ts';
 import { person } from './person.ts';
 import { rules, rules110, ruleNotes, ruleClosing, impaired, holds } from './rules.ts';
 import { voice } from './voice.ts';
+import { CARD_PARTS, cast, castMark, type CardPart, type CastUsed } from './cast.ts';
+export { CARD_PARTS, castMark, type CardPart, type CastUsed };
 import { skill } from './skill.ts';
 import { habit } from './habit.ts';
 import { notes } from './notes.ts';
@@ -74,7 +76,7 @@ import { mapOf, routesOf, type MapKnown, type RoutesKnown } from './map.ts';
 import { worldOf, type WorldKnown } from './world.ts';
 import { askOf } from './prompt.ts';
 
-export { phone, awaiting110, text110, queue, tier, resident110, city110, city120, hours110, resident, trait, goal, goal110, goal120, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
+export { cast, phone, awaiting110, text110, queue, tier, resident110, city110, city120, hours110, resident, trait, goal, goal110, goal120, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
 export * as when from './when.ts';
 export { DETAIL as TIER_DETAIL, GRACE as TIER_GRACE, TIERS, type Tier } from './tier.ts';
 export { DOMAINS as QUEUE_DOMAINS, RUN_MAX as QUEUE_RUN_MAX } from './queue.ts';
@@ -110,7 +112,7 @@ export function legacyEvents(ops: readonly LegacyWorldOp[]): ModuleEvent[] {
 }
 
 const media110 = newerMedia(media);
-export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, goal120, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110, city120, text110, awaiting110, phone, media110], base: BASE_BUNDLE, legacy: legacyEvents });
+export const CATALOG = defineCatalog({ modules: [clock, clock200, actor, actor110, person, rules, voice, skill, habit, notes, game, resident, trait, goal, goal110, goal120, profile, story, city, place100, place110, place120, place121, place130, place131, clothing110, meter110, order110, item, item200, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, text, meter, mark, cycle, fluid, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, travel110, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, consent110, rules110, queue, tier, resident110, hours110, city110, city120, text110, awaiting110, phone, media110, cast], base: BASE_BUNDLE, legacy: legacyEvents });
 
 /** The test world (docs/ARCHITECTURE.md, "First slice"): Robin and Sam in the kitchen, a garden next door, Robin holding a mug. */
 export const MUG_TEMPLATE: Operation[] = [

@@ -1,9 +1,9 @@
 // A story's AI from the outside (P08.3): stop a reply, keep a stopped draft, read a reply again, what waits for a
 // decision, what the owner chose, and a turn's account of itself. Authorization is in the use cases.
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { AiSettingsBody, Decide, Id, KeepDraft, PreviewReview, type AiView, type PreviewReceipt, type ReviewItem, type TurnTrace, type WorkView } from '@cn2/contracts';
-import { applyReview, askToRead, dismissReview, headText, keepDraft, openReviews, previewReview, readAi, readTrace, readWork, saveAi, viewStory, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
-import { qualityTrend } from '@cn2/intelligence';
+import { AiSettingsBody, UsePreset, Decide, Id, KeepDraft, PreviewReview, type AiView, type GivenView, type PreviewReceipt, type ReviewItem, type TurnTrace, type WorkView } from '@cn2/contracts';
+import { applyReview, askToRead, dismissReview, headText, keepDraft, openReviews, previewReview, readAi, readTrace, readWork, saveAi, sceneOf, usePreset, viewStory, CATALOG, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
+import { given, pick, qualityTrend } from '@cn2/intelligence';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{
@@ -17,6 +17,8 @@ type Kit = Omit<RouteKit, 'admin'> & Readonly<{
 type P = { Params: { id: string; rid: string; key: string; occ: string; commandId: string } };
 const item = (r: ReviewRecord): ReviewItem => ({ id: r.id, source: r.source, kind: r.finding.kind, why: r.finding.why, quote: r.finding.quote, ops: [...r.finding.ops], cites: [...r.finding.cites], line: r.occurrence, createdAt: r.createdAt });
 const view = (s: AiSettings): AiView['settings'] => ({ ...s, words: [s.words[0], s.words[1]] });
+/** What does each kind of work now: the connection set for it, or for everything. */
+const WORK = [['write', 'narrate'], ['read', 'extract'], ['check', 'review'], ['edit', 'edit'], ['background', 'memory']] as const;
 
 export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
     const { ports: p, contextFor, fail } = k, NONE = 'Not found.';
@@ -85,7 +87,8 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         if (!ctx) return reply;
         const r = ids(req.params.id) ? readAi(ctx, p, req.params.id) : null;
         if (!r) return fail(reply, 'not-found', NONE);
-        const out: AiView = { settings: view(r.settings), unread: r.unread, head: r.head };
+        const owner = p.stories.role(req.params.id, ctx.accountId) === 'owner';
+        const out: AiView = { ...r, settings: view(r.settings), inherited: view(r.inherited), models: owner ? WORK.map(([does, purpose]) => { const m = pick(p.models, purpose); return { does, model: m?.model ?? null, local: m?.connection.kind === 'local' }; }) : null };
         return out;
     });
     app.put<P>('/api/v2/stories/:id/ai', async (req, reply) => {
@@ -95,8 +98,25 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         const body = AiSettingsBody.safeParse(req.body);
         if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
         const r = saveAi(ctx, p, req.params.id, body.data);
-        if (r.kind !== 'ok') return r.kind === 'forbidden' ? fail(reply, 'forbidden', 'Only the story\'s owner can change this.') : fail(reply, 'not-found', NONE);
-        return { settings: view(r.settings) };
+        return r.kind === 'ok' ? { settings: view(r.settings) } : r.kind === 'forbidden' ? fail(reply, 'forbidden', 'Only the story\'s owner can change this.') : fail(reply, 'not-found', NONE);
+    });
+    app.put<P>('/api/v2/stories/:id/ai/preset', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!ids(req.params.id)) return fail(reply, 'not-found', NONE);
+        const body = UsePreset.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = usePreset(ctx, p, req.params.id, body.data.preset);
+        return r.kind === 'ok' ? { settings: view(r.settings) } : r.kind === 'refused' ? k.refuse(reply, r.reason) : r.kind === 'forbidden' ? fail(reply, 'forbidden', 'Only the story\'s owner can change this.') : fail(reply, 'not-found', NONE);
+    });
+    // What a reply was written from, or the next one would be: only what the player's character may know, the rest counted.
+    app.get<{ Params: { id: string }; Querystring: { line?: string } }>('/api/v2/stories/:id/given', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const line = req.query.line ?? null, x = ids(req.params.id, ...(line === null ? [] : [line])) ? sceneOf(ctx, p, req.params.id, line) : null;
+        if (!x) return fail(reply, 'not-found', NONE);
+        const m = pick(p.models, 'narrate'), out: GivenView = { head: x.head, line, ...given(CATALOG, x.scene, x.trace, m && { model: m.model, contextTokens: m.connection.contextTokens, maxOutput: m.connection.maxOutput }) };
+        return out;
     });
     app.get<P>('/api/v2/stories/:id/quality', async (req, reply) => {
         const ctx = contextFor(req, reply);

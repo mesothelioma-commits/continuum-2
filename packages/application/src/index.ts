@@ -62,7 +62,7 @@ export class CreateConflict extends Error {
 export function createStory(ctx: Context, p: Ports, input: { title: string; createKey: string | null; template: CreateStory['template']; start?: CreateStory['start']; world?: CreateStory['world'] }): StorySummary {
     let initial: InitialEvent | InitialEvent[] | null = null;
     if (input.world && 'id' in input.world && p.worlds.get(input.world.id)?.ownerId !== ctx.accountId) throw new CreateRefused('That world is not there.');
-    if (input.template === 'full') initial = fullStart(p, input.start ?? {});
+    if (input.template === 'full') initial = fullStart(ctx, p, input.start ?? {});
     if (input.template === 'mug') {
         const r = plan(CATALOG, CATALOG.base, replay(CATALOG, []).world, { ops: MUG_TEMPLATE, role: 'system', actorId: null, newId: () => p.ids.next() });
         if (!r.ok) throw new Error(`the test world does not plan: ${r.errors.map(e => e.message).join('; ')}`);
@@ -71,6 +71,7 @@ export function createStory(ctx: Context, p: Ports, input: { title: string; crea
     if (input.template === 'bare') initial = { eventId: p.ids.next(), body: { type: 'modules.changed', action: 'set', bundle: [{ id: 'clock', version: '1.0.0' }] } };
     const r = p.stories.create({ id: p.ids.next(), ownerId: ctx.accountId, title: input.title, createdAt: ctx.now.toISOString() }, input.createKey, p.ids.next(), initial, canonical({ title: input.title, template: input.template, ...(input.start ? { start: input.start } : {}), ...(input.world ? { world: input.world } : {}) }));
     if (r.kind === 'conflict') throw new CreateConflict();
+    if (r.kind === 'created') startWithStandard(p, ctx.accountId, r.story.id);
     const w = input.world;
     // Asked again after a lost answer: a world is made and joined once.
     if (w && r.story && !p.worlds.member(p.history.currentBranch(r.story.id).id)) {
@@ -81,10 +82,12 @@ export function createStory(ctx: Context, p: Ports, input: { title: string; crea
 }
 /** What was asked for cannot begin like that, in words: nothing was created. */
 export class CreateRefused extends Error {}
-function fullStart(p: Ports, start: NonNullable<CreateStory['start']>): InitialEvent[] {
+function fullStart(ctx: Context, p: Ports, given: NonNullable<CreateStory['start']>): InitialEvent[] {
+    const persona = given.persona ? personaStart(ctx, p, given.persona, given.you) : undefined, start = { ...given, ...(persona ? { you: persona.name } : {}) };
+    if (persona === null) throw new CreateRefused('That persona is not in your library.');
     const bundle = [...new Set(CATALOG.modules.map(m => m.id))].map(id => ({ id, version: CATALOG.versions(id).at(-1)! })), first: InitialEvent = { eventId: p.ids.next(), body: { type: 'modules.changed', action: 'set', bundle } };
     const schema = (kind: string) => CATALOG.modules.filter(m => m.commands[kind]).at(-1)!.commands[kind]!.schema, op = (kind: string, payload: object): Operation => ({ kind, schema: schema(kind), payload });
-    const ops = [...(start.you ? [op('actor.create', { name: start.you })] : []), ...(start.place ? [op('place.create', { name: start.place }), op('place.move', { actor: start.you, to: start.place })] : []), ...(start.you ? [op('scene.player', { actor: start.you })] : []), ...(start.at ? [op('clock.begin', { at: start.at })] : [])];
+    const ops = [...(start.you ? [op('actor.create', { name: start.you })] : []), ...(start.place ? [op('place.create', { name: start.place }), op('place.move', { actor: start.you, to: start.place })] : []), ...(start.you ? [op('scene.player', { actor: start.you })] : []), ...(start.at ? [op('clock.begin', { at: start.at })] : []), ...persona?.ops ?? []];
     if (!ops.length) return [first];
     const r = plan(CATALOG, bundle, replay(CATALOG, [{ seq: 1, id: first.eventId, body: first.body }]).world, { ops, role: 'owner', actorId: null, newId: () => p.ids.next() });
     if (!r.ok) throw new CreateRefused(r.errors.map(e => e.message).join('; '));
@@ -496,7 +499,12 @@ export { askToRead, readTurns, settleUnknown, toRead, trackHandler, type AskResu
 export { MAY, directorHandlers, workHandler } from './work.ts';
 export { afterTurn, stage, type Staged } from './stage.ts';
 export * from './reviews.ts';
-export { aiSettings, notesOf, readKey, sceneAt } from './scene.ts';
+export * from './ai-view.ts';
+export { AI_KEYS, saveAi, settingsOf, startWithStandard, usePreset, type AiResult, type Settled } from './settings.ts';
+export * from './library.ts';
+import { startWithStandard } from './settings.ts';
+import { personaStart } from './library.ts';
+export { aiSettings, notesOf, readKey, sceneAt, sceneOf } from './scene.ts';
 export * from './worker.ts';
 export * from './worlds.ts';
 export * from './living.ts';

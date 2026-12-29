@@ -52,6 +52,7 @@ export { runRole, type Checked, type DirectorDeps, type Outcome, type Role, type
 export { CHARACTER, EDIT, EXTRACT, EXTRACT_CAP, INTENT, MAX_EDITS, REVIEW, applyEdits, fitGuide, narratorRules, undoEdits, unsafeEdit } from './roles/core.ts';
 export { CAMPAIGN, CHAPTER, FANS, MEMORY, NPC, PEOPLE, PERSONA, POSTS, RELATE, REPLIES, SCENE, SIMULATE, SUMMARY, WORLD, chapterDue, commitments, dueWork, npcsDue, sigOf, type BackInput } from './roles/background.ts';
 export { actorView, budgetOf, composeNarration, newestStands, type Composed, type Room } from './roles/context.ts';
+export { given } from './roles/given.ts';
 export { evidenceOf, notShown, onceOnly, openTo, secretsTold, timeEdits, type Evidence } from './roles/evidence.ts';
 export { operationGuide, type GuideEntry } from './roles/guide.ts';
 export { mustAsk, needsModel, readMessage, readingLines, MODES, type Mode, type Reading } from './roles/intent.ts';

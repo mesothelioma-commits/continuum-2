@@ -1,8 +1,8 @@
 // The ports use cases need. Adapters implement them; use cases never reach past them.
 import type { EventBody, HistoryEvent, State } from '@cn2/core';
-import type { DiscardReason, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
+import type { ChangeItem, DiscardReason, LibraryBody, LibraryItem, LibraryVersions, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
 import type { Admins, ModelStore } from './models.ts';
-import type { AiSettings, Finding, Trace } from './director.ts';
+import type { Finding, StorySettings, Trace } from './director.ts';
 import type { ModuleEvent, Operation } from '@cn2/core';
 
 export interface Clock { now(): Date }
@@ -114,8 +114,9 @@ export type ReviewRecord = Readonly<{
 /** One turn's or one piece of background work's account of itself. Holds private lines' ids, never their words. */
 export type TraceRecord = Readonly<{ key: string; storyId: string; createdAt: string; trace: Trace }>;
 export interface Direction {
-    settings(storyId: string): Partial<AiSettings> | null;
-    saveSettings(storyId: string, s: AiSettings): void;
+    /** As they were kept: read them with `settingsOf`. */
+    settings(storyId: string): StorySettings | null;
+    saveSettings(storyId: string, s: StorySettings): void;
     review(id: string): ReviewRecord | null;
     /** Newest last. */
     reviews(storyId: string, status: ReviewRecord['status'] | null): ReviewRecord[];
@@ -346,8 +347,24 @@ export interface Notes {
     delete(id: string): void;
 }
 
+/** A card, persona or preset of one account at its newest version (P10.2-6). */
+export type LibraryRecord = LibraryItem & Readonly<{ accountId: string }>;
+export interface Library {
+    /** By kind, then as they were made. */
+    list(accountId: string): LibraryRecord[];
+    get(id: string): LibraryRecord | null;
+    /** Newest first. */
+    versions(id: string): LibraryVersions['versions'];
+    body(id: string, version: number): LibraryBody | null;
+    /** Version `base` + 1 (0: a new one); false, and nothing written, if it is not at `base`. */
+    save(x: Readonly<{ id: string; accountId: string; kind: LibraryItem['kind']; body: LibraryBody; now: string }>, base: number): boolean;
+    /** Not a new version. Only one preset is the standard one; one put away is not. */
+    change(id: string, x: ChangeItem): void;
+    delete(id: string): void;
+}
+
 /** What one account follows in a story's world, and the ids of what it had seen there when it last looked (null: it never did). */
 export type Watching = Readonly<{ follows: readonly string[]; seen: readonly string[] | null }>;
 export interface WatchingStore { get(storyId: string, accountId: string): Watching | null; save(storyId: string, accountId: string, w: Watching): void }
 
-export type Ports = Readonly<{ watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+export type Ports = Readonly<{ library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

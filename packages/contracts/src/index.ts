@@ -59,7 +59,7 @@ const StartName = z.string().trim().min(1).max(80);
 export const CreateStory = z.object({
     title: StoryTitle, template: StoryTemplate.default('blank'),
     /** Who is played, where they are and when it begins (`full` only). */
-    start: z.strictObject({ you: StartName.optional(), place: StartName.optional(), at: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/).optional() }).refine(s => !s.place || !!s.you).optional(),
+    start: z.strictObject({ you: StartName.optional(), /** Whom they play, written from a persona of this account; its name stands unless `you` says another. */ persona: z.strictObject({ id: Id, version: z.number().int().min(1) }).optional(), place: StartName.optional(), at: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/).optional() }).refine(s => !s.place || !!s.you || !!s.persona).optional(),
     /** A world other stories of this account are set in, or a new one. Without it the story is alone in its own. `readonly`: it hears of the others, they hear nothing of it. */
     world: z.union([z.strictObject({ id: Id, mode: z.enum(['shared', 'readonly']) }), z.strictObject({ name: StoryTitle, mode: z.literal('shared') })]).optional(),
 }).refine(x => x.template === 'full' || (!x.start && !x.world));
@@ -515,9 +515,84 @@ export const AiSettingsBody = z.strictObject({
     /** The reply's length, in words: from, to. */
     words: z.tuple([z.number().int().min(20).max(5000), z.number().int().min(20).max(5000)]).refine(([a, b]) => a <= b),
     maxAdvanceMinutes: z.number().int().min(1).max(525_600),
+    /** How the owner wants it told, in their words; it does not outrank what is true in the story. */
+    style: z.string().trim().max(2000).default(''),
 });
-/** `unread`: replies whose changes are still to be read. */
-export const AiView = z.object({ settings: AiSettingsBody, unread: z.number().int(), head: Head });
+/** What a preset says; what it leaves out stays as it is without it. */
+export const PresetValues = z.strictObject({ track: z.boolean(), review: z.boolean(), edit: z.boolean(), background: z.boolean(), words: AiSettingsBody.shape.words, maxAdvanceMinutes: AiSettingsBody.shape.maxAdvanceMinutes, style: z.string().trim().max(2000) }).partial();
+export type PresetValues = z.infer<typeof PresetValues>;
+/**
+ * `unread`: replies whose changes are still to be read. `inherited`: what holds where the story says nothing itself;
+ * `from`: where each value comes from. `preset`: the one in use, with its newest version if this account has it still.
+ * `models`: what does each kind of work now (the owner only).
+ */
+export const AiView = z.object({
+    settings: AiSettingsBody, unread: z.number().int(), head: Head, inherited: AiSettingsBody, from: z.record(z.string(), z.enum(['standard', 'preset', 'story'])),
+    preset: z.object({ id: z.string(), version: z.number().int(), title: z.string(), newest: z.number().int().nullable() }).nullable(),
+    models: z.array(z.object({ does: z.enum(['write', 'read', 'check', 'edit', 'background']), model: z.string().nullable(), local: z.boolean() })).nullable(),
+});
+export const UsePreset = z.strictObject({ preset: z.strictObject({ id: Id, version: z.number().int().min(1) }).nullable() });
+
+// ---- cards, personas and presets (P10.2-6, gap U11) -------------------------------------------------------------
+const Few = (n: number, len: number) => z.array(z.string().trim().min(1).max(len)).max(n).default([]);
+/** `title`: what it is called in the library. `note`: its owner's own; it never goes into a story. */
+const Kept = { title: z.string().trim().min(1).max(120), note: z.string().trim().max(4000).default('') };
+/** Someone as they are when a story takes them in. An empty part says nothing. */
+export const PersonaBody = z.strictObject({
+    ...Kept, name: z.string().trim().min(1).max(80), age: z.number().int().min(18).max(120).nullable().default(null), gender: z.enum(['woman', 'man', 'nonbinary']).nullable().default(null), pronouns: z.string().trim().max(30).default(''),
+    looks: z.string().trim().max(2000).default(''), about: z.string().trim().max(4000).default(''),
+});
+export type PersonaBody = z.infer<typeof PersonaBody>;
+export const CardBody = PersonaBody.extend({
+    manner: z.string().trim().max(1000).default(''), phrases: Few(10, 80), never: Few(16, 80), examples: Few(4, 200),
+    traits: z.string().trim().max(360).default(''), values: z.string().trim().max(360).default(''), belief: z.string().trim().max(360).default(''),
+});
+export type CardBody = z.infer<typeof CardBody>;
+export const PresetBody = z.strictObject({ ...Kept, values: PresetValues });
+export type PresetBody = z.infer<typeof PresetBody>;
+export type LibraryKind = 'card' | 'persona' | 'preset';
+/** PUT …/library/{id}: the next version. `base`: the version it was written over, 0 for a new one. */
+export const SaveItem = z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('card'), base: z.number().int().min(0), body: CardBody }),
+    z.strictObject({ kind: z.literal('persona'), base: z.number().int().min(0), body: PersonaBody }),
+    z.strictObject({ kind: z.literal('preset'), base: z.number().int().min(0), body: PresetBody }),
+]);
+export type SaveItem = z.infer<typeof SaveItem>;
+export type LibraryBody = SaveItem['body'];
+/** `standard`: the preset new stories start with. */
+export type LibraryItem = { id: string; kind: LibraryKind; version: number; archived: boolean; standard: boolean; body: LibraryBody; createdAt: string; updatedAt: string };
+export type LibraryList = { items: LibraryItem[] };
+export type LibraryVersions = { versions: Array<{ version: number; body: LibraryBody; createdAt: string }> };
+export const ChangeItem = z.strictObject({ archived: z.boolean().optional(), standard: z.boolean().optional() });
+export type ChangeItem = z.infer<typeof ChangeItem>;
+
+/** `text`: what the story has now, where it may be said: the player's own character, or words the card itself wrote. */
+export type CardPartView = { part: string; to: string; now: string | null; how: 'new' | 'same' | 'card' | 'story'; can: boolean };
+export type CastView = {
+    head: string; you: { id: string; name: string } | null; /** The player's own character as the story has them, for a persona of them. */ own: PersonaBody | null; place: string | null;
+    /** People the player's character knows of. */ people: Array<{ id: string; name: string }>;
+    used: Array<{ who: { id: string; name: string }; card: string; version: number; title: string; kind: 'card' | 'persona'; /** Null: it is not in this account's library any more. */ newest: number | null; at: string | null; /** Parts the story has changed since. */ since: string[] }>;
+    /** Modules the story lacks for some of it. */ missing: string[];
+};
+const CardAt = { card: Id, version: z.number().int().min(1), /** Null: someone new. */ who: z.string().max(100).nullable() };
+export const PreviewCard = z.strictObject({ ...CardAt, expectedHead: Head });
+export type CardPreview = { head: string; name: string; parts: CardPartView[] };
+export const UseCard = z.strictObject({ commandId: Id, expectedHead: Head, ...CardAt, parts: z.array(z.string().max(20)).min(1).max(20), /** Someone new is where the player's character is. */ here: z.boolean().default(false) });
+export type UseCard = z.infer<typeof UseCard>;
+
+/**
+ * What a turn was given to write from, or what the next one would be. `lines`: only what the player's character may
+ * know; the rest is counted. `sent` false: built again now, for no account of that turn is kept.
+ */
+export type GivenView = {
+    head: string; line: string | null; at: string | null; sent: boolean;
+    model: string | null; room: { holds: number; used: number; reply: number } | null; fits: boolean;
+    rules: string[]; groups: Array<{ title: string; lines: Array<{ text: string; given: boolean; tokens: number; why: string }> }>;
+    /** Things the player's character does not know: how many lines, given or kept back. */ unseen: number;
+    left: number; talk: { given: number; of: number; tokens: number };
+    steps: Array<{ does: string; ok: boolean; why: string | null; model: string | null; ms: number | null; input: number | null; output: number | null; costMicros: number | null }>;
+    corrected: number;
+};
 export type AiView = z.infer<typeof AiView>;
 export type WorkView = { key: string; what: string; state: 'waiting' | 'running' | 'done' | 'failed' | 'unknown' | 'cancelled'; why: string | null; tries: number; due: string | null; updatedAt: string; account: boolean };
 /** A turn's account of itself: what the model was given and what was left out or kept back, each step, each edit. */

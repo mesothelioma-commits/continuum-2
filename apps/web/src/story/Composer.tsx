@@ -3,9 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { Icon } from '../shell/icons.tsx';
-
-/** Enter sends where there is a keyboard and a pointer; on a touch screen it starts a new line, and Send sends. */
-export const touch = () => matchMedia('(pointer: coarse)').matches;
+import { enterSends } from '../shell/prefs.ts';
 
 export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryClient; onFocus: (on: boolean) => void }) {
     const box = useRef<HTMLTextAreaElement>(null);
@@ -17,7 +15,7 @@ export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryC
         if (e.key === 'Escape' && big) { e.preventDefault(); setBig(false); return; }
         if (e.key !== 'Enter' || e.shiftKey || e.altKey) return;
         const asked = e.ctrlKey || e.metaKey;
-        if (!asked && (big || touch())) return;
+        if (!asked && (big || !enterSends())) return;
         e.preventDefault();
         if (!e.repeat) send();
     };
@@ -41,11 +39,11 @@ export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryC
             )}
             <div className="write">
                 <label htmlFor="turn" className="sr-only">Your turn</label>
-                <textarea id="turn" ref={box} rows={1} value={s.draft} disabled={!s.branch} placeholder="What do you do?" aria-describedby="turn-help"
+                <textarea id="turn" ref={box} rows={1} value={s.draft} disabled={!s.branch} placeholder="What do you do?" aria-describedby="turn-help" enterKeyHint={big || !enterSends() ? 'enter' : 'send'}
                     onChange={e => client.setDraft(e.target.value, e.target.selectionStart, e.target.selectionEnd)}
                     onSelect={e => client.setCaret(e.currentTarget.selectionStart, e.currentTarget.selectionEnd)}
                     onKeyDown={keys} onFocus={() => onFocus(true)} onBlur={() => onFocus(false)} />
-                <span id="turn-help" className="sr-only">Enter sends; on a touch screen or in the full page it starts a new line. Shift and Enter always starts a new line, Control or Command and Enter always sends.</span>
+                <span id="turn-help" className="sr-only">{big || !enterSends() ? 'Enter starts a new line.' : 'Enter sends.'} Shift and Enter always starts a new line, Control or Command and Enter always sends.</span>
                 <div className="write-tools">
                     <span className="muted small" data-testid="turn-state">{where}</span>
                     {s.pending && s.story?.role !== 'viewer' && <button type="button" onClick={() => void client.stop()}><Icon name="stop" /><span>Stop</span></button>}

@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -81,3 +81,17 @@ export const updateBranch = async (storyId: string, branch: string, change: { na
 export const compareBranch = (storyId: string, branch: string) => call('GET', `/stories/${storyId}/branches/${branch}/compare`, BranchDiff);
 /** What waits for the owner; a 404 for anyone else. */
 export const reviewsOf = async (storyId: string) => (await call('GET', `/stories/${storyId}/reviews`, Reviews)).reviews;
+/** The account's cards, personas and presets. Saving names the version it was written over: a 409 brings the newer one. */
+export const readLibrary = () => call<LibraryList>('GET', '/library', null);
+export const libraryVersions = (id: string) => call<LibraryVersions>('GET', `/library/${id}/versions`, null);
+export const saveItem = (id: string, x: SaveItem) => call<LibraryItem>('PUT', `/library/${id}`, null, x);
+export const changeItem = (id: string, x: ChangeItem) => call<LibraryItem>('PATCH', `/library/${id}`, null, x);
+export const deleteItem = (id: string) => call('DELETE', `/library/${id}`, null);
+/** Where people in a story were written from, and what a card would write. Its owner only. */
+export const readCast = (storyId: string) => call<CastView>('GET', `/stories/${storyId}/cast`, null);
+export const previewCard = (storyId: string, x: { card: string; version: number; who: string | null; expectedHead: string }) => call<CardPreview>('POST', `/stories/${storyId}/cast/preview`, null, x);
+/** How a story is told, and what a reply was given to write from (null: what the next one would be). */
+export const readAi = (storyId: string) => call('GET', `/stories/${storyId}/ai`, AiView);
+export const saveAi = (storyId: string, x: z.infer<typeof AiSettingsBody>) => call('PUT', `/stories/${storyId}/ai`, null, x);
+export const usePreset = (storyId: string, preset: { id: string; version: number } | null) => call('PUT', `/stories/${storyId}/ai/preset`, null, { preset });
+export const readGiven = (storyId: string, line: string | null) => call<GivenView>('GET', `/stories/${storyId}/given${line ? `?line=${line}` : ''}`, null);

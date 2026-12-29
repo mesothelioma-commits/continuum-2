@@ -1,0 +1,380 @@
+{
+  "module": "cast",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "cast",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "item",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin comes from a card",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cast.use",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "card": "00000000-0000-4000-8000-00000000ca4d",
+            "version": 1,
+            "title": "Robin, a neighbor",
+            "kind": "card",
+            "wrote": {
+              "looks": "ca5469d91821510d"
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "cast.used",
+            "data": {
+              "who": "cast-1",
+              "used": {
+                "card": "00000000-0000-4000-8000-00000000ca4d",
+                "version": 1,
+                "title": "Robin, a neighbor",
+                "kind": "card",
+                "wrote": {
+                  "looks": "ca5469d91821510d"
+                },
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "cast-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "cast-1": {
+                "id": "cast-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "cast": {
+            "used": {
+              "cast-1": {
+                "card": "00000000-0000-4000-8000-00000000ca4d",
+                "version": 1,
+                "title": "Robin, a neighbor",
+                "kind": "card",
+                "wrote": {
+                  "looks": "ca5469d91821510d"
+                },
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a later version keeps what it did not write",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "cast.use",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "card": "00000000-0000-4000-8000-00000000ca4d",
+            "version": 1,
+            "title": "Robin, a neighbor",
+            "kind": "card",
+            "wrote": {
+              "looks": "ca5469d91821510d"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cast.use",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "card": "00000000-0000-4000-8000-00000000ca4d",
+            "version": 2,
+            "title": "Robin, a neighbor",
+            "kind": "card",
+            "wrote": {
+              "about": "882c10124c0e533c"
+            }
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "cast.used",
+            "data": {
+              "who": "cast-1",
+              "used": {
+                "card": "00000000-0000-4000-8000-00000000ca4d",
+                "version": 2,
+                "title": "Robin, a neighbor",
+                "kind": "card",
+                "wrote": {
+                  "looks": "ca5469d91821510d",
+                  "about": "882c10124c0e533c"
+                },
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "cast-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "cast-1": {
+                "id": "cast-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "cast": {
+            "used": {
+              "cast-1": {
+                "card": "00000000-0000-4000-8000-00000000ca4d",
+                "version": 2,
+                "title": "Robin, a neighbor",
+                "kind": "card",
+                "wrote": {
+                  "looks": "ca5469d91821510d",
+                  "about": "882c10124c0e533c"
+                },
+                "at": "2026-01-01T09:00:00"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a persona is the player's",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cast.use",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "card": "00000000-0000-4000-8000-00000000ca4d",
+            "version": 1,
+            "title": "Robin, a neighbor",
+            "kind": "persona",
+            "wrote": {
+              "looks": "ca5469d91821510d"
+            }
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not the story's to say",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cast.use",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "card": "00000000-0000-4000-8000-00000000ca4d",
+            "version": 1,
+            "title": "Robin, a neighbor",
+            "kind": "card",
+            "wrote": {
+              "looks": "ca5469d91821510d"
+            }
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "no card any more",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "cast.use",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "card": "00000000-0000-4000-8000-00000000ca4d",
+            "version": 1,
+            "title": "Robin, a neighbor",
+            "kind": "card",
+            "wrote": {
+              "looks": "ca5469d91821510d"
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "cast.drop",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "cast.used",
+            "data": {
+              "who": "cast-1",
+              "used": null
+            }
+          }
+        ],
+        "affected": [
+          "cast-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "cast-1": {
+                "id": "cast-1",
+                "name": "Robin"
+              }
+            }
+          },
+          "cast": {
+            "used": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {}
+          }
+        }
+      }
+    }
+  ]
+}

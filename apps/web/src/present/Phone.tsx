@@ -6,7 +6,7 @@ import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { readPhone } from '../protocol/api.ts';
 import { Icon } from '../shell/icons.tsx';
 import type { Prefs } from '../shell/prefs.ts';
-import { touch } from '../story/Composer.tsx';
+import { enterSends } from '../shell/prefs.ts';
 import { useLoaded } from './loaded.ts';
 import { BANK, Pages, pageKey } from './Pages.tsx';
 import { From, whenOf } from './Source.tsx';
@@ -112,7 +112,7 @@ function Thread({ s, client, f, who, may, blocked, state, now, back, fromPhone, 
     const why = lineOf(f), can = may && !why && !blocked, busy = f.calls.some(c => c.status === 'ringing' || c.status === 'connected'), ready = can && !!out?.text.trim() && !out.sent;
     const send = () => { if (ready) void client.sendText(to); };
     const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-        if (e.nativeEvent.isComposing || e.keyCode === 229 || e.key !== 'Enter' || e.shiftKey || e.altKey || (touch() && !e.ctrlKey && !e.metaKey)) return;
+        if (e.nativeEvent.isComposing || e.keyCode === 229 || e.key !== 'Enter' || e.shiftKey || e.altKey || (!enterSends() && !e.ctrlKey && !e.metaKey)) return;
         e.preventDefault(); if (!e.repeat) send();
     };
     return (

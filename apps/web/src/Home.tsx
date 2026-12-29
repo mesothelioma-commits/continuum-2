@@ -1,8 +1,8 @@
 // Home (P10.2-5): going on where one left off, the account's stories, a new one, one brought back from a file, what is put
 // away or in the trash, and, for an administrator, backups of the whole installation. Opening a story writes nothing.
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Backup, ChangeStory, CreateStory, FileCheck, Resume, StoryList, StorySummary, TrashedStory } from '@cn2/contracts';
-import { ApiError, changeStory, checkStoryFile, createStory, deleteStory, exportPath, importStory, listBackups, listStories, listWorlds, makeBackup } from './protocol/api.ts';
+import type { LibraryItem, Backup, ChangeStory, CreateStory, FileCheck, Resume, StoryList, StorySummary, TrashedStory } from '@cn2/contracts';
+import { ApiError, changeStory, checkStoryFile, createStory, deleteStory, exportPath, importStory, listBackups, listStories, listWorlds, makeBackup, readLibrary } from './protocol/api.ts';
 import { draftStore } from './protocol/drafts.ts';
 import { whenOf } from './present/Source.tsx';
 
@@ -112,14 +112,15 @@ function NewStory({ name, onOpen, onEnded }: { name: string; onOpen: (id: string
     const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const [title, setTitle] = useState(''), [kind, setKind] = useState<Kind>('full'), [you, setYou] = useState(name), [place, setPlace] = useState('Home'), [at, setAt] = useState(() => `${day()}T09:00`);
     const [world, setWorld] = useState<'own' | 'new' | 'join' | 'hear'>('own'), [which, setWhich] = useState(''), [called, setCalled] = useState(''), [worlds, setWorlds] = useState<Array<{ id: string; name: string }>>([]);
-    const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null), last = useRef<{ body: string; key: string } | null>(null);
-    useEffect(() => { listWorlds().then(r => { setWorlds(r.worlds); setWhich(w => w || (r.worlds[0]?.id ?? '')); }, () => undefined); }, []);
+    const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null), [personas, setPersonas] = useState<LibraryItem[]>([]), [as, setAs] = useState(''), last = useRef<{ body: string; key: string } | null>(null);
+    useEffect(() => { listWorlds().then(r => { setWorlds(r.worlds); setWhich(w => w || (r.worlds[0]?.id ?? '')); }, () => undefined); readLibrary().then(l => setPersonas(l.items.filter(x => x.kind === 'persona' && !x.archived)), () => undefined); }, []);
+    const persona = personas.find(x => x.id === as), nameIn = (x: LibraryItem | undefined) => (x && 'name' in x.body ? x.body.name : null);
     const make = async (x: Partial<CreateStory> & { title: string }) => {
         const body = JSON.stringify(x); if (last.current?.body !== body) last.current = { body, key: crypto.randomUUID() };
         setBusy(true); setError(null);
         try { onOpen((await createStory(x, last.current.key)).id); } catch (e) { if (e instanceof ApiError && e.status === 401) return onEnded(); setError(words(e, SILENT)); } finally { setBusy(false); }
     };
-    const start = { ...(you.trim() ? { you: you.trim(), ...(place.trim() ? { place: place.trim() } : {}) } : {}), ...(at ? { at } : {}) }, full = kind === 'full';
+    const start = { ...(persona ? { persona: { id: persona.id, version: persona.version } } : {}), ...(you.trim() ? { you: you.trim() } : {}), ...((you.trim() || persona) && place.trim() ? { place: place.trim() } : {}), ...(at ? { at } : {}) }, full = kind === 'full';
     const submit = (e: FormEvent) => { e.preventDefault(); void make({ title, template: kind, ...(full ? { start, ...(world === 'own' ? {} : { world: world === 'new' ? { name: called, mode: 'shared' as const } : { id: which, mode: world === 'join' ? 'shared' as const : 'readonly' as const } }) } : {}) }); };
     const quick = () => void make({ title: `Quick Play, ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`, template: 'full', start: { you: name, place: 'Home', at: `${day()}T09:00` } });
     const pick = (v: typeof world, label: string, more: string) => <label className="check"><input type="radio" name="world" checked={world === v} onChange={() => setWorld(v)} /><span>{label}<span className="muted small under">{more}</span></span></label>;
@@ -133,8 +134,9 @@ function NewStory({ name, onOpen, onEnded }: { name: string; onOpen: (id: string
                 <details><summary>Who, where, when and which world</summary>
                     <div className="stack">
                         {full && <>
+                            {personas.length > 0 && <><label htmlFor="persona">Persona from your library</label><select id="persona" value={as} onChange={e => { const x = personas.find(p => p.id === e.target.value); setAs(e.target.value); setYou(nameIn(x) ?? name); }}><option value="">None, only a name</option>{personas.map(x => <option key={x.id} value={x.id}>{x.body.title}</option>)}</select></>}
                             <label htmlFor="you">You play</label><input id="you" value={you} maxLength={80} onChange={e => setYou(e.target.value)} />
-                            <label htmlFor="place">Where it begins</label><input id="place" value={place} maxLength={80} disabled={!you.trim()} onChange={e => setPlace(e.target.value)} />
+                            <label htmlFor="place">Where it begins</label><input id="place" value={place} maxLength={80} disabled={!you.trim() && !persona} onChange={e => setPlace(e.target.value)} />
                             <label htmlFor="begins">Story date and time</label><input id="begins" type="datetime-local" value={at} onChange={e => setAt(e.target.value)} />
                             <fieldset><legend>World</legend>
                                 {pick('own', 'A world of its own', 'Nothing here is heard in another story, and nothing comes in.')}

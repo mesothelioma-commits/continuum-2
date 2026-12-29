@@ -16,6 +16,7 @@ import { modelRoutes } from './model-routes.ts';
 import { storyAiRoutes } from './story-ai-routes.ts';
 import { worldRoutes } from './world-routes.ts';
 import { fileRoutes } from './file-routes.ts';
+import { libraryRoutes } from './library-routes.ts';
 import type { Backups } from './backups.ts';
 import { createHub, type Hub } from './hub.ts';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
@@ -509,6 +510,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     fileRoutes(app, { ports: p, backups: deps.backups ?? null, contextFor, fail });
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
+    libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });
     storyAiRoutes(app, {
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,
         stop: storyId => { const mine = [...running.values()].filter(r => r.storyId === storyId); for (const r of mine) r.ac.abort(new Error('stopped by a person')); return mine.length > 0; },

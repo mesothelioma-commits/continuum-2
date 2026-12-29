@@ -4,6 +4,7 @@
 // what a person should look at. It reads and proposes; only the application plans, validates and commits.
 import type { HistoryEvent, Operation, State } from '@cn2/core';
 import type { PromptSection, SceneFrame } from '@cn2/modules';
+import type { GivenView } from '@cn2/contracts';
 import type { CallReceipt, Finish } from './models.ts';
 
 export type StoryLine = Readonly<{ occurrence: string; revision: string; role: 'player' | 'reply'; text: string; seq: number }>;
@@ -22,8 +23,12 @@ export type AiSettings = Readonly<{
     words: readonly [number, number];
     /** A reply cannot move the clock further than this without a person's yes. */
     maxAdvanceMinutes: number;
+    /** How the owner wants it told, in their own words. */
+    style: string;
 }>;
-export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true, edit: true, background: true, words: [150, 400] as const, maxAdvanceMinutes: 1440 });
+/** What is kept of them: what the story says itself, and the preset under that with its values as they were when it was chosen. */
+export type StorySettings = Partial<AiSettings> & Readonly<{ preset?: Readonly<{ id: string; version: number; title: string; values: Partial<AiSettings> }> }>;
+export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true, edit: true, background: true, words: [150, 400] as const, maxAdvanceMinutes: 1440, style: '' });
 
 /** A note background work left for the narrator: a chapter's summary, a possible hook. */
 export type StoryNote = Readonly<{ kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
@@ -62,6 +67,9 @@ export type Manifest = Readonly<{ contextTokens: number; reply: number; used: nu
 export type Step = Readonly<{ role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'> | null }>;
 export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string }>;
 export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
+
+/** A GivenView without where it stands: what the storyteller's side lays out. */
+export type GivenLines = Omit<GivenView, 'head' | 'line'>;
 
 export type StopReason = 'interrupted' | 'failed' | 'incomplete' | 'limit' | 'too-long' | 'clarify' | 'withheld';
 export type Draft =

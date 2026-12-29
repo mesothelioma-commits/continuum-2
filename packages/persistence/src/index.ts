@@ -10,8 +10,8 @@ import type {
     Accounts, AccountRecord, Archive, AttemptStatus, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
     Worlds, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
-    AiSettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
-    NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState, Watching, WatchingStore,
+    StorySettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
+    Library, LibraryRecord, NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState, Watching, WatchingStore,
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
@@ -43,6 +43,7 @@ export type Store = StorageProbe & Readonly<{
     models: ModelStore;
     worlds: Worlds;
     notes: Notes;
+    library: Library;
     watching: WatchingStore;
     archive: Archive;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
@@ -518,7 +519,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
     // ---- the turn's reviews, accounts and settings (P08.3) ----
     const direction: Direction = {
-        settings: id => { const r = one('SELECT body FROM story_settings WHERE story_id = ?', id); return r ? JSON.parse(String(r['body'])) as Partial<AiSettings> : null; },
+        settings: id => { const r = one('SELECT body FROM story_settings WHERE story_id = ?', id); return r ? JSON.parse(String(r['body'])) as StorySettings : null; },
         saveSettings: (id, x) => { run('INSERT INTO story_settings (story_id, body) VALUES (?, ?) ON CONFLICT(story_id) DO UPDATE SET body = excluded.body', id, JSON.stringify(x)); },
         review: id => { const r = one('SELECT * FROM reviews WHERE id = ?', id); return r ? reviewOf(r) : null; },
         reviews: (id, status) => all('SELECT * FROM reviews WHERE story_id = ? AND (? IS NULL OR status = ?) ORDER BY created_at, rowid', id, status, status).map(reviewOf),
@@ -542,6 +543,33 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     const watching: WatchingStore = {
         get: (story, account) => { const r = one('SELECT body FROM player_watching WHERE story_id = ? AND account_id = ?', story, account); return r ? JSON.parse(String(r['body'])) as Watching : null; },
         save: (story, account, w) => { run('INSERT INTO player_watching (story_id, account_id, body) VALUES (?, ?, ?) ON CONFLICT(story_id, account_id) DO UPDATE SET body = excluded.body', story, account, JSON.stringify(w)); },
+    };
+
+    // ---- cards, personas and presets (P10.2-6) ----
+    const itemOf = (r: Row): LibraryRecord => ({
+        id: String(r['id']), accountId: String(r['account_id']), kind: r['kind'] as LibraryRecord['kind'], version: Number(r['version']), archived: Number(r['archived']) === 1, standard: Number(r['standard']) === 1,
+        body: JSON.parse(String(r['body'])) as LibraryRecord['body'], createdAt: String(r['created_at']), updatedAt: String(r['updated_at']),
+    });
+    const ITEM = 'SELECT l.*, v.body FROM library l JOIN library_versions v ON v.item_id = l.id AND v.version = l.version';
+    const library: Library = {
+        list: account => all(`${ITEM} WHERE l.account_id = ? ORDER BY l.kind, l.rowid`, account).map(itemOf),
+        get: id => { const r = one(`${ITEM} WHERE l.id = ?`, id); return r ? itemOf(r) : null; },
+        versions: id => all('SELECT * FROM library_versions WHERE item_id = ? ORDER BY version DESC', id).map(r => ({ version: Number(r['version']), body: JSON.parse(String(r['body'])) as LibraryRecord['body'], createdAt: String(r['created_at']) })),
+        body: (id, version) => { const r = one('SELECT body FROM library_versions WHERE item_id = ? AND version = ?', id, version); return r ? JSON.parse(String(r['body'])) as LibraryRecord['body'] : null; },
+        save: (x, base) => tx(() => {
+            const done = base === 0
+                ? run('INSERT INTO library (id, account_id, kind, version, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?) ON CONFLICT(id) DO NOTHING', x.id, x.accountId, x.kind, x.now, x.now)
+                : run('UPDATE library SET version = version + 1, updated_at = ? WHERE id = ? AND account_id = ? AND kind = ? AND version = ?', x.now, x.id, x.accountId, x.kind, base);
+            if (done.changes !== 1) return false;
+            run('INSERT INTO library_versions (item_id, version, body, created_at) VALUES (?, ?, ?, ?)', x.id, base + 1, JSON.stringify(x.body), x.now);
+            return true;
+        }),
+        change: (id, x) => tx(() => {
+            if (x.standard) run('UPDATE library SET standard = 0 WHERE standard = 1 AND account_id = (SELECT account_id FROM library WHERE id = ?)', id);
+            if (x.archived !== undefined) run('UPDATE library SET archived = ?, standard = CASE WHEN ? = 1 THEN 0 ELSE standard END WHERE id = ?', x.archived ? 1 : 0, x.archived ? 1 : 0, id);
+            if (x.standard !== undefined) run('UPDATE library SET standard = ? WHERE id = ?', x.standard ? 1 : 0, id);
+        }),
+        delete: id => { run('DELETE FROM library WHERE id = ?', id); },
     };
 
     // ---- a story as a file, and back (P10.4) ----
@@ -578,7 +606,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             for (const n of x.notes) run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', `${s.id}:${n.workKey}`, n.kind, n.branchId, n.ofSeq, n.text, n.sourceRevision, s.createdAt);
             for (const r of x.reviews as unknown as ReviewRecord[]) { addReview(r); if (r.closedAt) run('UPDATE reviews SET closed_at = ? WHERE id = ?', r.closedAt, r.id); }
             for (const m of x.identities) run('INSERT INTO identity_map (story_id, namespace, source_id, target_id) VALUES (?, ?, ?, ?)', s.id, m.namespace, m.sourceId, m.targetId);
-            if (x.settings) direction.saveSettings(s.id, x.settings as AiSettings);
+            if (x.settings) direction.saveSettings(s.id, x.settings as StorySettings);
             for (const n of x.journal ?? []) notes.save({ ...n, storyId: s.id, accountId: s.ownerId }, 0);
             if (x.watching) watching.save(s.id, s.ownerId, x.watching);
             return { kind: 'created' as const, story: s };
@@ -630,7 +658,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -687,5 +715,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
+    return { library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

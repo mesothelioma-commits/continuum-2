@@ -392,6 +392,8 @@ export function createStoryClient(storyId: string, accountId: string) {
         dropSpare() { if (state.spare?.why === 'sent') box?.write('spare', null); set({ spare: null }); },
         /** A change to the world. One command id per change: a retry after a lost answer is applied once. */
         world(op: WorldOp) { return change('/world', op); },
+        /** Parts of a card or persona from the owner's library, as one change. */
+        cast(x: { card: string; version: number; who: string | null; parts: string[]; here: boolean }) { return change('/cast', x); },
         /** Install, update, disable or roll back modules (owners only); the whole new set is checked by the server. */
         modules(action: 'install' | 'update' | 'disable' | 'rollback', modules: Array<{ id: string; version?: string }> = []) { return change('/modules', { action, modules }); },
         /** Another reply to the turn this reply answers, on a branch of its own. The first one keeps all that followed it. */

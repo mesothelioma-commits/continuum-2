@@ -2,7 +2,7 @@
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
-import { readAround } from '../protocol/api.ts';
+import { listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
 import { Composer } from '../story/Composer.tsx';
 import { Transcript } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
@@ -22,6 +22,11 @@ import { Icon } from './icons.tsx';
 import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
 import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
 import { Strip } from './Strip.tsx';
+import { Cards } from '../story/Cards.tsx';
+import { Given, Teller } from '../story/Teller.tsx';
+import { Keyboard } from './Keyboard.tsx';
+import { Palette, type Entry } from './Palette.tsx';
+import { KEYS, askedBy, labelOf, type KeyId } from './keys.ts';
 
 /** At this width and above a panel sits beside the story (app.css uses the same). */
 const WIDE = '(min-width: 1000px)';
@@ -70,7 +75,8 @@ function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) 
             <fieldset className="order"><legend>Order at the top of the story</legend>
                 {prefs.strip.map((k, i) => <div key={k}><span>{PART[k]}</span>{i > 0 && <button type="button" className="quiet" onClick={() => { const next = [...prefs.strip]; next.splice(i, 1); next.splice(i - 1, 0, k); change({ strip: next }); }}>Move {PART[k]} forward</button>}</div>)}
             </fieldset>
-            <button type="button" className="quiet" onClick={() => change({ ...DEFAULTS, mini: prefs.mini })}>Back to the standard look</button>
+            <Keyboard prefs={prefs} change={change} />
+            <button type="button" className="quiet" onClick={() => change({ ...DEFAULTS, mini: prefs.mini, enter: prefs.enter, keys: prefs.keys })}>Back to the standard look</button>
         </div>
     );
 }
@@ -96,17 +102,19 @@ function useAlerts(s: StoryState, on: boolean, again: number): number {
     return n;
 }
 
-export function Workspace({ client, account, name, onHome, onSignOut }: { client: StoryClient; account: string; name: string; onHome: () => void; onSignOut: () => void }) {
-    const s = useSyncExternalStore(client.subscribe, client.get);
+export function Workspace({ client, account, name, onGo, onSignOut }: { client: StoryClient; account: string; name: string; onGo: (path: string) => void; onSignOut: () => void }) {
+    const s = useSyncExternalStore(client.subscribe, client.get), onHome = () => onGo('/');
     const [prefs, change] = usePrefs(account);
     const { panel, thing, part, depth, before, open, step, turn, close } = usePanel();
     const options = useCallback((id: string) => open('line', id), [open]);
     const wide = useMedia(WIDE), [typing, setTyping] = useState(false), [returning, setReturning] = useState<{ note: string | null } | null>(null);
     const [looks, setLooks] = useState(0), alerts = useAlerts(s, prefs.news.all && prefs.news.world, looks), looked = useCallback(() => setLooks(n => n + 1), []);
+    const [jumps, setJumps] = useState(0), jump = (id: PanelId, to: string | null = null) => { open(id, to); setJumps(n => n + 1); };
+    const [finding, setFinding] = useState(false), owner = s.story?.role === 'owner', places = PLACES.filter(p => !p.owner || owner);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
-    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note, #place, #matter') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
+    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note, #place, #matter') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing, jumps]);
     // Back from a thing or a person: to the button they were opened from, or the top when it is gone.
     const last = useRef<Array<{ id: string; region: string | null; depth: number }>>([]);
     const into = (to: PanelId, id: string | null) => { last.current = [...last.current.filter(l => l.depth < depth), { id: id ?? '', region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null, depth }]; step(to, id); };
@@ -132,6 +140,12 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
         addEventListener('keydown', f);
         return () => removeEventListener('keydown', f);
     }, [panel, before, close]);
+    const doing = useRef<(id: KeyId) => void>(() => undefined);
+    useEffect(() => {
+        const f = (e: globalThis.KeyboardEvent) => { const id = askedBy(e, prefs.keys); if (!id) return; e.preventDefault(); if (!e.repeat) doing.current(id); };
+        addEventListener('keydown', f);
+        return () => removeEventListener('keydown', f);
+    }, [prefs.keys]);
     // The room there is, with the on-screen keyboard and the browser's bars taken off once.
     useEffect(() => {
         const v = window.visualViewport;
@@ -151,6 +165,30 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const ask = (words: string) => { const text = s.draft.trim() ? `${s.draft.trimEnd()}\n\n${words}` : words; client.setDraft(text, text.length, text.length); if (over) close(box); else box(); };
     const page = (to: string) => <Thing key={thing} s={s} client={client} id={thing!} blocked={blocked} back={() => history.back()} to={to} notice={over} source={showLine} inspect={choose} ask={ask} />;
     const go = (id: PanelId) => (panel === id ? close() : open(id));
+    const story = () => { if (panel) close(); }, toBox = () => { if (over) close(box); else box(); }, newest = () => { if (over) close(() => void client.latest()); else void client.latest(); }, next = () => { if (panel === 'teller') { if (!thing) into('teller', 'next'); else turn('next', 'overview'); return; } open('teller'); step('teller', 'next'); };
+    doing.current = id => { if (id === 'find') setFinding(x => !x); else if (!finding) ({ write: toBox, newest, stop: () => { if (s.pending && s.story?.role !== 'viewer') void client.stop(); } })[id](); };
+    const press = (id: KeyId) => (prefs.keys[id] ? { hint: labelOf(prefs.keys[id]!) } : {}), named = (id: KeyId) => KEYS.find(k => k.id === id)!.name;
+    const entries = (): Entry[] => [
+        { id: 'go story', group: 'Go to', name: 'Story', run: story }, ...places.map((p): Entry => ({ id: `go ${p.id}`, group: 'Go to', name: p.name, run: () => { if (panel !== p.id || thing) jump(p.id); } })),
+        { id: 'go home', group: 'Go to', name: 'Home', also: 'your stories', run: onHome }, { id: 'go library', group: 'Go to', name: 'Library', also: 'cards personas presets', run: () => onGo('/library') },
+        ...(s.pending && s.story?.role !== 'viewer' ? [{ id: 'do stop', group: 'Do', name: named('stop'), ...press('stop'), run: () => void client.stop() }] : []),
+        { id: 'do write', group: 'Do', name: named('write'), ...press('write'), run: toBox }, { id: 'do newest', group: 'Do', name: named('newest'), ...press('newest'), run: newest },
+        ...(owner ? [{ id: 'do given', group: 'Do', name: 'See what the next reply is given', also: 'prompt', run: next }] : []),
+        { id: 'do keys', group: 'Do', name: 'Choose keys and what Enter does', also: 'shortcuts keyboard', run: () => jump('reading') }, { id: 'do out', group: 'Do', name: `Sign out ${name}`, quiet: true, run: onSignOut },
+        ...(['system', ...THEMES] as const).map((t): Entry => ({ id: `theme ${t}`, group: 'Do', name: `Colours: ${THEME_NAMES[t]}`, also: 'theme', quiet: true, run: () => change({ theme: t }) })),
+    ];
+    /** What the character knows of, from the same answers their own pages are drawn from. */
+    const known = async (): Promise<Entry[]> => {
+        const id = s.story!.id, [ties, things, map, list] = await Promise.allSettled([readTies(id), readThings(id), readMap(id), listStories()]);
+        if ([ties, things, map].every(x => x.status === 'rejected')) throw new Error('unread');
+        return [
+            ...(ties.status === 'fulfilled' ? ties.value.people.map((p): Entry => ({ id: `who ${p.key}`, group: 'People', name: p.name, quiet: true, run: () => (p.id ? jump('character', p.id) : jump('relations', p.key)) })) : []),
+            ...(things.status === 'fulfilled' ? things.value.things.map((t): Entry => ({ id: `thing ${t.id}`, group: 'Things', name: t.name, quiet: true, run: () => jump('inventory', t.id) })) : []),
+            ...(map.status === 'fulfilled' ? map.value.places.map((p): Entry => ({ id: `place ${p.id}`, group: 'Places', name: p.name, quiet: true, ...(p.path.length ? { hint: `in ${p.path.at(-1)!.name}` } : {}), run: () => jump('map', p.id) })) : []),
+            ...(list.status === 'fulfilled' ? list.value.stories.filter(x => x.id !== id).map((x): Entry => ({ id: `story ${x.id}`, group: 'Your stories', name: x.title, quiet: true, run: () => onGo(`/stories/${x.id}`) })) : []),
+        ];
+    };
+    const find = <button type="button" className="go" aria-haspopup="dialog" onClick={() => setFinding(true)}><Icon name="find" /><span>Find or do</span></button>;
     // The character's phone marks the app only as far as the player lets it; what is on the phone is there either way.
     const phone = s.scene?.phone, ringing = prefs.news.all && prefs.news.calls ? phone?.ringing ?? null : null, unread = prefs.news.all && prefs.news.messages ? phone?.unread ?? 0 : 0, waiting = prefs.news.all && prefs.news.pages ? s.scene?.waiting ?? 0 : 0;
     const news = (id: PanelId) => (id === 'world' || (id === 'more' && !(unread + waiting > 0 || ringing) && !prefs.pins.includes('world'))) && alerts > 0 ? <span className="news">{alerts}<span className="sr-only"> {alerts === 1 ? 'piece of news touches your plans' : 'pieces of news touch your plans'}</span></span> : (id === 'phone' || (id === 'more' && !prefs.pins.includes('phone'))) && (unread + waiting > 0 || ringing) && <span className="news">{unread + waiting || '!'}<span className="sr-only">{[unread > 0 && `${unread} unread`, waiting > 0 && `${waiting} waiting on your pages`, ringing && `${ringing} is calling`].filter(Boolean).join(', ')}</span></span>;
@@ -161,9 +199,11 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
         <div className={['app', prefs.mini && 'mini', prefs.left && 'left', typing && 'typing', prefs.hideNav && 'hide-nav'].filter(Boolean).join(' ')}>
             <nav className="rail" aria-label="Story and tools" inert={over}>
                 <button type="button" className="go logo" onClick={onHome}><Icon name="logo" /><span>Continuum</span></button>
+                {find}
                 <button type="button" className="go" onClick={onHome}><Icon name="home" /><span>Home</span></button>
-                <button type="button" className="go" aria-current="page" onClick={() => { if (panel) close(); }}><Icon name="story" /><span>Story</span></button>
-                {PLACES.map(p => link(p.id, <Icon name={p.icon} />))}
+                <button type="button" className="go" aria-current="page" onClick={story}><Icon name="story" /><span>Story</span></button>
+                {places.map(p => link(p.id, <Icon name={p.icon} />))}
+                <button type="button" className="go" onClick={() => onGo('/library')}><Icon name="library" /><span>Library</span></button>
                 <span className="fill" />
                 <button type="button" className="go" onClick={onSignOut}><Icon name="lock" /><span>Sign out {name}</span></button>
                 <button type="button" className="go" aria-pressed={prefs.mini} onClick={() => change({ mini: !prefs.mini })}><Icon name="rail" /><span>Narrow menu</span></button>
@@ -193,15 +233,20 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
                                 {panel === 'map' && s.story && <MapPage key={s.branch} s={s} client={client} account={account} wide={wide} to={thing} notice={over} open={id => into('map', id)} turn={id => turn(id, 'overview')} back={() => history.back()} person={id => into('character', id)} ask={ask} />}
                                 {panel === 'world' && s.story && <WorldPage key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={id => into('world', id)} back={() => history.back()} go={into} ask={ask} source={showLine} looked={looked} news={prefs.news} quiet={n => change({ news: n })} />}
-                                {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} note={id => step('journal', `new:${id}`)} write={() => close(box)} />}
+                                {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} note={id => step('journal', `new:${id}`)} given={owner ? id => into('teller', id) : null} write={() => close(box)} />}
+                                {panel === 'cards' && s.story && <Cards key={s.branch} s={s} client={client} blocked={blocked} notice={over} library={id => onGo(id ? `/library/${id}` : '/library')} modules={() => open('modules')} />}
+                                {panel === 'teller' && s.story && !thing && <Teller s={s} client={client} account={account} given={() => into('teller', 'next')} library={() => onGo('/library')} />}
+                                {panel === 'teller' && s.story && thing && <Given key={thing} s={s} client={client} line={thing === 'next' ? null : thing} back={() => history.back()} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
                                 {panel === 'reviews' && s.story && <Waiting story={s.story.id} count={s.reviews} head={s.head} />}
                                 {panel === 'link' && <Connection s={s} client={client} />}
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
                                 {panel === 'reading' && <Reading prefs={prefs} change={change} />}
                                 {panel === 'more' && <>
-                                    {PLACES.map(p => <button key={p.id} type="button" className="go" onClick={() => open(p.id)}><Icon name={p.icon} /><span>{p.name}</span>{(p.id === 'phone' || p.id === 'world') && news(p.id)}</button>)}
+                                    {find}
+                                    {places.map(p => <button key={p.id} type="button" className="go" onClick={() => open(p.id)}><Icon name={p.icon} /><span>{p.name}</span>{(p.id === 'phone' || p.id === 'world') && news(p.id)}</button>)}
                                     <button type="button" className="go" onClick={onHome}><Icon name="home" /><span>Home</span></button>
+                                    <button type="button" className="go" onClick={() => onGo('/library')}><Icon name="library" /><span>Library</span></button>
                                     <button type="button" className="go" onClick={onSignOut}><Icon name="lock" /><span>Sign out {name}</span></button>
                                     <p className="muted small">Still being built: {TO_COME.join(', ')}.</p>
                                 </>}
@@ -211,10 +256,11 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                 </div>
                 <nav className="bottom" aria-label="Story">
                     <button type="button" className="go" aria-current={panel ? undefined : 'page'} onClick={() => { if (panel) close(); }}><Icon name="story" /><span>Story</span></button>
-                    {prefs.pins.map(id => link(id, <Icon name={PLACES.find(p => p.id === id)!.icon} />))}
+                    {prefs.pins.filter(id => places.some(p => p.id === id)).map(id => link(id, <Icon name={PLACES.find(p => p.id === id)!.icon} />))}
                     {link('more', <Icon name="more" />)}
                 </nav>
             </div>
+            {finding && <Palette entries={entries()} more={known} close={() => setFinding(false)} />}
             <p className="sr-only" aria-live="polite" data-testid="announce">{s.stopped ? 'The reply was stopped. What was written can be kept.' : s.saved ? 'The reply is finished and saved.' : ringing ? `${ringing} is calling.` : ''}</p>
         </div>
     );
