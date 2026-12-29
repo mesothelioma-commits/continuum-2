@@ -1,7 +1,7 @@
 // Server entry point. Startup order (docs/DEPLOYMENT.md): verify configuration and storage, migrate once, check the
 // schema, then listen. Shutdown: stop accepting requests, then close storage.
 //   CN2_DATA_DIR=/abs/path node apps/server/src/main.ts
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, statSync, statfsSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { openStore, portsOf, SCHEMA_VERSION } from '@cn2/persistence';
@@ -78,6 +78,7 @@ const tick = setInterval(wake, 5_000);
 
 const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
+    disk: () => { try { const f = statfsSync(config.dataDir); return { bytes: statSync(join(config.dataDir, 'continuum.sqlite')).size, free: f.bavail * f.bsize }; } catch { return { bytes: null, free: null }; } },
     ports, secrets, hub, backups: fileBackups(join(config.dataDir, 'backups'), store.backup),
     director: { writer, kind: () => pick(store.models, 'narrate')?.connection.kind ?? null },
     onCommitted: wake,

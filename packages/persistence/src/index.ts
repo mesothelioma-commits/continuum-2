@@ -93,6 +93,21 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         },
         byName: name => account(one('SELECT * FROM accounts WHERE name = ?', name)),
         byId: id => account(one('SELECT * FROM accounts WHERE id = ?', id)),
+        list: () => all('SELECT a.*, (SELECT COUNT(*) FROM stories s WHERE s.owner_id = a.id AND s.trashed_at IS NULL) AS n, (SELECT MAX(created_at) FROM sessions x WHERE x.account_id = a.id) AS seen FROM accounts a ORDER BY a.created_at, a.name')
+            .map(r => ({ id: String(r['id']), name: String(r['name']), disabled: r['disabled'] === 1, createdAt: String(r['created_at']), admin: r['admin'] === 1, stories: Number(r['n']), lastSignIn: r['seen'] === null ? null : String(r['seen']) })),
+        change: (id, x, keep) => tx(() => {
+            const was = one('SELECT * FROM accounts WHERE id = ?', id);
+            if (!was) return 'missing';
+            const admin = x.admin ?? was['admin'] === 1, disabled = x.disabled ?? was['disabled'] === 1;
+            if (was['admin'] === 1 && was['disabled'] === 0 && (!admin || disabled) && !one('SELECT 1 AS x FROM accounts WHERE admin = 1 AND disabled = 0 AND id <> ?', id)) return 'last-admin';
+            run('UPDATE accounts SET admin = ?, disabled = ?, password_hash = ? WHERE id = ?', admin ? 1 : 0, disabled ? 1 : 0, x.passwordHash ?? String(was['password_hash']), id);
+            if (x.passwordHash !== undefined || x.renew || (disabled && was['disabled'] === 0)) {
+                run('UPDATE accounts SET auth_epoch = auth_epoch + 1 WHERE id = ?', id);
+                run('DELETE FROM sessions WHERE account_id = ? AND token_hash <> ?', id, keep ?? '');
+                if (keep) run('UPDATE sessions SET auth_epoch = ? WHERE token_hash = ? AND account_id = ?', Number(was['auth_epoch']) + 1, keep, id);
+            }
+            return 'ok';
+        }),
     };
     const sessions: Sessions = {
         create: s => { run('INSERT INTO sessions (token_hash, account_id, csrf, auth_epoch, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)', s.tokenHash, s.accountId, s.csrf, s.authEpoch, s.createdAt, s.expiresAt); },
@@ -511,6 +526,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         unknown: kinds => (kinds.length ? all(`SELECT * FROM jobs WHERE state = 'unknown' AND kind IN (${kinds.map(() => '?').join(',')}) ORDER BY created_at`, ...kinds).map(r => jobOf(r)!) : []),
         pending: (branchId, kind, occurrence) => !!one("SELECT 1 AS x FROM jobs WHERE branch_id = ? AND kind = ? AND state IN ('queued', 'running') AND json_extract(payload, '$.occurrence') = ? LIMIT 1", branchId, kind, occurrence),
         get: workKey => jobOf(one('SELECT * FROM jobs WHERE work_key = ?', workKey)),
+        standing: () => all("SELECT kind, state, COUNT(*) AS n, MAX(updated_at) AS at FROM jobs WHERE state NOT IN ('completed', 'cancelled') GROUP BY kind, state ORDER BY state, kind").map(r => ({ kind: String(r['kind']), state: String(r['state']), count: Number(r['n']), at: String(r['at']) })),
         derivations: branchId => all('SELECT * FROM derivations WHERE branch_id = ? ORDER BY of_seq, work_key', branchId)
             .map(r => ({ workKey: String(r['work_key']), kind: String(r['kind']), branchId: String(r['branch_id']), ofSeq: Number(r['of_seq']), text: String(r['text']), sourceRevision: r['source_revision'] === null ? null : String(r['source_revision']) })),
         recent: (branchId, kinds, limit) => (kinds.length ? all(`SELECT * FROM jobs WHERE branch_id = ? AND kind IN (${kinds.map(() => '?').join(',')}) ORDER BY updated_at DESC, created_at DESC, id LIMIT ?`, branchId, ...kinds, limit).map(r => ({ job: jobOf(r)!, due: String(r['due']), updatedAt: String(r['updated_at']) })) : []),

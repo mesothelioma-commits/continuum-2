@@ -197,7 +197,7 @@ function BringBack({ onDone, onOpen, onEnded }: { onDone: () => void; onOpen: (i
 }
 
 /** Only an administrator is shown this; anyone else is told no by the server and sees nothing. */
-function Backups() {
+export function Backups() {
     const [list, setList] = useState<Backup[] | null>(null);
     const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
     useEffect(() => { listBackups().then(r => setList(r.backups), () => {}); }, []);

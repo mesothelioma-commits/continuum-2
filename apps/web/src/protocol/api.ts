@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { PreferencesView, type PreferencesPatch, CorrectionChoices, CorrectionPreview, ReviewPreview, type Correction, AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { AccountList, AccountView, ModelSettingsView, ServerState, type ModelConnection, PreferencesView, type PreferencesPatch, CorrectionChoices, CorrectionPreview, ReviewPreview, type Correction, AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -50,6 +50,21 @@ export const listBackups = () => call('GET', '/admin/backups', BackupList);
 export const makeBackup = () => call('POST', '/admin/backups', Backup);
 export const readPreferences = () => call('GET', '/me/preferences', PreferencesView);
 export const savePreferences = (x: PreferencesPatch) => call('PATCH', '/me/preferences', PreferencesView, x);
+export const changePassword = (current: string, password: string) => call('PUT', '/me/password', null, { current, password });
+export const endOthers = () => call('DELETE', '/sessions/others', null);
+export const readAccounts = () => call('GET', '/admin/accounts', AccountList);
+export const addAccount = (name: string, password: string) => call('POST', '/admin/accounts', AccountView, { name, password });
+export const changeAccount = (id: string, x: { admin?: boolean; closed?: boolean; password?: string }) => call('PATCH', `/admin/accounts/${id}`, AccountView, x);
+export const readServer = () => call('GET', '/admin/server', ServerState);
+export type ModelSettings = ModelSettingsView;
+export type Connection = ModelConnection & { hasKey?: boolean };
+export const modelSettings = () => call('GET', '/admin/models', ModelSettingsView);
+/** A key goes in and never comes out: '' forgets it, undefined leaves it. */
+export const saveConnection = (connection: ModelConnection, key?: string) => call('PUT', '/admin/models/connections', null, { connection, ...(key === undefined ? {} : { key }) });
+export const removeConnection = (id: string) => call('DELETE', `/admin/models/connections/${encodeURIComponent(id)}`, null);
+export const assignModels = (assignments: ModelSettingsView['assignments']) => call('PUT', '/admin/models/assignments', null, { assignments });
+export const setLimits = (limits: ModelSettingsView['limits']) => call('PUT', '/admin/models/limits', null, { limits });
+export const pauseModels = (paused: ModelSettingsView['paused']) => call('PUT', '/admin/models/pause', null, { paused });
 const Reviews = z.object({ reviews: z.array(ReviewItem) });
 /** What a decision would change now, and what a correction would: in words. */
 export const previewReview = (storyId: string, id: string, expectedHead: string) => call('POST', `/stories/${storyId}/reviews/${id}/preview`, ReviewPreview, { expectedHead });

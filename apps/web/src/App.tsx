@@ -1,12 +1,14 @@
-// The web app: sign in, pick or start a story, play it. Pages are plain URLs (/, /library, /library/<id> and /stories/<id>). Everything a person
+// The web app: sign in, pick or start a story, play it. Pages are plain URLs (/, /library, /library/<id>, /account, /admin and /stories/<id>). Everything a person
 // may see hangs under their account: another account, or none, and all of it is gone before anything else is drawn.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import type { Me } from '@cn2/contracts';
 import { ApiError, me, setCsrf, signIn, signOut } from './protocol/api.ts';
 import { createStoryClient } from './protocol/story.ts';
 import { Workspace } from './shell/Workspace.tsx';
 import { Home } from './Home.tsx';
 import { Library } from './Library.tsx';
+import { Account as AccountPage } from './Account.tsx';
+import { Admin } from './Admin.tsx';
 import { StoryPanel } from './StoryPanel.tsx';
 import { DEFAULTS, applyPrefs, readPrefs, usePrefs } from './shell/prefs.ts';
 
@@ -35,7 +37,7 @@ export function App() {
         try {
             const m = await me();
             setCsrf(m.csrf);
-            setAccount(was => (typeof was === 'object' && was?.accountId === m.accountId && was.name === m.name ? was : m));
+            setAccount(was => (typeof was === 'object' && was?.accountId === m.accountId && was.name === m.name && was.admin === m.admin ? was : m));
         } catch (e) {
             if (e instanceof ApiError && e.status === 401) setAccount(null);
             else if (first) setAccount('unreachable');
@@ -63,21 +65,27 @@ export function App() {
     }, [go]);
     const ended = useCallback(() => { setWhy('Your session ended. Sign in to go on: what you were writing is kept.'); setAccount(null); }, []);
 
+    const denied = useCallback(() => { setAccount(a => (typeof a === 'object' && a ? { ...a, admin: false } : a)); }, []);
+
     if (account === 'loading') return <main className="page"><p role="status">Loading…</p></main>;
     if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
     if (!signedIn) return <SignIn why={why} onIn={m => { setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onGo={to} onSignOut={leave} onEnded={ended} />;
-    if (inLibrary(path)) return <><Look key={account.accountId} account={account.accountId} /><Bar name={account.name} onGo={to} onSignOut={leave} /><Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} /></>;
-    return <><Look key={account.accountId} account={account.accountId} /><Bar name={account.name} onGo={to} onSignOut={leave} /><Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} /></>;
+    const page = (inside: ReactNode) => <><Look key={account.accountId} account={account.accountId} /><Bar me={account} onGo={to} onSignOut={leave} />{inside}</>;
+    if (inLibrary(path)) return page(<Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} />);
+    if (path === '/account') return page(<AccountPage key={account.accountId} name={account.name} onEnded={ended} />);
+    if (/^\/admin(\/|$)/.test(path)) return page(<Admin key={account.accountId} path={path} go={to} onEnded={ended} onDenied={denied} />);
+    return page(<Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} />);
 }
 
 /** Asks for the account's look where no story does. */
 function Look({ account }: { account: string }) { usePrefs(account); return null; }
-const Bar = ({ name, onGo, onSignOut }: { name: string; onGo: (path: string) => void; onSignOut: () => void }) => (
+const Bar = ({ me: { name, admin }, onGo, onSignOut }: { me: Me; onGo: (path: string) => void; onSignOut: () => void }) => (
     <header className="bar">
         <a className="home-link" href="/" onClick={e => { e.preventDefault(); onGo('/'); }}>Continuum</a>
         <a href="/library" onClick={e => { e.preventDefault(); onGo('/library'); }}>Library</a>
-        <span>{name}</span>
+        {admin && <a href="/admin" onClick={e => { e.preventDefault(); onGo('/admin'); }}>Administration</a>}
+        <a href="/account" aria-label={`${name}, your account`} onClick={e => { e.preventDefault(); onGo('/account'); }}>{name}</a>
         <button type="button" className="quiet" onClick={onSignOut}>Sign out</button>
     </header>
 );
@@ -89,7 +97,7 @@ function Story({ account, storyId, onGo, onSignOut, onEnded }: { account: Me; st
     const status = useSyncExternalStore(client.subscribe, () => client.get().status);
     useEffect(() => { if (status === 'signed-out') onEnded(); }, [status, onEnded]);
     return classic
-        ? <><Bar name={account.name} onGo={onGo} onSignOut={onSignOut} /><StoryPanel client={client} onBack={() => onGo('/')} /></>
+        ? <><Bar me={account} onGo={onGo} onSignOut={onSignOut} /><StoryPanel client={client} onBack={() => onGo('/')} /></>
         : <Workspace client={client} account={account.accountId} name={account.name} onGo={onGo} onSignOut={onSignOut} />;
 }
 

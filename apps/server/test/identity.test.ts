@@ -179,3 +179,60 @@ test('U13: what an account chose follows it to another session, merged by name; 
     assert.equal((await get(w, at, one)).json().rev, 3, 'what was refused changed nothing');
     await w.app.close();
 });
+
+const send = (w: World, method: 'PATCH' | 'PUT' | 'DELETE' | 'POST', url: string, s: Session, payload?: object) => w.app.inject({ method, url: `/api/v2${url}`, ...(payload ? { payload } : {}), headers: { cookie: s.cookie, 'x-cn2-csrf': s.csrf } });
+const PASS = 'a new long password';
+
+test('U14, INT-12: accounts are an administrator\'s; to anyone else every address says no, whatever they send, and tells nothing', async () => {
+    const w = await world(), alex = await signIn(w, 'Alex'), blair = await signIn(w, 'Blair');
+    assert.deepEqual([(await get(w, '/api/v2/me', alex)).json().admin, (await get(w, '/api/v2/me', blair)).json().admin], [true, false]);
+    for (const [m, url, body] of ([['GET', '/admin/accounts'], ['GET', '/admin/server'], ['GET', '/admin/models'], ['GET', '/admin/models/calls'], ['GET', '/admin/backups'], ['POST', '/admin/accounts', { name: 'Kit', password: PASS }], ['POST', '/admin/accounts', { bad: 1 }], ['PATCH', `/admin/accounts/${alex.accountId}`, { closed: true }], ['PATCH', `/admin/accounts/${blair.accountId}`, { admin: true }], ['PATCH', '/admin/accounts/nonsense', {}]] as Array<['GET' | 'POST' | 'PATCH', string, object?]>)) {
+        const r = m === 'GET' ? await get(w, `/api/v2${url}`, blair) : await send(w, m, url, blair, body);
+        assert.equal(r.statusCode, 403, `${m} ${url}`); assert.deepEqual({ ...r.json<object>(), traceId: '' }, { code: 'forbidden', message: 'Only an administrator can do that.', traceId: '', retryable: false }, url);
+        if (m === 'GET') assert.equal((await get(w, `/api/v2${url}`)).statusCode, 401);
+    }
+    const list = (await get(w, '/api/v2/admin/accounts', alex)).json().accounts; assert.deepEqual(list.map((a: { name: string; admin: boolean; you: boolean }) => [a.name, a.admin, a.you]), [['Alex', true, true], ['Blair', false, false]]);
+    assert.ok(!/password|scrypt|title|csrf/i.test(JSON.stringify(list)));
+    const s = (await get(w, '/api/v2/admin/server', alex)).json(); assert.deepEqual([s.build, s.storage.ok, s.work], ['test', true, []]);
+    await w.app.close();
+});
+
+test('U14: made, given a new password, made an administrator, closed and opened again; what takes rights away ends the sessions at once', async () => {
+    const w = await world(), alex = await signIn(w, 'Alex'), at = (id: string) => `/admin/accounts/${id}`;
+    const made = await send(w, 'POST', '/admin/accounts', alex, { name: 'Kit', password: PASS }); assert.equal(made.statusCode, 201, made.body); const kit = made.json().id as string;
+    assert.equal((await send(w, 'POST', '/admin/accounts', alex, { name: 'kit', password: PASS })).statusCode, 422, 'the name is taken, whatever its capitals'); assert.equal((await send(w, 'POST', '/admin/accounts', alex, { name: 'Lou', password: 'short' })).statusCode, 400);
+    let k = await signIn(w, 'Kit', PASS);
+    assert.equal((await send(w, 'PATCH', at(kit), alex, { admin: true })).json().admin, true); assert.equal((await get(w, '/api/v2/admin/accounts', k)).statusCode, 200, 'from the next request on');
+    assert.equal((await send(w, 'PATCH', at(kit), alex, { admin: false })).statusCode, 200); assert.equal((await get(w, '/api/v2/admin/accounts', k)).statusCode, 403, 'and no longer');
+    assert.equal((await send(w, 'PATCH', at(kit), alex, { password: `${PASS} 2` })).statusCode, 200); assert.equal((await get(w, '/api/v2/me', k)).statusCode, 401); k = await signIn(w, 'Kit', `${PASS} 2`);
+    assert.equal((await send(w, 'PATCH', at(kit), alex, { closed: true })).json().closed, true); assert.equal((await get(w, '/api/v2/me', k)).statusCode, 401); assert.equal((await post(w, '/api/v2/sessions', k, { name: 'Kit', password: `${PASS} 2` })).statusCode, 401);
+    assert.equal((await send(w, 'PATCH', at(kit), alex, { closed: false })).json().closed, false); assert.equal((await get(w, '/api/v2/me', k)).statusCode, 401, 'opening it again brings no old session back'); await signIn(w, 'Kit', `${PASS} 2`);
+    // Someone always looks after the server: a closed administrator does not count.
+    assert.equal((await send(w, 'PATCH', at(alex.accountId), alex, { closed: true })).statusCode, 422); assert.equal((await send(w, 'PATCH', at(alex.accountId), alex, { admin: false })).statusCode, 422);
+    await send(w, 'PATCH', at(kit), alex, { admin: true, closed: true }); assert.equal((await send(w, 'PATCH', at(alex.accountId), alex, { admin: false })).statusCode, 422);
+    await send(w, 'PATCH', at(kit), alex, { closed: false }); assert.equal((await send(w, 'PATCH', at(alex.accountId), alex, { admin: false })).statusCode, 200); assert.equal((await get(w, '/api/v2/admin/accounts', alex)).statusCode, 403);
+    assert.equal((await send(w, 'PATCH', at(crypto.randomUUID()), await signIn(w, 'Kit', `${PASS} 2`), { admin: true })).statusCode, 404);
+    assert.ok(!w.logs.join('').includes(PASS), 'no password in the log');
+    await w.app.close();
+});
+
+test('one\'s own password: the old one is asked for, guesses are counted, this session goes on and the others end', async () => {
+    const w = await world(), here = await signIn(w, 'Blair'), there = await signIn(w, 'Blair'), put = (current: string, password = PASS) => send(w, 'PUT', '/me/password', here, { current, password });
+    assert.equal((await put('not it at all')).statusCode, 422); assert.equal((await put('Blair long password', 'short')).statusCode, 400); assert.equal((await get(w, '/api/v2/me', there)).statusCode, 200);
+    assert.equal((await put('Blair long password')).statusCode, 200); assert.equal((await get(w, '/api/v2/me', here)).statusCode, 200); assert.equal((await get(w, '/api/v2/me', there)).statusCode, 401);
+    const other = await signIn(w, 'Blair', PASS); assert.equal((await send(w, 'DELETE', '/sessions/others', here)).statusCode, 200); assert.deepEqual([(await get(w, '/api/v2/me', here)).statusCode, (await get(w, '/api/v2/me', other)).statusCode], [200, 401]);
+    for (let i = 0; i < SignInLimiter.LIMIT; i++) await put('nope'); assert.equal((await put(PASS)).statusCode, 429);
+    await w.app.close();
+});
+
+test('Early-T21: an open story page hears nothing more once its session has ended', async () => {
+    const w = await world(), alex = await signIn(w, 'Alex'), id = (await post(w, '/api/v2/stories', alex, { title: 'Quiet' })).json().id as string;
+    const base = await w.app.listen({ port: 0, host: '127.0.0.1' }), r = await fetch(`${base}/api/v2/stories/${id}/events`, { headers: { cookie: alex.cookie } }), read = r.body!.getReader();
+    assert.match(new TextDecoder().decode((await read.read()).value), /retry/);
+    const head = (await get(w, `/api/v2/stories/${id}/view`, alex)).json().head as string;
+    const second = await signIn(w, 'Alex'); assert.equal((await send(w, 'DELETE', '/sessions/current', alex)).statusCode, 204);
+    assert.equal((await post(w, `/api/v2/stories/${id}/turns`, second, { commandId: crypto.randomUUID(), expectedHead: head, text: 'SECRET-turn' })).statusCode, 202);
+    let heard = ''; for (;;) { const x = await read.read(); if (x.done) break; heard += new TextDecoder().decode(x.value); }
+    assert.ok(!heard.includes('data:'), heard);
+    await w.app.close();
+});

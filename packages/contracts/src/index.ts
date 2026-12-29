@@ -46,7 +46,8 @@ export type Health = z.infer<typeof Health>;
 export const AccountName = z.string().trim().min(2).max(40).regex(/^[\p{L}\p{N} ._-]+$/u, 'letters, numbers, spaces, dots, dashes and underscores');
 export const SignIn = z.object({ name: AccountName, password: z.string().min(1).max(200) });
 export type SignIn = z.infer<typeof SignIn>;
-export const Me = z.object({ accountId: Id, name: z.string(), csrf: z.string() });
+/** `admin`: what to offer. Every request is asked again whether they are. */
+export const Me = z.object({ accountId: Id, name: z.string(), csrf: z.string(), admin: z.boolean() });
 export type Me = z.infer<typeof Me>;
 
 // Stories. Only members see a story; to anyone else it does not exist (404, never 403).
@@ -455,6 +456,20 @@ export type CorrectionPreview = z.infer<typeof CorrectionPreview>;
 /** Where a thing can be said to be, and whose. `can`: the rest of it can be put right; `remove`: it can be taken out of the story. */
 export const CorrectionChoices = z.object({ head: Head, where: z.array(Step), owners: z.array(Named), can: z.boolean(), remove: z.boolean() });
 export type CorrectionChoices = z.infer<typeof CorrectionChoices>;
+// ---- Accounts and the server, for administrators (P10.4-1) --------------------------------------------------------
+export const NewPassword = z.string().min(10).max(200);
+export const AddAccount = z.strictObject({ name: AccountName, password: NewPassword });
+export const ChangeAccount = z.strictObject({ admin: z.boolean().optional(), closed: z.boolean().optional(), password: NewPassword.optional() }).refine(x => Object.keys(x).length > 0);
+export const ChangePassword = z.strictObject({ current: z.string().min(1).max(200), password: NewPassword });
+/** `stories`: how many they own; which ones is theirs to know. */
+export const AccountView = z.object({ id: Id, name: z.string(), admin: z.boolean(), closed: z.boolean(), createdAt: z.string(), lastSignIn: z.string().nullable(), stories: z.number().int(), you: z.boolean() });
+export type AccountView = z.infer<typeof AccountView>;
+export const AccountList = z.object({ accounts: z.array(AccountView) });
+export type AccountList = z.infer<typeof AccountList>;
+/** `work`: background work by kind and state, with when the newest of them last changed. `free`: bytes left on the disk, null when it cannot be told. */
+export const ServerState = z.object({ build: z.string(), storage: z.object({ ok: z.boolean(), detail: z.string() }), bytes: z.number().nullable(), free: z.number().nullable(), work: z.array(z.object({ kind: z.string(), state: z.string(), count: z.number().int(), at: z.string() })) });
+export type ServerState = z.infer<typeof ServerState>;
+
 /** How narration, speech or actions look; what is missing follows the theme. `size`: percent of the text size. */
 export const VoiceStyle = z.strictObject({ font: z.enum(['book', 'plain', 'clear', 'typed', 'device']).optional(), size: z.number().int().min(50).max(200).optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), italic: z.boolean().optional(), bold: z.boolean().optional() });
 export type VoiceStyle = z.infer<typeof VoiceStyle>;
@@ -524,6 +539,7 @@ export const ModelConnection = z.strictObject({
     extra: z.record(z.string().max(80), Setting).default({}),
     enabled: z.boolean().default(true),
 });
+export type ModelConnection = z.infer<typeof ModelConnection>;
 export const SaveConnection = z.strictObject({ connection: ModelConnection, key: z.string().max(4000).optional() });
 export const ModelPurpose = z.string().regex(/^(\*|[a-z][a-z-]{0,39})$/);
 export const AssignModels = z.strictObject({ assignments: z.array(z.strictObject({ purpose: ModelPurpose, connectionId: z.string().max(40), model: z.string().trim().min(1).max(200).nullable().default(null) })).max(60) });
@@ -537,6 +553,12 @@ export const SpendingLimit = z.strictObject({
 });
 export const SetLimits = z.strictObject({ limits: z.array(SpendingLimit).max(100) });
 export const PauseModels = z.strictObject({ paused: z.enum(['off', 'background', 'all']) });
+const Spent = z.object({ calls: z.number(), costMicros: z.number(), unknownCost: z.number(), reservedMicros: z.number() });
+/** What an administrator sees of it all: whether there is a key, never the key. */
+export const ModelSettingsView = z.object({
+    connections: z.array(ModelConnection.extend({ hasKey: z.boolean() }).strip()), assignments: AssignModels.shape.assignments, limits: SetLimits.shape.limits, paused: PauseModels.shape.paused, today: z.object({ all: Spent, background: Spent }),
+});
+export type ModelSettingsView = z.infer<typeof ModelSettingsView>;
 
 // ---- A story's AI (P08.3) ---------------------------------------------------------------------------------------
 

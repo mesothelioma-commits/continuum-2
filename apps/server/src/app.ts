@@ -44,6 +44,8 @@ export type AppDeps = Readonly<{
     heartbeatSeconds?: number;
     /** Checked copies of the whole database (main.ts: files beside it). */
     backups?: Backups;
+    /** The database's size and what is left on its disk. */
+    disk?: () => { bytes: number | null; free: number | null };
     /** Called after a turn commits (wakes the worker). */
     onCommitted?: () => void;
 }>;
@@ -149,12 +151,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const token = newToken(), csrf = newToken();
         p.sessions.create({ tokenHash: tokenHash(token), accountId: account.id, csrf, authEpoch: account.authEpoch, createdAt: now.toISOString(), expiresAt: new Date(now.getTime() + sessionMs).toISOString() });
         req.signed = { account: { id: account.id, name: account.name }, csrf, tokenHash: tokenHash(token), authEpoch: account.authEpoch };
-        const me: Me = { accountId: account.id, name: account.name, csrf };
+        const me: Me = { accountId: account.id, name: account.name, csrf, admin: p.admins.isAdmin(account.id) };
         return reply.code(201).header('set-cookie', sessionCookie(token, sessionMs / 1000, secureCookies)).send(me);
     });
     app.get('/api/v2/me', async (req, reply) => {
         if (!req.signed) return fail(reply, 'unauthenticated', 'Sign in to continue.');
-        const me: Me = { accountId: req.signed.account.id, name: req.signed.account.name, csrf: req.signed.csrf };
+        const me: Me = { accountId: req.signed.account.id, name: req.signed.account.name, csrf: req.signed.csrf, admin: p.admins.isAdmin(req.signed.account.id) };
         return me;
     });
     app.delete('/api/v2/sessions/current', async (req, reply) => {
@@ -386,12 +388,14 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         reply.hijack();
         const res = reply.raw;
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no', 'x-trace-id': String(req.id) });
-        const send = (e: StoredEvent) => res.write(`id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify(e.data)}\n\n`);
+        // Asked again before anything is sent: whoever signed out, was closed or left the story hears nothing more.
+        const token = req.signed!.tokenHash, still = () => { if (resolveSession(p, token) && p.stories.role(storyId, ctx.accountId)) return true; res.end(); return false; };
+        const send = (e: StoredEvent) => still() && res.write(`id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify(e.data)}\n\n`);
         res.write('retry: 1000\n\n');
         // Replay and subscribe in one synchronous step, so no event falls between them.
         for (const e of p.turns.eventsAfter(storyId, after, 10_000)) send(e);
         const leave = hub.listen(storyId, send);
-        const beat = setInterval(() => res.write(': keep-alive\n\n'), (deps.heartbeatSeconds ?? 15) * 1000);
+        const beat = setInterval(() => still() && res.write(': keep-alive\n\n'), (deps.heartbeatSeconds ?? 15) * 1000);
         req.raw.on('close', () => { clearInterval(beat); leave(); });
     });
 
@@ -528,7 +532,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     fileRoutes(app, { ports: p, backups: deps.backups ?? null, contextFor, fail });
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
-    accountRoutes(app, { ports: p, contextFor, fail });
+    accountRoutes(app, { ports: p, contextFor, fail, limiter, session: req => req.signed!.tokenHash, server: async () => ({ build: deps.build, storage: { detail: '', ...await deps.storage.check() }, ...(deps.disk?.() ?? { bytes: null, free: null }) }) });
     libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });
     storyAiRoutes(app, {
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,

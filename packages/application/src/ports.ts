@@ -19,7 +19,14 @@ export interface Accounts {
     create(a: AccountRecord): void;
     byName(name: string): AccountRecord | null;
     byId(id: string): AccountRecord | null;
+    list(): AccountListed[];
+    /**
+     * One step. A new password, a closed account or `renew` ends every session of it but `keep`. 'last-admin': it would
+     * leave no open account that is an administrator, and nothing was changed.
+     */
+    change(id: string, x: Readonly<{ admin?: boolean; disabled?: boolean; passwordHash?: string; renew?: true }>, keep?: string): 'ok' | 'missing' | 'last-admin';
 }
+export type AccountListed = Omit<AccountRecord, 'passwordHash' | 'authEpoch'> & Readonly<{ admin: boolean; stories: number; /** Of the sessions there still are. */ lastSignIn: string | null }>;
 export interface Sessions {
     create(s: SessionRecord): void;
     get(tokenHash: string): SessionRecord | null;
@@ -241,6 +248,8 @@ export interface Jobs {
     /** Running jobs whose lease expired: idempotent kinds go back to queued; others become unknown and wait for a decision. */
     expire(now: Date, idempotentKinds: readonly string[]): { requeued: number; unknown: number };
     get(workKey: string): JobRecord | null;
+    /** How many there are of each kind and state but finished and cancelled ones, and when the newest last changed. */
+    standing(): Array<{ kind: string; state: string; count: number; at: string }>;
     /** Jobs of these kinds whose outcome is unknown. */
     unknown(kinds: readonly string[]): JobRecord[];
     /** Is there one queued or running about this line? */
