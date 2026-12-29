@@ -10,7 +10,7 @@ const port = process.argv[2] ?? '5290';
 const dataDir = mkdtempSync(join(tmpdir(), 'cn2-e2e-'));
 const env = { PATH: process.env.PATH ?? process.env.Path, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, TMP: process.env.TMP, CN2_DATA_DIR: dataDir };
 // What is chosen in the app follows the account, so a test that chooses has an account of its own.
-for (const name of ['Alex', 'Blair', 'Casey', 'Dale', 'Emery', 'Frankie', 'Gray', 'Harper', 'Indigo', 'Jules', 'Kai', 'Lane', 'Marlo', 'Noel', 'Oakley', 'Pax']) {
+for (const name of ['Alex', 'Blair', 'Casey', 'Dale', 'Emery', 'Frankie', 'Gray', 'Harper', 'Indigo', 'Jules', 'Kai', 'Lane', 'Marlo', 'Noel', 'Oakley', 'Pax', 'Quinn', 'Reese', 'Sage', 'Tatum']) {
     const r = spawnSync(process.execPath, [join(ROOT, 'apps/server/src/admin.ts'), 'create-account', name], { env, input: `${name} long password\n`, encoding: 'utf8' });
     if (r.status !== 0) { console.error(r.stdout, r.stderr); process.exit(1); }
 }

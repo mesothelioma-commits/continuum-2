@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { AccountList, AccountView, ModelSettingsView, ServerState, type ModelConnection, PreferencesView, type PreferencesPatch, CorrectionChoices, CorrectionPreview, ReviewPreview, type Correction, AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { StoryWorldView, MergeView, Capabilities, AccountList, AccountView, ModelSettingsView, ServerState, type ModelConnection, PreferencesView, type PreferencesPatch, CorrectionChoices, CorrectionPreview, ReviewPreview, type Correction, AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -32,6 +32,7 @@ export async function call<T>(method: string, path: string, schema: z.ZodType<T>
 }
 
 export const me = () => call('GET', '/me', Me);
+export const capabilities = () => call('GET', '/capabilities', Capabilities);
 export const signIn = async (input: SignIn) => { const m = await call('POST', '/sessions', Me, input); setCsrf(m.csrf); return m; };
 export const signOut = () => call('DELETE', '/sessions/current', null);
 export const listStories = () => call('GET', '/stories', StoryList);
@@ -41,6 +42,14 @@ export const createStory = (x: Partial<CreateStory> & { title: string }, key: st
 export const changeStory = (id: string, x: ChangeStory) => call('PATCH', `/stories/${id}`, StorySummary, x);
 export const deleteStory = (id: string, title: string) => call('DELETE', `/stories/${id}`, null, { title });
 export const listWorlds = () => call('GET', '/worlds', z.object({ worlds: z.array(z.object({ id: z.string(), name: z.string() })) }));
+export const makeWorld = (name: string) => call('POST', '/worlds', z.object({ id: z.string(), name: z.string() }), { name });
+export const pauseWorld = (id: string, paused: boolean) => call('POST', `/worlds/${id}/pause`, null, { paused });
+/** How a story stands to the world it shares; what a change of that would do; and the changes. */
+export const storyWorld = (storyId: string) => call('GET', `/stories/${storyId}/world`, StoryWorldView);
+export const joinWorld = (storyId: string, x: { worldId: string; mode: 'shared' | 'readonly' | 'alternate'; writer: string | null; from?: 'now' | 'start' }) => call('PUT', `/stories/${storyId}/world`, null, x);
+export const leaveWorld = (storyId: string, takeBack: boolean) => call('POST', `/stories/${storyId}/world/leave`, null, { takeBack });
+export const previewMerge = (storyId: string) => call('GET', `/stories/${storyId}/world/merge`, MergeView);
+export const mergeWorld = (storyId: string, x: { expectedHead: string; revision: number; settle: Record<string, 'mine' | 'theirs'> }) => call('POST', `/stories/${storyId}/world/merge`, null, x);
 export const checkStoryFile = (file: File) => call('POST', '/stories/import/check', FileCheck, file);
 /** Where the browser downloads a story's file from. */
 export const exportPath = (storyId: string) => `/api/v2/stories/${storyId}/export`;

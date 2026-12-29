@@ -71,7 +71,7 @@ export function shotFor(b: Bundle, known: ReadonlySet<string>): Shot {
 }
 
 type Kept = { now: unknown; before: unknown; shown: boolean };
-export type PackState = { bundle: Bundle | null; before: boolean; off: string | null; shown: boolean };
+export type PackState = { bundle: Bundle | null; before: boolean; off: string | null; shown: boolean; /** One is kept, and a safe start leaves it out. */ left?: boolean };
 export function packStore(account: string, story: string) {
     const key = `cn2.10:look:${JSON.stringify([account, story])}`, trying = `${key}:drawing`, stopped = `${key}:off`;
     const kept = (): Kept => { try { const k = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<Kept> | null; return { now: k?.now ?? null, before: k?.before ?? null, shown: k?.shown === true }; } catch { return { now: null, before: null, shown: false }; } };
@@ -79,10 +79,10 @@ export function packStore(account: string, story: string) {
     const visit = (k: string, v: string | null) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { /* this visit only */ } };
     const visited = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
     const store = {
-        /** What there is to draw. Nothing of a look is read in a safe start. */
+        /** What there is to draw. In a safe start nothing of a look is, only that there is one. */
         read(safe: boolean): PackState {
-            if (safe) return { bundle: null, before: false, off: null, shown: false };
             const k = kept();
+            if (safe) return { bundle: null, before: k.before !== null, off: null, shown: false, left: k.now !== null };
             if (k.now === null) return { bundle: null, before: false, off: null, shown: false };
             // Still marked as being drawn: the page went down with it.
             if (visited(trying)) { visit(trying, null); visit(stopped, 'The page stopped while it was being drawn.'); }

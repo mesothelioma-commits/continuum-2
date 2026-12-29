@@ -6,6 +6,7 @@ import type { PreferencesPatch } from '@cn2/contracts';
 import { readPreferences, savePreferences } from '../protocol/api.ts';
 import { KEYS_STD, readKeys, type Keys } from './keys.ts';
 import { PLACES, type PanelId } from './places.ts';
+import { SAFE } from './safe.ts';
 import { VOICES_STD, readVoices, varsOf, type Voices } from './voices.ts';
 
 export const THEMES = ['Graphite', 'AMOLED', 'Light', 'Contrast', 'WarmPaper', 'Monochrome'] as const;
@@ -13,11 +14,16 @@ export const THEME_NAMES: Record<Prefs['theme'], string> = { system: 'Follow the
 /** The status strip's movable parts, in the player's order. */
 export const STRIP = ['time', 'place', 'people'] as const;
 export type StripPart = (typeof STRIP)[number];
-export type Prefs = Readonly<{ /** What Enter does where one writes; `auto`: it sends, but not on a touch screen. */ enter: 'auto' | 'send' | 'line'; keys: Keys; voices: Voices; /** The asterisks round an action are shown. */ marks: boolean; theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone and world: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean; /** News that touches their plans. */ world: boolean }> }>;
-export const DEFAULTS: Prefs = { enter: 'auto', keys: KEYS_STD, voices: VOICES_STD, marks: false, theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
+/** What Home is made of, in the standard order. */
+export const HOME = ['resume', 'stories', 'new', 'restore', 'trash', 'backups'] as const;
+export type HomePart = (typeof HOME)[number];
+export type HomePrefs = Readonly<{ order: readonly HomePart[]; hidden: readonly HomePart[]; /** Opening the app opens the story played last. */ last: boolean }>;
+export const HOME_STD: HomePrefs = { order: HOME, hidden: [], last: false };
+export type Prefs = Readonly<{ home: HomePrefs; /** What Enter does where one writes; `auto`: it sends, but not on a touch screen. */ enter: 'auto' | 'send' | 'line'; keys: Keys; voices: Voices; /** The asterisks round an action are shown. */ marks: boolean; theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone and world: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean; /** News that touches their plans. */ world: boolean }> }>;
+export const DEFAULTS: Prefs = { home: HOME_STD, enter: 'auto', keys: KEYS_STD, voices: VOICES_STD, marks: false, theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
 export const SIZES = [0, 16, 18, 20, 22, 26, 32];
 /** These follow the account; the rest (text size, what Enter does, where Send is, the bars) is this device's. */
-const FOLLOWS = ['theme', 'leading', 'strip', 'pins', 'news', 'keys', 'voices', 'marks'] as const satisfies ReadonlyArray<keyof Prefs>;
+const FOLLOWS = ['theme', 'leading', 'strip', 'pins', 'news', 'keys', 'voices', 'marks', 'home'] as const satisfies ReadonlyArray<keyof Prefs>;
 type Follows = Partial<Pick<Prefs, (typeof FOLLOWS)[number]>>;
 const keyOf = (account: string) => `cn2.10:prefs:${account}`, unsentOf = (account: string) => `cn2.10:prefs-unsent:${account}`;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -27,13 +33,18 @@ export const patchOf = (x: Follows): PreferencesPatch => Object.fromEntries(Obje
 
 const kept = (key: string): Record<string, unknown> => { try { const x: unknown = JSON.parse(localStorage.getItem(key) ?? '{}'); return typeof x === 'object' && x && !Array.isArray(x) ? x as Record<string, unknown> : {}; } catch { return {}; } };
 const keep = (key: string, x: object | null) => { try { if (x) localStorage.setItem(key, JSON.stringify(x)); else localStorage.removeItem(key); } catch { /* it still applies until the page is closed */ } };
-export const readPrefs = (account: string): Prefs => checked(kept(keyOf(account)));
+export const readPrefs = (account: string): Prefs => (SAFE ? DEFAULTS : checked(kept(keyOf(account))));
+/** Parts not known here are left out; those it does not name come last, as they would for an older choice. */
+function readHome(raw: unknown): HomePrefs {
+    const x = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>, those = (v: unknown) => (Array.isArray(v) ? [...new Set(v)].filter((k): k is HomePart => (HOME as readonly unknown[]).includes(k)) : []), order = those(x['order']);
+    return { order: [...order, ...HOME.filter(k => !order.includes(k))], hidden: those(x['hidden']), last: x['last'] === true };
+}
 /** Every choice checked again when read: anything odd is the standard, and the rest stays. */
 export function checked(raw: Partial<Record<keyof Prefs, unknown>>): Prefs {
     const news = (typeof raw.news === 'object' && raw.news ? raw.news : {}) as Record<string, unknown>;
     const flag = (k: 'hideNav' | 'left' | 'mini') => raw[k] === true;
     return {
-        enter: raw.enter === 'send' || raw.enter === 'line' ? raw.enter : 'auto', keys: readKeys(raw.keys), voices: readVoices(raw.voices), marks: raw.marks === true,
+        enter: raw.enter === 'send' || raw.enter === 'line' ? raw.enter : 'auto', keys: readKeys(raw.keys), voices: readVoices(raw.voices), marks: raw.marks === true, home: readHome(raw.home),
         theme: (THEMES as readonly unknown[]).includes(raw.theme) ? raw.theme as Prefs['theme'] : 'system',
         size: SIZES.includes(raw.size as number) ? raw.size as number : 0,
         leading: typeof raw.leading === 'number' && raw.leading >= 1.3 && raw.leading <= 2 ? raw.leading : DEFAULTS.leading,
@@ -58,7 +69,9 @@ export function applyPrefs(p: Prefs): void {
 export const joined = (here: Prefs, chosen: Record<string, unknown>, unsent: Record<string, unknown>): Prefs => checked({ ...here, ...Object.fromEntries(FOLLOWS.map(k => [k, DEFAULTS[k]])), ...part(chosen as Partial<Prefs>), ...part(unsent as Partial<Prefs>) });
 export function usePrefs(account: string) {
     const [prefs, set] = useState(() => { const p = readPrefs(account); applyPrefs(p); return p; }), now = useRef(prefs), on = useRef(true), sending = useRef(false), moves = useRef(0);
-    const put = useCallback((next: Prefs) => { now.current = next; applyPrefs(next); keep(keyOf(account), next); set(next); }, [account]);
+    const put = useCallback((next: Prefs) => { const was = now.current; now.current = next; applyPrefs(next); set(next);
+        // In a safe start only what is changed there is kept: the rest is as it was before it.
+        keep(keyOf(account), SAFE ? { ...kept(keyOf(account)), ...Object.fromEntries(Object.entries(next).filter(([k, v]) => !same(v, was[k as keyof Prefs]))) } : next); }, [account]);
     const send = useCallback(async () => {
         if (sending.current) return;
         sending.current = true;
@@ -73,6 +86,7 @@ export function usePrefs(account: string) {
         } catch { /* it stays kept, and goes with the next change or visit */ } finally { sending.current = false; }
     }, [account]);
     const read = useCallback(async () => {
+        if (SAFE) return;
         try {
             let got, at;
             // An answer from before a choice made meanwhile is out of date.

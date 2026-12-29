@@ -14,6 +14,8 @@ export type GatewayDeps = Readonly<{
     store: ModelStore;
     secrets: Pick<Secrets, 'get'>;
     newId: () => string;
+    /** Stories no call may be made for (a practice story). */
+    closed?: (storyId: string) => boolean;
     now?: () => Date;
     fetch?: typeof fetch;
     random?: () => number;
@@ -99,7 +101,7 @@ export function gateway(d: GatewayDeps): Models {
                 finish: error.kind === 'cancelled' ? 'cancelled' : 'error', native: null, providerId: null, usage: { input: 0, output: 0, cached: null, measured: false }, costMicros: 0, error,
             },
         });
-        if (!chosen || !c) return refuse(callError('none-configured'));
+        if (!chosen || !c || (req.storyId && d.closed?.(req.storyId))) return refuse(callError('none-configured'));
         const paused = d.store.paused();
         if (paused === 'all' || (paused === 'background' && req.lane === 'background')) return refuse(callError('paused', { retryable: true }));
         if (signal.aborted) return refuse(callError('cancelled'));

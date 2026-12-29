@@ -9,13 +9,13 @@ import { ThingFix, Undo } from './Correct.tsx';
 import { Trail, whenOf } from './Source.tsx';
 import { Guard, Picture } from './Picture.tsx';
 import { packStore, shotFor } from './packs.ts';
+import { SAFE } from '../shell/safe.ts';
 
 const HOW = { carried: 'held by', worn: 'worn by', in: 'in', on: 'on', place: 'in' } as const;
-const isSafe = () => new URLSearchParams(location.search).has('safe');
 
 export function Things({ s, client, account, inspect }: { s: StoryState; client: StoryClient; account: string; inspect: (id: string) => void }) {
     const story = s.story!.id, store = useMemo(() => packStore(account, story), [account, story]);
-    const [look, setLook] = useState(() => store.read(isSafe())), again = () => setLook(store.read(isSafe()));
+    const [look, setLook] = useState(() => store.read(SAFE)), again = () => setLook(store.read(SAFE));
     const items = s.world.entities.filter(e => e.kind === 'item'), you = s.scene!.you;
     const names = new Map(items.map(i => [i.id, i.name])), every = new Map([...s.world.entities, ...s.world.places].map(e => [e.id, e.name]));
     const has = (i: typeof items[number]) => (i.holder === you.id ? 'with you' : i.holder && every.has(i.holder) ? `${names.has(i.holder) || s.world.places.some(p => p.id === i.holder) ? 'in' : 'with'} ${every.get(i.holder)}` : '');
@@ -31,6 +31,9 @@ export function Things({ s, client, account, inspect }: { s: StoryState; client:
                 {look.before && <button type="button" onClick={() => { store.back(); again(); }}>Use the version before</button>}
                 <button type="button" onClick={() => { store.remove(); again(); }}>Remove it</button>
             </div>}
+            {SAFE && look.left && <div className="spare" role="status"><p>This story has a picture view. A safe start leaves it out.</p>
+                {look.before && <button type="button" onClick={() => { store.back(); again(); }}>Use the version before</button>}
+                <button type="button" onClick={() => { store.remove(); again(); }}>Remove it</button></div>}
             {look.bundle && <div className="row" role="group" aria-label="How to show them">{([['List', false], ['Picture', true]] as const).map(([n, on]) => <button key={n} type="button" aria-pressed={look.shown === on} onClick={() => { store.show(on); again(); }}>{n}</button>)}</div>}
             {picture && <Guard key={look.bundle!.pack.version} failed={() => { store.stop('It stopped working.'); again(); }}><Picture shot={shotFor(look.bundle!, new Set(names.keys()))} names={names} choose={inspect} /></Guard>}
             {items.length ? <ul>{items.map(i => <li key={i.id}><button type="button" className="thing" data-thing={i.id} onClick={() => inspect(i.id)}><strong>{i.name}</strong><span className="muted"> {has(i)}</span></button></li>)}</ul>

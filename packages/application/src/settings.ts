@@ -14,17 +14,19 @@ function clean(x: unknown): Partial<AiSettings> {
     for (const k of AI_KEYS) { const r = PresetValues.shape[k].safeParse((x as Record<string, unknown> | null | undefined)?.[k]); if (r.success && r.data !== undefined) out[k] = r.data; }
     return out as Partial<AiSettings>;
 }
+/** What needs a model stays off in a practice story, whatever it says itself. */
+const NOTHING = { track: false, review: false, edit: false, background: false } as const;
 export type Settled = Readonly<{ settings: AiSettings; inherited: AiSettings; own: Partial<AiSettings>; preset: NonNullable<StorySettings['preset']> | null }>;
 export function settingsOf(p: Ports, storyId: string): Settled {
     const kept = p.direction.settings(storyId), given = kept?.preset;
     const preset = given && typeof given.id === 'string' && typeof given.title === 'string' && Number.isInteger(given.version) ? { id: given.id, version: given.version, title: given.title.slice(0, 120), values: clean(given.values) } : null;
     const inherited = { ...AI_DEFAULTS, ...preset?.values }, own = clean(kept);
-    return { settings: { ...inherited, ...own }, inherited, own, preset };
+    return { settings: { ...inherited, ...own, ...(kept?.practice ? NOTHING : {}) }, inherited, own, preset };
 }
 /** Kept is only what differs from what would hold anyway. */
 function keep(p: Ports, storyId: string, wanted: AiSettings, preset: Settled['preset']): void {
     const inherited = { ...AI_DEFAULTS, ...preset?.values }, own = Object.fromEntries(AI_KEYS.filter(k => !same(wanted[k], inherited[k])).map(k => [k, wanted[k]])) as Partial<AiSettings>;
-    p.direction.saveSettings(storyId, { ...own, ...(preset ? { preset } : {}) });
+    p.direction.saveSettings(storyId, { ...own, ...(preset ? { preset } : {}), ...(p.direction.settings(storyId)?.practice ? { practice: true } : {}) });
 }
 
 export type AiResult = { kind: 'not-found' | 'forbidden' } | { kind: 'refused'; reason: string } | { kind: 'ok'; settings: AiSettings };

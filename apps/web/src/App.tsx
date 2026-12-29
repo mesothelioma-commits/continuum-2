@@ -10,6 +10,8 @@ import { Library } from './Library.tsx';
 import { Account as AccountPage } from './Account.tsx';
 import { Admin } from './Admin.tsx';
 import { StoryPanel } from './StoryPanel.tsx';
+import { SafeBar } from './shell/Fallback.tsx';
+import { within } from './shell/safe.ts';
 import { DEFAULTS, applyPrefs, readPrefs, usePrefs } from './shell/prefs.ts';
 
 const ID = '([0-9a-f-]{36})', storyIn = (path: string) => new RegExp(`^/stories/${ID}$`).exec(path)?.[1] ?? null;
@@ -57,7 +59,7 @@ export function App() {
         return () => clearInterval(t);
     }, [account, check]);
 
-    const to = useCallback((url: string) => { history.pushState(null, '', url); setPath(location.pathname); scrollTo(0, 0); }, []);
+    const to = useCallback((url: string) => { history.pushState(null, '', within(url)); setPath(location.pathname); scrollTo(0, 0); }, []);
     const go = useCallback((id: string | null) => to(id ? `/stories/${id}` : '/'), [to]);
     const leave = useCallback(() => {
         setWhy(null); setAccount(null); go(null); // first off the page, then off the server
@@ -71,11 +73,11 @@ export function App() {
     if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
     if (!signedIn) return <SignIn why={why} onIn={m => { setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onGo={to} onSignOut={leave} onEnded={ended} />;
-    const page = (inside: ReactNode) => <><Look key={account.accountId} account={account.accountId} /><Bar me={account} onGo={to} onSignOut={leave} />{inside}</>;
+    const page = (inside: ReactNode, look = true) => <>{look && <Look key={account.accountId} account={account.accountId} />}<Bar me={account} onGo={to} onSignOut={leave} /><SafeBar />{inside}</>;
     if (inLibrary(path)) return page(<Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} />);
     if (path === '/account') return page(<AccountPage key={account.accountId} name={account.name} onEnded={ended} />);
     if (/^\/admin(\/|$)/.test(path)) return page(<Admin key={account.accountId} path={path} go={to} onEnded={ended} onDenied={denied} />);
-    return page(<Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} />);
+    return page(<Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} />, false);
 }
 
 /** Asks for the account's look where no story does. */
@@ -124,6 +126,7 @@ function SignIn({ onIn, why }: { onIn: (m: Me) => void; why: string | null }) {
                 {error && <p className="alert" role="alert">{error}</p>}
                 <button type="submit" className="primary" disabled={busy}>Sign in</button>
             </form>
+            <SafeBar />
         </main>
     );
 }

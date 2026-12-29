@@ -275,6 +275,7 @@ export function setWorld(ctx: Context, p: Ports, storyId: string, x: JoinInput):
     const role = p.stories.role(storyId, ctx.accountId);
     if (!role) return { kind: 'not-found' };
     if (role !== 'owner') return no(NOT_YOURS);
+    if (p.direction.settings(storyId)?.practice) return no('This is a practice story: nothing of it goes into another.');
     const w = ownWorld(ctx, p, x.worldId);
     if (!w) return { kind: 'not-found' };
     const b = p.history.currentBranch(storyId), was = p.worlds.member(b.id);

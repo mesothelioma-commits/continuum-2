@@ -140,6 +140,20 @@ test('Early-T29: a look that cannot be used or stops working is off, the draft a
     await expect(box(page)).toHaveValue('A draft that stays.'); expect((await ask(page, 'GET', `${k.at}/view`)).head).toBe(head);
 });
 
+test('INT-13: a safe start from the page itself: the standard look, the same branch and draft, the picture’s version taken back, no reply asked for and nothing written; ended, all is as it was', async ({ page }) => {
+    const k = await kitchen(page, 'Safe start', [], 'Tatum'); await put(page, k, { name: 'before' }); await put(page, k, { version: '2.0.0', api: '9.0' });
+    await page.getByRole('button', { name: 'Reading', exact: true }).click(); await page.getByRole('combobox', { name: 'Colours', exact: true }).selectOption('AMOLED'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'AMOLED');
+    await box(page).fill('A draft that stays.'); const was = await k.view(), sent: string[] = []; page.on('request', r => { if (r.method() !== 'GET') sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+    await page.getByRole('button', { name: /^Connection/ }).click(); await page.getByRole('button', { name: 'Safe start' }).click(); await expect(page.getByText('Safe start: the standard look')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme'); await expect(box(page)).toHaveValue('A draft that stays.'); if (!await page.locator('.things').count()) await openScene(page);
+    await expect(page.locator('.things')).toContainText('A safe start leaves it out.'); await expect(art(page)).toHaveCount(0); expect(await axe(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Use the version before' }).click(); await expect(page.getByRole('button', { name: 'Use the version before' })).toHaveCount(0);
+    // Home and back stay in it.
+    await page.getByRole('button', { name: 'Home', exact: true }).click(); await expect(page.getByText('Safe start: the standard look')).toBeVisible(); await page.getByRole('link', { name: 'Safe start', exact: true }).click(); await expect(box(page)).toHaveValue('A draft that stays.');
+    await page.getByRole('button', { name: 'End it' }).click(); await expect(page.locator('html')).toHaveAttribute('data-theme', 'AMOLED'); if (!await page.locator('.things').count()) await openScene(page); await expect(art(page)).toBeVisible();
+    const now = await k.view(); expect([now.head, now.branch.id, now.messages.length]).toEqual([was.head, was.branch.id, was.messages.length]); expect(sent).toEqual([]); await expect(box(page)).toHaveValue('A draft that stays.');
+});
+
 test('9.10B: no picture, high contrast, large text, keyboard only: the mug is given back, its line is found, and the list returns', async ({ page }) => {
     const k = await kitchen(page, 'Keyboard only', [], 'Jules'); await put(page, k, { art: 'missing' });
     await k.change('/commands', { ops: [k.op('item.give', { item: 'blue mug', to: 'Sam' })] });

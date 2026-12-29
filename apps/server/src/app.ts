@@ -8,7 +8,7 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { Correction, type CorrectionPreview, AnotherReply, SwitchBranch, UpdateBranch, ChangeStory, DeleteStory, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, LivedQuery, RoutesQuery, SaveNote, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, readHome, changeStory, deleteStory, CreateRefused, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readMap, readRoutes, readLived, saveNote, deleteNote, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, previewCorrection, readChoices, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, readHome, changeStory, deleteStory, CreateRefused, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readMap, readRoutes, readLived, saveNote, deleteNote, readThing, readThings, isPractice, practiceWriter, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, previewCorrection, readChoices, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -337,14 +337,14 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             }
         }
     };
-    const writer = () => (kindReady() ? deps.director!.writer : deps.providers?.[0]);
+    const writer = (storyId: string) => (isPractice(p, storyId) ? practiceWriter : kindReady() ? deps.director!.writer : deps.providers?.[0]);
     app.post<{ Params: { id: string } }>('/api/v2/stories/:id/turns', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
         const body = SendTurn.safeParse(req.body);
         if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
         if (!body.success) return fail(reply, 'malformed', 'A turn needs some text.');
-        const provider = writer();
+        const provider = writer(req.params.id);
         if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
         return takeTurn(req, reply, ctx, req.params.id, body.data, provider);
     });
@@ -355,7 +355,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const { id, occ } = req.params, body = AnotherReply.safeParse(req.body);
         if (!Id.safeParse(id).success || !Id.safeParse(occ).success) return fail(reply, 'not-found', NOT_FOUND);
         if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
-        const provider = writer();
+        const provider = writer(id);
         if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
         const r = anotherReply(ctx, p, id, occ, body.data, publish);
         switch (r.kind) {

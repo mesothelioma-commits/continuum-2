@@ -27,7 +27,7 @@ export type AiSettings = Readonly<{
     style: string;
 }>;
 /** What is kept of them: what the story says itself, and the preset under that with its values as they were when it was chosen. */
-export type StorySettings = Partial<AiSettings> & Readonly<{ preset?: Readonly<{ id: string; version: number; title: string; values: Partial<AiSettings> }> }>;
+export type StorySettings = Partial<AiSettings> & Readonly<{ /** No AI for this one, ever (practice.ts). */ practice?: true; preset?: Readonly<{ id: string; version: number; title: string; values: Partial<AiSettings> }> }>;
 export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true, edit: true, background: true, words: [150, 400] as const, maxAdvanceMinutes: 1440, style: '' });
 
 /** A note background work left for the narrator: a chapter's summary, a possible hook. */

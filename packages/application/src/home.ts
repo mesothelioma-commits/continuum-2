@@ -11,16 +11,22 @@ import { openReviews } from './reviews.ts';
 import { memberView } from '@cn2/modules';
 
 export const listed = (s: ListedStory): StorySummary => ({ id: s.id, title: s.title, role: s.role, createdAt: s.createdAt, playedAt: s.playedAt, pinned: s.pinned, archived: s.archivedAt !== null, branch: s.branch, branches: s.branches });
-const inTrash = (p: Ports, s: ListedStory): TrashedStory => ({ id: s.id, title: s.title, trashedAt: s.trashedAt!, ...p.stories.size(s.id), world: worldOf(p, s.id) });
+/** How long the trash keeps a story, as its owner chose; null: until they delete it. */
+function keptFor(p: Ports, accountId: string): { days: number; since: string } | null {
+    const x = p.preferences.get(accountId)?.chosen ?? {}, days = x['trashDays'], since = x['trashSince'];
+    return typeof days === 'number' && days >= 1 && typeof since === 'string' ? { days, since } : null;
+}
+const goesAt = (s: ListedStory, k: { days: number; since: string }) => new Date(Date.parse(s.trashedAt! > k.since ? s.trashedAt! : k.since) + k.days * 86_400_000).toISOString();
+const inTrash = (p: Ports, s: ListedStory, k: ReturnType<typeof keptFor>): TrashedStory => ({ id: s.id, title: s.title, trashedAt: s.trashedAt!, ...p.stories.size(s.id), world: worldOf(p, s.id), goes: k && goesAt(s, k) });
 /** The shared world a branch of it is in, by name. */
 const worldOf = (p: Ports, storyId: string) => { for (const b of p.history.branches(storyId)) { const m = p.worlds.member(b.id); if (m) return p.worlds.get(m.worldId)?.name ?? null; } return null; };
 
 /** The stories last played first. `resume`: where the newest that is not put away was left, as far as its character knows. */
 export function readHome(ctx: Context, p: Ports): StoryList {
-    const all = p.stories.listFor(ctx.accountId), here = all.filter(s => !s.trashedAt), last = here.find(s => !s.archivedAt);
+    const all = p.stories.listFor(ctx.accountId), here = all.filter(s => !s.trashedAt), last = here.find(s => !s.archivedAt), k = keptFor(p, ctx.accountId);
     return {
-        stories: here.map(listed), trash: all.filter(s => s.trashedAt && s.role === 'owner').map(s => inTrash(p, s)),
-        resume: last ? resumeOf(ctx, p, last) : null,
+        stories: here.map(listed), trash: all.filter(s => s.trashedAt && s.role === 'owner').map(s => inTrash(p, s, k)),
+        resume: last ? resumeOf(ctx, p, last) : null, trashDays: k?.days ?? null,
     };
 }
 function resumeOf(ctx: Context, p: Ports, s: ListedStory): Resume {
@@ -48,6 +54,17 @@ export function changeStory(ctx: Context, p: Ports, storyId: string, x: ChangeSt
         ...(x.archived !== undefined ? { archivedAt: x.archived ? s.archivedAt ?? now : null } : {}), ...(x.trashed !== undefined ? { trashedAt: x.trashed ? now : null } : {}),
     });
     return { kind: 'ok', story: listed(find(ctx, p, storyId)!) };
+}
+
+/** Delete what has been in the trash for as long as its owner chose. Nobody who chose nothing loses anything, nor does a closed account. */
+export function emptyTrash(p: Ports): number {
+    let n = 0;
+    for (const accountId of p.preferences.having('trashDays')) {
+        const k = keptFor(p, accountId), a = p.accounts.byId(accountId);
+        if (!k || !a || a.disabled) continue;
+        for (const s of p.stories.listFor(accountId)) if (s.trashedAt && s.role === 'owner' && goesAt(s, k) <= p.clock.now().toISOString()) { p.stories.purge(s.id); n++; }
+    }
+    return n;
 }
 
 /** For good: the story and everything in it. Only from the trash, and only with its title written out. What it told a shared world stays there. */

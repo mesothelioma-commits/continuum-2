@@ -185,6 +185,7 @@ export function askToRead(ctx: Context, p: Ports, storyId: string, occurrence: s
     const role = p.stories.role(storyId, ctx.accountId);
     if (!role) return { kind: 'not-found' };
     if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot change the story.' };
+    if (p.direction.settings(storyId)?.practice) return { kind: 'refused', reason: 'This is a practice story: no AI reads its replies.' };
     const b = p.history.currentBranch(storyId), turn = readTurns(p.history.events(b.id), stateAt(p, b.id)).find(t => t.body.reply.occurrence === occurrence);
     if (!turn) return { kind: 'refused', reason: 'That line is not a reply that is read for changes.' };
     if (p.jobs.pending(b.id, 'track', occurrence)) return { kind: 'queued' };

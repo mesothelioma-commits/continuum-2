@@ -54,7 +54,7 @@ export type Me = z.infer<typeof Me>;
 export const StoryRole = z.enum(['owner', 'player', 'viewer']);
 export type StoryRole = z.infer<typeof StoryRole>;
 /** full: every module of this build at its newest version; blank: the base modules, empty; mug: the test world; bare: only the clock, for installing modules (P05). */
-export const StoryTemplate = z.enum(['full', 'blank', 'mug', 'bare']);
+export const StoryTemplate = z.enum(['full', 'blank', 'mug', 'bare', 'practice']);
 export const StoryTitle = z.string().trim().min(1).max(120);
 const StartName = z.string().trim().min(1).max(80);
 export const CreateStory = z.object({
@@ -73,12 +73,12 @@ export const StorySummary = StoryRef.extend({
     /** This account's own. */ pinned: z.boolean(), archived: z.boolean(), /** The current branch's name, and how many there are. */ branch: z.string().nullable(), branches: z.number().int(),
 });
 export type StorySummary = z.infer<typeof StorySummary>;
-export const TrashedStory = z.object({ id: Id, title: z.string(), trashedAt: z.iso.datetime(), turns: z.number().int(), branches: z.number().int(), notes: z.number().int(), /** The shared world it is part of. */ world: z.string().nullable() });
+export const TrashedStory = z.object({ id: Id, title: z.string(), trashedAt: z.iso.datetime(), turns: z.number().int(), branches: z.number().int(), notes: z.number().int(), /** The shared world it is part of. */ world: z.string().nullable(), /** When it is deleted by itself; null: never. */ goes: z.iso.datetime().nullable().default(null) });
 export type TrashedStory = z.infer<typeof TrashedStory>;
 /** Where the story played last was left, as far as its character knows. */
 export const Resume = z.object({ story: Id, branch: Id, you: z.string().nullable(), at: z.string().nullable(), place: z.string().nullable(), begun: z.boolean(), savedAt: z.iso.datetime().nullable(), writing: z.boolean(), reviews: z.number().int() });
 export type Resume = z.infer<typeof Resume>;
-export const StoryList = z.object({ stories: z.array(StorySummary), trash: z.array(TrashedStory), resume: Resume.nullable() });
+export const StoryList = z.object({ stories: z.array(StorySummary), trash: z.array(TrashedStory), resume: Resume.nullable(), /** After how many days in the trash a story is deleted; null: never by itself. */ trashDays: z.number().int().nullable().default(null) });
 /** PATCH /stories/{id}. */
 export const ChangeStory = z.strictObject({ title: StoryTitle.optional(), pinned: z.boolean().optional(), archived: z.boolean().optional(), trashed: z.boolean().optional() });
 export type ChangeStory = z.infer<typeof ChangeStory>;
@@ -260,6 +260,8 @@ export const StoryView = z.object({ story: StoryRef, branch: Branch, head: Head,
     branches: z.number().int().default(1),
     /** The newest thing done by hand, when nothing came after it: undone, or with `redo` done again, by an undo of `seq`. */
     undo: z.object({ seq: z.number().int(), what: z.enum(['change', 'edit', 'delete']), redo: z.boolean() }).nullable().default(null),
+    /** A practice story: its replies come from a script, and no AI is ever asked. `done`: the steps its guide can tell from the story. */
+    practice: z.object({ done: z.array(z.enum(['time', 'key', 'umbrella', 'undo', 'turn'])) }).nullable().default(null),
     attempt: Attempt.nullable(), lastEventId: z.number().int() });
 export type StoryView = z.infer<typeof StoryView>;
 /** The most lines one answer carries when it is asked for in pages (P10.1-4). */
@@ -479,6 +481,10 @@ export const PreferencesPatch = z.strictObject({
     theme: Word.nullable().optional(), leading: z.number().min(1).max(3).nullable().optional(), strip: z.array(Word).max(10).nullable().optional(), pins: z.array(Word).max(6).nullable().optional(),
     news: z.record(Word, z.boolean()).refine(x => Object.keys(x).length <= 20).nullable().optional(), keys: z.record(Word, z.string().max(40).nullable()).refine(x => Object.keys(x).length <= 40).nullable().optional(),
     voices: z.strictObject({ narration: VoiceStyle, speech: VoiceStyle, action: VoiceStyle }).nullable().optional(), marks: z.boolean().nullable().optional(),
+    /** Home: its parts in order, those left out, and whether the app opens the story played last. */
+    home: z.strictObject({ order: z.array(Word).max(12), hidden: z.array(Word).max(12), last: z.boolean() }).nullable().optional(),
+    /** After how many days the trash deletes a story; none: never by itself. */
+    trashDays: z.number().int().min(1).max(3650).nullable().optional(),
 });
 export type PreferencesPatch = z.infer<typeof PreferencesPatch>;
 /** `rev` 0: nothing was ever chosen. */
@@ -684,5 +690,15 @@ export const SkipView = z.object({
 export type SkipView = z.infer<typeof SkipView>;
 export const SkipState = z.object({ skip: SkipView.nullable() });
 export type SkipState = z.infer<typeof SkipState>;
+const WorldLine = z.object({ at: z.string(), text: z.string(), /** The name the other story goes by; null: it gave none. */ from: z.string().nullable() });
+/** GET …/world: how a story stands to the world it shares; `own` is the owner's alone, for it holds what is still to come. */
+export const StoryWorldView = z.object({ world: z.object({
+    world: z.object({ id: Id, name: z.string(), revision: Revision, paused: z.boolean() }), mode: z.enum(['shared', 'readonly', 'alternate']), atRev: Revision.nullable(), writer: z.string().nullable(),
+    own: z.object({ taken: z.array(WorldLine), waiting: z.array(WorldLine.extend({ why: z.string() })), ahead: z.array(WorldLine), published: z.array(WorldLine), conflicts: z.array(WorldLine) }).optional(),
+}).nullable() });
+export type StoryWorldView = z.infer<typeof StoryWorldView>;
+/** GET …/world/merge: what bringing a timeline of its own back would do; nothing is written. */
+export const MergeView = z.object({ head: Head, revision: Revision, publishes: z.array(WorldLine), arrives: z.array(WorldLine), withdraws: z.array(WorldLine), conflicts: z.array(z.object({ about: z.string(), mine: z.array(z.string()), theirs: z.array(z.string()), ways: z.array(z.enum(['mine', 'theirs'])) })) });
+export type MergeView = z.infer<typeof MergeView>;
 export type WorldSummary = { id: string; name: string; revision: number; paused: boolean; createdAt: string };
 export * from './story-file.ts';

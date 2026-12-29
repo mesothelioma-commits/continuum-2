@@ -1,10 +1,12 @@
 // Home (P10.2-5): going on where one left off, the account's stories, a new one, one brought back from a file, what is put
 // away or in the trash, and, for an administrator, backups of the whole installation. Opening a story writes nothing.
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { LibraryItem, Backup, ChangeStory, CreateStory, FileCheck, Resume, StoryList, StorySummary, TrashedStory } from '@cn2/contracts';
-import { ApiError, changeStory, checkStoryFile, createStory, deleteStory, exportPath, importStory, listBackups, listStories, listWorlds, makeBackup, readLibrary } from './protocol/api.ts';
+import { savePreferences, ApiError, changeStory, checkStoryFile, createStory, deleteStory, exportPath, importStory, listBackups, listStories, listWorlds, makeBackup, readLibrary } from './protocol/api.ts';
 import { draftStore } from './protocol/drafts.ts';
 import { whenOf } from './present/Source.tsx';
+import { HOME_STD, usePrefs, type HomePart, type HomePrefs } from './shell/prefs.ts';
+import { SAFE } from './shell/safe.ts';
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const size = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
@@ -13,11 +15,15 @@ const branchOf = (s: StorySummary) => (s.branch || s.branches > 1 ? `Branch: ${s
 const words = (e: unknown, other: string) => (e instanceof ApiError && e.body ? e.body.message : other);
 const SILENT = 'The server did not answer. Try again: it is not done twice.';
 
+/** The app was just opened here, not come back to: only then may the last story open by itself. */
+let opened = !SAFE && location.pathname === '/' && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
+const PARTS: Record<HomePart, string> = { resume: 'Where you left off', stories: 'All stories', new: 'New story', restore: 'Restore a story', trash: 'Trash', backups: 'Backup of everything' };
 type Doing = (id: string, x: ChangeStory, said: string) => Promise<boolean>;
 export function Home({ account, name, onOpen, onEnded }: { account: string; name: string; onOpen: (id: string) => void; onEnded: () => void }) {
+    const [prefs, choose] = usePrefs(account), home = prefs.home, straight = useRef(home.last); straight.current = home.last;
     const [list, setList] = useState<StoryList | null>(null), [error, setError] = useState<string | null>(null), [said, setSaid] = useState(''), [q, setQ] = useState('');
     const failed = useCallback((e: unknown, other: string) => (e instanceof ApiError && e.status === 401 ? onEnded() : setError(words(e, other))), [onEnded]);
-    const load = useCallback(() => listStories().then(l => { setList(l); setError(null); }, e => failed(e, 'Could not load your stories.')), [failed]);
+    const load = useCallback(() => listStories().then(l => { const go = opened && straight.current ? l.resume?.story : null; opened = false; if (go) return onOpen(go); setList(l); setError(null); }, e => failed(e, 'Could not load your stories.')), [failed, onOpen]);
     useEffect(() => { void load(); }, [load]);
     const change: Doing = async (id, x, done) => {
         setSaid('');
@@ -26,27 +32,50 @@ export function Home({ account, name, onOpen, onEnded }: { account: string; name
     const fits = (s: StorySummary) => s.title.toLowerCase().includes(q.trim().toLowerCase()), all = list?.stories ?? [], here = all.filter(s => !s.archived), away = all.filter(s => s.archived && fits(s));
     const shown = here.filter(fits), pinned = shown.filter(s => s.pinned), rest = shown.filter(s => !s.pinned), row = (s: StorySummary) => <Row key={s.id} s={s} open={onOpen} change={change} />;
     const first = list?.resume, of = first && all.find(s => s.id === first.story);
-    return (
-        <main className="page home">
-            <h1>Your stories</h1>
-            {error && <p className="alert" role="alert">{error} <button type="button" onClick={() => void load()}>Load again</button></p>}
-            <p role="status" className={said ? '' : 'sr-only'}>{list === null && !error ? 'Loading…' : said}</p>
-            {first && of && <GoOn r={first} s={of} account={account} open={onOpen} />}
-            {list && (all.length === 0 ? <p>No stories yet.</p> : <section aria-labelledby="all">
+    const parts: Record<HomePart, ReactNode> = {
+        resume: first && of && <GoOn r={first} s={of} account={account} open={onOpen} />,
+        stories: list && (all.length === 0 ? <p>No stories yet. A practice story below shows you around, without any AI.</p> : <section aria-labelledby="all">
                 <h2 id="all">All stories</h2>
                 {all.length > 3 && <input type="search" aria-label="Find a story" placeholder="Find a story" value={q} onChange={e => setQ(e.target.value)} />}
                 {pinned.length > 0 && <><h3 id="pinned">Pinned</h3><ul className="stories" aria-labelledby="pinned">{pinned.map(row)}</ul></>}
                 {rest.length > 0 && <>{pinned.length > 0 && <h3 id="recent">Recent</h3>}<ul className="stories" aria-label={pinned.length ? 'Recent' : 'Your stories'}>{rest.map(row)}</ul></>}
                 {q.trim() && !shown.length && !away.length && <p className="muted">No story has that in its title.</p>}
                 {away.length > 0 && <details open={!!q.trim() || undefined}><summary>Archived ({away.length})</summary><ul className="stories" aria-label="Archived">{away.map(row)}</ul></details>}
-            </section>)}
-            {list && <NewStory name={name} onOpen={onOpen} onEnded={onEnded} />}
-            <BringBack onDone={load} onOpen={onOpen} onEnded={onEnded} />
-            {list && list.trash.length > 0 && <details className="trash"><summary>Trash ({list.trash.length})</summary>
-                <p className="muted small">Nothing here is deleted until you delete it.</p>
-                <ul className="stories" aria-label="Trash">{list.trash.map(t => <Trashed key={t.id} t={t} change={change} gone={() => { void load().then(() => setSaid(`${t.title} was deleted for good.`)); }} />)}</ul></details>}
-            <Backups />
+            </section>),
+        new: list && <NewStory name={name} onOpen={onOpen} onEnded={onEnded} />,
+        restore: <BringBack onDone={load} onOpen={onOpen} onEnded={onEnded} />,
+        trash: list && list.trash.length > 0 && <details className="trash"><summary>Trash ({list.trash.length})</summary>
+                <p className="muted small">{list.trashDays ? `What has been here for ${list.trashDays} days is deleted.` : 'Nothing here is deleted until you delete it.'}</p>
+                <ul className="stories" aria-label="Trash">{list.trash.map(t => <Trashed key={t.id} t={t} change={change} gone={() => { void load().then(() => setSaid(`${t.title} was deleted for good.`)); }} />)}</ul></details>,
+        backups: <Backups />,
+    };
+    return (
+        <main className="page home">
+            <h1>Your stories</h1>
+            {error && <p className="alert" role="alert">{error} <button type="button" onClick={() => void load()}>Load again</button></p>}
+            <p role="status" className={said ? '' : 'sr-only'}>{list === null && !error ? 'Loading…' : said}</p>
+            {home.order.filter(k => !home.hidden.includes(k)).map(k => <Fragment key={k}>{parts[k]}</Fragment>)}
+            <Arrange home={home} choose={x => choose({ home: x })} days={list?.trashDays ?? null} keep={async d => { await savePreferences({ trashDays: d }); await load(); }} failed={failed} />
         </main>
+    );
+}
+
+/** The order of this page's parts, which of them there are, what opening the app does, and how long the trash keeps things. */
+function Arrange({ home, choose, days, keep, failed }: { home: HomePrefs; choose: (x: HomePrefs) => void; days: number | null; keep: (d: number | null) => Promise<void>; failed: (e: unknown, other: string) => void }) {
+    const [sure, setSure] = useState<number | null>(null), [busy, setBusy] = useState(false), put = async (d: number | null) => { setBusy(true); try { await keep(d); setSure(null); } catch (e) { failed(e, SILENT); } finally { setBusy(false); } };
+    const up = (i: number) => { const order = [...home.order]; order.splice(i - 1, 0, ...order.splice(i, 1)); choose({ ...home, order }); };
+    return (
+        <details className="arrange"><summary>Arrange this page</summary>
+            <div className="stack">
+                <fieldset><legend>Parts, in this order</legend>
+                    {home.order.map((k, i) => <div key={k} className="row"><label className="check"><input type="checkbox" checked={!home.hidden.includes(k)} onChange={e => choose({ ...home, hidden: e.target.checked ? home.hidden.filter(x => x !== k) : [...home.hidden, k] })} /><span>{PARTS[k]}</span></label>{i > 0 && <button type="button" className="quiet" onClick={() => up(i)}>Move up<span className="sr-only"> {PARTS[k]}</span></button>}</div>)}
+                </fieldset>
+                <label className="check"><input type="checkbox" checked={home.last} onChange={e => choose({ ...home, last: e.target.checked })} /><span>Open the story I played last when I open the app<span className="muted small under">Home stays one step away in the story.</span></span></label>
+                <label htmlFor="trash-days">The trash deletes a story</label>
+                <select id="trash-days" value={sure ?? days ?? 0} disabled={busy} onChange={e => { const d = Number(e.target.value); if (d) setSure(d === days ? null : d); else void put(null); }}>{[...new Set([0, 7, 30, 90, 365, ...(days ? [days] : [])])].map(d => <option key={d} value={d}>{d ? `after ${d} days` : 'never by itself'}</option>)}</select>
+                {sure !== null && <div className="notice stack"><p>Stories in your trash are then deleted for good after {sure} days, without asking again. What is in it now has {sure} days from today.</p><div className="row"><button type="button" className="danger" disabled={busy} onClick={() => void put(sure)}>Delete after {sure} days</button><button type="button" onClick={() => setSure(null)}>Leave it</button></div></div>}
+                <button type="button" className="quiet" onClick={() => choose(HOME_STD)}>Back to the standard page</button>
+            </div></details>
     );
 }
 
@@ -91,7 +120,7 @@ function Trashed({ t, change, gone }: { t: TrashedStory; change: Doing; gone: ()
     const del = async (e: FormEvent) => { e.preventDefault(); setError(null); try { await deleteStory(t.id, title); gone(); } catch (x) { if (x instanceof ApiError && x.status === 404) gone(); else setError(words(x, SILENT)); } };
     return (
         <li data-testid="trashed">
-            <div className="story-line"><strong>{t.title}</strong><span className="muted small under">In the trash since {when(t.trashedAt)}</span></div>
+            <div className="story-line"><strong>{t.title}</strong><span className="muted small under">In the trash since {when(t.trashedAt)}{t.goes && `. Deleted on ${when(t.goes)}`}</span></div>
             <div className="row"><button type="button" onClick={() => void change(t.id, { trashed: false }, `${t.title} is back.`)}>Put back</button><button type="button" aria-expanded={sure} onClick={() => setSure(!sure)}>Delete for good</button></div>
             {sure && <form className="stack notice" onSubmit={e => void del(e)}>
                 <p>This deletes {t.title}: {[count(t.turns, 'turn', 'turns'), count(t.branches, 'branch', 'branches'), t.notes > 0 && count(t.notes, 'private note', 'private notes')].filter(Boolean).join(', ')}. It cannot be undone here.</p>
@@ -106,7 +135,7 @@ function Trashed({ t, change, gone }: { t: TrashedStory; change: Doing; gone: ()
     );
 }
 
-type Kind = Exclude<CreateStory['template'], 'bare'>;
+type Kind = Exclude<CreateStory['template'], 'bare' | 'practice'>;
 const KINDS: Record<Kind, string> = { full: 'Everything (recommended)', blank: 'Only the basics, nothing set', mug: 'The test world: Robin, Sam and a mug' };
 function NewStory({ name, onOpen, onEnded }: { name: string; onOpen: (id: string) => void; onEnded: () => void }) {
     const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -128,6 +157,7 @@ function NewStory({ name, onOpen, onEnded }: { name: string; onOpen: (id: string
         <section aria-labelledby="new">
             <h2 id="new">New story</h2>
             <div className="row"><button type="button" disabled={busy} onClick={quick}>Quick Play</button><span className="muted small">You as {name}, at home, this morning. Everything can be changed later.</span></div>
+            <div className="row"><button type="button" disabled={busy} onClick={() => void make({ title: 'Practice story', template: 'practice' })}>Try a practice story</button><span className="muted small">Seven short steps through what the app does. It needs no AI and asks none.</span></div>
             <form onSubmit={submit} className="stack">
                 <label htmlFor="title">New story title</label>
                 <input id="title" value={title} onChange={e => setTitle(e.target.value)} required maxLength={120} />

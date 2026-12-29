@@ -5,7 +5,7 @@ import { mkdirSync, statSync, statfsSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { openStore, portsOf, SCHEMA_VERSION } from '@cn2/persistence';
-import { CATALOG, directorHandlers, handlers, settleUnknown, syncWorlds, workOnce } from '@cn2/application';
+import { CATALOG, directorHandlers, emptyTrash, handlers, isPractice, settleUnknown, syncWorlds, workOnce } from '@cn2/application';
 import { director, gateway, mockProvider, pick } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
 import { buildApp } from './app.ts';
@@ -44,7 +44,7 @@ store.models.recover(); // calls a stopped server left: their cost stays unknown
 const secrets = fileSecrets(join(config.dataDir, 'model-keys.json'));
 
 // The Director writes with whatever connections the owner set up; until there is one, a development build may use the mock.
-const models = gateway({ store: store.models, secrets, newId: randomUUID });
+const models = gateway({ store: store.models, secrets, newId: randomUUID, closed: id => isPractice(ports, id) });
 const writer = director({ models, catalog: CATALOG }), hub = createHub();
 
 // The worker runs inside the server for now (one process, one writer): it wakes after each turn and every few seconds.
@@ -75,6 +75,10 @@ function wake() {
     void share();
 }
 const tick = setInterval(wake, 5_000);
+// What has been in the trash for as long as its owner chose (nobody has to choose; then nothing goes by itself).
+const sweep = () => { if (!workerStop.signal.aborted) try { emptyTrash(ports); } catch (e) { console.error('trash:', e instanceof Error ? e.message : e); } };
+sweep();
+const sweeps = setInterval(sweep, 3_600_000);
 
 const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
@@ -91,7 +95,7 @@ async function stop(signal: string) {
     stopping = true;
     app.log.info({ signal }, 'stopping');
     workerStop.abort();
-    clearInterval(tick);
+    clearInterval(tick); clearInterval(sweeps);
     await app.close();
     store.close();
     process.exit(0);

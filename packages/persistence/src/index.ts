@@ -569,6 +569,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     });
     const ITEM = 'SELECT l.*, v.body FROM library l JOIN library_versions v ON v.item_id = l.id AND v.version = l.version';
     const preferences: PreferenceStore = {
+        having: key => all('SELECT p.account_id AS id FROM preferences p WHERE EXISTS (SELECT 1 FROM json_each(p.body) j WHERE j.key = ? AND j.type <> ?) ORDER BY p.account_id', key, 'null').map(r => String(r['id'])),
         get: id => { const r = one('SELECT rev, body FROM preferences WHERE account_id = ?', id); return r ? { rev: Number(r['rev']), chosen: JSON.parse(String(r['body'])) as Record<string, unknown> } : null; },
         change: (id, patch, now) => tx(() => {
             const was = preferences.get(id), chosen = Object.fromEntries(Object.entries({ ...was?.chosen, ...patch }).filter(([, v]) => v !== null && v !== undefined)), rev = (was?.rev ?? 0) + 1;

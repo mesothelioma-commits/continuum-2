@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { CATALOG, canonical, CreateConflict, CreateRefused, changeStory, checkFile, createStory, createWorld, deleteStory, exportStory, forkStory, importStory, readHome, readStory, saveNote, sendTurn, setWorld, startSkip, storyWorld, viewStory, workOnce, worldAt, handlers } from '@cn2/application';
+import { CATALOG, canonical, CreateConflict, CreateRefused, changeStory, checkFile, createStory, createWorld, deleteStory, emptyTrash, exportStory, savePreferences, forkStory, importStory, readHome, readStory, saveNote, sendTurn, setWorld, startSkip, storyWorld, viewStory, workOnce, worldAt, handlers } from '@cn2/application';
 import { ALEX, BLAIR, NOTHING, id, op, read, setup } from './play.ts';
 
 type E = ReturnType<typeof setup>;
@@ -102,4 +102,16 @@ test('9.9B: what bringing a file back would do is said first and nothing is writ
     const odd = structuredClone(f); odd.story.photographs = ['kitchen.png']; odd.check.sum = e.p.archive.digest(canonical(odd.story)); const o = ask(odd);
     assert.ok(o.kind === 'ok'); assert.deepEqual(o.check.unknown, ['photographs']); odd.story.title = 'Other'; assert.equal(ask(odd).kind, 'refused');
     const theirs = checkFile(e.ctx(BLAIR), e.p, f); assert.ok(theirs.kind === 'ok'); assert.deepEqual(theirs.check.same, [], 'nobody is told of another account\'s stories');
+});
+
+test('the trash deletes nothing by itself until its owner says after how long; then counted from that choice, and only theirs', async () => {
+    const e = setup({}), day = 86_400_000, make = (who = ALEX, title = 'Old') => { const s = createStory(e.ctx(who), e.p, { title, createKey: null, template: 'blank' }).id; assert.equal(changeStory(e.ctx(who), e.p, s, { trashed: true }).kind, 'ok'); return s; };
+    const old = make(), theirs = make(BLAIR), bin = (who = ALEX) => readHome(e.ctx(who), e.p).trash.map(t => t.id);
+    e.clock.advance(400 * day); assert.equal(emptyTrash(e.p), 0); assert.deepEqual(bin(), [old]); assert.equal(readHome(e.ctx(), e.p).trash[0]!.goes, null);
+    savePreferences(e.ctx(), e.p, { trashDays: 30 }); const goes = new Date(e.clock.now().getTime() + 30 * day).toISOString(); assert.deepEqual([readHome(e.ctx(), e.p).trashDays, readHome(e.ctx(), e.p).trash[0]!.goes], [30, goes]);
+    assert.equal(emptyTrash(e.p), 0, 'not at once'); e.clock.advance(29 * day); savePreferences(e.ctx(), e.p, { trashDays: 30 }); const young = make(); assert.equal(emptyTrash(e.p), 0);
+    e.clock.advance(day); assert.equal(emptyTrash(e.p), 1); assert.deepEqual([bin(), bin(BLAIR)], [[young], [theirs]]);
+    savePreferences(e.ctx(), e.p, { trashDays: null }); e.clock.advance(400 * day); assert.equal(emptyTrash(e.p), 0); assert.deepEqual(bin(), [young]);
+    savePreferences(e.ctx(), e.p, { trashDays: 1 }); e.clock.advance(2 * day); changeStory(e.ctx(), e.p, young, { trashed: false }); assert.equal(emptyTrash(e.p), 0, 'put back: it stays'); assert.equal(readHome(e.ctx(), e.p).stories.some(s => s.id === young), true);
+    const last = make(); e.clock.advance(2 * day); e.store.accounts.change(ALEX, { disabled: true }); assert.equal(emptyTrash(e.p), 0, 'a closed account loses nothing'); assert.ok(e.p.stories.listFor(ALEX).some(s => s.id === last));
 });

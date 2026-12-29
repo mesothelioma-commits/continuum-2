@@ -2,7 +2,7 @@
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
-import { listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
+import { capabilities, listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
 import { Composer } from '../story/Composer.tsx';
 import { Transcript } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
@@ -23,6 +23,10 @@ import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
 import { Voices } from './Voices.tsx';
 import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
 import { Strip } from './Strip.tsx';
+import { Shared } from '../story/Shared.tsx';
+import { SafeBar } from './Fallback.tsx';
+import { SAFE, startSafe } from './safe.ts';
+import { Guide, StepHere, usePractice } from '../story/Guide.tsx';
 import { Cards } from '../story/Cards.tsx';
 import { Given, Teller } from '../story/Teller.tsx';
 import { Keyboard } from './Keyboard.tsx';
@@ -83,16 +87,21 @@ function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) 
     );
 }
 
-/** What the connection chip stands for. Providers and background work join it with the owner's screens (P10.4). */
+const WRITERS = { api: 'An AI service writes them.', local: 'An AI on your own machines writes them.', mock: 'They come from a script, set up for trying things out. No AI writes them.', none: 'Nobody writes them yet: no AI connection is set up. An administrator can add one under Administration.' };
+/** What the connection chip stands for, and who writes the replies: a script is never taken for an AI, nor an AI for a script. */
 function Connection({ s, client }: { s: StoryState; client: StoryClient }) {
+    const [by, setBy] = useState<keyof typeof WRITERS | null>(null), practice = !!s.practice;
+    useEffect(() => { if (!practice) capabilities().then(c => setBy(c.providers.find(p => p.available)?.kind ?? 'none'), () => setBy(null)); }, [practice, s.status]);
     return (
         <div className="here">
             <ul>
                 <li><strong>Server</strong><span>{s.status === 'live' ? 'Connected' : s.status === 'loading' ? 'Connecting' : 'No answer. It is tried again by itself.'}</span></li>
                 <li><strong>Story</strong><span>{s.pending ? 'A reply is being written. It is saved when it is finished.' : s.sent ? 'Your turn is on its way.' : s.status === 'live' ? 'Everything on the page is saved.' : 'What is on the page is saved. There may be more.'}</span></li>
+                {(practice || by) && <li><strong>Replies</strong><span data-testid="writer">{practice ? 'They come from a script. This is a practice story: no AI is asked for anything.' : WRITERS[by!]}</span></li>}
                 <li><strong>Your draft</strong><span>{s.kept ? 'Kept on this device.' : 'Not kept: this device is full. Reloading would lose it.'}</span></li>
             </ul>
             <button type="button" onClick={client.reload}>Check again</button>
+            {!SAFE && <><p className="muted small">If the page looks or works wrong, start it with the standard look and no picture views. Nothing you chose is deleted.</p><button type="button" className="quiet" onClick={startSafe}>Safe start</button></>}
         </div>
     );
 }
@@ -113,6 +122,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
     const [looks, setLooks] = useState(0), alerts = useAlerts(s, prefs.news.all && prefs.news.world, looks), looked = useCallback(() => setLooks(n => n + 1), []);
     const [jumps, setJumps] = useState(0), jump = (id: PanelId, to: string | null = null) => { open(id, to); setJumps(n => n + 1); };
     const [finding, setFinding] = useState(false), owner = s.story?.role === 'owner', places = PLACES.filter(p => !p.owner || owner);
+    const practice = usePractice(s, account, panel);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
@@ -175,7 +185,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
         { id: 'go home', group: 'Go to', name: 'Home', also: 'your stories', run: onHome }, { id: 'go library', group: 'Go to', name: 'Library', also: 'cards personas presets', run: () => onGo('/library') },
         ...(s.pending && s.story?.role !== 'viewer' ? [{ id: 'do stop', group: 'Do', name: named('stop'), ...press('stop'), run: () => void client.stop() }] : []),
         { id: 'do write', group: 'Do', name: named('write'), ...press('write'), run: toBox }, { id: 'do newest', group: 'Do', name: named('newest'), ...press('newest'), run: newest },
-        ...(owner ? [{ id: 'do given', group: 'Do', name: 'See what the next reply is given', also: 'prompt', run: next }] : []),
+        ...(owner ? [{ id: 'do given', group: 'Do', name: 'See what the next reply is given', also: 'prompt', run: next }, { id: 'do shared', group: 'Do' as const, name: 'Share this story’s world', also: 'shared world join leave merge', quiet: true, run: () => jump('shared') }] : []),
         { id: 'do keys', group: 'Do', name: 'Choose keys and what Enter does', also: 'shortcuts keyboard', run: () => jump('reading') }, { id: 'do out', group: 'Do', name: `Sign out ${name}`, quiet: true, run: onSignOut },
         ...(['system', ...THEMES] as const).map((t): Entry => ({ id: `theme ${t}`, group: 'Do', name: `Colours: ${THEME_NAMES[t]}`, also: 'theme', quiet: true, run: () => change({ theme: t }) })),
     ];
@@ -214,7 +224,9 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                 <Strip s={s} names={wide ? 3 : 1} order={prefs.strip} ringing={ringing} open={id => (panel === id ? close() : open(id))} inert={over} />
                 <div className="split">
                     <main className="story" inert={over}>
+                        <SafeBar />
                         {returning && !panel && <div className="back-bar"><button type="button" onClick={goBack}><Icon name="before" />Back to Journal</button><button type="button" className="icon" aria-label="Stay in the story" onClick={() => { setReturning(null); box(); }}><Icon name="close" /></button></div>}
+                        {practice && <Guide p={practice} home={onHome} show={g => { const id = g.thing && s.world.entities.find(e => e.name === g.thing)?.id; if (id) jump('inventory', id); else jump(g.panel === 'inventory' ? 'scene' : g.panel); }} />}
                         <Transcript s={s} client={client} options={options} />
                         <p className="status" role="status">{status}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />
@@ -223,6 +235,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                         <div className="panel" ref={aside} role={over ? 'dialog' : 'complementary'} aria-labelledby="panel-name">
                             <div className="panel-head"><h2 id="panel-name" tabIndex={-1}>{nameOf(panel)}</h2><button type="button" className="icon" aria-label={`Close ${nameOf(panel)}`} onClick={() => close()}><Icon name="close" /></button></div>
                             <div className="panel-body">
+                                {practice && over && <StepHere p={practice} />}
                                 {panel === 'scene' && s.scene && thing && page('the scene')}
                                 {panel === 'inventory' && s.scene && thing && page(before === 'character' ? 'Character' : before === 'relations' ? 'Relationships' : 'your things')}
                                 {panel === 'inventory' && s.scene && !thing && <Inventory key={s.branch} s={s} client={client} account={account} inspect={choose} />}
@@ -234,7 +247,8 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                 {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} person={id => into('character', id)} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
                                 {panel === 'map' && s.story && <MapPage key={s.branch} s={s} client={client} account={account} wide={wide} to={thing} notice={over} open={id => into('map', id)} turn={id => turn(id, 'overview')} back={() => history.back()} person={id => into('character', id)} ask={ask} />}
-                                {panel === 'world' && s.story && <WorldPage key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={id => into('world', id)} back={() => history.back()} go={into} ask={ask} source={showLine} looked={looked} news={prefs.news} quiet={n => change({ news: n })} />}
+                                {panel === 'world' && s.story && <WorldPage key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={id => into('world', id)} back={() => history.back()} go={into} ask={ask} source={showLine} looked={looked} news={prefs.news} quiet={n => change({ news: n })} shared={owner ? () => into('shared', null) : null} />}
+                                {panel === 'shared' && s.story && owner && <Shared key={s.branch} s={s} back={before === 'world' ? () => history.back() : null} onEnded={client.reload} />}
                                 {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} note={id => step('journal', `new:${id}`)} given={owner ? id => into('teller', id) : null} write={() => close(box)} />}
                                 {panel === 'cards' && s.story && <Cards key={s.branch} s={s} client={client} blocked={blocked} notice={over} library={id => onGo(id ? `/library/${id}` : '/library')} modules={() => open('modules')} />}
                                 {panel === 'teller' && s.story && !thing && <Teller s={s} client={client} account={account} given={() => into('teller', 'next')} library={() => onGo('/library')} />}

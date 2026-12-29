@@ -377,6 +377,6 @@ export type Watching = Readonly<{ follows: readonly string[]; seen: readonly str
 export interface WatchingStore { get(storyId: string, accountId: string): Watching | null; save(storyId: string, accountId: string, w: Watching): void }
 
 /** What each account chose for itself. A change is one step: read, merged by name (null: taken out) and written. */
-export interface PreferenceStore { get(accountId: string): PreferencesView | null; change(accountId: string, patch: Readonly<Record<string, unknown>>, now: string): PreferencesView }
+export interface PreferenceStore { get(accountId: string): PreferencesView | null; change(accountId: string, patch: Readonly<Record<string, unknown>>, now: string): PreferencesView; /** The accounts that chose something for this. */ having(key: string): string[] }
 
 export type Ports = Readonly<{ preferences: PreferenceStore; library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

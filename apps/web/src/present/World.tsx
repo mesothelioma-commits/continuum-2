@@ -24,7 +24,7 @@ const plus = (at: string, minutes: number) => new Date(Date.parse(`${at}Z`) + mi
 const span = (from: string | null, to: string | null) => (from && to ? `${whenOf(from)} to ${from.slice(0, 10) === to.slice(0, 10) ? timeOf(to) : whenOf(to)}` : from ? `from ${whenOf(from)}` : to ? `until ${whenOf(to)}` : '');
 const hour = (hm: string) => timeOf(`2000-01-01T${hm}:00`);
 
-type Ways = { go: (panel: PanelId, id: string) => void; ask: (words: string) => void; source: (line: string) => void };
+type Ways = { go: (panel: PanelId, id: string) => void; ask: (words: string) => void; source: (line: string) => void; /** What this story shares with the owner's others; null for anyone else. */ shared: (() => void) | null };
 export function WorldPage({ s, client, account, to, notice, open, back, looked, news, quiet, ...ways }: Ways & {
     s: StoryState; client: StoryClient; account: string; /** A matter's page, or `skip`. */ to: string | null; notice: boolean; open: (id: string) => void; back: () => void; /** What was new has been seen. */ looked: () => void;
     news: Prefs['news']; quiet: (n: Prefs['news']) => void;
@@ -97,7 +97,7 @@ function Near(p: Page) {
     const today = v.dates.filter(d => d.day === v.at!.slice(0, 10) && (d.near || !d.place)), lines = v.lines.filter(l => l.near), shut = v.shut.filter(x => x.near), nothing = !plans.length && !since.length && !near.length && !today.length && !lines.length && !shut.length;
     return (
         <>
-            {p.s.story!.role !== 'viewer' && <div className="row"><button type="button" data-thing="skip" onClick={() => p.open('skip')}>Skip ahead</button></div>}
+            {p.s.story!.role !== 'viewer' && <div className="row"><button type="button" data-thing="skip" onClick={() => p.open('skip')}>Skip ahead</button>{p.shared && <button type="button" className="quiet" data-thing="shared" onClick={p.shared}>Share this world</button>}</div>}
             <Matters id="plans" name="Touches your plans" list={plans} p={p} />
             <Matters id="since" name="Since you last looked" list={since} p={p} />
             {today.length > 0 && <section aria-labelledby="today"><h3 id="today">Today</h3><ul>{today.map(d => <PublicDate key={d.id} d={d} p={p} />)}</ul></section>}

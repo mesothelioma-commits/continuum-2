@@ -35,6 +35,8 @@ export type StoryState = {
     scene: Scene;
     /** Decisions waiting for the owner; null for anyone else. */
     reviews: number | null;
+    /** What a practice story's guide can tell from the story; null for any other story. */
+    practice: StoryView['practice'];
     modules: Modules;
     /** The part of the story on the page, and how many lines there are before and after it. */
     messages: Message[];
@@ -64,7 +66,7 @@ export type Outgoing = Readonly<{ text: string; kept: boolean; sent: { text: str
 type Outcome = { made: string } | { refused: string } | 'lost' | 'busy' | 'over';
 
 const EMPTY: StoryState = {
-    status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, modules: { installed: [], dormant: [], canRollBack: false },
+    status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
     messages: [], earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, spare: null, notice: null, saved: false, texts: {},
 };
 /** Every change answers with where the story is now; another reply only says that it is being written. */
@@ -177,7 +179,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         lastId = v.lastEventId;
         if (v.branch.id !== state.branch) moveTo(v.branch.id);
         set({
-            status: 'live', story: v.story, branchName: v.branch.name, branches: v.branches, undo: v.undo, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
+            status: 'live', story: v.story, branchName: v.branch.name, branches: v.branches, undo: v.undo, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
             ...(toPlace && v.messages.some(m => m.id === toPlace!.id) ? { at: toPlace } : {}),
             pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text },
         });
@@ -198,7 +200,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             if (closed || mine !== reads || at !== loads || v.branch.id !== state.branch) return;
             const newest = v.messages.at(-1);
             set({
-                world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, branchName: v.branch.name, branches: v.branches, ...(v.head === state.head ? { undo: v.undo } : {}),
+                world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, branchName: v.branch.name, branches: v.branches, ...(v.head === state.head ? { undo: v.undo } : {}),
                 // A reply just saved may be one of several.
                 ...(newest?.alternates ? { messages: state.messages.map(m => (m.id === newest.id ? newest : m)) } : {}),
             });

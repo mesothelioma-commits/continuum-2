@@ -146,7 +146,9 @@ export function lastChange(p: Ports, b: BranchRecord): { seq: number; what: 'cha
     // Reading an edited reply again follows the edit by itself: the edit is still the last thing a person did.
     let e = b.head ? p.history.eventAt(b.id, b.head) : null;
     while (e && e.body.type === 'event.corrected' && e.body.revision !== undefined && e.seq > 1) e = p.history.eventAt(b.id, e.seq - 1);
-    if (!e) return null;
+    // What the story was started with is not something done in it: taking that back would leave a story with nobody in it.
+    const start = e?.seq === 2 ? p.history.eventAt(b.id, 1)?.body : null;
+    if (!e || (start?.type === 'modules.changed' && start.action === 'set' && start.bundle.length > 1)) return null;
     let redo = false, x: HistoryEvent | null = e;
     while (x?.body.type === 'event.undone' && !x.body.work) { redo = !redo; x = p.history.eventAt(b.id, x.body.seq); }
     const w = what(x);
