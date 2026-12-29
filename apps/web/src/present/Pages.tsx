@@ -1,7 +1,7 @@
 // The pages the character runs and their bank, on their phone (P10.2-3, UX09.03 points 6 to 9). All of it is the
 // story's: no real service is reached and no real money is meant, which the page says. Comments, private messages,
 // paid requests and sponsors are apart; so is money that may come, that is held, that can be cashed out, and in the bank.
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { AskKnown, DraftKnown, FanLine, PageKnown, PagesView, SponsorKnown } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { readPages } from '../protocol/api.ts';
@@ -47,7 +47,7 @@ export function Pages({ s, client, account, to, notice, back, source }: { s: Sto
 }
 function Head({ name, back }: { name: string; back: () => void }) {
     const head = useRef<HTMLHeadingElement>(null);
-    useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
+    useLayoutEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
     return <div className="thread-head"><button type="button" className="icon" aria-label="Back to the phone" onClick={back}><Icon name="before" /></button><h3 id="thread" ref={head} tabIndex={-1}>{name}</h3></div>;
 }
 const Figure = ({ name, children, id }: { name: string; children: ReactNode; id?: string }) => <div><dt className="muted small">{name}</dt><dd data-testid={id}>{children}</dd></div>;

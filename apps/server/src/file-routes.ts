@@ -1,7 +1,7 @@
 // A story as a file and back (its owner; anyone signed in), and backups of the installation (administrators).
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { Id, STORY_FILE_BYTES, type BackupList, type ErrorCode } from '@cn2/contracts';
-import { exportStory, importStory, type Context, type Ports } from '@cn2/application';
+import { checkFile, exportStory, importStory, type Context, type Ports } from '@cn2/application';
 import type { Backups } from './backups.ts';
 
 type Kit = Readonly<{ ports: Ports; backups: Backups | null; contextFor: (req: FastifyRequest, reply: FastifyReply) => Context | null; fail: (reply: FastifyReply, code: ErrorCode, message: string, retryable?: boolean) => FastifyReply }>;
@@ -19,6 +19,12 @@ export function fileRoutes(app: FastifyInstance, k: Kit): void {
     });
     // Large, so nothing of it is read for someone who is not signed in.
     const signedIn = async (req: FastifyRequest, reply: FastifyReply) => { if (!req.signed) return fail(reply, 'unauthenticated', 'Sign in to continue.'); };
+    app.post('/api/v2/stories/import/check', { bodyLimit: STORY_FILE_BYTES, onRequest: signedIn }, async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const r = checkFile(ctx, p, req.body);
+        return r.kind === 'ok' ? r.check : fail(reply, 'refused', r.reason);
+    });
     app.post('/api/v2/stories/import', { bodyLimit: STORY_FILE_BYTES, onRequest: signedIn }, async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;

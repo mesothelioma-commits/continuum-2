@@ -58,7 +58,7 @@ docker compose up --build -d             # the same server in a container (compo
 
 In a story, `?shell=classic` opens the first interface and `?shell=new` the new one (P10, [what is built](docs/UX-INTEGRATION.md)).
 
-On Home, "Save a copy" gives a story as a file and "Restore a story" adds one as a new story; an administrator also has "Back up now" for the whole installation ([restoring one](docs/DEPLOYMENT.md)).
+Home begins with the story played last. "Quick Play" starts one with everything in it; "More" beside a story pins, renames, archives or throws it in the trash, from where it can be put back or deleted for good. "Save a copy" there gives a story as a file and "Restore a story" adds one as a new story; an administrator also has "Back up now" for the whole installation ([restoring one](docs/DEPLOYMENT.md)).
 
 Settings are environment variables starting with CN2_ (apps/server/src/config.ts); unknown ones are refused. No AI key or SillyTavern is needed to start.
 

@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -36,7 +36,12 @@ export const signIn = async (input: SignIn) => { const m = await call('POST', '/
 export const signOut = () => call('DELETE', '/sessions/current', null);
 export const listStories = () => call('GET', '/stories', StoryList);
 export const moduleCatalog = () => call('GET', '/modules', ModuleCatalog);
-export const createStory = (title: string, template: 'blank' | 'mug' | 'bare' = 'blank') => call('POST', '/stories', StorySummary, { title, template });
+/** The key: asked again after a lost answer, it is the same story. */
+export const createStory = (x: Partial<CreateStory> & { title: string }, key: string) => call('POST', '/stories', StorySummary, x, key);
+export const changeStory = (id: string, x: ChangeStory) => call('PATCH', `/stories/${id}`, StorySummary, x);
+export const deleteStory = (id: string, title: string) => call('DELETE', `/stories/${id}`, null, { title });
+export const listWorlds = () => call('GET', '/worlds', z.object({ worlds: z.array(z.object({ id: z.string(), name: z.string() })) }));
+export const checkStoryFile = (file: File) => call('POST', '/stories/import/check', FileCheck, file);
 /** Where the browser downloads a story's file from. */
 export const exportPath = (storyId: string) => `/api/v2/stories/${storyId}/export`;
 /** The file goes as it is; the server reads and checks it. */

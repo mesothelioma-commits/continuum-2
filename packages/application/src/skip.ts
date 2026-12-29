@@ -19,7 +19,7 @@ const DAY = 1440, YEAR = 525_600;
 type Payload = Readonly<{ id: string; from: string; to: string; after: number; digest: string; /** See to the character's pages on the way. */ pages?: true }>;
 /** Whether there are pages that nobody runs: what a skip can be asked to see to. */
 export const pagesToKeep = (world: Readonly<Record<string, unknown>>) => { const m = world['media'] as { outlets?: Record<string, { fans?: unknown }> } | undefined; return !!m && !pagesRun(m) && Object.values(m.outlets ?? {}).some(o => o.fans); };
-const underway = (j: JobRecord | null): j is JobRecord => !!j && ['queued', 'running', 'unknown'].includes(j.state);
+export const underway = (j: JobRecord | null): j is JobRecord => !!j && ['queued', 'running', 'unknown'].includes(j.state);
 const latest = (p: Ports, branchId: string): JobRecord | null => { const l = p.jobs.recent(branchId, [SKIP], 20).map(x => x.job); return l.find(underway) ?? l[0] ?? null; };
 
 export type SkipResult = WorldResult<{ id: string }> | { kind: 'busy' } | { kind: 'conflict' };

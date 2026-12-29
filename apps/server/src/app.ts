@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { AnotherReply, SwitchBranch, UpdateBranch, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, LivedQuery, RoutesQuery, SaveNote, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readMap, readRoutes, readLived, saveNote, deleteNote, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { AnotherReply, SwitchBranch, UpdateBranch, ChangeStory, DeleteStory, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, LivedQuery, RoutesQuery, SaveNote, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
+import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, readHome, changeStory, deleteStory, CreateRefused, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readMap, readRoutes, readLived, saveNote, deleteNote, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -163,7 +163,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     app.get('/api/v2/stories', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
-        const list: StoryList = { stories: listStories(ctx, p) };
+        const list: StoryList = readHome(ctx, p);
         return list;
     });
     app.post('/api/v2/stories', async (req, reply) => {
@@ -173,12 +173,30 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const key = req.headers['idempotency-key'];
         if (!body.success || (key !== undefined && !Id.safeParse(key).success)) return fail(reply, 'malformed', 'A story needs a title.');
         try {
-            return reply.code(201).send(createStory(ctx, p, { title: body.data.title, template: body.data.template, createKey: typeof key === 'string' ? key : null }));
+            return reply.code(201).send(createStory(ctx, p, { ...body.data, createKey: typeof key === 'string' ? key : null }));
         } catch (e) {
             // The same Idempotency-Key with another title or template (ce9ebc9 audit A08): nothing was created or changed.
             if (e instanceof CreateConflict) return fail(reply, 'conflict', 'That Idempotency-Key was already used for a different story.');
+            if (e instanceof CreateRefused) return fail(reply, 'refused', e.message);
             throw e;
         }
+    });
+    // Rename, pin, put away, and the trash (P10.2-5). Deleting for good takes the title written out.
+    app.patch<{ Params: { id: string } }>('/api/v2/stories/:id', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const body = ChangeStory.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = Id.safeParse(req.params.id).success ? changeStory(ctx, p, req.params.id, body.data) : { kind: 'not-found' as const };
+        return r.kind === 'ok' ? r.story : r.kind === 'refused' ? fail(reply, 'refused', r.reason) : fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.delete<{ Params: { id: string } }>('/api/v2/stories/:id', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const body = DeleteStory.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const r = Id.safeParse(req.params.id).success ? deleteStory(ctx, p, req.params.id, body.data.title) : { kind: 'not-found' as const };
+        return r.kind === 'ok' ? reply.code(204).send() : r.kind === 'refused' ? fail(reply, 'refused', r.reason) : fail(reply, 'not-found', NOT_FOUND);
     });
     app.get<{ Params: { id: string } }>('/api/v2/stories/:id', async (req, reply) => {
         const ctx = contextFor(req, reply);

@@ -1,6 +1,6 @@
 // The things here (P10.1-5): a list, a picture when the story has one, and one thing's own page. All three open the same
 // record from the server, and what can be done with it is decided there and shown here once.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ThingView } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { readThing } from '../protocol/api.ts';
@@ -49,7 +49,7 @@ export function Thing({ s, client, id, blocked, back, to, source, inspect, ask, 
 }) {
     const head = useRef<HTMLHeadingElement>(null), there = s.world.entities.some(e => e.id === id && e.kind === 'item');
     const got = useLoaded<ThingView>(s, client, `thing ${id}`, () => readThing(s.story!.id, id));
-    useEffect(() => { head.current?.focus(); }, [id]);
+    useLayoutEffect(() => { head.current?.focus(); }, [id]);
     // The page's own view says first when a thing can no longer be seen; what was seen of it does not stay while the server is asked.
     const t = got !== null && typeof got === 'object' && got.away !== there ? got : null, gone = got === 'gone';
     const holder = t && !t.away && t.where[0]?.how === 'carried' ? s.scene?.people.find(p => p.id === t.where[0]!.id) : undefined, mine = !!t?.owner && t.owner.id === s.scene?.you.id;

@@ -1,6 +1,6 @@
 // Character (P10.2-2, UX09.01): the player's own first, then whoever is here, as the character knows them. The server
 // decides what that is; private things stay folded until asked for.
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { PersonFact, PersonView } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { readPerson } from '../protocol/api.ts';
@@ -33,7 +33,7 @@ export function Character({ s, client, id, part, turn, item, source, all, tie }:
 }) {
     const scene = s.scene!, people = [{ id: scene.you.id, name: scene.you.name }, ...scene.people], here = people.some(p => p.id === id), head = useRef<HTMLHeadingElement>(null);
     const got = useLoaded<PersonView>(s, client, `person ${id}`, () => readPerson(s.story!.id, id));
-    useEffect(() => { if (id !== scene.you.id) head.current?.focus(); }, [id, scene.you.id]);
+    useLayoutEffect(() => { if (id !== scene.you.id) head.current?.focus(); }, [id, scene.you.id]);
     // Someone who left is shown as someone who is not here, once the page has been read again.
     const p = got !== null && typeof got === 'object' && (here || !got.here) ? got : null, of = (x: Part) => p?.facts.filter(f => f.part === x) ?? [], self = id === scene.you.id;
     const parts: readonly Part[] = self ? PARTS : PARTS.filter(x => x === 'overview' || x === 'body'), now = parts.includes(part) ? part : 'overview', first = p?.changes[0];

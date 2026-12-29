@@ -52,13 +52,37 @@ export type Me = z.infer<typeof Me>;
 // Stories. Only members see a story; to anyone else it does not exist (404, never 403).
 export const StoryRole = z.enum(['owner', 'player', 'viewer']);
 export type StoryRole = z.infer<typeof StoryRole>;
-/** blank: the base modules, empty; mug: the test world; bare: only the clock, for installing modules (P05). */
-export const StoryTemplate = z.enum(['blank', 'mug', 'bare']);
-export const CreateStory = z.object({ title: z.string().trim().min(1).max(120), template: StoryTemplate.default('blank') });
+/** full: every module of this build at its newest version; blank: the base modules, empty; mug: the test world; bare: only the clock, for installing modules (P05). */
+export const StoryTemplate = z.enum(['full', 'blank', 'mug', 'bare']);
+export const StoryTitle = z.string().trim().min(1).max(120);
+const StartName = z.string().trim().min(1).max(80);
+export const CreateStory = z.object({
+    title: StoryTitle, template: StoryTemplate.default('blank'),
+    /** Who is played, where they are and when it begins (`full` only). */
+    start: z.strictObject({ you: StartName.optional(), place: StartName.optional(), at: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/).optional() }).refine(s => !s.place || !!s.you).optional(),
+    /** A world other stories of this account are set in, or a new one. Without it the story is alone in its own. `readonly`: it hears of the others, they hear nothing of it. */
+    world: z.union([z.strictObject({ id: Id, mode: z.enum(['shared', 'readonly']) }), z.strictObject({ name: StoryTitle, mode: z.literal('shared') })]).optional(),
+}).refine(x => x.template === 'full' || (!x.start && !x.world));
 export type CreateStory = z.infer<typeof CreateStory>;
-export const StorySummary = z.object({ id: Id, title: z.string(), role: StoryRole, createdAt: z.iso.datetime() });
+/** What a story's own page needs of it. */
+export const StoryRef = z.object({ id: Id, title: z.string(), role: StoryRole, createdAt: z.iso.datetime() });
+export type StoryRef = z.infer<typeof StoryRef>;
+export const StorySummary = StoryRef.extend({
+    /** When this account last did something in it. */ playedAt: z.iso.datetime(),
+    /** This account's own. */ pinned: z.boolean(), archived: z.boolean(), /** The current branch's name, and how many there are. */ branch: z.string().nullable(), branches: z.number().int(),
+});
 export type StorySummary = z.infer<typeof StorySummary>;
-export const StoryList = z.object({ stories: z.array(StorySummary) });
+export const TrashedStory = z.object({ id: Id, title: z.string(), trashedAt: z.iso.datetime(), turns: z.number().int(), branches: z.number().int(), notes: z.number().int(), /** The shared world it is part of. */ world: z.string().nullable() });
+export type TrashedStory = z.infer<typeof TrashedStory>;
+/** Where the story played last was left, as far as its character knows. */
+export const Resume = z.object({ story: Id, branch: Id, you: z.string().nullable(), at: z.string().nullable(), place: z.string().nullable(), begun: z.boolean(), savedAt: z.iso.datetime().nullable(), writing: z.boolean(), reviews: z.number().int() });
+export type Resume = z.infer<typeof Resume>;
+export const StoryList = z.object({ stories: z.array(StorySummary), trash: z.array(TrashedStory), resume: Resume.nullable() });
+/** PATCH /stories/{id}. */
+export const ChangeStory = z.strictObject({ title: StoryTitle.optional(), pinned: z.boolean().optional(), archived: z.boolean().optional(), trashed: z.boolean().optional() });
+export type ChangeStory = z.infer<typeof ChangeStory>;
+/** DELETE /stories/{id}: its title, written out. */
+export const DeleteStory = z.strictObject({ title: z.string().max(200) });
 export type StoryList = z.infer<typeof StoryList>;
 
 // Turns and the story event stream (P03.4, docs/TURN-CONTRACT.md, ADR-0003). The head names the latest committed
@@ -221,7 +245,7 @@ export type TiesView = z.infer<typeof TiesView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
 export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head, name: z.string().nullable().default(null) });
-export const StoryView = z.object({ story: StorySummary, branch: Branch, head: Head, world: World,
+export const StoryView = z.object({ story: StoryRef, branch: Branch, head: Head, world: World,
     /** null when the story has not said who the player's character is. */
     scene: SceneView.nullable().default(null),
     /** How many decisions wait for the owner; null for anyone else. */

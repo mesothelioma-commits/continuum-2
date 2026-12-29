@@ -7,7 +7,7 @@ import {
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
 import { CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
-import type { LinesPage, Message, StorySummary, StoryView } from '@cn2/contracts';
+import type { CreateStory, LinesPage, Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
 export type * from './ports.ts';
@@ -23,6 +23,9 @@ export { readPages } from './pages.ts';
 export { deleteNote, readJournal, readLived, saveNote, type JournalAct, type NoteResult } from './journal.ts';
 export { readMap, readRoutes, type MapAct } from './map.ts';
 export { readAround, setAround } from './around.ts';
+export { changeStory, deleteStory, readHome, type HomeResult } from './home.ts';
+import { listed } from './home.ts';
+import { createWorld, setWorld } from './worlds.ts';
 import { isMapAct, useMap, type MapAct } from './map.ts';
 import { isJournalAct, useJournal, type JournalAct } from './journal.ts';
 import { usePhone, type PhoneAct } from './phone.ts';
@@ -46,42 +49,52 @@ export function resolveSession(p: Ports, tokenHash: string) {
     return { ...s, account };
 }
 
-const summary = (s: { id: string; title: string; createdAt: string }, role: StorySummary['role']): StorySummary => ({ id: s.id, title: s.title, role, createdAt: s.createdAt });
 /** A creation key reused for a different request (another title or template): nothing is created or changed (A08). */
 export class CreateConflict extends Error {
     constructor() { super('That creation key was already used for a different story.'); }
 }
 
 /**
- * Templates: blank (the base modules, nothing in them), mug (the test world) and bare (only the clock; install the
- * rest). The story and its starting world are written in one transaction; a retry with the same key and request
+ * Templates: full (every module of this build, and who, where and when it begins), blank (the base modules, nothing in
+ * them), mug (the test world) and bare (only the clock; install the rest). A shared world is joined from its first moment. The story and its starting world are written in one transaction; a retry with the same key and request
  * returns the first story and seeds nothing twice; the same key with another request is a CreateConflict.
  */
-export function createStory(ctx: Context, p: Ports, input: { title: string; createKey: string | null; template: 'blank' | 'mug' | 'bare' }): StorySummary {
-    let initial: InitialEvent | null = null;
+export function createStory(ctx: Context, p: Ports, input: { title: string; createKey: string | null; template: CreateStory['template']; start?: CreateStory['start']; world?: CreateStory['world'] }): StorySummary {
+    let initial: InitialEvent | InitialEvent[] | null = null;
+    if (input.world && 'id' in input.world && p.worlds.get(input.world.id)?.ownerId !== ctx.accountId) throw new CreateRefused('That world is not there.');
+    if (input.template === 'full') initial = fullStart(p, input.start ?? {});
     if (input.template === 'mug') {
         const r = plan(CATALOG, CATALOG.base, replay(CATALOG, []).world, { ops: MUG_TEMPLATE, role: 'system', actorId: null, newId: () => p.ids.next() });
         if (!r.ok) throw new Error(`the test world does not plan: ${r.errors.map(e => e.message).join('; ')}`);
         initial = { eventId: p.ids.next(), body: { type: 'module', ops: [...r.ops], events: [...r.events] } };
     }
     if (input.template === 'bare') initial = { eventId: p.ids.next(), body: { type: 'modules.changed', action: 'set', bundle: [{ id: 'clock', version: '1.0.0' }] } };
-    const r = p.stories.create({ id: p.ids.next(), ownerId: ctx.accountId, title: input.title, createdAt: ctx.now.toISOString() }, input.createKey, p.ids.next(), initial, canonical({ title: input.title, template: input.template }));
+    const r = p.stories.create({ id: p.ids.next(), ownerId: ctx.accountId, title: input.title, createdAt: ctx.now.toISOString() }, input.createKey, p.ids.next(), initial, canonical({ title: input.title, template: input.template, ...(input.start ? { start: input.start } : {}), ...(input.world ? { world: input.world } : {}) }));
     if (r.kind === 'conflict') throw new CreateConflict();
-    const role = p.stories.role(r.story.id, ctx.accountId);
-    if (!role) throw new Error('a created story has no owner membership');
-    return summary(r.story, role);
+    const w = input.world;
+    // Asked again after a lost answer: a world is made and joined once.
+    if (w && r.story && !p.worlds.member(p.history.currentBranch(r.story.id).id)) {
+        const j = setWorld(ctx, p, r.story.id, { worldId: 'id' in w ? w.id : createWorld(ctx, p, w.name).id, mode: w.mode, writer: input.title, from: 'start' });
+        if (j.kind !== 'ok') throw new Error('a new story could not join its world');
+    }
+    return listed(p.stories.listFor(ctx.accountId, r.story.id)[0]!);
+}
+/** What was asked for cannot begin like that, in words: nothing was created. */
+export class CreateRefused extends Error {}
+function fullStart(p: Ports, start: NonNullable<CreateStory['start']>): InitialEvent[] {
+    const bundle = [...new Set(CATALOG.modules.map(m => m.id))].map(id => ({ id, version: CATALOG.versions(id).at(-1)! })), first: InitialEvent = { eventId: p.ids.next(), body: { type: 'modules.changed', action: 'set', bundle } };
+    const schema = (kind: string) => CATALOG.modules.filter(m => m.commands[kind]).at(-1)!.commands[kind]!.schema, op = (kind: string, payload: object): Operation => ({ kind, schema: schema(kind), payload });
+    const ops = [...(start.you ? [op('actor.create', { name: start.you })] : []), ...(start.place ? [op('place.create', { name: start.place }), op('place.move', { actor: start.you, to: start.place })] : []), ...(start.you ? [op('scene.player', { actor: start.you })] : []), ...(start.at ? [op('clock.begin', { at: start.at })] : [])];
+    if (!ops.length) return [first];
+    const r = plan(CATALOG, bundle, replay(CATALOG, [{ seq: 1, id: first.eventId, body: first.body }]).world, { ops, role: 'owner', actorId: null, newId: () => p.ids.next() });
+    if (!r.ok) throw new CreateRefused(r.errors.map(e => e.message).join('; '));
+    return [first, { eventId: p.ids.next(), body: { type: 'module', ops: [...r.ops], events: [...r.events] } }];
 }
 
 /** null when the story does not exist or the account is not a member: callers answer both the same way. */
 export function readStory(ctx: Context, p: Ports, storyId: string): StorySummary | null {
-    const role = p.stories.role(storyId, ctx.accountId);
-    if (!role) return null;
-    const s = p.stories.get(storyId);
-    return s ? summary(s, role) : null;
-}
-
-export function listStories(ctx: Context, p: Ports): StorySummary[] {
-    return p.stories.listFor(ctx.accountId).map(s => summary(s, s.role));
+    const s = p.stories.listFor(ctx.accountId, storyId)[0];
+    return s && !s.trashedAt ? listed(s) : null;
 }
 
 export { stateAt, CHECKPOINT_EVERY } from './state.ts';
@@ -130,7 +143,7 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
     const [start, end] = windowOf(state.lines, w), messages = shown(p, b, state.lines, start, end);
     const a = p.turns.running(storyId);
     return {
-        story, head: headOf(b), messages, earlier: start, later: state.lines.length - end, lastEventId: p.turns.lastEventId(storyId),
+        story: { id: story.id, title: story.title, role: story.role, createdAt: story.createdAt }, head: headOf(b), messages, earlier: start, later: state.lines.length - end, lastEventId: p.turns.lastEventId(storyId),
         branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headOf(b), name: b.name },
         branches: p.history.branches(storyId).filter(x => !x.archivedAt && !(x.again && x.head === x.forkSeq && x.id !== b.id)).length,
         undo: story.role === 'viewer' ? null : lastChange(p, b),

@@ -114,17 +114,37 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             run("INSERT INTO story_members (story_id, account_id, role) VALUES (?, ?, 'owner')", s.id, s.ownerId);
             run('INSERT INTO branches (id, story_id, head, created_at) VALUES (?, ?, 0, ?)', mainBranchId, s.id, s.createdAt);
             run('INSERT INTO story_current (story_id, branch_id) VALUES (?, ?)', s.id, mainBranchId);
-            if (initial) commitIn({ branchId: mainBranchId, expectedHead: 0, eventId: initial.eventId, body: initial.body, actorId: s.ownerId, now: s.createdAt, command: null });
+            (initial === null || initial === undefined ? [] : 'body' in initial ? [initial] : initial).forEach((x, i) => { commitIn({ branchId: mainBranchId, expectedHead: i, eventId: x.eventId, body: x.body, actorId: s.ownerId, now: s.createdAt, command: null }); });
             return { kind: 'created' as const, story: s };
         }),
         get: id => story(one('SELECT * FROM stories WHERE id = ?', id)),
         role: (storyId, accountId) => {
-            const r = one('SELECT role FROM story_members WHERE story_id = ? AND account_id = ?', storyId, accountId);
+            const r = one('SELECT m.role FROM story_members m JOIN stories s ON s.id = m.story_id WHERE m.story_id = ? AND m.account_id = ? AND s.trashed_at IS NULL', storyId, accountId);
             return r ? (r['role'] as StoryRole) : null;
         },
         members: id => Number(one('SELECT COUNT(*) AS n FROM story_members WHERE story_id = ?', id)?.['n'] ?? 0),
-        listFor: accountId => all('SELECT s.*, m.role FROM stories s JOIN story_members m ON m.story_id = s.id WHERE m.account_id = ? ORDER BY s.created_at, s.id', accountId)
-            .map(r => ({ ...story(r)!, role: r['role'] as StoryRole })),
+        listFor: (accountId, only) => all(`SELECT s.*, m.role, m.pinned, m.archived_at, COALESCE(m.played_at, s.created_at) AS played, b.name AS branch,
+  (SELECT COUNT(*) FROM branches x WHERE x.story_id = s.id AND x.archived_at IS NULL AND NOT (x.again = 1 AND x.head = x.fork_seq AND x.id <> c.branch_id)) AS branches
+  FROM stories s JOIN story_members m ON m.story_id = s.id JOIN story_current c ON c.story_id = s.id JOIN branches b ON b.id = c.branch_id WHERE m.account_id = ? AND (? IS NULL OR s.id = ?) ORDER BY played DESC, s.created_at DESC, s.id`, accountId, only ?? null, only ?? null)
+            .map(r => ({ ...story(r)!, role: r['role'] as StoryRole, playedAt: String(r['played']), pinned: r['pinned'] === 1, archivedAt: r['archived_at'] === null ? null : String(r['archived_at']), trashedAt: r['trashed_at'] === null ? null : String(r['trashed_at']), branch: r['branch'] === null ? null : String(r['branch']), branches: Number(r['branches']) })),
+        change: (id, accountId, x) => tx(() => {
+            if (x.title !== undefined) run('UPDATE stories SET title = ? WHERE id = ?', x.title, id);
+            if (x.trashedAt !== undefined) run('UPDATE stories SET trashed_at = ? WHERE id = ?', x.trashedAt, id);
+            if (x.pinned !== undefined) run('UPDATE story_members SET pinned = ? WHERE story_id = ? AND account_id = ?', x.pinned ? 1 : 0, id, accountId);
+            if (x.archivedAt !== undefined) run('UPDATE story_members SET archived_at = ? WHERE story_id = ? AND account_id = ?', x.archivedAt, id, accountId);
+        }),
+        size: id => {
+            const n = (sql: string) => Number(one(sql, id)!['n']);
+            return { turns: n("SELECT COUNT(*) AS n FROM events e JOIN branches b ON b.id = e.branch_id WHERE b.story_id = ? AND e.type = 'turn.committed'"), branches: n('SELECT COUNT(*) AS n FROM branches WHERE story_id = ?'), notes: n('SELECT COUNT(*) AS n FROM player_notes WHERE story_id = ?') };
+        },
+        purge: id => tx(() => {
+            // Rows refer to each other in circles (a branch to its parent, a line to its branch): checked once all are gone.
+            db.exec('PRAGMA defer_foreign_keys = ON');
+            for (const t of ['previews', 'attempts', 'revisions', 'occurrences']) run(`DELETE FROM ${t} WHERE story_id = ?`, id);
+            run('DELETE FROM stories WHERE id = ?', id);
+        }),
+        twins: (accountId, digest, branchIds) => all(`SELECT s.id, s.title, s.trashed_at, s.create_digest = ? AS restored FROM stories s WHERE s.owner_id = ? AND (s.create_digest = ? OR s.id IN (SELECT story_id FROM branches WHERE id IN (SELECT value FROM json_each(?)))) ORDER BY s.created_at`, sha256(digest), accountId, sha256(digest), JSON.stringify(branchIds))
+            .map(r => ({ id: String(r['id']), title: String(r['title']), how: r['restored'] === 1 ? 'restored' as const : 'original' as const, trashed: r['trashed_at'] !== null })),
     };
 
     // ---- history ----
@@ -291,6 +311,11 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         currentBranch: storyId => getBranch(String(one('SELECT branch_id FROM story_current WHERE story_id = ?', storyId)?.['branch_id'] ?? ''))!,
         branch: getBranch,
         branches: storyId => all('SELECT * FROM branches WHERE story_id = ? ORDER BY rowid', storyId).map(r => branchOf(r)!),
+        savedAt: branchId => {
+            const b = getBranch(branchId);
+            for (const x of b ? lineage(branchId, b.head) : []) { const r = one('SELECT created_at FROM events WHERE branch_id = ? AND seq <= ? ORDER BY seq DESC LIMIT 1', x.id, x.upTo); if (r) return String(r['created_at']); }
+            return null;
+        },
         events: eventsOf,
         receipt: receiptOf,
         savePreview: r => { run('INSERT INTO previews (token, story_id, branch_id, principal_id, head, body, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', r.token, r.storyId, r.branchId, r.principal, r.head, JSON.stringify(r.body), r.createdAt, r.expiresAt); },
@@ -452,7 +477,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         claim: (owner, now, leaseMs, kinds) => tx(() => {
             if (!kinds.length) return null;
             const marks = kinds.map(() => '?').join(',');
-            const r = one(`SELECT * FROM jobs WHERE state = 'queued' AND due <= ? AND kind IN (${marks}) ORDER BY due, created_at LIMIT 1`, now.toISOString(), ...kinds);
+            const r = one(`SELECT * FROM jobs WHERE state = 'queued' AND due <= ? AND kind IN (${marks}) AND NOT EXISTS (SELECT 1 FROM branches b JOIN stories s ON s.id = b.story_id WHERE b.id = jobs.branch_id AND s.trashed_at IS NOT NULL) ORDER BY due, created_at LIMIT 1`, now.toISOString(), ...kinds);
             if (!r) return null;
             run("UPDATE jobs SET state = 'running', fence = fence + 1, lease_owner = ?, lease_until = ?, attempts = attempts + 1, updated_at = ? WHERE id = ?",
                 owner, new Date(now.getTime() + leaseMs).toISOString(), now.toISOString(), String(r['id']));

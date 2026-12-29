@@ -50,7 +50,7 @@ async function signIn(page: Page, name: string, base = '') {
     await expect(page.getByRole('heading', { name: 'Your stories' })).toBeVisible();
 }
 async function newStory(page: Page, title: string) {
-    await page.getByLabel('New story title').fill(title);
+    await page.getByLabel('New story title').fill(title); await page.getByText('Who, where, when and which world').click(); await page.getByLabel('What it starts with').selectOption('blank');
     await page.getByRole('button', { name: 'Start story' }).click();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await expect(page.getByRole('status')).toHaveText('');
@@ -164,7 +164,7 @@ test('axe finds no accessibility violations on sign-in, the story list, and the 
 test('P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload', async ({ page }) => {
     await signIn(page, 'Alex');
     await page.getByLabel('New story title').fill('Mug test');
-    await page.getByLabel('Start with the test world (Robin, Sam and a mug)').check();
+    await page.getByText('Who, where, when and which world').click(); await page.getByLabel('What it starts with').selectOption('mug');
     await page.getByRole('button', { name: 'Start story' }).click();
     await see(page, 'Scene');
     await expect(page.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
@@ -199,7 +199,7 @@ test('P04: two tabs of one browser pass the mug and move the clock, and both sho
 test('P05: two tabs update, disable and roll back the story\'s modules; a refused change is explained and changes nothing', async ({ page }) => {
     await signIn(page, 'Alex');
     await page.getByLabel('New story title').fill('Module test');
-    await page.getByLabel('Start with the test world (Robin, Sam and a mug)').check();
+    await page.getByText('Who, where, when and which world').click(); await page.getByLabel('What it starts with').selectOption('mug');
     await page.getByRole('button', { name: 'Start story' }).click();
     await see(page, 'Scene');
     await expect(page.getByTestId('places')).toHaveText('Robin: Kitchen · Sam: Kitchen');

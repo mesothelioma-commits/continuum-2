@@ -44,7 +44,11 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 
 | Route | Body | Effect |
 | --- | --- | --- |
-| POST /stories | `title`, `template` (`blank` or `mug`); optional `Idempotency-Key` header | A story with a main branch; `mug` adds Robin, Sam and a mug held by Robin, written with the story. The same key with the same body returns the first story; with another body, 409 and nothing changes |
+| POST /stories | `title`, `template` (`full`, `blank` or `mug`), with `full` also `start` (`you`, `place`, `at`) and `world` (an `id` with `mode` shared or readonly, or the `name` of a new one); optional `Idempotency-Key` header | A story with a main branch; `full` has every module of this build at its newest version; `mug` adds Robin, Sam and a mug held by Robin, written with the story. The same key with the same body returns the first story; with another body, 409 and nothing changes |
+| GET /stories | | `stories` (last played first; `playedAt`, `pinned`, `archived`, the current branch and how many), `trash` (the owner's, with how much is in each), `resume` (where the newest that is not archived was left, as far as its character knows) |
+| PATCH /stories/{id} | any of `title`, `pinned`, `archived`, `trashed` | The story as listed. Pinned and archived are each member's own; title and trash the owner's (422 to others). 422 while a reply is written or time is skipped, for `trashed` |
+| DELETE /stories/{id} | `title`, written out | 204: deleted for good, with everything in it. Only from the trash and only with its title (422) |
+| POST /stories/import/check | a file from `export` | What bringing it back would do, and nothing written: what is in it, `same` (stories here it is a copy of, or that were made from it), `unknown` parts that would be left out. 422 as for `import` |
 | GET /stories/{id}/view | `lines` (1 to 1,000), with `from` or `around` (a line's id); nothing: every line | Branch, head, what this member may know of the world, the scene, how many decisions wait, lines with their current revision, any running reply (see "What a page may know") |
 | GET /stories/{id}/lines | `lines`, and `before` or `after` (a line's id) | The lines next to one the page has |
 | GET /stories/{id}/things | | Everything the player's character can tell about: worn, carried, near, and theirs elsewhere (`group`), each with where it is and whether it is lent |

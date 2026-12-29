@@ -13,7 +13,7 @@ async function signIn(page: Page, name = 'Alex') {
 }
 async function newStory(page: Page, title: string, world = false) {
     await page.getByLabel('New story title').fill(title);
-    if (world) await page.getByLabel('Start with the test world (Robin, Sam and a mug)').check();
+    await page.getByText('Who, where, when and which world').click(); await page.getByLabel('What it starts with').selectOption(world ? 'mug' : 'blank');
     await page.getByRole('button', { name: 'Start story' }).click();
     await expect(page.getByTestId('strip-link')).toHaveText('Connected');
 }
@@ -183,12 +183,12 @@ test('Home: a story saved to this device comes back as a new one; a damaged file
     await signIn(page); await newStory(page, 'Keep me', true);
     await turn(page, 'I say "hello".');
     await page.goto('/');
+    await page.getByTestId('story').filter({ hasText: 'Keep me' }).first().getByText('More', { exact: true }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Save a copy of Keep me', exact: true }).first().click()]);
     expect(download.suggestedFilename()).toMatch(/^Keep me 20\d\d-\d\d-\d\d\.json$/);
     const text = await readFile((await download.path())!, 'utf8'), file = (name: string, t: string) => ({ name, mimeType: 'application/json', buffer: Buffer.from(t) });
     await page.getByLabel('Story file').setInputFiles(file('bad.json', text.replace('hello', 'jello')));
-    await page.getByRole('button', { name: 'Restore as a new story' }).click();
-    await expect(page.getByRole('alert')).toContainText('damaged');
+    await expect(page.getByRole('alert')).toContainText('damaged'); await expect(page.getByRole('button', { name: 'Restore as a new story' })).toBeDisabled();
     await page.getByLabel('Story file').setInputFiles(file('good.json', text));
     await page.getByRole('button', { name: 'Restore as a new story' }).click();
     await expect(page.getByText('Restored: 1 turn, 1 branch.')).toBeVisible();

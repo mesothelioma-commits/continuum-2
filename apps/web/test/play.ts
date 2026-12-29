@@ -11,11 +11,11 @@ export const ask = (page: Page, method: string, path: string, body?: object) => 
 }, [method, path, body] as const);
 
 /** `more`: further modules to install. Sam (the player's) and Robin in a kitchen: Robin has Sam's blue mug, a brass key lies there; the study is next door. */
-export async function kitchen(page: Page, title: string, more: readonly string[] = []) {
+export async function kitchen(page: Page, title: string, more: readonly string[] = [], who = 'Alex') {
     await page.goto('/');
-    await page.getByLabel('Name').fill('Alex'); await page.getByLabel('Password').fill('Alex long password');
+    await page.getByLabel('Name').fill(who); await page.getByLabel('Password').fill(`${who} long password`);
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.getByLabel('New story title').fill(title);
+    await page.getByLabel('New story title').fill(title); await page.getByText('Who, where, when and which world').click(); await page.getByLabel('What it starts with').selectOption('blank');
     await page.getByRole('button', { name: 'Start story' }).click();
     await expect(page.getByTestId('strip-link')).toHaveText('Connected');
     const id = page.url().split('/').at(-1)!.split('?')[0]!, at = `/stories/${id}`;

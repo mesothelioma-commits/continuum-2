@@ -10,7 +10,7 @@
 // A client is one visit: after close() nothing it was waiting for changes anything, so an answer for one account or
 // story cannot appear in another. The head is opaque (`s<seq>@<branch>`): the page compares it and sends it back (A01).
 import { z } from 'zod';
-import { LinesPage, MAX_LINES, StoryView, TurnReceipt, TurnStatus, type Message, type StorySummary, type WorldCommand } from '@cn2/contracts';
+import { LinesPage, MAX_LINES, StoryView, TurnReceipt, TurnStatus, type Message, type StoryRef, type WorldCommand } from '@cn2/contracts';
 import { ApiError, call } from './api.ts';
 import { draftStore, keyOf, type DraftStore, type Place, type SentRecord } from './drafts.ts';
 
@@ -21,7 +21,7 @@ type WorldOp = WorldCommand extends infer W ? W extends unknown ? Omit<W, 'comma
 
 export type StoryState = {
     status: 'loading' | 'live' | 'offline' | 'missing' | 'signed-out';
-    story: StorySummary | null;
+    story: StoryRef | null;
     /** The branch on the page; null until the story has been read. */
     branch: string | null;
     branchName: string | null;

@@ -12,7 +12,7 @@ async function begin(page: Page, title: string, width = 1440, height = 900) {
     await page.setViewportSize({ width, height }); await page.goto('/');
     await page.getByLabel('Name').fill('Alex'); await page.getByLabel('Password').fill('Alex long password');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.getByLabel('New story title').fill(title);
+    await page.getByLabel('New story title').fill(title); await page.getByText('Who, where, when and which world').click(); await page.getByLabel('What it starts with').selectOption('blank');
     await page.getByRole('button', { name: 'Start story' }).click();
     await expect(page.getByTestId('strip-link')).toHaveText('Connected');
 }

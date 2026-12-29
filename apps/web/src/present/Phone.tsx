@@ -98,7 +98,7 @@ function Thread({ s, client, f, who, may, blocked, state, now, back, fromPhone, 
     s: StoryState; client: StoryClient; f: On; who: Contact | null; may: boolean; blocked: boolean; state: ReactNode; now: ReactNode; back: () => void; fromPhone: boolean; source: (line: string) => void;
 }) {
     const to = who?.key ?? '', t = f.threads.find(x => x.who.key === to), all = t?.texts ?? [], out = s.texts[to], [n, more] = useState(SOME), box = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLDivElement>(null), head = useRef<HTMLHeadingElement>(null);
-    useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
+    useLayoutEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
     useEffect(() => { if (to) client.openThread(to); }, [client, to, s.branch]);
     // Opening it is reading it. Tried once for each state of the story, and not while a stopped reply can be kept: any change ends that.
     const tried = useRef('');

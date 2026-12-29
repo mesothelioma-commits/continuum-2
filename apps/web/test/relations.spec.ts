@@ -36,6 +36,13 @@ test('9.4A: a proposed meeting shows as proposed; a yes makes it a date, which i
     await press(page, 'Back'); await expect(row(page, 'Jo Park')).toBeFocused(); await expect(row(page, 'Jo Park')).toContainText('walk the pier, Tue, Mar 3, 5:00 PM'); await expect(row(page, 'Jo Park')).not.toContainText('waiting');
 });
 
+test('Back finds its place on a slow line too: the heading has the focus until the page is there, then the button does', async ({ page }) => {
+    const k = await known(page, 'Slow line'); await go(page); await row(page, 'Jo Park').click(); await press(page, 'Message or call'); await expect(page.locator('#thread')).toBeFocused();
+    // The story moves meanwhile, so the page has to be read again; the answer takes three seconds.
+    await page.route(/\/relationships$/, async r => { await new Promise(f => setTimeout(f, 3000)); await r.continue(); }); await k.change('/commands', { ops: [k.op('clock.advance', { minutes: 1 })] }); await expect(page.locator('.strip')).toContainText('3:02 PM');
+    await press(page, 'Back'); await expect(panel(page).getByRole('heading', { level: 2 })).toBeFocused(); await expect(panel(page).getByRole('button', { name: 'Message or call' })).toBeFocused({ timeout: 10_000 });
+});
+
 test('another time is an answer too: it says no to the first and is there with the new one', async ({ page }) => {
     await known(page, 'Later'); await go(page); await row(page, 'Jo Park').click(); const m = item(page, 'meeting', 'walk the pier');
     await m.getByRole('button', { name: 'Another time' }).click(); await m.getByLabel('When').fill('2026-03-04T18:00'); await m.getByRole('button', { name: 'Suggest it' }).click(); await expect(item(page, 'meeting', 'Mar 4, 6:00 PM')).toContainText('Agreed');

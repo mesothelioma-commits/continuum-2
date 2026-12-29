@@ -1,6 +1,6 @@
 // The people the character knows and what they have with them (P10.2-3, UX09.04): in words, never as a score. An answer
 // given here is the character's own and counts at once; nobody else can be answered for.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { DealKnown, MeetingKnown, Source, TieKnown, TiesView } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { readTies } from '../protocol/api.ts';
@@ -74,7 +74,7 @@ function Tie({ t, s, client, pinned, pin, said, back, character, phone, item, so
     character: (id: string) => void; phone: (key: string) => void; item: (id: string) => void; source: (line: string) => void; ask: (words: string) => void;
 }) {
     const head = useRef<HTMLHeadingElement>(null);
-    useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
+    useLayoutEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
     const may = s.story!.role !== 'viewer', blocked = !may || s.status !== 'live' || !!s.pending || !!s.sent, top = <button type="button" className="icon" aria-label="Back" onClick={back}><Icon name="before" /></button>;
     if (!t) return <div className="here thread"><div className="thread-head">{top}<h3 id="tie" ref={head} tabIndex={-1}>Nobody you know</h3></div></div>;
     const do_ = (op: Parameters<StoryClient['world']>[0]) => void client.world(op);

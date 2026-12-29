@@ -55,6 +55,12 @@ export type StoryFile = z.infer<typeof StoryFile>;
 
 export const ImportReceipt = z.object({ story: z.object({ id: Uuid, title: z.string() }), turns: z.number().int(), branches: z.number().int(), duplicate: z.boolean() });
 export type ImportReceipt = z.infer<typeof ImportReceipt>;
+/** What bringing a file back would do; nothing is written for it. `same`: stories here that it is a copy of, or that were made from it. `unknown`: parts this build does not know and leaves out. */
+export const FileCheck = z.object({
+    title: z.string(), savedAt: z.string(), turns: z.number().int(), branches: z.number().int(), notes: z.number().int(), lastTurn: z.string().nullable(),
+    same: z.array(z.object({ id: Uuid, title: z.string(), how: z.enum(['original', 'restored']), trashed: z.boolean() })), unknown: z.array(z.string()),
+});
+export type FileCheck = z.infer<typeof FileCheck>;
 export const Backup = z.object({ name: z.string(), bytes: z.number().int(), at: When });
 export type Backup = z.infer<typeof Backup>;
 export const BackupList = z.object({ backups: z.array(Backup) });

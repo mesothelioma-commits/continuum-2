@@ -58,7 +58,7 @@ test('two accounts cannot read each other\'s stories by id, list, guess or a sto
     assert.deepEqual(strip(theirs), strip(nothing), 'another account\'s story looks exactly like a story that does not exist');
     assert.equal(theirs.statusCode, 404);
     assert.doesNotMatch(theirs.body, /CANARY/);
-    assert.deepEqual((await get(w, '/api/v2/stories', blair)).json(), { stories: [] });
+    assert.deepEqual((await get(w, '/api/v2/stories', blair)).json(), { stories: [], trash: [], resume: null });
     assert.deepEqual((await get(w, '/api/v2/stories', alex)).json().stories.map((s: { id: string }) => s.id), [story.id]);
     assert.equal((await get(w, `/api/v2/stories/${story.id}`)).statusCode, 401, 'signed out');
     assert.equal((await get(w, '/api/v2/stories/not-a-uuid', alex)).statusCode, 404);

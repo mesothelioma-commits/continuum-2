@@ -27,6 +27,9 @@ export interface Sessions {
 }
 /** A story's first event, written in the same transaction as the story (a template's starting world). */
 export type InitialEvent = Readonly<{ eventId: string; body: EventBody }>;
+/** A story in one account's list. `archivedAt` and `pinned` are that account's own; `playedAt`: when it last did something there. */
+export type ListedStory = StoryRecord & Readonly<{ role: StoryRole; playedAt: string; pinned: boolean; archivedAt: string | null; trashedAt: string | null; branch: string | null; branches: number }>;
+export type StoryChange = Readonly<{ title?: string; pinned?: boolean; archivedAt?: string | null; trashedAt?: string | null }>;
 export type CreateResult = { kind: 'created' | 'existing'; story: StoryRecord } | { kind: 'conflict' };
 export interface Stories {
     /**
@@ -34,12 +37,22 @@ export interface Stories {
      * repeated key with the same request digest returns the first story and writes nothing; the same key with another
      * request is a conflict (ce9ebc9 audit A08).
      */
-    create(s: StoryRecord, createKey: string | null, mainBranchId: string, initial?: InitialEvent | null, digest?: string): CreateResult;
+    create(s: StoryRecord, createKey: string | null, mainBranchId: string, initial?: InitialEvent | readonly InitialEvent[] | null, digest?: string): CreateResult;
     get(id: string): StoryRecord | null;
+    /** null for a story in the trash too: it is there for nobody until it is put back. */
     role(storyId: string, accountId: string): StoryRole | null;
     /** How many accounts can read it. */
     members(storyId: string): number;
-    listFor(accountId: string): Array<StoryRecord & { role: StoryRole }>;
+    /** The last played first, those in the trash too; or only this one. */
+    listFor(accountId: string, storyId?: string): ListedStory[];
+    /** Title and trash are the story's; pinning and putting away this account's. */
+    change(storyId: string, accountId: string, x: StoryChange): void;
+    /** How much is in it. */
+    size(storyId: string): { turns: number; branches: number; notes: number };
+    /** For good, with everything in it. What its AI calls cost stays in the totals, and what it told a shared world stays there. */
+    purge(storyId: string): void;
+    /** This account's stories that a file is a copy of, or that were made from it: by the file's checksum, or by a branch in it. */
+    twins(accountId: string, digest: string, branchIds: readonly string[]): Array<{ id: string; title: string; how: 'original' | 'restored'; trashed: boolean }>;
 }
 
 /** A model or local service that writes text (ADR-0001). P08 adds real adapters; P03.3 has the mock. */
@@ -128,6 +141,8 @@ export interface History {
     branch(id: string): BranchRecord | null;
     /** In the order they were made. */
     branches(storyId: string): BranchRecord[];
+    /** When the last thing on it was saved, or null when nothing was. */
+    savedAt(branchId: string): string | null;
     /** The branch's whole history in order, inherited events included, up to `upTo` (default: the head). */
     events(branchId: string, upTo?: number): HistoryEvent[];
     /** What a command key already produced on this branch: the first result for the same body, a conflict for another. */

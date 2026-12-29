@@ -59,7 +59,7 @@ export function App() {
     if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
     if (!signedIn) return <SignIn why={why} onIn={m => { setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onHome={() => go(null)} onSignOut={leave} onEnded={ended} />;
-    return <><Bar name={account.name} onHome={() => go(null)} onSignOut={leave} /><Home key={account.accountId} onOpen={go} onEnded={ended} /></>;
+    return <><Bar name={account.name} onHome={() => go(null)} onSignOut={leave} /><Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} /></>;
 }
 
 const Bar = ({ name, onHome, onSignOut }: { name: string; onHome: () => void; onSignOut: () => void }) => (

@@ -225,4 +225,23 @@ CREATE TABLE player_watching (
   story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, account_id TEXT NOT NULL REFERENCES accounts(id), body TEXT NOT NULL,
   PRIMARY KEY (story_id, account_id)) STRICT;
 ` },
+    {
+        // P10.2-5: what Home shows of a story. The trash is the story's; pinned, put away and last played each member's.
+        id: 13, name: 'home', sql: `
+ALTER TABLE stories ADD COLUMN trashed_at TEXT;
+ALTER TABLE story_members ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1));
+ALTER TABLE story_members ADD COLUMN archived_at TEXT;
+ALTER TABLE story_members ADD COLUMN played_at TEXT;
+UPDATE story_members SET played_at = (
+  SELECT MAX(at) FROM (
+    SELECT e.created_at AS at FROM events e JOIN branches b ON b.id = e.branch_id WHERE b.story_id = story_members.story_id AND e.actor_id = story_members.account_id
+    UNION ALL SELECT o.created_at FROM occurrences o WHERE o.story_id = story_members.story_id AND o.author_id = story_members.account_id));
+-- A turn is committed when its reply is there: whoever wrote it played. What the engine does on its own is nobody's.
+CREATE TRIGGER story_played AFTER UPDATE OF head ON branches WHEN NEW.head > OLD.head BEGIN
+  UPDATE story_members SET played_at = (SELECT created_at FROM events WHERE branch_id = NEW.id AND seq = NEW.head)
+  WHERE story_id = NEW.story_id AND account_id = COALESCE(
+    (SELECT actor_id FROM events WHERE branch_id = NEW.id AND seq = NEW.head),
+    (SELECT author_id FROM occurrences WHERE branch_id = NEW.id AND created_seq = NEW.head AND author_id IS NOT NULL LIMIT 1));
+END;
+` },
 ];

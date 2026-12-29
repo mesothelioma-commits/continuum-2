@@ -259,7 +259,7 @@ function NotePage({ id, j, s, client, account, said, back, saved, gone, source }
     const now = j.notes.find(n => n.id === id) ?? null, base = now ? draftOf(now) : null;
     const [d, setD] = useState<Draft | null>(() => { try { const v = JSON.parse(localStorage.getItem(key) ?? 'null') as Draft | null; if (v && typeof v.text === 'string' && typeof v.id === 'string') return v; } catch { /* there is none */ } return fresh ? { id: crypto.randomUUID(), rev: 0, text: '', tags: '', who: [], line, remind: '', pinned: false, done: false } : null; });
     const [sure, setSure] = useState(false), [busy, setBusy] = useState(false), [word, setWord] = useState<{ text: string; bad: boolean } | null>(null), [theirs, setTheirs] = useState<Note | null>(null);
-    useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
+    useLayoutEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
     const x = d ?? base, top = <button type="button" className="icon" aria-label="Back" onClick={back}><Icon name="before" /></button>;
     // Saved here, and read again since: from now on it is what the server has.
     const settled = !fresh && !!d && !!base && JSON.stringify(d) === JSON.stringify(base);

@@ -4,7 +4,7 @@
 // checksum are looked at, every branch is replayed, and only then is it written, all of it or nothing.
 import { REDUCER_VERSION, canonical, validate, replay, InvalidEvent, type EventBody, type HistoryEvent, type State } from '@cn2/core';
 import { CATALOG } from '@cn2/modules';
-import { STORY_FILE, STORY_FILE_VERSION, StoryFile, type ImportReceipt, type StoryContents } from '@cn2/contracts';
+import { STORY_FILE, STORY_FILE_VERSION, StoryFile, type FileCheck, type ImportReceipt, type StoryContents } from '@cn2/contracts';
 import type { Context } from '@cn2/core';
 import type { Ports } from './ports.ts';
 
@@ -23,7 +23,8 @@ function histories(s: StoryContents): Map<string, HistoryEvent[]> {
 }
 
 export function exportStory(ctx: Context, p: Ports, storyId: string): ExportResult {
-    const role = p.stories.role(storyId, ctx.accountId);
+    // Also out of the trash: a copy is offered before something is deleted.
+    const role = p.stories.listFor(ctx.accountId, storyId)[0]?.role;
     if (!role) return { kind: 'not-found' };
     if (role !== 'owner') return { kind: 'forbidden' };
     const story = p.archive.read(storyId);
@@ -68,8 +69,10 @@ function renamed<T>(value: T, ids: ReadonlyMap<string, string>): T {
     return walk(value) as T;
 }
 
-export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | null): ImportResult {
-    const refused = (reason: string): ImportResult => ({ kind: 'refused', reason });
+type Vetted = { kind: 'refused'; reason: string } | { kind: 'fit'; file: StoryFile; was: Map<string, State> };
+/** Whole, true and playable here? Nothing is written. */
+function vet(p: Ports, raw: unknown): Vetted {
+    const refused = (reason: string): Vetted => ({ kind: 'refused', reason });
     const head = raw as { format?: unknown; version?: unknown; story?: unknown } | null;
     if (head?.format !== STORY_FILE) return refused('This is not a story saved by Continuum 2.0.');
     if (typeof head.version === 'number' && head.version > STORY_FILE_VERSION) return refused('This story was saved by a newer Continuum. Update this one first.');
@@ -88,6 +91,25 @@ export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | 
             was.set(id, state);
         }
     } catch (e) { return refused(`This story cannot be played here${e instanceof InvalidEvent ? `: ${e.message}` : ''}. Nothing was added.`); }
+    return { kind: 'fit', file: parsed.data, was };
+}
+
+const turnsOf = (s: StoryContents) => s.events.filter(e => e.body.type === 'turn.committed');
+/** What bringing it back would do: what is in it, whether it is here already, and what would be left out. */
+export function checkFile(ctx: Context, p: Ports, raw: unknown): { kind: 'refused'; reason: string } | { kind: 'ok'; check: FileCheck } {
+    const r = vet(p, raw);
+    if (r.kind === 'refused') return r;
+    const { story: s, check, exportedAt } = r.file, turns = turnsOf(s);
+    return { kind: 'ok', check: {
+        title: s.title, savedAt: exportedAt, turns: turns.length, branches: s.branches.length, notes: s.journal?.length ?? 0, lastTurn: turns.map(e => e.createdAt).sort().at(-1) ?? null,
+        same: p.stories.twins(ctx.accountId, check.sum, s.branches.map(b => b.id)), unknown: Object.keys((raw as { story: object }).story).filter(k => !(k in s)),
+    } };
+}
+
+export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | null): ImportResult {
+    const v = vet(p, raw);
+    if (v.kind === 'refused') return v;
+    const { file: { story: s, check }, was } = v;
 
     const ids = new Map<string, string>([[s.owner, ctx.accountId]]), storyId = p.ids.next();
     for (const x of [...s.branches, ...s.occurrences, ...s.revisions, ...s.events, ...s.reviews]) ids.set(x.id, p.ids.next());
@@ -107,7 +129,7 @@ export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | 
         const old = [...ids].find(([, x]) => x === id)![0];
         if (canonical(replay(CATALOG, events)) !== canonical(renamed(was.get(old), ids))) throw new Error('a copied story does not replay as the original');
     }
-    const turns = copy.events.filter(e => e.body.type === 'turn.committed').length;
+    const turns = turnsOf(copy).length;
     const r = p.archive.write({ id: storyId, ownerId: ctx.accountId, title, createdAt: ctx.now.toISOString() }, copy, key, check.sum);
     if (r.kind === 'conflict') return r;
     return { kind: 'ok', receipt: { story: { id: r.story.id, title: r.story.title }, turns, branches: copy.branches.length, duplicate: r.kind === 'existing' } };

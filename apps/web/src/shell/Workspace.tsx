@@ -115,13 +115,15 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
         const l = last.current.find(x => x.depth === depth);
         if (!l || !panel) return;
         last.current = last.current.filter(x => x.depth < depth);
-        // A picture's marks are there once it has been measured, a list once it has been read.
-        let tries = 90, f = requestAnimationFrame(function look() {
+        // A picture's marks are there once it has been measured, a list once it has been read. That can take a while on a
+        // slow line: the heading has the focus meanwhile. (Pages take it for their heading before they are painted, so never after this.)
+        const top = () => aside.current?.querySelector<HTMLElement>('h2'), since = performance.now(); let waited = false, f = requestAnimationFrame(function look() {
             // They have put it somewhere themselves by now: it stays there. (A heading is where a page puts it when it opens.)
             const now = document.activeElement; if (now && aside.current?.contains(now) && !/^H\d$/.test(now.tagName)) return;
             const all = [...aside.current?.querySelectorAll<HTMLElement>(`[data-thing="${CSS.escape(l.id)}"]`) ?? []];
-            if (!all.length && --tries) { f = requestAnimationFrame(look); return; }
-            (all.find(e => (e.dataset['region'] ?? null) === l.region) ?? all.at(-1) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus();
+            const ms = performance.now() - since; if (!all.length && !waited && ms > 1000) { waited = true; if (!now || now === document.body) top()?.focus(); }
+            if (!all.length && ms < 15_000) { f = requestAnimationFrame(look); return; }
+            (all.find(e => (e.dataset['region'] ?? null) === l.region) ?? all.at(-1) ?? (waited ? null : top()))?.focus();
         });
         return () => cancelAnimationFrame(f);
     }, [thing, panel, depth]);

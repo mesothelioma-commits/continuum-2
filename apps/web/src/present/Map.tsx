@@ -1,7 +1,7 @@
 // The map (P10.2-4, UX09.06): the places the character has found, as a list that is always there and a drawing beside it
 // where there is something to draw, and going to one of them. The list says all the drawing does. What a trip means is
 // said before leaving, in the server's words for the story as it stands; a trip under way can be left and gone on with.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { MapView, PlaceKnown, RouteKnown, RoutesView, TripKnown } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { readMap, readRoutes } from '../protocol/api.ts';
@@ -125,7 +125,7 @@ function Trip({ t, at, client, may, blocked }: { t: TripKnown; at: string | null
 type PageProps = { s: StoryState; client: StoryClient; m: MapView; id: string; said: ReactNode; may: boolean; blocked: boolean; turn: (id: string) => void; back: () => void; person: (id: string) => void; ask: (words: string) => void; prefer: Prefer; setPrefer: (p: Prefer) => void };
 function PlacePage({ s, client, m, id, said, may, blocked, turn, back, person, ask, prefer, setPrefer }: PageProps) {
     const p = m.places.find(x => x.id === id), within = m.places.filter(x => x.path.at(-1)?.id === id), head = useRef<HTMLHeadingElement>(null);
-    useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
+    useLayoutEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
     if (!p) return <><button type="button" className="quiet" onClick={back}>Back to the map</button><h3 id="place" ref={head} tabIndex={-1}>You do not know of this place</h3></>;
     return (
         <div className="here things map">

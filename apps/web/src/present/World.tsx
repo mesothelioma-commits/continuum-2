@@ -1,7 +1,7 @@
 // The world (P10.2-4, UX09.07): what is said in public and how sure it is, what is shut, public dates beside the
 // character's own, and what this account follows; and skipping ahead. Reading takes no time in the story. Everything here
 // is what the character can know: what is private is not in the answer of the server at all.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { AroundView, ComingUp, DateKnown, LineKnown, MatterKnown, SkipState, VersionKnown } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { ApiError, readAround, readSkip, saveNote, setAround, startSkip, stopSkip } from '../protocol/api.ts';
@@ -199,7 +199,7 @@ function Version({ x, p, first }: { x: VersionKnown; p: Page; first?: boolean })
 }
 function MatterPage({ id, said, back, ...p }: Page & { id: string; said: ReactNode; back: () => void }) {
     const m = p.v.matters.find(x => x.id === id), head = useRef<HTMLHeadingElement>(null);
-    useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
+    useLayoutEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
     const top = <button type="button" className="quiet" onClick={back}><Icon name="before" />Back to the world</button>;
     if (!m) return <>{top}<h3 id="matter" ref={head} tabIndex={-1}>This is not in the news any more</h3></>;
     const [n, ...before] = m.versions as [VersionKnown, ...VersionKnown[]], line = m.line && p.v.lines.find(l => l.id === m.line!.id);
@@ -223,7 +223,7 @@ function MatterPage({ id, said, back, ...p }: Page & { id: string; said: ReactNo
 function SkipPage({ said, back, ...p }: Page & { said: ReactNode; back: () => void }) {
     const { s, client, v } = p, story = s.story!.id, head = useRef<HTMLHeadingElement>(null), [got, setGot] = useState<SkipState['skip'] | 'failed' | undefined>(undefined), [times, setTimes] = useState(0);
     const [pick, setPick] = useState('morning'), [own, setOwn] = useState(''), [pages, setPages] = useState(false), [why, setWhy] = useState<string | null>(null), command = useRef<{ key: string; id: string } | null>(null);
-    useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
+    useLayoutEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
     const running = !!got && got !== 'failed' && (got.state === 'waiting' || got.state === 'running');
     useEffect(() => {
         let on = true; const read = () => readSkip(story).then(x => { if (on) setGot(x.skip); }, () => { if (on) setGot(g => g ?? 'failed'); });
