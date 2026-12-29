@@ -68,3 +68,7 @@ The fan page's autopilot needs no model to plan: it runs with the engine's passe
 ## Connection options in Administration
 
 Provider options accepts a JSON object for existing connection settings. Use only non-secret settings. The editor and server reject credential-like field names inside arrays and objects, with exceptions for supported token counts. The check cannot detect a secret pasted into an ordinary value. Use the separate key field. The server hides the entire options object if an older configuration contains a restricted field. Saving a replacement overwrites those options. Editing does not invoke a provider or change spending defaults.
+
+## Party narration
+
+Party resolution creates a public account and personal results without a model. A GM can request a distinct version from the configured narrate assignment. Only public actions and the selected recipient's generic recorded result are sent. The existing gateway applies its configured provider, pause, practice and spending controls. No extra calls are triggered by publication or reconnect. A request receipt prevents automatic repeat during an uncertain result. Regeneration is an explicit new call. Incomplete answers cannot be approved.

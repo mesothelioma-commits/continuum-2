@@ -237,3 +237,5 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .receipt p { margin-block: var(--space-2); }
 
 .party { overflow-wrap: anywhere; } .party .stack > label { width: 100%; min-width: 0; } .party textarea { display: block; } .party p { white-space: pre-wrap; }
+
+.party fieldset { min-width: 0; width: 100%; margin: var(--space-3) 0; padding: var(--space-3); border: 1px solid var(--line); } .party select, .party input { max-width: 100%; } .party legend { max-width: 100%; font-weight: 600; } .party details { margin-block: var(--space-2); } .party summary { cursor: pointer; }

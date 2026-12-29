@@ -1013,8 +1013,8 @@
           "id": "P11.2",
           "action": "Resolve conflicting simultaneous actions on a frozen roster",
           "accept": "ties and failures replay identically",
-          "status": "planned",
-          "evidence": [],
+          "status": "active",
+          "evidence": ["evidence/P11/P11.2.md"],
           "blockers": [],
           "commit": null
         },
@@ -1022,8 +1022,8 @@
           "id": "P11.3",
           "action": "Produce public plus actor-specific views with authorization receipts",
           "accept": "private sentinel stays out of unauthorized prompts and devices",
-          "status": "planned",
-          "evidence": [],
+          "status": "active",
+          "evidence": ["evidence/P11/P11.3.md"],
           "blockers": [],
           "commit": null
         },
@@ -1031,8 +1031,8 @@
           "id": "P11.4",
           "action": "Exercise retries, alternates, interrupted streams and multiple campaigns",
           "accept": "each approved perspective is delivered once",
-          "status": "planned",
-          "evidence": [],
+          "status": "active",
+          "evidence": ["evidence/P11/P11.4.md"],
           "blockers": [],
           "commit": null
         },
@@ -1040,8 +1040,8 @@
           "id": "P11.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "50 simulated five-player rounds and two independent worlds have zero isolation violations",
-          "status": "planned",
-          "evidence": [],
+          "status": "active",
+          "evidence": ["evidence/P11/P11.5.md"],
           "blockers": [],
           "commit": null
         }

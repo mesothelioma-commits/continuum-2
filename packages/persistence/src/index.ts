@@ -15,7 +15,7 @@ import type {
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
-import type { Message, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
+import type { PartyDelivery, PartyVersion, Message, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
 import { MIGRATIONS, type Migration } from './migrations.ts';
 
 export { MIGRATIONS, type Migration } from './migrations.ts';
@@ -571,6 +571,19 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     const ITEM = 'SELECT l.*, v.body FROM library l JOIN library_versions v ON v.item_id = l.id AND v.version = l.version';
     const parties: PartyStore = {
         atomic: tx,
+        frozen: (story, lock) => {
+            const r = one('SELECT body FROM party_locks WHERE story_id = ? AND generation = ?', story, lock);
+            return r ? JSON.parse(String(r['body'])) as PartyRecord : null;
+        },
+        resolve: (story, lock, resolution) => { run('INSERT INTO party_resolutions VALUES (?, ?, ?)', story, lock, JSON.stringify(resolution)); },
+        version: (story, lock, v) => { run('INSERT INTO party_versions VALUES (?, ?, ?, ?)', v.id, story, lock, JSON.stringify(v)); },
+        versions: (story, lock) => all('SELECT body FROM party_versions WHERE story_id = ? AND generation = ? ORDER BY rowid', story, lock)
+            .map(r => JSON.parse(String(r['body'])) as PartyVersion),
+        deliver: (story, account, r) => {
+            run('INSERT INTO party_delivery VALUES (?, ?, ?, ?, ?)', story, r.cursor, account, r.seatId ?? '', JSON.stringify(r));
+        },
+        feed: (story, account, seat, after) => all('SELECT body FROM party_delivery WHERE story_id = ? AND account_id = ? AND seat_id = ? AND generation > ? ORDER BY generation LIMIT 51', story, account, seat, after)
+            .map(r => JSON.parse(String(r['body'])) as PartyDelivery),
         ids: account => all(`SELECT p.story_id FROM parties p JOIN stories s ON s.id = p.story_id
             WHERE s.owner_id = ? OR EXISTS (SELECT 1 FROM json_each(p.body, '$.seats') j WHERE json_extract(j.value, '$.account') = ?)
             ORDER BY p.story_id`, account, account).map(r => String(r['story_id'])),
@@ -579,7 +592,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             return r ? JSON.parse(String(r['body'])) as PartyRecord : null;
         },
         story: round => {
-            const r = one('SELECT story_id FROM parties WHERE round_id = ?', round);
+            const r = one('SELECT story_id FROM parties WHERE round_id = ? UNION ALL SELECT story_id FROM party_commands WHERE round_id = ? LIMIT 1', round, round);
             return r ? String(r['story_id']) : null;
         },
         receipt: (story, account, key, digest) => {

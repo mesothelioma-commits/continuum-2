@@ -46,7 +46,9 @@ Prove one turn from a player's command through a validated change, durable histo
 
 On Home, open **Parties**. The story owner chooses a story and a party name, then adds up to five existing accounts by name. Give each a label safe for the group to see. Players open Parties from their own accounts, write a proposed group action or a note for the GM, or pass. The GM can pause, remove a seat, lock when everyone is ready, or reopen. Copy unsent words before leaving. Only submitted actions survive a reload.
 
-This first [multiplayer slice](docs/MULTIPLAYER-SPECIFICATION.md) ends at a locked round. Resolution, group narration and delivery are still to come. A seat alone cannot read the owner's story.
+In **Round rules**, choose simultaneous or ordered play and how to handle missing players. Joining by ID is off by default. Bind a seat to a visible character before it submits if you want to award an item. At lock, allow or decline actions and give competing actions a common claim. Resolve applies approved item transfers immediately. Review the shared account and each personal reply, approve the displayed versions, then publish to the party transcript. Start the next round to collect new actions.
+
+You can write every reply yourself. Asking the configured narrator sends the indicated projection to that service and may incur charges. A seat alone cannot read the owner's story. See [multiplayer rules](docs/MULTIPLAYER-SPECIFICATION.md).
 
 ## Running Continuum 2.0 locally
 

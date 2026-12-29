@@ -29,6 +29,7 @@ export type AppDeps = Readonly<{
     storage: StorageProbe;
     ports: Ports;
     providers?: readonly Provider[];
+    partyModels?: import('@cn2/application').Models;
     /** The role graph and what is set up to write with it (P08); a story is written by it whenever `kind` is not null. */
     director?: Readonly<{ writer: Director; kind: () => 'api' | 'local' | null }>;
     /** Who listens to which story; shared with the worker (main.ts). */
@@ -548,7 +549,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     fileRoutes(app, { ports: p, backups: deps.backups ?? null, contextFor, fail });
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
     accountRoutes(app, { ports: p, contextFor, fail, limiter, session: req => req.signed!.tokenHash, server: async account => ({ activity: recent.map(({ action, at, by }) => ({ action, at, you: by === account })), build: deps.build, storage: { detail: '', ...await deps.storage.check() }, ...(deps.disk?.() ?? { bytes: null, free: null }) }) });
-    partyRoutes(app, { ports: p, contextFor, fail });
+    partyRoutes(app, { ports: p, contextFor, fail, publish, models: deps.partyModels });
     libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });
     storyAiRoutes(app, {
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,

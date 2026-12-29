@@ -190,7 +190,7 @@ Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQ
 
 Read [MULTIPLAYER-SPECIFICATION](MULTIPLAYER-SPECIFICATION.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
 
-[P11.1 collection and locking](../evidence/P11/P11.1.md) is built locally with focused checks. Development continues with Phase 10 still open. The P11 gate retains both dependencies.
+[Party collection](../evidence/P11/P11.1.md), resolution, audience review and recipient delivery are implemented locally. [P11.5](../evidence/P11/P11.5.md) tracks verification. The gate retains both dependencies including the open Phase 10 gate.
 
 - [ ] **P11.1** Create party membership, GM controls, submissions and locking. **Pass when** stale submit, late join and revocation tests pass.
 - [ ] **P11.2** Resolve conflicting simultaneous actions on a frozen roster. **Pass when** ties and failures replay identically.

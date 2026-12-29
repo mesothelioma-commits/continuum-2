@@ -71,4 +71,8 @@ Results go to `evidence/P10/`, never into `docs/ux/`. A prototype pass is not a 
 
 ## P11.1 | Parties
 
-The account bar opens /parties. A GM starts from an owned story. Party pages use /parties/{storyId} and read their own projection. Players get their own action form and a readiness roster. The GM sees the controls and submitted words. The first slice ends at lock. The historical P10 gallery and its deferred party rows remain scoped to the P10 build. U01 still applies before exposing story command previews to additional players.
+The account bar opens /parties. A GM starts from an owned story. Party pages use /parties/{storyId} and read their own projection. Players get their own action form and a readiness roster. The GM sees the controls and submitted words. P11.1 established the lock. See the subsequent round controls below. The historical P10 gallery and its deferred party rows remain scoped to the P10 build. U01 still applies before exposing story command previews to additional players.
+
+## P11.2 to P11.4 | Round controls and transcript
+
+The Parties page has round rules, optional invitation by ID, standing actions and a shared briefing. The GM resolves against a frozen roster and reviews the shared and individual versions. A separate publication action follows approval. Players receive approved replies in their own transcript. A five-second refresh and Check again reconcile changes. Full history is paged by the recipient cursor. The owner can start the next round after publishing or cancelling. The old P10 gallery reflects the earlier build.

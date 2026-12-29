@@ -1,6 +1,6 @@
 // The ports use cases need. Adapters implement them; use cases never reach past them.
 import type { EventBody, HistoryEvent, State } from '@cn2/core';
-import type { ChangeItem, DiscardReason, LibraryBody, LibraryItem, PreferencesView, LibraryVersions, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
+import type { PartyDelivery, PartyVersion, PartyRules, PartyFinding, ChangeItem, DiscardReason, LibraryBody, LibraryItem, PreferencesView, LibraryVersions, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
 import type { Admins, ModelStore } from './models.ts';
 import type { Finding, StorySettings, Trace } from './director.ts';
 import type { ModuleEvent, Operation } from '@cn2/core';
@@ -381,14 +381,26 @@ export interface PreferenceStore { get(accountId: string): PreferencesView | nul
 
 export type Ports = Readonly<{ parties: PartyStore; preferences: PreferenceStore; library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
 
-type Seat = { id: string; account: string; auth: number; label: string; epoch: number; revision: number; next: boolean; words: import('@cn2/contracts').PartyWords | null };
+export type PartyReview = {
+    head: string; findings: PartyFinding[]; selected: PartyVersion[]; approval: string | null;
+    pending: { id: string; target: string | null; ownerEpoch: number } | null;
+    published: boolean; cancelled: boolean; recovery: boolean;
+};
+type Seat = { actor?: string | null; standing?: string; absent?: boolean; id: string; account: string; auth: number; label: string; epoch: number; revision: number; next: boolean; words: import('@cn2/contracts').PartyWords | null };
 export type PartyRecord = {
+    briefing?: string; rules?: PartyRules; review?: PartyReview; number?: number; banned?: string[];
     id: string; name: string; roundId: string; head: string; revision: number;
     paused: boolean; locked: boolean; lock: number; seats: Seat[];
 };
 export interface PartyStore {
     atomic<T>(f: () => T): T;
     ids(account: string): string[];
+    frozen(story: string, lock: number): PartyRecord | null;
+    resolve(story: string, lock: number, resolution: object): void;
+    version(story: string, lock: number, version: PartyVersion): void;
+    versions(story: string, lock: number): PartyVersion[];
+    deliver(story: string, account: string, receipt: PartyDelivery): void;
+    feed(story: string, account: string, seat: string, after: number): PartyDelivery[];
     get(story: string): PartyRecord | null;
     story(round: string): string | null;
     receipt(story: string, account: string, key: string, digest: string): 'conflict' | { revision: number; roundId: string } | null;

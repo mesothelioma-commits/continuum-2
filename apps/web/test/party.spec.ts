@@ -9,11 +9,11 @@ async function join(page: Page, name: string) {
     await page.getByLabel('Password').fill(name + ' long password');
     await button(page, 'Sign in').click();
     await page.getByRole('link', { name: 'Parties', exact: true }).click();
-    await button(page, 'Night crossing ? Player').click();
+    await button(page, 'Night crossing · Player').click();
     await expect(page.getByRole('heading', { name: 'Night crossing' })).toBeVisible();
 }
 
-test('P11.1: a private note reaches only the GM, late players wait and a revoked player loses access', async ({ page, browser }) => {
+test('P11.1-4: membership, private notes, late join, revocation, review, publish, reconnect and next round', async ({ page, browser }) => {
     test.setTimeout(45000);
     page.setDefaultTimeout(8000);
     await kitchen(page, 'The crossing', [], 'Slate');
@@ -43,7 +43,7 @@ test('P11.1: a private note reaches only the GM, late players wait and a revoked
         expect(await player.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         expect(await axe(player)).toEqual([]);
         await button(page, 'Check again').click();
-        await expect(page.getByText('GM only ? Silent compass')).toBeVisible();
+        await expect(page.getByText('GM only · Silent compass')).toBeVisible();
         await button(page, 'Lock round').click();
         await expect(page.getByText(/Round locked/)).toBeVisible();
         await seat('Reed', 'Guide');
@@ -60,5 +60,31 @@ test('P11.1: a private note reaches only the GM, late players wait and a revoked
         await button(other, 'Check again').click();
         await expect(other.getByLabel('Action for the group')).toBeEditable();
         await expect(other.locator('main')).not.toContainText('Silent compass');
+        await other.getByLabel('Action for the group').fill('We reach the bank.');
+        await button(other, 'Submit action').click();
+        await expect(button(other, 'Revise action')).toBeEnabled();
+        await button(page, 'Check again').click();
+        await button(page, 'Lock round').click();
+        await button(page, 'Resolve round').click();
+        await expect(page.getByRole('heading', { name: 'Review replies' })).toBeVisible();
+        await expect(other.getByText('No published replies yet.')).toBeVisible();
+        const privateReply = page.getByRole('group', { name: 'Guide only' });
+        await privateReply.getByText('Write another version').click();
+        await privateReply.getByLabel('New reply for Guide').fill('Only the guide sees the lamp.');
+        await privateReply.getByRole('button', { name: 'Save version' }).click();
+        await expect(privateReply.locator('p').filter({ hasText: 'Only the guide sees the lamp.' })).toBeVisible();
+        await button(page, 'Approve selected replies').click();
+        await button(page, 'Publish approved replies').click();
+        await expect(page.getByRole('article')).toContainText('We reach the bank.');
+        await expect(page.getByRole('article')).not.toContainText('Only the guide');
+        await button(other, 'Check again').click();
+        await expect(other.getByRole('article')).toContainText('Only the guide sees the lamp.');
+        await other.reload();
+        await expect(other.getByRole('article')).toHaveCount(1);
+        await expect(other.locator('main')).not.toContainText('Silent compass');
+        await button(page, 'Start next round').click();
+        await expect(page.getByText(/Round 2.*Collecting actions/)).toBeVisible();
+        await expect(page.getByRole('article')).toHaveCount(1);
+        await expect(player.locator('main')).not.toContainText('We reach the bank.');
     } finally { await guide.close(); await scout.close(); }
 });

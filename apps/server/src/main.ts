@@ -81,6 +81,7 @@ sweep();
 const sweeps = setInterval(sweep, 3_600_000);
 
 const app = buildApp({
+    partyModels: models,
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
     disk: () => { try { const f = statfsSync(config.dataDir); return { bytes: statSync(join(config.dataDir, 'continuum.sqlite')).size, free: f.bavail * f.bsize }; } catch { return { bytes: null, free: null }; } },
     ports, secrets, hub, backups: fileBackups(join(config.dataDir, 'backups'), store.backup),

@@ -276,4 +276,23 @@ CREATE TABLE party_locks (
   body TEXT NOT NULL CHECK(json_valid(body)), PRIMARY KEY(story_id, generation)) STRICT;
 CREATE TRIGGER party_locks_immutable BEFORE UPDATE ON party_locks BEGIN SELECT RAISE(ABORT, 'a lock is immutable'); END;
 ` },
+    {
+        id: 17, name: 'party resolutions and recipient delivery', sql: `
+CREATE INDEX party_command_round ON party_commands(round_id);
+CREATE TABLE party_resolutions (
+  story_id TEXT NOT NULL, generation INTEGER NOT NULL, body TEXT NOT NULL CHECK(json_valid(body)),
+  PRIMARY KEY(story_id, generation), FOREIGN KEY(story_id, generation) REFERENCES party_locks ON DELETE CASCADE) STRICT;
+CREATE TABLE party_versions (
+  id TEXT PRIMARY KEY, story_id TEXT NOT NULL, generation INTEGER NOT NULL, body TEXT NOT NULL CHECK(json_valid(body)),
+  FOREIGN KEY(story_id, generation) REFERENCES party_resolutions ON DELETE CASCADE) STRICT;
+CREATE INDEX party_versions_lock ON party_versions(story_id, generation);
+CREATE TABLE party_delivery (
+  story_id TEXT NOT NULL, generation INTEGER NOT NULL, account_id TEXT NOT NULL, seat_id TEXT NOT NULL,
+  body TEXT NOT NULL CHECK(json_valid(body)), PRIMARY KEY(story_id, generation, account_id, seat_id),
+  FOREIGN KEY(story_id, generation) REFERENCES party_resolutions ON DELETE CASCADE) STRICT;
+CREATE INDEX party_cursor ON party_delivery(story_id, account_id, seat_id, generation);
+CREATE TRIGGER party_resolutions_fixed BEFORE UPDATE ON party_resolutions BEGIN SELECT RAISE(ABORT, 'a resolution is immutable'); END;
+CREATE TRIGGER party_versions_fixed BEFORE UPDATE ON party_versions BEGIN SELECT RAISE(ABORT, 'a version is immutable'); END;
+CREATE TRIGGER party_delivery_fixed BEFORE UPDATE ON party_delivery BEGIN SELECT RAISE(ABORT, 'a delivery is immutable'); END;
+` },
 ];

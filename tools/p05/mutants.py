@@ -136,6 +136,11 @@ MUTANTS = [
     ('p10b expose another person mood', 'packages/modules/src/known.ts', "if (self) {\n        const field =", "if (self || seen) {\n        const field ="),
     ('p10c inspect changed facts before rejecting an old head', 'packages/application/src/corrections.ts', "if (!fresh) return { kind: 'stale'", "if (false) return { kind: 'stale'"),
     ('p10d sweep closed accounts', 'packages/application/src/home.ts', "if (!k || !a || a.disabled) continue;", "if (!k || !a) continue;"),
+    # P11: audience, frozen order, approval invalidation and incomplete delivery.
+    ('p11a disclose a private submission to the roster', 'packages/application/src/party.ts', 'enabled && (gm || s === mine) && s.words', 'enabled && s.words'),
+    ('p11b reverse initiative in simultaneous play', 'packages/application/src/round.ts', 'b.initiative - a.initiative', 'a.initiative - b.initiative'),
+    ('p11c keep an approval across version changes', 'packages/application/src/round.ts', 'r.approval = null;\n    r.selected =', 'r.selected ='),
+    ('p11d accept a length stop as complete', 'packages/application/src/party.ts', 'finish = signal.aborted ? \'cancelled\' : answer.receipt.error ? \'error\' : answer.receipt.finish;', "finish = answer.receipt.finish === 'length' ? 'stop' : answer.receipt.finish;"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

@@ -55,3 +55,7 @@ All child lookups include authorized scope through composite keys or explicit jo
 ## Schema 16 | Party collection
 
 Migration 16 adds parties (one live collection per story, unique round ID), party_commands (per-story, per-account command key, request digest, action and resulting revision) and party_locks (immutable snapshots by story and increasing lock generation). The transaction uses BEGIN IMMEDIATE to read permissions, compare revisions, update the collection and write the receipt and optional lock. The tables cascade on permanent story deletion. Trash hides the party. Submitted actions and GM notes are in the database and its backups. Story file exports exclude these tables. This migration leaves existing stories and roles untouched.
+
+## Schema 17 | Approved party delivery
+
+Migration 17 adds a round lookup on party_commands and three tables scoped by story and immutable lock generation. party_resolutions stores adjudication and the resulting story head. party_versions stores one immutable version per audience and attempt. party_delivery has a unique key across story, generation, account and seat with an index for authorized cursor reads. The public GM row uses an empty seat key. Update triggers protect recorded rows. Permanent story deletion cascades. Old schema 16 collections default to round one and simultaneous wait-for-everyone play. A backup contains restricted drafts and receipts. Ordinary story exports omit them.

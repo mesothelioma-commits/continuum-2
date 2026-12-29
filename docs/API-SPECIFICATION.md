@@ -23,7 +23,11 @@ Generate OpenAPI from shared schemas and generate client bindings in CI. Start w
 | GET /parties | PartyList of accessible parties | Names and GM flags for this account |
 | GET /parties/{id} | PartyView with readiness and role-specific words | GM or current seat only |
 | POST /parties/{id}/submissions | PartySubmission with roundId, seatId, epoch, seat revision, commandId and words | Own seat before lock |
-| POST /rounds/{id}/actions | PartyControl with commandId and party revision. Seat, revoke, pause, lock or reopen | GM, with expectedHead for lock and reopen. Resolution and publication are future work |
+| POST /parties/{id}/join | PartyJoin with a public label | Signed-in account, joining enabled, capacity and ban checked |
+| POST /parties/{id}/leave | PartyLeave with seatId | Current seat only |
+| POST /parties/{id}/standing | PartyStanding with seatId, epoch, revision and text | Own standing action before lock |
+| GET /parties/{id}/feed | PartyFeed after an exclusive numeric cursor, up to 50 results and more flag | Own seat only. GM defaults to public receipts and can request as=seat for a seat they occupy |
+| POST /rounds/{id}/actions | PartyControl with commandId and revision. See the action list below | GM, with expectedHead for lock and reopen |
 | POST /imports | Staged manifest, mode and source version | Dry run cannot mutate live history |
 | POST /exports | Scope and asset policy | Download requires current permission |
 | GET /jobs/{id} | Progress, pending prerequisites and error code | Deferred is distinct from complete |
@@ -228,3 +232,7 @@ Slack or another transport maps external accounts to approved seats. Deduplicate
 ## Party writes (P11.1)
 
 The party ID equals the story ID. Round actions use the round ID from the view. Each success returns a PartyReceipt with roundId, revision and duplicate. Use the same command ID and body after a lost response. A different payload for a used ID returns 409. A stale revision or branch returns 412. A missing seat or unauthorized party returns 404. A blocked transition returns 422. Normal session, origin and CSRF checks apply. Use the strict schemas in packages/contracts for the action fields.
+
+### GM actions
+
+Use seat, revoke, bind, rules, brief, pause, lock and reopen during setup and collection. Resolve takes one decision per acting seat. Write and generate take a target seat ID or null for the group. Interrupt discards the pending reservation. Choose names a previous complete version. Approve names the complete list of selected version IDs. Publish requires its approval ID. Cancel retains the committed resolution. Next creates a new round ID after publication or cancellation. Read the party after a receipt for the current revision, including asynchronous completion. The feed uses ?after=0 for the first page and the last returned cursor for subsequent pages.
