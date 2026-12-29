@@ -40,6 +40,14 @@ export function phoneNews(e: Eyes): { unread: number; ringing: string | null } |
     return { unread: textsOf(e).filter(t => !t.read && !sameParty(e.r, t.from, { actor: e.you })).length, ringing: ring ? nameOf(e.r, ring.from) : null };
 }
 
+/** When they last wrote to each other or spoke by phone, by key. */
+export function lastTalk({ e }: Hand): Map<string, { at: string; how: 'text' | 'call' }> {
+    const out = new Map<string, { at: string; how: 'text' | 'call' }>(), me: Party = { actor: e.you };
+    const add = (x: { from: Party; to: Party }, at: string, how: 'text' | 'call') => { const k = partyKey(sameParty(e.r, x.from, me) ? x.to : x.from), was = out.get(k); if (!was || at >= was.at) out.set(k, { at, how }); };
+    for (const t of textsOf(e)) add(t, t.at, 'text');
+    for (const c of callsOf(e)) if (c.answered) add(c, c.over ?? e.now ?? c.answered, 'call');
+    return out;
+}
 /** Everyone they know, by key. */
 export function acquaintances({ e, trail }: Hand): Map<string, Contact> {
     const { r, you } = e, out = new Map<string, Contact>(), here = new Set([...e.visible].filter(id => e.same(e.placeOf(id))));

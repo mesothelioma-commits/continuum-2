@@ -8,6 +8,7 @@ import { Here } from '../story/Here.tsx';
 import { Thing, Things } from '../present/Things.tsx';
 import { Character, isPart, type Part } from '../present/Character.tsx';
 import { Inventory } from '../present/Inventory.tsx';
+import { Relations } from '../present/Relations.tsx';
 import { Phone } from '../present/Phone.tsx';
 import { ModulesPanel, StoryTime, WorldPanel } from '../story/tools.tsx';
 import { Branches } from '../story/Branches.tsx';
@@ -93,7 +94,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
-    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
+    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
     // Back from a thing or a person: to the button they were opened from, or the top when it is gone.
     const last = useRef<Array<{ id: string; region: string | null; depth: number }>>([]);
     const into = (to: PanelId, id: string | null) => { last.current = [...last.current.filter(l => l.depth < depth), { id: id ?? '', region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null, depth }]; step(to, id); };
@@ -161,11 +162,12 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                             <div className="panel-head"><h2 id="panel-name" tabIndex={-1}>{nameOf(panel)}</h2><button type="button" className="icon" aria-label={`Close ${nameOf(panel)}`} onClick={() => close()}><Icon name="close" /></button></div>
                             <div className="panel-body">
                                 {panel === 'scene' && s.scene && thing && page('the scene')}
-                                {panel === 'inventory' && s.scene && thing && page(before === 'character' ? 'Character' : 'your things')}
+                                {panel === 'inventory' && s.scene && thing && page(before === 'character' ? 'Character' : before === 'relations' ? 'Relationships' : 'your things')}
                                 {panel === 'inventory' && s.scene && !thing && <Inventory key={s.branch} s={s} client={client} account={account} inspect={choose} />}
-                                {panel === 'character' && s.scene && <Character s={s} client={client} id={thing ?? s.scene.you.id} part={part} turn={(id, x) => turn(id === s.scene!.you.id ? null : id, x)} item={choose} all={() => into('inventory', null)} source={showLine} />}
+                                {panel === 'character' && s.scene && <Character s={s} client={client} id={thing ?? s.scene.you.id} part={part} turn={(id, x) => turn(id === s.scene!.you.id ? null : id, x)} item={choose} all={() => into('inventory', null)} tie={id => into('relations', id)} source={showLine} />}
                                 {(panel === 'inventory' || panel === 'character') && !s.scene && <p className="muted">{s.status === 'loading' ? 'One moment' : 'The story has not said who you play.'}</p>}
-                                {panel === 'phone' && s.story && <Phone key={s.branch} s={s} client={client} account={account} to={thing} notice={over} news={prefs.news} quiet={n => change({ news: n })} open={key => into('phone', key)} back={() => history.back()} source={showLine} ask={ask} modules={() => open('modules')} />}
+                                {panel === 'phone' && s.story && <Phone key={s.branch} s={s} client={client} account={account} to={thing} fromPhone={before !== 'relations'} notice={over} news={prefs.news} quiet={n => change({ news: n })} open={key => into('phone', key)} back={() => history.back()} source={showLine} ask={ask} modules={() => open('modules')} />}
+                                {panel === 'relations' && s.story && <Relations key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={key => into('relations', key)} back={() => history.back()} character={id => into('character', id)} phone={key => into('phone', key)} item={id => into('inventory', id)} source={showLine} ask={ask} />}
                                 {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} person={id => into('character', id)} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
                                 {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} write={() => close(box)} />}

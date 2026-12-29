@@ -128,7 +128,7 @@ export const PersonFact = z.object({
     since: z.string().nullable(), used: z.string().nullable(), private: z.boolean(), source: Source.nullable(),
 });
 export type PersonFact = z.infer<typeof PersonFact>;
-export const PersonView = Named.extend({ head: z.lazy(() => Head), self: z.boolean(), facts: z.array(PersonFact), wearing: z.array(Named.extend({ covered: z.boolean() })), changes: z.array(Change) });
+export const PersonView = Named.extend({ head: z.lazy(() => Head), self: z.boolean(), /** In sight now; if not, when they were last together (null: not known). */ here: z.boolean().default(true), met: z.string().nullable().default(null), facts: z.array(PersonFact), wearing: z.array(Named.extend({ covered: z.boolean() })), changes: z.array(Change) });
 export type PersonView = z.infer<typeof PersonView>;
 /** Someone they can reach; `key` names them in a request, also when the story only knows a name. */
 export const Contact = z.object({ key: z.string(), id: z.string().nullable(), name: z.string(), here: z.boolean() });
@@ -144,6 +144,32 @@ export const PhoneView = z.object({
     }).nullable(),
 });
 export type PhoneView = z.infer<typeof PhoneView>;
+const SourceOf = Source.nullable(), Reply = z.enum(['pending', 'yes', 'no', 'maybe', 'withdrawn']);
+/** Something agreed, or to be agreed, that the character is part of. `revised`: the terms changed and someone has yet to answer; `recheck`: a yes has to be asked again. */
+export const DealKnown = z.object({
+    id: z.string(), name: z.string(), by: Named, at: z.string(), status: z.enum(['pending', 'revised', 'agreed', 'recheck', 'declined', 'withdrawn', 'done', 'cancelled']), terms: z.array(z.string()),
+    answers: z.array(z.object({ who: Named, answer: Reply, at: z.string().nullable() })), mine: Reply, can: z.object({ answer: z.boolean(), withdraw: z.boolean() }), history: z.array(Change),
+});
+export type DealKnown = z.infer<typeof DealKnown>;
+/** Someone asked someone to come, or to move something; once agreed it has its date. */
+export const MeetingKnown = z.object({
+    id: z.string(), title: z.string(), by: Named, with: z.array(Named), place: z.string().nullable(), at: z.string(), minutes: z.number(), asked: z.string().nullable(), mine: z.boolean(),
+    status: z.enum(['proposed', 'agreed', 'waiting', 'declined', 'unanswered', 'off']), suggest: z.string().nullable(), why: z.string(), can: z.boolean(), source: SourceOf, answered: SourceOf,
+});
+export type MeetingKnown = z.infer<typeof MeetingKnown>;
+export const TieKnown = Contact.extend({
+    status: z.array(z.string()), since: z.string().nullable(), from: SourceOf, last: z.object({ at: z.string(), how: z.enum(['together', 'text', 'call']) }).nullable(),
+    firsts: z.array(z.object({ what: z.string(), at: z.string().nullable(), when: z.string(), before: z.boolean(), source: SourceOf })), summary: z.object({ text: z.string(), source: SourceOf }).nullable(),
+    deals: z.array(DealKnown), meetings: z.array(MeetingKnown), goAheads: z.array(z.object({ id: z.string(), what: z.string(), mine: z.boolean(), at: z.string(), used: z.string().nullable(), uses: z.number(), source: SourceOf })),
+    lent: z.array(Named.extend({ mine: z.boolean(), until: z.string().nullable() })), due: z.object({ title: z.string(), at: z.string() }).nullable(), waiting: z.number().int(),
+});
+export type TieKnown = z.infer<typeof TieKnown>;
+/** What the player's character has with the people they know, and their own limits (P10.2-3). */
+export const TiesView = z.object({
+    head: z.lazy(() => Head), you: Named.nullable(), people: z.array(TieKnown),
+    limits: z.array(z.object({ id: z.string(), text: z.string(), firm: z.boolean(), source: SourceOf })), likes: z.array(z.object({ id: z.string(), what: z.string(), stance: z.string() })),
+});
+export type TiesView = z.infer<typeof TiesView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
 export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head, name: z.string().nullable().default(null) });
@@ -183,6 +209,11 @@ export const WorldCommand = z.discriminatedUnion('op', [
     /** What they do with their phone (U07). `to`: a key from GET …/phone. */
     z.object({ ...change, op: z.literal('text'), to: z.string().max(100), text: z.string().trim().min(1).max(600) }),
     ...(['call', 'answer', 'decline', 'hangup', 'seen'] as const).map(op => z.object({ ...change, op: z.literal(op), to: z.string().max(100) })),
+    /** What they answer, for themselves only: to an agreement, or to being asked to come; stepping out of an agreement; taking back a go-ahead they gave. */
+    z.object({ ...change, op: z.literal('respond'), deal: z.string().max(100), say: z.enum(['yes', 'no', 'maybe']) }),
+    z.object({ ...change, op: z.literal('withdraw'), deal: z.string().max(100) }),
+    z.object({ ...change, op: z.literal('reply'), ask: z.string().max(100), say: z.enum(['yes', 'no', 'later']), at: z.string().max(40).nullable().default(null) }),
+    z.object({ ...change, op: z.literal('revoke'), goAhead: z.string().max(100) }),
 ]);
 export type WorldCommand = z.infer<typeof WorldCommand>;
 export const EditLine = z.object({ ...change, text: z.string().trim().min(1).max(20_000) });

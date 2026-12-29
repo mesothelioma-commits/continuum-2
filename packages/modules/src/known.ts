@@ -43,9 +43,12 @@ export type Trail = {
     moves: (item: string) => Array<{ to: Holder; source: Source }>;
     /** Who has been where they were, in the light, and when that was last so (null: the story does not say when it began). */
     met: ReadonlyMap<string, string | null>;
+    /** What became of an agreement they are part of, oldest first. */
+    deals: (id: string) => readonly Change[];
     /** What changed about the character, newest first. */
     changes: Change[];
 };
+type Deal = { id: string; parties: string[]; closed: string | null; terms: string[]; history: Array<{ at: string; who: string | null; what: string }> };
 type Meter = { id: string; name: string; min: number; max: number; hidden: boolean; private: boolean; scope: string; unit: string; bands: Array<{ atLeast: number; text: string }> };
 const FIELD = { mood: 'Mood', posture: 'Posture', activity: 'Doing', appearance: 'Looks' } as const;
 const PERSON_FIELDS = [...Object.keys(FIELD), 'description'] as Array<keyof Details>;
@@ -56,7 +59,7 @@ const bandText = (d: Meter, v: number) => [...d.bands].reverse().find(b => v >= 
 export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Iterable<Entry>): Trail {
     const sources = new Map<string, Source>(), last = new Map<string, Last>(), moves = new Map<string, Array<{ to: Holder; source: Source }>>(), changes: Change[] = [];
     const truth = new Map<string, Last & { away: boolean }>(), where = new Map<string, string | null>(), light = new Map<string, { own?: string; now?: string }>();
-    const people = new Map<string, Details>(), met = new Map<string, string | null>(), rooms = new Map<string, boolean>(), meters = new Map<string, number>(), facts = new Map<string, string>();
+    const people = new Map<string, Details>(), met = new Map<string, string | null>(), rooms = new Map<string, boolean>(), deals = new Map<string, { was: Deal; steps: Change[] }>(), pairs = new Map<string, { status: string; firsts: string[] }>(), dates = new Map<string, string>(), ties = new Map<string, string>(), meters = new Map<string, number>(), facts = new Map<string, string>();
     const name = (m: 'actor' | 'item' | 'place', id: string) => r.has(m) ? r.select<Named | null>(m, 'get', id)?.name ?? null : null;
     const defs = new Map(r.has('meter') ? r.select<Meter[]>('meter', 'defs').map(d => [d.id, d]) : []);
     const start = startOf(r, bundle);
@@ -133,6 +136,32 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
                 }
                 case 'text.sent': sources.set(`text:${d['id']}`, src()); break;
                 case 'phone.call_set': if (!sources.has(`call:${d['id']}`) || d['status'] === 'connected') sources.set(`call:${d['id']}`, src()); break;
+                case 'consent.deal_set': {
+                    if (!you || !(d['parties'] as string[]).includes(you)) break;
+                    const now = d as Deal, had = deals.get(now.id), steps = had?.steps ?? [], s = src(), nameOf = (id: string) => (id === you ? 'You' : name('actor', id) ?? 'Someone who is gone');
+                    const add = (text: string) => steps.push({ at: now.history.at(-1)?.at ?? s.at, text, source: s });
+                    const last = now.history.at(-1), new_ = JSON.stringify(last) !== JSON.stringify(had?.was.history.at(-1)) || now.history.length !== had?.was.history.length;
+                    const more = now.terms.filter(t => !had?.was.terms.includes(t)), less = (had?.was.terms ?? []).filter(t => !now.terms.includes(t));
+                    if (had?.was.closed && !now.closed) add('It was opened again');
+                    else if (new_ && last) {
+                        const w = last.who ? nameOf(last.who) : '';
+                        add(/^proposed/.test(last.what) ? `${w} proposed it${more.length ? `: ${more.join('; ')}` : ''}` : /terms/.test(last.what) ? `${w ? `${w} changed the terms` : 'The terms changed'}${more.length ? `. New: ${more.join('; ')}` : ''}${less.length ? `. Taken out: ${less.join('; ')}` : ''}`
+                            : /impaired/.test(last.what) ? `${w === 'You' ? 'Your' : `${w}'s`} yes has to be asked again` : last.what === 'withdrew' ? `${w} withdrew` : last.what === 'done' ? 'It was carried out' : last.what === 'cancelled' ? 'It was called off' : `${w} said ${last.what.replace('answered ', '')}`);
+                    }
+                    deals.set(now.id, { was: now, steps });
+                    break;
+                }
+                case 'consent.permit_set': if (!sources.has(`permit:${d['id']}`)) sources.set(`permit:${d['id']}`, src()); break;
+                case 'consent.limit_set': sources.set(`limit:${d['id']}`, src()); break;
+                case 'relation.pair_set': {
+                    const was = pairs.get(d['key']), firsts = (d['firsts'] as Array<{ what: string }>).map(f => f.what);
+                    if (was?.status !== d['status']) sources.set(`pair:${d['key']}`, src());
+                    for (const f of firsts) if (!was?.firsts.includes(f)) sources.set(`first:${d['key']}:${f}`, src());
+                    pairs.set(d['key'], { status: d['status'], firsts }); break;
+                }
+                case 'relation.tie_set': if (d['from'] === you && ties.get(d['to']) !== d['summary']) { ties.set(d['to'], d['summary']); sources.set(`tie:${d['to']}`, src()); } break;
+                case 'goal.asked': sources.set(`${d['status'] === 'open' ? 'ask' : 'answer'}:${d['id']}`, src()); break;
+                case 'goal.set': { const now = JSON.stringify([d['at'], d['agreed']]); if (dates.get(d['id']) !== now) { dates.set(d['id'], now); sources.set(`goal:${d['id']}`, src()); } break; }
                 case 'knowledge.believed': sources.set(`belief:${d['id']}`, src()); break;
             }
         }
@@ -146,9 +175,9 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
             if (!was || was.to?.id !== t.to.id || was.to.kind !== t.to.kind || was.lent !== t.lent) learn(id, src());
         }
     }
-    return { source: k => sources.get(k) ?? null, last, met, moves: id => [...moves.get(id) ?? []].reverse(), changes: changes.reverse() };
+    return { source: k => sources.get(k) ?? null, last, met, moves: id => [...moves.get(id) ?? []].reverse(), deals: id => deals.get(id)?.steps ?? [], changes: changes.reverse() };
 }
-const since = (bundle: Bundle, m: string, major: number, minor = 0) => { const v = bundle.find(x => x.id === m)?.version.split('.').map(Number); return !!v && (v[0]! > major || (v[0] === major && v[1]! >= minor)); };
+export const since = (bundle: Bundle, m: string, major: number, minor = 0) => { const v = bundle.find(x => x.id === m)?.version.split('.').map(Number); return !!v && (v[0]! > major || (v[0] === major && v[1]! >= minor)); };
 /** When the story began; null when it never said, or its clock only counts minutes. */
 function startOf(r: R, bundle: Bundle): string | null {
     const at = since(bundle, 'clock', 2) ? r.select<string>('clock', 'start') : null;
@@ -183,7 +212,7 @@ const AREA: Readonly<Record<string, string>> = { head: 'Head', chest: 'Upper bod
 const AREAS = ['Head', 'Upper body', 'Lower body', 'Hands', 'Feet', 'Other'];
 const BOX = /\b(bags?|backpack|purse|wallet|box|crate|basket|case|suitcase|chest|locker|drawer|cupboard|cabinet|wardrobe|safe|trunk|bin|jar|pouch|satchel|tin|envelope)\b/i;
 type View = { world: WorldView; scene: SceneView | null };
-type Hand = { e: Eyes; trail: Trail };
+export type Hand = { e: Eyes; trail: Trail };
 
 const zonesOf = (r: R, i: Item) => (r.has('clothing') ? r.select<string[]>('clothing', 'zonesOf', i) : []);
 const wornBy = (e: Eyes, who: string) => e.all.filter(i => i.holder?.kind === 'worn' && i.holder.id === who && !i.tentative);
@@ -312,7 +341,7 @@ export function thingHistory({ e, trail }: Hand, id: string): Change[] {
 // ---------- people ----------
 /** One thing known about someone, in words. `private`: kept folded until asked for. `how`: how the character knows it (null: about themself). */
 export type PersonFact = { id: string; part: 'overview' | 'body' | 'abilities'; group: string; name: string; text: string; how: string | null; since: string | null; used: string | null; private: boolean; source: Source | null };
-export type PersonKnown = Named & { self: boolean; facts: PersonFact[]; wearing: Array<Named & { covered: boolean }>; changes: Change[] };
+export type PersonKnown = Named & { self: boolean; /** In sight now; if not, when they were last together. */ here: boolean; met: string | null; facts: PersonFact[]; wearing: Array<Named & { covered: boolean }>; changes: Change[] };
 type Mark = { id: string; what: string; where: string; at: string; fluid?: unknown };
 type Trait = { value: string; zone?: string };
 type Seen = { id: string; text: string; how: string | null; from: string | null; at: string };
@@ -330,9 +359,9 @@ const size = (field: string, v: number) => {
 };
 const words = (t: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu');
 
-/** Someone's page: the character's own in full; someone here with them as they look, and what the character has in mind about them. Null for anyone else. */
-export function knownPerson({ e, trail }: Hand, v: View, id: string): PersonKnown | null {
-    const { r, you } = e, self = id === you, seen = v.scene?.people.find(p => p.id === id), who = self ? e.self : seen;
+/** Someone's page: the character's own in full; someone here with them as they look, and what the character has in mind about them; someone they know who is not here, only the last. Null for anyone else. */
+export function knownPerson({ e, trail }: Hand, v: View, id: string, /** Their name, when the character knows them (contacts.ts). */ known: string | null = null): PersonKnown | null {
+    const { r, you } = e, self = id === you, seen = v.scene?.people.find(p => p.id === id), apart = !self && !seen && known !== null, who = self ? e.self : seen ?? (apart ? { id, name: known } : null);
     if (!who) return null;
     const has = (m: string) => r.has(m), facts: PersonFact[] = [], dark = v.scene?.light === 'dark';
     const add = (key: string, part: PersonFact['part'], group: string, name: string, text: string | null | undefined, more: Partial<PersonFact> = {}) => { if (text) facts.push({ id: key, part, group, name, text, how: self ? null : 'You see it', since: null, used: null, private: false, source: trail.source(key), ...more }); };
@@ -361,11 +390,12 @@ export function knownPerson({ e, trail }: Hand, v: View, id: string): PersonKnow
         const body = has('physique') ? r.select<{ values: Record<string, number> } | null>('physique', 'of', id)?.values ?? {} : {};
         for (const [f, label] of Object.entries(BODY)) if (body[f]) add(`body:${id}`, 'body', 'Measurements', label, size(f, body[f]), { private: f !== 'height' && f !== 'weight' });
         if (has('cycle') && e.now) for (const c of r.select<Array<{ id: string; owner: string; name: string }>>('cycle', 'all')) if (c.owner === id) { const p = r.select<{ day: number; phase: { name?: string; text?: string } | null } | null>('cycle', 'phase', c.id, e.now); if (p) add(`cycle:${c.id}`, 'body', 'Now', c.name, [`Day ${p.day}`, p.phase?.name ?? p.phase?.text].filter(Boolean).join(', '), { private: true }); }
-    } else {
-        add(`person:${id}:posture`, 'overview', 'Now', FIELD.posture, seen!.posture); add(`person:${id}:activity`, 'overview', 'Now', FIELD.activity, seen!.activity); add(`person:${id}:appearance`, 'overview', 'Now', FIELD.appearance, seen!.looks);
+    } else if (seen) {
+        add(`person:${id}:posture`, 'overview', 'Now', FIELD.posture, seen.posture); add(`person:${id}:activity`, 'overview', 'Now', FIELD.activity, seen.activity); add(`person:${id}:appearance`, 'overview', 'Now', FIELD.appearance, seen.looks);
         if (!dark && has('profile')) add(`about:${id}`, 'overview', 'Looks', 'Lasting looks', r.select<{ looks?: string } | null>('profile', 'person', id)?.looks);
     }
-    if (has('mark')) for (const m of r.select<Mark[]>('mark', 'on', 'actor', id)) {
+    // How someone out of sight looks now is not known, so nothing of it is said.
+    if (has('mark') && !apart) for (const m of r.select<Mark[]>('mark', 'on', 'actor', id)) {
         const zone = factZone(`${m.where} ${m.what}`);
         // Where it is on another must be a part that is known to show; words the rules cannot place are left out.
         if (!self && (!zone || !seesZone(r, you, id, zone))) continue;
@@ -378,11 +408,12 @@ export function knownPerson({ e, trail }: Hand, v: View, id: string): PersonKnow
         for (const [group, all] of [['What you know', mind.knows], ['What you think', mind.believes], ['What you remember', mind.remembers]] as const) for (const s of all) {
             const f = group === 'What you know' ? r.select<{ name: string; about?: string; tags: string[]; zone?: 'chest' } | null>('knowledge', 'fact', s.id) : null, owner = f && bodyOwner(r, f);
             if (owner ? owner !== id : self || !(full.test(s.text) || (alone && named.test(s.text)))) continue;
-            if (f && owner && !showsNow(r, f)) continue;
-            const from = s.from && e.actors.find(a => a.id === s.from)?.name, zone = f ? zoneOf(f) : null;
+            const zone = f ? zoneOf(f) : null;
+            if (f && owner && (apart ? zone : !showsNow(r, f))) continue;
+            const from = s.from && e.actors.find(a => a.id === s.from)?.name;
             add(`${f ? 'fact' : 'belief'}:${s.id}`, f?.zone ? 'body' : 'overview', group, '', s.text, { how: `${LEARNED[s.how ?? ''] ?? 'You know it'}${from ? `${s.how === 'told' || !s.how ? ' by' : ', from'} ${from}` : ''}`, since: s.at, private: SECRET.has(zone ?? '') });
         }
     }
-    const wearing = (self ? wornBy(e, id) : dark ? [] : wornBy(e, id).filter(e.knows)).sort((a, b) => depth(b) - depth(a)).map(i => ({ id: i.id, name: i.name, covered: self && !e.shows(i, id) }));
-    return { id, name: who.name, self, facts, wearing, changes: self ? trail.changes.slice(0, 30) : [] };
+    const wearing = (self ? wornBy(e, id) : dark || apart ? [] : wornBy(e, id).filter(e.knows)).sort((a, b) => depth(b) - depth(a)).map(i => ({ id: i.id, name: i.name, covered: self && !e.shows(i, id) }));
+    return { id, name: who.name, self, here: !apart, met: self || seen ? null : trail.met.get(id) ?? null, facts, wearing, changes: self ? trail.changes.slice(0, 30) : [] };
 }

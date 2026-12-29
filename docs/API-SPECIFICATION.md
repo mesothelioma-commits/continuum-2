@@ -48,10 +48,11 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/view | `lines` (1 to 1,000), with `from` or `around` (a line's id); nothing: every line | Branch, head, what this member may know of the world, the scene, how many decisions wait, lines with their current revision, any running reply (see "What a page may know") |
 | GET /stories/{id}/lines | `lines`, and `before` or `after` (a line's id) | The lines next to one the page has |
 | GET /stories/{id}/things | | Everything the player's character can tell about: worn, carried, near, and theirs elsewhere (`group`), each with where it is and whether it is lent |
-| GET /stories/{id}/people/{person} | | Someone as the player's character knows them: themself, or someone here with them; 404 for anyone else |
+| GET /stories/{id}/people/{person} | | Someone as the player's character knows them: themself, someone here with them, or someone they know who is not in sight (`here: false`, `met`: when they were last together, and only what the character has in mind); 404 for anyone else |
 | GET /stories/{id}/phone | | The character's phone: `reception`, `on`, `threads`, `calls` and `people` they know; `phone` is null in a story without one; 404 for anyone who is not a member |
+| GET /stories/{id}/relationships | | The people the character knows, each with what they are to each other, agreements, meetings, go-aheads, things lent and firsts; and the character's own limits. 404 for anyone who is not a member |
 | GET /stories/{id}/things/{thing} | | One thing: what it is, whose, where, the line that last said where, and what the player's character can do with it or why not; 404 for one they cannot know of |
-| POST /stories/{id}/world | `op: act` with `thing`, `act` (give, take, drop, wear, remove, stow, lend, return) and, to give, stow or lend, `to`; `op: text` with `to`, `text`; `op: call`, `answer`, `decline`, `hangup` or `seen` with `to` (a contact's `key`); `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
+| POST /stories/{id}/world | `op: act` with `thing`, `act` (give, take, drop, wear, remove, stow, lend, return) and, to give, stow or lend, `to`; `op: text` with `to`, `text`; `op: call`, `answer`, `decline`, `hangup` or `seen` with `to` (a contact's `key`); `op: respond` with `deal`, `say` (yes, no, maybe), `op: withdraw` with `deal`, `op: reply` with `ask`, `say` (yes, no, later) and for later `at`, `op: revoke` with `goAhead`; `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
 | POST /stories/{id}/lines/{line}/revisions | `text` | A new revision of the line |
 | GET /stories/{id}/lines/{line}/revisions | | Every revision of the line in the current branch, oldest first |
 | POST /stories/{id}/lines/{line}/restore | `revision` | A new revision with an old revision's text; a revision from another branch is refused |
@@ -131,6 +132,13 @@ Since P05, `template` may also be `bare` (only the clock module) and the view ca
 - *What they can tell.* A text they sent is sent; whether it was read is not in the answer. A call of theirs that was declined, missed or never rang is `missed` for all three, without the time it stopped ringing. A text that has not arrived yet is not mentioned.
 - *Sending once.* A text goes out with a `commandId` like any change. Asked again after a lost answer with the same body, it answers as the first time (`duplicate: true`), wherever the story has got to; a 412 or 422 means it was not sent.
 - *Time.* A call lasts from `answered` to `over` by the story's clock, and neither texting nor calling moves that clock. `scene.phone` in the view has the number unread and who is calling.
+
+**Relationships (P10.2-3).** Rules in `packages/modules/src/ties.ts`.
+
+- *What is in it.* The pair's status and since when, firsts, how the character stands towards them in the story's words, agreements the character is part of (terms, everyone's answer, every step with its reply), meetings asked for or agreed, go-aheads between the two, and things lent.
+- *What is not.* Any number, why the story model changed something, how the other person feels, a note given with an answer, someone else's limits or likes, and what others have agreed among themselves. What someone wants and has not asked is not told either.
+- *Answers.* Always the character's own: no body names who answers. A meeting (`goal` 1.1.0) is `proposed` until answered; when everyone said yes it is `agreed`, with its date. An agreement that was declined, withdrawn or closed takes no answer from here; it is proposed again in the story.
+- *Statuses of an agreement.* `revised`: its terms changed and somebody has yet to answer. `recheck`: a yes has to be asked again; whose state caused that is not said.
 
 **One thing (P10.1-5).** `actions` says what the player's character can do themselves: give what they carry to someone here, put it down, pick up what lies where they are, and since P10.2-2 wear it, take it off, put it in a container, take it out, lend it and give a borrowed thing back. An action that cannot be done has `ok: false` and `why`. `op: act` works the same answer out again and refuses in the same words, so what a page believed never decides. Every name in the answer is one the view already gives; an owner out of sight is `null`, like no owner. `source.line` is `null` when the thing was put there by hand (`story: false`) or its line was taken out. `op: transfer` stays as it was: it moves a thing for anyone who holds it.
 

@@ -2,18 +2,19 @@
 // nowhere else (docs/UX-INTEGRATION.md). The two between Story and More on a phone are the player's choice (prefs.ts).
 import type { IconName } from './icons.tsx';
 
-export type PanelId = 'scene' | 'character' | 'inventory' | 'phone' | 'modules' | 'reading' | 'more' | 'reviews' | 'link' | 'line' | 'branches';
+export type PanelId = 'scene' | 'character' | 'inventory' | 'phone' | 'relations' | 'modules' | 'reading' | 'more' | 'reviews' | 'link' | 'line' | 'branches';
 export type Place = Readonly<{ id: PanelId; name: string; icon: IconName }>;
 export const PLACES: readonly Place[] = [
     { id: 'scene', name: 'Scene', icon: 'scene' },
     { id: 'character', name: 'Character', icon: 'people' },
     { id: 'inventory', name: 'Inventory', icon: 'things' },
     { id: 'phone', name: 'Phone', icon: 'phone' },
+    { id: 'relations', name: 'Relationships', icon: 'relations' },
     { id: 'branches', name: 'Branches', icon: 'branches' },
     { id: 'modules', name: 'Modules', icon: 'modules' },
     { id: 'reading', name: 'Reading', icon: 'reading' },
 ];
-export const TO_COME = ['Map', 'Journal', 'Relationships', 'World', 'Assets'] as const;
+export const TO_COME = ['Map', 'Journal', 'World', 'Assets'] as const;
 /** Opened from More, the status strip or a line only. */
 const OTHERS = { more: 'More', reviews: 'To review', link: 'Connection', line: 'This line' } as const;
 export const isPanel = (x: unknown): x is PanelId => (typeof x === 'string' && Object.hasOwn(OTHERS, x)) || PLACES.some(p => p.id === x);

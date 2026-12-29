@@ -64,7 +64,8 @@ import { willingness } from './willing.ts';
 import { op } from './shared.ts';
 import { characterView, eyesOf, type SceneView, type WorldEntity, type WorldView } from './pov.ts';
 import { inventory, knownPerson, knownThing, readTrail, thingHistory, type Change, type Entry, type HeldThing, type PersonKnown, type Source, type ThingKnown } from './known.ts';
-import { phoneNews, phoneOf, type PhoneKnown } from './contacts.ts';
+import { tiesOf, type TiesKnown } from './ties.ts';
+import { acquaintances, phoneNews, phoneOf, type PhoneKnown } from './contacts.ts';
 import { askOf } from './prompt.ts';
 
 export { phone, awaiting110, text110, queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
@@ -146,7 +147,9 @@ export function knowing(state: State, owner: boolean, entries: Iterable<Entry>) 
             return t && { ...t, source: t.away ? trail.moves(id)[0]?.source ?? null : trail.source(`thing:${id}`), history: hand ? thingHistory(hand, id) : [] };
         },
         things: (): HeldThing[] => (hand ? inventory(v, hand) : []),
-        person: (id: string): PersonKnown | null => (hand ? knownPerson(hand, v, id) : null),
+        person: (id: string): PersonKnown | null => (hand ? knownPerson(hand, v, id, acquaintances(hand).get(id)?.name ?? null) : null),
+        /** What they have with the people they know; null when nobody is played. */
+        ties: (): TiesKnown | null => (hand ? tiesOf(hand, inventory(v, hand), id => knownThing(r, v, hand, id)?.lent ?? null) : null),
         /** Their phone; null when the story has none. */
         phone: (): PhoneKnown | null => (hand ? phoneOf(hand) : null),
     };

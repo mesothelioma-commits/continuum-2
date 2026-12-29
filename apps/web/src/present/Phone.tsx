@@ -28,8 +28,8 @@ export function callWords(c: Pick<Called, 'mine' | 'status' | 'minutes' | 'dropp
 }
 const lineOf = (f: On) => (!f.on ? 'Your phone is off.' : f.reception === false ? 'No reception here.' : '');
 
-export function Phone({ s, client, account, to, notice, news, quiet, open, back, source, ask, modules }: {
-    s: StoryState; client: StoryClient; account: string; /** Whose thread is open. */ to: string | null; notice: boolean;
+export function Phone({ s, client, account, to, fromPhone, notice, news, quiet, open, back, source, ask, modules }: {
+    s: StoryState; client: StoryClient; account: string; /** Whose thread is open. */ to: string | null; /** Back leads to the phone, not to another page. */ fromPhone: boolean; notice: boolean;
     news: Prefs['news']; quiet: (n: Prefs['news']) => void; open: (key: string) => void; back: () => void; source: (line: string) => void; ask: (words: string) => void; modules: () => void;
 }) {
     const key = `cn2.10:phone:${JSON.stringify([account, s.story!.id, s.branch])}`;
@@ -45,7 +45,7 @@ export function Phone({ s, client, account, to, notice, news, quiet, open, back,
     const state = <>{lineOf(f) && <p className="warn" data-testid="phone-line">{lineOf(f)}</p>}{s.status === 'offline' && <p className="warn">This device is offline. What you write is kept here and not sent.</p>}{notice && s.notice && <p role="status" className="warn">{s.notice}</p>}</>;
     if (to !== null) {
         const who = f.people.find(p => p.key === to) ?? f.threads.find(t => t.who.key === to)?.who ?? null;
-        return <Thread key={to} s={s} client={client} f={f} who={who} may={may} blocked={blocked} state={state} now={now} back={back} source={source} />;
+        return <Thread key={to} s={s} client={client} f={f} who={who} may={may} blocked={blocked} state={state} now={now} back={back} fromPhone={fromPhone} source={source} />;
     }
     const choose = (v: View) => { setView(v); try { localStorage.setItem(key, v); } catch { /* it still applies until the page is closed */ } };
     const others = f.people.filter(p => !f.threads.some(t => t.who.key === p.key));
@@ -89,8 +89,8 @@ function Now({ c, blocked, may, client, ask }: { c: Called; blocked: boolean; ma
     );
 }
 
-function Thread({ s, client, f, who, may, blocked, state, now, back, source }: {
-    s: StoryState; client: StoryClient; f: On; who: Contact | null; may: boolean; blocked: boolean; state: ReactNode; now: ReactNode; back: () => void; source: (line: string) => void;
+function Thread({ s, client, f, who, may, blocked, state, now, back, fromPhone, source }: {
+    s: StoryState; client: StoryClient; f: On; who: Contact | null; may: boolean; blocked: boolean; state: ReactNode; now: ReactNode; back: () => void; fromPhone: boolean; source: (line: string) => void;
 }) {
     const to = who?.key ?? '', t = f.threads.find(x => x.who.key === to), all = t?.texts ?? [], out = s.texts[to], [n, more] = useState(SOME), box = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLDivElement>(null), head = useRef<HTMLHeadingElement>(null);
     useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
@@ -101,7 +101,7 @@ function Thread({ s, client, f, who, may, blocked, state, now, back, source }: {
     // The newest is in view when it is opened and when one is added.
     useLayoutEffect(() => { const b = end.current?.closest('.panel-body'); if (b) b.scrollTop = b.scrollHeight; }, [all.length, !!out?.sent, to]);
     useLayoutEffect(() => { const x = box.current; if (x) { x.style.height = ''; x.style.height = `${x.scrollHeight + 2}px`; } }, [out?.text]);
-    const top = <button type="button" className="icon" aria-label="Back to the phone" onClick={back}><Icon name="before" /></button>;
+    const top = <button type="button" className="icon" aria-label={fromPhone ? 'Back to the phone' : 'Back'} onClick={back}><Icon name="before" /></button>;
     if (!who) return <div className="here">{top}<h3 id="thread" ref={head} tabIndex={-1}>Not on your phone</h3></div>;
 
     const why = lineOf(f), can = may && !why && !blocked, busy = f.calls.some(c => c.status === 'ringing' || c.status === 'connected'), ready = can && !!out?.text.trim() && !out.sent;

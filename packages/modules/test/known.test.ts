@@ -93,8 +93,8 @@ test('9.1B: another\'s page has what shows and what the character has in mind, a
     for (const s of ['jealous', 'leave', 'debt', 'SECRET', 'Hunger', 'starving', 'cooking', 'bruise', 'odd', 'thong', 'tea', '170', 'stole', 'boat', 'trusts']) assert.ok(!sent.includes(s), `${s} is nowhere in it`);
     assert.deepEqual(w.facts('Robin'), ['Now/Posture: by the window', 'Now/Looks: a tight smile', 'Now/Scratch: Forearm', 'What you know/: Robin has a sister', 'What you think/: Robin is hiding something']);
     assert.deepEqual(p.wearing.map(x => x.name), ['jeans']); assert.deepEqual(p.changes, []); assert.equal(p.facts.at(-1)!.how, 'You guess so');
-    assert.equal(w.page('Kim'), null, 'not here: with the screens about people (P10.2-3)');
-    w.do(op('environment.light', { place: 'Lounge', light: 'dark' })); assert.equal(w.page('Robin'), null, 'too dark to see');
+    assert.equal(w.page('Kim'), null, 'never met');
+    w.do(op('environment.light', { place: 'Lounge', light: 'dark' })); const dark = w.page('Robin')!; assert.deepEqual([dark.here, w.facts('Robin'), dark.wearing], [false, ['What you know/: Robin has a sister', 'What you think/: Robin is hiding something'], []], 'too dark to see: only what is in mind');
 });
 
 test('their own page: states in words, a number only with a meaning; sensitive things folded; skills with when they were last used', () => {
