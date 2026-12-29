@@ -45,7 +45,7 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | Route | Body | Effect |
 | --- | --- | --- |
 | POST /stories | `title`, `template` (`blank` or `mug`); optional `Idempotency-Key` header | A story with a main branch; `mug` adds Robin, Sam and a mug held by Robin, written with the story. The same key with the same body returns the first story; with another body, 409 and nothing changes |
-| GET /stories/{id}/view | | Branch, head, world (clock and entities), lines with their current revision, any running reply |
+| GET /stories/{id}/view | | Branch, head, what this member may know of the world, the scene, how many decisions wait, lines with their current revision, any running reply (see "What a page may know") |
 | POST /stories/{id}/world | `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
 | POST /stories/{id}/lines/{line}/revisions | `text` | A new revision of the line |
 | GET /stories/{id}/lines/{line}/revisions | | Every revision of the line in the current branch, oldest first |
@@ -94,7 +94,18 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 
 Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).
 
-Open pages receive a `changed` event on the story's stream after each change and reload the view. A turn's receipt carries `status` and `reason`; a page that reloads asks about the last turn it sent and gives its text back when the turn was interrupted or never arrived. The protocol is 2.1 (`GET /capabilities` gives `minMinor`); a page from a 2.0 build is told to reload (426), since it cannot read versioned heads.
+**What a page may know (P10.1-3).** `world` and `scene` hold what the player's character can tell of here and now, for the owner as for any member; nothing else of the story's state is in the answer, not even a count of what was left out.
+
+| Part | In it | Left out |
+| --- | --- | --- |
+| People | Those in the same room with light to see by, or seen through an open door; in the dark, whoever is touching them | Everyone else, by name and by id |
+| Things | On themselves; in sight; what others hold or visibly wear | Put away, in something closed, under other clothes, an outfit pick the story has not shown, someone else's thing slipped into their closed bag |
+| Places | Those found, and where they are | Hidden places and what is inside them |
+| `scene` | `at`, `you`, `place` (`within`: what it is in), `light`, `weather`, `exits`, `people` (posture, activity, looks) | A date the story never gave (`at` is null), weather older than four hours, looks older than two; the name of a door to a place not found (`to` is null) |
+
+`scene` is null, and `world` is everything, for the owner of a story that has not said who the player's character is; any other member of such a story gets only the time. `reviews` counts what waits for the owner and is null for others. All of this is added to protocol 2.1; an older page ignores it.
+
+Open pages receive a `changed` event on the story's stream after each change and reload the view. With `refresh: true` the head is the same and only what surrounds the lines changed (what waits for the owner). After a `committed` event a page reads the view again for time, place and people. A turn's receipt carries `status` and `reason`; a page that reloads asks about the last turn it sent and gives its text back when the turn was interrupted or never arrived. The protocol is 2.1 (`GET /capabilities` gives `minMinor`); a page from a 2.0 build is told to reload (426), since it cannot read versioned heads.
 
 Since P08 a turn's receipt also carries `message` (why it stopped, in words for the player) and, where the account may see it, `text` (the draft). Reasons are `stale`, `interrupted`, `failed`, `incomplete` (the answer was cut or broke off), `withheld` (the provider's filter), `limit` (the owner's limit or pause), `clarify` (what they wrote could be read two ways; `message` asks which) and `too-long`. `GET /capabilities` names the kind of connection that writes, never its id or address.
 

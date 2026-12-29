@@ -61,6 +61,8 @@ import { love } from './love.ts';
 import { consent, consent110 } from './consent.ts';
 import { willingness } from './willing.ts';
 import { op } from './shared.ts';
+import { characterView, type SceneView, type WorldEntity, type WorldView } from './pov.ts';
+import { askOf } from './prompt.ts';
 
 export { queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
 export * as when from './when.ts';
@@ -68,6 +70,8 @@ export { DETAIL as TIER_DETAIL, GRACE as TIER_GRACE, TIERS, type Tier } from './
 export { DOMAINS as QUEUE_DOMAINS, RUN_MAX as QUEUE_RUN_MAX } from './queue.ts';
 export * as space from './space.ts';
 export { autopilotPlan, autopilotScene, billsDue, crewNote, type Choice, type QueueItem } from './media/plan.ts';
+export { characterView } from './pov.ts';
+export type { ScenePerson, SceneView, WorldEntity, WorldView } from './pov.ts';
 export { askOf, clockText, dateText, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
 
@@ -99,10 +103,7 @@ export const MUG_TEMPLATE: Operation[] = [
     op('item.create', { name: 'mug', holder: { kind: 'actor', ref: 'Robin' }, owner: 'Robin' }),
 ];
 
-export type WorldEntity = { id: string; kind: 'actor' | 'item'; name: string; holder: string | null; place: string | null };
-export type WorldView = { minute: number | null; entities: WorldEntity[]; places: Array<{ id: string; name: string; kind?: string }> };
-
-/** The world as the app shows it, read through each installed module's selectors. A module that is not installed shows nothing. */
+/** Everyone, everything and everywhere, whoever may know of it: for the engine and the story's owner, never for a page as it is (memberView below). */
 export function worldView(state: State): WorldView {
     const rt = runtime(CATALOG, state.bundle);
     const sel = <T>(m: string, s: string, ...a: unknown[]): T | null => {
@@ -114,6 +115,17 @@ export function worldView(state: State): WorldView {
     const items = (sel<Array<{ id: string; name: string; holder: { id: string } | null }>>('item', 'all') ?? []).map((i): WorldEntity => ({ id: i.id, kind: 'item', name: i.name, holder: i.holder?.id ?? null, place: null }));
     const places = (sel<Array<{ id: string; name: string; kind?: string }>>('place', 'all') ?? []).map(p => ({ id: p.id, name: p.name, ...(p.kind ? { kind: p.kind } : {}) }));
     return { minute: sel<number>('clock', 'now'), entities: [...actors, ...items], places };
+}
+
+/**
+ * What a member may be shown: what the player's character may know (pov.ts). A story that has not said who the
+ * character is has nobody to ask: its owner sees all of it, and other members only the time.
+ */
+export function memberView(state: State, owner: boolean): { world: WorldView; scene: SceneView | null } {
+    const r = askOf(CATALOG, state.bundle, state.world), you = r.has('scene') ? r.select<string | null>('scene', 'player') : null;
+    if (you) return characterView(r, state.bundle, you);
+    const world = worldView(state);
+    return { world: owner ? world : { minute: world.minute, entities: [], places: [] }, scene: null };
 }
 export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';
 export { PUBLIC_KINDS, publicParts, serviceListings, type Ask, type PublicPart } from './public.ts';

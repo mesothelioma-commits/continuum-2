@@ -1,29 +1,31 @@
 // What the story's own tools show today: who holds what and the time (P04), and its modules (P05). Used by both shells.
 import { useEffect, useState } from 'react';
 import type { ModuleCatalog } from '@cn2/contracts';
-import type { Modules, StoryClient, World } from '../protocol/story.ts';
+import type { Modules, Scene, StoryClient, World } from '../protocol/story.ts';
 import { moduleCatalog } from '../protocol/api.ts';
+import { dateLong, timeOf } from './when.ts';
 
 export const clock = (minute: number) => `Day ${Math.floor(minute / 1440) + 1}, ${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
 /** Who holds what, and the time (P04's mug test). Only shown when the story has a world. */
-export function WorldPanel({ world, client, disabled }: { world: World; client: StoryClient; disabled: boolean }) {
+export function WorldPanel({ world, scene = null, client, disabled }: { world: World; scene?: Scene; client: StoryClient; disabled: boolean }) {
     const actors = world.entities.filter(e => e.kind === 'actor');
     const items = world.entities.filter(e => e.kind === 'item');
-    if (!world.entities.length) return null;
+    if (!world.entities.length && world.minute === null) return null;
     const holders = [...actors, ...world.places, ...items];
     const name = (id: string | null) => holders.find(a => a.id === id)?.name ?? 'nobody';
+    const where = (id: string | null) => (world.places.some(p => p.id === id) ? `in ${name(id)}` : items.some(x => x.id === id) ? `with the ${name(id)}` : `held by ${name(id)}`);
     const place = (id: string | null) => world.places.find(p => p.id === id)?.name;
     return (
         <section className="world" aria-label="World">
             {world.minute !== null && <>
-                <p data-testid="clock">{clock(world.minute)}</p>
+                <p data-testid="clock">{scene?.at ? `${dateLong(scene.at)}, ${timeOf(scene.at)}` : clock(world.minute)}</p>
                 <button type="button" disabled={disabled} onClick={() => void client.world({ op: 'advance', minutes: 10 })}>Advance 10 minutes</button>
             </>}
-            {actors.some(a => a.place) && <p data-testid="places">{actors.map(a => `${a.name}: ${place(a.place) ?? 'nowhere'}`).join(' · ')}</p>}
+            {!scene && actors.some(a => a.place) && <p data-testid="places">{actors.map(a => `${a.name}: ${place(a.place) ?? 'nowhere'}`).join(' · ')}</p>}
             {items.map(i => (
                 <div key={i.id} className="item">
-                    <p data-testid={`holder-${i.name}`}>{i.name}: held by {name(i.holder)}</p>
+                    <p data-testid={`holder-${i.name}`}>{i.name}: {where(i.holder)}</p>
                     {actors.filter(a => a.id !== i.holder).map(a => (
                         <button key={a.id} type="button" disabled={disabled} onClick={() => void client.world({ op: 'transfer', item: i.id, to: a.id })}>Give the {i.name} to {a.name}</button>
                     ))}

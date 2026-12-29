@@ -73,12 +73,27 @@ export const Attempt = z.object({ attemptId: Id, commandId: Id, playerText: z.st
 export type Attempt = z.infer<typeof Attempt>;
 export const Head = z.string().regex(/^s\d+(@[0-9a-f-]{36})?$/);
 export const Entity = z.object({ id: z.string(), kind: z.enum(['actor', 'item']), name: z.string(), holder: z.string().nullable(), place: z.string().nullable() });
-/** The world as installed modules show it; minute is null without the clock module. */
+/** What this member may know of the world: what the player's character does, once the story says who that is. minute is null without the clock module. */
 export const World = z.object({ minute: z.number().int().nullable(), entities: z.array(Entity), places: z.array(z.object({ id: z.string(), name: z.string(), kind: z.string().optional() })) });
+const Named = z.object({ id: z.string(), name: z.string() });
+/** Here and now as the player's character can tell (P10.1-3). `at` is null when the story never said when it begins; an exit's `to` when they have not found what is behind it. */
+export const SceneView = z.object({
+    at: z.string().nullable(), you: Named,
+    place: Named.extend({ detail: z.string(), within: z.array(z.string()) }).nullable(),
+    light: z.enum(['lit', 'dim', 'dark']).nullable(), weather: z.string().nullable(),
+    exits: z.array(z.object({ name: z.string(), state: z.string(), to: z.string().nullable() })),
+    people: z.array(Named.extend({ posture: z.string().nullable(), activity: z.string().nullable(), looks: z.string().nullable() })),
+});
+export type SceneView = z.infer<typeof SceneView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
 export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head });
-export const StoryView = z.object({ story: StorySummary, branch: Branch, head: Head, world: World, modules: StoryModules, messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
+export const StoryView = z.object({ story: StorySummary, branch: Branch, head: Head, world: World,
+    /** null when the story has not said who the player's character is. */
+    scene: SceneView.nullable().default(null),
+    /** How many decisions wait for the owner; null for anyone else. */
+    reviews: z.number().int().nullable().default(null),
+    modules: StoryModules, messages: z.array(Message), attempt: Attempt.nullable(), lastEventId: z.number().int() });
 export type StoryView = z.infer<typeof StoryView>;
 export const SendTurn = z.object({ commandId: Id, expectedHead: Head, text: z.string().trim().min(1).max(8000) });
 
@@ -138,7 +153,7 @@ export type StoryEvent =
     | { type: 'token'; data: { attemptId: string; text: string } }
     | { type: 'committed'; data: { attemptId: string; head: string; messages: Message[] } }
     | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: DiscardReason; message?: string } }
-    | { type: 'changed'; data: { branchId: string; head: string } };
+    | { type: 'changed'; data: { branchId: string; head: string; /** The head is the same, something else on the page is not (what waits for the owner). */ refresh?: true } };
 
 // ---- AI connections (P08.1). Administrators only; a key is written, never read back. ----------------------------
 

@@ -13,7 +13,7 @@ export function StoryPanel({ client, onBack }: { client: StoryClient; onBack: ()
     return (
         <main>
             <h1>{s.story?.title ?? 'Story'}</h1>
-            <WorldPanel world={s.world} client={client} disabled={blocked} />
+            <WorldPanel world={s.world} scene={s.scene} client={client} disabled={blocked} />
             <ModulesPanel modules={s.modules} client={client} disabled={blocked} />
             <p className="status" role="status">{s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : ''}</p>
             <section className="log" role="log" aria-label="Story" aria-live="polite">

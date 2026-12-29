@@ -7,7 +7,7 @@ import type { AiSettings } from './director.ts';
 import type { Ports, ReviewRecord, TraceRecord } from './ports.ts';
 import { aiSettings, readKey } from './scene.ts';
 import { stateAt } from './state.ts';
-import { readTurns, toRead } from './tracking.ts';
+import { readTurns, refresh, toRead } from './tracking.ts';
 import type { WorkPayload } from './turns.ts';
 
 /** Which items still stand on a branch: the reply each came from is there, in the same words. */
@@ -23,7 +23,8 @@ const NOT_YOURS = 'Only the story\'s owner decides that.';
 /** What is open on the branch now, oldest first; null to anyone who does not decide here. */
 export function openReviews(ctx: Context, p: Ports, storyId: string): ReviewRecord[] | null {
     if (!mayDecide(p.stories.role(storyId, ctx.accountId))) return null;
-    return p.direction.reviews(storyId, 'open').filter(standing(p, p.history.currentBranch(storyId).id));
+    const open = p.direction.reviews(storyId, 'open');
+    return open.length ? open.filter(standing(p, p.history.currentBranch(storyId).id)) : [];
 }
 
 function toApply(p: Ports, storyId: string, id: string, branchId: string, role: string): ReviewRecord | { notFound: true } | { refused: string } {
@@ -72,7 +73,9 @@ export function dismissReview(ctx: Context, p: Ports, storyId: string, id: strin
     const turn = r.finding.kind === 'untracked' && r.status === 'open' ? readTurns(p.history.events(b.id), stateAt(p, b.id)).find(t => t.body.reply.occurrence === r.occurrence && t.now === r.revision && t.from === null) : undefined;
     if (!turn) {
         if (r.status === 'applied') return { kind: 'refused', reason: 'That was decided already.' };
-        return { kind: 'committed', head: b.head, duplicate: !p.direction.close(id, 'dismissed', ctx.now.toISOString()), branchId: b.id };
+        const closed = p.direction.close(id, 'dismissed', ctx.now.toISOString());
+        if (closed) refresh(p, publish, storyId, b.id);
+        return { kind: 'committed', head: b.head, duplicate: !closed, branchId: b.id };
     }
     return commitChange(ctx, p, storyId, {
         commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { review: id, apply: false },

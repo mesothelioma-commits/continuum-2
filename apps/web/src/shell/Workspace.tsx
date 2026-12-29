@@ -1,13 +1,16 @@
 // The story workspace (UX03, UX09.10): rail, status, story and composer, and one panel for everything else. Beside the
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import type { StoryClient } from '../protocol/story.ts';
+import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { Composer } from '../story/Composer.tsx';
 import { Transcript } from '../story/Transcript.tsx';
-import { ModulesPanel, WorldPanel, clock } from '../story/tools.tsx';
+import { Here } from '../story/Here.tsx';
+import { ModulesPanel, WorldPanel } from '../story/tools.tsx';
+import { Waiting } from '../story/Waiting.tsx';
 import { Icon } from './icons.tsx';
 import { PINS, PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
-import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs } from './prefs.ts';
+import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
+import { Strip } from './Strip.tsx';
 
 /** At this width and above a panel sits beside the story (app.css uses the same). */
 const WIDE = '(min-width: 1000px)';
@@ -33,6 +36,7 @@ function usePanel() {
     return { panel, open, close };
 }
 
+const PART: Record<StripPart, string> = { time: 'Time', place: 'Place', people: 'People' };
 function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) => void }) {
     return (
         <div className="stack">
@@ -43,7 +47,24 @@ function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) 
             <p className="sample prose">The lamp hums. <span className="quote">“Stay a while,”</span> says Robin. <span className="action">Robin moves the chair closer.</span></p>
             <label className="check"><input type="checkbox" checked={prefs.hideNav} onChange={e => change({ hideNav: e.target.checked })} /> Hide the bottom bar while writing</label>
             <label className="check"><input type="checkbox" checked={prefs.left} onChange={e => change({ left: e.target.checked })} /> Send button on the left</label>
+            <fieldset className="order"><legend>Order at the top of the story</legend>
+                {prefs.strip.map((k, i) => <div key={k}><span>{PART[k]}</span>{i > 0 && <button type="button" className="quiet" onClick={() => { const next = [...prefs.strip]; next.splice(i, 1); next.splice(i - 1, 0, k); change({ strip: next }); }}>Move {PART[k]} forward</button>}</div>)}
+            </fieldset>
             <button type="button" className="quiet" onClick={() => change({ ...DEFAULTS, mini: prefs.mini })}>Back to the standard look</button>
+        </div>
+    );
+}
+
+/** What the connection chip stands for. Providers and background work join it with the owner's screens (P10.4). */
+function Connection({ s, client }: { s: StoryState; client: StoryClient }) {
+    return (
+        <div className="here">
+            <ul>
+                <li><strong>Server</strong><span>{s.status === 'live' ? 'Connected' : s.status === 'loading' ? 'Connecting' : 'No answer. It is tried again by itself.'}</span></li>
+                <li><strong>Story</strong><span>{s.pending ? 'A reply is being written. It is saved when it is finished.' : s.sent ? 'Your turn is on its way.' : s.status === 'live' ? 'Everything on the page is saved.' : 'What is on the page is saved. There may be more.'}</span></li>
+                <li><strong>Your draft</strong><span>{s.kept ? 'Kept on this device.' : 'Not kept: this device is full. Reloading would lose it.'}</span></li>
+            </ul>
+            <button type="button" onClick={client.reload}>Check again</button>
         </div>
     );
 }
@@ -75,7 +96,6 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const go = (id: PanelId) => (panel === id ? close() : open(id));
     const link = (id: PanelId, icon: ReactNode) => <button key={id} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span></button>;
     const status = s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : '';
-    const linkWord = s.status === 'live' ? 'Connected' : s.status === 'loading' ? 'Connecting' : 'Offline';
 
     return (
         <div className={['app', prefs.mini && 'mini', prefs.left && 'left', typing && 'typing', prefs.hideNav && 'hide-nav'].filter(Boolean).join(' ')}>
@@ -89,11 +109,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                 <button type="button" className="go" aria-pressed={prefs.mini} onClick={() => change({ mini: !prefs.mini })}><Icon name="rail" /><span>Narrow menu</span></button>
             </nav>
             <div className="work">
-                <header className="strip" inert={over}>
-                    {s.world.minute !== null && <span className="chip"><Icon name="clock" /><span className="sr-only">Story time: </span><span data-testid="strip-clock">{clock(s.world.minute)}</span></span>}
-                    <span className="fill" />
-                    <span className={`chip ${s.status === 'live' ? 'good' : 'warn'}`} data-testid="strip-link"><Icon name="link" />{linkWord}</span>
-                </header>
+                <Strip s={s} names={wide ? 3 : 1} order={prefs.strip} open={id => (panel === id ? close() : open(id))} inert={over} />
                 <div className="split">
                     <main className="story" inert={over}>
                         <Transcript s={s} />
@@ -104,7 +120,9 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                         <div className="panel" ref={aside} role={over ? 'dialog' : 'complementary'} aria-labelledby="panel-name">
                             <div className="panel-head"><h2 id="panel-name" tabIndex={-1}>{nameOf(panel)}</h2><button type="button" className="icon" aria-label={`Close ${nameOf(panel)}`} onClick={close}><Icon name="close" /></button></div>
                             <div className="panel-body">
-                                {panel === 'scene' && (s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>)}
+                                {panel === 'scene' && <>{s.scene && <Here scene={s.scene} />}{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} scene={s.scene} client={client} disabled={blocked} /> : !s.scene && <p className="muted">Nothing is known here yet.</p>}</>}
+                                {panel === 'reviews' && s.story && <Waiting story={s.story.id} count={s.reviews} head={s.head} />}
+                                {panel === 'link' && <Connection s={s} client={client} />}
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
                                 {panel === 'reading' && <Reading prefs={prefs} change={change} />}
                                 {panel === 'more' && <>

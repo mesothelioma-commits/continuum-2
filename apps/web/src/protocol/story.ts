@@ -14,6 +14,7 @@ import { ApiError, call } from './api.ts';
 import { draftStore, keyOf, type DraftStore, type SentRecord } from './drafts.ts';
 
 export type World = StoryView['world'];
+export type Scene = StoryView['scene'];
 export type Modules = StoryView['modules'];
 type WorldOp = WorldCommand extends infer W ? W extends unknown ? Omit<W, 'commandId' | 'expectedHead'> : never : never;
 
@@ -24,6 +25,10 @@ export type StoryState = {
     branch: string | null;
     head: string;
     world: World;
+    /** Here and now as the player's character can tell; null when the story has not said who that is. */
+    scene: Scene;
+    /** Decisions waiting for the owner; null for anyone else. */
+    reviews: number | null;
     modules: Modules;
     messages: Message[];
     pending: { attemptId: string; playerText: string; text: string } | null;
@@ -40,7 +45,7 @@ export type StoryState = {
 };
 
 const EMPTY: StoryState = {
-    status: 'loading', story: null, branch: null, head: '', world: { minute: null, entities: [], places: [] }, modules: { installed: [], dormant: [], canRollBack: false },
+    status: 'loading', story: null, branch: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, modules: { installed: [], dormant: [], canRollBack: false },
     messages: [], pending: null, draft: '', kept: true, sent: null, spare: null, notice: null, saved: false,
 };
 const RETRY_MS = 1000;
@@ -51,7 +56,7 @@ export function createStoryClient(storyId: string, accountId: string) {
     let lastId = 0;
     let es: EventSource | null = null;
     let closed = false;
-    let loads = 0;
+    let loads = 0, reads = 0;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let box: DraftStore | null = null;
     /** Kept here as well as on the device, which may be full. */
@@ -115,13 +120,22 @@ export function createStoryClient(storyId: string, accountId: string) {
         lastId = v.lastEventId;
         if (v.branch.id !== state.branch) moveTo(v.branch.id);
         set({
-            status: 'live', story: v.story, head: v.head, world: v.world, modules: v.modules, messages: v.messages,
+            status: 'live', story: v.story, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, messages: v.messages,
             pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text },
         });
         if (v.attempt) attempts.set(v.attempt.attemptId, v.attempt.commandId);
         connect();
         if (sent && sent.commandId !== v.attempt?.commandId) await ask(sent);
         else if (sent) set({ sent: { text: sent.text, unsure: false } });
+    }
+    /** What surrounds the story (time, place, people, what waits), read again without touching its lines or its stream. */
+    async function around() {
+        const mine = ++reads, at = loads;
+        try {
+            const v = await call('GET', `/stories/${storyId}/view`, StoryView);
+            // An older answer, or a whole read since: that one is right.
+            if (!closed && mine === reads && at === loads && v.branch.id === state.branch) set({ world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules });
+        } catch (e) { if (!closed && e instanceof ApiError && e.status === 401) signedOut(); /* anything else: the stream says so too */ }
     }
     /** What became of a turn whose end this page did not see? */
     async function ask(rec: SentRecord) {
@@ -166,13 +180,14 @@ export function createStoryClient(storyId: string, accountId: string) {
             set({ messages: add(d.messages), head: d.head, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
             const commandId = attempts.get(d.attemptId);
             if (commandId) settled(commandId); else if (sent) void ask(sent);
+            void around(); // the reply may have moved time, people and things
         });
         on('discarded', d => {
             if (state.pending?.attemptId === d.attemptId) set({ pending: null });
             if (sent?.commandId === d.commandId) giveBack(sent!, d.message ?? INTERRUPTED);
         });
         // Someone changed the branch (a world command, an edit, an undo, a fork): read the view again.
-        on('changed', d => { if (d.head !== state.head) void load(); });
+        on('changed', d => { if (d.head !== state.head) void load(); else if (d.refresh) void around(); });
     }
     /** Which command each reply answers, from its started event. */
     const attempts = new Map<string, string>();

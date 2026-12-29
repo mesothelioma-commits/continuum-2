@@ -10,7 +10,7 @@ Decisions are named by their IDs in `ux/design/Index.csv` (UX…), journeys by t
 
 Substeps of the existing tickets. A slice with a gap (U…) starts with the gap, and its screen waits for it.
 
-P10.1-1 and P10.1-2 ([evidence](../evidence/P10/P10.1.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built; what each leaves open is listed there. The rest is not started.
+P10.1-1 to P10.1-3 ([evidence](../evidence/P10/P10.1.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built; what each leaves open is listed there. The rest is not started.
 
 | Slice | What | Needs | Journeys |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ Most of the rules exist in the modules. What is missing is mainly the way out: `
 
 | Gap | Missing | Blocks | Slice that adds it |
 | --- | --- | --- | --- |
-| U01 | **What one character may know.** The view gives every member every person's place, every thing and hidden places. There is no projection from the player's character's point of view, nor its scene (date, place, who is present). `knowledge.viewOf`, `sight` and `privacy` hold the rules; no route uses them | Every gameplay screen; the full status strip | P10.1-3 |
+| U01 | **What one character may know.** Closed for here and now by P10.1-3: the view carries only what the player's character sees or has on them, and their scene (rules in `packages/modules/src/pov.ts`, [API](API-SPECIFICATION.md)). Still missing, each with its screen: what they know and remember (`knowledge.viewOf`), people who are not here, things they own and left elsewhere, whose name they have learned (the engine does not record it), and an owner's view of everything for corrections | Every gameplay screen | P10.1-3; the rest P10.2-2 to P10.2-4, P10.3-1 |
 | U02 | Pages of a long story. The view sends the whole of it | 1,000 and 10,000 turn targets | P10.1-4 |
 | U03 | Alternatives of one reply. Today: undo and send again, or fork. (Continuing a reply: not wanted, owner, 28 December 2026) | Alternate arrows, choosing between replies | P10.2-1 |
 | U04 | A record by ID with what may be done to it and why not (owner, holder, container path, allowed actions) | Inventory, photographs, any detail panel | P10.1-5 |
@@ -55,7 +55,7 @@ Most of the rules exist in the modules. What is missing is mainly the way out: `
 
 A story started from the app gets the base modules (clock, people, places, things in their first versions). The other systems are there only if the owner installs them one by one, so P10.2-5 also needs a complete starting set.
 
-U01 is also a rule of this repository (CLAUDE.md, invariant 2): it is harmless while every story has one member, and must be closed before stories are shared (P11).
+U01 is also a rule of this repository (CLAUDE.md, invariant 2). Before stories are shared (P11) one more way out must be closed: a refused or previewed command answers a player with names and raw events that are not filtered.
 
 ## Only the owner can test
 

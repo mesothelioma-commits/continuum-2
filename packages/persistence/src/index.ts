@@ -422,7 +422,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         unfinished: () => all("SELECT story_id, id FROM attempts WHERE status = 'planned'").map(r => ({ storyId: String(r['story_id']), attemptId: String(r['id']) })),
         eventsAfter: (storyId, after, limit) => all('SELECT id, type, data FROM story_events WHERE story_id = ? AND id > ? ORDER BY id LIMIT ?', storyId, after, limit)
             .map(r => ({ id: Number(r['id']), type: r['type'], data: JSON.parse(String(r['data'])) }) as StoredEvent),
-        changed: (storyId, branchId, head) => tx(() => emit(storyId, { type: 'changed', data: { branchId, head: headOf(head, branchId) } }, null)),
+        refresh: (storyId, branchId, head) => tx(() => emit(storyId, { type: 'changed', data: { branchId, head: headOf(head, branchId), refresh: true } }, null)),
     };
 
     // ---- jobs: leases with fencing tokens ----

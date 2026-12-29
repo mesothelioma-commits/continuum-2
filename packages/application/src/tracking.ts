@@ -77,6 +77,11 @@ export function commitWork(p: Ports, publish: Publish, storyId: string, branchId
     }
     return r.kind === 'committed' || r.kind === 'duplicate';
 }
+/** Open pages look again: what waits for the owner changed and the history did not. */
+export function refresh(p: Ports, publish: Publish, storyId: string, branchId: string): void {
+    const b = p.history.currentBranch(storyId);
+    if (b.id === branchId) publish(storyId)(p.turns.refresh(storyId, branchId, b.head));
+}
 /** Wait until no reply is being written, so work never makes the player's turn stale. */
 export async function whenIdle(p: Ports, storyId: string, signal: AbortSignal): Promise<void> {
     signal.throwIfAborted();
@@ -102,6 +107,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
             // An error of the engine's own: told to a person once, never tried in a circle.
             const why = `Reading this reply for changes failed: ${e instanceof Error ? e.message.slice(0, 200) : 'unknown error'}.`;
             p.direction.record(reviewsOf(p, { storyId, branchId, occurrence: x.occurrence, revision: x.revision, source: 'tracking' }, [{ kind: 'untracked', why, quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
+            refresh(p, publish, storyId, branchId);
             return { failed: why };
         }
     };
@@ -119,7 +125,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         const of = { storyId, branchId, occurrence: x.occurrence, revision: turn.now, source: 'tracking' };
         const scene = sceneAt(p, { storyId, branchId, seq: turn.seq - 1, player, attemptId: turn.body.attemptId }, before(CATALOG, at.events, turn.seq));
         const kept = had ? ' What it changed before stays as it was.' : '';
-        const giveUp = (why: string) => { p.direction.record(reviewsOf(p, of, [{ kind: 'untracked', why: `${why}${kept}`, quote: '', ops: [], cites: [] }], now()), null); return { failed: why }; };
+        const giveUp = (why: string) => { p.direction.record(reviewsOf(p, of, [{ kind: 'untracked', why: `${why}${kept}`, quote: '', ops: [], cites: [] }], now()), null); refresh(p, publish, storyId, branchId); return { failed: why }; };
         let ops: Operation[], events: ModuleEvent[], findings: Finding[] = [], world = scene.state.world;
         const known = x.again ? null : sameWords(p, at.events, turn, player, reply);
         if (known) ({ ops, events } = known);

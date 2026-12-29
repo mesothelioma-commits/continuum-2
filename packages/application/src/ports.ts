@@ -193,8 +193,8 @@ export interface Turns {
     discard(storyId: string, attemptId: string, reason: DiscardReason, extras?: Readonly<{ message?: string; trace?: TraceRecord; /** Kept as the draft instead of what was streamed. */ text?: string }>): StoredEvent | null;
     unfinished(): Array<{ storyId: string; attemptId: string }>;
     eventsAfter(storyId: string, after: number, limit: number): StoredEvent[];
-    /** A delivery saying the branch changed (a fork made current), for open tabs to reload. */
-    changed(storyId: string, branchId: string, head: number): StoredEvent;
+    /** A delivery with the same head: something else on the page changed (what waits for the owner). */
+    refresh(storyId: string, branchId: string, head: number): StoredEvent;
 }
 
 // ---- Durable jobs (P04.4) --------------------------------------------------------------------------------------

@@ -272,10 +272,13 @@ test('A01: a fork at the same point is a change an open tab notices: its next tu
     await tab2.goto(page.url());
     await expect(tab2.getByRole('status')).toHaveText('');
     const v = (await pageApi(page, 'GET', `/stories/${id}/view`)).body as { head: string; branch: { id: string } };
+    const told = tab2.waitForResponse(r => r.url().endsWith(`/stories/${id}/view`));
     const fork = await pageApi(page, 'POST', `/stories/${id}/forks`, { commandId: crypto.randomUUID(), expectedHead: v.head, atSeq: 0, makeCurrent: true });
     expect(fork.status).toBe(201);
     const child = (fork.body as { branchId: string }).branchId;
     expect(child).not.toBe(v.branch.id);
+    await (await told).finished();
+    await tab2.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))));
     // Tab 2 was told the story changed and read it again: the turn it sends is planned on the child.
     const sent = tab2.waitForRequest(r => r.url().endsWith(`/stories/${id}/turns`) && r.method() === 'POST');
     await send(tab2, 'On the new branch.');

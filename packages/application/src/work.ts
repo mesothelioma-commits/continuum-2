@@ -11,7 +11,7 @@ import type { Derivation } from './ports.ts';
 import { sceneAt, type NoteBody } from './scene.ts';
 import { skipHandler } from './skip.ts';
 import { stateAt } from './state.ts';
-import { commitWork, firstUnread, later, readTurns, trackHandler, whenIdle } from './tracking.ts';
+import { commitWork, firstUnread, later, readTurns, refresh, trackHandler, whenIdle } from './tracking.ts';
 import { reviewsOf, type WorkPayload } from './turns.ts';
 import type { Handler } from './worker.ts';
 
@@ -74,7 +74,7 @@ export function workHandler(director: Director, publish: Publish): Handler {
             else notes.push('dropped the note: a line it stands for was changed while it was written');
         }
         if (ops.length) { if (!commitWork(p, publish, storyId, branchId, job, { type: 'module', ops, events, work: x.work }, { reviews, trace: account() })) return { failed: 'the story changed as it was written' }; }
-        else p.direction.record(reviews, account());
+        else { p.direction.record(reviews, account()); if (reviews.length) refresh(p, publish, storyId, branchId); }
         return { ...(derivation ? { derivation } : {}), ...(ops.length || reviews.length || derivation ? {} : { reason: 'nothing of it fits the story now' }) };
     };
 }

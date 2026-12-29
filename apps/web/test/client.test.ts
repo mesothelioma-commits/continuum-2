@@ -296,3 +296,32 @@ test('an ended session keeps the draft and says so, not "story not found"', asyn
     c.close();
     assert.equal((await start()).get().draft, 'Unsent.');
 });
+
+const around = (minute: number, reviews: number | null = null): Reply => { const v = view(); return { status: 200, body: { ...(v.body as object), world: { minute, entities: [], places: [] }, reviews } }; };
+
+test('after a reply, time, place and people are read again, without a new stream or a change to the lines', async () => {
+    const c = await start(), streams = Stream.all.length;
+    c.setDraft('We wait.'); await c.send();
+    onView = () => around(60);
+    saved(2, began(1, posts[0]!.commandId, 'We wait.'), 'We wait.');
+    await until(() => c.get().world.minute === 60, 'the page shows the new time');
+    assert.equal(Stream.all.length, streams); assert.equal(c.get().messages.length, 2); assert.equal(c.get().status, 'live'); assert.equal(c.get().saved, true);
+});
+
+test('told that something else changed, the page looks again; an answer that comes too late does not win; a closed page takes none', async () => {
+    const c = await start(), head = c.get().head, held: Array<(r: Reply) => void> = [];
+    onView = () => new Promise<Reply>(r => { held.push(r); });
+    stream().say(1, 'changed', { branchId: MAIN, head });
+    await tick(20);
+    assert.equal(held.length, 0, 'the same head and nothing said: nothing to read');
+    stream().say(2, 'changed', { branchId: MAIN, head, refresh: true });
+    stream().say(3, 'changed', { branchId: MAIN, head, refresh: true });
+    await until(() => held.length === 2, 'both are asked');
+    held[1]!(around(0, 2)); await until(() => c.get().reviews === 2, 'the newer answer shows');
+    held[0]!(around(0, 1)); await tick(20);
+    assert.equal(c.get().reviews, 2);
+    stream().say(4, 'changed', { branchId: MAIN, head, refresh: true });
+    await until(() => held.length === 3, 'asked');
+    c.close(); held[2]!(around(0, 5)); await tick(20);
+    assert.equal(c.get().reviews, 2);
+});

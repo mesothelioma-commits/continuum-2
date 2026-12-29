@@ -12,7 +12,7 @@ import { CATALOG, PUBLIC_KINDS, publicParts, serviceListings, type Ask, type Pub
 import { headOf, parseHead, type Publish } from './change.ts';
 import type { BranchRecord, Ports, ReviewRecord, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord } from './ports.ts';
 import { stateAt } from './state.ts';
-import { commitWork, whenIdle } from './tracking.ts';
+import { commitWork, refresh, whenIdle } from './tracking.ts';
 import { claimOf, holders, standing, takenBack, type Claim, type Holder } from './world-log.ts';
 
 export { holders, standing, type Holder } from './world-log.ts';
@@ -216,7 +216,7 @@ export function syncBranch(p: Ports, publish: Publish, branchId: string): Sync |
         // Something that did not fit may fit now that other things have arrived.
         if (moved) refused.clear();
     }
-    if (tell.length) p.direction.record(tell, null);
+    if (tell.length) { p.direction.record(tell, null); refresh(p, publish, b.storyId, branchId); }
     p.worlds.ack(branchId, head, upTo);
     p.worlds.save({ ...p.worlds.member(branchId)!, syncedSeq: more ? -1 : head, readRev: upTo, choices: { ...m.choices, ...(told.size ? { told: [...told] } : {}) } });
     return { published, taken, withdrawn, more };

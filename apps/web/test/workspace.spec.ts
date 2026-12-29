@@ -206,3 +206,75 @@ test('Home: someone who is not an administrator is not shown backups', async ({ 
     await expect(page.getByRole('heading', { name: 'Restore a story' })).toBeVisible();
     await expect(page.getByText('Backup of everything')).toHaveCount(0);
 });
+
+/** A request made by the signed-in page itself, with its session. */
+const ask = (page: Page, method: string, path: string, body?: object) => page.evaluate(async ([m, p, b]) => {
+    const me = await (await fetch('/api/v2/me')).json() as { csrf: string };
+    const r = await fetch(`/api/v2${p}`, { method: m as string, headers: { 'x-cn2-csrf': me.csrf, 'x-cn2-protocol': '2.1', ...(b ? { 'content-type': 'application/json' } : {}) }, ...(b ? { body: JSON.stringify(b) } : {}) });
+    const j = await r.json(); if (!r.ok) throw new Error(JSON.stringify(j)); return j;
+}, [method, path, body] as const);
+
+/** Sam (the player's) in a lounge with four others, and someone across town. */
+async function evening(page: Page, title: string) {
+    await newStory(page, title);
+    const at = `/stories/${page.url().split('/').at(-1)}`, change = async (path: string, body: object) => ask(page, 'POST', `${at}${path}`, { commandId: crypto.randomUUID(), expectedHead: (await ask(page, 'GET', `${at}/view`)).head, ...body });
+    const cat = await ask(page, 'GET', '/modules') as { modules: Array<{ id: string; version: string }> }, want = ['actor', 'clock', 'place', 'item', 'scene', 'person', 'environment'];
+    const newest = want.map(m => ({ id: m, version: cat.modules.filter(x => x.id === m).map(x => x.version).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1)! }));
+    const have = new Set((await ask(page, 'GET', `${at}/view`)).modules.installed.map((m: { id: string }) => m.id));
+    await change('/modules', { action: 'update', modules: newest.filter(m => have.has(m.id)) });
+    await change('/modules', { action: 'install', modules: newest.filter(m => !have.has(m.id)) });
+    const op = (kind: string, payload: object, schema = 1) => ({ kind, schema, payload }), people = ['Sam Reed', 'Robin Vale', 'Dana Fox', 'Lee Park', 'Noor Aziz'];
+    await change('/commands', { ops: [...[...people, 'Kim Oduya'].map(name => op('actor.create', { name })), op('place.create', { name: 'The lounge at the end of the long corridor' }, 2), op('place.create', { name: 'Pier' }, 2),
+        ...people.map(actor => op('place.move', { actor, to: 'The lounge at the end of the long corridor' })), op('place.move', { actor: 'Kim Oduya', to: 'Pier' }),
+        op('place.door', { place: 'The lounge at the end of the long corridor', to: 'Pier', state: 'closed' }), op('person.set', { who: 'Robin Vale', posture: 'on the sofa', activity: 'reading' }),
+        op('scene.player', { actor: 'Sam Reed' }), op('clock.begin', { at: '2026-03-02T15:01' })] });
+    return { change, op };
+}
+
+for (const [name, width, height] of [['desk', 1440, 900], ['open fold', 824, 618], ['phone', 390, 844], ['cover', 390, 560], ['narrowest', 320, 640]] as const) {
+    test(`the status strip, ${name} ${width}x${height}: when, where, who, what waits; each opens its detail; nobody else is named`, async ({ page }) => {
+        // What waits comes from a model in real use; here the answers are filled in on their way.
+        await page.route('**/stories/*/view', async r => { const a = await r.fetch(); await r.fulfill({ response: a, json: { ...await a.json(), reviews: 2 } }); });
+        await page.route('**/stories/*/reviews', r => r.fulfill({ json: { reviews: [{ id: '00000000-0000-4000-8000-000000000001', source: 'tracking', kind: 'held', why: 'Robin does not have the key.', quote: 'Robin hands over the key', ops: [], cites: [], line: null, createdAt: '2026-01-01T00:00:00.000Z' }] } }));
+        await page.setViewportSize({ width, height });
+        await signIn(page); await evening(page, `Strip ${name}`);
+        const strip = page.locator('.strip'), part = (n: string | RegExp) => strip.getByRole('button', { name: n });
+        await expect(part(/^Story time: .*3:01 PM Monday, March 2, 2026$/)).toBeVisible();
+        await expect(part('Place: The lounge at the end of the long corridor')).toBeVisible();
+        await expect(part(/^Here with you: .* Robin Vale, Dana Fox, Lee Park, Noor Aziz$/)).toBeVisible();
+        await expect(part('2 to review')).toBeVisible(); await expect(part('Connection: Connected')).toBeVisible();
+        if (width >= 1000) { await expect(page.getByTestId('strip-people')).toHaveText('Robin, Dana, Lee and 1 more'); await expect(page.getByTestId('strip-clock')).toHaveText('Mon, Mar 2 · 3:01 PM'); }
+        else if (width >= 720) await expect(page.getByTestId('strip-people')).toHaveText('Robin and 3 more');
+        if (process.env['CN2_SHOTS']) await page.screenshot({ path: `${process.env['CN2_SHOTS']}/strip-${name}.png` });
+        // No part is squeezed out of its own button (a long place ends in dots instead).
+        expect(await strip.locator('button').evaluateAll(l => l.filter(b => { const r = b.getBoundingClientRect(); return [...b.children].some(c => { const k = c.getBoundingClientRect(); return k.width > 1 && !c.classList.contains('sr-only') && (k.left < r.left || k.right > r.right); }); }).map(b => b.className))).toEqual([]);
+        await fits(page); expect(await axe(page)).toEqual([]);
+        for (const [n, heading] of [[/^Here with you/, 'Scene'], ['2 to review', 'To review'], [/^Connection/, 'Connection']] as const) {
+            await part(n).click();
+            await expect(page.getByRole('heading', { name: heading, exact: true })).toBeFocused();
+            if (heading === 'Scene') { await expect(page.getByTestId('here-person').first()).toHaveText('Robin Valeon the sofareading'); await expect(page.locator('.panel')).toContainText('door, closed'); }
+            if (heading === 'To review') await expect(page.getByTestId('waiting')).toContainText('Robin does not have the key.');
+            if (process.env['CN2_SHOTS']) await page.screenshot({ path: `${process.env['CN2_SHOTS']}/strip-${name}-${heading}.png` });
+            await fits(page); expect(await axe(page)).toEqual([]);
+            await page.keyboard.press('Escape');
+            await expect(part(n)).toBeFocused();
+        }
+        expect(await page.content()).not.toContain('Kim');
+    });
+}
+
+test('the strip follows the story, says when it is too dark to see, and keeps the order one chose', async ({ page }) => {
+    await signIn(page); const { change, op } = await evening(page, 'Strip follows');
+    await expect(page.getByTestId('strip-people')).toHaveText('Robin, Dana, Lee and 1 more');
+    await change('/commands', { ops: [op('clock.advance', { minutes: 90 }), op('environment.light', { place: 'The lounge at the end of the long corridor', light: 'dark' })] });
+    await expect(page.getByTestId('strip-clock')).toHaveText('Mon, Mar 2 · 4:31 PM');
+    await expect(page.getByTestId('strip-people')).toHaveText('Too dark to see');
+    await expect(page.locator('.strip').getByRole('button', { name: /review/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Reading', exact: true }).click();
+    await page.getByRole('button', { name: 'Move People forward' }).click(); await page.getByRole('button', { name: 'Move People forward' }).click();
+    const order = () => page.locator('.strip button').evaluateAll(l => l.map(e => e.classList[1]));
+    expect(await order()).toEqual(['people', 'clock', 'place', 'link']);
+    await page.reload();
+    await expect(page.getByTestId('strip-clock')).toBeVisible();
+    expect((await order())[0]).toBe('people');
+});

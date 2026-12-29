@@ -6,7 +6,7 @@ import {
     REDUCER_VERSION, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
-import { CATALOG, MUG_TEMPLATE, worldView } from '@cn2/modules';
+import { CATALOG, MUG_TEMPLATE, memberView, worldView } from '@cn2/modules';
 import type { Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
@@ -71,6 +71,7 @@ export function listStories(ctx: Context, p: Ports): StorySummary[] {
 
 export { stateAt, CHECKPOINT_EVERY } from './state.ts';
 import { stateAt } from './state.ts';
+import { openReviews } from './reviews.ts';
 import { rereadJobs } from './tracking.ts';
 import { mayReadDraft } from './turns.ts';
 
@@ -96,7 +97,8 @@ export function viewStory(ctx: Context, p: Ports, storyId: string): StoryView | 
     return {
         story, head: headOf(b), messages, lastEventId: p.turns.lastEventId(storyId),
         branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headOf(b) },
-        world: worldView(state),
+        ...memberView(state, story.role === 'owner'),
+        reviews: openReviews(ctx, p, storyId)?.length ?? null,
         modules: {
             installed: state.bundle.map(e => ({ id: e.id, version: e.version })),
             dormant: Object.entries(state.dormant).map(([id, d]) => ({ id, version: d.version })).sort((x, y) => x.id.localeCompare(y.id)),

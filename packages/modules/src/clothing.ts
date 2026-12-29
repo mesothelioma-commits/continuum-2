@@ -72,7 +72,7 @@ export function coverage(g: Garment | undefined, it: Pick<Thing, 'name' | 'sort'
     if (open) zones = zones.filter(z => !FRONT.has(z));
     return { zones: [...zones], sheer, thin, open };
 }
-const layerOf = (it: Pick<Thing, 'name'>) => LAYERS.find(([, re]) => re.test(it.name.toLowerCase()))?.[0] ?? null;
+export const layerOf = (it: Pick<Thing, 'name'>) => LAYERS.find(([, re]) => re.test(it.name.toLowerCase()))?.[0] ?? null;
 const covering = (s: State, worn: readonly Thing[]) => worn.filter(i => coverage(s.garments[i.id], i).zones.length);
 const nudeNow = (s: State, who: string, now: number | null) => Object.hasOwn(s.bare, who) && (s.bare[who] === null || now === null || now - s.bare[who]! <= NUDE_MINUTES);
 /** Per zone: covered, thin, sheer or bare; null when nothing covering is worn and nobody knows them to be naked. */

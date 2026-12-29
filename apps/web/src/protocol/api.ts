@@ -1,7 +1,7 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { Backup, BackupList, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
-import type { z } from 'zod';
+import { Backup, BackupList, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, ReviewItem, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
+import { z } from 'zod';
 
 export class ApiError extends Error {
     status: number;
@@ -43,3 +43,6 @@ export const exportPath = (storyId: string) => `/api/v2/stories/${storyId}/expor
 export const importStory = (file: File, key: string) => call('POST', '/stories/import', ImportReceipt, file, key);
 export const listBackups = () => call('GET', '/admin/backups', BackupList);
 export const makeBackup = () => call('POST', '/admin/backups', Backup);
+const Reviews = z.object({ reviews: z.array(ReviewItem) });
+/** What waits for the owner; a 404 for anyone else. */
+export const reviewsOf = async (storyId: string) => (await call('GET', `/stories/${storyId}/reviews`, Reviews)).reviews;
