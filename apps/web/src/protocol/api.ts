@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { PROTOCOL, ErrorBody, Me, ModuleCatalog, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
+import { Backup, BackupList, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
 import type { z } from 'zod';
 
 export class ApiError extends Error {
@@ -16,11 +16,12 @@ export class ApiError extends Error {
 let csrf = '';
 export const setCsrf = (token: string) => { csrf = token; };
 
-export async function call<T>(method: string, path: string, schema: z.ZodType<T> | null, body?: unknown): Promise<T> {
+export async function call<T>(method: string, path: string, schema: z.ZodType<T> | null, body?: unknown, idempotencyKey?: string): Promise<T> {
     const headers: Record<string, string> = { 'x-cn2-protocol': `${PROTOCOL.major}.${PROTOCOL.minor}` };
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (method !== 'GET' && csrf) headers['x-cn2-csrf'] = csrf;
-    const r = await fetch(`/api/v2${path}`, { method, headers, credentials: 'same-origin', ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
+    if (idempotencyKey) headers['idempotency-key'] = idempotencyKey;
+    const r = await fetch(`/api/v2${path}`, { method, headers, credentials: 'same-origin', ...(body !== undefined ? { body: body instanceof Blob ? body : JSON.stringify(body) } : {}) });
     if (r.status === 426) { location.reload(); throw new ApiError(426, null); }
     const json: unknown = r.status === 204 ? null : await r.json().catch(() => null);
     if (!r.ok) {
@@ -36,3 +37,9 @@ export const signOut = () => call('DELETE', '/sessions/current', null);
 export const listStories = () => call('GET', '/stories', StoryList);
 export const moduleCatalog = () => call('GET', '/modules', ModuleCatalog);
 export const createStory = (title: string, template: 'blank' | 'mug' | 'bare' = 'blank') => call('POST', '/stories', StorySummary, { title, template });
+/** Where the browser downloads a story's file from. */
+export const exportPath = (storyId: string) => `/api/v2/stories/${storyId}/export`;
+/** The file goes as it is; the server reads and checks it. */
+export const importStory = (file: File, key: string) => call('POST', '/stories/import', ImportReceipt, file, key);
+export const listBackups = () => call('GET', '/admin/backups', BackupList);
+export const makeBackup = () => call('POST', '/admin/backups', Backup);

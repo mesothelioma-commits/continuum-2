@@ -1,10 +1,11 @@
 // The web app: sign in, pick or start a story, play it. Pages are plain URLs (/ and /stories/<id>). Everything a person
 // may see hangs under their account: another account, or none, and all of it is gone before anything else is drawn.
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
-import type { Me, StorySummary } from '@cn2/contracts';
-import { ApiError, createStory, listStories, me, setCsrf, signIn, signOut } from './protocol/api.ts';
+import type { Me } from '@cn2/contracts';
+import { ApiError, me, setCsrf, signIn, signOut } from './protocol/api.ts';
 import { createStoryClient } from './protocol/story.ts';
 import { Workspace } from './shell/Workspace.tsx';
+import { Home } from './Home.tsx';
 import { StoryPanel } from './StoryPanel.tsx';
 
 const storyFromPath = () => /^\/stories\/([0-9a-f-]{36})$/.exec(location.pathname)?.[1] ?? null;
@@ -58,7 +59,7 @@ export function App() {
     if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
     if (!signedIn) return <SignIn why={why} onIn={m => { setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onHome={() => go(null)} onSignOut={leave} onEnded={ended} />;
-    return <><Bar name={account.name} onHome={() => go(null)} onSignOut={leave} /><Stories key={account.accountId} onOpen={go} onEnded={ended} /></>;
+    return <><Bar name={account.name} onHome={() => go(null)} onSignOut={leave} /><Home key={account.accountId} onOpen={go} onEnded={ended} /></>;
 }
 
 const Bar = ({ name, onHome, onSignOut }: { name: string; onHome: () => void; onSignOut: () => void }) => (
@@ -102,36 +103,6 @@ function SignIn({ onIn, why }: { onIn: (m: Me) => void; why: string | null }) {
                 <input id="password" name="password" type="password" autoComplete="current-password" required />
                 {error && <p className="alert" role="alert">{error}</p>}
                 <button type="submit" className="primary" disabled={busy}>Sign in</button>
-            </form>
-        </main>
-    );
-}
-
-function Stories({ onOpen, onEnded }: { onOpen: (id: string) => void; onEnded: () => void }) {
-    const [stories, setStories] = useState<StorySummary[] | null>(null);
-    const [title, setTitle] = useState('');
-    const [mug, setMug] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    useEffect(() => { listStories().then(l => setStories(l.stories), e => (e instanceof ApiError && e.status === 401 ? onEnded() : setError('Could not load your stories.'))); }, [onEnded]);
-    async function create(e: FormEvent) {
-        e.preventDefault();
-        try { const s = await createStory(title, mug ? 'mug' : 'blank'); onOpen(s.id); }
-        catch (err) { setError(err instanceof ApiError && err.body ? err.body.message : 'Could not reach the server.'); }
-    }
-    return (
-        <main className="page">
-            <h1>Your stories</h1>
-            {stories === null ? <p role="status">Loading…</p> : stories.length === 0 ? <p>No stories yet.</p> : (
-                <ul className="stories">
-                    {stories.map(s => <li key={s.id}><a href={`/stories/${s.id}`} onClick={e => { e.preventDefault(); onOpen(s.id); }}>{s.title}</a></li>)}
-                </ul>
-            )}
-            <form onSubmit={create} className="stack">
-                <label htmlFor="title">New story title</label>
-                <input id="title" value={title} onChange={e => setTitle(e.target.value)} required maxLength={120} />
-                <label className="check"><input type="checkbox" checked={mug} onChange={e => setMug(e.target.checked)} /> Start with the test world (Robin, Sam and a mug)</label>
-                {error && <p className="alert" role="alert">{error}</p>}
-                <button type="submit" className="primary" disabled={!title.trim()}>Start story</button>
             </form>
         </main>
     );

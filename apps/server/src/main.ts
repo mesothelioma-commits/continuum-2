@@ -11,6 +11,7 @@ import { loadConfig } from './config.ts';
 import { buildApp } from './app.ts';
 import { createHub } from './hub.ts';
 import { fileSecrets } from './secrets.ts';
+import { fileBackups } from './backups.ts';
 
 const BUILD = process.env['CN2_BUILD'] ?? 'dev';
 delete process.env['CN2_BUILD']; // set by the image, not a setting
@@ -77,7 +78,7 @@ const tick = setInterval(wake, 5_000);
 
 const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
-    ports, secrets, hub,
+    ports, secrets, hub, backups: fileBackups(join(config.dataDir, 'backups'), store.backup),
     director: { writer, kind: () => pick(store.models, 'narrate')?.connection.kind ?? null },
     onCommitted: wake,
     providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],

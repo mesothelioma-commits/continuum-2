@@ -12,6 +12,8 @@ Use pinned build artifacts and migration versions, non-root processes, scoped da
 
 **Shutdown** — Stop new writes, drain leases within a deadline, persist interrupted outcomes, flush outbox, stop worker then service. Restart must not replay unknown billable work automatically. Track queue lag, errors, memory, saturation, available storage, last verified backup, state version and model latency without logging story content. As built (P08): the server's worker runs two lines, one for reading replies and notes and one for background work, so a reply is never read behind the world's own business. A job that was calling a model when the server stopped is left as unknown when its lease ends: it is not run again, and a reply it was reading goes to Review.
 
+**Backups (P10.4)** — An administrator makes a checked copy of the whole database from Home ("Back up now") or `POST /api/v2/admin/backups`: `<data>/backups/manual-<time>.sqlite`. It holds every account, password hash and story, but not `model-keys.json`. It is on the same disk: copy it elsewhere for safety. To go back to one: stop the server, move `continuum.sqlite`, `continuum.sqlite-wal` and `continuum.sqlite-shm` aside, put the copy in place as `continuum.sqlite`, start the server. Nothing makes or removes backups by the clock yet; the retention decision (daily for 14 days, monthly for 6 months) is still to be built. One story alone is kept and restored as a file, without stopping anything (docs/API-SPECIFICATION.md, "Story files").
+
 ### Rollout checklist
 
 - [ ] Freeze candidate SHA, image digests, module lock, schema, migration journal and release notes. Verify prior restore, private checks and independent review.

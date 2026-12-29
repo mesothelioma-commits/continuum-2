@@ -1,6 +1,6 @@
 // The ports use cases need. Adapters implement them; use cases never reach past them.
 import type { EventBody, HistoryEvent, State } from '@cn2/core';
-import type { DiscardReason, StoryEvent, StoryRole } from '@cn2/contracts';
+import type { DiscardReason, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
 import type { Admins, ModelStore } from './models.ts';
 import type { AiSettings, Finding, Trace } from './director.ts';
 import type { ModuleEvent, Operation } from '@cn2/core';
@@ -291,4 +291,14 @@ export interface Worlds {
     behind(): string[];
 }
 
-export type Ports = Readonly<{ worlds: Worlds;  accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+/** A whole story, out of storage and back in as another one (P10.4). */
+export interface Archive {
+    /** Read in one piece; the story exists. */
+    read(storyId: string): StoryContents;
+    /** Writes a new story with these rows, all or nothing. Every id in them is new. A repeated key is answered as `Stories.create` answers it. */
+    write(s: StoryRecord, x: StoryContents, createKey: string | null, digest: string): CreateResult;
+    /** SHA-256, in hex. */
+    digest(text: string): string;
+}
+
+export type Ports = Readonly<{ archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

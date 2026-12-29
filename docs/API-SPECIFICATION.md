@@ -74,6 +74,9 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | GET /stories/{id}/work | | What the engine has been doing on the current branch: each piece of work, whether it is `waiting` (and until when), `running`, `done`, `failed` or `unknown`, why, how many tries, and whether it has an account under its `key`. The owner only |
 | GET /stories/{id}/ai, PUT /stories/{id}/ai | the settings | How the story's AI works (reading replies, checking, background work, reply length and so on) and how many replies are unread. Members read, the owner changes |
 | GET /stories/{id}/quality | | How the last replies have been written: length against the wish, questions at the end, repeated openings, the last ten against the last thirty; `trend` is null below ten |
+| GET /stories/{id}/export | | The story as one file: every branch, line, revision and event, its notes, reviews and AI settings. The owner only (403 to other members): it holds everything private in it |
+| POST /stories/import | a file from `export`, at most 256 MB; Idempotency-Key | Adds it as a new story of the caller's, named "… (copy)", and answers `story`, `turns`, `branches`, `duplicate`. 422 with the reason, and nothing written, if the file is damaged, from a newer build, or does not replay here |
+| GET, POST /admin/backups | | The checked copies of the database kept on the server; makes one. Administrators only |
 | GET /modules | | Every module version this build can run, and the base bundle |
 | GET, POST /worlds | `name` | The account's own shared worlds; a new one |
 | GET /worlds/{id} | `?rev=` | The world at a revision (its newest if not given): facts, who holds each scarce thing, claims that lost. Its owner only (404 to others). The same revision always answers the same |
@@ -94,6 +97,10 @@ Since P05, `template` may also be `bare` (only the clock module) and the view ca
 Open pages receive a `changed` event on the story's stream after each change and reload the view. A turn's receipt carries `status` and `reason`; a page that reloads asks about the last turn it sent and gives its text back when the turn was interrupted or never arrived. The protocol is 2.1 (`GET /capabilities` gives `minMinor`); a page from a 2.0 build is told to reload (426), since it cannot read versioned heads.
 
 Since P08 a turn's receipt also carries `message` (why it stopped, in words for the player) and, where the account may see it, `text` (the draft). Reasons are `stale`, `interrupted`, `failed`, `incomplete` (the answer was cut or broke off), `withheld` (the provider's filter), `limit` (the owner's limit or pause), `clarify` (what they wrote could be read two ways; `message` asks which) and `too-long`. `GET /capabilities` names the kind of connection that writes, never its id or address.
+
+## Story files
+
+`continuum-2-story`, version 1 (`packages/contracts/src/story-file.ts`), is JSON with a SHA-256 of the story and of each branch's state. Bringing one back checks the shape, the checksum and every reference, replays each branch and compares its state, gives every row a new id, replays the copy and compares again, and then writes it in one transaction. No model is asked anything. Left out: who is signed in or a member, drafts, stopped replies, accounts of turns, what calls cost, work that was waiting (a reply not yet read for changes shows as unread) and the story's place in a shared world. What it had already taken from that world stays in its history. The checksum finds damage; it does not prove who made the file.
 
 ## Clients and import
 

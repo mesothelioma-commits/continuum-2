@@ -15,6 +15,8 @@ import { memorySecrets } from './secrets.ts';
 import { modelRoutes } from './model-routes.ts';
 import { storyAiRoutes } from './story-ai-routes.ts';
 import { worldRoutes } from './world-routes.ts';
+import { fileRoutes } from './file-routes.ts';
+import type { Backups } from './backups.ts';
 import { createHub, type Hub } from './hub.ts';
 import { COOKIE, SignInLimiter, newToken, readCookie, sessionCookie, tokenHash, verifyPassword } from './auth.ts';
 
@@ -38,6 +40,8 @@ export type AppDeps = Readonly<{
     webRoot?: string | null;
     /** Seconds between keep-alive comments on event streams. */
     heartbeatSeconds?: number;
+    /** Checked copies of the whole database (main.ts: files beside it). */
+    backups?: Backups;
     /** Called after a turn commits (wakes the worker). */
     onCommitted?: () => void;
 }>;
@@ -342,6 +346,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     modelRoutes(app, { ports: p, admin: { admins: p.admins, models: p.models, secrets: deps.secrets ?? memorySecrets(), clock: p.clock }, contextFor, fail });
 
+    fileRoutes(app, { ports: p, backups: deps.backups ?? null, contextFor, fail });
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
     storyAiRoutes(app, {
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,

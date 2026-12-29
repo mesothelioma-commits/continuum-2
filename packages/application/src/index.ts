@@ -14,6 +14,7 @@ export type * from './ports.ts';
 export { branchRevisions, headOf, headText, parseHead, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 import { afterWork, bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 export * from './models.ts';
+export * from './story-file.ts';
 export * from './director.ts';
 export type { Audience as LineAudience, PromptLine, PromptSection, SceneFrame } from '@cn2/modules';
 export type { Context } from '@cn2/core';

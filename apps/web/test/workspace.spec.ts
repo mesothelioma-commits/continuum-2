@@ -1,6 +1,7 @@
 // What the new workspace adds (P10.1): the same page on a desk, an open fold, a phone and a fold's cover, by keyboard
 // and by touch; the reader is never moved; one account's text never shows for another.
 import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 
 async function signIn(page: Page, name = 'Alex') {
@@ -175,4 +176,33 @@ test('every colour theme passes axe with the story, a panel and the voices on sc
     await page.reload();
     await expect(page.getByLabel('Colours')).toHaveValue('Monochrome');
     expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe('Monochrome');
+});
+
+test('Home: a story saved to this device comes back as a new one; a damaged file is refused; a backup of everything', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page); await newStory(page, 'Keep me', true);
+    await turn(page, 'I say "hello".');
+    await page.goto('/');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Save a copy of Keep me', exact: true }).first().click()]);
+    expect(download.suggestedFilename()).toMatch(/^Keep me 20\d\d-\d\d-\d\d\.json$/);
+    const text = await readFile((await download.path())!, 'utf8'), file = (name: string, t: string) => ({ name, mimeType: 'application/json', buffer: Buffer.from(t) });
+    await page.getByLabel('Story file').setInputFiles(file('bad.json', text.replace('hello', 'jello')));
+    await page.getByRole('button', { name: 'Restore as a new story' }).click();
+    await expect(page.getByRole('alert')).toContainText('damaged');
+    await page.getByLabel('Story file').setInputFiles(file('good.json', text));
+    await page.getByRole('button', { name: 'Restore as a new story' }).click();
+    await expect(page.getByText('Restored: 1 turn, 1 branch.')).toBeVisible();
+    await page.getByRole('button', { name: 'Back up now' }).click();
+    await expect(page.getByTestId('last-backup')).toContainText('Last backup: ');
+    await fits(page); expect(await axe(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Open Keep me (copy)' }).click();
+    await expect(page.getByTestId('message').first()).toHaveText('YouI say "hello".');
+    await page.getByRole('button', { name: 'Scene', exact: true }).click();
+    await expect(page.getByTestId('holder-mug')).toHaveText('mug: held by Robin');
+});
+
+test('Home: someone who is not an administrator is not shown backups', async ({ page }) => {
+    await signIn(page, 'Blair');
+    await expect(page.getByRole('heading', { name: 'Restore a story' })).toBeVisible();
+    await expect(page.getByText('Backup of everything')).toHaveCount(0);
 });

@@ -58,6 +58,8 @@ docker compose up --build -d             # the same server in a container (compo
 
 In a story, `?shell=classic` opens the first interface and `?shell=new` the new one (P10, [what is built](docs/UX-INTEGRATION.md)).
 
+On Home, "Save a copy" gives a story as a file and "Restore a story" adds one as a new story; an administrator also has "Back up now" for the whole installation ([restoring one](docs/DEPLOYMENT.md)).
+
 Settings are environment variables starting with CN2_ (apps/server/src/config.ts); unknown ones are refused. No AI key or SillyTavern is needed to start.
 
 An administrator (the first account) adds AI connections through `PUT /api/v2/admin/models/connections` until the settings screen exists (P10): any OpenAI-compatible service, Anthropic, or Ollama. Keys are kept in `model-keys.json` in the data directory. Spending limits are optional and off until set. Once a connection writes for stories, each reply is also read for what it changed; what does not fit waits in Review (`GET /api/v2/stories/{id}/reviews`) for the story's owner.

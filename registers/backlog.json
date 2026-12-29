@@ -920,7 +920,7 @@
         },
         {
           "id": "P10.2",
-          "action": "Build chat (edit, alternatives, branch, continue), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map, world and assets screens",
+          "action": "Build chat (edit, alternatives, branch), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map and world screens",
           "accept": "every action resolves through API receipts, with undo and accessible pending states",
           "status": "planned",
           "evidence": [],
@@ -938,9 +938,9 @@
         },
         {
           "id": "P10.4",
-          "action": "Implement onboarding, preferences, owner controls and accessible setup",
+          "action": "Implement onboarding, preferences, owner controls, story files, backups and accessible setup",
           "accept": "tutorial works without credentials and private controls stay restricted",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -948,7 +948,7 @@
         {
           "id": "P10.5",
           "action": "Run the phase gate and archive evidence",
-          "accept": "Complete all 13 navigation areas or link their tracked studio dependencies for P12",
+          "accept": "Complete all 13 navigation areas or link their tracked dependencies: the studios for P12, Assets for P13",
           "status": "planned",
           "evidence": [],
           "blockers": [],
@@ -1119,7 +1119,7 @@
         },
         {
           "id": "P13.3",
-          "action": "Implement optional image adapters (any provider, local ComfyUI) and local voice adapters",
+          "action": "Implement the picture library with its Assets screen, optional image adapters (any provider, local ComfyUI) and local voice adapters",
           "accept": "consent, cancellation and missing asset cases pass",
           "status": "planned",
           "evidence": [],

@@ -171,10 +171,10 @@ Read [WORLD-SIMULATION](WORLD-SIMULATION.md), [CHARACTER-AUTONOMY](CHARACTER-AUT
 Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQUIREMENTS.md), [UX-INTEGRATION](UX-INTEGRATION.md) (the owner's design, its slices under these tickets, and what the engine must gain first).
 
 - [ ] **P10.1** Build design tokens, navigation, responsive story workspace and identity switch. **Pass when** mobile and keyboard journeys pass.
-- [ ] **P10.2** Build chat (edit, alternatives, branch, continue), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map, world and assets screens. **Pass when** every action resolves through API receipts, with undo and accessible pending states.
+- [ ] **P10.2** Build chat (edit, alternatives, branch), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map and world screens. **Pass when** every action resolves through API receipts, with undo and accessible pending states.
 - [ ] **P10.3** Add revision-aware preview, review, source tracing and safe recovery. **Pass when** a user can locate and correct a discrepancy without JSON.
-- [ ] **P10.4** Implement onboarding, preferences, owner controls and accessible setup. **Pass when** tutorial works without credentials and private controls stay restricted.
-- [ ] **P10.5** Run the phase gate and archive evidence. **Pass when** Complete all 13 navigation areas or link their tracked studio dependencies for P12.
+- [ ] **P10.4** Implement onboarding, preferences, owner controls, story files, backups and accessible setup. **Pass when** tutorial works without credentials and private controls stay restricted.
+- [ ] **P10.5** Run the phase gate and archive evidence. **Pass when** Complete all 13 navigation areas or link their tracked dependencies: the studios for P12, Assets for P13.
 
 **Rollback** — Keep previous UI build compatible with the API during rollback. While the new shell is being built, `?shell=classic` opens the first one on the same client and drafts.
 
@@ -208,7 +208,7 @@ Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md),
 
 - [ ] **P13.1** Implement native session recovery across browser tabs and devices. **Pass when** the selected revision, permissions and pending events survive a tab or device switch.
 - [ ] **P13.2** Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients. **Pass when** both clients agree on accepted history and stale edits are resolved explicitly.
-- [ ] **P13.3** Implement optional image adapters (any provider, local ComfyUI) and local voice adapters. **Pass when** consent, cancellation and missing asset cases pass.
+- [ ] **P13.3** Implement the picture library with its Assets screen, optional image adapters (any provider, local ComfyUI) and local voice adapters. **Pass when** consent, cancellation and missing asset cases pass.
 - [ ] **P13.4** Implement optional Slack or other group transport via scoped adapter. **Pass when** mocked deliveries respect audience and idempotency.
 - [ ] **P13.5** Run the phase gate and archive evidence. **Pass when** A clean standalone install plays a full session with every optional integration absent (G10) and contacts no legacy build or endpoint.
 

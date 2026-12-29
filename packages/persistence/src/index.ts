@@ -7,7 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type {
-    Accounts, AccountRecord, AttemptStatus, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
+    Accounts, AccountRecord, Archive, AttemptStatus, BranchRecord, Clock, Commit, Ids, Ports, CommitResult, History, JobRecord, JobState, Jobs, JobSpec, Lease,
     Worlds, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
     AiSettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
@@ -15,7 +15,7 @@ import type {
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
-import type { Message, StoryEvent, StoryRole } from '@cn2/contracts';
+import type { Message, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
 import { MIGRATIONS, type Migration } from './migrations.ts';
 
 export { MIGRATIONS, type Migration } from './migrations.ts';
@@ -42,6 +42,7 @@ export type Store = StorageProbe & Readonly<{
     admins: Admins & { set(accountId: string, admin: boolean): boolean };
     models: ModelStore;
     worlds: Worlds;
+    archive: Archive;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
     migrate(now: Date): number[];
     version(): number;
@@ -94,16 +95,18 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         get: h => session(one('SELECT * FROM sessions WHERE token_hash = ?', h)),
         delete: h => { run('DELETE FROM sessions WHERE token_hash = ?', h); },
     };
+    /** What a creation key was used for before, if it was. */
+    const madeWith = (ownerId: string, key: string | null, digest?: string) => {
+        const row = key === null ? undefined : one('SELECT * FROM stories WHERE owner_id = ? AND create_key = ?', ownerId, key);
+        if (!row) return null;
+        // A story made before digests were kept (null) answers a repeated key as it always did.
+        const same = row['create_digest'] === null || digest === undefined || row['create_digest'] === sha256(digest);
+        return same ? { kind: 'existing' as const, story: story(row)! } : { kind: 'conflict' as const };
+    };
     const stories: Stories = {
         create: (s, key, mainBranchId, initial, digest) => tx(() => {
-            if (key !== null) {
-                const row = one('SELECT * FROM stories WHERE owner_id = ? AND create_key = ?', s.ownerId, key);
-                if (row) {
-                    // A story made before digests were kept (null) answers a repeated key as it always did.
-                    const same = row['create_digest'] === null || digest === undefined || row['create_digest'] === sha256(digest);
-                    return same ? { kind: 'existing' as const, story: story(row)! } : { kind: 'conflict' as const };
-                }
-            }
+            const known = madeWith(s.ownerId, key, digest);
+            if (known) return known;
             if (digest === undefined) run('INSERT INTO stories (id, owner_id, title, created_at, create_key) VALUES (?, ?, ?, ?, ?)', s.id, s.ownerId, s.title, s.createdAt, key);
             else run('INSERT INTO stories (id, owner_id, title, created_at, create_key, create_digest) VALUES (?, ?, ?, ?, ?, ?)', s.id, s.ownerId, s.title, s.createdAt, key, sha256(digest));
             run("INSERT INTO story_members (story_id, account_id, role) VALUES (?, ?, 'owner')", s.id, s.ownerId);
@@ -478,6 +481,43 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         trace: (id, key) => { const r = one('SELECT * FROM traces WHERE story_id = ? AND key = ?', id, key); return r ? { key, storyId: id, createdAt: String(r['created_at']), trace: JSON.parse(String(r['body'])) as TraceRecord['trace'] } : null; },
     };
 
+    // ---- a story as a file, and back (P10.4) ----
+    const str = (x: unknown) => String(x), orNull = (x: unknown) => (x === null ? null : String(x));
+    const archive: Archive = {
+        digest: sha256,
+        // By rowid: as they were made, so what something refers to comes before it.
+        read: id => tx(() => {
+            const s = stories.get(id)!, mine = 'branch_id IN (SELECT id FROM branches WHERE story_id = ?)';
+            return {
+                title: s.title, owner: s.ownerId, current: history.currentBranch(id).id,
+                branches: all('SELECT * FROM branches WHERE story_id = ? ORDER BY rowid', id).map(r => branchOf(r)!).map(({ id, parentId, forkSeq, head, createdAt }) => ({ id, parentId, forkSeq, head, createdAt })),
+                occurrences: all('SELECT * FROM occurrences WHERE story_id = ? ORDER BY rowid', id).map(r => ({ id: str(r['id']), branchId: str(r['branch_id']), role: r['role'] as 'player' | 'reply', authorId: orNull(r['author_id']), seq: Number(r['created_seq']), createdAt: str(r['created_at']) })),
+                revisions: all('SELECT * FROM revisions WHERE story_id = ? ORDER BY rowid', id).map(r => revisionOf(r)!).map(({ id, occurrence, parentId, text, source, createdAt }) => ({ id, occurrence, parentId, text, source, createdAt })),
+                events: all(`SELECT * FROM events WHERE ${mine} ORDER BY rowid`, id).map(r => ({ branchId: str(r['branch_id']), seq: Number(r['seq']), id: str(r['id']), body: JSON.parse(str(r['body'])) as StoryContents['events'][number]['body'], actorId: orNull(r['actor_id']), createdAt: str(r['created_at']) })),
+                notes: all(`SELECT * FROM derivations WHERE ${mine} ORDER BY rowid`, id).map(r => ({ workKey: str(r['work_key']), kind: str(r['kind']), branchId: str(r['branch_id']), ofSeq: Number(r['of_seq']), text: str(r['text']), sourceRevision: orNull(r['source_revision']) })),
+                reviews: direction.reviews(id, null).map(r => ({ ...r })),
+                identities: all('SELECT * FROM identity_map WHERE story_id = ? ORDER BY rowid', id).map(r => ({ namespace: str(r['namespace']), sourceId: str(r['source_id']), targetId: str(r['target_id']) })),
+                settings: direction.settings(id) as Record<string, unknown> | null,
+            };
+        }),
+        write: (s, x, key, digest) => tx(() => {
+            const known = madeWith(s.ownerId, key, digest);
+            if (known) return known;
+            run('INSERT INTO stories (id, owner_id, title, created_at, create_key, create_digest) VALUES (?, ?, ?, ?, ?, ?)', s.id, s.ownerId, s.title, s.createdAt, key, sha256(digest));
+            run("INSERT INTO story_members (story_id, account_id, role) VALUES (?, ?, 'owner')", s.id, s.ownerId);
+            for (const b of x.branches) run('INSERT INTO branches (id, story_id, parent_id, fork_seq, head, created_at) VALUES (?, ?, ?, ?, ?, ?)', b.id, s.id, b.parentId, b.forkSeq, b.head, b.createdAt);
+            run('INSERT INTO story_current (story_id, branch_id) VALUES (?, ?)', s.id, x.current);
+            for (const o of x.occurrences) run('INSERT INTO occurrences (id, story_id, branch_id, role, author_id, created_seq, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', o.id, s.id, o.branchId, o.role, o.authorId, o.seq, o.createdAt);
+            for (const r of x.revisions) run('INSERT INTO revisions (id, story_id, occurrence_id, parent_id, text, text_hash, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', r.id, s.id, r.occurrence, r.parentId, r.text, sha256(r.text), r.source, r.createdAt);
+            for (const e of x.events) run('INSERT INTO events (branch_id, seq, id, type, version, body, actor_id, created_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)', e.branchId, e.seq, e.id, e.body.type, JSON.stringify(e.body), e.actorId, e.createdAt);
+            for (const n of x.notes) run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', `${s.id}:${n.workKey}`, n.kind, n.branchId, n.ofSeq, n.text, n.sourceRevision, s.createdAt);
+            for (const r of x.reviews as unknown as ReviewRecord[]) { addReview(r); if (r.closedAt) run('UPDATE reviews SET closed_at = ? WHERE id = ?', r.closedAt, r.id); }
+            for (const m of x.identities) run('INSERT INTO identity_map (story_id, namespace, source_id, target_id) VALUES (?, ?, ?, ?)', s.id, m.namespace, m.sourceId, m.targetId);
+            if (x.settings) direction.saveSettings(s.id, x.settings as AiSettings);
+            return { kind: 'created' as const, story: s };
+        }),
+    };
+
     // ---- model connections, limits and calls (P08.1) ----
     const setting = <T>(key: string, none: T): T => { const r = one('SELECT value FROM model_settings WHERE key = ?', key); return r ? JSON.parse(String(r['value'])) as T : none; };
     const putSetting = (key: string, value: unknown) => { run('INSERT INTO model_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value)); };
@@ -523,7 +563,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -580,5 +620,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
+    return { archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

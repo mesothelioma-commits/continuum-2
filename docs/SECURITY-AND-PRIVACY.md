@@ -28,6 +28,8 @@ Treat player content, AI output, uploaded files and third-party metadata as untr
 
 **Incident response** — Suspend affected publication and outbound work, preserve minimal access-controlled evidence, invalidate affected sessions or credentials, identify impacted scopes and notify the owner through the agreed process. Reopen only after tests and review. Define data retention, deletion, backup expiry and age-appropriate access with the owner before public deployment.
 
+**As built (P10.4)** — A story's file holds every secret in the story in plain text, and is given to its owner only. A file brought back is not trusted: it is checked and replayed before anything is written, its lines become the importer's, and the accounts it names mean nothing here. Backups are listed and made by administrators; they cannot be downloaded.
+
 **As built (P10.1)** — What is typed is kept in the browser under the account, story, branch and place it was typed, and stays there after signing out so that it can be found again: someone with access to the browser profile can read it. Signing out, or a change of account in another tab, takes everything off the page first and stops whatever was still arriving.
 
 **As built (P08.3)** — A model's proposals run with a model's permissions only: operations meant for people or the engine are refused, whatever the text says. Review, turn accounts and stopped drafts can quote private facts, so in a shared story only the owner reads them, and a draft is not streamed before it is checked. Traces are deleted after 30 days.

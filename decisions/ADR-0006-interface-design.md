@@ -1,6 +1,6 @@
 # ADR-0006 The interface: the owner's design, on this engine's rules
 
-28 December 2026 · The owner approved the design and asked for it to be built into the roadmap · Accepted for its architecture and requirements; points marked *open* below wait for the owner · for P10 · Builds on [ADR-0003](ADR-0003-sessions-trust-and-api.md), [ADR-0005](ADR-0005-web-client.md)
+28 December 2026 · The owner approved the design and asked for it to be built into the roadmap · Accepted for its architecture and requirements; the three open points (C1, C3, C4) decided by the owner the same day · for P10 · Builds on [ADR-0003](ADR-0003-sessions-trust-and-api.md), [ADR-0005](ADR-0005-web-client.md)
 
 ## Problem
 
@@ -19,10 +19,10 @@ The interface was designed outside this repository (UX phases 1–13, [docs/ux](
 
 | | The design | The engine | What is built |
 | --- | --- | --- | --- |
-| C1 | A player's action is saved, then the narration; a stopped reply is resumed | A turn is saved whole or not at all (TURN-CONTRACT 2 and 5); a stopped turn can be kept as it is or sent again | The engine's rule. Labels: Draft, Sent, Writing, Saved. After Stop: "Keep what was written" or the text back in the box. *Open:* continuing a stopped reply (U03) |
+| C1 | A player's action is saved, then the narration; a stopped reply is resumed | A turn is saved whole or not at all (TURN-CONTRACT 2 and 5); a stopped turn can be kept as it is or sent again | The engine's rule. Labels: Draft, Sent, Writing, Saved. After Stop: "Keep what was written" or the text back in the box. *Decided:* a stopped reply is not continued; there is no Continue |
 | C2 | An item changes hands only when the other person agrees | A change by hand is a correction and takes effect at once | Two different actions: *Ask in the story* prepares a draft; *Correct* changes the record, with preview and undo |
-| C3 | Import, export, backup and restore on Home in P10 | Import of old saves is P14; backups are made by the server at upgrades | *Open.* Proposed: export and restore-as-a-copy of 2.0 stories in P10.4; old saves stay in P14 |
-| C4 | Assets and picture jobs in P10.2 | No pictures at all; picture providers are P13.3 | *Open.* Proposed: a private picture library with import in P10.2; generation stays in P13.3 with its button absent until then |
+| C3 | Import, export, backup and restore on Home in P10 | Import of old saves is P14; backups are made by the server at upgrades | *Decided: now.* A story as a file and back as a new story, and Back up now for the installation, are built ([evidence](../evidence/P10/P10.4.md)). Saves of the old engine still need P14's converter |
+| C4 | Assets and picture jobs in P10.2 | No pictures at all; picture providers are P13.3 | *Decided:* everything about pictures is P13.3, the library too. Until then the app has no Assets |
 | C5 | Private notes never reach the narrator | `notes` are continuity notes the narrator is given | Shown as "Notes for the narrator". Private notes are new (U08) |
 | C6 | Speaks of player, persona and audience as separate from the account | One account plays one character; seats come in P11 | Scope is account, story, branch. P11 adds the seat |
 | C7 | Usage and cost visible to authorized roles | Any member of a story reads its calls | The screen shows cost to the owner; the route is reviewed in P10.4 |

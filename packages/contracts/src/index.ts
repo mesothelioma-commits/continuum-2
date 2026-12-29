@@ -215,3 +215,4 @@ export const SkipAhead = z.strictObject({ commandId: Id, expectedHead: Head, min
     .refine(x => (x.minutes === undefined) !== (x.to === undefined), 'Say either how many minutes, or until when.');
 export type SkipView = { id: string; state: 'waiting' | 'running' | 'done' | 'stopped'; from: string; to: string; now: string; why: string | null; /** The head it started from: a fork made there goes back to before it. */ before: string };
 export type WorldSummary = { id: string; name: string; revision: number; paused: boolean; createdAt: string };
+export * from './story-file.ts';
