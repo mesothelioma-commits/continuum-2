@@ -47,7 +47,8 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | POST /stories | `title`, `template` (`blank` or `mug`); optional `Idempotency-Key` header | A story with a main branch; `mug` adds Robin, Sam and a mug held by Robin, written with the story. The same key with the same body returns the first story; with another body, 409 and nothing changes |
 | GET /stories/{id}/view | `lines` (1 to 1,000), with `from` or `around` (a line's id); nothing: every line | Branch, head, what this member may know of the world, the scene, how many decisions wait, lines with their current revision, any running reply (see "What a page may know") |
 | GET /stories/{id}/lines | `lines`, and `before` or `after` (a line's id) | The lines next to one the page has |
-| POST /stories/{id}/world | `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
+| GET /stories/{id}/things/{thing} | | One thing: what it is, whose, where, the line that last said where, and what the player's character can do with it or why not; 404 for one they cannot know of |
+| POST /stories/{id}/world | `op: act` with `thing`, `act` (give, take, drop) and, to give, `to`; `op: transfer` with `item`, `to`; or `op: advance` with `minutes` | A world event |
 | POST /stories/{id}/lines/{line}/revisions | `text` | A new revision of the line |
 | GET /stories/{id}/lines/{line}/revisions | | Every revision of the line in the current branch, oldest first |
 | POST /stories/{id}/lines/{line}/restore | `revision` | A new revision with an old revision's text; a revision from another branch is refused |
@@ -105,6 +106,8 @@ Since P05, `template` may also be `bare` (only the clock module) and the view ca
 | `scene` | `at`, `you`, `place` (`within`: what it is in), `light`, `weather`, `exits`, `people` (posture, activity, looks) | A date the story never gave (`at` is null), weather older than four hours, looks older than two; the name of a door to a place not found (`to` is null) |
 
 `scene` is null, and `world` is everything, for the owner of a story that has not said who the player's character is; any other member of such a story gets only the time. `reviews` counts what waits for the owner and is null for others. All of this is added to protocol 2.1; an older page ignores it.
+
+**One thing (P10.1-5).** `actions` says what the player's character can do themselves: give what they carry or wear to someone here, put it down, pick up what lies where they are. An action that cannot be done has `ok: false` and `why`. `op: act` works the same answer out again and refuses in the same words, so what a page believed never decides. Every name in the answer is one the view already gives; an owner out of sight is `null`, like no owner. `source.line` is `null` when the thing was put there by hand (`story: false`) or its line was taken out. `op: transfer` stays as it was: it moves a thing for anyone who holds it.
 
 **Long stories (P10.1-4).** Both answers say how many lines come before (`earlier`) and after (`later`) the ones they carry. A line that is not on the current branch gives the newest lines instead of an error. A page asks for 60 lines at a time and keeps at most 300 while someone pages; a `committed` event for a page that does not show the end of the story only adds to its count.
 

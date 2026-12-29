@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { Backup, BackupList, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, ReviewItem, StoryList, StorySummary, type SignIn } from '@cn2/contracts';
+import { Backup, BackupList, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, ReviewItem, StoryList, StorySummary, ThingView, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -44,5 +44,7 @@ export const importStory = (file: File, key: string) => call('POST', '/stories/i
 export const listBackups = () => call('GET', '/admin/backups', BackupList);
 export const makeBackup = () => call('POST', '/admin/backups', Backup);
 const Reviews = z.object({ reviews: z.array(ReviewItem) });
+/** One thing as the player's character may know it; a 404 when they cannot. */
+export const readThing = (storyId: string, id: string) => call('GET', `/stories/${storyId}/things/${encodeURIComponent(id)}`, ThingView);
 /** What waits for the owner; a 404 for anyone else. */
 export const reviewsOf = async (storyId: string) => (await call('GET', `/stories/${storyId}/reviews`, Reviews)).reviews;

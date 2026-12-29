@@ -7,6 +7,13 @@ import { dateLong, timeOf } from './when.ts';
 
 export const clock = (minute: number) => `Day ${Math.floor(minute / 1440) + 1}, ${String(Math.floor(minute / 60) % 24).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
+export function StoryTime({ world, scene, client, disabled }: { world: World; scene: Scene; client: StoryClient; disabled: boolean }) {
+    return world.minute === null ? null : <>
+        <p data-testid="clock">{scene?.at ? `${dateLong(scene.at)}, ${timeOf(scene.at)}` : clock(world.minute)}</p>
+        <button type="button" disabled={disabled} onClick={() => void client.world({ op: 'advance', minutes: 10 })}>Advance 10 minutes</button>
+    </>;
+}
+
 /** Who holds what, and the time (P04's mug test). Only shown when the story has a world. */
 export function WorldPanel({ world, scene = null, client, disabled }: { world: World; scene?: Scene; client: StoryClient; disabled: boolean }) {
     const actors = world.entities.filter(e => e.kind === 'actor');
@@ -18,10 +25,7 @@ export function WorldPanel({ world, scene = null, client, disabled }: { world: W
     const place = (id: string | null) => world.places.find(p => p.id === id)?.name;
     return (
         <section className="world" aria-label="World">
-            {world.minute !== null && <>
-                <p data-testid="clock">{scene?.at ? `${dateLong(scene.at)}, ${timeOf(scene.at)}` : clock(world.minute)}</p>
-                <button type="button" disabled={disabled} onClick={() => void client.world({ op: 'advance', minutes: 10 })}>Advance 10 minutes</button>
-            </>}
+            <StoryTime world={world} scene={scene} client={client} disabled={disabled} />
             {!scene && actors.some(a => a.place) && <p data-testid="places">{actors.map(a => `${a.name}: ${place(a.place) ?? 'nowhere'}`).join(' · ')}</p>}
             {items.map(i => (
                 <div key={i.id} className="item">

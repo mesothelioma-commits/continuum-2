@@ -85,6 +85,18 @@ export const SceneView = z.object({
     people: z.array(Named.extend({ posture: z.string().nullable(), activity: z.string().nullable(), looks: z.string().nullable() })),
 });
 export type SceneView = z.infer<typeof SceneView>;
+/** One thing by its id (U04), as the player's character may know it. The page shows and offers what is here and nothing else. */
+export const ThingAct = z.enum(['give', 'take', 'drop']);
+export const ThingView = z.object({
+    head: z.lazy(() => Head), id: z.string(), name: z.string(), sort: z.string(), detail: z.string(), condition: z.string(), count: z.number(), unit: z.string(),
+    /** null: nobody's, or somebody's the character cannot see. */
+    owner: Named.nullable(),
+    where: z.array(Named.extend({ how: z.enum(['carried', 'worn', 'in', 'on', 'place']) })),
+    actions: z.array(z.object({ act: ThingAct, to: Named.nullable(), ok: z.boolean(), why: z.string().nullable() })),
+    /** Where the story last said where it is: the line, or no line when it was set by hand or the line is gone. */
+    source: z.object({ line: Id.nullable(), story: z.boolean() }).nullable(),
+});
+export type ThingView = z.infer<typeof ThingView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
 export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head });
@@ -114,6 +126,8 @@ export const SendTurn = z.object({ commandId: Id, expectedHead: Head, text: z.st
 const change = { commandId: Id, expectedHead: Head };
 export const WorldCommand = z.discriminatedUnion('op', [
     z.object({ ...change, op: z.literal('transfer'), item: z.string(), to: z.string().nullable() }),
+    /** What the player's character does with a thing they can reach (U04): checked as `GET …/things/{id}` shows it. */
+    z.object({ ...change, op: z.literal('act'), thing: z.string().max(100), act: ThingAct, to: z.string().max(100).nullable().default(null) }),
     z.object({ ...change, op: z.literal('advance'), minutes: z.number().int().min(1).max(525_600) }),
 ]);
 export type WorldCommand = z.infer<typeof WorldCommand>;

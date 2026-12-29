@@ -13,6 +13,8 @@ import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, Initi
 export type * from './ports.ts';
 export { branchRevisions, headOf, headText, parseHead, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 import { afterWork, bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
+export { readThing } from './things.ts';
+import { actOnThing } from './things.ts';
 export * from './models.ts';
 export * from './story-file.ts';
 export * from './director.ts';
@@ -239,7 +241,8 @@ export function changeModules(ctx: Context, p: Ports, storyId: string, c: { comm
 }
 
 /** The app's world buttons (P04), now module operations: give an item to an actor (or put it down), or move the clock. */
-export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'advance'; minutes: number }), publish: Publish): ChangeResult {
+export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'act'; thing: string; act: 'give' | 'take' | 'drop'; to: string | null } | { op: 'advance'; minutes: number }), publish: Publish): ChangeResult {
+    if (c.op === 'act') return actOnThing(ctx, p, storyId, c, publish);
     const ops: Operation[] = c.op === 'transfer'
         ? [c.to === null ? { kind: 'item.drop', schema: 1, payload: { item: c.item } } : { kind: 'item.give', schema: 1, payload: { item: c.item, to: c.to } }]
         : [{ kind: 'clock.advance', schema: 1, payload: { minutes: c.minutes } }];

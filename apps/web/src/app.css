@@ -48,6 +48,20 @@ main.page > button { align-self: start; }
 .modules ul { margin: 0; padding: 0; list-style: none; }
 .modules li, .modules p { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: var(--space-2) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 
+/* Things, in a list and in a picture */
+.things { display: grid; gap: var(--space-2); } .things h3 { font-size: 1rem; font-weight: 600; margin: var(--space-3) 0 0; } .things ul { margin: 0; padding: 0; list-style: none; }
+.thing { width: 100%; justify-content: flex-start; gap: .4em; text-align: left; border-color: transparent; border-top-color: var(--line); border-radius: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--selected-surface); }
+.here dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0; } .here dt { color: var(--muted); } .here dd { margin: 0; overflow-wrap: anywhere; }
+.picture { display: grid; gap: var(--space-2); }
+.frame { position: relative; width: 100%; max-height: 60vh; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--raised); touch-action: pan-y; } .frame.moves { touch-action: none; cursor: grab; }
+.frame > p { padding: var(--space-4); }
+.layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; } .layer img { display: block; user-select: none; }
+.mark-on { position: absolute; min-height: 0; min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; pointer-events: none; outline-width: calc(3 * var(--px)); outline-offset: calc(-3 * var(--px)); }
+.mark-on.shown { box-shadow: inset 0 0 0 calc(2 * var(--px)) var(--ink), inset 0 0 0 calc(4 * var(--px)) var(--surface); }
+.line:focus { outline: 2px solid var(--accent); outline-offset: 4px; }
+
 /* The workspace */
 .app { display: flex; height: var(--app-h, 100dvh); overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .app *[inert] { user-select: none; }

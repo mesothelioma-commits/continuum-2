@@ -8,7 +8,7 @@ import { Icon } from '../shell/icons.tsx';
 
 const Pieces = ({ parts }: { parts: readonly Piece[] }) => parts.map((p, i) => ('parts' in p ? <span key={i} className={p.kind}><Pieces parts={p.parts} /></span> : p.kind === 'plain' ? p.text : <span key={i} className={p.kind}>{p.text}</span>));
 const Passage = memo(({ text }: { text: string }) => <span className="prose"><Pieces parts={prose(text)} /></span>);
-const Line = memo(({ m }: { m: Message }) => <div className={`line ${m.role}`} data-line={m.id} data-testid="message"><span className="who">{m.role === 'player' ? 'You' : 'Narrator'}</span><Passage text={m.text} /></div>);
+const Line = memo(({ m }: { m: Message }) => <div className={`line ${m.role}`} data-line={m.id} tabIndex={-1} data-testid="message"><span className="who">{m.role === 'player' ? 'You' : 'Narrator'}</span><Passage text={m.text} /></div>);
 
 /** This close to the end counts as being there; this close to the edge of what is loaded, more is fetched. */
 const NEAR = 48, AHEAD = 900;
@@ -76,7 +76,7 @@ export function Transcript({ s, client }: { s: StoryState; client: StoryClient }
     };
 
     // Back where they were on their last visit.
-    useLayoutEffect(() => { if (s.at) { following.current = false; place.current = s.at; setAway(true); restore(); } }, [s.at, restore]);
+    useLayoutEffect(() => { if (s.at) { following.current = false; place.current = s.at; setAway(true); restore(); if (s.at.find) { box.current?.querySelector<HTMLElement>(`[data-line="${CSS.escape(s.at.id)}"]`)?.focus({ preventScroll: true }); keepNow(); } } }, [s.at, restore, keepNow]);
     // Lines came or went at the edges: what is in front of the reader stays where it is.
     const edge = s.messages[0]?.id, all = s.earlier + s.messages.length + s.later;
     // The last scroll may not have been reported yet: look once more while the old lines are still there.

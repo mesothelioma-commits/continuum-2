@@ -15,7 +15,7 @@ S, M, L and XL describe relative engineering uncertainty. Split large tickets in
 Copied from [the ledger](../registers/backlog.json), which decides if the two differ. A ticked box is a verified ticket.
 
 - **Done:** P00 to P09, 10 of 19 phases and 50 of 95 tickets. All were verified offline except P00.2, verified live.
-- **Active:** P10. P10.1 has slices 1 to 3 of 5 built ([evidence](../evidence/P10/P10.1.md)); P10.4 has its first slice, story files and backups from Home ([evidence](../evidence/P10/P10.4.md)). Neither ticket is verified yet. P10.2, P10.3 and the P10.5 gate are planned. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
+- **Active:** P10. P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has its first slice, story files and backups from Home ([evidence](../evidence/P10/P10.4.md)). Neither ticket is verified yet. P10.2, P10.3 and the P10.5 gate are planned. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
 - **Planned:** P11 to P18.
 
 ## Milestone decisions

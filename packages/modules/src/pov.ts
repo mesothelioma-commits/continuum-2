@@ -114,3 +114,39 @@ export function characterView(r: Ask & Reader, bundle: Bundle, you: string): { w
         },
     };
 }
+
+/** Something the player's character might do with a thing: whether they can, and if not why, in words they may read. */
+export type ThingAct = { act: 'give' | 'take' | 'drop'; to: Named | null; ok: boolean; why: string | null };
+export type ThingKnown = {
+    id: string; name: string; sort: string; detail: string; condition: string; count: number; unit: string;
+    /** Null when it is nobody's, and when it belongs to someone they cannot see: nothing tells the two apart. */
+    owner: Named | null;
+    /** Where it is, nearest first: in the box, on the shelf, in the lounge. */
+    where: Array<Named & { how: 'carried' | 'worn' | 'in' | 'on' | 'place' }>;
+    actions: ThingAct[];
+};
+type Full = Item & { detail?: string; qty?: number; unit?: string };
+const HOW: Readonly<Record<string, 'carried' | 'in'>> = { actor: 'carried', item: 'in' };
+
+/** One thing out of a view (characterView's, or the owner's of a story without a character). Every name in it is the view's own. */
+export function knownThing(r: Reader, v: { world: WorldView; scene: SceneView | null }, id: string): ThingKnown | null {
+    const known = new Map<string, string>([...v.world.entities, ...v.world.places].map(e => [e.id, e.name])), named = (x: string): Named => ({ id: x, name: known.get(x)! });
+    if (!v.world.entities.some(e => e.id === id && e.kind === 'item')) return null;
+    const get = (x: string) => r.select<Full | null>('item', 'get', x), i = get(id)!;
+    const where: ThingKnown['where'] = [];
+    for (let h = i.holder; h && known.has(h.id) && where.length < 20; h = get(h.id)?.holder ?? null) where.push({ ...named(h.id), how: HOW[h.kind] ?? (h.kind as 'worn') });
+    return { id, name: i.name, sort: i.sort ?? '', detail: i.detail ?? '', condition: i.condition ?? '', count: i.qty ?? 1, unit: i.unit ?? '', owner: i.owner && known.has(i.owner) ? named(i.owner) : null, where, actions: actsOn(r, v, i, where[0]) };
+}
+function actsOn(r: Reader, { scene }: { scene: SceneView | null }, i: Full, at: ThingKnown['where'][number] | undefined): ThingAct[] {
+    const not = (act: ThingAct['act'], why: string): ThingAct[] => [{ act, to: null, ok: false, why }];
+    if (!scene) return not('take', 'The story has not said who you play.');
+    if (!at) return not('take', 'It is not known where it is.');
+    const { you, people } = scene;
+    if (at.how === 'in' || at.how === 'on') return not('take', `It is ${at.how} the ${at.name}. Take it in the story.`);
+    if (at.how === 'place') return at.id === r.select<string | null>('place', 'placeOf', you.id) ? [{ act: 'take', to: null, ok: true, why: null }] : not('take', 'It is out of reach.');
+    if (at.id !== you.id) return not('take', `${at.name} has it. Ask for it in the story.`);
+    return [
+        ...(people.length ? people.map((p): ThingAct => ({ act: 'give', to: { id: p.id, name: p.name }, ok: true, why: null })) : not('give', 'Nobody is here to give it to.')),
+        { act: 'drop', to: null, ok: true, why: null },
+    ];
+}

@@ -8,7 +8,7 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { createStory, listStories, readLines, readStory, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { createStory, listStories, readLines, readStory, readThing, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -222,6 +222,13 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         if (!q.success) return fail(reply, 'malformed', 'The request was not understood.');
         const page = Id.safeParse(req.params.id).success ? readLines(ctx, p, req.params.id, q.data) : null;
         return page ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    // Something the character cannot know of answers as something that does not exist.
+    app.get<{ Params: { id: string; thing: string } }>('/api/v2/stories/:id/things/:thing', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const thing = Id.safeParse(req.params.id).success ? readThing(ctx, p, req.params.id, req.params.thing) : null;
+        return thing ?? fail(reply, 'not-found', NOT_FOUND);
     });
     app.post<{ Params: { id: string } }>('/api/v2/stories/:id/turns', async (req, reply) => {
         const ctx = contextFor(req, reply);

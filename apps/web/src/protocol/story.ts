@@ -34,8 +34,8 @@ export type StoryState = {
     messages: Message[];
     earlier: number;
     later: number;
-    /** Where to put the reader once: where they were on their last visit. */
-    at: Place | null;
+    /** Where to put the reader once: where they were on their last visit, or a line they asked for (`find`). */
+    at: (Place & { find?: true }) | null;
     pending: { attemptId: string; playerText: string; text: string } | null;
     draft: string;
     /** False while this device could not keep what is typed: a reload would lose it. */
@@ -71,7 +71,7 @@ export function createStoryClient(storyId: string, accountId: string) {
     let typedHere = false;
     /** The reading place is kept for the story, whichever branch is current: branches share their lines. */
     const places = draftStore({ account: accountId, story: storyId, branch: '', surface: 'story' });
-    let toPlace: Place | null = null, paging = false;
+    let toPlace: StoryState['at'] = null, paging = false;
     /** The reader is at the end of the story, so the page keeps its end; else it keeps what is in front of them. */
     let atEnd = true;
     const subs = new Set<(s: StoryState) => void>();
@@ -273,6 +273,12 @@ export function createStoryClient(storyId: string, accountId: string) {
         async latest() {
             atEnd = true; places.write('place', null);
             if (state.later) await load();
+        },
+        /** To one line, wherever in the story it is. */
+        async goTo(id: string) {
+            toPlace = { id, part: 0, find: true };
+            if (!state.messages.some(m => m.id === id)) return load();
+            atEnd = false; set({ at: toPlace }); toPlace = null;
         },
         reload() { void load(); },
         close() { closed = true; clearTimeout(retry); hangUp(); subs.clear(); globalThis.removeEventListener?.('storage', elsewhere as EventListener); },

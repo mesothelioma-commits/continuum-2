@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { StoryView } from '@cn2/contracts';
-import { dismissReview, readLines, viewStory } from '@cn2/application';
+import { StoryView, ThingView } from '@cn2/contracts';
+import { dismissReview, readLines, readThing, viewStory, worldCommand } from '@cn2/application';
 import { ALEX, BLAIR, NOTHING, id, mk, op, read, setup } from './play.ts';
 import { longStory } from './long.ts';
 
@@ -70,4 +70,35 @@ test('a long story in pages: every line once and in order, both ways; around one
     assert.equal(viewStory(e.ctx(), e.p, e.story, { lines: 60, around: id() })!.earlier, 200);
     assert.equal(readLines(e.ctx(), e.p, e.story, { lines: 60, before: id() })!.earlier, 200);
     assert.equal(readLines(e.ctx(BLAIR), e.p, e.story, { lines: 60, before: all[9]! }), null, 'nobody else\'s');
+});
+
+test('one thing by its id: only what the character may know, the line it came from, and what they can do, checked again when they do it', async () => {
+    const e = setup({ narrate: { text: 'Robin hands you the blue mug.' }, extract: read({ kind: 'item.give', payload: { item: 'blue mug', to: 'Sam Reed' }, quote: 'Robin hands you the blue mug.' }), review: { text: '{"claims":[]}' } });
+    e.run(op('actor.create', { name: 'Kim Oduya' }), op('place.move', { actor: 'Kim Oduya', to: 'Gallery' }), mk('brass key', 'Kim Oduya'), op('item.create', { name: 'lamp', holder: { kind: 'place', ref: 'Kitchen' }, owner: 'Kim Oduya' }));
+    join(e.file, e.story, 'viewer');
+    const all = (e.state().world['item'] as { items: Record<string, { id: string; name: string }> }).items, of = (n: string) => Object.values(all).find(i => i.name === n)!.id;
+    const get = (n: string, who = ALEX) => { const t = readThing(e.ctx(who), e.p, e.story, of(n)); return t && ThingView.parse(t); };
+    const acts = (n: string, who = ALEX) => get(n, who)!.actions.map(a => [a.act, a.to?.name ?? null, a.ok, a.why]);
+    const act = (thing: string, act: 'give' | 'take' | 'drop', to: string | null = null) => worldCommand(e.ctx(), e.p, e.story, { ...e.cmd(), op: 'act', thing: of(thing), act, to }, e.publish);
+    const mug = get('blue mug')!;
+    assert.deepEqual([mug.owner!.name, mug.where.map(w => [w.how, w.name])], ['Robin Vale', [['carried', 'Robin Vale']]]);
+    assert.deepEqual(acts('blue mug'), [['take', null, false, 'Robin Vale has it. Ask for it in the story.']]); assert.deepEqual(mug.source, { line: null, story: false });
+    assert.equal(get('brass key'), null, 'Kim\'s, across town'); assert.equal(readThing(e.ctx(), e.p, e.story, 'no-such-thing'), null);
+    const lamp = get('lamp')!; assert.equal(lamp.owner, null); assert.ok(!JSON.stringify(lamp).includes('Kim'));
+    // Asked for anyway: refused in the same words, and nothing changes. A hidden thing is refused like one that is not there.
+    const head = e.view().head;
+    for (const [r, why] of [[act('blue mug', 'take'), 'Robin Vale has it. Ask for it in the story.'], [act('blue mug', 'drop'), 'That cannot be done now.'], [act('brass key', 'take'), 'That cannot be done now.']] as const) { assert.equal(r.kind, 'refused'); assert.equal(r.kind === 'refused' && r.reason, why); }
+    assert.equal(e.view().head, head);
+    await e.turn('I ask Robin for the mug.');
+    const robin = e.view().scene!.people[0]!, after = get('blue mug')!;
+    assert.deepEqual([after.owner!.name, after.where[0]!.name], ['Robin Vale', 'Sam Reed'], 'handed over, still Robin\'s');
+    assert.deepEqual(after.source, { line: e.view().messages.at(-1)!.id, story: true });
+    assert.deepEqual(acts('blue mug'), [['give', 'Robin Vale', true, null], ['drop', null, true, null]]);
+    assert.deepEqual(acts('blue mug', BLAIR).map(a => a[2]), [false, false], 'a viewer does nothing');
+    assert.equal(act('blue mug', 'give', 'somebody-else').kind, 'refused');
+    const c = { ...e.cmd(), op: 'act' as const, thing: of('blue mug'), act: 'give' as const, to: robin.id }, once = worldCommand(e.ctx(), e.p, e.story, c, e.publish), twice = worldCommand(e.ctx(), e.p, e.story, c, e.publish);
+    assert.equal(once.kind, 'committed'); assert.deepEqual(twice, { ...once, duplicate: true }); assert.equal(get('blue mug')!.where[0]!.name, 'Robin Vale');
+    assert.equal(act('lamp', 'take').kind, 'committed'); assert.equal(act('lamp', 'drop').kind, 'committed');
+    e.run(op('actor.create', { name: 'Lee' }), op('place.move', { actor: 'Robin Vale', to: 'Gallery' }));
+    assert.equal(get('blue mug'), null, 'gone with Robin');
 });

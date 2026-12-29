@@ -4,6 +4,8 @@
 
 The owner's design ([docs/ux](ux/README.md)) is the detail behind this page and wins where the two differ, within the limits of [ADR-0006](../decisions/ADR-0006-interface-design.md). Order of work and gaps: [UX-INTEGRATION](UX-INTEGRATION.md).
 
+**As built (P10.1-5).** `present/`: a thing's list, picture and own page (`Things.tsx`), the picture (`Picture.tsx`), its geometry (`geometry.ts`), and what a replaceable look may contain (`packs.ts`). The list is always there, and is the large enough way to everything a picture marks. A look describes one slot and nothing else: the shell, status, review, permissions and the thing's own page are the app's. It is given names and ids and answers with the one chosen. Refused or failing, it is off for the visit, with its reason and the version before; `?safe` in a story's address starts without reading any. Nothing in the app makes or installs one yet (P12), so nothing offers to.
+
 **As built (P10.1-4).** A story opens where the account was reading on this device, or at its end. Lines are fetched ahead of the reader in both directions, and by the buttons at either end; the passage in front of them does not move when lines, a panel, a fold or another text size change the layout. The height an on-screen keyboard leaves is taken once, from the visible part of the page (`--app-h`).
 
 **As built (P10.1-3).** The status strip (`shell/Strip.tsx`): time, place and people, in an order the player sets under Reading; then what waits for review (owner) and the connection. Each opens its detail: Scene (`story/Here.tsx`), To review (`story/Waiting.tsx`, for reading only until P10.3-1), Connection. Under 720 px the words shorten and the full ones stay in the accessible name. Story dates carry no time zone (`story/when.ts`).

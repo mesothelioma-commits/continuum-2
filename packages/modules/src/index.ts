@@ -61,7 +61,7 @@ import { love } from './love.ts';
 import { consent, consent110 } from './consent.ts';
 import { willingness } from './willing.ts';
 import { op } from './shared.ts';
-import { characterView, type SceneView, type WorldEntity, type WorldView } from './pov.ts';
+import { characterView, knownThing, type SceneView, type ThingKnown, type WorldEntity, type WorldView } from './pov.ts';
 import { askOf } from './prompt.ts';
 
 export { queue, tier, resident110, city110, hours110, resident, trait, goal, goal110, profile, story, city, voice, skill, habit, notes, game, rules, rules110, consent110, ruleNotes, ruleClosing, impaired, holds, actor, actor110, person, place121, place131, clothing110, meter110, order110, clock, clock200, item, item200, place100, place110, place120, place130, posture, scene, clothing, schedule, calendar, timer, awaiting, environment, knowledge, memory, privacy, relation, love, consent, willingness, text, meter, mark, cycle, fluid, expectedMl, markWet, physique, touch, bed, substance, money, work, prices, order, business, gear, gear110, travel, floorplan, hours, encounter, media, money110, business110, item210, posture110, knowledge110, memory110, senses, op };
@@ -71,7 +71,7 @@ export { DOMAINS as QUEUE_DOMAINS, RUN_MAX as QUEUE_RUN_MAX } from './queue.ts';
 export * as space from './space.ts';
 export { autopilotPlan, autopilotScene, billsDue, crewNote, type Choice, type QueueItem } from './media/plan.ts';
 export { characterView } from './pov.ts';
-export type { ScenePerson, SceneView, WorldEntity, WorldView } from './pov.ts';
+export type { ScenePerson, SceneView, ThingAct, ThingKnown, WorldEntity, WorldView } from './pov.ts';
 export { askOf, clockText, dateText, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
 
@@ -126,6 +126,11 @@ export function memberView(state: State, owner: boolean): { world: WorldView; sc
     if (you) return characterView(r, state.bundle, you);
     const world = worldView(state);
     return { world: owner ? world : { minute: world.minute, entities: [], places: [] }, scene: null };
+}
+/** One thing as a member may know it, and who they play; null when they cannot know of it. */
+export function thingView(state: State, owner: boolean, id: string): (ThingKnown & { you: string | null }) | null {
+    const v = memberView(state, owner), t = knownThing(askOf(CATALOG, state.bundle, state.world), v, id);
+    return t && { ...t, you: v.scene?.you.id ?? null };
 }
 export { conflicts as goalConflicts, options as goalOptions } from './planning.ts';
 export { PUBLIC_KINDS, publicParts, serviceListings, type Ask, type PublicPart } from './public.ts';
