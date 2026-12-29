@@ -1,0 +1,14 @@
+commit 532ba19e8be711947dbebc8a9fcc8772831bf1a3, node v24.24.0
+
+CAUGHT  p11a disclose a private submission to the roster
+    by: P11.1: five separate submissions survive restart, no sixth seat, award or extra lock
+    by: P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note
+    by: P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards
+CAUGHT  p11b reverse initiative in simultaneous play
+    by: P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards
+CAUGHT  p11c keep an approval across version changes
+    by: P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent
+CAUGHT  p11d accept a length stop as complete
+    by: P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can
+
+4/4 caught (of 83, chosen by: p11)

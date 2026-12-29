@@ -5,7 +5,7 @@ app-play:1067,ST-001,tests/app-play.test.js:1067,v0.99.154 (audit ST-001): editi
 app-play:1089,LLM-006,tests/app-play.test.js:1089,"v0.99.154 (audit LLM-006): tracking that fails is recorded as failed, and the next message catches up every untracked reply",P08 AI,tests/historical/LLM-006.test,mapped
 app-play:1126,APP-004,tests/app-play.test.js:1126,v0.99.154 (audit APP-004): a new story never takes the shared-world name of a deleted one,P10 Web,tests/historical/APP-004.test,mapped
 app-play:1145,APP-005,tests/app-play.test.js:1145,"v0.99.154 (audit APP-005): picking a whole version after a broken-off one does not keep ""incomplete""",P10 Web,tests/historical/APP-005.test,mapped
-app-play:1164,PARTY-202,tests/app-play.test.js:1164,"re-audit PARTY-202: a party turn whose reply failed is answered on retry, never sent twice",P11 Platform,tests/historical/PARTY-202.test,mapped
+app-play:1164,PARTY-202,tests/app-play.test.js:1164,"re-audit PARTY-202: a party turn whose reply failed is answered on retry, never sent twice",P11 Platform,apps/server/test/party.test.ts,passing (P11)
 app-play:1281,PERF-201,tests/app-play.test.js:1281,re-audit PERF-201: a long chat\,P15 QA,tests/historical/PERF-201.test,mapped
 app-play:1294,APP-203,tests/app-play.test.js:1294,re-audit APP-203: a story longer than one page is read back to its first message,P10 Web,tests/historical/APP-203.test,mapped
 audit-0.99.154:23,ENG-001,tests/audit-0.99.154.test.js:23,ENG-001: an op that fails after growing an array leaves it as it was (no hole),P06 Simulation,tests/historical/ENG-001.test,mapped
@@ -122,9 +122,9 @@ reaudit-0.99.156:369,ENG-217,tests/reaudit-0.99.156.test.js:369,ENG-217: a fork 
 reaudit-0.99.156:388,ENG-212,tests/reaudit-0.99.156.test.js:388,ENG-212: a release by another story with the same campaign title does not free a claim,P06 Simulation,tests/historical/ENG-212.test,mapped
 reaudit-0.99.156:397,ENG-213,tests/reaudit-0.99.156.test.js:397,"ENG-213: what depends on a world entry that failed waits, instead of arriving",P06 Simulation,tests/historical/ENG-213.test,mapped
 reaudit-0.99.156:407,ENG-214,tests/reaudit-0.99.156.test.js:407,ENG-214: a story that takes back its release does not get its claim back over the story that claimed after it,P06 Simulation,tests/historical/ENG-214.test,mapped
-reaudit-0.99.156:438,PARTY-201,tests/reaudit-0.99.156.test.js:438,PARTY-201: two runs of the same turn at once narrate it once,P11 Platform,tests/historical/PARTY-201.test,mapped
-reaudit-0.99.156:448,PARTY-202,tests/reaudit-0.99.156.test.js:448,PARTY-202: a retry after a failed narration sends the same request key (the turn is written once),P11 Platform,tests/historical/PARTY-202.test,mapped
-reaudit-0.99.156:461,PARTY-204,tests/reaudit-0.99.156.test.js:461,PARTY-204: a user\,P11 Platform,tests/historical/PARTY-204.test,mapped
+reaudit-0.99.156:438,PARTY-201,tests/reaudit-0.99.156.test.js:438,PARTY-201: two runs of the same turn at once narrate it once,P11 Platform,apps/server/test/party.test.ts,passing (P11)
+reaudit-0.99.156:448,PARTY-202,tests/reaudit-0.99.156.test.js:448,PARTY-202: a retry after a failed narration sends the same request key (the turn is written once),P11 Platform,apps/server/test/party.test.ts,passing (P11)
+reaudit-0.99.156:461,PARTY-204,tests/reaudit-0.99.156.test.js:461,PARTY-204: a user\,P11 Platform,apps/server/test/party.test.ts,passing (P11)
 reaudit-0.99.156:478,APP-209,tests/reaudit-0.99.156.test.js:478,"APP-209, APP-214: a picture asked for after a stop is never requested; one past its deadline is not taken",P10 Web,tests/historical/APP-209.test,mapped
 reaudit-0.99.156:523,ST-201,tests/reaudit-0.99.156.test.js:523,"ST-201: every reply waiting is tracked, and one that failed behind a tracked one is tried again",P08 AI,tests/historical/ST-201.test,mapped
 reaudit-0.99.156:542,ST-202,tests/reaudit-0.99.156.test.js:542,ST-202: the same reply in two chats is tracked in each,P08 AI,tests/historical/ST-202.test,mapped

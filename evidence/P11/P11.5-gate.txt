@@ -1,0 +1,2 @@
+P11 gate: 1 problems
+ - P10 prerequisite gate is open

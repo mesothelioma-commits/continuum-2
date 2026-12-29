@@ -1004,46 +1004,66 @@
           "id": "P11.1",
           "action": "Create party membership, GM controls, submissions and locking",
           "accept": "stale submit, late join and revocation tests pass",
-          "status": "active",
-          "evidence": ["evidence/P11/P11.1.md"],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P11/P11.1.md",
+            "evidence/P11/P11.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "532ba19e8be711947dbebc8a9fcc8772831bf1a3"
         },
         {
           "id": "P11.2",
           "action": "Resolve conflicting simultaneous actions on a frozen roster",
           "accept": "ties and failures replay identically",
-          "status": "active",
-          "evidence": ["evidence/P11/P11.2.md"],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P11/P11.2.md",
+            "evidence/P11/P11.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "532ba19e8be711947dbebc8a9fcc8772831bf1a3"
         },
         {
           "id": "P11.3",
           "action": "Produce public plus actor-specific views with authorization receipts",
           "accept": "private sentinel stays out of unauthorized prompts and devices",
-          "status": "active",
-          "evidence": ["evidence/P11/P11.3.md"],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P11/P11.3.md",
+            "evidence/P11/P11.5-ci.txt",
+            "evidence/P11/P11.5-acceptance.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "532ba19e8be711947dbebc8a9fcc8772831bf1a3"
         },
         {
           "id": "P11.4",
           "action": "Exercise retries, alternates, interrupted streams and multiple campaigns",
           "accept": "each approved perspective is delivered once",
-          "status": "active",
-          "evidence": ["evidence/P11/P11.4.md"],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P11/P11.4.md",
+            "evidence/P11/P11.5-ci.txt",
+            "evidence/P11/P11.5-acceptance.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "532ba19e8be711947dbebc8a9fcc8772831bf1a3"
         },
         {
           "id": "P11.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "50 simulated five-player rounds and two independent worlds have zero isolation violations",
-          "status": "active",
-          "evidence": ["evidence/P11/P11.5.md"],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P11/P11.5.md",
+            "evidence/P11/P11.5-ci.txt",
+            "evidence/P11/P11.5-acceptance.txt",
+            "evidence/P11/P11.5-mutants.txt",
+            "evidence/P11/P11.5-gate.txt"
+          ],
+          "blockers": ["P10.5 is open. Physical input and fold, screen reader, sustained play and outstanding gallery evidence are required."],
+          "commit": "532ba19e8be711947dbebc8a9fcc8772831bf1a3"
         }
       ],
       "rollback": "Close new submissions and resume from an approved round boundary"

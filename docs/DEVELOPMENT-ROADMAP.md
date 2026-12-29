@@ -190,12 +190,12 @@ Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQ
 
 Read [MULTIPLAYER-SPECIFICATION](MULTIPLAYER-SPECIFICATION.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
 
-[Party collection](../evidence/P11/P11.1.md), resolution, audience review and recipient delivery are implemented locally. [P11.5](../evidence/P11/P11.5.md) tracks verification. The gate retains both dependencies including the open Phase 10 gate.
+[Party collection](../evidence/P11/P11.1.md), resolution, audience review and recipient delivery passed offline verification at 532ba19. [P11.5](../evidence/P11/P11.5.md) tracks verification. The gate retains both dependencies including the open Phase 10 gate.
 
-- [ ] **P11.1** Create party membership, GM controls, submissions and locking. **Pass when** stale submit, late join and revocation tests pass.
-- [ ] **P11.2** Resolve conflicting simultaneous actions on a frozen roster. **Pass when** ties and failures replay identically.
-- [ ] **P11.3** Produce public plus actor-specific views with authorization receipts. **Pass when** private sentinel stays out of unauthorized prompts and devices.
-- [ ] **P11.4** Exercise retries, alternates, interrupted streams and multiple campaigns. **Pass when** each approved perspective is delivered once.
+- [x] **P11.1** Create party membership, GM controls, submissions and locking. **Pass when** stale submit, late join and revocation tests pass.
+- [x] **P11.2** Resolve conflicting simultaneous actions on a frozen roster. **Pass when** ties and failures replay identically.
+- [x] **P11.3** Produce public plus actor-specific views with authorization receipts. **Pass when** private sentinel stays out of unauthorized prompts and devices.
+- [x] **P11.4** Exercise retries, alternates, interrupted streams and multiple campaigns. **Pass when** each approved perspective is delivered once.
 - [ ] **P11.5** Run the phase gate and archive evidence. **Pass when** 50 simulated five-player rounds and two independent worlds have zero isolation violations.
 
 **Rollback** — Close new submissions and resume from an approved round boundary.

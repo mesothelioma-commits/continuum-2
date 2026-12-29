@@ -1,14 +1,14 @@
 id,host,kind,entry,legacySource,owner,disposition,note,status,v2Evidence
-action:party:decide,app,action,decide,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:join,app,action,join,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:leave,app,action,leave,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:lock,app,action,lock,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:next,app,action,next,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:pause,app,action,pause,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:ready,app,action,ready,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:resume,app,action,resume,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:submit,app,action,submit,app/parties.mjs,P11 Platform,preserved,,unverified,
-action:party:transcript,app,action,transcript,app/parties.mjs,P11 Platform,preserved,,unverified,
+action:party:decide,app,action,decide,app/parties.mjs,P11 Platform,preserved,,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:join,app,action,join,app/parties.mjs,P11 Platform,preserved,GM enables joining by ID,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:leave,app,action,leave,app/parties.mjs,P11 Platform,preserved,,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:lock,app,action,lock,app/parties.mjs,P11 Platform,preserved,,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:next,app,action,next,app/parties.mjs,P11 Platform,preserved,,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:pause,app,action,pause,app/parties.mjs,P11 Platform,preserved,,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:ready,app,action,ready,app/parties.mjs,P11 Platform,preserved,A submitted action is ready and revisable,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:resume,app,action,resume,app/parties.mjs,P11 Platform,preserved,,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:submit,app,action,submit,app/parties.mjs,P11 Platform,preserved,,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
+action:party:transcript,app,action,transcript,app/parties.mjs,P11 Platform,preserved,GET /parties/{id}/feed after cursor,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
 action:phone:autopilotDrop,app,action,autopilotDrop,app/fans.mjs,P10 Web,preserved,,unverified,
 action:phone:autopilotGo,app,action,autopilotGo,app/fans.mjs,P10 Web,preserved,,unverified,
 action:phone:autopilotSet,app,action,autopilotSet,app/fans.mjs,P10 Web,preserved,,unverified,
@@ -87,7 +87,7 @@ api:GET:/api/import/sillytavern,app,api,GET /api/import/sillytavern,app/server.m
 api:GET:/api/library,app,api,GET /api/library,app/server.mjs:268,P12 Authoring,preserved,,unverified,
 api:GET:/api/me,app,api,GET /api/me,app/server.mjs:109,P03 Platform,preserved,,unverified,
 api:GET:/api/media/export,app,api,GET /api/media/export,app/server.mjs:272,P14 Data,preserved,,unverified,
-api:GET:/api/parties,app,api,GET /api/parties,app/server.mjs:146,P11 Platform,preserved,,unverified,
+api:GET:/api/parties,app,api,GET /api/parties,app/server.mjs:146,P11 Platform,preserved,GET /parties,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
 api:GET:/api/settings,app,api,GET /api/settings,app/server.mjs:130,P10 Web,preserved,,unverified,
 api:GET:/api/st-image,app,api,GET /api/st-image,app/server.mjs:284,P10 Web,preserved,,unverified,
 api:POST:/api/backups,app,api,POST /api/backups,app/server.mjs:347,P03 Platform,preserved,,unverified,
@@ -114,7 +114,7 @@ api:POST:/api/import/sillytavern,app,api,POST /api/import/sillytavern,app/server
 api:POST:/api/import/sillytavern/setup,app,api,POST /api/import/sillytavern/setup,app/server.mjs:317,P03 Platform,preserved,,unverified,
 api:POST:/api/import/upload,app,api,POST /api/import/upload,app/server.mjs:310,P14 Data,preserved,,unverified,
 api:POST:/api/media/restore,app,api,POST /api/media/restore,app/server.mjs:273,P14 Data,preserved,,unverified,
-api:POST:/api/parties,app,api,POST /api/parties,app/server.mjs:150,P11 Platform,preserved,,unverified,
+api:POST:/api/parties,app,api,POST /api/parties,app/server.mjs:150,P11 Platform,preserved,PUT /stories/{id}/party,verified-offline,apps/server/test/party.test.ts and apps/web/test/party.spec.ts (P11)
 api:POST:/api/password,app,api,POST /api/password,app/server.mjs:329,P03 Platform,preserved,,unverified,
 api:POST:/api/personas,app,api,POST /api/personas,app/server.mjs:118,P10 Web,preserved,,unverified,
 api:POST:/api/settings,app,api,POST /api/settings,app/server.mjs:131,P10 Web,preserved,,unverified,
