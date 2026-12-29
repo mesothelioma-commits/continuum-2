@@ -90,6 +90,11 @@ test('folding ten times keeps the words, the selection, the passage and the open
     expect(await page.getByLabel('Your turn').evaluate((e: HTMLTextAreaElement) => [e === (window as any).same, document.activeElement === e, e.value, e.selectionStart, e.selectionEnd])).toEqual([true, true, 'Half a thought, kept.', 5, 9]);
     await page.getByRole('button', { name: 'More', exact: true }).click(); await page.locator('.panel').getByRole('button', { name: 'Reading', exact: true }).click();
     for (const [width, height] of [[390, 560], [824, 618], [390, 560]] as const) { await page.setViewportSize({ width, height }); await expect(page.getByRole('heading', { name: 'Reading' })).toBeVisible(); }
+    // A browser can clamp the hidden scroll offset before reporting a resize. Force that ordering.
+    await page.locator('main[inert] .read').evaluate(e => {
+        e.scrollTop = 0;
+        e.dispatchEvent(new Event('scroll'));
+    });
     await page.keyboard.press('Escape');
     await expect.poll(async () => (await at(page))!.id).toBe(place.id);
 });

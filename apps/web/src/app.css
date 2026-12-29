@@ -15,7 +15,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--target); min-width: var(--target); padding: 0 var(--space-3); border: 1px solid var(--functional-border); border-radius: var(--radius-button); background: none; font-weight: 500; cursor: pointer; transition: background var(--motion-hover); }
 button:hover { background: var(--raised); }
 button.primary:enabled:hover { background: var(--accent); box-shadow: inset 0 0 0 2px var(--on-accent); }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; padding-inline: var(--space-4); }
+/* Switch foreground and surface together when an action becomes available. */
+button.primary { transition: none; background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; padding-inline: var(--space-4); }
 button:disabled { background: none; border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 button.icon { border-color: transparent; padding: 0; }
 input, select, textarea { background: var(--surface); border: 1px solid var(--functional-border); border-radius: var(--radius-input); padding: var(--space-2) var(--space-3); min-height: var(--target); }

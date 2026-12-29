@@ -229,7 +229,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                         {returning && !panel && <div className="back-bar"><button type="button" onClick={goBack}><Icon name="before" />Back to Journal</button><button type="button" className="icon" aria-label="Stay in the story" onClick={() => { setReturning(null); box(); }}><Icon name="close" /></button></div>}
                         {practice && <Guide p={practice} home={onHome} show={g => { const id = g.thing && s.world.entities.find(e => e.name === g.thing)?.id; if (id) jump('inventory', id); else jump(g.panel === 'inventory' ? 'scene' : g.panel); }} />}
                         <SourceStatus s={s} client={client} options={options} />
-                        <Transcript s={s} client={client} options={options} />
+                        <Transcript covered={over} s={s} client={client} options={options} />
                         <p className="status" role="status">{status}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />
                     </main>

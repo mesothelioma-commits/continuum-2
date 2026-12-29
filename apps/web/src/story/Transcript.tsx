@@ -23,7 +23,7 @@ const Replies = ({ m, blocked, go }: { m: Message; blocked: boolean; go: (seq: n
 
 /** This close to the end counts as being there; this close to the edge of what is loaded, more is fetched. */
 const NEAR = 48, AHEAD = 900;
-export function Transcript({ s, client, options }: { s: StoryState; client: StoryClient; options: (id: string) => void }) {
+export function Transcript({ s, client, options, covered }: { covered: boolean; s: StoryState; client: StoryClient; options: (id: string) => void }) {
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent, mayWrite = !!s.story && s.story.role !== 'viewer', newest = s.later ? undefined : s.messages.at(-1);
     const [at, setAt] = useState<string | null>(null), stop = s.messages.some(m => m.id === at) ? at : s.messages.at(-1)?.id;
     /** Up and down between the lines' options; Home and End to the first and last on the page. */
@@ -75,7 +75,8 @@ export function Transcript({ s, client, options }: { s: StoryState; client: Stor
     }, [toEnd]);
     const scrolled = () => {
         const b = box.current!;
-        if (jumping.current) return;
+        // The reader cannot scroll under a modal. A fold can still clamp scrollTop there.
+        if (covered || jumping.current) return;
         if (sizeOf(b) !== laid.current || (!following.current && b.scrollTop === own.current)) return;
         const below = b.scrollHeight - b.scrollTop - b.clientHeight, atEnd = below < NEAR && !s.later;
         const crossed = following.current !== atEnd;
@@ -111,8 +112,8 @@ export function Transcript({ s, client, options }: { s: StoryState; client: Stor
     const edge = s.messages[0]?.id, all = s.earlier + s.messages.length + s.later;
     // The last scroll may not have been reported yet: look once more while the old lines are still there.
     const drawn = useRef(''), now = `${edge}|${s.later}`;
-    if (now !== drawn.current && drawn.current && box.current && !following.current && sizeOf(box.current) === laid.current) remember();
-    useLayoutEffect(() => { drawn.current = now; if (!following.current) restore(); }, [now, restore]);
+    if (!covered && now !== drawn.current && drawn.current && box.current && !following.current && sizeOf(box.current) === laid.current) remember();
+    useLayoutEffect(() => { drawn.current = now; if (!following.current || !covered) restore(); }, [now, covered, restore]);
     const last = s.later ? '' : s.messages.at(-1)?.id, words = s.pending?.text.length ?? 0, waiting = !!s.sent;
     const known = useRef(0);
     useLayoutEffect(() => {

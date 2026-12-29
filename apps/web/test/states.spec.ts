@@ -213,6 +213,8 @@ test('11-T15 correction: preview and approval each wait once and expose the pend
     await expect(proposal).toContainText('Now: with Robin');
     await expect(proposal).toContainText('Then: with you');
     await expect(approve).toBeEnabled();
+    // With ordinary motion the foreground must not precede the contrasting surface.
+    expect(await approve.evaluate(el => getComputedStyle(el).transitionDuration)).toBe('0s');
     const ring = () => approve.evaluate(el => getComputedStyle(el).boxShadow);
     await page.mouse.move(0, 0);
     await page.emulateMedia({ reducedMotion: 'reduce' });
