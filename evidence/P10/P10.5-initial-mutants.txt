@@ -1,0 +1,13 @@
+commit c470acb008946922d21a93ac8346cb35a5d6f805, node v24.24.0
+
+CAUGHT  p10a a refusal overwrites a newer draft
+    by: refused text never replaces what was typed since: both are kept
+CAUGHT  p10b expose another person mood
+    by: 9.1B: another's page has what shows and what the character has in mind, and nothing of their mood, states, skills or what is under their clothes
+    by: what the character cannot tell is never named, only that there is more to it
+CAUGHT  p10c inspect changed facts before rejecting an old head
+    by: INT-09, Early-T08: a preview that is out of date, too old or used once more changes nothing; a new one shows how things are now
+CAUGHT  p10d sweep closed accounts
+    by: the trash deletes nothing by itself until its owner says after how long; then counted from that choice, and only theirs
+
+4/4 caught (of 79, chosen by: p10)

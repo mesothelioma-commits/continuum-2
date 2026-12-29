@@ -921,7 +921,7 @@
           "blockers": [
             "11-T03 needs physical input and folding phone evidence. Early-T16 six-hour play remains untested."
           ],
-          "commit": "c470acb008946922d21a93ac8346cb35a5d6f805"
+          "commit": "269349ecd804c1000730542f6dad7ef908dcd421"
         },
         {
           "id": "P10.2",
@@ -933,9 +933,9 @@
             "evidence/P10/P10.5-ci.txt"
           ],
           "blockers": [
-            "11-T05 needs assistive technology. The 11-T15 register lacks evidence for pending states and recovery across actions."
+            "11-T05 needs assistive technology. 11-T15 still lacks complete evidence for source tracing, stale records and recovery across actions."
           ],
-          "commit": "c470acb008946922d21a93ac8346cb35a5d6f805"
+          "commit": "269349ecd804c1000730542f6dad7ef908dcd421"
         },
         {
           "id": "P10.3",
@@ -947,7 +947,7 @@
             "evidence/P10/P10.5-ci.txt"
           ],
           "blockers": [],
-          "commit": "c470acb008946922d21a93ac8346cb35a5d6f805"
+          "commit": "269349ecd804c1000730542f6dad7ef908dcd421"
         },
         {
           "id": "P10.4",
@@ -960,7 +960,7 @@
             "evidence/P10/P10.4-1c-ci.txt"
           ],
           "blockers": [],
-          "commit": "c470acb008946922d21a93ac8346cb35a5d6f805"
+          "commit": "269349ecd804c1000730542f6dad7ef908dcd421"
         },
         {
           "id": "P10.5",
@@ -980,7 +980,7 @@
           "blockers": [
             "P10.1 and P10.2 remain unverified. Early-T36 gallery variants and 11-T15 state coverage are incomplete."
           ],
-          "commit": "c470acb008946922d21a93ac8346cb35a5d6f805"
+          "commit": "269349ecd804c1000730542f6dad7ef908dcd421"
         }
       ],
       "rollback": "Keep previous UI build compatible with the API during rollback"
