@@ -82,7 +82,7 @@ The comparison protocol above is implemented as differential scenarios (see [MOD
 | words | voice.set, voice.tic, narration.set, notes.set, game.hand | 1 | 31 | Dealing a hand with the table's button waits for the game screens (P10.2) |
 | rules | rule.set, capacity.set, macro | 3 | 53 | A happening is all or nothing (v1 applied what it could); the rule pass is rules.run, one rule at a time; conditions on a cast, pack options and the scene stage wait for packs (P12) and narration (P08.2) |
 | skills | skill.set, skill.practice, task.define, task.do, habit.set, habit.done | 1 | 33 | A repair by hand practises through the meter, so it is not in the skill's log; a job does not wear gear by miles or days (both owned by P15) |
-| travel | travel.map, travel | 2 | 47 | A vehicle's fuel, odometer and wear go through gear 1.1.0 (gear.drive) |
+| travel | travel.map, travel | 2 | 47 | A vehicle's fuel, odometer and wear go through gear 1.1.0 (gear.drive). 1.1.0 adds trips under way and lines that can close; the old engine has neither |
 | encounters | encounter.config, encounter.end | 1 | 41 | The roll after each turn is the engine's encounter.pass |
 | outlets | outlet.add, outlet.set, outlet.metric, outlet.payout, project.add, project.set, project.asset, project.record, project.release, sale.record | 1 | 59 | A payout lands through money.credit, shared out by an income split as in v1; no settle hour is "" (v1: null) |
 | gallery | media.add, media.set, media.copy, media.send, media.upload, media.delete | 1 | 41 | None beyond names and ids |

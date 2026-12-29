@@ -15,6 +15,7 @@ import { bandOf } from './bed.ts';
 import { skillBand } from './skill.ts';
 import { addMinutes, diffMinutes } from './when.ts';
 import { DETAIL as TIER_DETAIL, type Tier } from './tier.ts';
+import { ON_THE_WAY, wayText, type Line as TravelLine, type Way } from './travel.ts';
 import { sigWords } from './words.ts';
 import { autopilotDid, bookedSoon, crewNote } from './media/plan.ts';
 
@@ -88,7 +89,8 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
     const first = (id: string) => name(id).split(' ')[0]!;
     const side = (p: Any) => (p?.actor ? name(p.actor) : p?.name ?? 'someone');
     const placeRec = (id: string | null | undefined): Any => (id && has('place') ? r.select('place', 'get', id) : null);
-    const placeName = (id: string | null | undefined) => placeRec(id)?.name ?? 'somewhere';
+    const placeName = (id: string | null | undefined) => wayText(r, placeRec(id)) ?? placeRec(id)?.name ?? 'somewhere';
+    const tripBy = (by: string) => ({ walk: 'on foot', bike: 'by bike', car: 'by car', bus: 'by bus', ferry: 'by ferry', rideshare: 'in a ride' } as Record<string, string>)[by] ?? `in the ${has('item') ? r.select<Any>('item', 'get', by)?.name ?? by : by}`;
     const ago = (t: string) => diffMinutes(t, now);
     const here = new Set(present);
     const talk = sigWords(opts.recent ?? '');
@@ -110,6 +112,8 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
         const p = placeRec(place);
         if (p) {
             line('place', `Place: ${r.select<string[]>('place', 'up', place).map(placeName).join(', ')}.${p.detail ? ` ${p.detail}` : ''}`);
+            const way = has('travel') ? w['travel'].way as Way | null : null;
+            if (way && p.sort === ON_THE_WAY) line('way', `They ${way.back ? `turned back at ${clockText(way.since)}` : `left ${placeName(way.from)} at ${clockText(way.since)}`}, ${tripBy(way.by)}. ${way.held ? `They have stopped, with ${Math.ceil(way.minutes - way.gone)} minutes still to go.` : `They arrive in ${Math.ceil(way.minutes - way.gone)} minutes, when the clock has moved that far, not sooner.`}`);
             const doors = r.select<Any[]>('place', 'doors').filter(d => d.a === place || d.b === place);
             line('doors', doors.length > 0 && `Ways out: ${doors.map(d => `${d.name || d.kind || 'door'} to ${placeName(d.a === place ? d.b : d.a)}${d.state ? ` (${d.state})` : ''}`).join('; ')}.`);
         }
@@ -303,7 +307,8 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             if ((st || offers.length) && (isHere || mentioned(p.name))) line(`venue:${p.id}`, `${p.name}${isHere ? ' (here)' : ''}: ${[st?.text, offers.length && `prices: ${offers.map(o => `${o.item} ${usd(o.cents)}`).join(', ')}`].filter(Boolean).join('; ')}.`);
         }
         if (has('prices')) for (const p of r.select<Any[]>('prices', 'all')) if (mentioned(p.item)) line(`price:${p.item}`, `${p.item}: about ${usd(p.cents)}${p.per ? ` ${p.per}` : ''}.`);
-        if (has('travel') && place) for (const t of r.select<Any[]>('travel', 'trips').slice(-2)) if (ago(t.at) < 720) line(`trip:${t.at}`, `${t.who.map(first).join(', ')} came from ${placeName(t.from)} to ${placeName(t.to)} by ${has('item') ? r.select<Any>('item', 'get', t.by)?.name ?? t.by : t.by}${t.miles ? `, ${t.miles} miles` : ''}.`);
+        if (has('travel') && place) for (const l of Object.values(w['travel'].lines ?? {}) as TravelLine[]) if (l.shut && (!l.shut.until || ago(l.shut.until) < 0) && (mentioned(l.name) || [l.a, l.b].some(x => r.select<string[]>('place', 'up', place).includes(x)))) line(`line:${l.id}`, `${l.name} is closed ${ago(l.shut.from) < 0 ? `from ${longText(l.shut.from)} ` : ''}${l.shut.until ? `until ${longText(l.shut.until)}` : 'until further notice'}${l.shut.why ? `: ${l.shut.why}` : ''}.`);
+        if (has('travel') && place) for (const t of r.select<Any[]>('travel', 'trips').slice(-2)) if (ago(t.at) < 720) line(`trip:${t.at}`, `${t.who.map(first).join(', ')} came from ${placeName(t.from)} to ${placeName(t.to)} ${tripBy(t.by)}${t.miles ? `, ${t.miles} miles` : ''}.`);
     });
 
     // ---- who people are ----

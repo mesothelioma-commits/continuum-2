@@ -8,6 +8,7 @@
 //            them. Never another's mood, states or skills
 //   sources  the change that made something so, and the line of the story that change came with
 import type { Bundle, ModuleEvent, Operation, Reader } from '@cn2/core';
+import { ON_THE_WAY } from './travel.ts';
 import { factZone } from './anatomy.ts';
 import { layerOf } from './clothing.ts';
 import { STORY_START } from './clock200.ts';
@@ -71,6 +72,8 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
     const name = (m: 'actor' | 'item' | 'place', id: string) => r.has(m) ? r.select<Named | null>(m, 'get', id)?.name ?? null : null;
     const defs = new Map(r.has('meter') ? r.select<Meter[]>('meter', 'defs').map(d => [d.id, d]) : []);
     const start = startOf(r, bundle), titles = new Map(r.has('goal') ? r.select<Array<{ id: string; title: string }>>('goal', 'goals').map(g => [g.id, g.title]) : []);
+    /** The place people are in on the way, and where they were last headed. */
+    let road: string | null = null, toward: string | null = null;
     let minute = 0, near: string[] = [];
     const said = (to: Holder, from: Holder, item: string): string | null => {
         const it = name('item', item); if (!it || !to) return null;
@@ -131,7 +134,9 @@ export function readTrail(r: R, bundle: Bundle, you: string | null, entries: Ite
                 case 'environment.lit': light.set(d['place'], { ...light.get(d['place']), [d['own'] ? 'own' : 'now']: d['light'] }); looked = true; break;
                 case 'environment.visited': for (const p of d['reset'] as string[]) { const own = light.get(p)?.own; light.set(p, own ? { own } : {}); } looked = true; break;
                 case 'environment.forgot': light.delete(d['place']); break;
-                case 'place.entered': { const was = where.get(d['actor']); if (d['actor'] === you && was !== d['place']) settle(); where.set(d['actor'], d['place']); looked = true; if (d['actor'] === you && was !== d['place']) { const n = name('place', d['place']); if (n) moment('place', was === undefined ? `At ${n}` : `Came to ${n}`); } break; }
+                case 'place.entered': { const was = where.get(d['actor']); if (d['actor'] === you && was !== d['place']) settle(); where.set(d['actor'], d['place']); looked = true; if (d['actor'] === you && was !== d['place']) { const n = name('place', d['place']); if (d['place'] === road) moment('place', `Set out for ${toward ?? 'somewhere'}`); else if (n) moment('place', was === undefined ? `At ${n}` : `Came to ${n}`); } break; }
+                case 'place.created': if (d['sort'] === ON_THE_WAY) road = d['id']; break;
+                case 'travel.under_way': toward = name('place', d['to']); break;
                 case 'place.left': if (d['actor'] === you) settle(); where.set(d['actor'], null); looked = true; break;
                 case 'item.created': case 'item.moved': {
                     const made = ev.type === 'item.created', id: string = made ? d['id'] : d['item'], was = truth.get(id), to: Holder = made ? d['holder'] ?? null : d['to'], from: Holder = made ? null : was?.to ?? d['from'] ?? null;

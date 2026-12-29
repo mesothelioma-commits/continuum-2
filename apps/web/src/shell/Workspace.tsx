@@ -10,6 +10,7 @@ import { Character, isPart, type Part } from '../present/Character.tsx';
 import { Inventory } from '../present/Inventory.tsx';
 import { Relations } from '../present/Relations.tsx';
 import { Journal } from '../present/Journal.tsx';
+import { MapPage } from '../present/Map.tsx';
 import { Phone } from '../present/Phone.tsx';
 import { ModulesPanel, StoryTime, WorldPanel } from '../story/tools.tsx';
 import { Branches } from '../story/Branches.tsx';
@@ -95,7 +96,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
-    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
+    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note, #place') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
     // Back from a thing or a person: to the button they were opened from, or the top when it is gone.
     const last = useRef<Array<{ id: string; region: string | null; depth: number }>>([]);
     const into = (to: PanelId, id: string | null) => { last.current = [...last.current.filter(l => l.depth < depth), { id: id ?? '', region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null, depth }]; step(to, id); };
@@ -178,6 +179,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                                 {panel === 'journal' && s.story && <Journal key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={id => into('journal', id)} turn={id => turn(id, 'overview')} back={() => history.back()} go={into} reviews={() => open('reviews')} source={showEntry} />}
                                 {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} person={id => into('character', id)} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
+                                {panel === 'map' && s.story && <MapPage key={s.branch} s={s} client={client} account={account} wide={wide} to={thing} notice={over} open={id => into('map', id)} turn={id => turn(id, 'overview')} back={() => history.back()} person={id => into('character', id)} ask={ask} />}
                                 {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} note={id => step('journal', `new:${id}`)} write={() => close(box)} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
                                 {panel === 'reviews' && s.story && <Waiting story={s.story.id} count={s.reviews} head={s.head} />}

@@ -112,9 +112,11 @@ test('a reload mid-reply resumes the same reply and saves it once', async ({ pag
 test('a second browser opened mid-reply follows the same reply, and both show it once', async ({ page, browser }) => {
     await signIn(page, 'Alex');
     await newStory(page, 'Harbor four');
+    // Signed in beforehand: on a busy machine that can take longer than the whole reply. The story is opened mid-reply.
+    const other = await secondBrowser(browser, 'Alex', '/');
     await send(page, 'I put on my coat.');
     await expect(page.getByTestId('pending')).toContainText('glances');
-    const other = await secondBrowser(browser, 'Alex', page.url());
+    await other.page.goto(page.url());
     await expect(other.page.getByTestId('pending')).toContainText('glances');
     await expectCommittedOnce(page, 'I put on my coat.');
     await expectCommittedOnce(other.page, 'I put on my coat.');

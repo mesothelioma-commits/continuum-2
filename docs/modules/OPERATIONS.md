@@ -4726,6 +4726,91 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - Sam walks to the hill → ok
 - nowhere to go → not_found
 
+## travel 1.1.0
+
+Getting around: the world's map and fares, and trips on foot, by bike, bus, rideshare or ferry, or in a vehicle that burns fuel and wears. The player's character's trip can be under way, minute by minute; the world may have lines (a ferry, a shuttle) that can close.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
+- Works with: item ^2.0.0, gear ^1.1.0, money ^1.0.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: 
+- Selectors: state, trips, way, lines
+- Migration from the previous version: Up from 1.0.0: the same map and trips, no lines and nobody on the way. Down: lines are dropped; refused while someone is on the way.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `travel.map` | 1 | owner, player, system | The world's map: coords (a place's point in miles), road (1–3, the road factor over the straight line), local (0–10, a hop inside a district), fares (bus, ferry, rideshareBase, ridesharePerMile, in cents). From the world. |
+| `travel.go` | 1 | owner, player, system, model | People go somewhere: who (one, a list, or "Robin and Sam"), to, by (car if not said; walk, bike, bus, rideshare, ferry, or a vehicle by name), miles (if the map does not know), payFrom (an account or a person; else the first of them with an account pays a fare). At once, whatever the clock says. For people who are on the way, going where they were going is arriving. |
+| `travel.start` | 1 | owner, player, system, model | The player's character sets out, alone or with others (who, to, by, payFrom as in travel.go), and is on the way until the clock has run the trip's minutes: then they all arrive. The fare is paid now. Use travel.go for a trip the story skips over, and for everyone else. |
+| `travel.hold` | 1 | owner, player, system, model | The trip under way stops for a while (on: true), so passing time does not bring them closer, or goes on (on: false). |
+| `travel.turn` | 1 | owner, player, system, model | The trip under way turns back: as long as it took to get this far, at no further cost. A bus or a ferry does not turn round. |
+| `travel.pass` | 1 | system | Minutes go by on the trip under way; when it has run its time they arrive (the engine, as the clock moves). |
+| `travel.leave` | 1 | system | Someone on the way is somewhere else now; with nobody left the trip is over (the engine). |
+| `travel.lost` | 1 | system | A place of the trip under way, or an end of a line, is gone: they turn back when it was where they were going (the engine). |
+| `travel.line` | 1 | owner, player, system | A way between two places with its own time and price: a and b, by (walk, bike, bus, rideshare, ferry), minutes, cents (each person; a ride: together), a name; or remove one by name. It is used both ways, before the map's own estimate. From the world. |
+| `travel.closure` | 1 | owner, player, system, model | A line is closed: from (now if not given), until (open-ended if not given), why; or open: true, it runs again. Closing it again corrects the times. |
+
+- `travel.map` payload: `{"type":"object","properties":{"coords":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"road":{"type":"number"},"local":{"type":"number"},"fares":{"type":"object","properties":{"bus":{"type":"number"},"ferry":{"type":"number"},"rideshareBase":{"type":"number"},"ridesharePerMile":{"type":"number"}},"additionalProperties":false}},"additionalProperties":false}`
+- `travel.go` payload: `{"type":"object","properties":{"who":{"anyOf":[{"type":"string","maxLength":400},{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"to":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":120},"miles":{"type":"number"},"payFrom":{"type":"string","minLength":1,"maxLength":120}},"required":["who","to"],"additionalProperties":false}`
+- `travel.start` payload: `{"type":"object","properties":{"who":{"anyOf":[{"type":"string","maxLength":400},{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"to":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":120},"payFrom":{"type":"string","minLength":1,"maxLength":120}},"required":["who","to"],"additionalProperties":false}`
+- `travel.hold` payload: `{"type":"object","properties":{"on":{"type":"boolean"}},"required":["on"],"additionalProperties":false}`
+- `travel.turn` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+- `travel.pass` payload: `{"type":"object","properties":{"minutes":{"type":"number","minimum":0}},"required":["minutes"],"additionalProperties":false}`
+- `travel.leave` payload: `{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false}`
+- `travel.lost` payload: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+- `travel.line` payload: `{"type":"object","properties":{"line":{"type":"string","maxLength":120},"a":{"type":"string","minLength":1,"maxLength":120},"b":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","enum":["walk","bike","bus","rideshare","ferry"]},"minutes":{"type":"integer","minimum":1,"maximum":2880},"cents":{"type":"integer","minimum":0,"maximum":100000000},"name":{"type":"string","minLength":1,"maxLength":80},"remove":{"type":"boolean","const":true}},"additionalProperties":false}`
+- `travel.closure` payload: `{"type":"object","properties":{"line":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","maxLength":40},"until":{"type":"string","maxLength":40},"why":{"type":"string","maxLength":200},"open":{"type":"boolean","const":true}},"required":["line"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `travel.mapped` | The world's map is as given. |
+| `travel.went` | A trip was made. |
+| `travel.under_way` | The trip under way is as given. |
+| `travel.arrived` | The trip under way is over: they are there. |
+| `travel.left` | Someone left the trip under way. |
+| `travel.place_lost` | A place is gone from the trip under way and from the lines. |
+| `travel.line_set` | A line is as given. |
+| `travel.line_removed` | A line is gone. |
+
+- `travel.mapped` data: `{"type":"object","properties":{"coords":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"road":{"type":"number"},"local":{"type":"number"},"fares":{"type":"object","properties":{"bus":{"type":"number"},"ferry":{"type":"number"},"rideshareBase":{"type":"number"},"ridesharePerMile":{"type":"number"}},"additionalProperties":false}},"required":["coords"],"additionalProperties":false}`
+- `travel.went` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":"array","items":{"type":"string"}},"from":{"type":["string","null"]},"to":{"type":"string"},"by":{"type":"string"},"miles":{"type":"number"},"minutes":{"type":["number","null"]}},"required":["at","who","from","to","by","miles","minutes"],"additionalProperties":false}`
+- `travel.under_way` data: `{"type":"object","properties":{"who":{"minItems":1,"type":"array","items":{"type":"string"}},"from":{"type":["string","null"]},"to":{"type":"string"},"by":{"type":"string"},"miles":{"type":"number"},"minutes":{"type":"integer","minimum":1,"maximum":9007199254740991},"gone":{"type":"number","minimum":0},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"held":{"type":"boolean","const":true},"back":{"type":"boolean","const":true}},"required":["who","from","to","by","miles","minutes","gone","since","cents"],"additionalProperties":false}`
+- `travel.arrived` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":"array","items":{"type":"string"}},"from":{"type":["string","null"]},"to":{"type":"string"},"by":{"type":"string"},"miles":{"type":"number"},"minutes":{"type":["number","null"]}},"required":["at","who","from","to","by","miles","minutes"],"additionalProperties":false}`
+- `travel.left` data: `{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false}`
+- `travel.place_lost` data: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+- `travel.line_set` data: `{"type":"object","properties":{"id":{"type":"string","minLength":1},"name":{"type":"string"},"a":{"type":"string"},"b":{"type":"string"},"by":{"type":"string","enum":["walk","bike","bus","rideshare","ferry"]},"minutes":{"type":"integer","minimum":1,"maximum":2880},"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"shut":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"why":{"type":"string","maxLength":200}},"required":["from","why"],"additionalProperties":false}},"required":["id","name","a","b","by","minutes"],"additionalProperties":false}`
+- `travel.line_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Time brings travellers closer, and there.
+- Hook on `place.entered`: Whoever goes somewhere else on the way is no longer travelling.
+- Hook on `place.left`: Whoever leaves the story is no longer travelling.
+- Hook on `actor.removed`: Whoever leaves the story is no longer travelling.
+- Hook on `place.removed`: A place that is gone is no destination.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the map → ok
+- the map comes from the world → forbidden
+- Sam walks to the hill → ok
+- nowhere to go → not_found
+- Sam sets out on foot → ok
+- four minutes, then the other eight → ok
+- standing still for a while → ok
+- turning back → ok
+- nobody to turn back → not_found
+- one trip at a time → refused
+- nobody to hold → not_found
+- a ferry line → ok
+- a line needs its minutes → invalid
+- lines come from the world → forbidden
+- the ferry is closed → refused
+- no such line → not_found
+- only the clock moves travellers → forbidden
+- only the engine takes someone off a trip → forbidden
+- only the engine loses a place → forbidden
+
 ## voice 1.0.0
 
 How each person talks (a voice sheet), and how this story's narration reads. By the campaign or by hand.

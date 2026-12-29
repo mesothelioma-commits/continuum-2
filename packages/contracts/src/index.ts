@@ -289,6 +289,36 @@ export const JournalView = z.object({
     canPause: z.boolean(), canSet: z.boolean(), /** Whether the story has a memory to tell a note to. */ canTell: z.boolean(), people: z.array(Named), places: z.array(Named), days: z.object({ first: z.string(), last: z.string() }).nullable(),
 });
 export type JournalView = z.infer<typeof JournalView>;
+const XY = z.tuple([z.number(), z.number()]);
+export const PlaceKnown = z.object({
+    id: z.string(), name: z.string(), sort: z.string(), detail: z.string(), path: z.array(Named), here: z.enum(['at', 'around']).nullable(), move: z.object({ ok: z.boolean(), why: z.string().nullable() }).nullable(),
+    at: XY.nullable(), outline: z.array(XY).nullable(), hours: z.object({ open: z.boolean(), text: z.string() }).nullable(), people: z.array(Named),
+});
+export type PlaceKnown = z.infer<typeof PlaceKnown>;
+/** The trip under way: `left` minutes to go, there at `arrives` (null while they stand still). `because`: what stopped it at this minute. */
+export const TripKnown = z.object({
+    from: Named.nullable(), to: Named, by: z.string(), minutes: z.number(), gone: z.number(), left: z.number(), since: z.string(), arrives: z.string().nullable(), cents: z.number().int(), held: z.boolean(), back: z.boolean(), canTurn: z.boolean(), with: z.array(Named), because: z.string().nullable(),
+});
+export type TripKnown = z.infer<typeof TripKnown>;
+/** GET …/map: the places the character has found, in both senses a list and a drawing. `canGo`: trips can be made here (travel 1.1.0). */
+export const MapView = z.object({
+    head: z.lazy(() => Head), you: Named.nullable(), at: z.string().nullable(), places: z.array(PlaceKnown), streets: z.array(z.object({ name: z.string(), path: z.array(XY) })),
+    plans: z.array(z.object({ of: Named, levels: z.array(z.object({ id: z.string(), name: z.string() })), rooms: z.array(z.object({ id: z.string(), name: z.string(), level: z.string(), outline: z.array(XY) })) })),
+    trip: TripKnown.nullable(), canGo: z.boolean(), company: z.array(Named),
+});
+export type MapView = z.infer<typeof MapView>;
+export const RouteKnown = z.object({
+    by: z.string(), name: z.string(), kind: z.enum(['walk', 'bike', 'bus', 'rideshare', 'ferry', 'vehicle']), miles: z.number(), minutes: z.number().int(), cents: z.number().int(), arrives: z.string(), ok: z.boolean(), why: z.string().nullable(),
+    /** What it would mean, as far as is known now: asked about before leaving. */ notes: z.array(z.string()),
+});
+export type RouteKnown = z.infer<typeof RouteKnown>;
+/** GET …/map/routes?to=…&with=…: the ways there, the fastest that can be taken first. `unmapped`: the world's map does not say how far it is. */
+export const RoutesView = z.object({ head: z.lazy(() => Head), to: Named, at: z.string().nullable(), move: PlaceKnown.shape.move, routes: z.array(RouteKnown), staying: z.array(Named), unmapped: z.boolean() });
+export type RoutesView = z.infer<typeof RoutesView>;
+const Others = z.array(z.string().max(100)).max(19);
+export const RoutesQuery = z.object({ to: z.string().min(1).max(100), with: z.preprocess(v => (typeof v === 'string' ? v.split(',').filter(Boolean) : v ?? []), Others) });
+/** Minutes to go on for; null: all the way, or until something needs an answer. */
+const For = z.number().int().min(1).max(2880).nullable().default(null);
 export const WorldCommand = z.discriminatedUnion('op', [
     z.object({ ...change, op: z.literal('transfer'), item: z.string(), to: z.string().nullable() }),
     /** What the player's character does with a thing they can reach (U04): checked as `GET …/things/{id}` shows it. */
@@ -314,6 +344,11 @@ export const WorldCommand = z.discriminatedUnion('op', [
     z.object({ ...change, op: z.literal('goal'), goal: z.string().max(100).nullable().default(null), title: z.string().trim().min(1).max(160).nullable().default(null), motive: z.string().trim().max(200).nullable().default(null), deadline: z.union([StoryAt, z.literal('')]).nullable().default(null), state: z.enum(['open', 'paused', 'done', 'dropped']).nullable().default(null), why: z.string().trim().max(200).default('') }),
     z.object({ ...change, op: z.literal('thread'), thread: z.string().max(100), state: z.enum(['open', 'done', 'dropped']) }),
     z.object({ ...change, op: z.literal('tell'), note: Id, /** Null: the narrator forgets it. */ how: z.enum(['when', 'always']).nullable() }),
+    /** Where they go (GET …/map): to a place next to where they are; on a trip, on the terms that were shown (`minutes`, `cents`); on, or back, from where a trip stands. */
+    z.object({ ...change, op: z.literal('move'), to: z.string().max(100) }),
+    z.object({ ...change, op: z.literal('setOut'), to: z.string().max(100), by: z.string().max(100), with: Others.default([]), minutes: z.number().int().min(1), cents: z.number().int().min(0), for: For }),
+    z.object({ ...change, op: z.literal('travelOn'), for: For }),
+    ...(['turnBack', 'standStill'] as const).map(op => z.object({ ...change, op: z.literal(op) })),
     z.object({ ...change, op: z.literal('sponsor'), page: z.string().max(100), deal: z.string().max(100), say: z.enum(['accept', 'decline', 'counter']), cents: Cents.min(1).max(10_000_000).nullable().default(null) }),
 ]);
 export type WorldCommand = z.infer<typeof WorldCommand>;

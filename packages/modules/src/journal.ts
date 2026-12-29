@@ -5,6 +5,7 @@
 // thread or a plan is here only when a reply said it in so many words; other people's goals never are.
 import { bodyOwner, zoneOf } from './sight.ts';
 import { LEARNED, since, type Hand, type HeldThing, type Moment, type Source } from './known.ts';
+import { ON_THE_WAY } from './travel.ts';
 import type { Named } from './pov.ts';
 import type { TiesKnown } from './ties.ts';
 import type { BankKnown, PagesKnown } from './pages.ts';
@@ -53,7 +54,7 @@ export function journalOf(h: Hand, x: { ties: TiesKnown; pages: PagesKnown | nul
 
 /** What they lived through and what they have in mind now, oldest first. What they learned of a body is `private`. */
 export function livedOf(h: Hand): Lived[] {
-    const { e, trail } = h, { r, you } = e, name = (m: 'actor' | 'item' | 'place', id: string | null): Named | null => { const n = id && r.has(m) ? r.select<Named | null>(m, 'get', id)?.name : null; return n ? { id: id!, name: n } : null; };
+    const { e, trail } = h, { r, you } = e, name = (m: 'actor' | 'item' | 'place', id: string | null): Named | null => { const x = id && r.has(m) ? r.select<(Named & { sort?: string }) | null>(m, 'get', id) : null, n = m === 'place' && x?.sort === ON_THE_WAY ? null : x?.name; return n ? { id: id!, name: n } : null; };
     const fact = (id: string) => (r.has('knowledge') ? r.select<{ name: string; about?: string; tags: string[]; zone?: 'chest' } | null>('knowledge', 'fact', id) : null);
     // Such a detail holds only for a while: an entry that came and went would say how someone's body is right now.
     const passing = (id: string) => { const f = fact(id), owner = f && bodyOwner(r, f); return !!owner && owner !== you && /\b(erect|flaccid)/i.test(f.name); };

@@ -13,6 +13,7 @@ import type { Bundle, Reader } from '@cn2/core';
 import { layerOf } from './clothing.ts';
 import { STORY_START } from './clock200.ts';
 import { canSee, lightAt, type Ask } from './space.ts';
+import { ON_THE_WAY, wayText } from './travel.ts';
 import { diffMinutes } from './when.ts';
 
 export type WorldEntity = { id: string; kind: 'actor' | 'item'; name: string; holder: string | null; place: string | null };
@@ -39,7 +40,7 @@ export type SceneView = {
 
 export type Holder = { kind: string; id: string } | null;
 export type Item = { id: string; name: string; sort: string; condition: string; detail?: string; qty?: number; unit?: string; capacity?: number; open?: boolean; owner: string | null; holder: Holder; inHand?: 1 | 2; pocketed?: true; lent?: { to: string; by: string; since: number | null; until?: number }; tentative?: { from: { kind: 'carried' | 'worn' | 'in' | 'on' | 'place'; id: string } | null } };
-type Place = { id: string; name: string; kind?: string; detail: string; hidden?: true };
+type Place = { id: string; name: string; kind?: string; sort?: string; detail: string; hidden?: true };
 type Door = { id: string; a: string; b: string; name: string; kind: string; state: string };
 export type Details = { mood?: string; moodAt?: string; description?: string; posture?: string; postureAt?: string; activity?: string; activityAt?: string; appearance?: string; appearanceAt?: string };
 /** How far out a kind of garment is worn. A thing without a layer (a ring, a bag) lies on top. */
@@ -54,7 +55,8 @@ export function eyesOf(r: Ask & Reader, bundle: Bundle, you: string) {
     const placeOf = (id: string) => r.select<string | null>('place', 'placeOf', id);
     const up = (id: string) => r.select<string[]>('place', 'up', id);
     const at = placeOf(you), here = new Set(at ? up(at) : []);
-    const found = (id: string) => here.has(id) || up(id).every(p => here.has(p) || !get(p)?.hidden);
+    /** Where travellers are is a place only while one is in it. */
+    const found = (id: string) => here.has(id) || (get(id)?.sort !== ON_THE_WAY && up(id).every(p => here.has(p) || !get(p)?.hidden));
     const same = (id: string | null) => !!at && !!id && r.select<string>('place', 'relation', at, id) === 'same';
     const seen = (id: string) => canSee(r, you, id).answer === 'yes';
 
@@ -114,7 +116,7 @@ export function characterView(r: Ask & Reader, bundle: Bundle, you: string, eyes
         world,
         scene: {
             at: begun ? now : null, you: { id: self.id, name: self.name }, light,
-            place: p && { id: p.id, name: p.name, detail: p.detail, within: up(p.id).slice(1).filter(found).map(x => get(x)!.name) },
+            place: p && { id: p.id, name: wayText(r, p) ?? p.name, detail: p.detail, within: up(p.id).slice(1).filter(found).map(x => get(x)!.name) },
             weather: weather?.text && fresh(weather.at ?? undefined, 240) ? weather.text : null,
             exits: rooms.length ? r.select<Door[]>('place', 'doors').filter(d => rooms.includes(d.a) !== rooms.includes(d.b)).map(d => {
                 const to = rooms.includes(d.a) ? d.b : d.a, known = found(to);

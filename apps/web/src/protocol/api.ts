@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -57,6 +57,9 @@ export const readTies = (storyId: string) => call('GET', `/stories/${storyId}/re
 /** The journal, a stretch of its entries, and this account's own notes (the id is made here, so that asking again saves once). */
 export const readJournal = (storyId: string) => call('GET', `/stories/${storyId}/journal`, JournalView);
 export const readLived = (storyId: string, q: Partial<LivedQuery>) => call('GET', `/stories/${storyId}/journal/entries?${new URLSearchParams(Object.entries(q).flatMap(([k, v]) => (v === undefined || v === '' ? [] : [[k, String(v)]])))}`, LivedPage);
+/** The places the character has found, and the ways to one of them with whoever comes along. */
+export const readMap = (storyId: string) => call('GET', `/stories/${storyId}/map`, MapView);
+export const readRoutes = (storyId: string, to: string, others: readonly string[]) => call('GET', `/stories/${storyId}/map/routes?${new URLSearchParams({ to, with: others.join(',') })}`, RoutesView);
 export const saveNote = (storyId: string, id: string, note: SaveNote) => call('PUT', `/stories/${storyId}/notes/${id}`, Note, note);
 export const deleteNote = (storyId: string, id: string) => call('DELETE', `/stories/${storyId}/notes/${id}`, null);
 /** A line's texts on this branch, oldest first. */
