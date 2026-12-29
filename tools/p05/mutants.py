@@ -131,6 +131,11 @@ MUTANTS = [
     ('p09d a page from before a skip can still send', CHANGE, " && !(e.body.type === 'module' && e.body.work === SKIP)", ""),
     ('p09d a skip passes the world\'s news by', SKIP, "nextArrival(p, branchId, events, now)]", "null]"),
     ('p09d a skip goes on after it was stopped', SKIP, "            beat();\n", ""),
+    # P10: recovery, privacy, revision binding and account lifecycle.
+    ('p10a a refusal overwrites a newer draft', 'apps/web/src/protocol/story.ts', "if (!state.draft.trim()) {\n            const kept = keepDraft(rec.text);", "if (true) {\n            const kept = keepDraft(rec.text);"),
+    ('p10b expose another person mood', 'packages/modules/src/known.ts', "if (self) {\n        const field =", "if (self || seen) {\n        const field ="),
+    ('p10c accept a correction against an old head', 'packages/application/src/corrections.ts', "if (!fresh) return { kind: 'stale'", "if (false) return { kind: 'stale'"),
+    ('p10d sweep closed accounts', 'packages/application/src/home.ts', "if (!k || !a || a.disabled) continue;", "if (!k || !a) continue;"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

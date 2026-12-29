@@ -10,7 +10,7 @@ Decisions are named by their IDs in `ux/design/Index.csv` (UX…), journeys by t
 
 Substeps of the existing tickets. A slice with a gap (U…) starts with the gap, and its screen waits for it.
 
-P10.1-1 to P10.1-5 ([evidence](../evidence/P10/P10.1.md)), P10.2-1 to P10.2-6 ([evidence](../evidence/P10/P10.2.md)), P10.3-1 ([evidence](../evidence/P10/P10.3.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built, along with P10.4-1: preferences and the look of the voices, accounts and administration, practice, shared worlds, Home and recovery. Open items are listed in the evidence.
+P10.1-1 to P10.1-5 ([evidence](../evidence/P10/P10.1.md)), P10.2-1 to P10.2-6 ([evidence](../evidence/P10/P10.2.md)), P10.3-1 ([evidence](../evidence/P10/P10.3.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built, along with P10.4-1: preferences and the look of the voices, accounts and administration, practice, shared worlds, Home and recovery. Open items are listed in the evidence. See the [P10.5 audit](../evidence/P10/P10.5.md) for the thirteen destinations, rollback and sustained play.
 
 | Slice | What | Needs | Journeys |
 | --- | --- | --- | --- |

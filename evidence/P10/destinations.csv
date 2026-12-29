@@ -1,0 +1,14 @@
+destination,ticket,suite,scope
+Home,P10.2,home.spec.ts,Resume and restore a new copy. Arrangement and expiry in shared.spec.ts.
+Story,P10.2,branches.spec.ts,Edit and choose replies. No Continue per ADR-0006.
+Character,P10.2,character.spec.ts,Visible expression and omission of private mood.
+Inventory,P10.2,character.spec.ts,Worn items and holders. See P10.2 for unsupported operations.
+Phone,P10.2,phone.spec.ts,Threads and calls. Pages and bank in pages.spec.ts.
+Map,P10.2,map.spec.ts,Known places and route choices.
+Journal,P10.2,journal.spec.ts,Search and source return.
+Relationships,P10.2,relations.spec.ts,Agreements and history after branching.
+World,P10.2,world.spec.ts,Public dates and skips. Shared world in shared.spec.ts.
+Assets,P13.3,,Picture library deferred per ADR-0006 C4.
+Campaign Studio,P12.2,,Cast and branching outcomes in P12 with packaging and sandbox in P12.3 and P12.4.
+World Studio,P12.1,,Setting validation without a campaign.
+Administration,P10.4,admin.spec.ts,Role changes and denial on page and API.

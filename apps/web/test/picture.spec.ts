@@ -214,3 +214,107 @@ test('a broken page offers reload and safe start without losing the draft or rep
     await expect(box(page)).toHaveValue('Wait here.');
     expect((await k.view()).head).toBe(before.head);
 });
+
+// INT-14: both shells use the same scoped outbox and reconcile against the same turn receipt.
+test('INT-14: switch to classic during a pending turn and return without replay', async ({ page }) => {
+    const k = await kitchen(page, 'Across the bridge'), url = page.url(), before = await k.view();
+    const sent: string[] = [];
+    page.on('request', r => {
+        if (r.method() === 'POST' && r.url().endsWith('/turns')) sent.push(r.postDataJSON().commandId);
+    });
+    await box(page).fill('I check the clock.');
+    await box(page).press('Enter');
+    await expect(page.getByTestId('pending')).toContainText('glances');
+    const pending = (await k.view()).attempt;
+    expect(pending).toBeTruthy();
+    const queued = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('cn2.10:sent:')).map(k => JSON.parse(localStorage.getItem(k)!).commandId));
+    expect(queued).toEqual([pending.commandId]);
+    await page.goto(url + '?shell=classic');
+    await expect(page.locator('details.modules')).toBeAttached();
+    await expect(page.getByTestId('strip-link')).toHaveCount(0);
+    await expect(page.getByTestId('pending')).toContainText('glances');
+    await expect(page.getByTestId('message')).toHaveCount(2, { timeout: 20_000 });
+    await expect(page.getByTestId('pending')).toHaveCount(0);
+    await box(page).fill('Still here.');
+    await page.goto(url + '?shell=new');
+    await expect(page.getByTestId('strip-link')).toHaveText('Connected');
+    await expect(box(page)).toHaveValue('Still here.');
+    const after = await k.view();
+    expect(after.branch.id).toBe(before.branch.id);
+    expect(after.attempt).toBeNull();
+    expect(after.messages).toHaveLength(2);
+    expect(sent).toEqual([pending.commandId]);
+    await expect(page.getByTestId('message').first()).toContainText('I check the clock.');
+    expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('cn2.10:sent:')))).toEqual([]);
+});
+
+// Run explicitly with CN2_HOUR=1. Sample the same page after GC, before and after releasing the scene.
+if (process.env['CN2_HOUR'] === '1') test('11-T14: an hour of reading, composing, folding and opening pictures', async ({ page }) => {
+    test.setTimeout(66 * 60_000);
+    const k = await kitchen(page, 'The long watch');
+    await put(page, k);
+    await page.reload();
+    const cdp = await page.context().newCDPSession(page);
+    const start = performance.now();
+    let laps = 0, turns = 0;
+    const elapsed = () => Math.floor((performance.now() - start) / 1000);
+    const sample = async (stage: string) => {
+        const frames = await box(page).evaluate(async e => {
+            const times = [];
+            for (let i = 0; i < 12; i++) {
+                const t = performance.now();
+                (e as HTMLTextAreaElement).focus();
+                document.execCommand('insertText', false, 'x');
+                await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+                times.push(performance.now() - t);
+            }
+            return times.sort((a, b) => a - b);
+        });
+        await box(page).fill('');
+        await cdp.send('HeapProfiler.collectGarbage');
+        const { usedSize } = await cdp.send('Runtime.getHeapUsage');
+        const { nodes, jsEventListeners } = await cdp.send('Memory.getDOMCounters');
+        console.log('SAMPLE ' + JSON.stringify({ stage, seconds: elapsed(), laps, turns, heap: usedSize, nodes, jsEventListeners, medianMs: frames[6], maxMs: frames[11] }));
+    };
+    const ready = () => expect(page.getByTestId('strip-link')).toHaveText('Connected');
+    await ready();
+    await sample('start');
+    let next = 0, checkpoint = 600;
+    while (elapsed() < 3600) {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.getByRole('button', { name: 'Story', exact: true }).first().click();
+        const line = 'I look out the window, ' + (laps + 1) + '.';
+        await box(page).pressSequentially(line, { delay: 40 });
+        await expect(box(page)).toHaveValue(line);
+        const sending = elapsed() >= next;
+        if (sending) {
+            await box(page).press('Enter');
+            await expect(page.getByTestId('pending')).toBeVisible();
+            await expect(page.getByTestId('pending')).toHaveCount(0, { timeout: 20_000 });
+            turns++;
+            next += 120;
+        }
+        await expect(page.getByTestId('message').last()).toContainText('glances');
+        await openScene(page);
+        await expect(art(page)).toBeVisible();
+        await page.setViewportSize({ width: 824, height: 618 });
+        await row(page, 'blue mug').click();
+        await expect(page.getByTestId('thing-where')).toBeVisible();
+        await page.getByRole('button', { name: 'Story', exact: true }).first().click();
+        await expect(box(page)).toHaveValue(sending ? '' : line);
+        await box(page).fill('');
+        laps++;
+        if (elapsed() >= checkpoint && checkpoint < 3600) {
+            await sample('minute-' + checkpoint / 60);
+            checkpoint += 600;
+        }
+        await page.waitForTimeout(8000);
+    }
+    await sample('end');
+    await box(page).fill('After the watch.');
+    await page.reload();
+    await ready();
+    await expect(box(page)).toHaveValue('After the watch.');
+    await expect(page.getByTestId('message').last()).toContainText('glances');
+    await sample('cleanup');
+});
