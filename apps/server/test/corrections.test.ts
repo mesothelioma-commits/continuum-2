@@ -42,6 +42,8 @@ test('INT-09, Early-T08: a preview that is out of date, too old or used once mor
     const old = apply(e, second.token); assert.ok(old.kind === 'refused' && /expired/.test(old.reason)); assert.equal(n(), had);
     const third = seen(correct(e, of)), c = id(), done = apply(e, third.token, c); assert.equal(done.kind, 'committed');
     assert.deepEqual(apply(e, third.token, c), { ...done, duplicate: true }, 'a lost answer asked for again'); assert.equal(apply(e, third.token).kind, 'refused'); assert.equal(n(), had + 1);
+    // Check the revision before interpreting the proposal against newer facts.
+    assert.equal(correct(e, of, head).kind, 'stale', 'even when the proposed change has since happened');
     const same = correct(e, of); assert.ok(same.kind === 'refused' && /already/.test(same.reason)); assert.equal(correct(e, { kind: 'thing', id: mug, set: { where: { how: 'carried', id: robin } } }).kind, 'preview');
 });
 

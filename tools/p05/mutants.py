@@ -134,7 +134,7 @@ MUTANTS = [
     # P10: recovery, privacy, revision binding and account lifecycle.
     ('p10a a refusal overwrites a newer draft', 'apps/web/src/protocol/story.ts', "if (!state.draft.trim()) {\n            const kept = keepDraft(rec.text);", "if (true) {\n            const kept = keepDraft(rec.text);"),
     ('p10b expose another person mood', 'packages/modules/src/known.ts', "if (self) {\n        const field =", "if (self || seen) {\n        const field ="),
-    ('p10c accept a correction against an old head', 'packages/application/src/corrections.ts', "if (!fresh) return { kind: 'stale'", "if (false) return { kind: 'stale'"),
+    ('p10c inspect changed facts before rejecting an old head', 'packages/application/src/corrections.ts', "if (!fresh) return { kind: 'stale'", "if (false) return { kind: 'stale'"),
     ('p10d sweep closed accounts', 'packages/application/src/home.ts', "if (!k || !a || a.disabled) continue;", "if (!k || !a) continue;"),
 ]
 
