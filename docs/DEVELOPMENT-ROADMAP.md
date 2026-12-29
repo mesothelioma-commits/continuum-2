@@ -14,8 +14,8 @@ S, M, L and XL describe relative engineering uncertainty. Split large tickets in
 
 Copied from [the ledger](../registers/backlog.json), which decides if the two differ. A ticked box is a verified ticket.
 
-- **Done:** P00 to P09, 10 of 19 phases and 50 of 95 tickets. All were verified offline except P00.2, verified live.
-- **Active:** P10. P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). None of these tickets is verified yet. P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) is in progress. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
+- **Done:** P00 to P09, 10 of 19 phases. Including P10.3 and P10.4, 52 of 95 tickets are verified. All were verified offline except P00.2, verified live.
+- **Active:** P10. P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). P10.1 and P10.2 remain blocked on native input, assistive technology and coverage evidence. P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) found gaps in the gallery and state checks. The gate remains open. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
 - **Planned:** P11 to P18.
 
 ## Milestone decisions
@@ -180,8 +180,8 @@ Read [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md), [PRODUCT-REQUIREMENTS](PRODUCT-REQ
 
 - [ ] **P10.1** Build design tokens, navigation, responsive story workspace and identity switch. **Pass when** mobile and keyboard journeys pass.
 - [ ] **P10.2** Build chat (edit, alternatives, branch), character card, persona, preset, prompt inspection, character, inventory, phone, relationships, journal, map and world screens. **Pass when** every action resolves through API receipts, with undo and accessible pending states.
-- [ ] **P10.3** Add revision-aware preview, review, source tracing and safe recovery. **Pass when** a user can locate and correct a discrepancy without JSON.
-- [ ] **P10.4** Implement onboarding, preferences, owner controls, story files, backups and accessible setup. **Pass when** tutorial works without credentials and private controls stay restricted.
+- [x] **P10.3** Add revision-aware preview, review, source tracing and safe recovery. **Pass when** a user can locate and correct a discrepancy without JSON.
+- [x] **P10.4** Implement onboarding, preferences, owner controls, story files, backups and accessible setup. **Pass when** tutorial works without credentials and private controls stay restricted.
 - [ ] **P10.5** Run the phase gate and archive evidence. **Pass when** Complete all 13 navigation areas or link their tracked dependencies: the studios for P12, Assets for P13.
 
 **Rollback** — Keep previous UI build compatible with the API during rollback. While the new shell is being built, `?shell=classic` opens the first one on the same client and drafts.

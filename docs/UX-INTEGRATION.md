@@ -61,6 +61,10 @@ U01 is also a rule of this repository (CLAUDE.md, invariant 2). Before stories a
 
 These stay open until someone runs them; the simulated sizes do not stand in for them: a real folding phone and its keyboard (11-T03), NVDA, TalkBack and VoiceOver (11-T05), iOS Safari, five first-time players (Early-T01; also P16.4).
 
+## P10.5 audit
+
+[Ten tested destinations and three dependencies](../evidence/P10/destinations.csv) account for all thirteen. [The hour and rollback](../evidence/P10/P10.5.md) passed offline. [State evidence](../evidence/P10/states.csv) and the [gallery](../evidence/P10/gallery.md) remain partial. P10.3 and P10.4 have offline evidence for their parent criteria. The five-player study remains open.
+
 ## Recording
 
 Results go to `evidence/P10/`, never into `docs/ux/`. A prototype pass is not a pass here: every journey starts untested.
