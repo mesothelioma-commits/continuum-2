@@ -13,3 +13,9 @@ A world defines geography, calendar, institutions, reusable inhabitants, global 
 **Example vertical slice** — Harbor View, a missing delivery van and a borrowed depot key. One player can interview a courier or follow the van's last route. Another can inspect the depot if they have permission and a key. An NPC starts a scheduled shift. Recovering the vehicle publishes only its return. A private tip remains restricted. A failed search opens an alternate lead. The reward settles once. A second campaign in the same city sees the public event. No engine rules name this scenario.
 
 **Publishing** — Resolve all dependencies, conflicts and module options on a copy. Show what will be activated and what data must migrate. Commit the approved immutable plan atomically. Import on an empty installation, upgrade an older copy and intentionally fail a dependency. Refusal leaves the previous version playable. Retain historical module versions for replay. Public exports require a separate privacy and licensing review.
+
+## World Studio (P12.1)
+
+Open Library and choose World Studio. Give the world a name and at least one place. Define the starting year, days per week and month lengths. Routes have a direction and a positive travel time. Residents reference a home and can name an institution. Rules start private. The preview lists visible places and rules marked for sharing. It is an author preview only.
+
+The tab keeps one unsaved draft per account when session storage is available. Save a copy to keep conflicting edits separately. Reviewing an earlier edition loads it into the editor, and saving makes a new edition. Campaigns will pin an exact world ID and version in P12.2. Packaging and publication review remain separate.

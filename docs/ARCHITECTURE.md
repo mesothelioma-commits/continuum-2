@@ -52,3 +52,7 @@ Party routes use the authenticated context and the application party use cases. 
 ## Party resolution and publication
 
 The party application orchestrates synchronous decisions through round.ts and the same validated story change machinery as owner commands. Nested writes share the outer SQLite transaction. Story notifications are buffered until it succeeds. Model work runs outside the transaction between reservation and a fenced completion. The durable per-seat outbox serves a pull transcript with cursor recovery. The browser reads contracts only. No alternate is selected from the latest chat row.
+
+## World Studio
+
+The Library port keeps private world templates separate from story worlds and cards. The application validates a complete edition with the shared contract. A writer transaction compares the latest version, returns an identical edition on retry or appends the next version. All lookups include the authenticated account. The editor computes its preview locally. Saving publishes nothing to stories, other accounts or providers.

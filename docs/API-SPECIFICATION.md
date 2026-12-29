@@ -236,3 +236,7 @@ The party ID equals the story ID. Round actions use the round ID from the view. 
 ### GM actions
 
 Use seat, revoke, bind, rules, brief, pause, lock and reopen during setup and collection. Resolve takes one decision per acting seat. Write and generate take a target seat ID or null for the group. Interrupt discards the pending reservation. Choose names a previous complete version. Approve names the complete list of selected version IDs. Publish requires its approval ID. Cancel retains the committed resolution. Next creates a new round ID after publication or cancellation. Read the party after a receipt for the current revision, including asynchronous completion. The feed uses ?after=0 for the first page and the last returned cursor for subsequent pages.
+
+## World templates (P12.1)
+
+Authenticated GET /api/v2/templates lists the owner's latest template IDs, titles and versions. GET /api/v2/templates/{id} reads the latest edition, with optional ?version=1 to select a historical edition. A missing edition returns 404. PUT to the same path accepts SaveWorld with base 0 on creation or the current version on edit, and a WorldTemplate body. Equal content returns the current edition. A different stale revision returns 409 and malformed input returns 400. IDs are local to the account. These endpoints never create a story.

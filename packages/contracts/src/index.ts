@@ -793,3 +793,5 @@ export const PartyView = PartySummary.extend({
 export type PartyView = z.infer<typeof PartyView>;
 export const PartyReceipt = z.strictObject({ revision: Counter, roundId: Id, duplicate: z.boolean() });
 export type PartyReceipt = z.infer<typeof PartyReceipt>;
+
+export * from './studio.ts';

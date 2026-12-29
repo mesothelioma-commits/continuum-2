@@ -126,3 +126,7 @@ export const readAi = (storyId: string) => call('GET', `/stories/${storyId}/ai`,
 export const saveAi = (storyId: string, x: z.infer<typeof AiSettingsBody>) => call('PUT', `/stories/${storyId}/ai`, null, x);
 export const usePreset = (storyId: string, preset: { id: string; version: number } | null) => call('PUT', `/stories/${storyId}/ai/preset`, null, { preset });
 export const readGiven = (storyId: string, line: string | null) => call<GivenView>('GET', `/stories/${storyId}/given${line ? `?line=${line}` : ''}`, null);
+
+export const templates = () => call<import('@cn2/contracts').WorldIndex>('GET', '/templates', null);
+export const template = (id: string, version?: number) => call<import('@cn2/contracts').WorldEdition>('GET', `/templates/${id}${version ? '?version=' + version : ''}`, null);
+export const saveTemplate = (id: string, base: number, body: import('@cn2/contracts').WorldTemplate) => call<import('@cn2/contracts').WorldEdition>('PUT', `/templates/${id}`, null, { base, body });

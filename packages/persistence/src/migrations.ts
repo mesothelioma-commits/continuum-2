@@ -295,4 +295,12 @@ CREATE TRIGGER party_resolutions_fixed BEFORE UPDATE ON party_resolutions BEGIN 
 CREATE TRIGGER party_versions_fixed BEFORE UPDATE ON party_versions BEGIN SELECT RAISE(ABORT, 'a version is immutable'); END;
 CREATE TRIGGER party_delivery_fixed BEFORE UPDATE ON party_delivery BEGIN SELECT RAISE(ABORT, 'a delivery is immutable'); END;
 ` },
+    {
+        id: 18, name: 'private world template editions', sql: `
+CREATE TABLE world_templates (
+  account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, id TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK(version > 0), body TEXT NOT NULL CHECK(json_valid(body)),
+  PRIMARY KEY(account_id, id, version)) STRICT;
+CREATE TRIGGER world_templates_fixed BEFORE UPDATE ON world_templates BEGIN SELECT RAISE(ABORT, 'a world edition is immutable'); END;
+` },
 ];

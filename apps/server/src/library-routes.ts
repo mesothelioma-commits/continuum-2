@@ -2,7 +2,7 @@
 // decided in the use cases; what belongs to another account is not there.
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { ChangeItem, Id, PreviewCard, SaveItem, UseCard } from '@cn2/contracts';
-import { changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
+import { listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{ publish: Publish; answer: (reply: FastifyReply, r: ChangeResult) => FastifyReply; refuse: (reply: FastifyReply, reason: string, problems?: WireProblem[]) => FastifyReply }>;
@@ -17,6 +17,26 @@ export function libraryRoutes(app: FastifyInstance, k: Kit): void {
             default: return fail(reply, 'not-found', NONE);
         }
     };
+    app.get('/api/v2/templates', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        return ctx ? listTemplates(ctx, p) : reply;
+    });
+    app.get<P & { Querystring: { version?: string } }>('/api/v2/templates/:id', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const v = req.query.version;
+        if (!Id.safeParse(req.params.id).success || (v !== undefined && !/^[1-9][0-9]{0,8}$/.test(v))) return fail(reply, 'malformed', ODD);
+        return readTemplate(ctx, p, req.params.id, v === undefined ? undefined : Number(v)) ?? fail(reply, 'not-found', NONE);
+    });
+    app.put<P>('/api/v2/templates/:id', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!Id.safeParse(req.params.id).success) return fail(reply, 'malformed', ODD);
+        const result = saveTemplate(ctx, p, req.params.id, req.body);
+        if (result === 'changed') return fail(reply, 'conflict', 'A newer version exists. Open it or save your work as a copy.');
+        if (result === 'invalid') return fail(reply, 'malformed', 'Check the places, calendar, routes, people and rules.');
+        return result;
+    });
     app.get('/api/v2/library', async (req, reply) => { const ctx = contextFor(req, reply); return ctx ? readLibrary(ctx, p) : reply; });
     app.get<P>('/api/v2/library/:id/versions', async (req, reply) => {
         const ctx = contextFor(req, reply);

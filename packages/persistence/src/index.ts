@@ -619,6 +619,17 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         }),
     };
     const library: Library = {
+        atomic: tx,
+        templates: owner => all(`SELECT id, version, json_extract(body, '$.title') AS title FROM world_templates
+            WHERE account_id = ? AND (id, version) IN (SELECT id, MAX(version) FROM world_templates WHERE account_id = ? GROUP BY id)
+            ORDER BY title COLLATE NOCASE, id`, owner, owner).map(r => ({ id: String(r['id']), version: Number(r['version']), title: String(r['title']) })),
+        template: (owner, id, version) => {
+            const r = version === undefined
+                ? one('SELECT version, body FROM world_templates WHERE account_id = ? AND id = ? ORDER BY version DESC LIMIT 1', owner, id)
+                : one('SELECT version, body FROM world_templates WHERE account_id = ? AND id = ? AND version = ?', owner, id, version);
+            return r ? { id, version: Number(r['version']), body: JSON.parse(String(r['body'])) } : null;
+        },
+        appendTemplate: (owner, x) => { run('INSERT INTO world_templates VALUES (?, ?, ?, ?)', owner, x.id, x.version, JSON.stringify(x.body)); },
         list: account => all(`${ITEM} WHERE l.account_id = ? ORDER BY l.kind, l.rowid`, account).map(itemOf),
         get: id => { const r = one(`${ITEM} WHERE l.id = ?`, id); return r ? itemOf(r) : null; },
         versions: id => all('SELECT * FROM library_versions WHERE item_id = ? ORDER BY version DESC', id).map(r => ({ version: Number(r['version']), body: JSON.parse(String(r['body'])) as LibraryRecord['body'], createdAt: String(r['created_at']) })),

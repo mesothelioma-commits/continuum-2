@@ -1088,7 +1088,7 @@
           "id": "P12.1",
           "action": "Build World Studio for places, routes, calendars, population and shared rules",
           "accept": "world template validates without a campaign",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

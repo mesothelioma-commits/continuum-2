@@ -94,6 +94,7 @@ export function Library({ account, item, go, onEnded }: { account: string; /** T
     return (
         <main className="page home library">
             <h1 ref={top} tabIndex={-1}>Library</h1>
+            <p><a className="copy" href="/library/worlds" onClick={e => { e.preventDefault(); go('/library/worlds'); }}>World Studio</a> · Design a setting before you start a campaign.</p>
             <p className="muted">Yours alone. A story takes a copy of what you choose from here; changing it here later changes no story.</p>
             {error && <p className="alert" role="alert">{error} <button type="button" onClick={() => void load()}>Load again</button></p>}
             <p role="status" className={said ? '' : 'sr-only'}>{all === null && !error ? 'Loading…' : said}</p>

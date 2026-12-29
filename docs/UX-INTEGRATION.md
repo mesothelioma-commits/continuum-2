@@ -76,3 +76,7 @@ The account bar opens /parties. A GM starts from an owned story. Party pages use
 ## P11.2 to P11.4 | Round controls and transcript
 
 The Parties page has round rules, optional invitation by ID, standing actions and a shared briefing. The GM resolves against a frozen roster and reviews the shared and individual versions. A separate publication action follows approval. Players receive approved replies in their own transcript. A five-second refresh and Check again reconcile changes. Full history is paged by the recipient cursor. The owner can start the next round after publishing or cancelling. The old P10 gallery reflects the earlier build.
+
+## World Studio
+
+Library links to /library/worlds. The [P12.1 journey](../evidence/P12/P12.1.md) exercises a standalone setting, draft recovery and version review. Campaign Studio remains under P12.2.

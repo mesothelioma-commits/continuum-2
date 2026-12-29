@@ -46,7 +46,7 @@ An independent audit of commit ce9ebc9 reported 16 findings and two open gamepla
 | P09 | Simulate a living world | P06 P07 P08 | Simulation | XL | Done |
 | P10 | Deliver the flagship app | P04 P08 | Web | XL | Active |
 | P11 | Support multiplayer | P09 P10 | Platform | XL | Active |
-| P12 | Ship creation tools | P05 P09 P10 | Authoring | L | Planned |
+| P12 | Ship creation tools | P05 P09 P10 | Authoring | L | Active |
 | P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L | Planned |
 | P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL | Planned |
 | P15 | Prove functional parity | P14 | QA | XL | Planned |
@@ -203,6 +203,8 @@ Read [MULTIPLAYER-SPECIFICATION](MULTIPLAYER-SPECIFICATION.md), [SECURITY-AND-PR
 ## P12 · Ship creation tools
 
 Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GUIDE](MODULE-DEVELOPMENT-GUIDE.md), [UI-DESIGN-SYSTEM](UI-DESIGN-SYSTEM.md).
+
+[World Studio](../evidence/P12/P12.1.md) is available locally in Library. P10 remains a prerequisite for the phase gate.
 
 - [ ] **P12.1** Build World Studio for places, routes, calendars, population and shared rules. **Pass when** world template validates without a campaign.
 - [ ] **P12.2** Build Campaign Studio for cast, roles, objectives, secrets and consequences. **Pass when** two paths reach distinct outcomes.

@@ -10,5 +10,5 @@ Relationships,P10.2,relations.spec.ts,Agreements and history after branching.
 World,P10.2,world.spec.ts,Public dates and skips. Shared world in shared.spec.ts.
 Assets,P13.3,,Picture library deferred per ADR-0006 C4.
 Campaign Studio,P12.2,,Cast and branching outcomes in P12 with packaging and sandbox in P12.3 and P12.4.
-World Studio,P12.1,,Setting validation without a campaign.
+World Studio,P12.1,studio.spec.ts,Setting validation without a campaign.
 Administration,P10.4,admin.spec.ts,Role changes and denial on page and API.

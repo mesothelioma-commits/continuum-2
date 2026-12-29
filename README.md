@@ -87,3 +87,7 @@ When a newer build first opens an existing database it saves a checked copy in `
 Continuum 2.0 is released under the [MIT licence](LICENSE) (DT-003). Campaigns sold separately carry their own terms.
 
 The historical scenarios support regression testing. Track current audit remediation separately. SHA256SUMS describes the original distribution only. Keep a pristine copy to check transport integrity after download.
+
+### World Studio
+
+Open **Library** and choose **World Studio** to build a setting without a campaign. [World Studio instructions](docs/CAMPAIGN-SPECIFICATION.md) cover calendars, travel, residents, rule visibility and version recovery. Saving keeps the template private.

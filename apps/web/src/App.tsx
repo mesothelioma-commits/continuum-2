@@ -7,6 +7,7 @@ import { createStoryClient } from './protocol/story.ts';
 import { Workspace } from './shell/Workspace.tsx';
 import { Parties } from './Parties.tsx';
 import { Home, stayOnHome } from './Home.tsx';
+import { WorldStudio } from './WorldStudio.tsx';
 import { Library } from './Library.tsx';
 import { Account as AccountPage } from './Account.tsx';
 import { Admin } from './Admin.tsx';
@@ -98,6 +99,7 @@ export function App() {
     const page = (inside: ReactNode, look = true) => <>{look && <Look key={account.accountId} account={account.accountId} />}<Bar me={account} onGo={to} onSignOut={leave} /><SafeBar />{inside}</>;
     const party = new RegExp(`^/parties(?:/${ID})?$`).exec(path);
     if (party) return page(<Parties key={account.accountId + path} id={party[1] ?? null} go={to} onEnded={ended} />);
+    if (path === '/library/worlds') return page(<WorldStudio key={account.accountId} account={account.accountId} onEnded={ended} />);
     if (inLibrary(path)) return page(<Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} />);
     if (path === '/account') return page(<AccountPage key={account.accountId} name={account.name} onEnded={ended} />);
     if (/^\/admin(\/|$)/.test(path)) return page(<Admin key={account.accountId} path={path} go={to} onEnded={ended} onDenied={denied} />);
