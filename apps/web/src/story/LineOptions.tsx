@@ -3,7 +3,7 @@
 // followed them can all be found again, and each choice says what happens to the lines after it.
 import { useEffect, useRef, useState } from 'react';
 import type { LineRevision, Message } from '@cn2/contracts';
-import type { StoryClient, StoryState } from '../protocol/story.ts';
+import { editBase, type StoryClient, type StoryState } from '../protocol/story.ts';
 import { saveNote, versionsOf } from '../protocol/api.ts';
 
 const SOURCE: Record<string, string> = { typed: 'As you wrote it', generated: 'As it was written', edited: 'Edited', restored: 'Brought back' };
@@ -17,10 +17,27 @@ export function LineOptions({ s, client, id, blocked, notice, close, note, given
 }
 
 function Options({ s, client, m, later, blocked, notice, close, note, given, write }: { s: StoryState; client: StoryClient; m: Message; later: number; blocked: boolean; notice: boolean; close: () => void; note: (id: string) => void; given: ((id: string) => void) | null; write: () => void }) {
-    const [text, setText] = useState(() => client.lineDraft(m.id) ?? m.text), [sure, setSure] = useState(false);
+    const storage = client.lineBox(m.id);
+    const [draft, setDraft] = useState(() => storage.read('draft')), [saving, setSaving] = useState(false);
+    const text = draft?.text ?? m.text, base = editBase(m);
+    const stale = !!draft && text !== m.text && (!draft.revision || draft.revision !== base);
+    const [sure, setSure] = useState(false);
     const mayWrite = s.story?.role !== 'viewer', changed = text.trim() !== '' && text !== m.text, stay = later ? `The ${lines(later)} after it ${later === 1 ? 'stays' : 'stay'} as ${later === 1 ? 'it is' : 'they are'} and may no longer fit.` : 'Nothing comes after it.';
-    const put = (t: string) => { setText(t); client.keepLine(m.id, t === m.text ? null : t); };
-    const saved = () => client.keepLine(m.id, null);
+    const put = (t: string, revision = stale ? draft?.revision : base) => {
+        const next = t === m.text ? null : { text: t, ...(revision ? { revision } : {}) };
+        setDraft(next); storage.write('draft', next);
+    };
+    const save = async (fresh = false) => {
+        if (stale || saving || blocked || !changed) return;
+        setSaving(true);
+        try {
+            if (!await client.edit(m, text, fresh)) return;
+            const kept = storage.read('draft');
+            if (kept?.text === text && kept.revision === draft?.revision) storage.write('draft', null);
+            setDraft(null);
+            if (fresh) close();
+        } finally { setSaving(false); }
+    };
     const own = s.messages.some(x => x.seq === m.seq && x.role === 'player');
     return (
         <div className="here">
@@ -28,12 +45,20 @@ function Options({ s, client, m, later, blocked, notice, close, note, given, wri
             {mayWrite && <>
                 <section aria-labelledby="edit-line" className="stack">
                     <h3 id="edit-line">{m.role === 'player' ? 'Your words' : 'The reply'}</h3>
-                    <textarea className="edit" aria-labelledby="edit-line" aria-describedby="edit-after" rows={6} value={text} onChange={e => put(e.target.value)} />
+                    {stale && <div role="alert" className="stack">
+                        <strong>Compare your edit with the current words before saving.</strong>
+                        <p className="prose">{m.text}</p>
+                        <div className="row">
+                            <button type="button" onClick={() => put(text, base)}>Keep my edit</button>
+                            <button type="button" onClick={() => put(m.text)}>Use current words</button>
+                        </div>
+                    </div>}
+                    <textarea readOnly={saving} className="edit" aria-labelledby="edit-line" aria-describedby="edit-after" rows={6} value={text} onChange={e => put(e.target.value)} />
                     <p id="edit-after" className="muted small">{stay} The old words can be brought back.</p>
                     <div className="row">
-                        <button type="button" className="primary" disabled={blocked || !changed} onClick={() => void client.edit(m, text).then(ok => { if (ok) saved(); })}>Save</button>
-                        {later > 0 && <button type="button" disabled={blocked || !changed} onClick={() => void client.edit(m, text, true).then(ok => { if (ok) { saved(); close(); } })}>Save on a new branch</button>}
-                        {text !== m.text && <button type="button" className="quiet" onClick={() => put(m.text)}>Leave it as it was</button>}
+                        <button type="button" className="primary" disabled={blocked || saving || stale || !changed} onClick={() => void save()}>Save</button>
+                        {later > 0 && <button type="button" disabled={blocked || saving || stale || !changed} onClick={() => void save(true)}>Save on a new branch</button>}
+                        {!stale && !saving && text !== m.text && <button type="button" className="quiet" onClick={() => put(m.text)}>Leave it as it was</button>}
                     </div>
                 </section>
                 <section aria-labelledby="go-on" className="stack">
@@ -45,7 +70,7 @@ function Options({ s, client, m, later, blocked, notice, close, note, given, wri
             </>}
             {s.story && <Mark key={m.id} story={s.story.id} line={m.id} note={() => note(m.id)} />}
             {given && m.role === 'reply' && <section aria-labelledby="was-given" className="stack"><h3 id="was-given">How it was written</h3><button type="button" data-thing={m.id} onClick={() => given(m.id)}>What it was given</button></section>}
-            {(m.revisions ?? 1) > 1 && s.story && <Versions story={s.story.id} m={m} blocked={blocked || !mayWrite} use={r => void client.restore(m.id, r)} />}
+            {(m.revisions ?? 1) > 1 && s.story && <Versions key={m.revision + String(mayWrite)} story={s.story.id} m={m} blocked={blocked || !mayWrite} use={r => void client.restore(m.id, r)} />}
             {mayWrite && <section aria-labelledby="take-out" className="stack">
                 <h3 id="take-out">Take it out</h3>
                 <p className="muted small">Only this line goes, with what it changed in the story. {stay} It can be undone until something else happens.</p>

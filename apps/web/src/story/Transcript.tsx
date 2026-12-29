@@ -10,7 +10,7 @@ import { Icon } from '../shell/icons.tsx';
 const Pieces = ({ parts }: { parts: readonly Piece[] }) => parts.map((p, i) => ('parts' in p ? <span key={i} className={p.kind}><Pieces parts={p.parts} /></span> : p.kind === 'plain' ? p.text : <span key={i} className={p.kind}>{p.text}</span>));
 const Passage = memo(({ text }: { text: string }) => <span className="prose"><Pieces parts={prose(text)} /></span>);
 /** `stop`: the one options button Tab comes to; the arrow keys go to the others. */
-const Line = memo(({ m, stop, options }: { m: Message; stop: boolean; options: (id: string) => void }) => <div className={`line ${m.role}`} data-line={m.id} tabIndex={-1} data-testid="message"><button type="button" className="icon options" tabIndex={stop ? 0 : -1} aria-label={m.role === 'player' ? 'Options for your words' : 'Options for the reply'} onClick={() => options(m.id)}><Icon name="options" /></button><span className="who">{m.role === 'player' ? 'You' : 'Narrator'}</span><Passage text={m.text} /></div>);
+const Line = memo(({ m, stop, options, source }: { m: Message; source: boolean; stop: boolean; options: (id: string) => void }) => <div className={`line ${m.role}`} data-line={m.id} aria-current={source ? 'location' : undefined} tabIndex={-1} data-testid="message"><button type="button" className="icon options" tabIndex={stop ? 0 : -1} aria-label={m.role === 'player' ? 'Options for your words' : 'Options for the reply'} onClick={() => options(m.id)}><Icon name="options" /></button><span className="who">{m.role === 'player' ? 'You' : 'Narrator'}</span><Passage text={m.text} /></div>);
 
 const UNDO = { change: ['Undo the last change', 'Do that change again'], edit: ['Undo the edit', 'Edit it again'], delete: ['Put the line back', 'Take the line out again'] } as const;
 /** Which of its turn's replies this is, and the ways to the ones beside it. */
@@ -132,7 +132,7 @@ export function Transcript({ s, client, options }: { s: StoryState; client: Stor
                     <h1 dir="auto">{s.story?.title ?? 'Story'}</h1>
                     {s.status === 'live' && !s.messages.length && !s.pending && !s.sent && !s.stopped && <p className="muted" dir="auto">Nothing has happened yet.{mayWrite && ' Write the first turn below.'}</p>}
                     {s.earlier > 0 && <p><button type="button" className="quiet" onClick={() => void client.page('before')}>Show earlier lines ({s.earlier.toLocaleString('en-US')} more)</button></p>}
-                    {s.messages.map(m => <Fragment key={m.id}><Line m={m} stop={m.id === stop} options={options} />{m !== newest && <Replies m={m} blocked={blocked || !mayWrite} go={go} />}</Fragment>)}
+                    {s.messages.map(m => <Fragment key={m.id}><Line m={m} source={s.source?.id === m.id && (s.source.status === 'found' || s.source.status === 'cached')} stop={m.id === stop} options={options} />{m !== newest && <Replies m={m} blocked={blocked || !mayWrite} go={go} />}</Fragment>)}
                     {!s.messages.length && s.undo && mayWrite && !s.pending && !s.sent && <div className="row end"><button type="button" className="quiet" disabled={blocked} onClick={() => void client.undo()}>{UNDO[s.undo.what][s.undo.redo ? 1 : 0]}</button></div>}
                     {newest && !s.pending && !s.sent && mayWrite && (
                         <div className="row end">

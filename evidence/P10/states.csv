@@ -21,7 +21,7 @@ App shell,Restricted,Clear prior identity,observed,another account in this brows
 App shell,Stale,Reload current view,open,No independent browser assertion recorded
 App shell,Recovering,Rebind authorized shell,observed,a session that ended
 Story message,Default,Saved · Details,observed,a turn streams as unsaved text
-Story message,Hover,Highlight enabled action,open,No independent browser assertion recorded
+Story message,Hover,Highlight enabled action,observed,11-T15 line comparison:
 Story message,Focus,Ring on actionable target,observed,the options are one stop for Tab
 Story message,Pressed,Acknowledge activation,observed,the options are one stop for Tab
 Story message,Selected,Current alternate,observed,"another reply, desk"
@@ -32,14 +32,14 @@ Story message,Empty,Write first action,observed,11-T15 refusal:
 Story message,Pending,Await receipt,observed,a reload mid-reply
 Story message,Saving,Keep edited revision,observed,"INT-06, Early-T07"
 Story message,Saved,Saved revision,observed,a turn streams as unsaved text
-Story message,Offline,Saved copy,open,No independent browser assertion recorded
+Story message,Offline,Saved copy,observed,11-T15 source offline:
 Story message,Unavailable,Reply unavailable,open,No independent browser assertion recorded
 Story message,Refused,Private · Hide content,open,No independent browser assertion recorded
-Story message,Conflict,Edited · Compare,open,No independent browser assertion recorded
+Story message,Conflict,Edited · Compare,observed,11-T15 line comparison:
 Story message,Partial,Incomplete · Resume,observed,"Early-T06, INT-07"
 Story message,Error,Reply failed · Retry narration,open,No independent browser assertion recorded
 Story message,Restricted,Remove hidden passage,observed,11-T15 permission:
-Story message,Stale,Compare revisions,open,No independent browser assertion recorded
+Story message,Stale,Compare revisions,observed,11-T15 line comparison:
 Story message,Recovering,Resume narration only,observed,INT-14: switch to classic
 Input box,Default,Draft · Send,observed,keyboard: Enter sends
 Input box,Hover,Highlight enabled action,open,No independent browser assertion recorded
@@ -105,25 +105,25 @@ Send status,Restricted,Purge private status,observed,11-T15 permission:
 Send status,Stale,Query command ID,observed,11-T15 receipt:
 Send status,Recovering,Reconcile before retry,observed,INT-14: switch to classic
 Source drawer,Default,Turn 184 · Open,observed,"9.5B, 390x844"
-Source drawer,Hover,Highlight enabled action,open,No independent browser assertion recorded
-Source drawer,Focus,Ring on actionable target,open,No independent browser assertion recorded
+Source drawer,Hover,Highlight enabled action,observed,11-T15 source lookup:
+Source drawer,Focus,Ring on actionable target,observed,11-T15 source lookup:
 Source drawer,Pressed,Acknowledge activation,observed,"9.5B, 390x844"
-Source drawer,Selected,Current source,open,No independent browser assertion recorded
-Source drawer,Disabled,Missing link reason,open,No independent browser assertion recorded
-Source drawer,Read-only,Trace only,open,No independent browser assertion recorded
-Source drawer,Loading,Finding source…,open,No independent browser assertion recorded
-Source drawer,Empty,No source recorded,open,No independent browser assertion recorded
-Source drawer,Pending,Lookup in progress,open,No independent browser assertion recorded
+Source drawer,Selected,Current source,observed,11-T15 source lookup:
+Source drawer,Disabled,Missing link reason,observed,11-T15 source absent:
+Source drawer,Read-only,Trace only,observed,11-T15 source reader:
+Source drawer,Loading,Finding source…,observed,11-T15 source lookup:
+Source drawer,Empty,No source recorded,observed,11-T15 source absent:
+Source drawer,Pending,Lookup in progress,observed,11-T15 source lookup:
 Source drawer,Saving,—,inapplicable,No interaction defined in States.csv
 Source drawer,Saved,—,inapplicable,No interaction defined in States.csv
-Source drawer,Offline,Cached source only,open,No independent browser assertion recorded
-Source drawer,Unavailable,Source missing,open,No independent browser assertion recorded
-Source drawer,Refused,Restricted · Close,open,No independent browser assertion recorded
-Source drawer,Conflict,New revision · Compare,open,No independent browser assertion recorded
-Source drawer,Partial,Some sources missing,open,No independent browser assertion recorded
-Source drawer,Error,Lookup failed · Retry,open,No independent browser assertion recorded
-Source drawer,Restricted,Remove private sources,open,No independent browser assertion recorded
-Source drawer,Stale,Re-fetch permitted version,open,No independent browser assertion recorded
+Source drawer,Offline,Cached source only,observed,11-T15 source offline:
+Source drawer,Unavailable,Source missing,observed,11-T15 source missing:
+Source drawer,Refused,Restricted · Close,observed,11-T15 source missing:
+Source drawer,Conflict,New revision · Compare,observed,11-T15 source revised:
+Source drawer,Partial,Some sources missing,observed,11-T15 source missing:
+Source drawer,Error,Lookup failed · Retry,observed,11-T15 source lookup:
+Source drawer,Restricted,Remove private sources,observed,11-T15 source missing:
+Source drawer,Stale,Re-fetch permitted version,observed,11-T15 source revised:
 Source drawer,Recovering,Restore prior anchor,observed,"9.5B, 1440x900"
 Change review,Default,Calm → Uneasy,observed,INT-10: a wrong holder
 Change review,Hover,Highlight enabled action,observed,11-T15 correction:

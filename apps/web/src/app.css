@@ -225,3 +225,6 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 /* Looking after the server */
 .admin nav .copy { min-width: var(--target); padding-inline: var(--space-3); text-align: center; text-decoration: none; } .admin nav [aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent); }
 .admin .stories li > form, .admin details > .stack, .admin fieldset { width: 100%; margin-inline: 0; } .admin :is(.stack, .part) { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+
+.source-status { padding-inline: var(--space-3); max-height: 28dvh; overflow: auto; }
+.line[aria-current="location"]:not(:focus) { outline: 2px dashed var(--accent); outline-offset: 4px; }

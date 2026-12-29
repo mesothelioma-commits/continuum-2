@@ -20,7 +20,7 @@ Coverage is incomplete. Screenshots show selected examples. The following exampl
 | Send status | Follow an interrupted turn into the other shell. | picture INT-14 |
 | Character chip | Open a nearby person from the strip. | workspace |
 | Gameplay record | Follow worn clothing from Character to Inventory. | character |
-| Source drawer | Locate a line and return to its fact. | corrections and journal |
+| Source drawer | Locate a line, inspect versions and return to the fact. | source, corrections and journal |
 | Change review | Preview a correction, move the item elsewhere and try the old approval. | corrections |
 | Confirmation | Cancel a proposed change and compare the original. | corrections |
 | Party roster | Seats require multiplayer. | P11 |
@@ -65,3 +65,12 @@ The same story and draft are retained while changing dimensions. Chromium emulat
 ![Keyboard focus in forced colours at 390 by 844](gallery/forced.png)
 ![200 percent text at 824 by 618](gallery/large.png)
 ![RTL layout with Hebrew input](gallery/rtl.png)
+
+## Following sources and comparing words
+
+In source.spec.ts the scripted turn supplies real lines. The item response attaches a synthetic source. The disconnect is simulated. At 1280 × 720 the item stays open. At 390 × 844 the item closes to make room for the passage. The comparison uses a second write through the story API.
+
+![Lookup in progress with Cancel and keyboard focus](gallery/source-pending.png)
+![Offline source marked as a saved copy](gallery/source-offline.png)
+![Edited source and Compare versions on a narrow screen](gallery/source-revised.png)
+![Competing words, local draft and disabled Save](gallery/source-comparison.png)

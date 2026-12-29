@@ -480,3 +480,39 @@ test('11-T15: a full device cannot discard either draft on a failed merge', asyn
     restored.takeSpare();
     assert.equal(restored.get().draft, 'Before.\n\nAfter.');
 });
+
+test('a missing source preserves distant pages, the anchor and the draft, even offline', async () => {
+    const srv = longServer(500), c = await start(), id = lines[80]!.id;
+    c.setDraft('Do not send.');
+    await c.goTo(id);
+    assert.equal(c.get().source?.status, 'found');
+    const before = srv.now(c);
+    assert.ok(before.includes(80));
+    await c.goTo(randomUUID());
+    assert.equal(c.get().source?.status, 'missing');
+    assert.deepEqual(srv.now(c), before);
+    assert.equal(c.get().at?.id, id);
+    stream().readyState = Stream.CONNECTING; stream().onerror?.();
+    const count = srv.asks.length;
+    await c.goTo(lines[499]!.id);
+    assert.equal(c.get().source?.status, 'offline');
+    await c.goTo(id);
+    assert.equal(c.get().source?.status, 'cached');
+    assert.equal(c.get().draft, 'Do not send.');
+    assert.equal(srv.asks.length, count);
+});
+
+test('a superseded or dismissed source answer cannot interrupt the current visit', async () => {
+    const c = await start();
+    const first = Promise.withResolvers<Reply>(), last = Promise.withResolvers<Reply>();
+    onView = () => first.promise;
+    const a = c.goTo(randomUUID());
+    onView = () => last.promise;
+    const b = c.goTo(randomUUID());
+    first.resolve(error(404, 'not-found')); await a;
+    assert.equal(c.get().status, 'live');
+    assert.equal(c.get().source?.status, 'looking');
+    c.dismissSource(); last.resolve(view()); await b;
+    assert.equal(c.get().source, null);
+    assert.equal(c.get().at, null);
+});

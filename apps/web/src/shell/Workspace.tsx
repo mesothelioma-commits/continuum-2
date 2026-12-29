@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { capabilities, listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
 import { Composer } from '../story/Composer.tsx';
+import { SourceStatus } from '../present/Source.tsx';
 import { Transcript } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
 import { Thing, Things } from '../present/Things.tsx';
@@ -227,6 +228,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                         <SafeBar />
                         {returning && !panel && <div className="back-bar"><button type="button" onClick={goBack}><Icon name="before" />Back to Journal</button><button type="button" className="icon" aria-label="Stay in the story" onClick={() => { setReturning(null); box(); }}><Icon name="close" /></button></div>}
                         {practice && <Guide p={practice} home={onHome} show={g => { const id = g.thing && s.world.entities.find(e => e.name === g.thing)?.id; if (id) jump('inventory', id); else jump(g.panel === 'inventory' ? 'scene' : g.panel); }} />}
+                        <SourceStatus s={s} client={client} options={options} />
                         <Transcript s={s} client={client} options={options} />
                         <p className="status" role="status">{status}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />

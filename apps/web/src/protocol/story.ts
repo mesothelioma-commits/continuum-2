@@ -19,6 +19,9 @@ export type Scene = StoryView['scene'];
 export type Modules = StoryView['modules'];
 type WorldOp = WorldCommand extends infer W ? W extends unknown ? Omit<W, 'commandId' | 'expectedHead'> : never : never;
 
+// The initial streamed pair has occurrence IDs only. Its first full read must still match that draft.
+export const editBase = (m: Message) => (m.revisions ?? 1) === 1 ? m.id : m.revision;
+
 export type StoryState = {
     status: 'loading' | 'live' | 'offline' | 'missing' | 'signed-out';
     story: StoryRef | null;
@@ -42,7 +45,9 @@ export type StoryState = {
     messages: Message[];
     earlier: number;
     later: number;
-    /** Where to put the reader once: where they were on their last visit, or a line they asked for (`find`). */
+    /** A source request belongs to one branch. Only its identifier is kept, never a second copy of the prose. */
+    source: { id: string; status: 'looking' | 'found' | 'cached' | 'missing' | 'offline' | 'failed' | 'stale' } | null;
+    /** Where to put the reader once, on resume or when following a source. */
     at: (Place & { find?: true }) | null;
     pending: { attemptId: string; playerText: string; text: string } | null;
     draft: string;
@@ -67,7 +72,7 @@ type Outcome = { made: string } | { refused: string } | 'lost' | 'busy' | 'over'
 
 const EMPTY: StoryState = {
     status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
-    messages: [], earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, spare: null, notice: null, saved: false, texts: {},
+    messages: [], source: null, earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, spare: null, notice: null, saved: false, texts: {},
 };
 /** Every change answers with where the story is now; another reply only says that it is being written. */
 const Made = z.object({ head: z.string().optional() });
@@ -95,11 +100,32 @@ export function createStoryClient(storyId: string, accountId: string) {
     /** The reader is at the end of the story, so the page keeps its end; else it keeps what is in front of them. */
     let atEnd = true;
     const subs = new Set<(s: StoryState) => void>();
-    const set = (patch: Partial<StoryState>) => { if (closed) return; state = { ...state, ...patch }; for (const f of subs) f(state); };
+    const set = (patch: Partial<StoryState>) => {
+        if (closed) return;
+        const next = { ...state, ...patch };
+        if (next.branch !== state.branch || next.story?.role !== state.story?.role) next.source = null;
+        else if (next.source && (next.head !== state.head || (next.source.status === 'found' && next.status === 'offline'))) {
+            next.source = { id: next.source.id, status: next.head !== state.head ? 'stale' : 'cached' };
+        }
+        if (next.source && ['found', 'cached'].includes(next.source.status) && !next.messages.some(m => m.id === next.source?.id)) next.source = null;
+        state = next;
+        for (const f of subs) f(state);
+    };
     const add = (ms: Message[]) => [...state.messages.filter(m => !ms.some(x => x.id === m.id)), ...ms].sort((a, b) => a.seq - b.seq);
     const later = () => { clearTimeout(retry); if (!closed) retry = setTimeout(() => void load(), RETRY_MS); };
     const hangUp = () => { es?.close(); es = null; };
     const signedOut = () => { hangUp(); set({ status: 'signed-out' }); };
+
+    // Only the story view can say that access to the whole story has ended.
+    function deniedView(e: unknown) {
+        if (!(e instanceof ApiError)) return false;
+        if (e.status === 401) { signedOut(); return true; }
+        if (e.status !== 403 && e.status !== 404) return false;
+        loads++; reads++;
+        clearTimeout(retry); hangUp(); box = null; sent = null;
+        set({ ...EMPTY, status: 'missing' });
+        return true;
+    }
 
     const keepDraft = (text: string, start?: number, end?: number) =>
         box?.write('draft', text ? { text, ...(start === undefined ? {} : { start }), ...(end === undefined ? {} : { end }) } : null) ?? false;
@@ -160,6 +186,7 @@ export function createStoryClient(storyId: string, accountId: string) {
 
     async function load() {
         if (closed) return;
+        if (state.source?.status === 'looking') set({ source: { id: state.source.id, status: 'stale' } });
         const mine = ++loads, first = atEnd ? undefined : state.messages[0]?.id, n = state.messages.length;
         clearTimeout(retry);
         // Where they left off; or the end of the story; or the same part again, with what was added if it reached the end.
@@ -168,8 +195,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         try { v = await call('GET', `/stories/${storyId}/view?${part}`, StoryView); }
         catch (e) {
             if (closed || mine !== loads) return;
-            if (e instanceof ApiError && e.status === 401) return signedOut();
-            if (e instanceof ApiError && (e.status === 404 || e.status === 403)) { hangUp(); box = null; sent = null; return set({ ...EMPTY, status: 'missing' }); }
+            if (deniedView(e)) return;
             set({ status: 'offline' });
             return later();
         }
@@ -204,7 +230,7 @@ export function createStoryClient(storyId: string, accountId: string) {
                 // A reply just saved may be one of several.
                 ...(newest?.alternates ? { messages: state.messages.map(m => (m.id === newest.id ? newest : m)) } : {}),
             });
-        } catch (e) { if (!closed && e instanceof ApiError && e.status === 401) signedOut(); /* anything else: the stream says so too */ }
+        } catch (e) { if (!closed && mine === reads && at === loads) deniedView(e); /* otherwise the stream reports the outage */ }
     }
     /** What became of a turn whose end this page did not see? */
     async function ask(rec: SentRecord) {
@@ -350,7 +376,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             try {
                 const got = await call('GET', `/stories/${storyId}/lines?lines=${PAGE}&${way}=${edge.id}`, LinesPage);
                 // The page moved on (read again, or taken to the end) while this was on its way.
-                if (closed || (way === 'before' ? state.messages[0] : state.messages.at(-1))?.id !== edge.id) return;
+                if (closed || got.head !== state.head || (way === 'before' ? state.messages[0] : state.messages.at(-1))?.id !== edge.id) return;
                 const have = new Set(state.messages.map(m => m.id)), more = got.messages.filter(m => !have.has(m.id));
                 const all = way === 'before' ? [...more, ...state.messages] : [...state.messages, ...more], over = Math.max(0, all.length - KEPT);
                 if (way === 'before') set({ messages: over ? all.slice(0, -over) : all, earlier: got.earlier, later: state.later + over });
@@ -360,15 +386,39 @@ export function createStoryClient(storyId: string, accountId: string) {
         },
         /** To the newest lines. */
         async latest() {
-            atEnd = true; places.write('place', null);
+            set({ source: null }); atEnd = true; places.write('place', null);
             if (state.later) await load();
         },
-        /** To one line, wherever in the story it is. */
+        /** Verify the source on this branch. A missing anchor returns the newest page, which must not replace ours. */
         async goTo(id: string) {
-            toPlace = { id, part: 0, find: true };
-            if (!state.messages.some(m => m.id === id)) return load();
-            atEnd = false; set({ at: toPlace }); toPlace = null;
+            if (closed || !state.branch || !state.story || (state.status !== 'live' && state.status !== 'offline')) return;
+            const here = () => state.messages.some(m => m.id === id);
+            const at = { id, part: 0, find: true } as const;
+            if (state.status !== 'live') {
+                if (!here()) return set({ source: { id, status: 'offline' } });
+                atEnd = false; return set({ at, source: { id, status: 'cached' } });
+            }
+            const request = { id, status: 'looking' } as const;
+            set({ source: request });
+            const generation = loads;
+            try {
+                const v = await call('GET', `/stories/${storyId}/view?lines=${PAGE}&around=${encodeURIComponent(id)}`, StoryView);
+                if (closed || state.source !== request) return;
+                if (generation !== loads || v.branch.id !== state.branch || v.head !== state.head || v.story.role !== state.story?.role) {
+                    set({ source: { id, status: 'stale' } });
+                    if (generation === loads) await load();
+                    return;
+                }
+                if (!v.messages.some(m => m.id === id)) return set({ source: { id, status: 'missing' } });
+                atEnd = false;
+                set({ at, source: { id, status: state.status === 'live' ? 'found' : 'cached' },
+                    ...(here() ? {} : { messages: v.messages, earlier: v.earlier, later: v.later }) });
+            } catch (e) {
+                if (closed || generation !== loads || state.source !== request || deniedView(e)) return;
+                set({ source: { id, status: 'failed' } });
+            }
         },
+        dismissSource() { set({ source: null }); },
         reload() { void load(); },
         close() { closed = true; clearTimeout(retry); hangUp(); subs.clear(); globalThis.removeEventListener?.('storage', elsewhere as EventListener); },
         /** The text in the box, with where the caret is. */
@@ -440,7 +490,9 @@ export function createStoryClient(storyId: string, accountId: string) {
         },
         /** New words for a line: here, where what follows stays, or on a new branch that ends with it. */
         async edit(m: Message, text: string, fresh = false) {
-            const head = fresh ? await change('/forks', { atSeq: m.seq }) : state.head;
+            const current = state.messages.find(x => x.id === m.id);
+            if (state.story?.role === 'viewer' || !current || editBase(current) !== editBase(m) || current.text !== m.text) return null;
+            const head = fresh ? await change('/forks', { atSeq: m.seq }, { head: state.head }) : state.head;
             return head && change(`/lines/${m.id}/revisions`, { text }, { head });
         },
         restore(line: string, revision: string) { return change(`/lines/${line}/restore`, { revision }); },
@@ -483,8 +535,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         /** Undo the last thing done by hand, or do it again. */
         async undo() { if (state.undo) await change('/undo', { seq: state.undo.seq }); },
         /** New words for a line that are not saved yet, kept on this device like the box is. */
-        lineDraft: (id: string) => lineBox(id).read('draft')?.text ?? null,
-        keepLine: (id: string, text: string | null) => lineBox(id).write('draft', text === null ? null : { text }),
+        lineBox,
         async send() {
             if (quiet) await quiet;
             const text = state.draft;

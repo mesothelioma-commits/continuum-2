@@ -81,7 +81,8 @@ export function Thing({ s, client, id, blocked, back, to, source, inspect, ask, 
                     </div>
                     {[...new Set(t.actions.filter(a => !a.ok).map(a => a.why))].map(why => <p key={why} className="muted" data-testid="why-not">{why}</p>)}
                     {holder && <p className="muted small">Asking writes it in your box. Nothing changes hands until the story says so.</p>}
-                    {t.source && !t.source.line && <p className="muted small">{t.source.story ? 'The line that said where it is has been taken out.' : 'Where it is was set by hand, not by a line of the story.'}</p>}
+                    {!t.source && <p className="muted small">No source recorded for where it is.</p>}
+                    {t.source && !t.source.line && <p className="muted small">{t.source.time ? 'It moved with the passing of time.' : t.source.story ? 'The line that said where it is has been taken out.' : 'Where it is was set by hand, not by a line of the story.'}</p>}
                     {t.history.length > 0 && <details><summary>Where it has been</summary><Trail changes={t.history} show={source} /></details>}
                     {s.story?.role === 'owner' && <ThingFix {...{ s, client, blocked, t }} />}
                 </>}

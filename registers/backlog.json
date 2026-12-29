@@ -933,7 +933,7 @@
             "evidence/P10/P10.5-ci.txt"
           ],
           "blockers": [
-            "11-T05 needs assistive technology. 11-T15 still lacks complete evidence for source tracing, stale records and recovery across actions."
+            "11-T05 needs assistive technology. 11-T15 still lacks complete evidence for stale records and recovery across actions."
           ],
           "commit": "269349ecd804c1000730542f6dad7ef908dcd421"
         },
