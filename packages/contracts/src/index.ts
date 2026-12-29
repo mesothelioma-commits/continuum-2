@@ -249,6 +249,46 @@ export const SendTurn = z.object({ commandId: Id, expectedHead: Head, text: z.st
 // Changes to a branch's history (P04). Each names the head it expects and carries a command id: a retry returns the
 // first result; the same id with a different body is a conflict (409).
 const change = { commandId: Id, expectedHead: Head };
+const StoryAt = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/);
+/** One entry of what the character lived through (`place` to `thread`) or has in mind now (`know`, `think`, `remember`). */
+export const LIVED = ['place', 'self', 'thing', 'learned', 'agreed', 'contact', 'thread', 'know', 'think', 'remember'] as const;
+export const Lived = z.object({ id: z.string(), at: z.string().nullable(), kind: z.enum(LIVED), text: z.string(), how: z.string().nullable(), who: z.array(Named), thing: Named.nullable(), place: Named.nullable(), private: z.boolean(), source: Source });
+export type Lived = z.infer<typeof Lived>;
+/** GET …/journal/entries: a stretch of them, oldest first, with how many that fit lie before and after. `gone`: the one asked about is not there any more. */
+export const LivedQuery = z.object({
+    part: z.enum(['lived', 'known']).default('lived'), lines: z.coerce.number().int().min(1).max(200).default(40), before: z.string().max(200).optional(), after: z.string().max(200).optional(), around: z.string().max(200).optional(),
+    kind: z.enum(LIVED).optional(), who: z.string().max(100).optional(), place: z.string().max(100).optional(), thing: z.string().max(100).optional(), by: z.enum(['story', 'hand', 'time']).optional(), from: z.iso.date().optional(), to: z.iso.date().optional(), q: z.string().trim().max(200).optional(),
+}).refine(q => [q.before, q.after, q.around].filter(x => x !== undefined).length <= 1);
+export type LivedQuery = z.infer<typeof LivedQuery>;
+export const LivedPage = z.object({ head: z.lazy(() => Head), entries: z.array(Lived), earlier: z.number().int(), later: z.number().int(), gone: z.boolean() });
+export type LivedPage = z.infer<typeof LivedPage>;
+/** A private note of one account's. `told`: the words the story remembers of it on this branch; null when the narrator has never been told. */
+export const Note = z.object({
+    id: Id, rev: z.number().int(), text: z.string(), tags: z.array(z.string()), who: z.array(Named), line: Id.nullable(), /** How the line it marks begins; null when it is not on this branch. */ quote: z.string().nullable(), at: z.string().nullable(), remind: z.string().nullable(), pinned: z.boolean(), done: z.boolean(),
+    told: z.object({ text: z.string(), always: z.boolean() }).nullable(), createdAt: z.string(), updatedAt: z.string(),
+});
+export type Note = z.infer<typeof Note>;
+/** PUT …/notes/{note}: the note as it is to be. `rev`: the one it was written over, 0 for a new one. */
+export const SaveNote = z.object({
+    rev: z.number().int().min(0), text: z.string().trim().max(8000).default(''), tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]), who: z.array(z.string().max(100)).max(12).default([]), line: Id.nullable().default(null),
+    remind: StoryAt.nullable().default(null), pinned: z.boolean().default(false), done: z.boolean().default(false),
+}).refine(n => n.text || n.line, 'A note has words, or a line it marks.');
+export type SaveNote = z.infer<typeof SaveNote>;
+const ComingUp = z.object({
+    id: z.string(), kind: z.enum(['plan', 'meeting', 'goal', 'request', 'sponsor', 'post', 'bill', 'debt', 'loan', 'note']), title: z.string(), at: z.string(), state: z.enum(['set', 'waiting', 'late']), who: z.array(Named), place: z.string().nullable(),
+    open: z.object({ panel: z.enum(['relations', 'phone', 'inventory']), id: z.string() }).nullable(), source: Source.nullable(),
+});
+export type ComingUp = z.infer<typeof ComingUp>;
+export const GoalKnown = z.object({ id: z.string(), title: z.string(), motive: z.string(), status: z.enum(['open', 'paused', 'done', 'dropped']), deadline: z.string().nullable(), place: z.string().nullable(), with: z.array(Named), history: z.array(z.object({ at: z.string(), text: z.string() })), source: Source.nullable() });
+export type GoalKnown = z.infer<typeof GoalKnown>;
+export const ThreadKnown = z.object({ id: z.string(), title: z.string(), detail: z.string(), status: z.enum(['open', 'done', 'dropped']), at: z.string(), source: Source.nullable() });
+export type ThreadKnown = z.infer<typeof ThreadKnown>;
+/** GET …/journal: what is coming, goals, threads, the account's own notes, and what the entries can be narrowed to. */
+export const JournalView = z.object({
+    head: z.lazy(() => Head), you: Named.nullable(), at: z.string().nullable(), coming: z.array(ComingUp), goals: z.array(GoalKnown), threads: z.array(ThreadKnown), notes: z.array(Note),
+    canPause: z.boolean(), canSet: z.boolean(), /** Whether the story has a memory to tell a note to. */ canTell: z.boolean(), people: z.array(Named), places: z.array(Named), days: z.object({ first: z.string(), last: z.string() }).nullable(),
+});
+export type JournalView = z.infer<typeof JournalView>;
 export const WorldCommand = z.discriminatedUnion('op', [
     z.object({ ...change, op: z.literal('transfer'), item: z.string(), to: z.string().nullable() }),
     /** What the player's character does with a thing they can reach (U04): checked as `GET …/things/{id}` shows it. */
@@ -270,6 +310,10 @@ export const WorldCommand = z.discriminatedUnion('op', [
     z.object({ ...change, op: z.literal('answerFan'), page: z.string().max(100), item: z.string().max(100), text: z.string().trim().min(1).max(300) }),
     /** `cents`: all of it, for a counter. */
     z.object({ ...change, op: z.literal('request'), page: z.string().max(100), request: z.string().max(100), say: z.enum(['accept', 'decline', 'counter']), cents: Cents.min(1).max(10_000_000).nullable().default(null) }),
+    /** The character's own goal (`goal` null: a new one), a thread the story named, and what the narrator is told of a private note. */
+    z.object({ ...change, op: z.literal('goal'), goal: z.string().max(100).nullable().default(null), title: z.string().trim().min(1).max(160).nullable().default(null), motive: z.string().trim().max(200).nullable().default(null), deadline: z.union([StoryAt, z.literal('')]).nullable().default(null), state: z.enum(['open', 'paused', 'done', 'dropped']).nullable().default(null), why: z.string().trim().max(200).default('') }),
+    z.object({ ...change, op: z.literal('thread'), thread: z.string().max(100), state: z.enum(['open', 'done', 'dropped']) }),
+    z.object({ ...change, op: z.literal('tell'), note: Id, /** Null: the narrator forgets it. */ how: z.enum(['when', 'always']).nullable() }),
     z.object({ ...change, op: z.literal('sponsor'), page: z.string().max(100), deal: z.string().max(100), say: z.enum(['accept', 'decline', 'counter']), cents: Cents.min(1).max(10_000_000).nullable().default(null) }),
 ]);
 export type WorldCommand = z.infer<typeof WorldCommand>;

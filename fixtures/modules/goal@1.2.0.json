@@ -1,0 +1,1431 @@
+{
+  "module": "goal",
+  "version": "1.2.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "goal",
+      "version": "1.2.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "scene",
+      "version": "1.0.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "Robin wants to open a bakery",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "title": "open a bakery",
+            "kind": "ambition",
+            "priority": 4
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "goal.set",
+            "data": {
+              "id": "goal-3",
+              "who": "goal-1",
+              "title": "open a bakery",
+              "kind": "ambition",
+              "priority": 4,
+              "status": "open",
+              "at": "2026-01-01T09:00:00",
+              "history": [],
+              "since": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "goal-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "goal-1": {
+                "id": "goal-1",
+                "name": "Robin"
+              },
+              "goal-2": {
+                "id": "goal-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "goal": {
+            "goals": {
+              "goal-3": {
+                "id": "goal-3",
+                "who": "goal-1",
+                "title": "open a bakery",
+                "kind": "ambition",
+                "priority": 4,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [],
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "away": [],
+            "asks": {},
+            "here": [],
+            "left": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "goal-2",
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "the player's goals are the player's",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "title": "win the race"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.who"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin went to the market off-screen",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.offscreen",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "2026-01-01T07:00",
+            "to": "2026-01-01T08:00",
+            "what": "went to the market",
+            "buys": [
+              "basket of plums"
+            ]
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "goal.away",
+            "data": {
+              "id": "goal-3",
+              "who": "goal-1",
+              "from": "2026-01-01T07:00:00",
+              "to": "2026-01-01T08:00:00",
+              "what": "went to the market",
+              "where": null,
+              "with": [],
+              "visible": [
+                "basket of plums (new)"
+              ],
+              "private": false,
+              "knownBy": []
+            }
+          },
+          {
+            "type": "item.created",
+            "data": {
+              "id": "goal-4",
+              "name": "basket of plums",
+              "sort": "",
+              "detail": "",
+              "condition": "",
+              "owner": "goal-1",
+              "qty": 1,
+              "holder": {
+                "kind": "carried",
+                "id": "goal-1"
+              }
+            }
+          }
+        ],
+        "affected": [
+          "goal-1",
+          "goal-4"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "goal-1": {
+                "id": "goal-1",
+                "name": "Robin"
+              },
+              "goal-2": {
+                "id": "goal-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "goal": {
+            "goals": {},
+            "away": [
+              {
+                "id": "goal-3",
+                "who": "goal-1",
+                "from": "2026-01-01T07:00:00",
+                "to": "2026-01-01T08:00:00",
+                "what": "went to the market",
+                "where": null,
+                "with": [],
+                "visible": [
+                  "basket of plums (new)"
+                ],
+                "private": false,
+                "knownBy": []
+              }
+            ],
+            "asks": {},
+            "here": [],
+            "left": {}
+          },
+          "item": {
+            "items": {
+              "goal-4": {
+                "id": "goal-4",
+                "name": "basket of plums",
+                "sort": "",
+                "detail": "",
+                "condition": "",
+                "owner": "goal-1",
+                "qty": 1,
+                "holder": {
+                  "kind": "carried",
+                  "id": "goal-1"
+                }
+              }
+            }
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "goal-2",
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "not the story's to write",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.offscreen",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "2026-01-01T07:00",
+            "to": "2026-01-01T08:00",
+            "what": "x"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robin tells Sam",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "goal.offscreen",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "from": "2026-01-01T07:00",
+            "to": "2026-01-01T08:00",
+            "what": "went to the market",
+            "private": true
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.reveal",
+          "schema": 1,
+          "payload": {
+            "who": "Robin"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "goal.away",
+            "data": {
+              "id": "goal-3",
+              "who": "goal-1",
+              "from": "2026-01-01T07:00:00",
+              "to": "2026-01-01T08:00:00",
+              "what": "went to the market",
+              "where": null,
+              "with": [],
+              "visible": [],
+              "private": true,
+              "knownBy": [
+                "goal-2"
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "goal-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "goal-1": {
+                "id": "goal-1",
+                "name": "Robin"
+              },
+              "goal-2": {
+                "id": "goal-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "goal": {
+            "goals": {},
+            "away": [
+              {
+                "id": "goal-3",
+                "who": "goal-1",
+                "from": "2026-01-01T07:00:00",
+                "to": "2026-01-01T08:00:00",
+                "what": "went to the market",
+                "where": null,
+                "with": [],
+                "visible": [],
+                "private": true,
+                "knownBy": [
+                  "goal-2"
+                ]
+              }
+            ],
+            "asks": {},
+            "here": [],
+            "left": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "goal-2",
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin asks Sam along",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "title": "walk the pier",
+            "kind": "social",
+            "auto": true,
+            "needs": {
+              "with": [
+                "Sam"
+              ]
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.ask",
+          "schema": 1,
+          "payload": {
+            "goal": "walk the pier",
+            "at": "2026-01-02T15:00"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "goal.asked",
+            "data": {
+              "id": "goal-4",
+              "goal": "goal-3",
+              "who": "goal-1",
+              "to": "goal-2",
+              "kind": "join",
+              "at": "2026-01-02T15:00:00",
+              "minutes": 60,
+              "asked": "2026-01-01T09:00:00",
+              "status": "open"
+            }
+          }
+        ],
+        "affected": [
+          "goal-1",
+          "goal-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "goal-1": {
+                "id": "goal-1",
+                "name": "Robin"
+              },
+              "goal-2": {
+                "id": "goal-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "goal": {
+            "goals": {
+              "goal-3": {
+                "id": "goal-3",
+                "who": "goal-1",
+                "title": "walk the pier",
+                "kind": "social",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [],
+                "needs": {
+                  "with": [
+                    "goal-2"
+                  ]
+                },
+                "auto": true,
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "away": [],
+            "asks": {
+              "goal-4": {
+                "id": "goal-4",
+                "goal": "goal-3",
+                "who": "goal-1",
+                "to": "goal-2",
+                "kind": "join",
+                "at": "2026-01-02T15:00:00",
+                "minutes": 60,
+                "asked": "2026-01-01T09:00:00",
+                "status": "open"
+              }
+            },
+            "here": [],
+            "left": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "goal-2",
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "a time that has passed",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "title": "walk the pier",
+            "kind": "social",
+            "auto": true,
+            "needs": {
+              "with": [
+                "Sam"
+              ]
+            }
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.ask",
+          "schema": 1,
+          "payload": {
+            "goal": "walk the pier",
+            "at": "2025-12-31T15:00"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.at"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Sam says yes",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "title": "walk the pier",
+            "kind": "social",
+            "auto": true,
+            "needs": {
+              "with": [
+                "Sam"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "goal.ask",
+          "schema": 1,
+          "payload": {
+            "goal": "walk the pier",
+            "at": "2026-01-02T15:00"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.answer",
+          "schema": 1,
+          "payload": {
+            "from": "Robin",
+            "answer": "yes"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "goal.asked",
+            "data": {
+              "id": "goal-4",
+              "goal": "goal-3",
+              "who": "goal-1",
+              "to": "goal-2",
+              "kind": "join",
+              "at": "2026-01-02T15:00:00",
+              "minutes": 60,
+              "asked": "2026-01-01T09:00:00",
+              "status": "yes",
+              "answered": "2026-01-01T09:00:00"
+            }
+          },
+          {
+            "type": "goal.set",
+            "data": {
+              "id": "goal-3",
+              "who": "goal-1",
+              "title": "walk the pier",
+              "kind": "appointment",
+              "priority": 3,
+              "status": "open",
+              "at": "2026-01-02T15:00:00",
+              "history": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "from": "open",
+                  "to": "open",
+                  "why": "agreed: Friday 3:00 PM"
+                }
+              ],
+              "needs": {
+                "with": [
+                  "goal-2"
+                ]
+              },
+              "auto": true,
+              "since": "2026-01-01T09:00:00",
+              "agreed": [
+                "goal-2"
+              ]
+            }
+          }
+        ],
+        "affected": [
+          "goal-1",
+          "goal-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "goal-1": {
+                "id": "goal-1",
+                "name": "Robin"
+              },
+              "goal-2": {
+                "id": "goal-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "goal": {
+            "goals": {
+              "goal-3": {
+                "id": "goal-3",
+                "who": "goal-1",
+                "title": "walk the pier",
+                "kind": "appointment",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-02T15:00:00",
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "from": "open",
+                    "to": "open",
+                    "why": "agreed: Friday 3:00 PM"
+                  }
+                ],
+                "needs": {
+                  "with": [
+                    "goal-2"
+                  ]
+                },
+                "auto": true,
+                "since": "2026-01-01T09:00:00",
+                "agreed": [
+                  "goal-2"
+                ]
+              }
+            },
+            "away": [],
+            "asks": {
+              "goal-4": {
+                "id": "goal-4",
+                "goal": "goal-3",
+                "who": "goal-1",
+                "to": "goal-2",
+                "kind": "join",
+                "at": "2026-01-02T15:00:00",
+                "minutes": 60,
+                "asked": "2026-01-01T09:00:00",
+                "status": "yes",
+                "answered": "2026-01-01T09:00:00"
+              }
+            },
+            "here": [],
+            "left": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "goal-2",
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Robin is asked, and Robin answers",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "title": "go sailing",
+            "needs": {
+              "with": [
+                "Robin"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "goal.ask",
+          "schema": 1,
+          "payload": {
+            "goal": "go sailing",
+            "at": "2026-01-02T15:00"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.answer",
+          "schema": 1,
+          "payload": {
+            "who": "Robin",
+            "answer": "no",
+            "why": "hates boats"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "goal.asked",
+            "data": {
+              "id": "goal-4",
+              "goal": "goal-3",
+              "who": "goal-2",
+              "to": "goal-1",
+              "kind": "join",
+              "at": "2026-01-02T15:00:00",
+              "minutes": 60,
+              "asked": "2026-01-01T09:00:00",
+              "status": "no",
+              "answered": "2026-01-01T09:00:00",
+              "why": "hates boats"
+            }
+          }
+        ],
+        "affected": [
+          "goal-1",
+          "goal-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "goal-1": {
+                "id": "goal-1",
+                "name": "Robin"
+              },
+              "goal-2": {
+                "id": "goal-2",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "goal": {
+            "goals": {
+              "goal-3": {
+                "id": "goal-3",
+                "who": "goal-2",
+                "title": "go sailing",
+                "kind": "need",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [],
+                "needs": {
+                  "with": [
+                    "goal-1"
+                  ]
+                },
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "away": [],
+            "asks": {
+              "goal-4": {
+                "id": "goal-4",
+                "goal": "goal-3",
+                "who": "goal-2",
+                "to": "goal-1",
+                "kind": "join",
+                "at": "2026-01-02T15:00:00",
+                "minutes": 60,
+                "asked": "2026-01-01T09:00:00",
+                "status": "no",
+                "answered": "2026-01-01T09:00:00",
+                "why": "hates boats"
+              }
+            },
+            "here": [],
+            "left": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "goal-2",
+            "origin": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "nobody asked",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.answer",
+          "schema": 1,
+          "payload": {
+            "answer": "yes"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.ask"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the engine decides, not the story",
+      "role": "model",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Robin"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.decide",
+          "schema": 1,
+          "payload": {
+            "who": "x1",
+            "from": "2026-01-01T06:00:00",
+            "to": "2026-01-01T12:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "nor answers for others",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "goal.consider",
+          "schema": 1,
+          "payload": {
+            "ask": "x1",
+            "on": "2026-01-01T12:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "nor moves what was agreed",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "goal.move",
+          "schema": 1,
+          "payload": {
+            "goal": "x1",
+            "by": "x2",
+            "on": "2026-01-01T12:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "nor walks people to it",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "goal.meet",
+          "schema": 1,
+          "payload": {
+            "goal": "x1",
+            "at": "2026-01-01T12:00:00"
+          }
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "nor says who is there",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "goal.presence",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "taken up again",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "scene.player",
+          "schema": 1,
+          "payload": {
+            "actor": "Sam"
+          }
+        },
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "title": "learn to sail"
+          }
+        },
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "goal": "learn to sail",
+            "status": "postponed"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "goal.set",
+          "schema": 1,
+          "payload": {
+            "goal": "learn to sail",
+            "status": "open"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "goal.set",
+            "data": {
+              "id": "goal-2",
+              "who": "goal-1",
+              "title": "learn to sail",
+              "kind": "need",
+              "priority": 3,
+              "status": "open",
+              "at": "2026-01-01T09:00:00",
+              "history": [
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "from": "open",
+                  "to": "postponed",
+                  "why": ""
+                },
+                {
+                  "at": "2026-01-01T09:00:00",
+                  "from": "postponed",
+                  "to": "open",
+                  "why": ""
+                }
+              ],
+              "postponed": 1,
+              "since": "2026-01-01T09:00:00"
+            }
+          }
+        ],
+        "affected": [
+          "goal-1"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "goal-1": {
+                "id": "goal-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "goal": {
+            "goals": {
+              "goal-2": {
+                "id": "goal-2",
+                "who": "goal-1",
+                "title": "learn to sail",
+                "kind": "need",
+                "priority": 3,
+                "status": "open",
+                "at": "2026-01-01T09:00:00",
+                "history": [
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "from": "open",
+                    "to": "postponed",
+                    "why": ""
+                  },
+                  {
+                    "at": "2026-01-01T09:00:00",
+                    "from": "postponed",
+                    "to": "open",
+                    "why": ""
+                  }
+                ],
+                "postponed": 1,
+                "since": "2026-01-01T09:00:00"
+              }
+            },
+            "away": [],
+            "asks": {},
+            "here": [],
+            "left": {}
+          },
+          "item": {
+            "items": {}
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "scene": {
+            "place": null,
+            "summary": "",
+            "player": "goal-1",
+            "origin": {}
+          }
+        }
+      }
+    }
+  ]
+}

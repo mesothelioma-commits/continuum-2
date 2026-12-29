@@ -20,6 +20,8 @@ import { actOnThing } from './things.ts';
 export { readPhone } from './phone.ts';
 export { readTies } from './ties.ts';
 export { readPages } from './pages.ts';
+export { deleteNote, readJournal, readLived, saveNote, type JournalAct, type NoteResult } from './journal.ts';
+import { isJournalAct, useJournal, type JournalAct } from './journal.ts';
 import { usePhone, type PhoneAct } from './phone.ts';
 import { answerFor, isAnswer, type AnswerAct } from './ties.ts';
 import { isPageAct, usePages, type PageAct } from './pages.ts';
@@ -251,10 +253,11 @@ export function changeModules(ctx: Context, p: Ports, storyId: string, c: { comm
 }
 
 /** The app's world buttons (P04), now module operations: give an item to an actor (or put it down), or move the clock. */
-export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'act'; thing: string; act: ThingAct['act']; to: string | null } | { op: 'advance'; minutes: number } | PhoneAct | PageAct | AnswerAct), publish: Publish): ChangeResult {
+export function worldCommand(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string } & ({ op: 'transfer'; item: string; to: string | null } | { op: 'act'; thing: string; act: ThingAct['act']; to: string | null } | { op: 'advance'; minutes: number } | PhoneAct | PageAct | AnswerAct | JournalAct), publish: Publish): ChangeResult {
     if (c.op === 'act') return actOnThing(ctx, p, storyId, c, publish);
     if (isAnswer(c)) return answerFor(ctx, p, storyId, c, publish);
     if (isPageAct(c)) return usePages(ctx, p, storyId, c, publish);
+    if (isJournalAct(c)) return useJournal(ctx, p, storyId, c, publish);
     if (c.op !== 'transfer' && c.op !== 'advance') return usePhone(ctx, p, storyId, c, publish);
     const ops: Operation[] = c.op === 'transfer'
         ? [c.to === null ? { kind: 'item.drop', schema: 1, payload: { item: c.item } } : { kind: 'item.give', schema: 1, payload: { item: c.item, to: c.to } }]

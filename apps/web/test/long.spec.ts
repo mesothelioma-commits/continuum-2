@@ -65,6 +65,14 @@ test('1,000 turns: opens at the end with a part of it; pages back without a jump
     await expect.poll(() => page.getByTestId('message').count()).toBeGreaterThan(60);
 });
 
+test('the top edge between two lines: another width, and back, and the line below it is still the first', async ({ page }) => {
+    await openLong(page); await expect.poll(() => left(page)).toBeLessThan(3);
+    // Just past the end of a line, before a long one that wraps when there is less room, so that the space between it and the next is at the edge.
+    const id = await read(page).evaluate(e => { const all = [...e.querySelectorAll<HTMLElement>('[data-line]')], i = all.findLastIndex((l, n) => n < all.length - 12 && l.classList.contains('reply') && l.textContent!.length > 140), a = all[i - 1]!, b = all[i]!; e.scrollTop += a.getBoundingClientRect().bottom + 1 - e.getBoundingClientRect().top; return b.dataset['line']!; });
+    const before = (await at(page))!; expect(before.id).toBe(id); expect(before.off).toBeGreaterThan(4); await page.waitForTimeout(400);
+    for (const width of [390, 1280, 320]) { await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(300); const now = (await at(page))!; expect([now.id, Math.abs(now.off - before.off) <= 1], `${width}`).toEqual([id, true]); }
+});
+
 test('folding ten times keeps the words, the selection, the passage and the open panel', async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 824, height: 618 });

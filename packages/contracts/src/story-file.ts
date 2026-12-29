@@ -39,6 +39,8 @@ export const StoryContents = z.object({
     reviews: z.array(z.looseObject({ id: Uuid, branchId: Uuid, status: z.enum(['open', 'applied', 'dismissed', 'settled']), createdAt: When, closedAt: When.nullable() })),
     identities: z.array(z.object({ namespace: z.string(), sourceId: z.string(), targetId: z.string() })),
     settings: z.record(z.string(), z.unknown()).nullable(),
+    /** The owner's private notes (P10.2-4). Never anyone else's. */
+    journal: z.array(z.object({ id: Uuid, text: z.string().max(8000), tags: z.array(z.string()), who: z.array(z.object({ id: z.string(), name: z.string() })), line: Uuid.nullable(), at: z.string().nullable(), remind: z.string().nullable(), pinned: z.boolean(), done: z.boolean(), told: z.array(z.string()), createdAt: When, updatedAt: When })).optional(),
 });
 export type StoryContents = z.infer<typeof StoryContents>;
 export const StoryFile = z.object({

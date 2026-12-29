@@ -2,6 +2,7 @@
 // reading further up is never moved: not by new words, a panel, a fold or another text size.
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Message } from '@cn2/contracts';
+import type { Place } from '../protocol/drafts.ts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { prose, type Piece } from './prose.ts';
 import { Icon } from '../shell/icons.tsx';
@@ -43,7 +44,7 @@ export function Transcript({ s, client, options }: { s: StoryState; client: Stor
         (row.querySelector<HTMLElement>(`[data-way=${h.way}]:enabled`) ?? row.querySelector<HTMLElement>(':enabled'))?.focus();
     }, [s.branch, blocked]);
     const box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
-    const following = useRef(true), place = useRef<{ id: string; part: number } | null>(null);
+    const following = useRef(true), place = useRef<Place | null>(null);
     /** The size the place was last put right for, and where that left the scroll: neither is the reader moving. */
     const laid = useRef(''), own = useRef(-1);
     const sizeOf = (b: HTMLElement) => `${b.clientWidth}x${b.clientHeight}`;
@@ -59,7 +60,7 @@ export function Transcript({ s, client, options }: { s: StoryState; client: Stor
         const top = b.getBoundingClientRect().top;
         for (const el of b.querySelectorAll<HTMLElement>('[data-line]')) {
             const r = el.getBoundingClientRect();
-            if (r.bottom > top) { place.current = { id: el.dataset['line']!, part: (top - r.top) / Math.max(1, r.height) }; return; }
+            if (r.bottom > top) { place.current = { id: el.dataset['line']!, part: Math.max(0, (top - r.top) / Math.max(1, r.height)), ...(r.top > top ? { gap: r.top - top } : {}) }; return; }
         }
         place.current = null;
     };
@@ -69,7 +70,7 @@ export function Transcript({ s, client, options }: { s: StoryState; client: Stor
         laid.current = sizeOf(b);
         if (following.current) return toEnd();
         const el = p && b.querySelector<HTMLElement>(`[data-line="${CSS.escape(p.id)}"]`);
-        if (el) b.scrollTop += el.getBoundingClientRect().top + p.part * el.getBoundingClientRect().height - b.getBoundingClientRect().top;
+        if (el) b.scrollTop += el.getBoundingClientRect().top + (p.gap ? -p.gap : p.part * el.getBoundingClientRect().height) - b.getBoundingClientRect().top;
         own.current = b.scrollTop;
     }, [toEnd]);
     const scrolled = () => {

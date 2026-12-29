@@ -1331,6 +1331,82 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - nor walks people to it → forbidden
 - nor says who is there → forbidden
 
+## goal 1.2.0
+
+What people want, what they do about it when the player is not there (from their own time, money, things and knowledge), whom they ask and what is answered.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0, scene ^1.0.0
+- Works with: item ^2.0.0, money ^1.0.0, hours ^1.0.0, habit ^1.0.0, resident ^1.0.0, tier ^1.0.0, text ^1.0.0, knowledge ^1.0.0, relation ^1.0.0, queue ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: goals
+- Selectors: state, goals, away, asks, askedOf
+- Migration from the previous version: Up from 1.1.0 and down: the same.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `goal.set` | 1 | owner, player, system, model | Set or change a goal (goal: its id or title; or who and title for a new one): kind, motive, priority 1–5, deadline, at (an appointment's time), needs (cents, minutes, place, items, with, buys, visible, private), alternatives, auto (the world or a hand only), abandonIf, status (open, done, abandoned, postponed) and why. The story never sets the player's character's goals. needs also: takes (things to fetch there), knows (facts they must know). An appointment set with someone (needs.with) is one they agreed to. "open" takes up again a goal that was put off. |
+| `goal.offscreen` | 1 | owner, player, system | Something someone did off-screen (from–to): what, where, with whom, what it cost (checked against their own accounts), what they bought (they carry it back) or changed into, what anyone can see afterwards, private. Never the player's character, someone in the scene now, or someone busy then. |
+| `goal.reveal` | 1 | owner, player, system, model | Someone is told (or finds out) what happened off-screen (entry: its id; or who: their latest time away): they know it all from now on (to: who learns it; the player's character if not said). |
+| `goal.decide` | 1 | system | What someone did about their own goals between two times, and whom they now ask (the engine, four times a story day). |
+| `goal.ask` | 1 | owner, player, system | Someone asks the others a goal needs (needs.with) for a time (at; their own next free time if not said). People the engine plays answer for themselves about an hour later; the player answers for the player's character. |
+| `goal.answer` | 1 | owner, player, system, model | What someone answers when asked to join in or move something (who: who answers, the player's character if not said; from: who asked; or ask: its id; the latest if neither): yes, no, or later with another time (at). The story may record the player's character's answer only when the player gave it. |
+| `goal.consider` | 1 | system | Someone the engine plays answers what they were asked, from their own calendar and feelings; for the player, the ask lapses at its time (the engine). |
+| `goal.move` | 1 | system | Someone cannot keep an appointment: it is moved to their next free time, and the others are asked (the engine, when two clash). |
+| `goal.meet` | 1 | system | The time of something agreed with the player has come: those who agreed go there, unless they are with the player already (the engine). |
+| `goal.presence` | 1 | system | Who, of the people with goals of their own, is with the player now (the engine). |
+
+- `goal.set` payload: `{"type":"object","properties":{"goal":{"type":"string","maxLength":200},"who":{"type":"string","minLength":1,"maxLength":120},"title":{"type":"string","maxLength":4000},"kind":{"type":"string","maxLength":40},"motive":{"type":"string","maxLength":4000},"priority":{"type":"number"},"deadline":{"type":"string","maxLength":40},"at":{"type":"string","maxLength":40},"needs":{"type":"object","properties":{"cents":{"type":"number"},"minutes":{"type":"number"},"place":{"type":"string","maxLength":200},"items":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"with":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"buys":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"visible":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"private":{"type":"boolean"},"takes":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"knows":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"additionalProperties":false},"alternatives":{"maxItems":20,"type":"array","items":{"type":"object","properties":{"title":{"type":"string","maxLength":4000},"needs":{"type":"object","properties":{"cents":{"type":"number"},"minutes":{"type":"number"},"place":{"type":"string","maxLength":200},"items":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"with":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"buys":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"visible":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"private":{"type":"boolean"},"takes":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"knows":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"additionalProperties":false}},"required":["title"],"additionalProperties":false}},"auto":{"type":"boolean"},"abandonIf":{"anyOf":[{"type":"boolean","const":false},{"type":"object","properties":{"after":{"type":"string","maxLength":40},"text":{"type":"string","maxLength":4000}},"additionalProperties":false}]},"status":{"type":"string","maxLength":40},"why":{"type":"string","maxLength":4000}},"additionalProperties":false}`
+- `goal.offscreen` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","maxLength":40},"to":{"type":"string","maxLength":40},"what":{"type":"string","maxLength":4000},"where":{"type":"string","maxLength":200},"with":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"cents":{"type":"number"},"buys":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"wears":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"visible":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"private":{"type":"boolean"},"goal":{"type":"string","maxLength":200}},"required":["who","from","to","what"],"additionalProperties":false}`
+- `goal.reveal` payload: `{"type":"object","properties":{"entry":{"type":"string","maxLength":80},"who":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120}},"additionalProperties":false}`
+- `goal.decide` payload: `{"type":"object","properties":{"who":{"type":"string"},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["who","from","to"],"additionalProperties":false}`
+- `goal.ask` payload: `{"type":"object","properties":{"goal":{"type":"string","maxLength":200},"at":{"type":"string","minLength":1,"maxLength":40},"by":{"type":"string","minLength":1,"maxLength":120},"on":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"alt":{"type":"integer","minimum":0,"maximum":4}},"required":["goal"],"additionalProperties":false}`
+- `goal.answer` payload: `{"type":"object","properties":{"ask":{"type":"string","maxLength":80},"who":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","minLength":1,"maxLength":120},"answer":{"type":"string","enum":["yes","no","later"]},"at":{"type":"string","minLength":1,"maxLength":40},"why":{"type":"string","maxLength":200}},"required":["answer"],"additionalProperties":false}`
+- `goal.consider` payload: `{"type":"object","properties":{"ask":{"type":"string"},"on":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["ask","on"],"additionalProperties":false}`
+- `goal.move` payload: `{"type":"object","properties":{"goal":{"type":"string"},"by":{"type":"string"},"on":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["goal","by","on"],"additionalProperties":false}`
+- `goal.meet` payload: `{"type":"object","properties":{"goal":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["goal","at"],"additionalProperties":false}`
+- `goal.presence` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `goal.set` | A goal is as given. |
+| `goal.away` | An off-screen entry is as given (new, or someone learned it). |
+| `goal.asked` | Someone asked someone, or was answered. |
+| `goal.with` | Who is with the player now, and who no longer is. |
+
+- `goal.set` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"title":{"type":"string","minLength":1,"maxLength":160},"kind":{"type":"string","enum":["ambition","need","promise","appointment","social","money","project","contact"]},"priority":{"type":"integer","minimum":1,"maximum":5},"status":{"type":"string","enum":["open","done","abandoned"]},"at":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"history":{"maxItems":100,"type":"array","items":{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"from":{"type":"string"},"to":{"type":"string"},"why":{"type":"string"}},"required":["at","from","to","why"],"additionalProperties":false}},"motive":{"type":"string","maxLength":200},"deadline":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"needs":{"type":"object","properties":{"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"minutes":{"type":"integer","minimum":5,"maximum":1440},"place":{"type":"string"},"items":{"maxItems":8,"type":"array","items":{"type":"string"}},"with":{"maxItems":8,"type":"array","items":{"type":"string"}},"buys":{"maxItems":8,"type":"array","items":{"type":"string"}},"visible":{"maxItems":6,"type":"array","items":{"type":"string"}},"private":{"type":"boolean","const":true},"takes":{"maxItems":8,"type":"array","items":{"type":"string"}},"knows":{"maxItems":8,"type":"array","items":{"type":"string"}}},"additionalProperties":false},"alternatives":{"maxItems":4,"type":"array","items":{"type":"object","properties":{"title":{"type":"string","maxLength":160},"needs":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}},"required":["title","needs"],"additionalProperties":false}},"auto":{"type":"boolean"},"abandonIf":{"anyOf":[{"type":"object","properties":{"after":{"anyOf":[{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},{"type":"null"}]},"text":{"type":"string","maxLength":160}},"required":["after","text"],"additionalProperties":false},{"type":"null"}]},"lastWhy":{"type":"string","maxLength":200},"postponed":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"agreed":{"maxItems":8,"type":"array","items":{"type":"string"}},"doing":{"type":"string","maxLength":160}},"required":["id","who","title","kind","priority","status","at","history"],"additionalProperties":false}`
+- `goal.away` data: `{"type":"object","properties":{"id":{"type":"string"},"who":{"type":"string"},"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"to":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"what":{"type":"string","maxLength":160},"where":{"type":["string","null"]},"with":{"maxItems":8,"type":"array","items":{"type":"string"}},"cents":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"account":{"type":"string"},"items":{"type":"array","items":{"type":"string"}},"wears":{"type":"array","items":{"type":"string"}},"visible":{"maxItems":6,"type":"array","items":{"type":"string"}},"private":{"type":"boolean"},"knownBy":{"type":"array","items":{"type":"string"}},"goal":{"type":"string"}},"required":["id","who","from","to","what","where","with","visible","private","knownBy"],"additionalProperties":false}`
+- `goal.asked` data: `{"type":"object","properties":{"id":{"type":"string"},"goal":{"type":"string"},"who":{"type":"string"},"to":{"type":"string"},"kind":{"type":"string","enum":["join","move"]},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"minutes":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"asked":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"status":{"type":"string","enum":["open","yes","no","lapsed","dropped"]},"alt":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"answered":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"why":{"type":"string","maxLength":200},"suggest":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["id","goal","who","to","kind","at","minutes","asked","status"],"additionalProperties":false}`
+- `goal.with` data: `{"type":"object","properties":{"here":{"type":"array","items":{"type":"string"}},"left":{"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["here","left","at"],"additionalProperties":false}`
+
+- Hook on `queue.due`: Four times a day people decide; an ask is answered; an agreed time comes.
+- Hook on `goal.set`: The engine looks at goals four times a day while anyone has one to act on; two appointments at once are untangled; those who agreed are there when the time comes.
+- Hook on `goal.asked`: An answer comes in its time; the player is asked by text when they are apart.
+- Hook on `place.entered`: Who is with the player.
+- Hook on `place.left`: Who is with the player.
+- Hook on `scene.changed`: Who is with the player.
+- Hook on `scene.player_set`: Who is with the player.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- Robin wants to open a bakery → ok
+- the player's goals are the player's → refused
+- Robin went to the market off-screen → ok
+- not the story's to write → forbidden
+- Robin tells Sam → ok
+- Robin asks Sam along → ok
+- a time that has passed → refused
+- Sam says yes → ok
+- Robin is asked, and Robin answers → ok
+- nobody asked → not_found
+- the engine decides, not the story → forbidden
+- nor answers for others → forbidden
+- nor moves what was agreed → forbidden
+- nor walks people to it → forbidden
+- nor says who is there → forbidden
+- taken up again → ok
+
 ## habit 1.0.0
 
 What people do most weeks, and when they did it; a time skip counts as ordinary life.

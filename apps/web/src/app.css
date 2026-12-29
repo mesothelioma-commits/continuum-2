@@ -180,3 +180,8 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .go[aria-current], .go[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -4px; } .write:focus-within { outline: 3px solid Highlight; } }
+/* The journal */
+.journal > section, .journal > div > section { min-width: 0; } .journal summary .under, .journal .thing.plain .under { display: block; width: 100%; } .journal .thing.plain { display: flex; padding-block: var(--space-2); }
+.journal .narrow { width: 100%; } .state.late { color: var(--warning); } .cut { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.note-form { display: grid; gap: var(--space-2); width: 100%; } .note-form .field > :is(input, select) { flex: 1; min-width: 0; max-width: 70%; } .note-form > button { justify-self: start; } .note-page blockquote { margin: 0; overflow-wrap: anywhere; } .note-page blockquote .quiet { display: block; }
+.back-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-2); border-bottom: 1px solid var(--line); background: var(--panel); } .back-bar button { border-color: transparent; }

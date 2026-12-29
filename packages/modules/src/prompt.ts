@@ -13,7 +13,7 @@ import { dealStatus, recentPushes } from './willing.ts';
 import { feltLevel } from './substance.ts';
 import { bandOf } from './bed.ts';
 import { skillBand } from './skill.ts';
-import { diffMinutes } from './when.ts';
+import { addMinutes, diffMinutes } from './when.ts';
 import { DETAIL as TIER_DETAIL, type Tier } from './tier.ts';
 import { sigWords } from './words.ts';
 import { autopilotDid, bookedSoon, crewNote } from './media/plan.ts';
@@ -128,7 +128,9 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
     const goods = (id: string, kind: 'worn' | 'carried') => (has('item') ? r.select<Any[]>('item', kind === 'worn' ? 'wornBy' : 'carriedBy', id) : []);
     const thing = (i: Any): string => {
         const inside = Object.values(w['item'].items as Record<string, Any>).filter(x => x.holder?.id === i.id);
-        const lent = i.lent ? `lent by ${first(i.lent.by)}${i.lent.until ? (ago(i.lent.until) > 0 ? `, overdue since ${longText(i.lent.until)}` : `, due back ${longText(i.lent.until)}`) : ''}` : '';
+        // A loan is due at a minute of the story, not at a date.
+        const due = i.lent?.until && has('clock') ? addMinutes(now, i.lent.until - r.select<number>('clock', 'now')) : null;
+        const lent = i.lent ? `lent by ${first(i.lent.by)}${due ? (ago(due) > 0 ? `, overdue since ${longText(due)}` : `, due back ${longText(due)}`) : ''}` : '';
         const stash = has('substance') ? w['substance'].stashes[i.id] : null;
         const more = [i.condition, lent, stash && `${stash.left} left`, inside.length && `holds ${inside.slice(0, 6).map(x => x.name).join(', ')}`].filter(Boolean).join('; ');
         return `${i.name}${i.qty !== 1 ? ` (${i.qty}${i.unit ? ` ${i.unit}` : ''})` : ''}${more ? ` (${more})` : ''}`;

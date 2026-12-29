@@ -11,7 +11,7 @@ import type {
     Worlds, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
     AiSettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
-    PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState,
+    NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState,
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
@@ -42,6 +42,7 @@ export type Store = StorageProbe & Readonly<{
     admins: Admins & { set(accountId: string, admin: boolean): boolean };
     models: ModelStore;
     worlds: Worlds;
+    notes: Notes;
     archive: Archive;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
     migrate(now: Date): number[];
@@ -500,6 +501,18 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         trace: (id, key) => { const r = one('SELECT * FROM traces WHERE story_id = ? AND key = ?', id, key); return r ? { key, storyId: id, createdAt: String(r['created_at']), trace: JSON.parse(String(r['body'])) as TraceRecord['trace'] } : null; },
     };
 
+    // ---- private notes (P10.2-4) ----
+    const noteOf = (r: Row): NoteRecord => ({ ...JSON.parse(String(r['body'])) as Omit<NoteRecord, 'id' | 'storyId' | 'accountId' | 'rev' | 'createdAt' | 'updatedAt'>, id: String(r['id']), storyId: String(r['story_id']), accountId: String(r['account_id']), rev: Number(r['rev']), createdAt: String(r['created_at']), updatedAt: String(r['updated_at']) });
+    const notes: Notes = {
+        list: (story, account) => all('SELECT * FROM player_notes WHERE story_id = ? AND account_id = ? ORDER BY rowid', story, account).map(noteOf),
+        get: id => { const r = one('SELECT * FROM player_notes WHERE id = ?', id); return r ? noteOf(r) : null; },
+        save: ({ id, storyId, accountId, createdAt, updatedAt, ...body }, rev) => rev === 0
+            ? run('INSERT INTO player_notes (id, story_id, account_id, rev, body, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?, ?) ON CONFLICT(id) DO NOTHING', id, storyId, accountId, JSON.stringify(body), createdAt, updatedAt).changes === 1
+            : run('UPDATE player_notes SET rev = rev + 1, body = ?, updated_at = ? WHERE id = ? AND story_id = ? AND account_id = ? AND rev = ?', JSON.stringify(body), updatedAt, id, storyId, accountId, rev).changes === 1,
+        tell: (id, memory) => { run("UPDATE player_notes SET body = json_insert(body, '$.told[#]', ?) WHERE id = ?", memory, id); },
+        delete: id => { run('DELETE FROM player_notes WHERE id = ?', id); },
+    };
+
     // ---- a story as a file, and back (P10.4) ----
     const str = (x: unknown) => String(x), orNull = (x: unknown) => (x === null ? null : String(x));
     const archive: Archive = {
@@ -517,6 +530,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
                 reviews: direction.reviews(id, null).map(r => ({ ...r })),
                 identities: all('SELECT * FROM identity_map WHERE story_id = ? ORDER BY rowid', id).map(r => ({ namespace: str(r['namespace']), sourceId: str(r['source_id']), targetId: str(r['target_id']) })),
                 settings: direction.settings(id) as Record<string, unknown> | null,
+                journal: notes.list(id, s.ownerId).map(({ storyId: _s, accountId: _a, rev: _r, ...n }) => ({ ...n, tags: [...n.tags], who: [...n.who], told: [...n.told] })),
             };
         }),
         write: (s, x, key, digest) => tx(() => {
@@ -533,6 +547,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             for (const r of x.reviews as unknown as ReviewRecord[]) { addReview(r); if (r.closedAt) run('UPDATE reviews SET closed_at = ? WHERE id = ?', r.closedAt, r.id); }
             for (const m of x.identities) run('INSERT INTO identity_map (story_id, namespace, source_id, target_id) VALUES (?, ?, ?, ?)', s.id, m.namespace, m.sourceId, m.targetId);
             if (x.settings) direction.saveSettings(s.id, x.settings as AiSettings);
+            for (const n of x.journal ?? []) notes.save({ ...n, storyId: s.id, accountId: s.ownerId }, 0);
             return { kind: 'created' as const, story: s };
         }),
     };
@@ -582,7 +597,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, notes, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -639,5 +654,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
+    return { notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

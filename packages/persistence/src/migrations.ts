@@ -210,4 +210,12 @@ ALTER TABLE branches ADD COLUMN name TEXT;
 ALTER TABLE branches ADD COLUMN archived_at TEXT;
 ALTER TABLE branches ADD COLUMN again INTEGER NOT NULL DEFAULT 0 CHECK (again IN (0, 1));
 ` },
+    {
+        // P10.2-4: what one account wrote for itself in a story. Beside the history, never in it.
+        id: 11, name: 'private notes', sql: `
+CREATE TABLE player_notes (
+  id TEXT PRIMARY KEY, story_id TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, account_id TEXT NOT NULL REFERENCES accounts(id),
+  rev INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL) STRICT;
+CREATE INDEX player_notes_story ON player_notes(story_id, account_id);
+` },
 ];

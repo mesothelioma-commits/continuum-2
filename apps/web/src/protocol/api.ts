@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, Me, ModuleCatalog, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type SignIn } from '@cn2/contracts';
+import { Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -54,6 +54,11 @@ export const readPhone = (storyId: string) => call('GET', `/stories/${storyId}/p
 /** The pages the character runs, and their bank. */
 export const readPages = (storyId: string) => call('GET', `/stories/${storyId}/pages`, PagesView);
 export const readTies = (storyId: string) => call('GET', `/stories/${storyId}/relationships`, TiesView);
+/** The journal, a stretch of its entries, and this account's own notes (the id is made here, so that asking again saves once). */
+export const readJournal = (storyId: string) => call('GET', `/stories/${storyId}/journal`, JournalView);
+export const readLived = (storyId: string, q: Partial<LivedQuery>) => call('GET', `/stories/${storyId}/journal/entries?${new URLSearchParams(Object.entries(q).flatMap(([k, v]) => (v === undefined || v === '' ? [] : [[k, String(v)]])))}`, LivedPage);
+export const saveNote = (storyId: string, id: string, note: SaveNote) => call('PUT', `/stories/${storyId}/notes/${id}`, Note, note);
+export const deleteNote = (storyId: string, id: string) => call('DELETE', `/stories/${storyId}/notes/${id}`, null);
 /** A line's texts on this branch, oldest first. */
 export const versionsOf = async (storyId: string, line: string) => (await call('GET', `/stories/${storyId}/lines/${line}/revisions`, LineRevisions)).revisions;
 /** The story's branches in the order they were made; naming one or putting it away answers with the new list. */

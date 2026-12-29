@@ -16,7 +16,7 @@ function* entriesOf(events: readonly HistoryEvent[], lines: State['lines']): Ite
         if (undone.has(e.seq) || (b.type !== 'world' && b.type !== 'module' && b.type !== 'turn.committed')) continue;
         const fix = corrected.get(e.seq), evs = fix?.events ?? (fix?.ops ? CATALOG.legacy(fix.ops) : b.type === 'world' ? CATALOG.legacy(b.ops) : b.events ?? []);
         const said = b.type === 'turn.committed' ? b.reply.occurrence : null;
-        yield { events: evs, line: said && there.has(said) ? said : null, story: said !== null };
+        yield { seq: e.seq, events: evs, line: said && there.has(said) ? said : null, story: said !== null, ...(b.type === 'turn.committed' ? { ops: fix ? fix.operations ?? [] : b.ops ?? [] } : {}) };
     }
 }
 export function know(p: Ports, branch: string, role: Role) {

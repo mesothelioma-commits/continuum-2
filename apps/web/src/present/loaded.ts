@@ -6,7 +6,7 @@ import { ApiError } from '../protocol/api.ts';
 export type Loaded<T> = T | 'gone' | 'failed' | null;
 /** What was last read on this visit, so that Back finds the page as it was left while it is read again. */
 const visits = new WeakMap<StoryClient, Map<string, unknown>>();
-export function useLoaded<T extends { head: string }>(s: StoryState, client: StoryClient, key: string, read: () => Promise<T>): Loaded<T> {
+export function useLoaded<T extends { head: string }>(s: StoryState, client: StoryClient, key: string, read: () => Promise<T>, /** Read again when this changes. */ again = 0): Loaded<T> {
     const kept = visits.get(client) ?? new Map<string, unknown>();
     visits.set(client, kept);
     const whole = `${s.branch} ${key}`, before = kept.get(whole) as T | undefined;
@@ -15,6 +15,6 @@ export function useLoaded<T extends { head: string }>(s: StoryState, client: Sto
         let on = true;
         read().then(x => { if (!on) return; if (kept.size > 40) kept.clear(); kept.set(whole, x); set({ key: whole, now: x }); }, (e: unknown) => { if (on) set({ key: whole, now: e instanceof ApiError && e.status === 404 ? 'gone' : 'failed' }); });
         return () => { on = false; };
-    }, [whole, s.head, s.world]);
+    }, [whole, s.head, s.world, again]);
     return got.key === whole ? got.now : null;
 }

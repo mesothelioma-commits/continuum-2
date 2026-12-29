@@ -54,6 +54,7 @@ function brokenBy(s: StoryContents): string | null {
         const named = b.type === 'turn.committed' ? [b.player, b.reply] : b.type === 'revision.added' ? [b] : b.type === 'lines.imported' ? b.lines : [];
         if (named.some(x => revisions.get(x.revision) !== x.occurrence) || (b.type === 'occurrence.deleted' && !lines.has(b.occurrence))) return 'the text of a line is missing';
     }
+    if (new Set((s.journal ?? []).map(n => n.id)).size !== (s.journal ?? []).length) return 'a note is in it twice';
     if ([...s.notes, ...s.reviews].some(x => !branches.has(x.branchId))) return 'a note belongs to no branch';
     return null;
 }
@@ -93,11 +94,12 @@ export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | 
     for (const { body } of s.events) if (body.type === 'turn.committed') ids.set(body.attemptId, ids.get(body.attemptId) ?? p.ids.next());
     const title = `${s.title.slice(0, 113)} (copy)`;
     const copy: StoryContents = {
-        ...renamed({ ...s, title: '', revisions: [], occurrences: [] }, ids), title, owner: ctx.accountId,
+        ...renamed({ ...s, title: '', revisions: [], occurrences: [], journal: [] }, ids), title, owner: ctx.accountId,
         // Text is the player's and the narrator's: never looked into for ids.
         revisions: s.revisions.map(r => ({ ...r, id: ids.get(r.id)!, occurrence: ids.get(r.occurrence)!, parentId: r.parentId && ids.get(r.parentId)! })),
         occurrences: s.occurrences.map(o => ({ ...o, id: ids.get(o.id)!, branchId: ids.get(o.branchId)!, authorId: o.authorId === s.owner ? ctx.accountId : null })),
     };
+    copy.journal = (s.journal ?? []).map(n => ({ ...n, id: p.ids.next(), line: n.line && (ids.get(n.line) ?? null) }));
     copy.events = copy.events.map(e => ({ ...e, actorId: e.actorId === ctx.accountId ? e.actorId : null }));
     copy.reviews = copy.reviews.map(r => ({ ...r, storyId }));
     // The copy plays as the original does: only the names of its rows are other ones.

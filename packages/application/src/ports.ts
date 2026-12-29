@@ -312,4 +312,23 @@ export interface Archive {
     digest(text: string): string;
 }
 
-export type Ports = Readonly<{ archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+/** What one account wrote for itself in a story (P10.2-4). Kept beside the history, never in it: no prompt, no other member and no rule reads it. */
+export type NoteRecord = Readonly<{
+    id: string; storyId: string; accountId: string; rev: number; text: string; tags: readonly string[]; who: ReadonlyArray<{ id: string; name: string }>;
+    /** The line it marks, the story's time then, and the story's time to be reminded at. */
+    line: string | null; at: string | null; remind: string | null; pinned: boolean; done: boolean;
+    /** Memories of the story made from it, on any branch. */
+    told: readonly string[]; createdAt: string; updatedAt: string;
+}>;
+export interface Notes {
+    /** One account's, in the order they were made. */
+    list(storyId: string, accountId: string): NoteRecord[];
+    get(id: string): NoteRecord | null;
+    /** Written over `rev` (0: a new one), as `rev` + 1; false, and nothing written, if it is not at that one. */
+    save(n: Omit<NoteRecord, 'rev'>, rev: number): boolean;
+    /** Not a change of its words: the revision stays. */
+    tell(id: string, memory: string): void;
+    delete(id: string): void;
+}
+
+export type Ports = Readonly<{ notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

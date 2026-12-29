@@ -666,3 +666,28 @@ export const goal110: ModuleDef<State110> = {
         ];
     })(),
 };
+
+// ---- 1.2.0 ----
+// Goal 1.2.0 (P10.2-4): a goal that was put off can be taken up again (status "open"), and its history says so. In 1.1.0
+// "open" on a goal that was open but put off changed nothing, so it read as put off for ever.
+export const goal120: ModuleDef<State110> = {
+    ...goal110, version: '1.2.0',
+    commands: {
+        ...goal110.commands,
+        'goal.set': {
+            ...goal110.commands['goal.set']!, summary: `${goal110.commands['goal.set']!.summary} "open" takes up again a goal that was put off.`,
+            plan: (c: Ctx110, p: GoalIn) => {
+                const out = goal110.commands['goal.set']!.plan(c, p as never);
+                if ('refuse' in out || p.status !== 'open') return out;
+                const n = out.events![0]!.data as Goal110;
+                if (n.status === 'open' && n.history.at(-1)?.to === 'postponed') { n.history = [...n.history, { at: nowOf(c.read), from: 'postponed', to: 'open', why: (p.why ?? '').trim().slice(0, 200) }].slice(-100); delete n.lastWhy; }
+                return out;
+            },
+        },
+    },
+    migration: { summary: 'Up from 1.1.0 and down: the same.', up: (prev: unknown) => structuredClone(prev), down: (cur: unknown) => structuredClone(cur) },
+    examples: [
+        ...goal110.examples!,
+        { name: 'taken up again', setup: [op('actor.create', { name: 'Sam' }), op('scene.player', { actor: 'Sam' }), op('goal.set', { who: 'Sam', title: 'learn to sail' }), op('goal.set', { goal: 'learn to sail', status: 'postponed' })], ops: [op('goal.set', { goal: 'learn to sail', status: 'open' })], expect: 'ok' },
+    ],
+};

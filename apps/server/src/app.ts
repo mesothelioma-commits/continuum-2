@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { AnotherReply, SwitchBranch, UpdateBranch, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readPerson, readPhone, readTies, readPages, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { AnotherReply, SwitchBranch, UpdateBranch, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, LivedQuery, SaveNote, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
+import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readLived, saveNote, deleteNote, readThing, readThings, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -248,6 +248,38 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
         return (Id.safeParse(req.params.id).success ? readPages(ctx, p, req.params.id) : null) ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    // The journal: what the character has, and this account's own notes.
+    app.get<{ Params: { id: string } }>('/api/v2/stories/:id/journal', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        return (Id.safeParse(req.params.id).success ? readJournal(ctx, p, req.params.id) : null) ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.get<{ Params: { id: string } }>('/api/v2/stories/:id/journal/entries', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const q = LivedQuery.safeParse(req.query);
+        if (!q.success) return fail(reply, 'malformed', 'The request was not understood.');
+        return (Id.safeParse(req.params.id).success ? readLived(ctx, p, req.params.id, q.data) : null) ?? fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.put<{ Params: { id: string; note: string } }>('/api/v2/stories/:id/notes/:note', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        if (!Id.safeParse(req.params.id).success || !Id.safeParse(req.params.note).success) return fail(reply, 'not-found', NOT_FOUND);
+        const body = SaveNote.safeParse(req.body);
+        if (!body.success) return fail(reply, 'malformed', 'A note has words, at most 8,000 characters, or a line it marks.');
+        const r = saveNote(ctx, p, req.params.id, req.params.note, body.data);
+        switch (r.kind) {
+            case 'ok': return r.note;
+            case 'changed': return reply.code(409).send({ ...errorBody('conflict', 'This note was changed somewhere else since.', String(req.id)), note: r.note });
+            case 'refused': return refuse(reply, r.reason);
+            default: return fail(reply, 'not-found', NOT_FOUND);
+        }
+    });
+    app.delete<{ Params: { id: string; note: string } }>('/api/v2/stories/:id/notes/:note', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        return Id.safeParse(req.params.id).success && Id.safeParse(req.params.note).success && deleteNote(ctx, p, req.params.id, req.params.note) ? reply.code(204).send() : fail(reply, 'not-found', NOT_FOUND);
     });
     app.get<{ Params: { id: string; thing: string } }>('/api/v2/stories/:id/things/:thing', async (req, reply) => {
         const ctx = contextFor(req, reply);

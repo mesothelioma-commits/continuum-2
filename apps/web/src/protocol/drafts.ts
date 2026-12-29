@@ -5,8 +5,8 @@ export type Scope = Readonly<{ account: string; story: string; branch: string; s
 /** A turn on its way: exactly what was asked, so that asking again is the same request. */
 export type SentRecord = Readonly<{ commandId: string; expectedHead: string; text: string }>;
 export type DraftRecord = Readonly<{ text: string; start?: number; end?: number }>;
-/** Where someone was reading: a line, and how far into it the top of the page was. */
-export type Place = Readonly<{ id: string; part: number }>;
+/** Where someone was reading: a line, and how far into it the top of the page was; or `gap`, the pixels above it when the page began between two lines. */
+export type Place = Readonly<{ id: string; part: number; gap?: number }>;
 /** A turn that was stopped with something written, and where the story was: while it is still there, that can be kept. */
 export type StoppedRecord = Readonly<{ commandId: string; head: string }>;
 type Kinds = { place: Place; draft: DraftRecord; sent: SentRecord; again: SentRecord; spare: string; stopped: StoppedRecord };

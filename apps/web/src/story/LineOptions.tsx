@@ -1,22 +1,22 @@
 // What can be done with one line (P10.2-1, UX02-51): new words, older ones, another reply, a branch from here, the turn
 // taken back, the line taken out. Nothing here throws anything away: older words, other replies and the lines that
 // followed them can all be found again, and each choice says what happens to the lines after it.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LineRevision, Message } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
-import { versionsOf } from '../protocol/api.ts';
+import { saveNote, versionsOf } from '../protocol/api.ts';
 
 const SOURCE: Record<string, string> = { typed: 'As you wrote it', generated: 'As it was written', edited: 'Edited', restored: 'Brought back' };
 const lines = (n: number) => (n === 1 ? '1 line' : `${n.toLocaleString('en-US')} lines`);
 
-export function LineOptions({ s, client, id, blocked, notice, close, write }: { s: StoryState; client: StoryClient; id: string; blocked: boolean; notice: boolean; close: () => void; write: () => void }) {
+export function LineOptions({ s, client, id, blocked, notice, close, note, write }: { s: StoryState; client: StoryClient; id: string; blocked: boolean; notice: boolean; close: () => void; /** A private note about it. */ note: (id: string) => void; write: () => void }) {
     const at = s.messages.findIndex(m => m.id === id), m = s.messages[at];
     if (!m) return <p className="muted">This line is not in the story here any more. It may be on another branch.</p>;
     const later = s.messages.length - 1 - at + s.later;
-    return <Options key={`${s.branch} ${id}`} {...{ s, client, m, later, blocked, notice, close, write }} />;
+    return <Options key={`${s.branch} ${id}`} {...{ s, client, m, later, blocked, notice, close, note, write }} />;
 }
 
-function Options({ s, client, m, later, blocked, notice, close, write }: { s: StoryState; client: StoryClient; m: Message; later: number; blocked: boolean; notice: boolean; close: () => void; write: () => void }) {
+function Options({ s, client, m, later, blocked, notice, close, note, write }: { s: StoryState; client: StoryClient; m: Message; later: number; blocked: boolean; notice: boolean; close: () => void; note: (id: string) => void; write: () => void }) {
     const [text, setText] = useState(() => client.lineDraft(m.id) ?? m.text), [sure, setSure] = useState(false);
     const mayWrite = s.story?.role !== 'viewer', changed = text.trim() !== '' && text !== m.text, stay = later ? `The ${lines(later)} after it ${later === 1 ? 'stays' : 'stay'} as ${later === 1 ? 'it is' : 'they are'} and may no longer fit.` : 'Nothing comes after it.';
     const put = (t: string) => { setText(t); client.keepLine(m.id, t === m.text ? null : t); };
@@ -43,6 +43,7 @@ function Options({ s, client, m, later, blocked, notice, close, write }: { s: St
                     {own && <Choice name="Take this turn back" blocked={blocked} what="The story goes on from before this turn, on a new branch, with your words back in the box. This branch stays as it is." act={() => void client.takeBack(m).then(ok => { if (ok) write(); })} />}
                 </section>
             </>}
+            {s.story && <Mark key={m.id} story={s.story.id} line={m.id} note={() => note(m.id)} />}
             {(m.revisions ?? 1) > 1 && s.story && <Versions story={s.story.id} m={m} blocked={blocked || !mayWrite} use={r => void client.restore(m.id, r)} />}
             {mayWrite && <section aria-labelledby="take-out" className="stack">
                 <h3 id="take-out">Take it out</h3>
@@ -53,6 +54,19 @@ function Options({ s, client, m, later, blocked, notice, close, write }: { s: St
             </section>}
             {notice && s.notice && <p role="status" className="warn">{s.notice}</p>}
         </div>
+    );
+}
+/** A bookmark is a private note without words. Marked again on the same visit it stays one. */
+function Mark({ story, line, note }: { story: string; line: string; note: () => void }) {
+    const id = useRef(crypto.randomUUID()), [is, set] = useState<'' | 'marked' | 'failed'>('');
+    const mark = () => void saveNote(story, id.current, { rev: 0, text: '', tags: [], who: [], line, remind: null, pinned: false, done: false }).then(() => set('marked'), () => set('failed'));
+    return (
+        <section aria-labelledby="mark-line" className="stack">
+            <h3 id="mark-line">Notes and marks</h3>
+            <p className="muted small">For you alone, in your Journal. Neither the story nor anyone else in it learns of it.</p>
+            <div className="row"><button type="button" disabled={is === 'marked'} onClick={mark}>Mark this line</button><button type="button" data-thing={`new:${line}`} onClick={note}>Write a note about it</button></div>
+            <p role="status" className={is === 'failed' ? 'warn' : 'muted small'}>{is === 'marked' ? 'Marked. It is in your Journal, under Notes.' : is === 'failed' ? 'It could not be marked. Try again.' : ''}</p>
+        </section>
     );
 }
 const Choice = ({ name, what, blocked, act }: { name: string; what: string; blocked: boolean; act: () => void }) => <div><button type="button" disabled={blocked} onClick={act}>{name}</button><p className="muted small">{what}</p></div>;

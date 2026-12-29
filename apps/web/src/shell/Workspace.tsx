@@ -9,6 +9,7 @@ import { Thing, Things } from '../present/Things.tsx';
 import { Character, isPart, type Part } from '../present/Character.tsx';
 import { Inventory } from '../present/Inventory.tsx';
 import { Relations } from '../present/Relations.tsx';
+import { Journal } from '../present/Journal.tsx';
 import { Phone } from '../present/Phone.tsx';
 import { ModulesPanel, StoryTime, WorldPanel } from '../story/tools.tsx';
 import { Branches } from '../story/Branches.tsx';
@@ -90,11 +91,11 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const [prefs, change] = usePrefs(account);
     const { panel, thing, part, depth, before, open, step, turn, close } = usePanel();
     const options = useCallback((id: string) => open('line', id), [open]);
-    const wide = useMedia(WIDE), [typing, setTyping] = useState(false);
+    const wide = useMedia(WIDE), [typing, setTyping] = useState(false), [returning, setReturning] = useState<{ note: string | null } | null>(null);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
-    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
+    useEffect(() => { if (panel) ((thing && panel !== 'line' ? aside.current?.querySelector<HTMLElement>('#thing, #person, #thread, #tie, #note') : null) ?? aside.current?.querySelector<HTMLElement>('h2'))?.focus(); }, [panel, panel === 'line' && thing]);
     // Back from a thing or a person: to the button they were opened from, or the top when it is gone.
     const last = useRef<Array<{ id: string; region: string | null; depth: number }>>([]);
     const into = (to: PanelId, id: string | null) => { last.current = [...last.current.filter(l => l.depth < depth), { id: id ?? '', region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null, depth }]; step(to, id); };
@@ -130,6 +131,9 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     if (s.status === 'missing') return <main className="page"><h1>Story not found</h1><p>It does not exist, or it is not shared with you.</p><button type="button" className="primary" onClick={onHome}>Back to your stories</button></main>;
     const box = () => document.getElementById('turn')?.focus({ preventScroll: true });
     const showLine = (line: string) => { if (over) close(() => void client.goTo(line)); else void client.goTo(line); };
+    /** From the journal the way back stands over the story, for the panel had to go. */
+    const showEntry = (line: string) => { if (over) setReturning({ note: thing }); showLine(line); };
+    const goBack = () => { const r = returning; setReturning(null); open('journal'); if (r?.note) step('journal', r.note); };
     /** Words for the box, after what is there already. */
     const ask = (words: string) => { const text = s.draft.trim() ? `${s.draft.trimEnd()}\n\n${words}` : words; client.setDraft(text, text.length, text.length); if (over) close(box); else box(); };
     const page = (to: string) => <Thing key={thing} s={s} client={client} id={thing!} blocked={blocked} back={() => history.back()} to={to} notice={over} source={showLine} inspect={choose} ask={ask} />;
@@ -155,6 +159,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                 <Strip s={s} names={wide ? 3 : 1} order={prefs.strip} ringing={ringing} open={id => (panel === id ? close() : open(id))} inert={over} />
                 <div className="split">
                     <main className="story" inert={over}>
+                        {returning && !panel && <div className="back-bar"><button type="button" onClick={goBack}><Icon name="before" />Back to Journal</button><button type="button" className="icon" aria-label="Stay in the story" onClick={() => { setReturning(null); box(); }}><Icon name="close" /></button></div>}
                         <Transcript s={s} client={client} options={options} />
                         <p className="status" role="status">{status}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />
@@ -170,9 +175,10 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                                 {(panel === 'inventory' || panel === 'character') && !s.scene && <p className="muted">{s.status === 'loading' ? 'One moment' : 'The story has not said who you play.'}</p>}
                                 {panel === 'phone' && s.story && <Phone key={s.branch} s={s} client={client} account={account} to={thing} fromPhone={before !== 'relations'} notice={over} news={prefs.news} quiet={n => change({ news: n })} open={key => into('phone', key)} back={() => history.back()} source={showLine} ask={ask} modules={() => open('modules')} />}
                                 {panel === 'relations' && s.story && <Relations key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={key => into('relations', key)} back={() => history.back()} character={id => into('character', id)} phone={key => into('phone', key)} item={id => into('inventory', id)} source={showLine} ask={ask} />}
+                                {panel === 'journal' && s.story && <Journal key={s.branch} s={s} client={client} account={account} to={thing} notice={over} open={id => into('journal', id)} turn={id => turn(id, 'overview')} back={() => history.back()} go={into} reviews={() => open('reviews')} source={showEntry} />}
                                 {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} person={id => into('character', id)} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
-                                {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} write={() => close(box)} />}
+                                {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} note={id => step('journal', `new:${id}`)} write={() => close(box)} />}
                                 {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
                                 {panel === 'reviews' && s.story && <Waiting story={s.story.id} count={s.reviews} head={s.head} />}
                                 {panel === 'link' && <Connection s={s} client={client} />}

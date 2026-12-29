@@ -31,6 +31,12 @@ test('every section names its lines once, and every line says who may know it', 
     assert.equal(w.lines('limits')[0]!.for, 'narrator');
 });
 
+test('a loan with a time to it: due back, then overdue, as a date (it is kept as a minute of the story)', () => {
+    const w = flat().do(op('clock.begin', { at: '2026-03-02T15:00' }), op('item.create', { name: 'umbrella', holder: { kind: 'carried', ref: 'Robin Vale' }, owner: 'Robin Vale' }, 2)).do(op('item.lend', { item: 'umbrella', to: 'Sam Reed', until: 90 }));
+    const all = () => w.sections().flatMap(s => s.lines.map(l => l.text)).join('\n');
+    assert.match(all(), /umbrella.*lent by Robin, due back Monday, March 2, 2026, 4:30 PM/); w.do(op('clock.advance', { minutes: 120 })); assert.match(all(), /umbrella.*lent by Robin, overdue since Monday, March 2, 2026, 4:30 PM/);
+});
+
 test('the same world gives the same sections', () => {
     const w = flat();
     assert.deepEqual(w.sections('hello'), w.sections('hello'));
