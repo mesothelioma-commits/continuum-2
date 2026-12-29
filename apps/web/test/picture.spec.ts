@@ -141,7 +141,7 @@ test('Early-T29: a look that cannot be used or stops working is off, the draft a
 });
 
 test('9.10B: no picture, high contrast, large text, keyboard only: the mug is given back, its line is found, and the list returns', async ({ page }) => {
-    const k = await kitchen(page, 'Keyboard only'); await put(page, k, { art: 'missing' });
+    const k = await kitchen(page, 'Keyboard only', [], 'Jules'); await put(page, k, { art: 'missing' });
     await k.change('/commands', { ops: [k.op('item.give', { item: 'blue mug', to: 'Sam' })] });
     await page.evaluate(async () => { const me = await (await fetch('/api/v2/me')).json(); localStorage.setItem(`cn2.10:prefs:${me.accountId}`, JSON.stringify({ theme: 'Contrast', size: 26 })); });
     await page.reload(); await expect(box(page)).toBeVisible();

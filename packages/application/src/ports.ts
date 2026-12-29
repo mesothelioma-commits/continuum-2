@@ -1,6 +1,6 @@
 // The ports use cases need. Adapters implement them; use cases never reach past them.
 import type { EventBody, HistoryEvent, State } from '@cn2/core';
-import type { ChangeItem, DiscardReason, LibraryBody, LibraryItem, LibraryVersions, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
+import type { ChangeItem, DiscardReason, LibraryBody, LibraryItem, PreferencesView, LibraryVersions, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
 import type { Admins, ModelStore } from './models.ts';
 import type { Finding, StorySettings, Trace } from './director.ts';
 import type { ModuleEvent, Operation } from '@cn2/core';
@@ -367,4 +367,7 @@ export interface Library {
 export type Watching = Readonly<{ follows: readonly string[]; seen: readonly string[] | null }>;
 export interface WatchingStore { get(storyId: string, accountId: string): Watching | null; save(storyId: string, accountId: string, w: Watching): void }
 
-export type Ports = Readonly<{ library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+/** What each account chose for itself. A change is one step: read, merged by name (null: taken out) and written. */
+export interface PreferenceStore { get(accountId: string): PreferencesView | null; change(accountId: string, patch: Readonly<Record<string, unknown>>, now: string): PreferencesView }
+
+export type Ports = Readonly<{ preferences: PreferenceStore; library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;

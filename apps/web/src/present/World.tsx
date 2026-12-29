@@ -58,7 +58,7 @@ export function WorldPage({ s, client, account, to, notice, open, back, looked, 
             {part === 'calendar' && <Calendar {...page} />}
             {part === 'news' && <News {...page} />}
             {part === 'near' && <details><summary>Marks for news</summary>
-                <p className="muted small">For this device. Whatever is off here, the news stays on this page.</p>
+                <p className="muted small">Whatever is off here is off on your other devices too; the news stays on this page.</p>
                 <label className="check"><input type="checkbox" checked={news.all && news.world} disabled={!news.all} onChange={e => quiet({ ...news, world: e.target.checked })} /> Mark news that touches your plans</label>
                 {!news.all && <p className="muted small">All marks are off. They are turned on under Phone.</p>}
             </details>}

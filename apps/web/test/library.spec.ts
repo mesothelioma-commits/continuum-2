@@ -62,7 +62,7 @@ test('what a reply was given shows only what the character may know, and counts 
 });
 
 test('Early-T34: find or do has keys one can change, the browser keeps its own, and no key works while writing', async ({ page }) => {
-    await kitchen(page, 'Keys'); const find = page.getByRole('dialog', { name: 'Find or do' }), look = find.getByRole('combobox', { name: 'Find or do' }); await box(page).fill('I wait'); await box(page).press('Control+k'); await expect(look).toBeFocused();
+    await kitchen(page, 'Keys', [], 'Frankie'); const find = page.getByRole('dialog', { name: 'Find or do' }), look = find.getByRole('combobox', { name: 'Find or do' }); await box(page).fill('I wait'); await box(page).press('Control+k'); await expect(look).toBeFocused();
     await look.fill('mug'); await expect(find.getByRole('option', { name: 'blue mug' })).toHaveAttribute('aria-selected', 'true'); await expect(find.getByRole('group', { name: 'Things' })).toBeVisible(); await look.press('Enter'); await expect(find).toHaveCount(0); await expect(page.locator('#thing')).toBeFocused(); await expect(page.locator('#thing')).toContainText('blue mug');
     await page.keyboard.press('Control+k'); await look.fill('robin'); await find.getByRole('option', { name: 'Robin' }).click(); await expect(page.locator('#person')).toBeFocused(); await page.keyboard.press('Control+k'); await look.press('Escape'); await expect(find).toHaveCount(0); await expect(panel(page)).toBeVisible(); await expect(page.locator('#person')).toBeFocused();
     await place(page, 'Reading'); const keys = page.getByRole('region', { name: 'Keyboard' }), change = (n: string) => keys.getByRole('button', { name: new RegExp(`^(Keys|Press the keys) for ${n}`) });

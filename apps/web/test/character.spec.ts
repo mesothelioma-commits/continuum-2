@@ -104,8 +104,8 @@ test('at every size: nothing cut off sideways, every target big enough, nothing 
     }
 });
 
-test('the two buttons between Story and More are the player\'s choice, kept on the device', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 }); await kitchen(page, 'Pins');
+test('the two buttons between Story and More are the player\'s choice, and kept', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); await kitchen(page, 'Pins', [], 'Pax');
     const bar = page.getByRole('navigation', { name: 'Story', exact: true }), names = () => bar.getByRole('button').allInnerTexts();
     expect(await names()).toEqual(['Story', 'Character', 'Scene', 'More']);
     await bar.getByRole('button', { name: 'More' }).click(); await press(page, 'Reading');

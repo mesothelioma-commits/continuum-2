@@ -1,25 +1,39 @@
-// How this device shows the app, for one account (the account's own settings come with P10.4, gap U13).
-import { useCallback, useState } from 'react';
+// How the app looks and behaves for one account. What is chosen follows the account (gap U13), except what depends on
+// the screen or keyboard at hand, which stays on the device. A copy on the device is drawn at once and also serves
+// without a connection; a choice the server has not heard of yet is kept beside it and sent again later.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { PreferencesPatch } from '@cn2/contracts';
+import { readPreferences, savePreferences } from '../protocol/api.ts';
 import { KEYS_STD, readKeys, type Keys } from './keys.ts';
 import { PLACES, type PanelId } from './places.ts';
+import { VOICES_STD, readVoices, varsOf, type Voices } from './voices.ts';
 
 export const THEMES = ['Graphite', 'AMOLED', 'Light', 'Contrast', 'WarmPaper', 'Monochrome'] as const;
 export const THEME_NAMES: Record<Prefs['theme'], string> = { system: 'Follow the device', Graphite: 'Graphite', AMOLED: 'Black (AMOLED)', Light: 'Light', Contrast: 'High contrast', WarmPaper: 'Warm paper', Monochrome: 'Monochrome' };
 /** The status strip's movable parts, in the player's order. */
 export const STRIP = ['time', 'place', 'people'] as const;
 export type StripPart = (typeof STRIP)[number];
-export type Prefs = Readonly<{ /** What Enter does where one writes; `auto`: it sends, but not on a touch screen. */ enter: 'auto' | 'send' | 'line'; keys: Keys; theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone and world: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean; /** News that touches their plans. */ world: boolean }> }>;
-export const DEFAULTS: Prefs = { enter: 'auto', keys: KEYS_STD, theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
+export type Prefs = Readonly<{ /** What Enter does where one writes; `auto`: it sends, but not on a touch screen. */ enter: 'auto' | 'send' | 'line'; keys: Keys; voices: Voices; /** The asterisks round an action are shown. */ marks: boolean; theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone and world: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean; /** News that touches their plans. */ world: boolean }> }>;
+export const DEFAULTS: Prefs = { enter: 'auto', keys: KEYS_STD, voices: VOICES_STD, marks: false, theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
 export const SIZES = [0, 16, 18, 20, 22, 26, 32];
-const keyOf = (account: string) => `cn2.10:prefs:${account}`;
+/** These follow the account; the rest (text size, what Enter does, where Send is, the bars) is this device's. */
+const FOLLOWS = ['theme', 'leading', 'strip', 'pins', 'news', 'keys', 'voices', 'marks'] as const satisfies ReadonlyArray<keyof Prefs>;
+type Follows = Partial<Pick<Prefs, (typeof FOLLOWS)[number]>>;
+const keyOf = (account: string) => `cn2.10:prefs:${account}`, unsentOf = (account: string) => `cn2.10:prefs-unsent:${account}`;
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const part = (p: Partial<Prefs>): Follows => Object.fromEntries(FOLLOWS.filter(k => k in p).map(k => [k, p[k]]));
+/** For the server: null where it is the standard again. */
+export const patchOf = (x: Follows): PreferencesPatch => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, same(v, DEFAULTS[k as keyof Prefs]) ? null : v])) as PreferencesPatch;
 
-export function readPrefs(account: string): Prefs {
-    let raw: Partial<Record<keyof Prefs, unknown>> = {};
-    try { raw = JSON.parse(localStorage.getItem(keyOf(account)) ?? '{}') ?? {}; } catch { /* the defaults */ }
+const kept = (key: string): Record<string, unknown> => { try { const x: unknown = JSON.parse(localStorage.getItem(key) ?? '{}'); return typeof x === 'object' && x && !Array.isArray(x) ? x as Record<string, unknown> : {}; } catch { return {}; } };
+const keep = (key: string, x: object | null) => { try { if (x) localStorage.setItem(key, JSON.stringify(x)); else localStorage.removeItem(key); } catch { /* it still applies until the page is closed */ } };
+export const readPrefs = (account: string): Prefs => checked(kept(keyOf(account)));
+/** Every choice checked again when read: anything odd is the standard, and the rest stays. */
+export function checked(raw: Partial<Record<keyof Prefs, unknown>>): Prefs {
     const news = (typeof raw.news === 'object' && raw.news ? raw.news : {}) as Record<string, unknown>;
     const flag = (k: 'hideNav' | 'left' | 'mini') => raw[k] === true;
     return {
-        enter: raw.enter === 'send' || raw.enter === 'line' ? raw.enter : 'auto', keys: readKeys(raw.keys),
+        enter: raw.enter === 'send' || raw.enter === 'line' ? raw.enter : 'auto', keys: readKeys(raw.keys), voices: readVoices(raw.voices), marks: raw.marks === true,
         theme: (THEMES as readonly unknown[]).includes(raw.theme) ? raw.theme as Prefs['theme'] : 'system',
         size: SIZES.includes(raw.size as number) ? raw.size as number : 0,
         leading: typeof raw.leading === 'number' && raw.leading >= 1.3 && raw.leading <= 2 ? raw.leading : DEFAULTS.leading,
@@ -37,14 +51,50 @@ export function applyPrefs(p: Prefs): void {
     if (p.theme === 'system') delete root.dataset['theme']; else root.dataset['theme'] = p.theme;
     if (p.size) root.style.setProperty('--prose-size', `${p.size / 16}rem`); else root.style.removeProperty('--prose-size');
     root.style.setProperty('--prose-leading', String(p.leading));
+    root.toggleAttribute('data-marks', p.marks);
+    for (const [k, v] of varsOf(p.voices)) if (v === null) root.style.removeProperty(k); else root.style.setProperty(k, v);
 }
+/** The account's choices as the server has them, over this device's own; what it has not heard of yet comes last. */
+export const joined = (here: Prefs, chosen: Record<string, unknown>, unsent: Record<string, unknown>): Prefs => checked({ ...here, ...Object.fromEntries(FOLLOWS.map(k => [k, DEFAULTS[k]])), ...part(chosen as Partial<Prefs>), ...part(unsent as Partial<Prefs>) });
 export function usePrefs(account: string) {
-    const [prefs, set] = useState(() => { const p = readPrefs(account); applyPrefs(p); return p; });
-    const change = useCallback((patch: Partial<Prefs>) => set(old => {
-        const next = { ...old, ...patch };
-        applyPrefs(next);
-        try { localStorage.setItem(keyOf(account), JSON.stringify(next)); } catch { /* it still applies until the page is closed */ }
-        return next;
-    }), [account]);
+    const [prefs, set] = useState(() => { const p = readPrefs(account); applyPrefs(p); return p; }), now = useRef(prefs), on = useRef(true), sending = useRef(false), moves = useRef(0);
+    const put = useCallback((next: Prefs) => { now.current = next; applyPrefs(next); keep(keyOf(account), next); set(next); }, [account]);
+    const send = useCallback(async () => {
+        if (sending.current) return;
+        sending.current = true;
+        try {
+            for (let x = kept(unsentOf(account)); Object.keys(x).length; x = kept(unsentOf(account))) {
+                const right = checked(x), own = Object.fromEntries(FOLLOWS.filter(k => k in x).map(k => [k, right[k]]));
+                await savePreferences(patchOf(own)); moves.current++;
+                // What was changed again meanwhile is still to be sent.
+                const left = Object.fromEntries(Object.entries(kept(unsentOf(account))).filter(([k, v]) => !same(v, x[k])));
+                keep(unsentOf(account), Object.keys(left).length ? left : null);
+            }
+        } catch { /* it stays kept, and goes with the next change or visit */ } finally { sending.current = false; }
+    }, [account]);
+    const read = useCallback(async () => {
+        try {
+            let got, at;
+            // An answer from before a choice made meanwhile is out of date.
+            do { at = moves.current; got = await readPreferences(); if (!on.current) return; } while (at !== moves.current);
+            // The first time, what this device had already becomes the account's.
+            if (got.rev === 0) { const own = Object.fromEntries(FOLLOWS.filter(k => !same(now.current[k], DEFAULTS[k])).map(k => [k, now.current[k]])); if (Object.keys(own).length) keep(unsentOf(account), { ...own, ...kept(unsentOf(account)) }); }
+            put(joined(now.current, got.chosen, kept(unsentOf(account))));
+            await send();
+        } catch { /* as this device has them */ }
+    }, [account, put, send]);
+    useEffect(() => {
+        on.current = true; void read();
+        const seen = () => { if (document.visibilityState === 'visible') void read(); }, other = (e: StorageEvent) => { if (e.key === keyOf(account)) { const p = readPrefs(account); now.current = p; applyPrefs(p); set(p); } };
+        document.addEventListener('visibilitychange', seen); addEventListener('storage', other); addEventListener('online', seen);
+        return () => { on.current = false; document.removeEventListener('visibilitychange', seen); removeEventListener('storage', other); removeEventListener('online', seen); };
+    }, [account, read]);
+    const change = useCallback((patch: Partial<Prefs>) => {
+        moves.current++;
+        const mine = part(patch), next = { ...now.current, ...patch };
+        if (Object.keys(mine).length) keep(unsentOf(account), { ...kept(unsentOf(account)), ...mine });
+        put(next);
+        if (Object.keys(mine).length) void send();
+    }, [account, put, send]);
     return [prefs, change] as const;
 }

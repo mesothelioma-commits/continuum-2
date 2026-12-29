@@ -1,6 +1,6 @@
 // The web app's API calls (framework-free, ADR-0005). Every call names the protocol; writes carry the session's
 // CSRF token. Responses are checked against the shared contracts.
-import { CorrectionChoices, CorrectionPreview, ReviewPreview, type Correction, AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
+import { PreferencesView, type PreferencesPatch, CorrectionChoices, CorrectionPreview, ReviewPreview, type Correction, AiView, type AiSettingsBody, type CardPreview, type CastView, type ChangeItem, type GivenView, type LibraryItem, type LibraryList, type LibraryVersions, type SaveItem, type ChangeStory, type CreateStory, FileCheck, AroundView, SkipState, Backup, BackupList, BranchDiff, BranchList, LineRevisions, ImportReceipt, PROTOCOL, ErrorBody, JournalView, MapView, RoutesView, LivedPage, Me, ModuleCatalog, Note, PagesView, PersonView, PhoneView, ReviewItem, StoryList, StorySummary, ThingList, ThingView, TiesView, type LivedQuery, type SaveNote, type SignIn } from '@cn2/contracts';
 import { z } from 'zod';
 
 export class ApiError extends Error {
@@ -48,6 +48,8 @@ export const exportPath = (storyId: string) => `/api/v2/stories/${storyId}/expor
 export const importStory = (file: File, key: string) => call('POST', '/stories/import', ImportReceipt, file, key);
 export const listBackups = () => call('GET', '/admin/backups', BackupList);
 export const makeBackup = () => call('POST', '/admin/backups', Backup);
+export const readPreferences = () => call('GET', '/me/preferences', PreferencesView);
+export const savePreferences = (x: PreferencesPatch) => call('PATCH', '/me/preferences', PreferencesView, x);
 const Reviews = z.object({ reviews: z.array(ReviewItem) });
 /** What a decision would change now, and what a correction would: in words. */
 export const previewReview = (storyId: string, id: string, expectedHead: string) => call('POST', `/stories/${storyId}/reviews/${id}/preview`, ReviewPreview, { expectedHead });

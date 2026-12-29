@@ -5,8 +5,8 @@ import { axe, kitchen } from './play.ts';
 
 const SIZES = [[390, 560], [420, 690], [390, 844], [824, 618], [1440, 900]] as const;
 /** Tuesday 9:40 PM. A page with 900 followers that keeps $45 of every $185 and holds a sale for a quarter of an hour. */
-async function creator(page: Page, title: string) {
-    const k = await kitchen(page, title, ['queue', 'text', 'phone', 'money', 'consent', 'schedule', 'media']), { op } = k;
+async function creator(page: Page, title: string, who = 'Alex') {
+    const k = await kitchen(page, title, ['queue', 'text', 'phone', 'money', 'consent', 'schedule', 'media'], who), { op } = k;
     await k.change('/commands', { ops: [op('clock.set', { at: '2026-03-03T21:40' }), op('money.account', { name: 'Checking', owner: 'Sam', cents: 125_000 }),
         op('media.outlet', { name: 'Fansite', registered: true, handle: '@sam', feePct: 4500 / 185, holdHours: 0.25, payoutAccount: 'Checking', priceCents: 1850, metrics: { followers: 900 } }),
         op('media.fans', { outlet: 'Fansite', commentRate: 0, dmPerSubDay: 0, dmPerFollowerDay: 0, shareChance: 0 }), op('media.project', { title: 'Harbor walk', stage: 'ready' }), op('media.project', { title: 'Beach day', stage: 'ready', participants: ['Sam', 'Robin'] })] });
@@ -61,7 +61,7 @@ test('Early-T12: requests, sponsors, private messages and comments are apart; ea
 });
 
 test('a post whose agreement is taken back does not go up, says why, and cannot be posted by hand; the marks can be turned off', async ({ page }) => {
-    const k = await creator(page, 'Taken back'), { op } = k;
+    const k = await creator(page, 'Taken back', 'Gray'), { op } = k;
     await k.change('/commands', { ops: [op('consent.propose', { title: 'Release', by: 'Sam', with: ['Robin'] }), op('consent.respond', { deal: 'Release', who: 'Robin', answer: 'yes' }), op('media.projectUpdate', { project: 'Beach day', deal: 'Release' }), op('media.post', { project: 'Beach day', outlet: 'Fansite', at: '2026-03-03T22:00' }), op('consent.withdraw', { deal: 'Release', who: 'Robin' })] });
     await k.change('/world', { op: 'advance', minutes: 60 }); await go(page, 'Fansite'); await panel(page).getByText('Beach day did not go up').click(); const d = item(page, 'dated', 'Beach day'); await expect(d).toContainText('Did not go up'); await expect(d).toContainText('someone said no to posting it');
     await d.getByRole('button', { name: 'Set it again' }).click(); await expect(d.getByTestId('preview')).toContainText('Agreement “Release”: someone stepped out'); await expect(d.getByRole('button', { name: 'Set it', exact: true })).toBeDisabled(); await d.getByRole('button', { name: 'Not now' }).click();

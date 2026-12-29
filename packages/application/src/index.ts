@@ -17,6 +17,7 @@ export * from './branches.ts';
 import { alternates, lastChange } from './branches.ts';
 export { readPerson, readThing, readThings } from './things.ts';
 import { actOnThing } from './things.ts';
+export { readPreferences, savePreferences } from './preferences.ts';
 export { previewCorrection, readChoices } from './corrections.ts';
 export { previewCommand, PREVIEW_MINUTES, type PreviewResult } from './preview.ts';
 export { readPhone } from './phone.ts';

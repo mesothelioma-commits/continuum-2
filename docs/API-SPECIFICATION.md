@@ -106,6 +106,8 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | PUT /library/{id} | `kind`, `base` (the version it was written over, 0 for a new one), `body` | Writes the next version; the id is made by the caller. The same words again make none. 409 with the newer `item` when it was changed since. At most 500 in an account |
 | PATCH /library/{id} | `archived`, `standard` | Puts it away or back; `standard`: new stories start with this preset (one at a time) |
 | DELETE /library/{id} | | It and its versions. Stories keep what they took |
+| GET /me/preferences | | What the signed-in account chose in the app (P10.4-1): `rev` (0: nothing yet) and `chosen`. There is no address for anyone else's |
+| PATCH /me/preferences | any of `theme`, `leading`, `strip`, `pins`, `news`, `keys`, `voices`, `marks` | Each one named is replaced, null takes it back to the standard, the others stay. Never a conflict: two devices that change different things keep both, and the later of two changes to one thing counts. An unknown name is 400 |
 | GET /stories/{id}/cast | | Who was written from which card or persona, whether there is a newer version, which parts the story has changed since; the player's own character as a persona. The owner only, as the next two |
 | POST /stories/{id}/cast/preview | `card`, `version`, `who` (null: someone new), `expectedHead` | What each part would do: `new`, `same`, `card` (still as the card wrote it) or `story` (the story has its own). What the story has about someone else is not in the answer |
 | POST /stories/{id}/cast | the same with `commandId`, `parts`, `here` | Takes those parts as one change, which can be undone. A persona goes to the player's character only, a card to anyone else |

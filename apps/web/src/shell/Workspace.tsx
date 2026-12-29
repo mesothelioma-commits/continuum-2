@@ -20,6 +20,7 @@ import { LineOptions } from '../story/LineOptions.tsx';
 import { Reviews } from '../story/Reviews.tsx';
 import { Icon } from './icons.tsx';
 import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
+import { Voices } from './Voices.tsx';
 import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
 import { Strip } from './Strip.tsx';
 import { Cards } from '../story/Cards.tsx';
@@ -64,19 +65,20 @@ const PART: Record<StripPart, string> = { time: 'Time', place: 'Place', people: 
 function Reading({ prefs, change }: { prefs: Prefs; change: (p: Partial<Prefs>) => void }) {
     return (
         <div className="stack">
-            <p className="muted small">For this device.</p>
+            <p className="muted small">These follow you to your other devices. What is marked “this device” stays here.</p>
             <label className="field">Colours<select value={prefs.theme} onChange={e => change({ theme: e.target.value as Prefs['theme'] })}>{(['system', ...THEMES] as const).map(t => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}</select></label>
-            <label className="field">Text size<select value={prefs.size} onChange={e => change({ size: Number(e.target.value) })}>{SIZES.map(z => <option key={z} value={z}>{z ? `${z} px` : 'Fits the screen'}</option>)}</select></label>
+            <label className="field">Text size, this device<select value={prefs.size} onChange={e => change({ size: Number(e.target.value) })}>{SIZES.map(z => <option key={z} value={z}>{z ? `${z} px` : 'Fits the screen'}</option>)}</select></label>
             <label className="field">Line spacing<select value={prefs.leading} onChange={e => change({ leading: Number(e.target.value) })}>{[1.35, 1.55, 1.75, 2].map((z, i) => <option key={z} value={z}>{['Tight', 'Standard', 'Open', 'Wide'][i]}</option>)}</select></label>
-            <p className="sample prose">The lamp hums. <span className="quote">“Stay a while,”</span> says Robin. <span className="action">Robin moves the chair closer.</span></p>
-            <label className="check"><input type="checkbox" checked={prefs.hideNav} onChange={e => change({ hideNav: e.target.checked })} /> Hide the bottom bar while writing</label>
-            <label className="check"><input type="checkbox" checked={prefs.left} onChange={e => change({ left: e.target.checked })} /> Send button on the left</label>
+            <p className="sample prose">The lamp hums. <span className="quote">“Stay a while,”</span> says Robin. <span className="action"><span className="mark">*</span>Robin moves the chair closer.<span className="mark">*</span></span></p>
+            <Voices prefs={prefs} change={change} />
+            <label className="check"><input type="checkbox" checked={prefs.hideNav} onChange={e => change({ hideNav: e.target.checked })} /> Hide the bottom bar while writing, this device</label>
+            <label className="check"><input type="checkbox" checked={prefs.left} onChange={e => change({ left: e.target.checked })} /> Send button on the left, this device</label>
             {[0, 1].map(i => <label key={i} className="field">{i ? 'Third' : 'Second'} button at the bottom<select value={prefs.pins[i]} onChange={e => { const id = e.target.value as PanelId, was = prefs.pins; change({ pins: id === was[1 - i] ? [was[1]!, was[0]!] : i ? [was[0]!, id] : [id, was[1]!] }); }}>{PLACES.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>)}
             <fieldset className="order"><legend>Order at the top of the story</legend>
                 {prefs.strip.map((k, i) => <div key={k}><span>{PART[k]}</span>{i > 0 && <button type="button" className="quiet" onClick={() => { const next = [...prefs.strip]; next.splice(i, 1); next.splice(i - 1, 0, k); change({ strip: next }); }}>Move {PART[k]} forward</button>}</div>)}
             </fieldset>
             <Keyboard prefs={prefs} change={change} />
-            <button type="button" className="quiet" onClick={() => change({ ...DEFAULTS, mini: prefs.mini, enter: prefs.enter, keys: prefs.keys })}>Back to the standard look</button>
+            <button type="button" className="quiet" onClick={() => change({ ...DEFAULTS, mini: prefs.mini, enter: prefs.enter, keys: prefs.keys, news: prefs.news })}>Back to the standard look</button>
         </div>
     );
 }

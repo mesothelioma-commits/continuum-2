@@ -1,6 +1,6 @@
 // The web app: sign in, pick or start a story, play it. Pages are plain URLs (/, /library, /library/<id> and /stories/<id>). Everything a person
 // may see hangs under their account: another account, or none, and all of it is gone before anything else is drawn.
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
 import type { Me } from '@cn2/contracts';
 import { ApiError, me, setCsrf, signIn, signOut } from './protocol/api.ts';
 import { createStoryClient } from './protocol/story.ts';
@@ -8,6 +8,7 @@ import { Workspace } from './shell/Workspace.tsx';
 import { Home } from './Home.tsx';
 import { Library } from './Library.tsx';
 import { StoryPanel } from './StoryPanel.tsx';
+import { DEFAULTS, applyPrefs, readPrefs, usePrefs } from './shell/prefs.ts';
 
 const ID = '([0-9a-f-]{36})', storyIn = (path: string) => new RegExp(`^/stories/${ID}$`).exec(path)?.[1] ?? null;
 const inLibrary = (path: string) => /^\/library(\/|$)/.test(path);
@@ -25,6 +26,10 @@ export function App() {
     const [path, setPath] = useState(() => location.pathname), storyId = storyIn(path);
     const [why, setWhy] = useState<string | null>(null);
     const signedIn = typeof account === 'object' && account !== null;
+
+    // The look is the account's: Home and Library have it too, and it goes when they do.
+    const who = signedIn ? account.accountId : null;
+    useLayoutEffect(() => { applyPrefs(who ? readPrefs(who) : DEFAULTS); }, [who]);
 
     const check = useCallback(async (first: boolean) => {
         try {
@@ -62,10 +67,12 @@ export function App() {
     if (account === 'unreachable') return <main className="page"><p role="status">The server cannot be reached. Trying again…</p></main>;
     if (!signedIn) return <SignIn why={why} onIn={m => { setWhy(null); setAccount(m); tabs?.postMessage('in'); }} />;
     if (storyId) return <Story key={`${account.accountId} ${storyId}`} account={account} storyId={storyId} onGo={to} onSignOut={leave} onEnded={ended} />;
-    if (inLibrary(path)) return <><Bar name={account.name} onGo={to} onSignOut={leave} /><Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} /></>;
-    return <><Bar name={account.name} onGo={to} onSignOut={leave} /><Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} /></>;
+    if (inLibrary(path)) return <><Look key={account.accountId} account={account.accountId} /><Bar name={account.name} onGo={to} onSignOut={leave} /><Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} /></>;
+    return <><Look key={account.accountId} account={account.accountId} /><Bar name={account.name} onGo={to} onSignOut={leave} /><Home key={account.accountId} account={account.accountId} name={account.name} onOpen={go} onEnded={ended} /></>;
 }
 
+/** Asks for the account's look where no story does. */
+function Look({ account }: { account: string }) { usePrefs(account); return null; }
 const Bar = ({ name, onGo, onSignOut }: { name: string; onGo: (path: string) => void; onSignOut: () => void }) => (
     <header className="bar">
         <a className="home-link" href="/" onClick={e => { e.preventDefault(); onGo('/'); }}>Continuum</a>

@@ -162,7 +162,7 @@ test('a session that ended: back to signing in, and then to the same story with 
 
 test('every colour theme passes axe with the story, a panel and the voices on screen; the choice stays', async ({ page }) => {
     test.setTimeout(60_000);
-    await signIn(page); await newStory(page, 'Themes', true);
+    await signIn(page, 'Dale'); await newStory(page, 'Themes', true);
     await turn(page, 'I say "hello" and *wave*.');
     await expect(page.locator('.quote').first()).toHaveText('"hello"');
     expect(await page.getByTestId('message').first().textContent()).toBe('YouI say "hello" and *wave*.');
@@ -264,7 +264,7 @@ for (const [name, width, height] of [['desk', 1440, 900], ['open fold', 824, 618
 }
 
 test('the strip follows the story, says when it is too dark to see, and keeps the order one chose', async ({ page }) => {
-    await signIn(page); const { change, op } = await evening(page, 'Strip follows');
+    await signIn(page, 'Emery'); const { change, op } = await evening(page, 'Strip follows');
     await expect(page.getByTestId('strip-people')).toHaveText('Robin, Dana, Lee and 1 more');
     await change('/commands', { ops: [op('clock.advance', { minutes: 90 }), op('environment.light', { place: 'The lounge at the end of the long corridor', light: 'dark' })] });
     await expect(page.getByTestId('strip-clock')).toHaveText('Mon, Mar 2 · 4:31 PM');

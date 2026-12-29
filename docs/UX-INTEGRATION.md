@@ -10,7 +10,7 @@ Decisions are named by their IDs in `ux/design/Index.csv` (UX…), journeys by t
 
 Substeps of the existing tickets. A slice with a gap (U…) starts with the gap, and its screen waits for it.
 
-P10.1-1 to P10.1-5 ([evidence](../evidence/P10/P10.1.md)), P10.2-1 ([evidence](../evidence/P10/P10.2.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built; what each leaves open is listed there. The rest is not started.
+P10.1-1 to P10.1-5 ([evidence](../evidence/P10/P10.1.md)), P10.2-1 to P10.2-6 ([evidence](../evidence/P10/P10.2.md)), P10.3-1 ([evidence](../evidence/P10/P10.3.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built, and of P10.4-1 its first part, preferences and the look of the voices; what each leaves open is listed there. The rest is not started.
 
 | Slice | What | Needs | Journeys |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ Most of the rules exist in the modules. What is missing is mainly the way out: `
 | U10 | Pictures: storage, import, versions, permissions, jobs. (Export of a story and restoring it as a copy: closed by P10.4-0) | Assets, photographs | P13.3 (ADR-0006 C4) |
 | U11 | Closed by P10.2-6: cards, personas and presets in versions for each account (`/library`), taken into a story part by part (`POST /stories/{id}/cast`, module `cast`) or put under its settings (`PUT …/ai/preset`), and what a reply was given (`GET …/given`). Not built: comparing two replies' prompts, reading a card from a file, choosing another existing character as the one played | Those three screens | P10.2-6 |
 | U12 | Closed by P10.3-1: every preview also comes in words, written from what the player's character can tell before and after (`packages/application/src/wording.ts`). (Was: previews answer with raw events, which a page must not show) | Every confirmation of a change | P10.3-1, pulled forward to the first screen that changes something |
-| U13 | A place for account, campaign and device preferences on the server | Settings that follow the account | P10.4-1 (until then: this device) |
+| U13 | Closed for an account by P10.4-1: `GET` and `PATCH /me/preferences`. Text size and what else depends on the screen or keyboard stays on the device; a story's own settings are its Storyteller page. (Was: a place for preferences on the server) | Settings that follow the account | P10.4-1 |
 | U14 | Accounts and administrators from the app (today a command on the server), and backup status | Administration | P10.4-1 |
 
 Since P10.2-5 a story started from the app has every module at its newest version (`full`), unless something smaller is chosen. Not on Home yet: reordering or hiding its parts, opening the last story by itself, and a time after which the trash is emptied (P10.4-1); starting the same campaign again from its first page (campaigns, P12); artwork (P13).

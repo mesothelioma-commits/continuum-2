@@ -256,4 +256,9 @@ CREATE UNIQUE INDEX library_standard ON library(account_id) WHERE standard = 1;
 CREATE TABLE library_versions (item_id TEXT NOT NULL REFERENCES library(id) ON DELETE CASCADE, version INTEGER NOT NULL CHECK (version >= 1), body TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (item_id, version)) STRICT;
 CREATE TRIGGER library_versions_immutable BEFORE UPDATE ON library_versions BEGIN SELECT RAISE(ABORT, 'a version is never rewritten'); END;
 ` },
+    {
+        // P10.4-1: what an account chose in the app. Only what was chosen; anything missing is the standard.
+        id: 15, name: 'preferences', sql: `
+CREATE TABLE preferences (account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, rev INTEGER NOT NULL CHECK (rev >= 1), body TEXT NOT NULL, updated_at TEXT NOT NULL) STRICT;
+` },
 ];

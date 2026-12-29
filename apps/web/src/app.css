@@ -122,23 +122,29 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .measure, .composer, .story > .status { width: min(100% - 2 * var(--gutter, var(--space-6)), 47rem); margin-inline: auto; }
 .measure { padding-block: var(--space-5) var(--space-3); }
 .measure h1 { font: 400 2rem/1.25 var(--reading); margin-bottom: var(--space-4); overflow-wrap: anywhere; }
-.line { font: var(--size)/var(--prose-leading, 1.55) var(--reading); color: var(--narration); margin-bottom: var(--space-4); overflow-wrap: anywhere; }
+.line { font: var(--narration-style, normal) var(--narration-weight, 400) var(--narration-size, var(--size))/var(--prose-leading, 1.55) var(--narration-font, var(--reading)); color: var(--narration-color, var(--narration)); margin-bottom: var(--space-4); overflow-wrap: anywhere; }
 .line.player { border-left: 3px solid var(--accent); padding-left: var(--space-4); }
 .who { display: block; font: 600 .75rem/1.5 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .line.reply .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.prose { white-space: pre-wrap; } .quote { color: var(--dialogue); } .action { color: var(--action); font-style: italic; } .strong { font-weight: 700; } .code { font-family: ui-monospace, monospace; font-size: .9em; }
-.mark { display: none; }
+.prose { white-space: pre-wrap; } .quote { color: var(--speech-color, var(--dialogue)); }
+.action { color: var(--action-color, var(--action)); font-style: italic; }
+/* Each voice for itself: what is chosen for one does not reach another. */
+:is(.line, .sample) .quote { font-family: var(--speech-font, var(--reading)); font-size: var(--speech-size, var(--size)); font-style: var(--speech-style, normal); font-weight: var(--speech-weight, 400); }
+:is(.line, .sample) .action { font-family: var(--action-font, var(--reading)); font-size: var(--action-size, var(--size)); font-style: var(--action-style, italic); font-weight: var(--action-weight, 400); }
+:is(.line, .sample) .action .quote { font-style: var(--speech-style, var(--action-style, italic)); } .strong { font-weight: 700; } .code { font-family: ui-monospace, monospace; font-size: .9em; }
+.mark { display: none; } [data-marks] .mark { display: inline; }
 /* A line's options sit in its corner: the first words flow round them. */
 .options { float: right; margin: -9px -13px 0 0; color: var(--muted); } .options:hover, .options:focus-visible { color: var(--ink); }
 .replies { display: flex; align-items: center; } .line + .replies { margin: calc(-1 * var(--space-2)) 0 var(--space-3) -12px; } .end .replies { margin-left: -12px; } .replies .small { padding-inline: var(--space-1) var(--space-2); }
 .end { margin-bottom: var(--space-3); }
 .stopped { border: 1px dashed var(--functional-border); border-radius: var(--radius-panel); padding: var(--space-3); margin-bottom: var(--space-3); display: grid; gap: var(--space-2); } .stopped .line { margin: 0; }
 .edit { width: 100%; resize: vertical; font: var(--size)/1.45 var(--reading); }
-.here summary { min-height: var(--target); align-content: center; cursor: pointer; } .here .row > input { flex: 1; min-width: 8rem; }
+:is(.here, .voices) summary { min-height: var(--target); align-content: center; cursor: pointer; } .here .row > input { flex: 1; min-width: 8rem; }
+.voices { gap: 0; } .voices details { width: 100%; } .voices input[type=color] { min-width: var(--target); width: 4rem; height: var(--target); padding: 4px; background: none; border: 1px solid var(--functional-border); border-radius: var(--radius-input); cursor: pointer; }
 .here li[aria-current] { border-left: 3px solid var(--accent); padding-left: var(--space-3); }
 .compare { display: grid; gap: var(--space-3); border-left: 3px solid var(--line); padding-left: var(--space-3); margin-top: var(--space-2); } .compare .next { font-family: var(--reading); padding: 0; margin: 0; list-style: none; } .compare .next li { border: 0; } .compare .next .player { border-left: 2px solid var(--accent); padding-left: var(--space-2); }
 .compare table { width: 100%; border-collapse: collapse; font-size: .875rem; } .compare :is(th, td) { text-align: left; font-weight: 400; vertical-align: top; padding: var(--space-1) var(--space-2) var(--space-1) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .compare thead th { color: var(--muted); }
-.sample { font: var(--size)/var(--prose-leading, 1.55) var(--reading); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.sample { font: var(--narration-style, normal) var(--narration-weight, 400) var(--narration-size, var(--size))/var(--prose-leading, 1.55) var(--narration-font, var(--reading)); color: var(--narration-color, var(--narration)); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-panel); }
 .jump { position: absolute; bottom: var(--space-2); left: 50%; transform: translateX(-50%); background: var(--raised); box-shadow: 0 2px 12px #0004; white-space: nowrap; }
 .story > .status { color: var(--warning); font-size: .875rem; } .story > .status:not(:empty) { padding: var(--space-1) 0; }
 .composer { display: grid; gap: var(--space-2); padding-bottom: max(var(--space-4), env(safe-area-inset-bottom)); }

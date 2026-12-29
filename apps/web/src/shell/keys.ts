@@ -1,4 +1,4 @@
-// The keys one can choose on this device (UX01-35, Early-T34). Each starts one thing that also has a button. A single key
+// The keys one can choose (UX01-35, Early-T34). Each starts one thing that also has a button. A single key
 // works only while nothing is being written; what the browser keeps for itself, or needs, cannot be taken from it.
 export const KEYS = [
     { id: 'find', name: 'Find or do', std: 'Mod+K' },

@@ -455,6 +455,20 @@ export type CorrectionPreview = z.infer<typeof CorrectionPreview>;
 /** Where a thing can be said to be, and whose. `can`: the rest of it can be put right; `remove`: it can be taken out of the story. */
 export const CorrectionChoices = z.object({ head: Head, where: z.array(Step), owners: z.array(Named), can: z.boolean(), remove: z.boolean() });
 export type CorrectionChoices = z.infer<typeof CorrectionChoices>;
+/** How narration, speech or actions look; what is missing follows the theme. `size`: percent of the text size. */
+export const VoiceStyle = z.strictObject({ font: z.enum(['book', 'plain', 'clear', 'typed', 'device']).optional(), size: z.number().int().min(50).max(200).optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), italic: z.boolean().optional(), bold: z.boolean().optional() });
+export type VoiceStyle = z.infer<typeof VoiceStyle>;
+const Word = z.string().min(1).max(40);
+/** What an account chose in the app (P10.4-1). null: back to the standard. The page checks each again when it reads them. */
+export const PreferencesPatch = z.strictObject({
+    theme: Word.nullable().optional(), leading: z.number().min(1).max(3).nullable().optional(), strip: z.array(Word).max(10).nullable().optional(), pins: z.array(Word).max(6).nullable().optional(),
+    news: z.record(Word, z.boolean()).refine(x => Object.keys(x).length <= 20).nullable().optional(), keys: z.record(Word, z.string().max(40).nullable()).refine(x => Object.keys(x).length <= 40).nullable().optional(),
+    voices: z.strictObject({ narration: VoiceStyle, speech: VoiceStyle, action: VoiceStyle }).nullable().optional(), marks: z.boolean().nullable().optional(),
+});
+export type PreferencesPatch = z.infer<typeof PreferencesPatch>;
+/** `rev` 0: nothing was ever chosen. */
+export const PreferencesView = z.object({ rev: z.number().int(), chosen: z.record(z.string(), z.unknown()) });
+export type PreferencesView = z.infer<typeof PreferencesView>;
 /** What a decision would change now. */
 export const ReviewPreview = z.object({ head: Head, words: ChangeWords });
 export type ReviewPreview = z.infer<typeof ReviewPreview>;

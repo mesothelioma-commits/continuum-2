@@ -163,3 +163,19 @@ test('the mock provider streams a fixed reply offline, can be cancelled, and is 
     assert.equal(got.length, 3);
     w.store.close();
 });
+
+test('U13: what an account chose follows it to another session, merged by name; it is nobody else\'s, and an older page undoes nothing', async () => {
+    const w = await world(), one = await signIn(w, 'Alex'), two = await signIn(w, 'Alex'), blair = await signIn(w, 'Blair'), at = '/api/v2/me/preferences';
+    const patch = (s: Session, payload: object, headers: Record<string, string> = { 'x-cn2-csrf': s.csrf }) => w.app.inject({ method: 'PATCH', url: at, payload, headers: { cookie: s.cookie, ...headers } });
+    assert.deepEqual((await get(w, at, one)).json(), { rev: 0, chosen: {} });
+    assert.equal((await patch(one, { theme: 'Light', leading: 2 })).statusCode, 200);
+    // The other session never heard of it and changes something else.
+    assert.deepEqual((await patch(two, { voices: { narration: {}, speech: { color: '#aa3300', italic: true }, action: {} } })).json().chosen, { theme: 'Light', leading: 2, voices: { narration: {}, speech: { color: '#aa3300', italic: true }, action: {} } });
+    assert.deepEqual((await patch(one, { leading: null, voices: null })).json(), { rev: 3, chosen: { theme: 'Light' } }, 'null is the standard again');
+    assert.deepEqual((await get(w, at, two)).json().chosen, { theme: 'Light' });
+    assert.deepEqual((await get(w, at, blair)).json(), { rev: 0, chosen: {} });
+    for (const bad of [{ size: 20 }, { theme: 3 }, { voices: { speech: { color: 'red;}' } } }, { news: { a: 'x' } }, { strip: Array(11).fill('time') }, []]) assert.equal((await patch(one, bad)).statusCode, 400, JSON.stringify(bad));
+    assert.equal((await patch(one, { theme: 'Contrast' }, {})).statusCode, 403, 'no CSRF token'); assert.equal((await get(w, at)).statusCode, 401);
+    assert.equal((await get(w, at, one)).json().rev, 3, 'what was refused changed nothing');
+    await w.app.close();
+});

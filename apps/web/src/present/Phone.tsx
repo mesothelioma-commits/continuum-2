@@ -73,7 +73,7 @@ export function Phone({ s, client, account, to, fromPhone, notice, news, quiet, 
                 <ul aria-label="Calls">{f.calls.map(c => <li key={c.id} data-testid="call"><button type="button" className="thing" data-thing={c.who.key} data-region={c.id} onClick={() => open(c.who.key)}><strong>{c.who.name}</strong><span className="under small">{callWords(c)}</span><span className="muted small under">{whenOf(c.at)}</span></button></li>)}</ul>
             </> : <p className="muted">Calls come with the module “phone”.</p>)}
             <details><summary>Marks for news</summary>
-                <p className="muted small">For this device. Whatever is off here, messages and calls stay on this page, and warnings about your own text always show.</p>
+                <p className="muted small">Whatever is off here is off on your other devices too; messages and calls stay on this page, and warnings about your own text always show.</p>
                 <label className="check"><input type="checkbox" checked={news.all} onChange={e => quiet({ ...news, all: e.target.checked })} /> Mark news from the phone</label>
                 {([...(['messages', 'calls'] as const), ...(apps.pages.length ? ['pages' as const] : [])]).map(k => <label key={k} className="check"><input type="checkbox" disabled={!news.all} checked={news[k]} onChange={e => quiet({ ...news, [k]: e.target.checked })} /> {k === 'pages' ? 'Requests and sponsors on your pages' : NAME[k]}</label>)}
             </details>

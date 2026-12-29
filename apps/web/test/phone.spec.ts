@@ -3,8 +3,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { ask, axe, box, kitchen } from './play.ts';
 
 const SIZES = [[390, 560], [420, 690], [390, 844], [824, 618], [1440, 900]] as const;
-async function phones(page: Page, title: string) {
-    const k = await kitchen(page, title, ['text', 'phone']), { op } = k;
+async function phones(page: Page, title: string, who = 'Alex') {
+    const k = await kitchen(page, title, ['text', 'phone'], who), { op } = k;
     await k.change('/commands', { ops: [op('actor.create', { name: 'Jo Park' }), op('place.create', { name: 'Cellar' }, 2), op('place.move', { actor: 'Jo Park', to: 'Kitchen' })] });
     await k.change('/commands', { ops: [op('place.move', { actor: 'Jo Park', to: 'Study' }), op('text.add', { from: 'Jo Park', to: 'Sam', text: 'Are you home?' }), op('text.add', { from: 'the landlord', to: 'Sam', text: 'Rent is due' })] });
     await page.reload(); await live(page);
@@ -68,7 +68,7 @@ test('Early-T12, 11-T06: a call rings, is not answered, or lasts its minutes onc
 });
 
 test('11-T08: marks for news can be off, one kind or all; the inbox stays, and so does the warning that text cannot be kept', async ({ page }) => {
-    const k = await phones(page, 'Quiet'), nav = page.getByRole('navigation', { name: 'Story and tools' }).getByRole('button', { name: /^Phone/ });
+    const k = await phones(page, 'Quiet', 'Harper'), nav = page.getByRole('navigation', { name: 'Story and tools' }).getByRole('button', { name: /^Phone/ });
     await expect(nav).toHaveAccessibleName(/2 unread/); await go(page); await panel(page).getByText('Marks for news').click(); await panel(page).getByLabel('Messages', { exact: true }).last().uncheck(); await expect(nav).toHaveAccessibleName('Phone');
     await k.change('/commands', { ops: [k.op('phone.call', { from: 'Jo Park', to: 'Sam' })] }); await expect(page.getByTestId('strip-ring')).toBeVisible();
     await panel(page).getByLabel('Mark news from the phone').uncheck(); await expect(page.getByTestId('strip-ring')).toHaveCount(0); await expect(panel(page).getByText('Jo Park is calling')).toBeVisible();

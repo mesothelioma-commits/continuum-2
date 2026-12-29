@@ -1,4 +1,4 @@
-// What Enter does here, and the keys chosen for this device (UX01-35). Every one of them also has a button in the app.
+// What Enter does here, and the keys the player chose (UX01-35). Every one of them also has a button in the app.
 import { useState, type KeyboardEvent } from 'react';
 import { KEYS, KEYS_STD, comboOf, labelOf, refused, type KeyId } from './keys.ts';
 import type { Prefs } from './prefs.ts';

@@ -16,8 +16,8 @@ const go = async (page: Page, name = 'World') => {
     await direct.locator('visible=true').first().click(); await expect(panel(page).getByRole('heading', { name, exact: true })).toBeVisible();
 };
 /** 3:01 PM in Old Town; a ferry to the Island, dinner there with Robin at six, a quiz tomorrow, and a vault nobody has found. */
-async function harbour(page: Page, title: string) {
-    const k = await kitchen(page, title, MORE), { op } = k;
+async function harbour(page: Page, title: string, who = 'Alex') {
+    const k = await kitchen(page, title, MORE, who), { op } = k;
     await k.change('/commands', { ops: [op('place.create', { name: 'Old Town', sort: 'district' }, 2), op('place.update', { place: 'Kitchen', parent: 'Old Town', sort: 'apartment' }), op('place.create', { name: 'Island', sort: 'district' }, 2), op('place.create', { name: 'Lantern', sort: 'dining', parent: 'Island' }, 2), op('place.create', { name: 'Vault', parent: 'Old Town', hidden: true }, 2),
         op('travel.map', { coords: { 'Old Town': [0, 0], Island: [4, 0] }, road: 1 }), op('money.account', { name: 'Checking', owner: 'Sam', cents: 2000 }), op('travel.line', { a: 'Old Town', b: 'Island', by: 'ferry', minutes: 20, cents: 500, name: 'Island ferry' }), op('goal.set', { who: 'Robin', title: 'Dinner on the island', needs: { place: 'Lantern', with: ['Sam'] } }),
         op('calendar.add', { title: 'Quiz', when: 'tue', from: '19:00', to: '21:00', place: 'Lantern', about: 'Teams of four.', price: '$3' }), op('city.event', { text: 'SECRET-A light in the vault', place: 'Vault' })] });
@@ -38,7 +38,7 @@ test('9.7A: a ferry closure marks the app once, and changes the line that is fol
 });
 
 test('marks for news can be turned off: the news is there all the same, and no mark comes, also after a reload', async ({ page }) => {
-    const k = await harbour(page, 'Quiet'); await go(page); await panel(page).getByText('Marks for news').click(); await panel(page).getByRole('checkbox').uncheck(); await page.keyboard.press('Escape'); await k.close(); await page.reload(); await live(page);
+    const k = await harbour(page, 'Quiet', 'Indigo'); await go(page); await panel(page).getByText('Marks for news').click(); await panel(page).getByRole('checkbox').uncheck(); await page.keyboard.press('Escape'); await k.close(); await page.reload(); await live(page);
     await expect(page.locator('.news', { hasText: 'touches your plans' })).toHaveCount(0); await go(page); await expect(panel(page).getByRole('region', { name: 'Touches your plans' })).toContainText(CLOSED);
 });
 

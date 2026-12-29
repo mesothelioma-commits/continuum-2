@@ -11,7 +11,7 @@ import type {
     Worlds, WorldChoices, WorldEntry, WorldMember, WorldMode, WorldRecord,
     Admins, Assignment, CallReceipt, Connection, Limit, ModelStore, Pause, Spending,
     StorySettings, Derivation, Direction, DiscardReason, ReviewRecord, TraceRecord,
-    Library, LibraryRecord, NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState, Watching, WatchingStore,
+    PreferenceStore, Library, LibraryRecord, NoteRecord, Notes, PreviewRecord, RevisionRecord, SessionRecord, Sessions, StorageProbe, StoredEvent, Stories, StoryRecord, Turns, TurnState, Watching, WatchingStore,
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
@@ -43,6 +43,7 @@ export type Store = StorageProbe & Readonly<{
     models: ModelStore;
     worlds: Worlds;
     notes: Notes;
+    preferences: PreferenceStore;
     library: Library;
     watching: WatchingStore;
     archive: Archive;
@@ -551,6 +552,14 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         body: JSON.parse(String(r['body'])) as LibraryRecord['body'], createdAt: String(r['created_at']), updatedAt: String(r['updated_at']),
     });
     const ITEM = 'SELECT l.*, v.body FROM library l JOIN library_versions v ON v.item_id = l.id AND v.version = l.version';
+    const preferences: PreferenceStore = {
+        get: id => { const r = one('SELECT rev, body FROM preferences WHERE account_id = ?', id); return r ? { rev: Number(r['rev']), chosen: JSON.parse(String(r['body'])) as Record<string, unknown> } : null; },
+        change: (id, patch, now) => tx(() => {
+            const was = preferences.get(id), chosen = Object.fromEntries(Object.entries({ ...was?.chosen, ...patch }).filter(([, v]) => v !== null && v !== undefined)), rev = (was?.rev ?? 0) + 1;
+            run('INSERT INTO preferences (account_id, rev, body, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET rev = excluded.rev, body = excluded.body, updated_at = excluded.updated_at', id, rev, JSON.stringify(chosen), now);
+            return { rev, chosen };
+        }),
+    };
     const library: Library = {
         list: account => all(`${ITEM} WHERE l.account_id = ? ORDER BY l.kind, l.rowid`, account).map(itemOf),
         get: id => { const r = one(`${ITEM} WHERE l.id = ?`, id); return r ? itemOf(r) : null; },
@@ -658,7 +667,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, preferences, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -715,5 +724,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
+    return { preferences: store.preferences, library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

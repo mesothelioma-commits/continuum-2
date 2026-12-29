@@ -1,4 +1,4 @@
-// Starts a throwaway installation for the browser tests: a new data folder, two accounts made with the admin tool,
+// Starts a throwaway installation for the browser tests: a new data folder, accounts made with the admin tool,
 // then the real server with the mock provider slowed so tests can act mid-reply. Used by playwright.config.ts.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
@@ -9,7 +9,8 @@ const ROOT = join(import.meta.dirname, '..', '..', '..');
 const port = process.argv[2] ?? '5290';
 const dataDir = mkdtempSync(join(tmpdir(), 'cn2-e2e-'));
 const env = { PATH: process.env.PATH ?? process.env.Path, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, TMP: process.env.TMP, CN2_DATA_DIR: dataDir };
-for (const name of ['Alex', 'Blair', 'Casey']) {
+// What is chosen in the app follows the account, so a test that chooses has an account of its own.
+for (const name of ['Alex', 'Blair', 'Casey', 'Dale', 'Emery', 'Frankie', 'Gray', 'Harper', 'Indigo', 'Jules', 'Kai', 'Lane', 'Marlo', 'Noel', 'Oakley', 'Pax']) {
     const r = spawnSync(process.execPath, [join(ROOT, 'apps/server/src/admin.ts'), 'create-account', name], { env, input: `${name} long password\n`, encoding: 'utf8' });
     if (r.status !== 0) { console.error(r.stdout, r.stderr); process.exit(1); }
 }
