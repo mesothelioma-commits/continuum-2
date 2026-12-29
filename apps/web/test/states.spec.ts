@@ -404,6 +404,7 @@ test('11-T15 shell: disabled routes explain loading, then navigation and draft h
     await page.reload(); await view.arrived;
     const nav = page.locator('.rail').getByRole('button', { name: 'Inventory', exact: true });
     await expect(nav).toBeDisabled();
+    await expect(page.getByRole('status', { name: 'Story connection' })).toContainText('Loading the story');
     await expect(nav).toHaveAccessibleDescription(/Loading the story/);
     view.release(); await connected(page);
     await expect(nav).toBeEnabled();

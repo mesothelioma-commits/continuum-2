@@ -265,7 +265,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                         {practice && <Guide p={practice} home={onHome} show={g => { const id = g.thing && s.world.entities.find(e => e.name === g.thing)?.id; if (id) jump('inventory', id); else jump(g.panel === 'inventory' ? 'scene' : g.panel); }} />}
                         <SourceStatus s={s} client={client} options={options} />
                         <Transcript covered={over} s={s} client={client} options={options} />
-                        <p id="story-status" className="status" role="status" aria-label="Story connection">{status}{s.tools === 'stale' && s.status === 'live' && <> <button type="button" onClick={client.reload}>Refresh story</button></>}</p>
+                        <p className="status" role="status" aria-label="Story connection"><span id="story-status">{status}</span>{s.tools === 'stale' && s.status === 'live' && <> <button type="button" onClick={client.reload}>Refresh story</button></>}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />
                     </main>
                     {panel && (

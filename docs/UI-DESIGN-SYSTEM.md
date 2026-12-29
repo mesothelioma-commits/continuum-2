@@ -88,3 +88,5 @@ Connection has a keyboard-operable Turn receipt with a time and outcome. The inp
 ## Story announcements
 
 Both readers name the connection status region Story connection. The workspace uses a separate Turn status for draft and delivery updates. Select each by role and accessible name so simultaneous updates can be checked independently.
+
+Disabled routes reference the text inside Story connection. This preserves the current reason for a disabled route even when the status region has its own accessible name.
