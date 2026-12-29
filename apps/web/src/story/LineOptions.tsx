@@ -1,0 +1,70 @@
+// What can be done with one line (P10.2-1, UX02-51): new words, older ones, another reply, a branch from here, the turn
+// taken back, the line taken out. Nothing here throws anything away: older words, other replies and the lines that
+// followed them can all be found again, and each choice says what happens to the lines after it.
+import { useEffect, useState } from 'react';
+import type { LineRevision, Message } from '@cn2/contracts';
+import type { StoryClient, StoryState } from '../protocol/story.ts';
+import { versionsOf } from '../protocol/api.ts';
+
+const SOURCE: Record<string, string> = { typed: 'As you wrote it', generated: 'As it was written', edited: 'Edited', restored: 'Brought back' };
+const lines = (n: number) => (n === 1 ? '1 line' : `${n.toLocaleString('en-US')} lines`);
+
+export function LineOptions({ s, client, id, blocked, notice, close, write }: { s: StoryState; client: StoryClient; id: string; blocked: boolean; notice: boolean; close: () => void; write: () => void }) {
+    const at = s.messages.findIndex(m => m.id === id), m = s.messages[at];
+    if (!m) return <p className="muted">This line is not in the story here any more. It may be on another branch.</p>;
+    const later = s.messages.length - 1 - at + s.later;
+    return <Options key={`${s.branch} ${id}`} {...{ s, client, m, later, blocked, notice, close, write }} />;
+}
+
+function Options({ s, client, m, later, blocked, notice, close, write }: { s: StoryState; client: StoryClient; m: Message; later: number; blocked: boolean; notice: boolean; close: () => void; write: () => void }) {
+    const [text, setText] = useState(() => client.lineDraft(m.id) ?? m.text), [sure, setSure] = useState(false);
+    const mayWrite = s.story?.role !== 'viewer', changed = text.trim() !== '' && text !== m.text, stay = later ? `The ${lines(later)} after it ${later === 1 ? 'stays' : 'stay'} as ${later === 1 ? 'it is' : 'they are'} and may no longer fit.` : 'Nothing comes after it.';
+    const put = (t: string) => { setText(t); client.keepLine(m.id, t === m.text ? null : t); };
+    const saved = () => client.keepLine(m.id, null);
+    const own = s.messages.some(x => x.seq === m.seq && x.role === 'player');
+    return (
+        <div className="here">
+            {!mayWrite && <p className="prose sample">{m.text}</p>}
+            {mayWrite && <>
+                <section aria-labelledby="edit-line" className="stack">
+                    <h3 id="edit-line">{m.role === 'player' ? 'Your words' : 'The reply'}</h3>
+                    <textarea className="edit" aria-labelledby="edit-line" aria-describedby="edit-after" rows={6} value={text} onChange={e => put(e.target.value)} />
+                    <p id="edit-after" className="muted small">{stay} The old words can be brought back.</p>
+                    <div className="row">
+                        <button type="button" className="primary" disabled={blocked || !changed} onClick={() => void client.edit(m, text).then(ok => { if (ok) saved(); })}>Save</button>
+                        {later > 0 && <button type="button" disabled={blocked || !changed} onClick={() => void client.edit(m, text, true).then(ok => { if (ok) { saved(); close(); } })}>Save on a new branch</button>}
+                        {text !== m.text && <button type="button" className="quiet" onClick={() => put(m.text)}>Leave it as it was</button>}
+                    </div>
+                </section>
+                <section aria-labelledby="go-on" className="stack">
+                    <h3 id="go-on">Go on differently</h3>
+                    {m.role === 'reply' && <Choice name="Another reply" blocked={blocked} what={`A new reply to the same words, on a branch of its own. This one stays${later ? `, with the ${lines(later)} after it` : ''}.`} act={() => void client.again(m.id).then(close)} />}
+                    {m.role === 'reply' && later > 0 && <Choice name="New branch from here" blocked={blocked} what={`The story goes on from this reply. The ${lines(later)} after it stay on this branch.`} act={() => void client.fork(m).then(ok => { if (ok) close(); })} />}
+                    {own && <Choice name="Take this turn back" blocked={blocked} what="The story goes on from before this turn, on a new branch, with your words back in the box. This branch stays as it is." act={() => void client.takeBack(m).then(ok => { if (ok) write(); })} />}
+                </section>
+            </>}
+            {(m.revisions ?? 1) > 1 && s.story && <Versions story={s.story.id} m={m} blocked={blocked || !mayWrite} use={r => void client.restore(m.id, r)} />}
+            {mayWrite && <section aria-labelledby="take-out" className="stack">
+                <h3 id="take-out">Take it out</h3>
+                <p className="muted small">Only this line goes, with what it changed in the story. {stay} It can be undone until something else happens.</p>
+                {sure
+                    ? <div className="row"><button type="button" disabled={blocked} onClick={() => void client.takeOut(m.id).then(ok => { if (ok) close(); })}>Yes, take it out</button><button type="button" className="quiet" onClick={() => setSure(false)}>Keep it</button></div>
+                    : <button type="button" disabled={blocked} onClick={() => setSure(true)}>Take this line out</button>}
+            </section>}
+            {notice && s.notice && <p role="status" className="warn">{s.notice}</p>}
+        </div>
+    );
+}
+const Choice = ({ name, what, blocked, act }: { name: string; what: string; blocked: boolean; act: () => void }) => <div><button type="button" disabled={blocked} onClick={act}>{name}</button><p className="muted small">{what}</p></div>;
+
+function Versions({ story, m, blocked, use }: { story: string; m: Message; blocked: boolean; use: (revision: string) => void }) {
+    const [all, set] = useState<LineRevision[] | 'failed' | null>(null);
+    useEffect(() => { let on = true; versionsOf(story, m.id).then(x => { if (on) set(x); }, () => { if (on) set('failed'); }); return () => { on = false; }; }, [story, m.id, m.revision]);
+    return (
+        <section aria-labelledby="versions">
+            <h3 id="versions">Earlier words</h3>
+            {all === null ? <p className="muted">Loading…</p> : all === 'failed' ? <p className="muted">These could not be loaded.</p>
+                : <ul>{[...all].reverse().map((r, i) => <li key={r.id} data-testid="version"><strong>{SOURCE[r.source] ?? 'Earlier'}{r.id === m.revision ? ', in the story now' : ''}</strong><span className="prose">{r.text}</span>{r.id !== m.revision && <button type="button" disabled={blocked} aria-label={`Bring back: version ${all.length - i}`} onClick={() => use(r.id)}>Bring back</button>}</li>)}</ul>}
+        </section>
+    );
+}

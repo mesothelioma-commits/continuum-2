@@ -48,6 +48,7 @@ export function Composer({ s, client, onFocus }: { s: StoryState; client: StoryC
                 <span id="turn-help" className="sr-only">Enter sends; on a touch screen or in the full page it starts a new line. Shift and Enter always starts a new line, Control or Command and Enter always sends.</span>
                 <div className="write-tools">
                     <span className="muted small" data-testid="turn-state">{where}</span>
+                    {s.pending && s.story?.role !== 'viewer' && <button type="button" onClick={() => void client.stop()}><Icon name="stop" /><span>Stop</span></button>}
                     <button type="button" className="icon" aria-pressed={big} aria-label="Write on the full page" onClick={() => { setBig(!big); box.current?.focus(); }}><Icon name={big ? 'close' : 'expand'} /></button>
                     <button type="submit" className="primary" disabled={blocked || !s.draft.trim()}><Icon name="send" /><span>Send</span></button>
                 </div>

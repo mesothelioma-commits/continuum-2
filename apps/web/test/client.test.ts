@@ -42,6 +42,8 @@ const LOST = Symbol('lost');
 let store: Store, branch: string, seq: number, lines: Array<{ id: string; role: 'player' | 'reply'; text: string; seq: number }>, attempt: unknown, posts: Sent[], asked: string[];
 let onTurn: (b: Sent) => Promise<Reply | typeof LOST> | Reply | typeof LOST;
 let onAsk: (id: string) => Reply | typeof LOST;
+/** Every other change: what was asked, and the answer. */
+let changes: Array<{ path: string; body: Record<string, unknown> }>, onChange: (path: string, b: Record<string, unknown>) => Reply | typeof LOST;
 let onView: () => Promise<Reply | typeof LOST> | Reply | typeof LOST;
 
 const error = (status: number, code: string, message = 'No.', extra = {}): Reply => ({ status, body: { code, message, traceId: 't', retryable: false, ...extra } });
@@ -68,7 +70,7 @@ const saved = (id: number, attemptId: string, text: string) => {
 
 beforeEach(() => {
     for (const c of open.splice(0)) c.close();
-    Stream.all = []; store = new Store(); branch = MAIN; seq = 0; lines = []; attempt = null; posts = []; asked = [];
+    Stream.all = []; store = new Store(); branch = MAIN; seq = 0; lines = []; attempt = null; posts = []; asked = []; changes = []; onChange = () => error(404, 'not-found');
     onTurn = () => receipt(); onAsk = () => error(404, 'not-found'); onView = () => view();
     Object.assign(globalThis, {
         localStorage: store, EventSource: Stream,
@@ -77,7 +79,8 @@ beforeEach(() => {
             let r: Reply | typeof LOST;
             if (path.startsWith('/view')) r = await onView();
             else if (path === '/turns') { const b = JSON.parse(init.body!) as Sent; posts.push(b); r = await onTurn(b); }
-            else if (path.startsWith('/turns/')) { asked.push(path.slice(7)); r = onAsk(path.slice(7)); }
+            else if (path.startsWith('/turns/') && init.method === 'GET') { asked.push(path.slice(7)); r = onAsk(path.slice(7)); }
+            else if (init.method === 'POST') { const b = JSON.parse(init.body!) as Record<string, unknown>; changes.push({ path, body: b }); r = onChange(path, b); }
             else r = error(404, 'not-found');
             if (r === LOST) throw new TypeError('network');
             return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
@@ -383,4 +386,62 @@ test('the reading place is kept for the next visit, for this account alone, and 
     assert.equal(e.get().at, null); assert.equal(e.get().later, 0, 'the line is gone: the end of the story');
     e.keepPlace(null); e.close();
     assert.equal((await open2(A)).get().at, null);
+});
+
+// ---- P10.2-1: other replies, branches, stopping and keeping ----
+const two = (n = 1) => { seq = n; lines = [{ id: randomUUID(), role: 'player', text: 'Hello.', seq: n }, { id: randomUUID(), role: 'reply', text: 'Fine.', seq: n }]; };
+const made = () => ({ status: 200, body: { head: `s${seq}@${branch}`, duplicate: false } });
+
+test('another reply that does not come: the page is back on the branch it was asked from, with its draft, and says so once', async () => {
+    two(); const c = await start(), reply = lines[1]!.id;
+    c.setDraft('Next.');
+    onChange = () => receipt();
+    onView = () => { attempt = branch === FORK ? { attemptId: randomUUID(), commandId: changes[0]!.body['commandId'], playerText: 'Hello.', text: '' } : null; return view(); };
+    const was = lines, asking = c.again(reply);
+    branch = FORK; seq = 0; lines = [];
+    await asking;
+    assert.equal(changes[0]!.path, `/lines/${reply}/again`); assert.equal(changes[0]!.body['expectedHead'], `s1@${MAIN}`);
+    await until(() => c.get().branch === FORK && c.get().pending, 'the reply is being written'); assert.equal(c.get().draft, ''); assert.equal(c.get().spare?.text, 'Next.');
+    branch = MAIN; seq = 1; lines = was;
+    stream().say(9, 'discarded', { attemptId: c.get().pending!.attemptId, commandId: changes[0]!.body['commandId'], playerText: 'Hello.', reason: 'failed', message: 'The AI did not answer.', head: `s1@${MAIN}` });
+    await until(() => c.get().branch === MAIN && c.get().notice, 'back where it was');
+    assert.equal(c.get().notice, 'The AI did not answer. The story is as it was.'); assert.equal(c.get().draft, 'Next.', 'not the old words'); assert.equal(c.get().spare, null); assert.equal(c.get().pending, null); assert.equal(c.get().messages.length, 2);
+});
+
+test('a turn taken back: its words are in the new branch\'s box and never replace a draft; if it is refused nothing moves', async () => {
+    two(); const c = await start(), m = c.get().messages[1]!;
+    c.setDraft('Half a thought');
+    onChange = () => error(422, 'refused', 'Not now.');
+    assert.equal(await c.takeBack(m), null); assert.equal(c.get().draft, 'Half a thought'); assert.equal(c.get().branch, MAIN);
+    onChange = () => { branch = FORK; seq = 0; lines = []; return made(); };
+    await c.takeBack(m);
+    assert.deepEqual([changes[1]!.path, changes[1]!.body['atSeq']], ['/forks', 0]);
+    assert.equal(c.get().branch, FORK); assert.equal(c.get().draft, 'Hello.'); assert.equal(c.get().spare?.text, 'Half a thought');
+    c.close(); assert.equal((await start()).get().draft, 'Hello.', 'kept on this device');
+});
+
+test('new words on a new branch name the head of that branch; a lost answer is asked again with the same id', async () => {
+    two(); const c = await start(), m = c.get().messages[1]!; let lost = true;
+    onChange = path => { if (path === '/forks') { branch = FORK; return made(); } if (lost) { lost = false; return LOST; } seq = 2; return made(); };
+    await c.edit(m, 'Better.', true);
+    assert.deepEqual(changes.map(x => x.path), ['/forks', `/lines/${m.id}/revisions`, `/lines/${m.id}/revisions`]);
+    assert.equal(changes[1]!.body['expectedHead'], `s1@${FORK}`); assert.deepEqual(changes[2]!.body, changes[1]!.body);
+    onChange = () => error(500, 'internal');
+    assert.equal(await c.edit(m, 'Again.', true), null); assert.equal(changes.length, 4, 'no new words without their branch');
+});
+
+test('Early-T06: a stopped reply is offered with what was written, after a reload too, until the story goes on; kept, its words leave the box', async () => {
+    const c = await start(); c.setDraft('Hello.'); await c.send();
+    const cmd = posts[0]!.commandId, at = began(1, cmd, 'Hello.');
+    const st = { status: 200, body: { attemptId: at, status: 'discarded', reason: 'interrupted', playerText: 'Hello.', text: 'Robin turns and', message: 'Stopped.' } };
+    onAsk = () => st;
+    stream().say(2, 'discarded', { attemptId: at, commandId: cmd, playerText: 'Hello.', reason: 'interrupted', message: 'Stopped.' });
+    await until(() => c.get().stopped, 'it is offered'); assert.equal(c.get().stopped!.text, 'Robin turns and'); assert.equal(c.get().draft, 'Hello.');
+    c.close(); const d = await start(); await until(() => d.get().stopped, 'still offered');
+    onChange = () => { two(); return made(); };
+    await d.keep();
+    assert.equal(changes[0]!.path, `/turns/${cmd}/keep`); assert.equal(d.get().draft, ''); assert.equal(d.get().stopped, null); assert.equal(d.get().messages.length, 2);
+    // The story went on elsewhere: nothing is offered any more.
+    d.close(); store.setItem([...store.m.keys()].find(k => k.includes(':draft:'))?.replace(':draft:', ':stopped:') ?? `cn2.10:stopped:${JSON.stringify([A, STORY, MAIN, 'story'])}`, JSON.stringify({ commandId: cmd, head: `s0@${MAIN}` }));
+    const e = await start(); await tick(30); assert.equal(e.get().stopped, null); assert.ok(![...store.m.keys()].some(k => k.includes(':stopped:')));
 });

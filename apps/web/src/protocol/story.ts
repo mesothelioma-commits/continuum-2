@@ -9,7 +9,8 @@
 //
 // A client is one visit: after close() nothing it was waiting for changes anything, so an answer for one account or
 // story cannot appear in another. The head is opaque (`s<seq>@<branch>`): the page compares it and sends it back (A01).
-import { ChangeReceipt, LinesPage, MAX_LINES, StoryView, TurnReceipt, TurnStatus, type Message, type StorySummary, type WorldCommand } from '@cn2/contracts';
+import { z } from 'zod';
+import { LinesPage, MAX_LINES, StoryView, TurnReceipt, TurnStatus, type Message, type StorySummary, type WorldCommand } from '@cn2/contracts';
 import { ApiError, call } from './api.ts';
 import { draftStore, keyOf, type DraftStore, type Place, type SentRecord } from './drafts.ts';
 
@@ -23,6 +24,11 @@ export type StoryState = {
     story: StorySummary | null;
     /** The branch on the page; null until the story has been read. */
     branch: string | null;
+    branchName: string | null;
+    /** How many branches there are to go to, this one included. */
+    branches: number;
+    /** The newest thing done by hand, while nothing came after it. */
+    undo: StoryView['undo'];
     head: string;
     world: World;
     /** Here and now as the player's character can tell; null when the story has not said who that is. */
@@ -42,6 +48,8 @@ export type StoryState = {
     kept: boolean;
     /** A turn on its way; `unsure` when its answer was lost and the page is finding out. */
     sent: { text: string; unsure: boolean } | null;
+    /** What had been written when a turn was stopped. It is not in the story; it can be kept while nothing came after. */
+    stopped: { commandId: string; playerText: string; text: string } | null;
     /** Text that has no box: a turn that came back while something else was typed, or another branch's or tab's draft. */
     spare: { text: string; why: 'sent' | 'branch' | 'tab' } | null;
     notice: string | null;
@@ -50,9 +58,11 @@ export type StoryState = {
 };
 
 const EMPTY: StoryState = {
-    status: 'loading', story: null, branch: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, modules: { installed: [], dormant: [], canRollBack: false },
-    messages: [], earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, spare: null, notice: null, saved: false,
+    status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, modules: { installed: [], dormant: [], canRollBack: false },
+    messages: [], earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, spare: null, notice: null, saved: false,
 };
+/** Every change answers with where the story is now; another reply only says that it is being written. */
+const Made = z.object({ head: z.string().optional() });
 const RETRY_MS = 1000;
 /** Lines asked for at a time, and the most kept on the page while someone pages through a long story. */
 export const PAGE = 60, KEPT = 300;
@@ -69,6 +79,8 @@ export function createStoryClient(storyId: string, accountId: string) {
     /** Kept here as well as on the device, which may be full. */
     let sent: SentRecord | null = null, again: SentRecord | null = null;
     let typedHere = false;
+    /** Another reply this page asked for, and words to put in the box of the branch this page is about to open. */
+    let stopping: string | null = null, other: string | null = null, words: string | null = null;
     /** The reading place is kept for the story, whichever branch is current: branches share their lines. */
     const places = draftStore({ account: accountId, story: storyId, branch: '', surface: 'story' });
     let toPlace: StoryState['at'] = null, paging = false;
@@ -101,15 +113,39 @@ export function createStoryClient(storyId: string, accountId: string) {
         }
     }
     const INTERRUPTED = 'The reply was interrupted and nothing was saved.';
+    /** A stopped turn that had something written: offered to the player, who may keep it as it is. */
+    function offer(commandId: string, st: TurnStatus) {
+        if (st.status !== 'discarded' || !st.text?.trim()) return;
+        box?.write('stopped', { commandId, head: state.head });
+        set({ stopped: { commandId, playerText: st.playerText, text: st.text } });
+    }
+    const dropStopped = () => { box?.write('stopped', null); set({ stopped: null }); };
+    /** Offered again after a reload, for as long as the story has not gone on. */
+    async function stoppedBefore() {
+        const rec = box?.read('stopped');
+        if (!rec) { if (state.stopped) set({ stopped: null }); return; }
+        if (rec.head !== state.head) return dropStopped();
+        if (state.stopped?.commandId !== rec.commandId) await lookAt(rec.commandId);
+    }
+    async function lookAt(commandId: string) {
+        const head = state.head;
+        try { const st = await call('GET', `/stories/${storyId}/turns/${commandId}`, TurnStatus); if (!closed && state.head === head) offer(commandId, st); }
+        catch { /* only an offer: the words themselves are back already */ }
+    }
 
     /** The story is on this branch now: its own draft and turn come up, and what was being typed is offered. */
     function moveTo(branch: string) {
         const was = state.branch, text = state.draft;
         box = draftStore({ account: accountId, story: storyId, branch, surface: 'story' });
         sent = box.read('sent'); again = box.read('again'); typedHere = false;
-        const mine = box.read('spare');
+        let mine = box.read('spare');
+        // A turn taken back: its words go into this branch's box, or beside what is there.
+        if (words !== null) {
+            if (box.read('draft')?.text.trim()) { mine = mine ? `${mine}\n\n${words}` : words; box.write('spare', mine); } else keepDraft(words);
+            words = null;
+        }
         set({
-            branch, draft: box.read('draft')?.text ?? '', kept: true, saved: false, sent: sent && { text: sent.text, unsure: true },
+            branch, draft: box.read('draft')?.text ?? '', kept: true, saved: false, stopped: null, sent: sent && { text: sent.text, unsure: true },
             spare: was && text.trim() ? { text, why: 'branch' } : mine ? { text: mine, why: 'sent' } : null,
         });
     }
@@ -135,7 +171,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         lastId = v.lastEventId;
         if (v.branch.id !== state.branch) moveTo(v.branch.id);
         set({
-            status: 'live', story: v.story, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
+            status: 'live', story: v.story, branchName: v.branch.name, branches: v.branches, undo: v.undo, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
             ...(toPlace && v.messages.some(m => m.id === toPlace!.id) ? { at: toPlace } : {}),
             pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text },
         });
@@ -145,6 +181,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         connect();
         if (sent && sent.commandId !== v.attempt?.commandId) await ask(sent);
         else if (sent) set({ sent: { text: sent.text, unsure: false } });
+        void stoppedBefore();
     }
     /** What surrounds the story (time, place, people, what waits), read again without touching its lines or its stream. */
     async function around() {
@@ -152,7 +189,13 @@ export function createStoryClient(storyId: string, accountId: string) {
         try {
             const v = await call('GET', `/stories/${storyId}/view?lines=1`, StoryView);
             // An older answer, or a whole read since: that one is right.
-            if (!closed && mine === reads && at === loads && v.branch.id === state.branch) set({ world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules });
+            if (closed || mine !== reads || at !== loads || v.branch.id !== state.branch) return;
+            const newest = v.messages.at(-1);
+            set({
+                world: v.world, scene: v.scene, reviews: v.reviews, modules: v.modules, branchName: v.branch.name, branches: v.branches, ...(v.head === state.head ? { undo: v.undo } : {}),
+                // A reply just saved may be one of several.
+                ...(newest?.alternates ? { messages: state.messages.map(m => (m.id === newest.id ? newest : m)) } : {}),
+            });
         } catch (e) { if (!closed && e instanceof ApiError && e.status === 401) signedOut(); /* anything else: the stream says so too */ }
     }
     /** What became of a turn whose end this page did not see? */
@@ -161,7 +204,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             const st = await call('GET', `/stories/${storyId}/turns/${rec.commandId}`, TurnStatus);
             if (closed || sent?.commandId !== rec.commandId) return;
             if (st.status === 'committed') { settled(rec.commandId); void load(); }
-            else if (st.status === 'discarded') giveBack(rec, st.message ?? INTERRUPTED);
+            else if (st.status === 'discarded') { giveBack(rec, st.message ?? INTERRUPTED); offer(rec.commandId, st); }
             else set({ sent: { text: rec.text, unsure: false } });
         } catch (e) {
             if (closed || sent?.commandId !== rec.commandId) return;
@@ -197,14 +240,21 @@ export function createStoryClient(storyId: string, accountId: string) {
         on('committed', d => {
             // Someone further back in a long story does not have its end on the page: it is only counted.
             const all = state.later ? state.messages : add(d.messages), over = atEnd ? Math.max(0, all.length - KEPT) : 0;
-            set({ messages: over ? all.slice(over) : all, earlier: state.earlier + over, later: state.later && state.later + d.messages.length, head: d.head, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
+            set({ messages: over ? all.slice(over) : all, earlier: state.earlier + over, later: state.later && state.later + d.messages.length, head: d.head, undo: null, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
+            if (state.stopped) dropStopped();
             const commandId = attempts.get(d.attemptId);
             if (commandId) settled(commandId); else if (sent) void ask(sent);
             void around(); // the reply may have moved time, people and things
         });
         on('discarded', d => {
+            const what: string | undefined = stopping === d.attemptId ? 'Stopped. Nothing was saved.' : d.message;
             if (state.pending?.attemptId === d.attemptId) set({ pending: null });
-            if (sent?.commandId === d.commandId) giveBack(sent!, d.message ?? INTERRUPTED);
+            if (sent?.commandId === d.commandId) { giveBack(sent!, what ?? INTERRUPTED); void lookAt(d.commandId); }
+            if (!d.head) return;
+            // Another reply that did not come: the story is back on the branch it was asked from.
+            const mine = other === d.commandId;
+            other = null;
+            void load().then(() => { if (mine) set({ notice: `${what ?? 'No other reply was saved.'} The story is as it was.` }); });
         });
         // Someone changed the branch (a world command, an edit, an undo, a fork): read the view again.
         on('changed', d => { if (d.head !== state.head) void load(); else if (d.refresh) void around(); });
@@ -222,29 +272,34 @@ export function createStoryClient(storyId: string, accountId: string) {
     };
     globalThis.addEventListener?.('storage', elsewhere as EventListener);
 
-    /** Post one change with a fresh command id and the head this page shows; a lost answer is retried with the same id. */
-    async function change(path: string, body: Record<string, unknown>) {
-        if (state.status !== 'live' || state.pending || sent) return;
-        const request = { ...body, commandId: crypto.randomUUID(), expectedHead: state.head };
+    /**
+     * Post one change with a fresh command id and the head this page shows; a lost answer is retried with the same id.
+     * Answers with where the story is once it was made, and null when it was not.
+     */
+    async function change(path: string, body: Record<string, unknown>, at: { head?: string; commandId?: string } = {}): Promise<string | null> {
+        if (state.status !== 'live' || state.pending || sent) return null;
+        const request = { ...body, commandId: at.commandId ?? crypto.randomUUID(), expectedHead: at.head ?? state.head };
         for (let i = 0; i < 3; i++) {
             try {
-                const r = await call('POST', `/stories/${storyId}${path}`, ChangeReceipt, request);
-                if (closed) return;
+                const r = await call('POST', `/stories/${storyId}${path}`, Made, request);
+                if (closed) return null;
                 set({ notice: null });
                 if (r.head !== state.head) await load();
-                return;
+                return r.head ?? state.head;
             } catch (e) {
-                if (closed) return;
+                if (closed) return null;
                 if (e instanceof ApiError) {
-                    if (e.status === 401) return signedOut();
+                    if (e.status === 401) { signedOut(); return null; }
                     if (e.status === 412) { await load(); set({ notice: 'The story changed since this page was drawn. Look again, then retry.' }); }
                     else set({ notice: e.body?.message ?? 'That change was not made.' });
-                    return;
+                    return null;
                 }
             }
         }
         set({ notice: 'No answer from the server. Reload to see whether the change was made.' });
+        return null;
     }
+    const lineBox = (id: string) => draftStore({ account: accountId, story: storyId, branch: state.branch ?? '', surface: `line ${id}` });
 
     return {
         subscribe(f: (s: StoryState) => void) { subs.add(f); f(state); return () => { subs.delete(f); }; },
@@ -307,6 +362,49 @@ export function createStoryClient(storyId: string, accountId: string) {
         world(op: WorldOp) { return change('/world', op); },
         /** Install, update, disable or roll back modules (owners only); the whole new set is checked by the server. */
         modules(action: 'install' | 'update' | 'disable' | 'rollback', modules: Array<{ id: string; version?: string }> = []) { return change('/modules', { action, modules }); },
+        /** Another reply to the turn this reply answers, on a branch of its own. The first one keeps all that followed it. */
+        async again(reply: string) { const id = crypto.randomUUID(); other = id; if (await change(`/lines/${reply}/again`, {}, { commandId: id }) === null && other === id) other = null; },
+        /** Stop the reply being written. What there is of it is then offered. */
+        async stop() {
+            if (!state.pending) return;
+            stopping = state.pending.attemptId;
+            try { await call('POST', `/stories/${storyId}/stop`, null, {}); }
+            catch (e) { if (!closed) { if (e instanceof ApiError && e.status === 401) signedOut(); else set({ notice: 'The server did not answer, so the reply may still be coming.' }); } }
+        },
+        /** Keep what a stopped turn had, as the reply it is. */
+        async keep() {
+            const s = state.stopped;
+            if (!s || await change(`/turns/${s.commandId}/keep`, {}) === null) return;
+            // Its words are in the story now: they need not wait in the box as well.
+            if (state.draft === s.playerText) { keepDraft(''); set({ draft: '' }); }
+            if (state.spare?.why === 'sent' && state.spare.text === s.playerText) { box?.write('spare', null); set({ spare: null }); }
+            dropStopped();
+        },
+        dropStopped,
+        /** Go on with another branch. */
+        goToBranch(id: string) { return change(`/branches/${id}/current`, {}); },
+        /** A new branch that begins after this line. */
+        fork(m: Message) { return change('/forks', { atSeq: m.seq }); },
+        /** The story goes on from before this turn, on a new branch, with the turn's words back in the box. */
+        async takeBack(m: Message) {
+            const said = state.messages.find(x => x.seq === m.seq && x.role === 'player');
+            words = said?.text ?? '';
+            const made = await change('/forks', { atSeq: m.seq - 1 });
+            if (made === null) words = null;
+            return made;
+        },
+        /** New words for a line: here, where what follows stays, or on a new branch that ends with it. */
+        async edit(m: Message, text: string, fresh = false) {
+            const head = fresh ? await change('/forks', { atSeq: m.seq }) : state.head;
+            return head && change(`/lines/${m.id}/revisions`, { text }, { head });
+        },
+        restore(line: string, revision: string) { return change(`/lines/${line}/restore`, { revision }); },
+        takeOut(line: string) { return change(`/lines/${line}/delete`, {}); },
+        /** Undo the last thing done by hand, or do it again. */
+        async undo() { if (state.undo) await change('/undo', { seq: state.undo.seq }); },
+        /** New words for a line that are not saved yet, kept on this device like the box is. */
+        lineDraft: (id: string) => lineBox(id).read('draft')?.text ?? null,
+        keepLine: (id: string, text: string | null) => lineBox(id).write('draft', text === null ? null : { text }),
         async send() {
             const text = state.draft;
             if (!text.trim() || !box || state.status !== 'live' || state.pending || sent) return;

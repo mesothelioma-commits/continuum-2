@@ -51,7 +51,8 @@ export interface Provider {
 
 // ---- History (P04) --------------------------------------------------------------------------------------------
 
-export type BranchRecord = Readonly<{ id: string; storyId: string; parentId: string | null; forkSeq: number | null; head: number; createdAt: string }>;
+export type BranchRecord = Readonly<{ id: string; storyId: string; parentId: string | null; forkSeq: number | null; head: number; createdAt: string;
+    name: string | null; archivedAt: string | null; /** Made for another reply to the turn after its fork. */ again: boolean }>;
 export type RevisionSource = 'typed' | 'generated' | 'edited' | 'restored' | 'imported';
 export type RevisionRecord = Readonly<{ id: string; occurrence: string; text: string; source: RevisionSource; parentId: string | null; createdAt: string }>;
 
@@ -115,7 +116,7 @@ export interface Direction {
 export type PreviewRecord = Readonly<{ token: string; storyId: string; branchId: string; principal: string; head: number; body: EventBody; createdAt: string; expiresAt: string; consumedAt: string | null }>;
 
 /** A fork as a command (ce9ebc9 audit A02): its receipt is kept on the source branch with the branch it made. */
-export type ForkCommit = Readonly<{ storyId: string; sourceId: string; expectedHead: number; atSeq: number; newId: string; now: string; command: CommandKey; makeCurrent: boolean }>;
+export type ForkCommit = Readonly<{ storyId: string; sourceId: string; expectedHead: number; atSeq: number; newId: string; now: string; command: CommandKey; makeCurrent: boolean; again?: boolean }>;
 export type ForkResult =
     | { kind: 'forked'; branch: BranchRecord; delivery: StoredEvent | null }
     | { kind: 'duplicate'; branchId: string }
@@ -125,6 +126,7 @@ export type ForkResult =
 export interface History {
     currentBranch(storyId: string): BranchRecord;
     branch(id: string): BranchRecord | null;
+    /** In the order they were made. */
     branches(storyId: string): BranchRecord[];
     /** The branch's whole history in order, inherited events included, up to `upTo` (default: the head). */
     events(branchId: string, upTo?: number): HistoryEvent[];
@@ -142,6 +144,15 @@ export interface History {
      */
     forkCommand(c: ForkCommit): ForkResult;
     setCurrent(storyId: string, branchId: string): void;
+    /** Makes another branch current and tells open pages, only if the story is still at that branch and head; else null. */
+    switchTo(storyId: string, c: { from: string; head: number; to: string }): StoredEvent | null;
+    describe(branchId: string, c: { name: string | null; archivedAt: string | null }): void;
+    /** One event of the branch's history, inherited ones included. */
+    eventAt(branchId: string, seq: number): HistoryEvent | null;
+    /** When something last happened on the branch. */
+    lastAt(branchId: string): string;
+    /** Whether an event of the branch still counts: not undone, or done again. */
+    stands(branchId: string, seq: number): boolean;
     revision(id: string): RevisionRecord | null;
     /** Every revision of a line in any branch. Not for display: a branch shows the revisions its own events name. */
     revisionsOf(occurrence: string): RevisionRecord[];

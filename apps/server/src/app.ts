@@ -7,8 +7,8 @@
 // log line per request records trace, route, status, time and account, never story text or credentials.
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
-import { createStory, listStories, readLines, readStory, readThing, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
+import { AnotherReply, SwitchBranch, UpdateBranch, PROTOCOL, PROTOCOL_MIN_MINOR, CreateStory, Id, LinesQuery, ViewQuery, SendTurn, SignIn, WorldCommand, EditLine, RestoreRevision, DeleteLine, UndoEvent, ForkBranch, RunCommand, PreviewCommand, ApplyPreview, ChangeModules, type ChangeReceipt, type ForkReceipt, type PreviewReceipt, type ModuleCatalog, type Capabilities, type ErrorBody, type ErrorCode, type Health, type Me, type StoryList, type TurnReceipt, type TurnStatus } from '@cn2/contracts';
+import { anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, listStories, readLines, readStory, readThing, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, applyPreview, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
 import { memorySecrets } from './secrets.ts';
@@ -230,15 +230,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const thing = Id.safeParse(req.params.id).success ? readThing(ctx, p, req.params.id, req.params.thing) : null;
         return thing ?? fail(reply, 'not-found', NOT_FOUND);
     });
-    app.post<{ Params: { id: string } }>('/api/v2/stories/:id/turns', async (req, reply) => {
-        const ctx = contextFor(req, reply);
-        if (!ctx) return reply;
-        const body = SendTurn.safeParse(req.body);
-        if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
-        if (!body.success) return fail(reply, 'malformed', 'A turn needs some text.');
-        const provider = kindReady() ? deps.director!.writer : deps.providers?.[0];
-        if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
-        const r = sendTurn(ctx, p, req.params.id, body.data);
+    /** Send a turn, start writing its reply, and say so. */
+    const takeTurn = (req: FastifyRequest, reply: FastifyReply, ctx: Context, storyId: string, turn: { commandId: string; expectedHead: string; text: string }, provider: Provider | Director) => {
+        const r = sendTurn(ctx, p, storyId, turn);
         switch (r.kind) {
             case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
             case 'refused': return fail(reply, 'refused', r.reason);
@@ -246,10 +240,40 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
             case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
             case 'accepted': {
-                if (r.event) { publish(req.params.id)(r.event); start(req.params.id, r.attemptId, body.data.text, provider); }
+                if (r.event) { publish(storyId)(r.event); start(storyId, r.attemptId, turn.text, provider); }
                 const receipt: TurnReceipt = { attemptId: r.attemptId, duplicate: r.duplicate, status: r.status, reason: r.reason };
                 return reply.code(202).send(receipt);
             }
+        }
+    };
+    const writer = () => (kindReady() ? deps.director!.writer : deps.providers?.[0]);
+    app.post<{ Params: { id: string } }>('/api/v2/stories/:id/turns', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const body = SendTurn.safeParse(req.body);
+        if (!Id.safeParse(req.params.id).success) return fail(reply, 'not-found', NOT_FOUND);
+        if (!body.success) return fail(reply, 'malformed', 'A turn needs some text.');
+        const provider = writer();
+        if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
+        return takeTurn(req, reply, ctx, req.params.id, body.data, provider);
+    });
+    // Another reply to the same turn (P10.2-1): on a branch of its own; the first one keeps all that followed it.
+    app.post<{ Params: { id: string; occ: string } }>('/api/v2/stories/:id/lines/:occ/again', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const { id, occ } = req.params, body = AnotherReply.safeParse(req.body);
+        if (!Id.safeParse(id).success || !Id.safeParse(occ).success) return fail(reply, 'not-found', NOT_FOUND);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        const provider = writer();
+        if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
+        const r = anotherReply(ctx, p, id, occ, body.data, publish);
+        switch (r.kind) {
+            case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
+            case 'refused': return fail(reply, 'refused', r.reason);
+            case 'busy': return fail(reply, 'busy', 'A reply is being written.', true);
+            case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
+            case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
+            case 'ready': return takeTurn(req, reply, ctx, id, { commandId: body.data.commandId, expectedHead: r.expectedHead, text: r.text }, provider);
         }
     });
     // What became of one of the caller's turn commands (ce9ebc9 audit A04): a page that lost its answer, or a fresh
@@ -359,6 +383,39 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
             case 'forked': { const out: ForkReceipt = { branchId: r.branchId, head: headText(r.head, r.branchId), duplicate: r.duplicate }; return reply.code(r.duplicate ? 200 : 201).send(out); }
         }
+    });
+
+    // The story's branches (P10.2-1): what there is, going to one, naming it or putting it away, and what two differ in.
+    app.get<P>('/api/v2/stories/:id/branches', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const list = Id.safeParse(req.params.id).success ? listBranches(ctx, p, req.params.id) : null;
+        return list ? { branches: list } : fail(reply, 'not-found', NOT_FOUND);
+    });
+    type B = { Params: { id: string; branch: string } };
+    const both = (q: B['Params']) => Id.safeParse(q.id).success && Id.safeParse(q.branch).success;
+    app.post<B>('/api/v2/stories/:id/branches/:branch/current', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const body = SwitchBranch.safeParse(req.body);
+        if (!both(req.params)) return fail(reply, 'not-found', NOT_FOUND);
+        if (!body.success) return fail(reply, 'malformed', 'The request was not understood.');
+        return answer(reply, switchBranch(ctx, p, req.params.id, req.params.branch, body.data, publish));
+    });
+    app.put<B>('/api/v2/stories/:id/branches/:branch', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const body = UpdateBranch.safeParse(req.body);
+        if (!both(req.params)) return fail(reply, 'not-found', NOT_FOUND);
+        if (!body.success) return fail(reply, 'malformed', 'A name has 1 to 80 characters.');
+        const r = updateBranch(ctx, p, req.params.id, req.params.branch, body.data);
+        return r.kind === 'ok' ? { branches: listBranches(ctx, p, req.params.id)! } : r.kind === 'refused' ? refuse(reply, r.reason) : fail(reply, 'not-found', NOT_FOUND);
+    });
+    app.get<B>('/api/v2/stories/:id/branches/:branch/compare', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        const d = both(req.params) ? compareBranches(ctx, p, req.params.id, req.params.branch) : null;
+        return d ?? fail(reply, 'not-found', NOT_FOUND);
     });
 
     modelRoutes(app, { ports: p, admin: { admins: p.admins, models: p.models, secrets: deps.secrets ?? memorySecrets(), clock: p.clock }, contextFor, fail });

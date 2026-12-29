@@ -7,7 +7,9 @@ export type SentRecord = Readonly<{ commandId: string; expectedHead: string; tex
 export type DraftRecord = Readonly<{ text: string; start?: number; end?: number }>;
 /** Where someone was reading: a line, and how far into it the top of the page was. */
 export type Place = Readonly<{ id: string; part: number }>;
-type Kinds = { place: Place; draft: DraftRecord; sent: SentRecord; again: SentRecord; spare: string };
+/** A turn that was stopped with something written, and where the story was: while it is still there, that can be kept. */
+export type StoppedRecord = Readonly<{ commandId: string; head: string }>;
+type Kinds = { place: Place; draft: DraftRecord; sent: SentRecord; again: SentRecord; spare: string; stopped: StoppedRecord };
 
 export const keyOf = (s: Scope, kind: keyof Kinds) => `cn2.10:${kind}:${JSON.stringify([s.account, s.story, s.branch, s.surface])}`;
 

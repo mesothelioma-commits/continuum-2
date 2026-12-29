@@ -96,6 +96,16 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .line.reply .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .prose { white-space: pre-wrap; } .quote { color: var(--dialogue); } .action { color: var(--action); font-style: italic; } .strong { font-weight: 700; } .code { font-family: ui-monospace, monospace; font-size: .9em; }
 .mark { display: none; }
+/* A line's options sit in its corner: the first words flow round them. */
+.options { float: right; margin: -9px -13px 0 0; color: var(--muted); } .options:hover, .options:focus-visible { color: var(--ink); }
+.replies { display: flex; align-items: center; } .line + .replies { margin: calc(-1 * var(--space-2)) 0 var(--space-3) -12px; } .end .replies { margin-left: -12px; } .replies .small { padding-inline: var(--space-1) var(--space-2); }
+.end { margin-bottom: var(--space-3); }
+.stopped { border: 1px dashed var(--functional-border); border-radius: var(--radius-panel); padding: var(--space-3); margin-bottom: var(--space-3); display: grid; gap: var(--space-2); } .stopped .line { margin: 0; }
+.edit { width: 100%; resize: vertical; font: var(--size)/1.45 var(--reading); }
+.here summary { min-height: var(--target); align-content: center; cursor: pointer; } .here .row > input { flex: 1; min-width: 8rem; }
+.here li[aria-current] { border-left: 3px solid var(--accent); padding-left: var(--space-3); }
+.compare { display: grid; gap: var(--space-3); border-left: 3px solid var(--line); padding-left: var(--space-3); margin-top: var(--space-2); } .compare .next { font-family: var(--reading); padding: 0; margin: 0; list-style: none; } .compare .next li { border: 0; } .compare .next .player { border-left: 2px solid var(--accent); padding-left: var(--space-2); }
+.compare table { width: 100%; border-collapse: collapse; font-size: .875rem; } .compare :is(th, td) { text-align: left; font-weight: 400; vertical-align: top; padding: var(--space-1) var(--space-2) var(--space-1) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .compare thead th { color: var(--muted); }
 .sample { font: var(--size)/var(--prose-leading, 1.55) var(--reading); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-panel); }
 .jump { position: absolute; bottom: var(--space-2); left: 50%; transform: translateX(-50%); background: var(--raised); box-shadow: 0 2px 12px #0004; white-space: nowrap; }
 .story > .status { color: var(--warning); font-size: .875rem; } .story > .status:not(:empty) { padding: var(--space-1) 0; }

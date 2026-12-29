@@ -28,7 +28,9 @@ export const StoryContents = z.object({
     owner: Uuid,
     current: Uuid,
     /** A branch comes after the one it was forked from, and a revision after the one it replaced. */
-    branches: z.array(z.object({ id: Uuid, parentId: Uuid.nullable(), forkSeq: Seq.nullable(), head: Seq, createdAt: When })).min(1),
+    branches: z.array(z.object({ id: Uuid, parentId: Uuid.nullable(), forkSeq: Seq.nullable(), head: Seq, createdAt: When,
+        /** Since P10.2-1; left out when there is nothing to say. */
+        name: z.string().max(80).optional(), archivedAt: When.optional(), again: z.boolean().optional() })).min(1),
     occurrences: z.array(z.object({ id: Uuid, branchId: Uuid, role: Role, authorId: Uuid.nullable(), seq: Seq, createdAt: When })),
     revisions: z.array(z.object({ id: Uuid, occurrence: Uuid, parentId: Uuid.nullable(), text: z.string(), source: z.enum(['typed', 'generated', 'edited', 'restored', 'imported']), createdAt: When })),
     events: z.array(z.object({ branchId: Uuid, seq: Seq, id: Uuid, body: Body, actorId: z.string().nullable(), createdAt: When })),

@@ -13,6 +13,8 @@ import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, Initi
 export type * from './ports.ts';
 export { branchRevisions, headOf, headText, parseHead, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 import { afterWork, bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
+export * from './branches.ts';
+import { alternates, lastChange } from './branches.ts';
 export { readThing } from './things.ts';
 import { actOnThing } from './things.ts';
 export * from './models.ts';
@@ -88,9 +90,9 @@ function previousBundle(p: Ports, branchId: string): readonly BundleEntry[] | nu
 }
 
 /** The lines from `start` up to `end`, as a page shows them. */
-function shown(p: Ports, branchId: string, lines: State['lines'], start: number, end: number): Message[] {
-    const part = lines.slice(start, end), counts = branchRevisions(p.history.events(branchId)), texts = new Map(p.history.revisions(part.map(l => l.revision)).map(r => [r.id, r.text]));
-    return part.map(l => ({ id: l.occurrence, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1 }));
+function shown(p: Ports, b: BranchRecord, lines: State['lines'], start: number, end: number): Message[] {
+    const branchId = b.id, others = alternates(p, b.storyId, b), part = lines.slice(start, end), counts = branchRevisions(p.history.events(branchId)), texts = new Map(p.history.revisions(part.map(l => l.revision)).map(r => [r.id, r.text]));
+    return part.map(l => ({ id: l.occurrence, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1, ...(others.has(l.occurrence) ? { alternates: others.get(l.occurrence)! } : {}) }));
 }
 export type LineWindow = Readonly<{ lines?: number | undefined; from?: string | undefined; around?: string | undefined }>;
 /** Where a window starts and ends. A line that is not on the branch (taken out, or another branch's) gives the newest. */
@@ -106,7 +108,7 @@ export function readLines(ctx: Context, p: Ports, storyId: string, w: { lines: n
     if (!p.stories.role(storyId, ctx.accountId)) return null;
     const b = p.history.currentBranch(storyId), { lines } = stateAt(p, b.id), at = lines.findIndex(l => l.occurrence === (w.before ?? w.after));
     const [start, end] = at < 0 ? windowOf(lines, { lines: w.lines }) : w.before ? [Math.max(0, at - w.lines), at] : [at + 1, Math.min(lines.length, at + 1 + w.lines)];
-    return { head: headOf(b), messages: shown(p, b.id, lines, start, end), earlier: start, later: lines.length - end };
+    return { head: headOf(b), messages: shown(p, b, lines, start, end), earlier: start, later: lines.length - end };
 }
 
 export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow = {}): StoryView | null {
@@ -114,11 +116,13 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
     if (!story) return null;
     const b = p.history.currentBranch(storyId);
     const state = stateAt(p, b.id);
-    const [start, end] = windowOf(state.lines, w), messages = shown(p, b.id, state.lines, start, end);
+    const [start, end] = windowOf(state.lines, w), messages = shown(p, b, state.lines, start, end);
     const a = p.turns.running(storyId);
     return {
         story, head: headOf(b), messages, earlier: start, later: state.lines.length - end, lastEventId: p.turns.lastEventId(storyId),
-        branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headOf(b) },
+        branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headOf(b), name: b.name },
+        branches: p.history.branches(storyId).filter(x => !x.archivedAt && !(x.again && x.head === x.forkSeq && x.id !== b.id)).length,
+        undo: story.role === 'viewer' ? null : lastChange(p, b),
         ...memberView(state, story.role === 'owner'),
         reviews: openReviews(ctx, p, storyId)?.length ?? null,
         modules: {

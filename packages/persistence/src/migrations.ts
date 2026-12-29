@@ -203,4 +203,11 @@ CREATE TRIGGER world_log_immutable BEFORE UPDATE ON world_log BEGIN SELECT RAISE
 CREATE TRIGGER world_log_undeletable BEFORE DELETE ON world_log WHEN (SELECT COUNT(*) FROM worlds WHERE id = OLD.world_id) > 0
   BEGIN SELECT RAISE(ABORT, 'what was published is never deleted'); END;
 ` },
+    {
+        // P10.2-1: a branch can be named and put away; `again` marks one made for another reply to the same turn.
+        id: 10, name: 'branch names', sql: `
+ALTER TABLE branches ADD COLUMN name TEXT;
+ALTER TABLE branches ADD COLUMN archived_at TEXT;
+ALTER TABLE branches ADD COLUMN again INTEGER NOT NULL DEFAULT 0 CHECK (again IN (0, 1));
+` },
 ];

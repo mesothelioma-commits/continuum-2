@@ -10,7 +10,7 @@ Decisions are named by their IDs in `ux/design/Index.csv` (UX…), journeys by t
 
 Substeps of the existing tickets. A slice with a gap (U…) starts with the gap, and its screen waits for it.
 
-P10.1-1 to P10.1-5 ([evidence](../evidence/P10/P10.1.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built; what each leaves open is listed there. The rest is not started.
+P10.1-1 to P10.1-5 ([evidence](../evidence/P10/P10.1.md)), P10.2-1 ([evidence](../evidence/P10/P10.2.md)) and P10.4-0 ([evidence](../evidence/P10/P10.4.md)) are built; what each leaves open is listed there. The rest is not started.
 
 | Slice | What | Needs | Journeys |
 | --- | --- | --- | --- |
@@ -40,9 +40,9 @@ Most of the rules exist in the modules. What is missing is mainly the way out: `
 | --- | --- | --- | --- |
 | U01 | **What one character may know.** Closed for here and now by P10.1-3: the view carries only what the player's character sees or has on them, and their scene (rules in `packages/modules/src/pov.ts`, [API](API-SPECIFICATION.md)). Still missing, each with its screen: what they know and remember (`knowledge.viewOf`), people who are not here, things they own and left elsewhere, whose name they have learned (the engine does not record it), and an owner's view of everything for corrections | Every gameplay screen | P10.1-3; the rest P10.2-2 to P10.2-4, P10.3-1 |
 | U02 | Closed by P10.1-4: the view and `GET /stories/{id}/lines` give a long story in parts. (Was: the view sends the whole of it) | 1,000 and 10,000 turn targets | P10.1-4 |
-| U03 | Alternatives of one reply. Today: undo and send again, or fork. (Continuing a reply: not wanted, owner, 28 December 2026) | Alternate arrows, choosing between replies | P10.2-1 |
+| U03 | Closed by P10.2-1: another reply is a branch of its own (`POST …/lines/{line}/again`), and a reply names the ones beside it. (Was: alternatives of one reply. Continuing a reply: not wanted, owner, 28 December 2026) | Alternate arrows, choosing between replies | P10.2-1 |
 | U04 | Closed for things by P10.1-5 (`GET /stories/{id}/things/{thing}`, `op: act`): owner, holder, what it is in, the line it came from, what can be done and why not. Taking out of a container, wearing, lending and using come with their screen (P10.2-2). (Was: no record by ID) | Inventory, photographs, any detail panel | P10.1-5; the rest P10.2-2 |
-| U05 | Listing, naming, comparing, archiving and switching branches; renaming, archiving, deleting and "last played" of stories. Storage can list and switch branches; no route does | Branch picker, Home | P10.2-1, P10.2-5 |
+| U05 | Closed for branches by P10.2-1 (listing, naming, comparing, putting away, switching). Still missing: renaming, archiving, deleting and "last played" of stories | Branch picker, Home | P10.2-1, P10.2-5 |
 | U06 | Where a fact came from: from a value on the screen to the line, its time and its version. Reviews carry citations; ordinary facts do not | "Where did this come from?", correction from a fact | P10.2-2 |
 | U07 | Phone calls as records (ringing, missed, declined, ended). Texts, fans, posts, sponsors, payouts and accounts exist | Calls | P10.2-3 |
 | U08 | Private notes, bookmarks, tags | Journal | P10.2-4 |

@@ -67,7 +67,9 @@ export type StoryList = z.infer<typeof StoryList>;
 // A bare `s<seq>` from an older page is still understood, and is always stale. Streamed text is provisional until
 // the committed event.
 export const MessageRole = z.enum(['player', 'reply']);
-export const Message = z.object({ id: Id, role: MessageRole, text: z.string(), seq: z.number().int(), revision: Id.optional(), revisions: z.number().int().optional() });
+export const Message = z.object({ id: Id, role: MessageRole, text: z.string(), seq: z.number().int(), revision: Id.optional(), revisions: z.number().int().optional(),
+    /** Other replies to the same turn: this is number `n` of `of`; the ones beside it are read on these branches (P10.2-1). */
+    alternates: z.object({ n: z.number().int(), of: z.number().int(), before: Id.nullable(), after: Id.nullable() }).optional() });
 export type Message = z.infer<typeof Message>;
 export const Attempt = z.object({ attemptId: Id, commandId: Id, playerText: z.string(), text: z.string() });
 export type Attempt = z.infer<typeof Attempt>;
@@ -99,7 +101,7 @@ export const ThingView = z.object({
 export type ThingView = z.infer<typeof ThingView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
 export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
-export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head });
+export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head, name: z.string().nullable().default(null) });
 export const StoryView = z.object({ story: StorySummary, branch: Branch, head: Head, world: World,
     /** null when the story has not said who the player's character is. */
     scene: SceneView.nullable().default(null),
@@ -108,6 +110,10 @@ export const StoryView = z.object({ story: StorySummary, branch: Branch, head: H
     modules: StoryModules, messages: z.array(Message),
     /** How many lines of the story come before and after the ones sent. */
     earlier: z.number().int().default(0), later: z.number().int().default(0),
+    /** How many branches there are to go to, this one included. */
+    branches: z.number().int().default(1),
+    /** The newest thing done by hand, when nothing came after it: undone, or with `redo` done again, by an undo of `seq`. */
+    undo: z.object({ seq: z.number().int(), what: z.enum(['change', 'edit', 'delete']), redo: z.boolean() }).nullable().default(null),
     attempt: Attempt.nullable(), lastEventId: z.number().int() });
 export type StoryView = z.infer<typeof StoryView>;
 /** The most lines one answer carries when it is asked for in pages (P10.1-4). */
@@ -137,6 +143,24 @@ export const DeleteLine = z.object({ ...change });
 export const UndoEvent = z.object({ ...change, seq: z.number().int().min(1) });
 /** A fork is a command like any other change (ce9ebc9 audit A02): a retry returns the branch the first request made. */
 export const ForkBranch = z.object({ ...change, atSeq: z.number().int().min(0), makeCurrent: z.boolean().default(true) });
+/** GET /api/v2/stories/:id/lines/:occ/revisions: a line's texts on the branch being played, oldest first. */
+export const LineRevisions = z.object({ revisions: z.array(z.object({ id: Id, text: z.string(), source: z.string(), createdAt: z.string() })) });
+export type LineRevision = z.infer<typeof LineRevisions>['revisions'][number];
+/** Another reply to the turn a reply answers. The answer is a turn's receipt; the story moves to a branch of its own for it. */
+export const AnotherReply = z.object({ ...change });
+export const SwitchBranch = z.object({ expectedHead: Head });
+export const UpdateBranch = z.object({ name: z.string().trim().min(1).max(80).nullable().optional(), archived: z.boolean().optional() });
+export const BranchInfo = z.object({
+    id: Id, /** In the order they were made: what one without a name is called by. */ number: z.number().int(), name: z.string().nullable(), archived: z.boolean(), /** Made for another reply. */ alternate: z.boolean(), current: z.boolean(), parentId: Id.nullable(),
+    /** Its own lines since it began; the words it begins after, and its last ones, cut short. */
+    lines: z.number().int(), from: z.string().nullable(), last: z.string().nullable(), createdAt: z.string(), lastAt: z.string(),
+});
+export type BranchInfo = z.infer<typeof BranchInfo>;
+export const BranchList = z.object({ branches: z.array(BranchInfo) });
+const Side = z.object({ lines: z.number().int(), next: z.array(z.object({ role: MessageRole, text: z.string() })) });
+/** What the branch being played (`here`) and another have after they part. `null`: the character cannot tell there. */
+export const BranchDiff = z.object({ here: Side, there: Side, facts: z.array(z.object({ what: z.string(), kind: z.enum(['time', 'place', 'person', 'thing']), here: z.string().nullable(), there: z.string().nullable() })) });
+export type BranchDiff = z.infer<typeof BranchDiff>;
 export const ForkReceipt = z.object({ branchId: Id, head: Head, duplicate: z.boolean() });
 export type ForkReceipt = z.infer<typeof ForkReceipt>;
 export const ChangeReceipt = z.object({ head: Head, duplicate: z.boolean() });
@@ -178,7 +202,7 @@ export type StoryEvent =
     | { type: 'started'; data: { attemptId: string; commandId: string; playerText: string; head: string } }
     | { type: 'token'; data: { attemptId: string; text: string } }
     | { type: 'committed'; data: { attemptId: string; head: string; messages: Message[] } }
-    | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: DiscardReason; message?: string } }
+    | { type: 'discarded'; data: { attemptId: string; commandId: string; playerText: string; reason: DiscardReason; message?: string; /** Another reply that did not come: the story is back here. */ head?: string } }
     | { type: 'changed'; data: { branchId: string; head: string; /** The head is the same, something else on the page is not (what waits for the owner). */ refresh?: true } };
 
 // ---- AI connections (P08.1). Administrators only; a key is written, never read back. ----------------------------

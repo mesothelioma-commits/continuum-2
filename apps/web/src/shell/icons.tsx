@@ -17,6 +17,11 @@ const PATHS = {
     expand: "<path d=\"M15 3h6v6\" /><path d=\"m21 3-7 7\" /><path d=\"m3 21 7-7\" /><path d=\"M9 21H3v-6\" />",
     rail: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" />",
     lock: "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />",
+    stop: "<rect width=\"14\" height=\"14\" x=\"5\" y=\"5\" rx=\"2\" />",
+    options: "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />",
+    before: "<path d=\"m15 18-6-6 6-6\" />",
+    after: "<path d=\"m9 18 6-6-6-6\" />",
+    branches: "<path d=\"M6 3v12\" /><circle cx=\"18\" cy=\"6\" r=\"3\" /><circle cx=\"6\" cy=\"18\" r=\"3\" /><path d=\"M18 9a9 9 0 0 1-9 9\" />",
     down: "<path d=\"M12 5v14\" /><path d=\"m19 12-7 7-7-7\" />",
 } as const;
 export type IconName = keyof typeof PATHS;

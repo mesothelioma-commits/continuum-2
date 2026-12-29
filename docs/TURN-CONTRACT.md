@@ -12,7 +12,7 @@ Every id is random and never derived from text. Text hashes are stored beside id
 | branchId | one line of history in a conversation | a fork |
 | messageId | one place in a branch (a player line or a reply) | never; edits and alternatives are revisions of it |
 | revisionId | one text of one message: generated, edited, repaired or imported | each new text; the previous one is kept |
-| attemptId | one generation attempt, committed or discarded | each send, regenerate or continue |
+| attemptId | one generation attempt, committed or discarded | each send or other reply (as built, P10.2-1: an other reply runs on a branch of its own; nothing continues a reply) |
 | operationId | one state change | never; a retry reuses it |
 | commandId | one request from a client | never; a retry sends the same one and gets the same receipt |
 

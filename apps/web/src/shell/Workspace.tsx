@@ -7,6 +7,8 @@ import { Transcript } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
 import { Thing, Things } from '../present/Things.tsx';
 import { ModulesPanel, StoryTime, WorldPanel } from '../story/tools.tsx';
+import { Branches } from '../story/Branches.tsx';
+import { LineOptions } from '../story/LineOptions.tsx';
 import { Waiting } from '../story/Waiting.tsx';
 import { Icon } from './icons.tsx';
 import { PINS, PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
@@ -26,10 +28,10 @@ function usePanel() {
     const after = useRef<(() => void) | null>(null);
     const from = useRef<HTMLElement | null>(null);
     useEffect(() => { const f = () => setNow(openNow()); addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
-    const open = useCallback((id: PanelId) => {
+    const open = useCallback((id: PanelId, thing: string | null = null) => {
         const was = openNow();
-        if (!was) from.current = document.activeElement as HTMLElement | null;
-        history[was ? 'replaceState' : 'pushState']({ panel: id, thing: null, depth: was?.depth ?? 1 }, '');
+        if (!was || id === 'line') from.current = document.activeElement as HTMLElement | null;
+        history[was ? 'replaceState' : 'pushState']({ panel: id, thing, depth: was?.depth ?? 1 }, '');
         setNow(openNow());
     }, []);
     /** One thing's page, a step further in: Back leads to where it was opened. */
@@ -80,11 +82,12 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     const s = useSyncExternalStore(client.subscribe, client.get);
     const [prefs, change] = usePrefs(account);
     const { panel, thing, open, inspect, close } = usePanel();
+    const options = useCallback((id: string) => open('line', id), [open]);
     const wide = useMedia(WIDE), [typing, setTyping] = useState(false);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || !!s.pending || !!s.sent;
 
-    useEffect(() => { if (panel) aside.current?.querySelector<HTMLElement>('h2')?.focus(); }, [panel]);
+    useEffect(() => { if (panel) aside.current?.querySelector<HTMLElement>('h2')?.focus(); }, [panel, panel === 'line' && thing]);
     // Back from a thing: to the thing in the list or picture it was opened from, or the top when it is gone.
     const last = useRef<{ id: string; region: string | null } | null>(null);
     const choose = (id: string) => { last.current = { id, region: (document.activeElement as HTMLElement | null)?.dataset['region'] ?? null }; inspect(id); };
@@ -100,7 +103,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
         return () => cancelAnimationFrame(f);
     }, [thing, panel]);
     useEffect(() => {
-        const f = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && panel) { if (thing) history.back(); else close(); } };
+        const f = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing && !e.defaultPrevented && panel) { if (thing && panel === 'scene') history.back(); else close(); } };
         addEventListener('keydown', f);
         return () => removeEventListener('keydown', f);
     }, [panel, thing, close]);
@@ -114,6 +117,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
     }, []);
 
     if (s.status === 'missing') return <main className="page"><h1>Story not found</h1><p>It does not exist, or it is not shared with you.</p><button type="button" className="primary" onClick={onHome}>Back to your stories</button></main>;
+    const box = () => document.getElementById('turn')?.focus({ preventScroll: true });
     const go = (id: PanelId) => (panel === id ? close() : open(id));
     const link = (id: PanelId, icon: ReactNode) => <button key={id} type="button" className="go" aria-pressed={panel === id} onClick={() => go(id)}>{icon}<span>{nameOf(id)}</span></button>;
     const status = s.status === 'offline' ? 'Offline. Your draft is kept on this device; sending is paused.' : s.status === 'loading' ? 'Loading the story…' : '';
@@ -133,7 +137,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                 <Strip s={s} names={wide ? 3 : 1} order={prefs.strip} open={id => (panel === id ? close() : open(id))} inert={over} />
                 <div className="split">
                     <main className="story" inert={over}>
-                        <Transcript s={s} client={client} />
+                        <Transcript s={s} client={client} options={options} />
                         <p className="status" role="status">{status}</p>
                         <Composer s={s} client={client} onFocus={setTyping} />
                     </main>
@@ -144,6 +148,8 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                                 {panel === 'scene' && s.scene && thing && <Thing key={thing} s={s} client={client} id={thing} blocked={blocked} back={() => history.back()} notice={over} source={line => { if (over) close(() => void client.goTo(line)); else void client.goTo(line); }} />}
                                 {panel === 'scene' && s.scene && !thing && <><Here scene={s.scene} /><StoryTime world={s.world} scene={s.scene} client={client} disabled={blocked} /><Things s={s} client={client} account={account} inspect={choose} /></>}
                                 {panel === 'scene' && !s.scene && <>{s.world.entities.length || s.world.minute !== null ? <WorldPanel world={s.world} client={client} disabled={blocked} /> : <p className="muted">Nothing is known here yet.</p>}</>}
+                                {panel === 'line' && thing && <LineOptions s={s} client={client} id={thing} blocked={blocked} notice={over} close={() => close()} write={() => close(box)} />}
+                                {panel === 'branches' && s.story && <Branches s={s} client={client} blocked={blocked} notice={over} />}
                                 {panel === 'reviews' && s.story && <Waiting story={s.story.id} count={s.reviews} head={s.head} />}
                                 {panel === 'link' && <Connection s={s} client={client} />}
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
@@ -164,7 +170,7 @@ export function Workspace({ client, account, name, onHome, onSignOut }: { client
                     {link('more', <Icon name="more" />)}
                 </nav>
             </div>
-            <p className="sr-only" aria-live="polite" data-testid="announce">{s.saved ? 'The reply is finished and saved.' : ''}</p>
+            <p className="sr-only" aria-live="polite" data-testid="announce">{s.stopped ? 'The reply was stopped. What was written can be kept.' : s.saved ? 'The reply is finished and saved.' : ''}</p>
         </div>
     );
 }

@@ -55,6 +55,11 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | POST /stories/{id}/lines/{line}/delete | | The line is hidden by an event (undoable) |
 | POST /stories/{id}/undo | `seq` | Undoes that event; aimed at an undo, redoes |
 | POST /stories/{id}/forks | `commandId`, `expectedHead`, `atSeq`, `makeCurrent` | A new branch from the current one; the parent is unchanged. Answers `{branchId, head, duplicate}`: 201 for a new branch, 200 for a retry (the same branch), 409 or 412 as other changes |
+| POST /stories/{id}/lines/{line}/again | `commandId`, `expectedHead` | Another reply to the turn this reply answers, on a new branch that begins just before the turn. 202 with a turn's receipt; followed like any turn. The first reply and all that came after it stay on their branch |
+| GET /stories/{id}/branches | | The branches in the order they were made: number, name, whether put away, current or made for another reply, own lines, the words each begins after and ends with |
+| POST /stories/{id}/branches/{branch}/current | `expectedHead` | Goes on with that branch; one that was put away is taken out again. 409 while a reply is being written |
+| PUT /stories/{id}/branches/{branch} | `name` (1 to 80 characters, or null), `archived` | Names it, or puts it away; the one being played cannot be put away |
+| GET /stories/{id}/branches/{branch}/compare | | The next 20 lines on each side after the two part, and what differs now, only as far as the player's character can tell on each |
 | GET /stories/{id}/turns/{commandId} | | What became of a turn this account sent: `running`, `committed`, `discarded` (with the reason, such as `interrupted`), or 404 if the server never received it |
 
 | POST /stories/{id}/commands | `ops`: a list of module operations | One event with all their effects, or 422 with `problems` (code, input index, field, candidates) and nothing written |
@@ -97,6 +102,8 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 Since P05, `template` may also be `bare` (only the clock module) and the view carries `modules` (installed, dormant, whether a rollback is possible) and places. The `world` route is kept for the app's buttons and runs the same module operations. Operations and their payloads: [docs/modules/OPERATIONS.md](modules/OPERATIONS.md) (generated).
 
 **What a page may know (P10.1-3).** `world` and `scene` hold what the player's character can tell of here and now, for the owner as for any member; nothing else of the story's state is in the answer, not even a count of what was left out.
+
+**Other replies and branches (P10.2-1).** A reply with others carries `alternates`: `n` of `of`, and the branches the ones beside it are read on (`before`, `after`); going there is a switch of branch. The view adds the branch's `name`, how many `branches` there are, and `undo`: the newest change, edit or deletion made by hand with nothing after it, as the `seq` to send to `/undo` (`redo`: it was undone, and the same call does it again). A turn is taken back by a fork at the event before it, not by an undo. If another reply does not come, or is stopped, the story returns to the branch it was asked from in the same transaction, and `discarded` carries that `head`; its draft cannot be kept. No route continues a stopped reply.
 
 | Part | In it | Left out |
 | --- | --- | --- |

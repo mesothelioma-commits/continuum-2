@@ -1,6 +1,6 @@
 // The story as it reads: one column, the newest passage just above the composer while the reader is there. Someone
 // reading further up is never moved: not by new words, a panel, a fold or another text size.
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Message } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { prose, type Piece } from './prose.ts';
@@ -8,11 +8,40 @@ import { Icon } from '../shell/icons.tsx';
 
 const Pieces = ({ parts }: { parts: readonly Piece[] }) => parts.map((p, i) => ('parts' in p ? <span key={i} className={p.kind}><Pieces parts={p.parts} /></span> : p.kind === 'plain' ? p.text : <span key={i} className={p.kind}>{p.text}</span>));
 const Passage = memo(({ text }: { text: string }) => <span className="prose"><Pieces parts={prose(text)} /></span>);
-const Line = memo(({ m }: { m: Message }) => <div className={`line ${m.role}`} data-line={m.id} tabIndex={-1} data-testid="message"><span className="who">{m.role === 'player' ? 'You' : 'Narrator'}</span><Passage text={m.text} /></div>);
+/** `stop`: the one options button Tab comes to; the arrow keys go to the others. */
+const Line = memo(({ m, stop, options }: { m: Message; stop: boolean; options: (id: string) => void }) => <div className={`line ${m.role}`} data-line={m.id} tabIndex={-1} data-testid="message"><button type="button" className="icon options" tabIndex={stop ? 0 : -1} aria-label={m.role === 'player' ? 'Options for your words' : 'Options for the reply'} onClick={() => options(m.id)}><Icon name="options" /></button><span className="who">{m.role === 'player' ? 'You' : 'Narrator'}</span><Passage text={m.text} /></div>);
+
+const UNDO = { change: ['Undo the last change', 'Do that change again'], edit: ['Undo the edit', 'Edit it again'], delete: ['Put the line back', 'Take the line out again'] } as const;
+/** Which of its turn's replies this is, and the ways to the ones beside it. */
+const Replies = ({ m, blocked, go }: { m: Message; blocked: boolean; go: (seq: number, way: 'before' | 'after', branch: string) => void }) => m.alternates && (
+    <div className="replies" role="group" aria-label={`Reply ${m.alternates.n} of ${m.alternates.of}`} data-turn={m.seq}>
+        {(['before', 'after'] as const).map(way => { const to = m.alternates![way]; return <button key={way} type="button" className="icon" data-way={way} aria-label={way === 'before' ? 'The reply before' : 'The reply after'} disabled={blocked || !to} onClick={() => go(m.seq, way, to!)}><Icon name={way} /></button>; })}
+        <span className="muted small" aria-hidden="true">{m.alternates.n} of {m.alternates.of}</span>
+    </div>
+);
 
 /** This close to the end counts as being there; this close to the edge of what is loaded, more is fetched. */
 const NEAR = 48, AHEAD = 900;
-export function Transcript({ s, client }: { s: StoryState; client: StoryClient }) {
+export function Transcript({ s, client, options }: { s: StoryState; client: StoryClient; options: (id: string) => void }) {
+    const blocked = s.status !== 'live' || !!s.pending || !!s.sent, mayWrite = !!s.story && s.story.role !== 'viewer', newest = s.later ? undefined : s.messages.at(-1);
+    const [at, setAt] = useState<string | null>(null), stop = s.messages.some(m => m.id === at) ? at : s.messages.at(-1)?.id;
+    /** Up and down between the lines' options; Home and End to the first and last on the page. */
+    const rove = (e: KeyboardEvent<HTMLElement>) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('.options');
+        if (!b || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const all = [...inner.current!.querySelectorAll<HTMLElement>('.options')], i = all.indexOf(b), to = all[e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : i + (e.key === 'ArrowUp' ? -1 : 1)];
+        if (to) { setAt(to.parentElement!.dataset['line']!); to.focus(); }
+    };
+    /** Going between replies draws a new row: whoever pressed an arrow stays on the arrows. */
+    const hop = useRef<{ seq: number; way: string } | null>(null);
+    const go = useCallback((seq: number, way: 'before' | 'after', branch: string) => { hop.current = { seq, way }; void client.goToBranch(branch).then(ok => { if (!ok) hop.current = null; }); }, [client]);
+    useLayoutEffect(() => {
+        const h = hop.current, row = h && inner.current?.querySelector(`[data-turn="${h.seq}"]`);
+        if (!h || !row || blocked) return;
+        hop.current = null;
+        (row.querySelector<HTMLElement>(`[data-way=${h.way}]:enabled`) ?? row.querySelector<HTMLElement>(':enabled'))?.focus();
+    }, [s.branch, blocked]);
     const box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
     const following = useRef(true), place = useRef<{ id: string; part: number } | null>(null);
     /** The size the place was last put right for, and where that left the scroll: neither is the reader moving. */
@@ -98,12 +127,26 @@ export function Transcript({ s, client }: { s: StoryState; client: StoryClient }
     return (
         <div className="read-area">
             <div className="read" ref={box} onScroll={scrolled} tabIndex={0} role="region" aria-label="Story">
-                <div className="measure" ref={inner}>
+                <div className="measure" ref={inner} onKeyDown={rove}>
                     <h1>{s.story?.title ?? 'Story'}</h1>
-                    {s.status === 'live' && !s.messages.length && !s.pending && !s.sent && <p className="muted">Nothing has happened yet. Write the first turn below.</p>}
+                    {s.status === 'live' && !s.messages.length && !s.pending && !s.sent && !s.stopped && <p className="muted">Nothing has happened yet. Write the first turn below.</p>}
                     {s.earlier > 0 && <p><button type="button" className="quiet" onClick={() => void client.page('before')}>Show earlier lines ({s.earlier.toLocaleString('en-US')} more)</button></p>}
-                    {s.messages.map(m => <Line key={m.id} m={m} />)}
+                    {s.messages.map(m => <Fragment key={m.id}><Line m={m} stop={m.id === stop} options={options} />{m !== newest && <Replies m={m} blocked={blocked || !mayWrite} go={go} />}</Fragment>)}
+                    {newest && !s.pending && !s.sent && mayWrite && (
+                        <div className="row end">
+                            <Replies m={newest} blocked={blocked} go={go} />
+                            {newest.role === 'reply' && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.again(newest.id)}>Another reply</button>}
+                            {s.undo && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.undo()}>{UNDO[s.undo.what][s.undo.redo ? 1 : 0]}</button>}
+                        </div>
+                    )}
                     {s.later > 0 && <p><button type="button" className="quiet" onClick={() => void client.page('after')}>Show later lines ({s.later.toLocaleString('en-US')} more)</button></p>}
+                    {s.stopped && !s.pending && !s.sent && !s.later && (
+                        <div className="stopped" role="group" aria-label="A stopped reply" data-testid="stopped">
+                            <p className="muted small">Stopped. This much was written; it is not in the story.</p>
+                            <div className="line reply"><Passage text={s.stopped.text} /></div>
+                            <div className="row"><button type="button" disabled={blocked} onClick={() => void client.keep()}>Keep it as the reply</button><button type="button" className="quiet" onClick={client.dropStopped}>Leave it out</button></div>
+                        </div>
+                    )}
                     {s.pending && !s.later && (
                         <div aria-busy="true" data-testid="pending">
                             <div className="line player"><span className="who">You</span><Passage text={s.pending.playerText} /></div>
