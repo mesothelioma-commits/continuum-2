@@ -23,7 +23,7 @@ export type Picture = {
     status: 'running' | 'unknown' | 'cancelled' | 'missing' | 'ready' | 'failed';
     seed?: number; note: string;
 };
-export type AssetPage = { head: string; branch: string; scene: string; pictures: Picture[]; image: string | null; voice: boolean };
+export type AssetPage = { campaign?: string | null; head: string; branch: string; scene: string; pictures: Picture[]; image: string | null; voice: boolean };
 export const VoiceRequest = z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('listen'), consent: z.literal(true), wav: z.string().min(1).max(4200000) }),
     z.strictObject({ kind: z.literal('read'), consent: z.literal(true), text: z.string().trim().min(1).max(4000) }),

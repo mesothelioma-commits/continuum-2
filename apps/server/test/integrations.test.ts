@@ -4,7 +4,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 import { cleanPicture, configured, digest, pcm, type ImageAdapter } from '../src/optional.ts';
 import { mediaService } from '../src/asset-routes.ts';
-import { changeStory, deleteStory, pictureFor, pictureScene } from '@cn2/application';
+import { checkFile, canonical, createWorld, setWorld, exportStory, importStory, changeStory, deleteStory, pictureFor, pictureScene } from '@cn2/application';
 import { buildApp } from '../src/app.ts';
 import { hashPassword } from '../src/auth.ts';
 import { ALEX, BLAIR, id, setup } from './play.ts';
@@ -178,5 +178,46 @@ test('P13.3 variants, labels and restoration check the expected version and keep
     assert.equal(api.act(ctx(),story,original.id,{ action:'choose',revision:2 })?.selected,true);
     assert.equal(p.assets.get(next.id)?.selected,false);
     assert.deepEqual(p.assets.get(original.id)?.labels,spots);
+    await api.close(); e.store.close();
+});
+
+test('P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished', async () => {
+    const e = setup({}), { p,story,ctx } = e, api = mediaService(p,{});
+    const world = createWorld(ctx(),p,'Quay');
+    assert.equal(setWorld(ctx(),p,story,{ worldId:world.id,mode:'shared',writer:'Boat',from:'now' }).kind,'ok');
+    const image = api.create(ctx(),story,{ ...request(e.view().head),png:pixel() })!;
+    api.act(ctx(),story,image.id,{ action:'label',revision:0,labels:[{ name:'Corner',x:20,y:30 }] });
+    const full = exportStory(ctx(),p,story), small = exportStory(ctx(),p,story,false);
+    assert.equal(full.kind,'ok'); assert.equal(small.kind,'ok');
+    assert.equal(exportStory(ctx(BLAIR),p,story).kind,'not-found');
+    const preview = checkFile(ctx(BLAIR),p,small.file);
+    assert.equal(preview.kind,'ok');
+    assert.deepEqual(preview.check.missing,[image.caption]);
+    assert.deepEqual(preview.check.worlds,['Quay']);
+    const token = id();
+    for (const f of [full.file,small.file]) {
+        const key = f === full.file ? token : id();
+        const r = importStory(ctx(BLAIR),p,f,key);
+        assert.equal(r.kind,'ok');
+        const fresh = r.receipt.story.id, b = p.history.currentBranch(fresh).id;
+        const member = p.worlds.member(b)!;
+        assert.notEqual(member.worldId,world.id);
+        assert.equal(p.worlds.get(member.worldId)?.paused,true);
+        assert.equal(member.mode,'alternate');
+        const copy = p.assets.list(fresh,BLAIR,b)[0]!;
+        assert.equal(copy.status,f === full.file ? 'ready' : 'missing');
+        assert.equal(copy.labels?.[0]?.name,'Corner');
+        assert.equal(copy.hash,image.hash);
+        assert.notEqual(copy.id,image.id);
+        assert.equal(pictureFor(ctx(),p,fresh,copy.id),null);
+        const duplicate = importStory(ctx(BLAIR),p,f,key);
+        assert.equal(duplicate.kind,'ok'); assert.ok(duplicate.receipt.duplicate);
+        assert.equal(p.assets.list(fresh,BLAIR,b).length,1);
+    }
+    const damaged = structuredClone(full.file);
+    damaged.story.dependencies!.bytes[image.hash!] = cleanPicture(pixel(2)).png;
+    damaged.check.sum = p.archive.digest(canonical(damaged.story));
+    assert.equal(importStory(ctx(BLAIR),p,damaged,id()).kind,'refused');
+    assert.equal(p.worlds.listFor(BLAIR).length,2);
     await api.close(); e.store.close();
 });

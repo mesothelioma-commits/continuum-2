@@ -149,6 +149,10 @@ MUTANTS = [
     ('p13b relink unrelated bytes', 'apps/server/src/asset-routes.ts', 'if (job.hash !== data.hash) return null;', 'if (false) return null;'),
     ('p13c ignore permission loss after image submission', 'apps/server/src/asset-routes.ts', 'if (!scope || scope.head !== x.head || scope.branch !== x.branch || x.epoch !== ctx.authEpoch)', 'if (false)'),
     ('p13d redeliver a group message after a lost receipt', 'apps/server/src/asset-routes.ts', 'if (prior) accepted = await route.check(msg.id,signal);', 'if (false) accepted = true;'),
+    ('p14a expire daily files early', 'apps/server/src/backups.ts', '>= 14*86400000', '>= 13*86400000'),
+    ('p14b trust mismatched picture content', 'packages/application/src/story-dependencies.ts', 'if (clean.hash !== key || clean.png !== png)', 'if (false)'),
+    ('p14c preserve the wrong snapshot', 'tools/p14/recover.ts', "if (later) { copy(later,'preserved.sqlite');", "if (later) { copy(source,'preserved.sqlite');"),
+    ('p14d reinstall dependencies on retry', 'packages/application/src/story-file.ts', "if (r.kind === 'created' && s.dependencies)", "if (s.dependencies)"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

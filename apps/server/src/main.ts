@@ -26,11 +26,11 @@ const { config } = loaded;
 
 mkdirSync(config.dataDir, { recursive: true });
 const store = openStore(join(config.dataDir, 'continuum.sqlite'));
+const backups = fileBackups(join(config.dataDir, 'backups'), store.backup);
 try {
     const have = store.version();
     if (have > 0 && have < SCHEMA_VERSION) { // a checked copy before upgrading (rollback: restore it)
-        const copy = join(config.dataDir, 'backups', `pre-schema-${SCHEMA_VERSION}-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`);
-        store.backup(copy);
+        const copy = backups.beforeUpgrade(SCHEMA_VERSION,new Date()).name;
         console.error(`backed up schema ${have} to ${copy}`);
     }
     store.migrate(new Date());
@@ -41,6 +41,12 @@ try {
 }
 
 const ports = portsOf(store, { next: randomUUID }, { now: () => new Date() });
+const scheduled = () => {
+    try { backups.tick(ports.clock.now()); }
+    catch { console.error('Scheduled backup failed. Check storage. The next check will retry.'); }
+};
+scheduled();
+const backupTimer = setInterval(scheduled, 15 * 60_000);
 store.assets.recover();
 store.models.recover(); // calls a stopped server left: their cost stays unknown
 const secrets = fileSecrets(join(config.dataDir, 'model-keys.json'));
@@ -90,7 +96,7 @@ const app = buildApp({
     partyModels: models,
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
     disk: () => { try { const f = statfsSync(config.dataDir); return { bytes: statSync(join(config.dataDir, 'continuum.sqlite')).size, free: f.bavail * f.bsize }; } catch { return { bytes: null, free: null }; } },
-    ports, secrets, hub, backups: fileBackups(join(config.dataDir, 'backups'), store.backup),
+    ports, secrets, hub, backups,
     director: { writer, kind: () => pick(store.models, 'narrate')?.connection.kind ?? null },
     onCommitted: wake,
     providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],
@@ -102,7 +108,7 @@ async function stop(signal: string) {
     stopping = true;
     app.log.info({ signal }, 'stopping');
     workerStop.abort();
-    clearInterval(tick); clearInterval(sweeps);
+    clearInterval(tick); clearInterval(sweeps); clearInterval(backupTimer);
     await app.close();
     store.close();
     process.exit(0);

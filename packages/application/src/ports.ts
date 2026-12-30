@@ -329,6 +329,10 @@ export interface Worlds {
 
 /** A whole story, out of storage and back in as another one (P10.4). */
 export interface Archive {
+    atomic<T>(f: () => T): T;
+    validatePicture(png: string): { hash: string; png: string };
+    pin(story: string, account: string, id: string, version: number): void;
+    packageOf(story: string, account: string): { id: string; version: number } | null;
     /** Read in one piece; the story exists. */
     read(storyId: string): StoryContents;
     /** Writes a new story with these rows, all or nothing. Every id in them is new. A repeated key is answered as `Stories.create` answers it. */

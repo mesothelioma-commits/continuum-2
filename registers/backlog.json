@@ -1249,7 +1249,7 @@
           "id": "P14.1",
           "action": "Make backups by the clock, daily and monthly, and let them expire as the owner decided (R01)",
           "accept": "daily copies last 14 days and monthly ones 6 months, each is checked, and a backup made by hand is never removed",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1258,7 +1258,7 @@
           "id": "P14.2",
           "action": "Keep story files whole as the engine grows: pictures, worlds and packages they depend on",
           "accept": "a file from every released version comes back, and what is missing is named",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1267,7 +1267,7 @@
           "id": "P14.3",
           "action": "Interrupt backups, exports and restores at every step",
           "accept": "nothing half done is ever listed or opened, and a retry makes nothing twice",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1276,7 +1276,7 @@
           "id": "P14.4",
           "action": "Rehearse putting a backup back, and going back to the build before",
           "accept": "no rollback silently discards new play",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1285,7 +1285,7 @@
           "id": "P14.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Two independent recovery rehearsals end with the same story, state and totals",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

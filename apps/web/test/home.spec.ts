@@ -26,7 +26,7 @@ test('9.9B: a file of a story one has says so before anything is done; cancelled
     const k = await kitchen(page, 'Twice', [], 'Casey'), was = JSON.stringify((await k.view()).world); await page.goto('/'); const r = await more(page, 'Twice');
     const [d] = await Promise.all([page.waitForEvent('download'), r.getByRole('link', { name: 'Save a copy of Twice' }).click()]), text = await readFile((await d.path())!, 'utf8'), n = (await ask(page, 'GET', '/stories')).stories.length;
     const choose = () => page.getByLabel('Story file').setInputFiles({ name: 'twice.json', mimeType: 'application/json', buffer: Buffer.from(text) }), look = page.getByTestId('file-check');
-    await choose(); await expect(look).toContainText('It was saved from a story you still have: Twice. That one stays as it is.'); await expect(look).toContainText('Pictures are not in story files yet'); await page.getByRole('button', { name: 'Cancel' }).click();
+    await choose(); await expect(look).toContainText('It was saved from a story you still have: Twice. That one stays as it is.'); await expect(look).toContainText('0 pictures.'); await page.getByRole('button', { name: 'Cancel' }).click();
     await expect(look).toHaveCount(0); expect((await ask(page, 'GET', '/stories')).stories).toHaveLength(n); expect(JSON.stringify((await k.view()).world)).toBe(was);
     await choose(); await page.getByRole('button', { name: 'Restore as a new story' }).click(); await expect(page.getByText(/^Restored: 0 turns/)).toBeVisible(); await expect(row(page, 'Twice (copy)')).toHaveCount(1); expect(JSON.stringify((await k.view()).world)).toBe(was);
     await choose(); await expect(look).toContainText('This file was restored before: Twice (copy). You would have it twice.');

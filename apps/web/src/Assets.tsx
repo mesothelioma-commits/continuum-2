@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Album, Purpose, type AssetPage, type Picture } from '@cn2/contracts';
-import { ApiError, call, listStories } from './protocol/api.ts';
+import { ApiError, call, listStories, studio, exportPath } from './protocol/api.ts';
 import { SAFE, within } from './shell/safe.ts';
 
 async function encoded(file: Blob, max = 4194304) {
@@ -71,6 +71,7 @@ export function Assets({ account,onEnded }: Props) {
 function Collection({ story,account,onEnded }: Props & { story: string }) {
     const [purpose,assign] = useState<NonNullable<Picture['purpose']>>('reference'), [filter,narrow] = useState(''), [variant,link] = useState('');
     const [compact,fold] = useState(false), [dim,shade] = useState(0), [archived,showArchive] = useState(false);
+    const [campaigns,showCampaigns] = useState<Array<{ id:string; version:number; title:string }>>([]);
     const base = '/stories/' + story + '/assets';
     const [page,set] = useState<AssetPage>(), [error,fail] = useState(''), [busy,wait] = useState(false);
     const [caption,describe] = useState(''), [file,pick] = useState<File>(), [consent,allow] = useState(false);
@@ -100,6 +101,7 @@ function Collection({ story,account,onEnded }: Props & { story: string }) {
     };
     useEffect(() => {
         const wake = () => { if (document.visibilityState === 'visible') void refresh(); };
+        void studio().then(x => showCampaigns(x.items),() => {});
         void refresh(); window.addEventListener('online',wake); document.addEventListener('visibilitychange',wake);
         return () => { seq.current++; ctl.current?.abort(); window.removeEventListener('online',wake); document.removeEventListener('visibilitychange',wake); };
     },[]);
@@ -194,6 +196,20 @@ function Collection({ story,account,onEnded }: Props & { story: string }) {
                     await request('/album/restore',Album.parse(JSON.parse(await f.text()))); await refresh();
                 });
             }} /></label>
+            <details><summary>Story file and campaign package</summary>
+                <p>A private copy includes every branch and its pictures. A references-only copy needs the original PNGs to restore them.</p>
+                <p><a className="copy" download href={exportPath(story)}>Save complete story file</a></p>
+                <p><a className="copy" download href={exportPath(story) + '?pictures=references'}>Save with picture references only</a></p>
+                {page.campaign ? <p>Pinned campaign: {page.campaign}</p> : <>
+                    <p>Optionally include one public campaign edition in future copies. This permanent link cannot change play.</p>
+                    {campaigns.map(x => <button key={x.id} disabled={busy} onClick={() => {
+                        if (confirm('Permanently pin ' + x.title + ' version ' + x.version + ' to this story?')) void run(async () => {
+                            await call('POST','/stories/' + story + '/package',null,{ id:x.id,version:x.version },undefined,account);
+                            await refresh();
+                        });
+                    }}>Pin {x.title} v{x.version}</button>)}
+                </>}
+            </details>
             <h2>Local voice</h2>
             {!page.voice ? <p>Local voice is off. Type and read in the story as usual.</p> : <>
                 <label className="part">Voice draft<textarea disabled={busy} value={draft} maxLength={4000} onChange={e => { type(e.target.value); permit(false); }} /></label>

@@ -31,3 +31,7 @@ Never run v2 schema changes in the legacy database. Freeze a copy and record its
 7. On rollback stop v2 writes and outbound jobs. Preserve the v2-only event tail and media. Reconcile with a tested compatible translator or return new history separately for owner review. Never silently discard it. Restore v1 with its own database and prove a controlled continuation before reopening.
 
 **Exit** — Zero unmatched active references, unexplained state differences, permission expansions, duplicate charges or live writes during rehearsal. Record explicit user decisions on genuinely unrecoverable legacy data.
+
+## P14 native recovery
+
+[Recover a native snapshot](RECOVERY.md) in isolation. Story files accept native versions 1 and 2. ADR-0007 excludes old saves. Rollback keeps newer play separately and requires explicit reconciliation before service resumes.

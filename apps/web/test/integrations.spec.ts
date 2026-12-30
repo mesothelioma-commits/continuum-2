@@ -63,7 +63,7 @@ test('P13.1-2 G10 two native clients resume a pending branch, reject a stale edi
     } finally { await second.close(); }
 });
 
-test('P13.3 Assets at phone width, consent, missing picture, relink and text fallback', async ({ page }) => {
+test('P13.3 Assets at phone width, consent, missing picture, relink and text fallback, P14.2 picture restore', async ({ page }) => {
     const k = await kitchen(page,'Picture study',[],'Lake');
     const png = await page.evaluate(() => {
         const canvas = document.createElement('canvas'); canvas.width = canvas.height = 12;
@@ -97,6 +97,13 @@ test('P13.3 Assets at phone width, consent, missing picture, relink and text fal
     await expect(picture).toBeVisible();
     await page.getByRole('button',{ name:'1. Corner' }).press('Enter');
     await expect(page.getByRole('listitem').filter({ hasText:'Corner' })).toBeFocused();
+    const small = await ask(page,'GET',k.at+'/export?pictures=references');
+    expect((await ask(page,'POST','/stories/import/check',small)).missing).toEqual(['Dark tile']);
+    const full = await ask(page,'GET',k.at+'/export');
+    expect(full.version).toBe(2);
+    const receipt = await ask(page,'POST','/stories/import',full);
+    const library = await ask(page,'GET','/stories/'+receipt.story.id+'/assets');
+    expect(library.pictures[0].labels[0].name).toBe('Corner');
     await page.getByRole('link',{ name: 'Open story' }).click();
     await live(page); await expect(box(page)).toBeEnabled();
 });

@@ -14,9 +14,9 @@ S, M, L and XL describe relative engineering uncertainty. Split large tickets in
 
 Copied from [the ledger](../registers/backlog.json), which decides if the two differ. A ticked box is a verified ticket.
 
-- **Done:** P00 to P09, 10 of 19 phases. Including P10.3 and P10.4, 52 of 95 tickets are verified. All were verified offline except P00.2, verified live.
-- **Active:** P10. P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). P10.1 and P10.2 remain blocked on physical input, sustained play and assistive technology. See the [observation procedures](../evidence/P10/observations.md). P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) tracks gallery and state gaps. The recovery follow-up covers read-only drafts, pending submissions, delayed corrections and failed checks. Source tracing now checks the active branch and compares edited lines. A competing revision requires review before saving. The [next batch](../handoffs/2026-12-29-P10-checks.md) adds presence checks, correction recovery and timestamped diagnostics. The [draft and session batch](../handoffs/2026-12-29-P10-drafts.md) covers conflicting tabs, interrupted reply reads and account changes. Clean CI and the state matrix have been refreshed. The current runtime still needs its hour of sustained play. The [interface and recovery batch](../evidence/P10/P10.5.md) adds turn receipts, retries, recent administrator activity and provider options. The gate remains open. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
-- **Planned:** P11 to P18.
+- **Done:** P00 to P09, 10 of 19 phases. Including P10.3, P10.4 and the implementation tickets for P11 through P13, 64 of 95 tickets are verified. All were verified offline except P00.2, verified live.
+- **Active:** P10 to P14. P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). P10.1 and P10.2 remain blocked on physical input, sustained play and assistive technology. See the [observation procedures](../evidence/P10/observations.md). P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) tracks gallery and state gaps. The recovery follow-up covers read-only drafts, pending submissions, delayed corrections and failed checks. Source tracing now checks the active branch and compares edited lines. A competing revision requires review before saving. The [next batch](../handoffs/2026-12-29-P10-checks.md) adds presence checks, correction recovery and timestamped diagnostics. The [draft and session batch](../handoffs/2026-12-29-P10-drafts.md) covers conflicting tabs, interrupted reply reads and account changes. Clean CI and the state matrix have been refreshed. The current runtime still needs its hour of sustained play. The [interface and recovery batch](../evidence/P10/P10.5.md) adds turn receipts, retries, recent administrator activity and provider options. The gate remains open. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
+- **Planned:** P15 to P18.
 
 ## Milestone decisions
 
@@ -48,7 +48,7 @@ An independent audit of commit ce9ebc9 reported 16 findings and two open gamepla
 | P11 | Support multiplayer | P09 P10 | Platform | XL | Active |
 | P12 | Ship creation tools | P05 P09 P10 | Authoring | L | Active |
 | P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L | Active |
-| P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL | Planned |
+| P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL | Active |
 | P15 | Prove functional parity | P14 | QA | XL | Planned |
 | P16 | Qualify gameplay | P15 | QA | XL | Planned |
 | P17 | Independent acceptance | P16 | Review | L | Planned |
@@ -231,6 +231,8 @@ Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md),
 ## P14 · Keep and recover data safely
 
 Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCHEMA.md). Old saves are not brought in ([ADR-0007](../decisions/ADR-0007-no-old-saves.md)).
+
+[Recovery and retention](../evidence/P14/P14.5.md) are implemented locally. Phase closure requires P06, P11, P12 and P13.
 
 - [ ] **P14.1** Make backups by the clock, daily and monthly, and let them expire as the owner decided (R01). **Pass when** daily copies last 14 days and monthly ones 6 months, each is checked, and a backup made by hand is never removed.
 - [ ] **P14.2** Keep story files whole as the engine grows: pictures, worlds and packages they depend on. **Pass when** a file from every released version comes back, and what is missing is named.

@@ -680,6 +680,12 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     // ---- a story as a file, and back (P10.4) ----
     const str = (x: unknown) => String(x), orNull = (x: unknown) => (x === null ? null : String(x));
     const archive: Archive = {
+        atomic: tx, validatePicture: cleanPicture,
+        pin: (story,account,id,version) => { run('INSERT INTO story_packages VALUES (?,?,?,?)',story,account,id,version); },
+        packageOf: (story,account) => {
+            const r = one('SELECT campaign_id, edition FROM story_packages WHERE story_id=? AND account_id=?',story,account);
+            return r ? { id:String(r['campaign_id']), version:Number(r['edition']) } : null;
+        },
         digest: sha256,
         // By rowid: as they were made, so what something refers to comes before it.
         read: id => tx(() => {
@@ -822,3 +828,6 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
     return { assets: store.assets, parties: store.parties, preferences: store.preferences, library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }
+
+import { cleanPicture } from './picture.ts';
+export { cleanPicture, digest, decoded } from './picture.ts';

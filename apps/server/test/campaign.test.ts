@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { packageChecksum, studioIndex, stageScenario, readEdition, packageEdition, saveTemplate, listTemplates, readTemplate } from '@cn2/application';
+import { attachPackage, createStory, exportStory, importStory, packageChecksum, studioIndex, stageScenario, readEdition, packageEdition, saveTemplate, listTemplates, readTemplate } from '@cn2/application';
 import { lintScenario, rehearse, type Scenario, type StudioRequest, type Package } from '@cn2/contracts';
 import { openStore, portsOf } from '@cn2/persistence';
 import { fakeClock, testContext } from '@cn2/testkit';
@@ -125,5 +125,31 @@ test('P12.4 Early-T24 clean import, privacy, checksum, atomic failure and no liv
     assert.deepEqual(readEdition(f.ctx,f.p,input.id),saved);
     assert.equal(listTemplates(f.ctx,f.p).length,1);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM stories').get()!['n'],0);
+    db.close(); e.store.close(); f.store.close();
+});
+
+test('P14.2 the pinned public package installs once in an empty library without private author data', () => {
+    const e = author(), one = e.save(e.input);
+    const story = createStory(e.ctx,e.p,{ title:'Quay',template:'blank',createKey:null });
+    assert.equal(attachPackage(e.other,e.p,story.id,one),false);
+    assert.ok(attachPackage(e.ctx,e.p,story.id,one));
+    assert.ok(attachPackage(e.ctx,e.p,story.id,one));
+    const archive = exportStory(e.ctx,e.p,story.id);
+    assert.equal(archive.kind,'ok');
+    assert.doesNotMatch(JSON.stringify(archive.file),/PRIVATE-/);
+    const f = fresh(), key = id();
+    const db = new DatabaseSync(f.file);
+    db.exec("CREATE TRIGGER interrupt_pin BEFORE INSERT ON story_packages BEGIN SELECT RAISE(ABORT, 'stop'); END");
+    assert.throws(() => importStory(f.ctx,f.p,archive.file,key),/stop/);
+    assert.deepEqual(studioIndex(f.ctx,f.p).items,[]);
+    assert.deepEqual(f.p.stories.listFor(ALEX),[]);
+    db.exec('DROP TRIGGER interrupt_pin');
+    const r = importStory(f.ctx,f.p,archive.file,key);
+    assert.equal(r.kind,'ok');
+    assert.equal(importStory(f.ctx,f.p,archive.file,key).kind,'ok');
+    const pin = f.p.archive.packageOf(r.receipt.story.id,ALEX)!;
+    assert.notEqual(pin.id,one.id);
+    assert.equal(studioIndex(f.ctx,f.p).items.length,1);
+    assert.deepEqual(packageEdition(f.ctx,f.p,pin.id,pin.version),archive.file.story.dependencies!.campaign);
     db.close(); e.store.close(); f.store.close();
 });

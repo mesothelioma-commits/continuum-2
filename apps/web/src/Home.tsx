@@ -213,7 +213,7 @@ function BringBack({ onDone, onOpen, onEnded }: { onDone: () => void; onOpen: (i
     return (
         <section className="stack" aria-labelledby="bring-back">
             <h2 id="bring-back">Restore a story</h2>
-            <p className="muted">From a file made with “Save a copy”. It is added as a new story; nothing you have is changed.</p>
+            <p className="muted">Private copies include picture data by default. From a file made with “Save a copy”. It is added as a new story; nothing you have is changed.</p>
             <form className="stack" onSubmit={submit}>
                 <label htmlFor="story-file">Story file</label>
                 <input ref={input} id="story-file" type="file" accept=".json,application/json" onChange={e => void choose(e.target.files?.[0])} />
@@ -222,7 +222,10 @@ function BringBack({ onDone, onOpen, onEnded }: { onDone: () => void; onOpen: (i
                     <p><strong>{look.title}</strong>, saved {when(look.savedAt)}: {[count(look.turns, 'turn', 'turns'), count(look.branches, 'branch', 'branches'), look.notes > 0 && count(look.notes, 'private note', 'private notes')].filter(Boolean).join(', ')}{look.lastTurn && `, last played ${when(look.lastTurn)}`}.</p>
                     {same.map(x => <p key={x.id}>{x.how === 'original' ? 'It was saved from a story you still have' : 'This file was restored before'}: {x.title}{x.trashed && ' (in the trash)'}. {x.how === 'original' ? 'That one stays as it is.' : 'You would have it twice.'}</p>)}
                     {look.unknown.length > 0 && <p>Parts of it are not known here and would be left out: {look.unknown.join(', ')}.</p>}
-                    <p className="muted small">Pictures are not in story files yet, and a shared world is not joined again.</p>
+                    <p>{look.pictures ?? 0} pictures. {look.packages ?? 0} module versions.</p>
+                    {!!look.missing?.length && <p>Pictures to relink: {look.missing.join(', ')}.</p>}
+                    {!!look.worlds?.length && <p>Separate paused worlds: {look.worlds.join(', ')}. No original world is joined.</p>}
+                    {look.campaign && <p>New campaign package: {look.campaign}.</p>}
                 </div>}
                 <div className="row"><button type="submit" disabled={!look || !!state.busy || !!state.done}>{state.busy === 'add' ? 'Restoring…' : 'Restore as a new story'}</button>{look && !state.busy && <button type="button" onClick={cancel}>Cancel</button>}</div>
             </form>
@@ -235,19 +238,20 @@ function BringBack({ onDone, onOpen, onEnded }: { onDone: () => void; onOpen: (i
 /** Only an administrator is shown this; anyone else is told no by the server and sees nothing. */
 export function Backups() {
     const [list, setList] = useState<Backup[] | null>(null);
+    const [key, nextKey] = useState(() => crypto.randomUUID());
     const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
     useEffect(() => { listBackups().then(r => setList(r.backups), () => {}); }, []);
     if (!list) return null;
     const make = async () => {
         setBusy(true); setError(null);
-        try { const b = await makeBackup(); setList(l => [b, ...(l ?? [])]); }
+        try { const b = await makeBackup(key); nextKey(crypto.randomUUID()); setList(l => [b, ...(l ?? []).filter(x => x.name !== b.name)]); }
         catch (e) { setError(e instanceof ApiError && e.body ? e.body.message : 'No answer from the server. Reload to see whether the backup was made.'); }
         finally { setBusy(false); }
     };
     return (
         <section className="stack" aria-labelledby="backups">
             <h2 id="backups">Backup of everything</h2>
-            <p className="muted">Every account and story on this server, in one checked file kept on the server. AI keys are not in it.</p>
+            <p className="muted">Every account and story on this server, in one checked file kept on the server. AI keys are not in it. Daily copies last 14 days and monthly copies six months. Manual copies stay until removed by an operator.</p>
             <p data-testid="last-backup">{list[0] ? `Last backup: ${when(list[0].at)}, ${size(list[0].bytes)}` : 'No backup has been made yet.'}</p>
             {error && <p className="alert" role="alert">{error}</p>}
             <button type="button" disabled={busy} onClick={() => void make()}>{busy ? 'Backing up…' : 'Back up now'}</button>

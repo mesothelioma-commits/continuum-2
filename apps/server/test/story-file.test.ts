@@ -112,7 +112,7 @@ test('a file that is not whole or not true is refused with a reason, and nothing
     const e = await rich(), good = saved(e), before = rows(e.file);
     const cases: Array<[string, RegExp, (f: any) => unknown]> = [
         ['not a story', /not a story saved/, () => ({ hello: 1 })], ['nothing', /not a story saved/, () => null], ['a list', /not a story saved/, () => [1]],
-        ['newer', /newer Continuum/, f => ({ ...f, version: 2 })],
+        ['newer', /newer Continuum/, f => ({ ...f, version: 3 })],
         ['a changed word', /damaged/, f => { f.story.revisions[0].text += '!'; return f; }],
         ['a missing part', /damaged/, f => { delete f.story.events; return f; }],
         ['deep nesting', /damaged/, f => { let x: any = {}; const top = x; for (let i = 0; i < 20_000; i++) x = x.a = {}; f.story.settings = top; return f; }],
@@ -175,4 +175,33 @@ test('over HTTP: owners only, the name of the file, large bodies here and nowher
     copy.close();
     assert.equal(readdirSync(dir).length, 2);
     await app.close();
+});
+
+test('P14.3 story export and each restored table can be interrupted and retried', async () => {
+    const e = await rich(), file = saved(e), before = rows(e.file);
+    for (let cut = 0; cut <= Object.keys(file.check.states).length; cut++) {
+        let n = 0;
+        const archive = { ...e.p.archive, digest(text: string) {
+            if (n++ === cut) throw new Error('interrupted');
+            return e.p.archive.digest(text);
+        } };
+        assert.throws(() => exportStory(e.ctx(), { ...e.p, archive }, e.story), /interrupted/);
+        assert.deepEqual(rows(e.file), before);
+    }
+    assert.throws(() => JSON.parse(JSON.stringify(file).slice(0,-1)), SyntaxError);
+    assert.equal(importStory(e.ctx(),e.p,file,id()).kind,'ok');
+    const baseline = rows(e.file), db = new DatabaseSync(e.file), key = id();
+    try {
+        for (const [table, data] of baseline) {
+            if (data.size === before.get(table)?.size) continue;
+            db.exec(`CREATE TRIGGER interrupt BEFORE INSERT ON "${table}" BEGIN SELECT RAISE(ABORT,'cut'); END`);
+            assert.throws(() => importStory(e.ctx(),e.p,file,key), /cut/, table);
+            db.exec('DROP TRIGGER interrupt');
+            assert.deepEqual(rows(e.file),baseline,table);
+        }
+        assert.equal(importStory(e.ctx(),e.p,file,key).kind,'ok');
+        const done = rows(e.file);
+        importStory(e.ctx(),e.p,file,key);
+        assert.deepEqual(rows(e.file),done);
+    } finally { db.close(); e.store.close(); }
 });

@@ -326,4 +326,12 @@ CREATE TABLE group_dispatch (
  id TEXT PRIMARY KEY, story TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
  owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, body TEXT NOT NULL CHECK(json_valid(body))) STRICT;
 ` },
+    {
+        id: 21, name: 'pinned native scenario for private story archives', sql: `
+CREATE TABLE story_packages (
+ story_id TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE,
+ account_id TEXT NOT NULL, campaign_id TEXT NOT NULL, edition INTEGER NOT NULL,
+ FOREIGN KEY(account_id,campaign_id,edition) REFERENCES campaign_editions(account_id,id,version)) STRICT;
+CREATE TRIGGER story_packages_fixed BEFORE UPDATE ON story_packages BEGIN SELECT RAISE(ABORT, 'a package pin is immutable'); END;
+` },
 ];

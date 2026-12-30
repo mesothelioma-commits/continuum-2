@@ -57,7 +57,7 @@ export const exportPath = (storyId: string) => `/api/v2/stories/${storyId}/expor
 /** The file goes as it is; the server reads and checks it. */
 export const importStory = (file: File, key: string) => call('POST', '/stories/import', ImportReceipt, file, key);
 export const listBackups = () => call('GET', '/admin/backups', BackupList);
-export const makeBackup = () => call('POST', '/admin/backups', Backup);
+export const makeBackup = (key: string) => call('POST', '/admin/backups', Backup, undefined, key);
 export const readPreferences = () => call('GET', '/me/preferences', PreferencesView);
 export const savePreferences = (x: PreferencesPatch) => call('PATCH', '/me/preferences', PreferencesView, x);
 export const changePassword = (current: string, password: string) => call('PUT', '/me/password', null, { current, password });

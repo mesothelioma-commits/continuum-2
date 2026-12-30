@@ -7,6 +7,8 @@ import { CATALOG } from '@cn2/modules';
 import { STORY_FILE, STORY_FILE_VERSION, StoryFile, type FileCheck, type ImportReceipt, type StoryContents } from '@cn2/contracts';
 import type { Context } from '@cn2/core';
 import type { Ports } from './ports.ts';
+import { collect, dependencyProblem, restoreDependencies } from './story-dependencies.ts';
+export { attachPackage } from './story-dependencies.ts';
 
 export { canonical };
 
@@ -22,12 +24,17 @@ function histories(s: StoryContents): Map<string, HistoryEvent[]> {
     return out;
 }
 
-export function exportStory(ctx: Context, p: Ports, storyId: string): ExportResult {
+export function exportStory(ctx: Context, p: Ports, storyId: string, includeBytes = true): ExportResult {
+    return p.archive.atomic(() => snapshot(ctx,p,storyId,includeBytes));
+}
+
+function snapshot(ctx: Context,p: Ports,storyId: string,includeBytes: boolean): ExportResult {
     // Also out of the trash: a copy is offered before something is deleted.
     const role = p.stories.listFor(ctx.accountId, storyId)[0]?.role;
     if (!role) return { kind: 'not-found' };
     if (role !== 'owner') return { kind: 'forbidden' };
     const story = p.archive.read(storyId);
+    story.dependencies = collect(ctx,p,storyId,story,includeBytes);
     const states = Object.fromEntries([...histories(story)].map(([id, events]) => [id, p.archive.digest(canonical(replay(CATALOG, events)))]));
     return { kind: 'ok', file: { format: STORY_FILE, version: STORY_FILE_VERSION, exportedAt: ctx.now.toISOString(), check: { sum: p.archive.digest(canonical(story)), reducer: REDUCER_VERSION, states }, story } };
 }
@@ -71,7 +78,7 @@ function renamed<T>(value: T, ids: ReadonlyMap<string, string>): T {
 
 type Vetted = { kind: 'refused'; reason: string } | { kind: 'fit'; file: StoryFile; was: Map<string, State> };
 /** Whole, true and playable here? Nothing is written. */
-function vet(p: Ports, raw: unknown): Vetted {
+function vet(ctx: Context,p: Ports, raw: unknown): Vetted {
     const refused = (reason: string): Vetted => ({ kind: 'refused', reason });
     const head = raw as { format?: unknown; version?: unknown; story?: unknown } | null;
     if (head?.format !== STORY_FILE) return refused('This is not a story saved by Continuum 2.0.');
@@ -83,6 +90,9 @@ function vet(p: Ports, raw: unknown): Vetted {
     const { story: s, check } = parsed.data, broken = brokenBy(s);
     if (broken) return refused(`This file cannot be used: ${broken}. Nothing was added.`);
 
+    if ((parsed.data.version === 2) !== !!s.dependencies) return refused('This file has a missing or incompatible dependency list.');
+    const issue = dependencyProblem(ctx,p,s);
+    if (issue) return refused('This story cannot be played here. Check dependencies: ' + issue);
     const was = new Map<string, State>();
     try {
         for (const [id, events] of histories(s)) {
@@ -97,17 +107,20 @@ function vet(p: Ports, raw: unknown): Vetted {
 const turnsOf = (s: StoryContents) => s.events.filter(e => e.body.type === 'turn.committed');
 /** What bringing it back would do: what is in it, whether it is here already, and what would be left out. */
 export function checkFile(ctx: Context, p: Ports, raw: unknown): { kind: 'refused'; reason: string } | { kind: 'ok'; check: FileCheck } {
-    const r = vet(p, raw);
+    const r = vet(ctx,p, raw);
     if (r.kind === 'refused') return r;
     const { story: s, check, exportedAt } = r.file, turns = turnsOf(s);
     return { kind: 'ok', check: {
         title: s.title, savedAt: exportedAt, turns: turns.length, branches: s.branches.length, notes: s.journal?.length ?? 0, lastTurn: turns.map(e => e.createdAt).sort().at(-1) ?? null,
+        pictures: s.dependencies?.pictures.length ?? 0, packages:s.dependencies?.modules.length ?? 0,
+        worlds:[...new Set(s.dependencies?.worlds.map(x => x.name))], campaign:s.dependencies?.campaign?.payload.scenario.title ?? null,
+        missing:s.dependencies?.pictures.filter(x => !x.linked || !s.dependencies!.bytes[x.hash]).map(x => x.caption) ?? [],
         same: p.stories.twins(ctx.accountId, check.sum, s.branches.map(b => b.id)), unknown: Object.keys((raw as { story: object }).story).filter(k => !(k in s)),
     } };
 }
 
 export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | null): ImportResult {
-    const v = vet(p, raw);
+    const v = vet(ctx,p, raw);
     if (v.kind === 'refused') return v;
     const { file: { story: s, check }, was } = v;
 
@@ -116,7 +129,7 @@ export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | 
     for (const { body } of s.events) if (body.type === 'turn.committed') ids.set(body.attemptId, ids.get(body.attemptId) ?? p.ids.next());
     const title = `${s.title.slice(0, 113)} (copy)`;
     const copy: StoryContents = {
-        ...renamed({ ...s, title: '', revisions: [], occurrences: [], journal: [] }, ids), title, owner: ctx.accountId,
+        ...renamed({ ...s, dependencies: undefined, title: '', revisions: [], occurrences: [], journal: [] }, ids), title, owner: ctx.accountId,
         // Text is the player's and the narrator's: never looked into for ids.
         revisions: s.revisions.map(r => ({ ...r, id: ids.get(r.id)!, occurrence: ids.get(r.occurrence)!, parentId: r.parentId && ids.get(r.parentId)! })),
         occurrences: s.occurrences.map(o => ({ ...o, id: ids.get(o.id)!, branchId: ids.get(o.branchId)!, authorId: o.authorId === s.owner ? ctx.accountId : null })),
@@ -130,7 +143,10 @@ export function importStory(ctx: Context, p: Ports, raw: unknown, key: string | 
         if (canonical(replay(CATALOG, events)) !== canonical(renamed(was.get(old), ids))) throw new Error('a copied story does not replay as the original');
     }
     const turns = turnsOf(copy).length;
-    const r = p.archive.write({ id: storyId, ownerId: ctx.accountId, title, createdAt: ctx.now.toISOString() }, copy, key, check.sum);
-    if (r.kind === 'conflict') return r;
-    return { kind: 'ok', receipt: { story: { id: r.story.id, title: r.story.title }, turns, branches: copy.branches.length, duplicate: r.kind === 'existing' } };
+    return p.archive.atomic(() => {
+        const r = p.archive.write({ id: storyId, ownerId: ctx.accountId, title, createdAt: ctx.now.toISOString() }, copy, key, check.sum);
+        if (r.kind === 'conflict') return r;
+        if (r.kind === 'created' && s.dependencies) restoreDependencies(ctx,p,storyId,s.dependencies,ids);
+        return { kind: 'ok', receipt: { story: { id: r.story.id, title: r.story.title }, turns, branches: copy.branches.length, duplicate: r.kind === 'existing' } };
+    });
 }

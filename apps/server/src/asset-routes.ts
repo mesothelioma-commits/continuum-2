@@ -168,7 +168,9 @@ export function assetRoutes(app: FastifyInstance, k: Omit<RouteKit,'admin'>, ser
             }
             return shownPicture(x);
         });
-        return { ...scope, pictures,
+        const pin = p.archive.packageOf(story,ctx.accountId);
+        const campaign = pin ? p.library.edition(ctx.accountId,pin.id,pin.version)?.scenario.title + ' v' + pin.version : null;
+        return { ...scope, pictures, campaign,
             image: practice ? null : services.image?.name ?? null, voice: !practice && !!services.voice } satisfies AssetPage;
     });
     app.get<Item>(root + '/:id',async (req,reply) => {

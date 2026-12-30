@@ -2,9 +2,11 @@
 // be brought back as a new story, here or on another installation. Objects are loose on purpose: what this build does
 // not know stays in, and the checksum is over the file as it was written.
 import { z } from 'zod';
+import { RestorePicture } from './assets.ts';
+import { Package } from './campaign.ts';
 
 export const STORY_FILE = 'continuum-2-story';
-export const STORY_FILE_VERSION = 1;
+export const STORY_FILE_VERSION = 2;
 /** The largest file a server reads. */
 export const STORY_FILE_BYTES = 256 * 1024 * 1024;
 
@@ -22,7 +24,20 @@ const Body = z.discriminatedUnion('type', [
     z.looseObject({ type: z.literal('event.corrected'), seq: Seq, ops: Ops.optional(), operations: Ops.optional(), events: ModuleEvents.optional() }),
     z.looseObject({ type: z.literal('lines.imported'), lines: z.array(Line.extend({ role: Role })) }),
 ]);
+const Hash = z.string().regex(/^[0-9a-f]{64}$/);
+export const Dependencies = z.strictObject({
+    modules: z.array(z.strictObject({ id:z.string().min(1).max(120), version:z.string().min(1).max(60) })),
+    worlds: z.array(z.strictObject({ id:Uuid, branch:Uuid, name:z.string().min(1).max(200), readRevision:Seq })),
+    campaign: Package.nullable(),
+    pictures: z.array(RestorePicture.omit({ png:true }).extend({
+        linked:z.boolean(), branch:Uuid, family:Uuid, version:Seq.positive(), selected:z.boolean(), archived:z.boolean(), at:When,
+        source:z.string().max(120), head:z.string().max(160), seed:Seq.optional(),
+    })),
+    bytes: z.record(Hash,z.string().max(5600000)),
+});
+export type Dependencies = z.infer<typeof Dependencies>;
 export const StoryContents = z.object({
+    dependencies: Dependencies.optional(),
     title: z.string().min(1).max(120),
     /** Whose it was: lines they wrote become the lines of whoever brings it back. */
     owner: Uuid,
@@ -46,7 +61,7 @@ export const StoryContents = z.object({
 });
 export type StoryContents = z.infer<typeof StoryContents>;
 export const StoryFile = z.object({
-    format: z.literal(STORY_FILE), version: z.literal(STORY_FILE_VERSION), exportedAt: When,
+    format: z.literal(STORY_FILE), version: z.union([z.literal(1), z.literal(STORY_FILE_VERSION)]), exportedAt: When,
     /** `sum`: SHA-256 of the story as canonical JSON. `states`: of each branch's state, by this reducer version. */
     check: z.object({ sum: z.string(), reducer: z.number().int(), states: z.record(z.string(), z.string()) }),
     story: StoryContents,
@@ -57,6 +72,8 @@ export const ImportReceipt = z.object({ story: z.object({ id: Uuid, title: z.str
 export type ImportReceipt = z.infer<typeof ImportReceipt>;
 /** What bringing a file back would do; nothing is written for it. `same`: stories here that it is a copy of, or that were made from it. `unknown`: parts this build does not know and leaves out. */
 export const FileCheck = z.object({
+    pictures: Seq.optional(), missing: z.array(z.string()).optional(), worlds: z.array(z.string()).optional(),
+    campaign: z.string().nullable().optional(), packages: Seq.optional(),
     title: z.string(), savedAt: z.string(), turns: z.number().int(), branches: z.number().int(), notes: z.number().int(), lastTurn: z.string().nullable(),
     same: z.array(z.object({ id: Uuid, title: z.string(), how: z.enum(['original', 'restored']), trashed: z.boolean() })), unknown: z.array(z.string()),
 });
