@@ -48,10 +48,12 @@ With Node 24 first, run the following in Git Bash on a committed implementation.
 python -I tools/p06/register.py
 node --test packages/modules/test/parity.test.ts packages/modules/test/compare.test.ts apps/server/test/parity.test.ts tools/test/parity.test.ts
 P15_TRACE=1 bash tools/ci.sh "$(git rev-parse HEAD)"
-python -I tools/p05/mutants.py p15
+python -I tools/p05/mutants.py track15
 python -I tools/p15/report.py
 python -I tools/p15/report.py --release
 python -I tools/p15/gate_check.py
 ~~~
 
 For the initial archive review and save clean output as evidence/P15/P15.5-ci.txt and mutant output as P15.5-mutants.txt. Use report.py --write once to create the dashboard and manifest. Preserve earlier snapshots in Git. Regeneration refuses different existing artifacts. Plain report validation checks evidence integrity. The release switch also refuses any open obligation. The gate adds the ticket ledger, prior gate and mutation checks. To audit source origins independently, run python -I tools/p15/verify_sources.py with the read-only reference folder as its single argument. No running legacy service is needed.
+
+For the tracking follow-up use the four track15 faults. The earlier p15 batch remains available separately. To refresh the current snapshot after archiving a different clean commit, first replace the two reviewed text logs, then run python -I tools/p15/report.py --refresh. It checks that Git holds the previous dashboard and manifest unchanged. Validate again without flags, check --release separately and record the gate output. Prior evidence remains in Git.

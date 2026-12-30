@@ -1,1 +1,1006 @@
-[]
+[
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-301",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A completely refused retrack clears a good tracked turn (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-303",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "An in-flight tracker result attaches to a new identical reply (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-303 ST-404 delayed work follows revision identity across deletion, identical text and shifts",
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-304",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Saving a duplicate unchanged can detach accepted tracking (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-304 duplicate wording keeps separate action ownership through failed and successful manual reads",
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-303",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Optional fallback can exceed the daily call limit (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-304",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Concurrent optional tasks both spend the last available call (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-306",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Main provider exceptions bypass the background call counter (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-306 dispatch exceptions distinguish certain rejection from unknown usage in both lanes",
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-307",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A user-role template can still impersonate the latest player input (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-307 a preset or a dialogue example with the same ending cannot replace the new player message",
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-308",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Provider-reported truncation still triggers automatic changes (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-308 interrupted narration cannot change the story until explicitly kept",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)",
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once",
+      "P08.1 errors by status, an error inside a 200, silence, and a stop by the player"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-301",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Retry limit resets for the newest untracked reply (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-302",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A burst longer than twenty replies leaves the oldest behind (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-305",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Active background work changes manual request eligibility (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-401",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A valid sibling operation erases previous state on a partially refused retrack (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-402",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A length-limited tracker response can erase a previously tracked action (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-402",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Catch-up validates later actions before their prerequisites (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-403",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Parallel optional calls can exceed a cents-only limit (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-403 cost and combined limits release definite refusals and retain unknown exposure",
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-405",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A fresh reply inherits another occurrence\u2019s exhausted retry marker (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-404",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Per-call rounding can permanently hide small costs from the daily counter (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-404 one batch and four fractional charges both reach the owner threshold",
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-501",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A transient failure lets dependent actions run too soon (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-502",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A replacement inherits an unfinished retry count (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-501",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Stale partial answers still populate Review (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-501 stale successes, truncations, partial refusals and malformed results leave the durable queue alone",
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review",
+      "LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-502",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "A status-only incomplete answer can clear tracking (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-601",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Overlapping catch-up can commit a dependent action early (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-601 overlapping workers cannot read a dependent handoff before its prerequisite",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "ST-602",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Long failure queues recycle exhausted attempts (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 ST-602 99, 100, 101 and 105 failed replies keep their own three attempts after reload",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ]
+  },
+  {
+    "group": "historical-scenarios",
+    "id": "LLM-601",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "Conflicting completion fields can erase prior tracking (native regression)",
+    "sourceHash": "22ab1351ce83a78d88ac0242bca0a9fa92687cdb9b6540a201b77414816f7570",
+    "tests": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "app-play:1067",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-001 regression at tests/app-play.test.js:1067",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.154:116",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-004 regression at tests/audit-0.99.154.test.js:116",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.154:199",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-003 regression at tests/audit-0.99.154.test.js:199",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "P08.1 only a request certainly not taken is sent again, at most twice (LLM-003)"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.154:212",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-005 regression at tests/audit-0.99.154.test.js:212",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.92-round2:37",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-105 regression at tests/audit-0.99.92-round2.test.js:37",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk",
+      "LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.92-round2:151",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-107 regression at tests/audit-0.99.92-round2.test.js:151",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-107: a long message or reply keeps its end when it is read for changes"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.92-round2:159",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-104 regression at tests/audit-0.99.92-round2.test.js:159",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-104: the same clock advance twice in one answer counts once"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.92-round2:194",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-005 regression at tests/audit-0.99.92-round2.test.js:194",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-005: a fan's message in new words keeps every amount exactly"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "audit-0.99.92:5",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-101 regression at tests/audit-0.99.92.test.js:5",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing",
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "core:313",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-001 regression at tests/core.test.js:313",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "core:320",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-002 regression at tests/core.test.js:320",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "reaudit-0.99.156:198",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-203 regression at tests/reaudit-0.99.156.test.js:198",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "reaudit-0.99.156:558",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-202 regression at tests/reaudit-0.99.156.test.js:558",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "reaudit-0.99.156:566",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-205 regression at tests/reaudit-0.99.156.test.js:566",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "reaudit-0.99.156:581",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-206 regression at tests/reaudit-0.99.156.test.js:581",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "reaudit-0.99.156:596",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-207 regression at tests/reaudit-0.99.156.test.js:596",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "reaudit-0.99.156:607",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-204 regression at tests/reaudit-0.99.156.test.js:607",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ]
+  },
+  {
+    "group": "historical-tests",
+    "id": "reaudit-0.99.156:620",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-208 regression at tests/reaudit-0.99.156.test.js:620",
+    "sourceHash": "36997af75054cb7a36f69f13e8365ed6ff5b906852780b543e4b7ee4dde54df7",
+    "tests": [
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/app-play.test.js #427",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-001 original behavior (TAP line 427)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/app-play.test.js #481",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-308 original behavior (TAP line 481)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-308 interrupted narration cannot change the story until explicitly kept",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)",
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once",
+      "P08.1 errors by status, an error inside a 200, silence, and a stop by the player"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.154.test.js #717",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-004 original behavior (TAP line 717)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.154.test.js #765",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-003 original behavior (TAP line 765)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P08.1 only a request certainly not taken is sent again, at most twice (LLM-003)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.154.test.js #771",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-005 original behavior (TAP line 771)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.92-round2.test.js #869",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-105 original behavior (TAP line 869)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk",
+      "LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.92-round2.test.js #917",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-107 original behavior (TAP line 917)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-107: a long message or reply keeps its end when it is read for changes"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.92-round2.test.js #923",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-104 original behavior (TAP line 923)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-104: the same clock advance twice in one answer counts once"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.92-round2.test.js #941",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-005 original behavior (TAP line 941)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-005: a fan's message in new words keeps every amount exactly"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/audit-0.99.92.test.js #986",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-101 original behavior (TAP line 986)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing",
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/core.test.js #2028",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-001 original behavior (TAP line 2028)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/core.test.js #2034",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-002 original behavior (TAP line 2034)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.156.test.js #4848",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-203 original behavior (TAP line 4848)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.156.test.js #4973",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-202 original behavior (TAP line 4973)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.156.test.js #4979",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-205 original behavior (TAP line 4979)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.156.test.js #4985",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-206 original behavior (TAP line 4985)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.156.test.js #4997",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-207 original behavior (TAP line 4997)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.156.test.js #5003",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-204 original behavior (TAP line 5003)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.156.test.js #5009",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-208 original behavior (TAP line 5009)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5137",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-304 original behavior (TAP line 5137)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-304 duplicate wording keeps separate action ownership through failed and successful manual reads",
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5143",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-303 original behavior (TAP line 5143)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-303 ST-404 delayed work follows revision identity across deletion, identical text and shifts",
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5149",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-301 original behavior (TAP line 5149)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5245",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-301 original behavior (TAP line 5245)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5251",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-302 original behavior (TAP line 5251)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5257",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-303 original behavior (TAP line 5257)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5263",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-304 original behavior (TAP line 5263)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5269",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-305 original behavior (TAP line 5269)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5275",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-306 original behavior (TAP line 5275)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-306 dispatch exceptions distinguish certain rejection from unknown usage in both lanes",
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.157.test.js #5281",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-307 original behavior (TAP line 5281)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-307 a preset or a dialogue example with the same ending cannot replace the new player message",
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.158.test.js #5343",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-405 original behavior (TAP line 5343)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.158.test.js #5349",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-401 original behavior (TAP line 5349)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.158.test.js #5355",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-402 original behavior (TAP line 5355)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.158.test.js #5361",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-402 original behavior (TAP line 5361)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.158.test.js #5367",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-403 original behavior (TAP line 5367)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.158.test.js #5519",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-403 original behavior (TAP line 5519)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-403 cost and combined limits release definite refusals and retain unknown exposure",
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.158.test.js #5525",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-404 original behavior (TAP line 5525)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-404 one batch and four fractional charges both reach the owner threshold",
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.159.test.js #5569",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-501 original behavior (TAP line 5569)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.159.test.js #5575",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-502 original behavior (TAP line 5575)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.159.test.js #5593",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-501 original behavior (TAP line 5593)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-501 stale successes, truncations, partial refusals and malformed results leave the durable queue alone",
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review",
+      "LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.159.test.js #5599",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-502 original behavior (TAP line 5599)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.160.test.js #5631",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-601 original behavior (TAP line 5631)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-601 overlapping workers cannot read a dependent handoff before its prerequisite",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.160.test.js #5637",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "ST-602 original behavior (TAP line 5637)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 ST-602 99, 100, 101 and 105 failed replies keep their own three attempts after reload",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ]
+  },
+  {
+    "group": "intents",
+    "id": "tests/reaudit-0.99.160.test.js #5661",
+    "outcome": "preserved",
+    "reviewer": "Codex offline behavior review",
+    "scope": "LLM-601 original behavior (TAP line 5661)",
+    "sourceHash": "247155762ab7c613f850913ddd4b1c3c8fce3fd56719390466f385fac980d9cd",
+    "tests": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ]
+  }
+]

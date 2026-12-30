@@ -212,7 +212,7 @@
       "P06 parity: world matches the legacy engine step by step"
     ],
     "audit-0.99.92-round2:194": [
-      "LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles"
+      "LLM-005: a fan's message in new words keeps every amount exactly"
     ],
     "audit-0.99.92-round2:201": [
       "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
@@ -236,6 +236,7 @@
       "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
     ],
     "audit-0.99.92-round2:37": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk",
       "LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent"
     ],
     "audit-0.99.92-round2:48": [
@@ -266,7 +267,8 @@
       "P06 parity: inventory matches the legacy engine step by step"
     ],
     "audit-0.99.92:5": [
-      "LLM-101: every operation a model is offered is one it may ask for, with the schema the story runs"
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing",
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen"
     ],
     "audit-0.99.92:68": [
       "P06 parity: time matches the legacy engine step by step"
@@ -725,52 +727,69 @@
       "dressing: from the skin out, what is covered, and what has to come off first"
     ],
     "LLM-301": [
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen",
       "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
     ],
     "LLM-302": [
+      "P15.2 LLM-302 every change at 59, 60 and 61 is accounted for on fresh reads and re-reads",
       "LLM-302: 59, 60, 61 and 205 changes in one reply: none is lost without a word"
     ],
     "LLM-303": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
       "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
     ],
     "LLM-304": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
       "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
     ],
     "LLM-305": [
+      "P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories",
       "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
     ],
     "LLM-306": [
+      "P15.2 LLM-306 dispatch exceptions distinguish certain rejection from unknown usage in both lanes",
       "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
     ],
     "LLM-307": [
+      "P15.2 LLM-307 a preset or a dialogue example with the same ending cannot replace the new player message",
       "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
     ],
     "LLM-308": [
+      "P15.2 LLM-308 interrupted narration cannot change the story until explicitly kept",
       "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
-      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)",
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once",
+      "P08.1 errors by status, an error inside a 200, silence, and a stop by the player"
     ],
     "LLM-401": [
+      "P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen",
       "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
     ],
     "LLM-402": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
       "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
       "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
     ],
     "LLM-403": [
+      "P15.2 LLM-403 cost and combined limits release definite refusals and retain unknown exposure",
       "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
     ],
     "LLM-404": [
+      "P15.2 LLM-404 one batch and four fractional charges both reach the owner threshold",
       "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
     ],
     "LLM-501": [
+      "P15.2 LLM-501 stale successes, truncations, partial refusals and malformed results leave the durable queue alone",
       "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review",
       "LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it"
     ],
     "LLM-502": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
       "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
       "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
     ],
     "LLM-601": [
+      "P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen",
       "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
       "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
     ],
@@ -828,40 +847,52 @@
       "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can"
     ],
     "ST-301": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
       "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
     ],
     "ST-302": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
       "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
     ],
     "ST-303": [
+      "P15.2 ST-303 ST-404 delayed work follows revision identity across deletion, identical text and shifts",
       "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review"
     ],
     "ST-304": [
+      "P15.2 ST-304 duplicate wording keeps separate action ownership through failed and successful manual reads",
       "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again",
       "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line"
     ],
     "ST-402": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
       "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
     ],
     "ST-403": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
       "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
     ],
     "ST-404": [
+      "P15.2 ST-303 ST-404 delayed work follows revision identity across deletion, identical text and shifts",
       "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review"
     ],
     "ST-405": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
       "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
     ],
     "ST-501": [
+      "P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures",
       "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
     ],
     "ST-502": [
+      "P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts",
       "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
     ],
     "ST-601": [
+      "P15.2 ST-601 overlapping workers cannot read a dependent handoff before its prerequisite",
       "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
     ],
     "ST-602": [
+      "P15.2 ST-602 99, 100, 101 and 105 failed replies keep their own three attempts after reload",
       "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
     ]
   },

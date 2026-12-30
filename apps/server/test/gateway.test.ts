@@ -9,7 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import type { CallReceipt, Connection, Limit, ModelRequest } from '@cn2/application';
-import { openStore, type Store } from '@cn2/persistence';
+import { setup, read, wait, NOTHING, nowOf, id } from './play.ts';
+import { stateAt } from '@cn2/application';
+import { openStore, portsOf, type Store } from '@cn2/persistence';
 import { BREAK_AFTER, finishKind, gateway, retryAfter, scripted, verdict, type GatewayDeps } from '@cn2/intelligence';
 import { memorySecrets } from '../src/secrets.ts';
 
@@ -291,4 +293,116 @@ test('P08.1 the scripted double gives real receipts, in order, and stops when to
     const r = await d.ask({ ...ASK, purpose: 'a-very-long-purpose-name-here-indeed' }, ac.signal, () => ac.abort());
     assert.equal(r.receipt.finish, 'cancelled');
     assert.equal((await scripted({}).ask(ASK, never())).receipt.error!.kind, 'none-configured');
+});
+
+test('P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen', async () => {
+    const cases: Array<[string,unknown[],boolean]> = [
+        ['length',[fin('length')],false],['max_tokens',[fin('max_tokens')],false],
+        ['filter',[fin('content_filter')],false],['missing',[],false],
+        ['incomplete',[{ status:'incomplete',choices:[] }],false],
+        ['completed but cut',[{ ...fin('length'),status:'completed' }],false],
+        ['stop but incomplete',[{ ...fin('stop'),status:'incomplete' }],false],
+        ['native cut',[fin('stop',{ native_finish_reason:'MAX_TOKENS' })],false],
+        ['native stop',[fin('length',{ native_finish_reason:'stop' })],false],
+        ['stop',[fin('stop')],true],['consistent',[{ ...fin('stop'),status:'completed' }],true],
+    ];
+    for (const [name,frames,complete] of cases) {
+        const s = await service((_req,res) => sse(res,[say(NOTHING.text),...frames,'[DONE]']));
+        const answer = await world({ baseUrl:s.base }).gw.ask(ASK,never());
+        assert.equal(answer.receipt.finish==='stop',complete,name);
+        const text = 'They wait an hour.';
+        const e = setup({ narrate:{ text },extract:[read(wait(60,text)),{ text:answer.text,finish:answer.receipt.finish }] });
+        try {
+            const first = await e.turn('Wait.');
+            e.edit(first.reply.id,text+' Quietly.');
+            await e.work();
+            const copy = openStore(e.file);
+            try {
+                const p = portsOf(copy,{ next:id },e.clock);
+                const state = stateAt(p,p.history.currentBranch(e.story).id);
+                assert.equal(nowOf(state.world).slice(11,16),complete ? '15:01' : '16:01',name);
+                assert.equal(e.unread(),complete ? 0 : 1,name);
+            } finally { copy.close(); }
+        } finally { e.store.close(); }
+    }
+});
+
+test('P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories', async () => {
+    for (const calls of [1,2]) {
+        const started = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+        const s = await service(({nth},res) => {
+            if (nth===0) {
+                started.resolve();
+                void release.promise.then(() => sse(res,[say(''),fin('stop'),use,'[DONE]']));
+            } else sse(res,[say('ok'),fin('stop'),use,'[DONE]']);
+        });
+        const w = world({ baseUrl:s.base },{},[limit({ calls })]);
+        const first = w.gw.ask(BG,never());
+        await started.promise;
+        try {
+            const other = await w.gw.ask({ ...BG,storyId:'s2' },never());
+            assert.equal(other.receipt.error?.kind ?? 'ok',calls===1 ? 'limit' : 'ok');
+            for (const storyId of ['s1','s2']) assert.equal((await w.gw.ask({ ...ASK,purpose:'summary',storyId },never())).text,'ok');
+        } finally { release.resolve(); }
+        assert.equal((await first).text,'');
+        assert.equal((await w.gw.ask(BG,never())).receipt.error?.kind,'limit');
+        assert.equal(s.seen.length,calls+2);
+    }
+    const s = await service(({nth},res) => sse(res,[say(nth===0 ? '' : 'fallback'),fin('stop'),use,'[DONE]']));
+    const w = world({ baseUrl:s.base },{},[limit({ calls:2 })]);
+    assert.equal((await w.gw.ask(BG,never())).text,'');
+    assert.equal((await w.gw.ask(BG,never())).text,'fallback');
+    assert.equal((await w.gw.ask(BG,never())).receipt.error?.kind,'limit');
+});
+
+test('P15.2 LLM-306 dispatch exceptions distinguish certain rejection from unknown usage in both lanes', async () => {
+    for (const req of [ASK,BG]) for (const sent of [false,true]) {
+        let dispatches=0;
+        const w = world({ baseUrl:'http://127.0.0.1:1' },{ fetch:async () => {
+            dispatches++;
+            throw Object.assign(new Error('scripted'),{ code:sent ? 'ECONNRESET' : 'ECONNREFUSED' });
+        } },[limit({ calls:1,lane:'all' })]);
+        const r = await w.gw.ask(req,never());
+        assert.equal(dispatches,sent ? 1 : 3);
+        assert.equal(!!r.receipt.error?.ambiguous,sent);
+        const spent = w.store.models.spent(r.receipt.startedAt.slice(0,10),null).all;
+        assert.deepEqual([spent.calls,spent.unknownCost,spent.reservedMicros>0],[1,sent ? 1 : 0,sent]);
+        assert.equal((await w.gw.ask(req,never())).receipt.error?.kind,'limit');
+    }
+});
+
+test('P15.2 LLM-403 cost and combined limits release definite refusals and retain unknown exposure', async () => {
+    for (const calls of [null,2]) for (const status of [400,500]) {
+        const started = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+        const s = await service((_req,res) => {
+            started.resolve();
+            void release.promise.then(() => { res.writeHead(status); res.end(); });
+        });
+        const w = world({ baseUrl:s.base },{},[limit({ calls,costMicros:700 })]);
+        const small = { ...BG,maxOutput:100 };
+        const held = w.gw.ask(small,never());
+        await started.promise;
+        try {
+            assert.equal((await w.gw.ask(small,never())).receipt.error?.kind,'limit');
+            assert.equal(s.seen.length,1);
+        } finally { release.resolve(); }
+        const r = await held;
+        assert.ok(r.receipt.error);
+        const spent = w.store.models.spent(r.receipt.startedAt.slice(0,10),null).background;
+        assert.deepEqual([spent.calls,spent.reservedMicros>0,spent.unknownCost],[1,status===500,status===500 ? 1 : 0]);
+        assert.equal((await w.gw.ask(small,never())).receipt.error?.kind==='limit',status===500);
+    }
+});
+
+test('P15.2 LLM-404 one batch and four fractional charges both reach the owner threshold', async () => {
+    for (const count of [1,4]) {
+        const s = await service((_req,res) => sse(res,[say('ok'),fin('stop'),
+            { ...use,usage:{ prompt_tokens:4000/count,completion_tokens:0 } },'[DONE]']));
+        const w = world({ baseUrl:s.base,prices:{ input:999,output:999 } },{},[limit({ costMicros:4 })]);
+        const req = { ...BG,maxOutput:10 };
+        for (let n=0;n<count;n++) assert.equal((await w.gw.ask(req,never())).text,'ok');
+        assert.equal(w.store.models.receipts(null,10).reduce((sum,r)=>sum+r.costMicros!,0),4);
+        assert.equal((await w.gw.ask(req,never())).receipt.error?.kind,'limit');
+        assert.equal(s.seen.length,count);
+    }
 });

@@ -101,7 +101,7 @@ export function director(d: DirectorDeps): Director {
         const evidence = evidenceOf(scene.sections, store, scene.frame.player, scene.frame.present);
         const reviewRoom = (d.models.room('review') ?? SMALL).contextTokens;
         const review = (reply: string) => (scene.settings.review && d.models.ready('review') ? runRole(d.models, REVIEW, { reply, player: scene.player, evidence, frame: scene.frame, room: reviewRoom }, meta, signal) : null);
-        const extract = (reply: string) => (scene.settings.track && d.models.ready('extract') ? runRole(d.models, EXTRACT, extractInput(d, scene, reply), meta, signal) : null);
+        const extract = (reply: string) => (scene.settings.track && !scene.deferTracking && d.models.ready('extract') ? runRole(d.models, EXTRACT, extractInput(d, scene, reply), meta, signal) : null);
         const voice = (scene.state.world['voice'] as { narration?: { avoid?: string[] } | null; voices?: Record<string, { bits?: string[]; phrases?: string[]; ticsOk?: string[] }> } | undefined);
         const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: voice?.narration?.avoid ?? [], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
         let read: Outcome<Extracted> | null = null, seen: Outcome<Reviewed> | null = null;
@@ -131,7 +131,7 @@ export function director(d: DirectorDeps): Director {
         });
         const tracked = !scene.settings.track || !!read?.ok;
         if (seen && !seen.ok) notes.push(`not checked: ${seen.step.why}`);
-        if (!tracked) findings.push({ kind: 'untracked', why: read ? `The reply was saved, but reading it for changes failed: ${read.step.why}.` : 'No model is set up to read replies for changes.', quote: '', ops: [], cites: [] });
+        if (!tracked && !scene.deferTracking) findings.push({ kind: 'untracked', why: read ? `The reply was saved, but reading it for changes failed: ${read.step.why}.` : 'No model is set up to read replies for changes.', quote: '', ops: [], cites: [] });
         return { kind: 'reply', text, draft: written, candidates, tracked, retry: !!read && read.retry && !read.ambiguous, findings, trace: trace() };
     }
 
@@ -139,7 +139,7 @@ export function director(d: DirectorDeps): Director {
         const o = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId }, signal);
         const trace: Trace = { manifest: null, steps: [o.step], edits: [], notes: [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
-        return { kind: 'read', candidates: o.value.candidates, findings: o.value.findings, nothing: o.value.nothing, trace };
+        return { kind: 'read', partial: !!o.value.partial, candidates: o.value.candidates, findings: o.value.findings, nothing: o.value.nothing, trace };
     }
 
     return {

@@ -89,7 +89,7 @@ const ExtractAnswer = z.object({
     ops: z.array(z.object({ kind: Str(80), payload: z.record(z.string(), z.unknown()), quote: Str(4000), status: z.enum(STATUS).default('done') })).max(400),
     nothing: z.boolean().default(false),
 });
-export type Extracted = Readonly<{ candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
+export type Extracted = Readonly<{ partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
 export const EXTRACT_CAP = 200;
 /** The operations a prompt offers, cut to fit: first those whose words are in the text, then the everyday ones. */
 export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: number): GuideEntry[] {
@@ -144,7 +144,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
         dropped.push(...once.dropped);
         // Past the cap nothing is quietly lost: the rest goes to Review.
         for (const c of once.keep.slice(EXTRACT_CAP)) findings.push(heldFinding(c, `More than ${EXTRACT_CAP} changes in one reply: this one waits for you.`));
-        return { value: { candidates: once.keep.slice(0, EXTRACT_CAP), findings, nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
+        return { value: { candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
     },
     fallback: () => ({ candidates: [], findings: [], nothing: false }),
 };

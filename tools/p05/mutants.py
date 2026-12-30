@@ -157,6 +157,10 @@ MUTANTS = [
     ('p15b ignore a changed review head', 'packages/application/src/reviews.ts', "if (!fresh) return staleOf(b);\n        if (!standing", "if (false) return staleOf(b);\n        if (!standing"),
     ('p15c accept different observations', 'tools/p15/report.py', 'steps == count and expected == actual', 'steps == count'),
     ('p15d accept one pass for the whole register', 'tools/p15/report.py', "all(r['status'] == 'pass' for r in results)", "any(r['status'] == 'pass' for r in results)"),
+    ('track15a process a dependent reply early', 'packages/application/src/tracking.ts', 'if (first) return { defer:', 'if (first && x.again) return { defer:'),
+    ('track15b review a stale failure', 'packages/application/src/tracking.ts', 'if (!current || current.from !== turn.from)', 'if (false)'),
+    ('track15c accept a partly unreadable replacement', 'packages/application/src/tracking.ts', 'got.partial || staged.refused.length', 'staged.refused.length'),
+    ('track15d retry a fourth time', 'packages/application/src/tracking.ts', 'x.n >= TRIES', 'x.n > TRIES'),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

@@ -34,6 +34,8 @@ export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true
 export type StoryNote = Readonly<{ kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
 
 export type Scene = Readonly<{
+    /** Earlier unread changes must be planned first. This reply starts at attempt one in the queue. */
+    deferTracking?: boolean;
     storyId: string;
     attemptId: string | null;
     branchId: string;
@@ -80,7 +82,7 @@ export type Draft =
 
 /** What a saved reply changed, read again (after a failure, or an edit). */
 export type Tracking =
-    | Readonly<{ kind: 'read'; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean; trace: Trace }>
+    | Readonly<{ kind: 'read'; partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean; trace: Trace }>
     | Readonly<{ kind: 'unread'; why: string; retry: boolean; trace: Trace }>;
 
 export type Background = 'memory' | 'world' | 'npc' | 'relate' | 'scene' | 'campaign' | 'simulate' | 'summary' | 'people' | 'persona' | 'fans' | 'posts' | 'autopilot';

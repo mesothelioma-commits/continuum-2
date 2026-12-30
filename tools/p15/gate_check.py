@@ -29,7 +29,7 @@ else:
     build = data['build']
     faults = read('P15.5-mutants.txt')
     check(faults.startswith('commit '+build+',') and '4/4 caught' in faults and
-          all(re.search('^CAUGHT  p15'+suffix+r' .+\n    by: .*P15\.',faults,re.M) for suffix in 'abcd'),
+          all(re.search('^CAUGHT  track15'+suffix+r' .+\n    by: .*P15\.',faults,re.M) for suffix in 'abcd'),
           'Planted defects detected by the intended suite')
     phases = {p['id']:p for p in json.loads((root/'registers/backlog.json').read_bytes())['phases']}
     for ticket in phases['P15']['tasks'][:4]:

@@ -7,15 +7,13 @@ import { CATALOG } from '@cn2/modules';
 import { commitChange, maybeCheckpoint, parseHead, type ChangeResult, type Publish } from './change.ts';
 import type { Background, Director, Draft, Finding, Scene, StoryLine } from './director.ts';
 import type { DiscardReason, JobSpec, Ports, Provider, ReviewRecord, StoredEvent, TurnExtras } from './ports.ts';
+import { firstUnread, readTurns, trackJob } from './read-queue.ts';
 import { readKey, sceneAt } from './scene.ts';
 import { afterTurn, stage } from './stage.ts';
 
 /** Background work recorded with each committed turn (the outbox): a note on it, written by the worker. */
 export const turnJobs = (attemptId: string): JobSpec[] => [{ workKey: `turn-note:${attemptId}`, kind: 'turn-note', payload: { attemptId } }];
-/** Reading a saved reply for what it changed. `at` is the head that asked for it, `n` which of the three tries this is. */
-export const TRIES = 3;
-export type TrackPayload = Readonly<{ occurrence: string; revision: string; at: number; n: number }>;
-export const trackJob = (branchId: string, x: TrackPayload): JobSpec => ({ workKey: `track:${branchId}:${x.occurrence}:${x.at}:${x.n}`, kind: 'track', payload: x });
+export { TRIES, trackJob, type TrackPayload } from './read-queue.ts';
 export type WorkPayload = Readonly<{ work: Background; attemptId: string; revision: string }>;
 export const workJobs = (due: readonly Background[], attemptId: string, revision: string): JobSpec[] =>
     due.map(work => ({ workKey: `work:${work}:${attemptId}:${revision}`, kind: 'work', payload: { work, attemptId, revision } satisfies WorkPayload }));
@@ -59,7 +57,9 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
     try {
         const a = p.turns.attempt(attemptId);
         if (!a) throw new Error('unknown attempt');
-        const scene = sceneAt(p, { storyId, branchId: a.branchId, seq: a.baseHead, player: playerText, attemptId });
+        const base = sceneAt(p, { storyId, branchId: a.branchId, seq: a.baseHead, player: playerText, attemptId });
+        const pending = !director.open && base.settings.track && firstUnread(p,storyId,a.branchId,readTurns(base.events,base.state),base.head);
+        const scene = pending ? { ...base,deferTracking:true } : base;
         // A draft is shown as it is written only where nobody else reads along: what it holds is not checked yet.
         const shown = director.open || p.stories.members(storyId) === 1;
         const draft = await director.turn(scene, signal, piece => { if (shown) deliver(p.turns.token(storyId, attemptId, piece)); });
@@ -86,6 +86,10 @@ type TurnIds = { event: string; player: string; playerRevision: string; reply: s
 function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft, { kind: 'reply' }>, ids: TurnIds, now: string): { jobs: JobSpec[]; extras: TurnExtras } {
     const { storyId, branchId } = scene, revision = readKey(ids.playerRevision, ids.replyRevision);
     const review = (f: readonly Finding[]) => reviewsOf(p, { storyId, branchId, occurrence: ids.reply, revision, source: 'turn' }, f, now);
+    if (scene.deferTracking) {
+        const job = trackJob(branchId,{ occurrence:ids.reply,revision,at:scene.head+1,n:1 });
+        return { jobs:[job],extras:{ text:draft.text,tracked:false,reviews:review(draft.findings) } };
+    }
     if (!draft.tracked) {
         // Nothing of an unread reply is guessed: its changes, and all that follows from them, wait for the reading.
         const jobs = draft.retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: 2 })] : [];

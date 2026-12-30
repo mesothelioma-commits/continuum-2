@@ -2,7 +2,7 @@
 // is edited. What was read replaces the turn's changes in place, with the turn's own state before it, so an edit
 // changes what it changed once. A reading that failed, or that the story takes only in part, never replaces changes
 // that were read before. Oldest first: a turn waits while one before it is still to be read.
-import { before, effective, replay, validate, InvalidEvent, type Context, type EventBody, type HistoryEvent, type ModuleEvent, type Operation, type State } from '@cn2/core';
+import { before, canonical, effective, replay, validate, InvalidEvent, type Context, type EventBody, type HistoryEvent, type ModuleEvent, type Operation } from '@cn2/core';
 import { CATALOG } from '@cn2/modules';
 import { maybeCheckpoint, type Publish } from './change.ts';
 import type { Director, Finding } from './director.ts';
@@ -13,49 +13,8 @@ import { stateAt } from './state.ts';
 import { TRIES, reviewsOf, sceneAfter, trackJob, workJobs, type TrackPayload } from './turns.ts';
 import type { Handler } from './worker.ts';
 
-type TurnBody = Extract<EventBody, { type: 'turn.committed' }>;
-export type ReadTurn = Readonly<{
-    seq: number; body: TurnBody;
-    /** The revisions of its two lines active now. */
-    player: string; reply: string;
-    /** Those two as one key, and the key its changes were read from (null: never read). */
-    now: string; from: string | null;
-}>;
-/** Every turn on the branch whose changes are read from its text, with both its lines still there, oldest first. */
-export function readTurns(events: readonly HistoryEvent[], state: Pick<State, 'lines'>): ReadTurn[] {
-    const { undone, corrected } = effective(events), active = new Map(state.lines.map(l => [l.occurrence, l.revision])), out: ReadTurn[] = [];
-    for (const e of events) {
-        const b = e.body;
-        if (b.type !== 'turn.committed' || undone.has(e.seq) || !(b.events || b.tracked === false)) continue;
-        const player = active.get(b.player.occurrence), reply = active.get(b.reply.occurrence);
-        if (!player || !reply) continue;
-        const own = b.events ? readKey(b.player.revision, b.reply.revision) : null, fix = corrected.get(e.seq);
-        // A correction by hand is a person's word on the text as it was then: it counts as read from it.
-        out.push({ seq: e.seq, body: b, player, reply, now: readKey(player, reply), from: fix ? fix.revision ?? own ?? readKey(b.player.revision, b.reply.revision) : own });
-    }
-    return out;
-}
-export const toRead = (events: readonly HistoryEvent[], state: Pick<State, 'lines'>): ReadTurn[] => readTurns(events, state).filter(t => t.now !== t.from);
-/** Given up on by the engine: a person has it in Review, or has decided. */
-const givenUp = (p: Ports, storyId: string, t: ReadTurn): boolean =>
-    p.direction.reviews(storyId, null).some(r => r.finding.kind === 'untracked' && r.occurrence === t.body.reply.occurrence && r.revision === t.now);
-
-/**
- * The oldest turn at or before `seq` still to be read, if any. Whoever finds one makes sure it is queued: a fork, or
- * tracking turned back on, can leave a turn nobody is reading.
- */
-export function firstUnread(p: Ports, storyId: string, branchId: string, turns: readonly ReadTurn[], seq: number): ReadTurn | null {
-    if (!aiSettings(p, storyId).track) return null;
-    // One given up on holds nothing back, until a person asks for it again.
-    const asked = (x: ReadTurn) => p.jobs.pending(branchId, 'track', x.body.reply.occurrence);
-    const t = turns.find(x => x.seq <= seq && x.now !== x.from && (asked(x) || !givenUp(p, storyId, x)));
-    if (!t) return null;
-    if (!asked(t)) {
-        const job = trackJob(branchId, { occurrence: t.body.reply.occurrence, revision: t.now, at: p.history.branch(branchId)!.head, n: 1 });
-        p.jobs.add([{ ...job, workKey: `${job.workKey}:${p.ids.next()}` }], branchId, p.clock.now().toISOString());
-    }
-    return t;
-}
+import { firstUnread, readTurns, toRead, type ReadTurn } from './read-queue.ts';
+export { firstUnread, readTurns, toRead, type ReadTurn } from './read-queue.ts';
 
 /** After an edit, a restore or an undo: the turns whose text is no longer the text their changes came from. */
 export function rereadJobs(p: Ports, storyId: string, branchId: string, events: readonly HistoryEvent[], body: EventBody) {
@@ -104,6 +63,9 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         try { return await read(p, job, x, storyId, branchId, signal); }
         catch (e) {
             if (signal.aborted) throw e;
+            const active = readTurns(p.history.events(branchId),stateAt(p,branchId));
+            if (!active.some(t => t.body.reply.occurrence === x.occurrence && t.now === x.revision))
+                return { reason:'superseded during extraction' };
             // An error of the engine's own: told to a person once, never tried in a circle.
             const why = `Reading this reply for changes failed: ${e instanceof Error ? e.message.slice(0, 200) : 'unknown error'}.`;
             p.direction.record(reviewsOf(p, { storyId, branchId, occurrence: x.occurrence, revision: x.revision, source: 'tracking' }, [{ kind: 'untracked', why, quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
@@ -125,7 +87,17 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         const of = { storyId, branchId, occurrence: x.occurrence, revision: turn.now, source: 'tracking' };
         const scene = sceneAt(p, { storyId, branchId, seq: turn.seq - 1, player, attemptId: turn.body.attemptId }, before(CATALOG, at.events, turn.seq));
         const kept = had ? ' What it changed before stays as it was.' : '';
-        const giveUp = (why: string) => { p.direction.record(reviewsOf(p, of, [{ kind: 'untracked', why: `${why}${kept}`, quote: '', ops: [], cites: [] }], now()), null); refresh(p, publish, storyId, branchId); return { failed: why }; };
+        const giveUp = (why: string, held: Finding[] = []) => {
+            const earlier = p.direction.reviews(storyId,null).filter(r => r.branchId === branchId &&
+                r.occurrence === x.occurrence && r.revision === turn.now);
+            const pending: Finding[] = [...held,{ kind:'untracked',why:why+kept,quote:'',ops:[],cites:[] }];
+            const fresh = pending.filter(f => !earlier.some(r => canonical(r.finding) === canonical(f)));
+            if (fresh.length) {
+                p.direction.record(reviewsOf(p,of,fresh,now()),null);
+                refresh(p,publish,storyId,branchId);
+            }
+            return { failed:why };
+        };
         let ops: Operation[], events: ModuleEvent[], findings: Finding[] = [], world = scene.state.world;
         const known = x.again ? null : sameWords(p, at.events, turn, player, reply);
         if (known) ({ ops, events } = known);
@@ -133,19 +105,39 @@ export function trackHandler(director: Director, publish: Publish): Handler {
             const got = await director.track(scene, reply, signal);
             signal.throwIfAborted();
             p.direction.record([], { key: job.workKey, storyId, createdAt: now(), trace: got.trace });
+            // A failed or partially refused extraction can also enqueue retries or
+            // reviews. Fence those writes just like a successful correction.
+            const current = look().turn;
+            if (!current || current.from !== turn.from) return { reason:'superseded during extraction' };
             if (got.kind === 'unread') {
                 if (!got.retry || x.n >= TRIES) return giveUp(`Reading this reply for changes failed${x.n > 1 ? ` ${x.n} times` : ''}: ${got.why}.`);
                 const next = trackJob(branchId, { ...x, n: x.n + 1 });
                 p.jobs.add([x.again ? { ...next, workKey: `${next.workKey}:${job.workKey}` } : next], branchId, now(), later(p, x.n * 20));
                 return { failed: `${got.why}; tried again shortly` };
             }
-            const newId = () => p.ids.next(), staged = stage(scene.state, got.candidates, newId);
+            // Deferred extraction must respect the same disputed wording as inline extraction.
+            const conflicts = p.direction.reviews(storyId,'open').filter(r => r.occurrence === x.occurrence &&
+                r.revision === turn.now && r.finding.kind === 'conflict');
+            const disputed: Finding[] = [];
+            const candidates = got.candidates.filter(c => {
+                if (!conflicts.some(r => r.finding.quote.includes(c.quote) || c.quote.includes(r.finding.quote))) return true;
+                disputed.push({ kind:'held',why:'The words this rests on contradict the story. Decide that first.',quote:c.quote,ops:[c.op],cites:[] });
+                return false;
+            });
+            const newId = () => p.ids.next(), staged = stage(scene.state, candidates, newId);
             // Changes read before are replaced whole or not at all; "nothing changed" counts only when said outright.
-            if (had && staged.refused.length) return giveUp(`The reply was read again, but the story refused part of what it changed (${staged.refused[0]!.why}).`);
+            if (had && (got.partial || staged.refused.length || got.findings.length || disputed.length)) {
+                const previous = effective(at.events).corrected.get(turn.seq)?.operations ?? turn.body.ops ?? [];
+                const pending = staged.ops.filter(op => !previous.some(old => canonical(old) === canonical(op)));
+                const why = (staged.refused[0] ?? got.findings[0] ?? disputed[0])?.why ?? 'A change was unknown or its quote was missing.';
+                const held: Finding[] = pending.length ? [{ kind:'held',quote:reply,ops:pending,cites:[],
+                    why:'These changes were held because another change from the same reply was refused. Check them against what already happened.' }] : [];
+                return giveUp(`The reply was read again, but the story refused part of what it changed (${why}).`,held);
+            }
             if (had && !got.candidates.length && !got.nothing) return giveUp('The reply was read again, but no changes could be read from it.');
             const after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
             ops = [...staged.ops, ...after.ops]; events = [...staged.events, ...after.events]; world = after.world;
-            findings = [...got.findings, ...staged.refused];
+            findings = [...got.findings, ...disputed, ...staged.refused];
         }
 
         await whenIdle(p, storyId, signal);
@@ -163,7 +155,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         // The work that follows a turn follows its first reading, if it is still the newest.
         const lines = { player: turn.body.player.occurrence, playerRevision: turn.player, reply: x.occurrence, replyRevision: turn.reply };
         const due = !had && then.turns.at(-1)?.seq === turn.seq && scene.settings.background ? director.due(sceneAfter(scene, world, reply, lines, p), reply, body.operations ?? []) : [];
-        const settled = p.direction.reviews(storyId, 'open').filter(r => r.occurrence === x.occurrence).map(r => r.id);
+        const settled = p.direction.reviews(storyId, 'open').filter(r => r.occurrence === x.occurrence && r.finding.kind !== 'conflict').map(r => r.id);
         const done = commitWork(p, publish, storyId, branchId, job, body, { reviews: reviewsOf(p, of, findings, now()), closeReviews: { ids: settled, status: 'settled' }, jobs: workJobs(due, turn.body.attemptId, turn.now) });
         return done ? {} : { failed: 'the story changed as it was written' };
     }

@@ -201,7 +201,10 @@ def collect(ci):
             require(signed.stdout.strip()=='G' and subprocess.run(['git','diff','--quiet',sha,'--',name],cwd=ROOT).returncode==0,
                     'Decision needs a trusted signature')
             files[name] = digest(body)
-        row_data.update(status='pass',reason=review['scope'],tests=proof(lines,review['tests']),review=review)
+        refs = proof(lines,review['tests'])
+        if review['outcome']=='preserved' and key[0] in ('historical-scenarios','historical-tests'):
+            require(set(row_data['tests']) <= set(refs),'Review omits required controls for '+key[1])
+        row_data.update(status='pass',reason=review['scope'],tests=refs,review=review)
     counts_by_group = {g:dict(Counter(r['status'] for r in results if r['group']==g))
                        for g in sorted({x['group'] for x in results})}
     return dict(build=sha,legacy=SOURCE,release=complete(results),summary=counts_by_group,files=files,
@@ -258,13 +261,23 @@ section.hidden=!any;section.open=!!term && any;
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write',action='store_true',help='Create evidence once in the local evidence directory')
+    parser.add_argument('--refresh',action='store_true',help='Replace only clean, Git-archived reports for an older build')
     parser.add_argument('--release',action='store_true',help='Fail on any unresolved obligation')
     args = parser.parse_args()
     ci = read(OUT/CI)
     data = collect(ci)
     artifacts = {'manifest.json':json.dumps(data,ensure_ascii=True,sort_keys=True,indent=1)+'\n','index.html':dashboard(data,ci)}
+    if args.refresh:
+        require(not args.write and not args.release,'Use --refresh alone')
+        for name in artifacts:
+            path = (OUT/name).relative_to(ROOT).as_posix()
+            old = subprocess.check_output(['git','show','HEAD:'+path],cwd=ROOT).decode()
+            require(read(OUT/name)==old,'Uncommitted report: '+name)
+        require(json.loads(read(OUT/'manifest.json'))['build'] != data['build'],'Already archived this build')
     for name,body in artifacts.items():
         file = OUT/name
+        if args.refresh:
+            file.write_text(body,encoding='utf8',newline='\n')
         if args.write and not file.exists():
             with file.open('x',encoding='utf8',newline='\n') as f:
                 f.write(body)

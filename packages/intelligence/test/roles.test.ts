@@ -189,3 +189,16 @@ test('LLM-101: every operation a model is offered is one it may ask for, with th
     assert.ok(g.length > 150);
     assert.ok(!g.some(x => ['goal.offscreen', 'consent.impair', 'clock.begin', 'rules.load'].includes(x.kind)));
 });
+
+test('P15.2 LLM-307 a preset or a dialogue example with the same ending cannot replace the new player message', () => {
+    const tail = 'I hand over the key.';
+    const player = 'After checking the lock, '+tail;
+    const c = compose(sceneOf(household(),player,{ settings:{ style:'Example only. '+tail },
+        lines:[['player','Earlier. '+tail],['reply',player]] }),{ contextTokens:8000,maxOutput:1000 });
+    assert.ok(c.ok);
+    assert.deepEqual(c.messages.at(-1),{ role:'user',content:player });
+    assert.ok(c.messages.some(m => m.role==='system' && m.content.includes(tail)));
+    assert.ok(c.messages.some(m => m.role==='assistant' && m.content===player));
+    assert.equal(newestStands(c.messages.slice(0,-1),player),false);
+    assert.equal(newestStands([{ role:'user',content:tail }],player),false);
+});

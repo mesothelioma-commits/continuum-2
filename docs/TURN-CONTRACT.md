@@ -44,3 +44,11 @@ The importer reads SillyTavern files and legacy saves read-only and writes a ver
 ## Trace
 
 Each turn records, by attemptId: queue wait, retrieval, prompt assembly, first token, last token, staging, each check (claim, verdict, citation), each repair or veto, commit, and each background job's start, end and outcome. Context selection records each fact id included or left out, with the reason. Times are per stage, never summed across attempts.
+
+## P15.2 ordered extraction
+
+If an earlier active reply still needs tracking, save the new reply and its first extraction job together. A deferred reply has used zero attempts. The oldest outstanding reply runs first. An exhausted occurrence waits for a person without holding later work unless a manual retry is pending. A replacement gets its own three tries. The queue is checked in the foreground and again by each worker.
+
+Before accepting a late result or recording a failure, compare the active player and reply revisions and the prior tracking revision. A superseded result cannot produce a retry, Review entry or correction. A matching result can survive unrelated changes in line position. Deleting a line hides it. Undo remains the way to take back its effects.
+
+A partially refused re-read preserves the original changes. New valid operations wait together in Review, excluding operations already applied by that turn. An unchanged retry cannot create another identical finding. A complete empty operations array explicitly clears previous tracking. A truncated or malformed answer cannot. Deferred reads respect conflicting claims.

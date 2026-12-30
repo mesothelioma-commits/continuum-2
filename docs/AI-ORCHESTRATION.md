@@ -72,3 +72,7 @@ Provider options accepts a JSON object for existing connection settings. Use onl
 ## Party narration
 
 Party resolution creates a public account and personal results without a model. A GM can request a distinct version from the configured narrate assignment. Only public actions and the selected recipient's generic recorded result are sent. The existing gateway applies its configured provider, pause, practice and spending controls. No extra calls are triggered by publication or reconnect. A request receipt prevents automatic repeat during an uncertain result. Regeneration is an explicit new call. Incomplete answers cannot be approved.
+
+## P15.2 delayed extraction
+
+[Turn ordering](TURN-CONTRACT.md) applies before inline extraction too. A missing quote or unknown command makes a mixed result partial. Successful siblings cannot replace a previously tracked turn on their own. Background extraction rechecks the source before recording failures. Loopback tests cover top-level and native completion disagreements, limits during fallback, and uncertain usage. A certain refusal frees the reserved estimate. A possibly billed attempt retains its estimate while usage is unknown. This changes no provider defaults or owner limits.
