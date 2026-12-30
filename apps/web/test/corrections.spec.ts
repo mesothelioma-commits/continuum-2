@@ -199,3 +199,19 @@ test('11-T15 empty confirmation: close without applying, hold a missing choice',
     await expect(panel(page).getByRole('button', { name: 'See what it changes', exact: true })).toBeDisabled();
     await press(page, 'Cancel');
 });
+
+test('quiet review log stays accessible without a warning count', async ({page}) => {
+    await kitchen(page,'Quiet review log');
+    const entry = {source:'simulate',kind:'suggestion',quote:'A cup',why:'Check the cup.',ops:[],cites:[],line:null,createdAt:'2026-01-01T00:00:00.000Z'};
+    await page.route('**/stories/*/reviews', r => r.fulfill({ json:{reviews:[
+        {...entry,id:'00000000-0000-4000-8000-000000000001',level:'diagnostic',reason:'Advisory only.'},
+        {...entry,id:'00000000-0000-4000-8000-000000000002',level:'routine',reason:'Already recorded.'},
+    ]}}));
+    await page.getByRole('button',{name:'Review log',exact:true}).click();
+    await expect(page.getByText('Nothing waits for you.')).toBeVisible();
+    await page.getByText('Diagnostics (1)',{exact:true}).click();
+    await expect(page.getByText('Advisory only.')).toBeVisible();
+    await page.getByText('Routine (1)',{exact:true}).click();
+    await expect(page.getByText('Already recorded.')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Apply it'})).toHaveCount(0);
+});

@@ -7,7 +7,7 @@ import type { ListedStory, Ports } from './ports.ts';
 import { SKIP } from './change.ts';
 import { underway } from './skip.ts';
 import { stateAt } from './state.ts';
-import { openReviews } from './reviews.ts';
+import { reviewCount } from './reviews.ts';
 import { memberView } from '@cn2/modules';
 
 export const listed = (s: ListedStory): StorySummary => ({ id: s.id, title: s.title, role: s.role, createdAt: s.createdAt, playedAt: s.playedAt, pinned: s.pinned, archived: s.archivedAt !== null, branch: s.branch, branches: s.branches });
@@ -34,7 +34,7 @@ export function readHome(ctx: Context, p: Ports): StoryList {
 }
 function resumeOf(ctx: Context, p: Ports, s: ListedStory): Resume {
     const b = p.history.currentBranch(s.id), state = stateAt(p, b.id), { scene } = memberView(state, s.role === 'owner');
-    return { story: s.id, branch: b.id, you: scene?.you?.name ?? null, at: scene?.at ?? null, place: scene?.place?.name ?? null, begun: state.lines.length > 0, savedAt: p.history.savedAt(b.id), writing: p.turns.running(s.id) !== null, reviews: openReviews(ctx, p, s.id)?.length ?? 0 };
+    return { story: s.id, branch: b.id, you: scene?.you?.name ?? null, at: scene?.at ?? null, place: scene?.place?.name ?? null, begun: state.lines.length > 0, savedAt: p.history.savedAt(b.id), writing: p.turns.running(s.id) !== null, reviews: reviewCount(ctx, p, s.id) ?? 0 };
 }
 
 export type HomeResult = { kind: 'ok'; story: StorySummary } | { kind: 'not-found' } | { kind: 'refused'; reason: string };

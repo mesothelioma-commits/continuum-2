@@ -100,3 +100,7 @@ Distinct sequential tasks add. Overlap cues such as "while" and "meanwhile" shar
 A single completed interval described as spending, burning, killing, passing or wasting a stated number of minutes can establish elapsed time. The subject and duration must be explicit. Uncertain statements, quoted speech, multiple minute amounts in the same cited sentence and mismatched proposals remain subject to validation.
 
 A single standalone current phone, watch, display or clock reading after recognized activities can refine their total within the combined activity bounds and story limit. Concurrent bounds overlap just like the estimates. The reading cannot create a new interval or imply a change of day. A held advance must agree with the same reading and interval. Multiple clock proposals, an implausible jump, a stated duration for the activity or an unresolved conflict still prevent automatic reconciliation. Entering a shower needs a follow-up completion cue such as getting out or drying off.
+
+## Review after wording changes
+
+When both extractions contain exactly one posture.set or exactly one item.move with the same payload and nested, uniquely located quotations in the same source, the final extraction proceeds through normal validation. A different payload or ambiguous evidence retains the prior guard. See NARRATIVE-INTELLIGENCE.md for owner review levels and the distinction between historical flags and pending decisions.

@@ -53,7 +53,7 @@ function Report({ data }: { data: Diagnostics }) {
             <p className="muted small">No linked trace available.</p>;
     };
     return <div className="stack diagnostic-report">
-        <p className="muted small">Snapshot {date(r.generated)} | All branches. Historical open counts include flags from earlier revisions.</p>
+        <p className="muted small">Snapshot {date(r.generated)} | All branches. Historical open counts include quiet logs and earlier revisions.</p>
         <h4>Review history</h4>
         <p>{r.totals.open} open | {r.totals.applied} applied | {r.totals.dismissed} dismissed | {r.totals.settled} settled</p>
         <details open={r.patterns.length>0}><summary>Signals on this page ({r.patterns.length} types)</summary>

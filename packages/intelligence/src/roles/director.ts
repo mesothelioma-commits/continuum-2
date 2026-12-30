@@ -288,7 +288,19 @@ export function director(d: DirectorDeps): Director {
                         !read.value.candidates.some(c=>c.op.kind.startsWith('clock.')) && !divergence.includes(f)) divergence.push(f);
                 }
                 const after = new Set(read.value.candidates.map(identity));
-                const missing = previous.value.candidates.filter(c => !after.has(identity(c)) && (placesOf(text,c.quote).length || placesOf(scene.player,c.quote).length));
+                // A narrower citation of the same unique action is not a second action.
+                // Keep the final extraction and all its evidence and planner checks.
+                const before = previous.value.candidates, now = read.value.candidates;
+                const agreed = (c: typeof before[number]) => {
+                    if (c.op.kind !== 'posture.set' && c.op.kind !== 'item.move') return false;
+                    const same = (d: typeof c) => d.op.kind === c.op.kind;
+                    const matches = now.filter(same), next = matches[0];
+                    return before.filter(same).length === 1 && matches.length === 1 && !!next &&
+                        identity({...c,quote:''}) === identity({...next,quote:''}) &&
+                        (next.quote.includes(c.quote) || c.quote.includes(next.quote)) &&
+                        [text,scene.player].some(s => placesOf(s,c.quote).length === 1 && placesOf(s,next.quote).length === 1);
+                };
+                const missing = previous.value.candidates.filter(c => !after.has(identity(c)) && !agreed(c) && (placesOf(text,c.quote).length || placesOf(scene.player,c.quote).length));
                 if (missing.length) {
                     const why = 'Tracking changed after a wording correction despite unchanged evidence. Check the original proposal.';
                     notes.push(why);

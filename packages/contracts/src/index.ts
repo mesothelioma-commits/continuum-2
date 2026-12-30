@@ -599,6 +599,7 @@ export const Decide = z.strictObject({ ...change });
 export const PreviewReview = z.strictObject({ expectedHead: Head });
 /** Something that waits for the owner: a change held back, a contradiction, a reply not read, a suggestion. */
 export const ReviewItem = z.object({
+    level: z.enum(['important','diagnostic','routine']).optional(), reason: z.string().optional(),
     id: Id, source: z.string(), kind: z.enum(['held', 'conflict', 'untracked', 'suggestion']), why: z.string(), quote: z.string(),
     ops: z.array(z.unknown()), cites: z.array(z.string()), line: Id.nullable(), createdAt: z.iso.datetime(),
 });

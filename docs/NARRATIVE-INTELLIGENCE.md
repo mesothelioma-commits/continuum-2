@@ -65,3 +65,13 @@ The extractor may include up to 12 optional activities alongside ops. Each has a
 A piercing fact is not a present sighting. For body-tagged or zoned jewelry facts, the prompt checks the subject, player knowledge, location, line of sight and clothing at each site. The waist and hips are separate. The narrator and reviewer receive a fact only when every identified site is bare and accessible. A mixed profile line is withheld as a whole while any relevant site is covered. Unknown coverage does not establish visibility. A character can retain a known detail as private background without treating it as visible. Story knowledge, historical lines and campaign files remain unchanged.
 
 Author separate facts per site with an explicit subject, zone and audience. Distinguish worn pieces from stored alternatives. Free-form historical prose and untagged descriptions can still contain earlier mistakes.
+
+## Owner review levels
+
+Home and the story flag count Important entries only. When the count is zero, Review log still opens the owner's panel. GET reviews includes the level and a reason with each current entry. Older responses without a level still show as Important.
+
+- Important covers unread replies, conflicts, financial and ownership decisions, relationships, knowledge, consent, unfamiliar operations and large clock adjustments. A proposed advance of ten minutes or more, an absolute clock change or multiple advances in one finding stay visible unless already recorded or duplicated.
+- Diagnostics keeps advisory notes and uncertain everyday details such as posture, object movement and small time estimates available for inspection. Owners can still preview a proposal against current state. A validation failure never grants permission to apply it.
+- Routine preserves repeated decisions on the same evidence and revision, operations already recorded on that turn, small suggested advances where the turn already moved time and single posture or activity fields replaced by later writes. These entries cannot be applied from the log or by direct approval.
+
+Classification uses current branch history including corrections and undo. Reading the queue never closes a record or executes an old proposal. The historical diagnostic report retains original statuses across branches. Its open count can exceed the flag. Background simulation remains advisory. Ordinary validated tracking continues through the turn planner.
