@@ -66,3 +66,7 @@ A campaign edition references an exact owner-scoped world edition. The editor ho
 A restored tab closes its old stream, reloads the authenticated branch snapshot including selected revisions and any pending attempt, and follows numbered events from that snapshot. A repeated event is ignored. A missing token causes a fresh read. The server checks membership on stream delivery and the page binds its view and stream to the expected account. Pending command receipts are queried without resending text. Edits retain their expected head.
 
 Assets use the application owner and character projection, SQLite asset port and explicit server adapter interfaces. Files and group deliveries are separate from canonical story changes. See [adapter contracts](OPTIONAL-INTEGRATIONS.md).
+
+## Long history reads
+
+SQLite connections reuse immutable events for one branch (250 to 30,000 events) and at most 32,000 revisions for bulk reads. Transactions bypass this reuse. External writes invalidate it through SQLite data_version and local purge clears it. A frozen prefix tip keys the last replay state per history port. Undo and correction tails still pass canContinue before incremental replay. Cold replay reads the database directly. Dialogue is keyed by history port and frozen line list. Every request still checks membership and builds current settings, notes, audience projections and reviews. No prompt selection or provider policy changes.

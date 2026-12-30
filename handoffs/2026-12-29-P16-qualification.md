@@ -7,3 +7,5 @@ Complete P15 historical coverage and prerequisite gates. Keep live quality, targ
 Implementation e557c980307c06b5a5c7feccd44dcdba3ae1c529 passed clean CI with 686 Node tests, 191 Chromium passes and 3 optional skips. Four planted faults were caught. The five campaigns passed. Check [local tails](../evidence/P16/P16.5-gate.txt) before choosing optimization work. P16.2 through P16.5 remain blocked. No release or real-device qualification.
 
 All three optional Chromium measurements passed separately. At 25k messages the scripted append p95 was 6.51 seconds and RSS peaked at 698 MiB. Reproduce and profile this locally before a prolonged device trial. The gate reader now accepts Playwright padding for two-digit result numbers. It still checks the workload against the recorded build.
+
+Long-history follow-up replaces repeated transcript freezing and redundant full reads. The prior measurements remain the baseline. Repeat the qualification packet before relying on the optimized build. No data migration is needed to revert.

@@ -2,6 +2,7 @@
 // only to its members, and to anyone else it does not exist. Every change to history goes through commitChange:
 // validate against the branch's history with the pure reducer, then commit with the expected head and the command's
 // receipt in one transaction (docs/STATE-MANAGEMENT.md, "Transaction recipe").
+import { dialogue } from './scene.ts';
 import {
     REDUCER_VERSION, type State, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
@@ -129,8 +130,9 @@ function previousBundle(p: Ports, branchId: string): readonly BundleEntry[] | nu
 
 /** The lines from `start` up to `end`, as a page shows them. */
 function shown(p: Ports, b: BranchRecord, lines: State['lines'], start: number, end: number): Message[] {
-    const branchId = b.id, others = alternates(p, b.storyId, b), part = lines.slice(start, end), counts = branchRevisions(p.history.events(branchId)), texts = new Map(p.history.revisions(part.map(l => l.revision)).map(r => [r.id, r.text]));
-    return part.map(l => ({ id: l.occurrence, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1, ...(others.has(l.occurrence) ? { alternates: others.get(l.occurrence)! } : {}) }));
+    const branchId = b.id, others = alternates(p, b.storyId, b), counts = branchRevisions(p.history.events(branchId));
+    const part = dialogue(p, start === 0 && end === lines.length ? lines : lines.slice(start, end));
+    return part.map(l => ({ id: l.occurrence, role: l.role, text: l.text, seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1, ...(others.has(l.occurrence) ? { alternates: others.get(l.occurrence)! } : {}) }));
 }
 export type LineWindow = Readonly<{ lines?: number | undefined; from?: string | undefined; around?: string | undefined }>;
 /** Where a window starts and ends. A line that is not on the branch (taken out, or another branch's) gives the newest. */

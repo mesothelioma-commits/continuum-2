@@ -64,6 +64,7 @@ type Correction = Extract<EventBody, { type: 'event.corrected' }>;
 export function effective(events: readonly HistoryEvent[]): { undone: Set<number>; corrected: Map<number, Correction> } {
     const undone = new Set<number>();
     const corrected = new Map<number, Correction>();
+    if (!events.some(e => e.body.type === 'event.undone' || e.body.type === 'event.corrected')) return { undone, corrected };
     const bySeq = new Map(events.map(e => [e.seq, e]));
     // Process undos newest first: an undone undo has no effect, so undoing an undo redoes its target.
     const cancelled = new Set<number>();

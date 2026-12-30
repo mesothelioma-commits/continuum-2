@@ -51,11 +51,27 @@ export function sceneOf(ctx: Context, p: Ports, storyId: string, line: string | 
 }
 
 export type SceneOf = Readonly<{ storyId: string; branchId: string; seq: number; player: string; attemptId: string | null }>;
+// Cache only a frozen line list, by storage connection and exact replay lines.
+const talks = new WeakMap<Ports['history'], WeakMap<State['lines'], readonly StoryLine[]>>();
+export function dialogue(p: Ports, source: State['lines']): readonly StoryLine[] {
+    const known = talks.get(p.history)?.get(source);
+    if (known) return known;
+    const texts = new Map<string, string>();
+    for (const r of p.history.revisions(source.map(l => l.revision))) texts.set(r.id, r.text);
+    const lines = source.map(l => ({ occurrence: l.occurrence, revision: l.revision, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq }));
+    if (Object.isFrozen(source) && lines.length >= 500 && lines.length <= 32000) {
+        const cache = talks.get(p.history) ?? new WeakMap();
+        for (const line of lines) Object.freeze(line);
+        cache.set(source, Object.freeze(lines));
+        talks.set(p.history, cache);
+    }
+    return lines;
+}
+
 /** `talk`: lines to give instead of the state's own (a turn read again sees the talk before it). */
 export function sceneAt(p: Ports, o: SceneOf, given: { state?: State; talk?: readonly StoryLine[]; events?: readonly HistoryEvent[] } = {}): Scene {
     const state = given.state ?? stateAt(p, o.branchId, o.seq);
-    const texts = given.talk ? null : new Map(p.history.revisions(state.lines.map(l => l.revision)).map(r => [r.id, r.text]));
-    const lines: readonly StoryLine[] = given.talk ?? state.lines.map(l => ({ occurrence: l.occurrence, revision: l.revision, role: l.role, text: texts!.get(l.revision) ?? '', seq: l.seq }));
+    const lines = given.talk ?? dialogue(p, state.lines);
     const recent = `${lines.slice(-4).map(l => l.text).join('\n')}\n${o.player}`;
     return {
         storyId: o.storyId, attemptId: o.attemptId, branchId: o.branchId, head: o.seq, state, events: given.events ?? p.history.events(o.branchId, o.seq), lines,

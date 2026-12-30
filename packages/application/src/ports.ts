@@ -153,6 +153,8 @@ export interface History {
     savedAt(branchId: string): string | null;
     /** The branch's whole history in order, inherited events included, up to `upTo` (default: the head). */
     events(branchId: string, upTo?: number): HistoryEvent[];
+    /** Force storage reads for an independent cold comparison. */
+    coldEvents?(branchId: string, upTo: number): HistoryEvent[];
     /** What a command key already produced on this branch: the first result for the same body, a conflict for another. */
     receipt(principal: string, branchId: string, key: string, digest: string): { kind: 'duplicate'; seq: number } | { kind: 'conflict' } | null;
     savePreview(r: PreviewRecord): void;

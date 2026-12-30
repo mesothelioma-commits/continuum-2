@@ -63,3 +63,5 @@ The P15 tracking gate requires a matching clean build ID and four unique fault b
 ## P16 execution
 
 Follow the [qualification packet](../evidence/P16/P16.5.md) for the five campaign runs, recovery, human observations and evidence gate. Run the p16 batch of four planted faults against the committed build. The checker requires each fault to trip the qualification regression.
+
+Run node --test apps/server/test/long-history.test.ts when changing replay, history reads or dialogue caching. Compare cold replay against the original database rows. The P16 reader excludes subsequent P17 review tools only in addition to itself.

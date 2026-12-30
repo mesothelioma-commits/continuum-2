@@ -57,8 +57,9 @@ def main():
     report = json.loads((d/'runs.json').read_text(encoding='utf8'))
     sha = report['build']
     check(re.fullmatch('[a-f0-9]{40}',sha),'build')
-    # The evidence reader may be newer than the workload it validates.
-    subprocess.run(['git','diff','--quiet',sha,'--','apps','packages','tools','package*.json','tsconfig*.json',':(exclude)tools/p16/gate_check.py'],cwd=root,check=True)
+    # Evidence readers and independent P17 acceptance checks postdate the P16 workload.
+    subprocess.run(['git','diff','--quiet',sha,'--','apps','packages','tools','package*.json','tsconfig*.json',':(exclude)tools/p16/gate_check.py',
+                    ':(exclude)tools/p17',':(exclude)tools/test/acceptance.test.ts'],cwd=root,check=True)
     ci = (d/'P16.5-ci.txt').read_text(encoding='utf8')
     check(ci.startswith('ci: '+sha+' on node v24.') and ci.rstrip().endswith('ci: PASS '+sha),'clean CI')
     plants = (d/'P16.5-mutants.txt').read_text(encoding='utf8')

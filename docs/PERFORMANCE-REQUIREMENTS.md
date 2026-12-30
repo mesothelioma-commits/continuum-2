@@ -44,3 +44,5 @@ Skipping ahead (`node tools/p09/skip.ts`): a year with 1,000 residents takes 6.8
 ## P16 local baseline
 
 [Qualification](../evidence/P16/P16.5.md) runs one fresh process per history size with warm-up and 30 samples. Cold reopens SQLite with OS caches intact. Warm and cold order alternates. Independent reads use a second story waiting on a two-second scripted response in the same file. Appends include the director and scripted extraction, with growing history. Scene construction is a partial context measurement. RSS includes fixture creation. Heap growth is a post-GC delta across the whole measured run. Event-loop delay includes setup. Target instrumentation and device testing remain separate.
+
+The P16 long-history follow-up uses the same five process sizes and 30 samples. Compare the [original table and repeated run](../evidence/P16/P16.5.md). Warm reads can reuse immutable rows and replay. Cold reads reopen the store. Include the import high-water mark and report every overrun.

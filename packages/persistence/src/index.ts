@@ -157,6 +157,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             return { turns: n("SELECT COUNT(*) AS n FROM events e JOIN branches b ON b.id = e.branch_id WHERE b.story_id = ? AND e.type = 'turn.committed'"), branches: n('SELECT COUNT(*) AS n FROM branches WHERE story_id = ?'), notes: n('SELECT COUNT(*) AS n FROM player_notes WHERE story_id = ?') };
         },
         purge: id => tx(() => {
+            resetReads();
             // Rows refer to each other in circles (a branch to its parent, a line to its branch): checked once all are gone.
             db.exec('PRAGMA defer_foreign_keys = ON');
             for (const t of ['previews', 'attempts', 'revisions', 'occurrences']) run(`DELETE FROM ${t} WHERE story_id = ?`, id);
@@ -181,17 +182,45 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         }
         return out;
     };
-    const eventsOf = (branchId: string, upTo?: number): HistoryEvent[] => {
+    // Immutable rows only, per open connection. Never retain a view, role, note or permission.
+    // External commits and local purge discard both caches. Never publish uncommitted rows.
+    let recent: { branch: string; events: HistoryEvent[] } | undefined;
+    const texts = new Map<string, RevisionRecord>();
+    let dataVersion = -1;
+    const resetReads = () => { recent = undefined; texts.clear(); };
+    const reusable = () => {
+        if (depth) return false;
+        const version = Number(one('PRAGMA data_version')!['data_version']);
+        if (version !== dataVersion) { resetReads(); dataVersion = version; }
+        return true;
+    };
+    function immutable<T>(value: T): T {
+        if (value && typeof value === 'object') {
+            for (const x of Object.values(value)) immutable(x);
+            Object.freeze(value);
+        }
+        return value;
+    }
+    const eventsOf = (branchId: string, upTo?: number, cold = false): HistoryEvent[] => {
         const b = getBranch(branchId);
         if (!b) return [];
-        const out: HistoryEvent[] = [];
+        const target = Math.min(upTo ?? b.head, b.head);
+        const keep = !cold && target >= 250 && target <= 30000 && reusable();
+        const prefix = keep && recent?.branch === branchId ? recent.events : [];
+        if (prefix.length >= target && keep) return prefix.slice(0, target);
+        const out = prefix.slice();
         // Oldest ancestor first: each part supplies the seqs after the previous part's limit, up to its own.
-        let from = 0;
-        for (const part of lineage(branchId, Math.min(upTo ?? b.head, b.head)).reverse()) {
+        let from = out.length;
+        for (const part of lineage(branchId, target).reverse()) {
+            if (part.upTo <= from) continue;
             for (const r of all('SELECT seq, id, body FROM events WHERE branch_id = ? AND seq > ? AND seq <= ? ORDER BY seq', part.id, from, part.upTo)) {
                 out.push({ seq: Number(r['seq']), id: String(r['id']), body: JSON.parse(String(r['body'])) as EventBody });
             }
             from = part.upTo;
+        }
+        if (keep && out.length === target) {
+            for (let i = prefix.length; i < out.length; i++) immutable(out[i]);
+            recent = { branch: branchId, events: out.slice() };
         }
         return out;
     };
@@ -336,6 +365,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             return null;
         },
         events: eventsOf,
+        coldEvents: (id, seq) => eventsOf(id, seq, true),
         receipt: receiptOf,
         savePreview: r => { run('INSERT INTO previews (token, story_id, branch_id, principal_id, head, body, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', r.token, r.storyId, r.branchId, r.principal, r.head, JSON.stringify(r.body), r.createdAt, r.expiresAt); },
         preview: token => previewOf(one('SELECT * FROM previews WHERE token = ?', token)),
@@ -376,11 +406,21 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         revisionsOf: occurrence => all('SELECT * FROM revisions WHERE occurrence_id = ? ORDER BY created_at, rowid', occurrence).map(r => revisionOf(r)!),
         revisions: ids => {
             const out: RevisionRecord[] = [];
-            for (let i = 0; i < ids.length; i += 500) {
-                const part = ids.slice(i, i + 500);
+            const keep = ids.length >= 500 && ids.length <= 32000 && reusable();
+            const hits: RevisionRecord[] = [], missing: string[] = [];
+            for (const id of ids) {
+                const hit = keep && texts.get(id);
+                if (hit) hits.push(hit);
+                else missing.push(id);
+            }
+            for (let i = 0; i < missing.length; i += 500) {
+                const part = missing.slice(i, i + 500);
                 out.push(...all(`SELECT * FROM revisions WHERE id IN (${part.map(() => '?').join(',')})`, ...part).map(r => revisionOf(r)!));
             }
-            return out;
+            if (!keep) return out;
+            if (texts.size + out.length > 32000) texts.clear();
+            for (const row of out) texts.set(row.id, Object.freeze(row));
+            return hits.concat(out);
         },
         mapped: (storyId, namespace, sourceId) => {
             const r = one('SELECT target_id FROM identity_map WHERE story_id = ? AND namespace = ? AND source_id = ?', storyId, namespace, sourceId);
@@ -711,9 +751,12 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             run("INSERT INTO story_members (story_id, account_id, role) VALUES (?, ?, 'owner')", s.id, s.ownerId);
             for (const b of x.branches) run('INSERT INTO branches (id, story_id, parent_id, fork_seq, head, created_at, name, archived_at, again) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', b.id, s.id, b.parentId, b.forkSeq, b.head, b.createdAt, b.name ?? null, b.archivedAt ?? null, b.again ? 1 : 0);
             run('INSERT INTO story_current (story_id, branch_id) VALUES (?, ?)', s.id, x.current);
-            for (const o of x.occurrences) run('INSERT INTO occurrences (id, story_id, branch_id, role, author_id, created_seq, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', o.id, s.id, o.branchId, o.role, o.authorId, o.seq, o.createdAt);
-            for (const r of x.revisions) run('INSERT INTO revisions (id, story_id, occurrence_id, parent_id, text, text_hash, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', r.id, s.id, r.occurrence, r.parentId, r.text, sha256(r.text), r.source, r.createdAt);
-            for (const e of x.events) run('INSERT INTO events (branch_id, seq, id, type, version, body, actor_id, created_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)', e.branchId, e.seq, e.id, e.body.type, JSON.stringify(e.body), e.actorId, e.createdAt);
+            const insertOccurrences = db.prepare('INSERT INTO occurrences (id, story_id, branch_id, role, author_id, created_seq, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+            for (const o of x.occurrences) insertOccurrences.run(o.id, s.id, o.branchId, o.role, o.authorId, o.seq, o.createdAt);
+            const insertRevisions = db.prepare('INSERT INTO revisions (id, story_id, occurrence_id, parent_id, text, text_hash, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+            for (const r of x.revisions) insertRevisions.run(r.id, s.id, r.occurrence, r.parentId, r.text, sha256(r.text), r.source, r.createdAt);
+            const insertEvents = db.prepare('INSERT INTO events (branch_id, seq, id, type, version, body, actor_id, created_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)');
+            for (const e of x.events) insertEvents.run(e.branchId, e.seq, e.id, e.body.type, JSON.stringify(e.body), e.actorId, e.createdAt);
             for (const n of x.notes) run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', `${s.id}:${n.workKey}`, n.kind, n.branchId, n.ofSeq, n.text, n.sourceRevision, s.createdAt);
             for (const r of x.reviews as unknown as ReviewRecord[]) { addReview(r); if (r.closedAt) run('UPDATE reviews SET closed_at = ? WHERE id = ?', r.closedAt, r.id); }
             for (const m of x.identities) run('INSERT INTO identity_map (story_id, namespace, source_id, target_id) VALUES (?, ?, ?, ?)', s.id, m.namespace, m.sourceId, m.targetId);

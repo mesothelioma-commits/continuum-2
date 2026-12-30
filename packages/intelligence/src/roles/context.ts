@@ -118,7 +118,8 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     older((prompt - used) / 2);
     for (const it of rest) if (it.rank >= 2) take(it);
     older(Infinity);
-    lines.forEach((l, i) => entries.push({ id: `line/${l.occurrence}`, section: 'talk', tokens: estimateTokens(l.text) + 6, status: kept.includes(i) ? 'included' : 'omitted', why: kept.includes(i) ? 'recent talk' : scene.notes.some(n => n.kind === 'summary' && n.ofSeq >= l.seq) ? 'its chapter\'s summary stands for it' : 'older than the room allows' }));
+    const included = new Set(kept);
+    lines.forEach((l, i) => entries.push({ id: `line/${l.occurrence}`, section: 'talk', tokens: estimateTokens(l.text) + 6, status: included.has(i) ? 'included' : 'omitted', why: included.has(i) ? 'recent talk' : scene.notes.some(n => n.kind === 'summary' && n.ofSeq >= l.seq) ? 'its chapter\'s summary stands for it' : 'older than the room allows' }));
     entries.push({ id: 'newest', section: 'talk', tokens: estimateTokens(scene.player), status: 'included', why: 'always given, whole' });
 
     const LAST = ['put-right', 'intent', 'closing'];

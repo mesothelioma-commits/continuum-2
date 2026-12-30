@@ -7,7 +7,7 @@
 // (`staleCitations`), and is not used again. Pure: no clock, storage or randomness.
 import {
     canonical, effective, emptyState, replay, runtime,
-    type Catalog, type EventBody, type HistoryEvent, type State, asItStands } from '@cn2/core';
+    moduleOf, type Catalog, type EventBody, type HistoryEvent, type State, asItStands } from '@cn2/core';
 export { asItStands } from '@cn2/core';
 
 /** Which story and branch a record belongs to. A record is never read in another scope. */
@@ -153,9 +153,17 @@ export function buildRecords(cat: Catalog, scope: Scope, events: readonly Histor
     const revoked: Revocation[] = [];
     const first = new Map<string, number>();
     let s = emptyState(cat);
-    for (const e of clean) {
+    // Each module event can change only its own slice. Replay through the next possible
+    // record change as one batch, preserving that event's sequence, source and clock.
+    let start = 0;
+    for (const [i, e] of clean.entries()) {
+        const body = e.body;
+        if (i + 1 < clean.length && body.type !== 'modules.changed' && body.type !== 'world' &&
+            !((body.type === 'turn.committed' || body.type === 'module') &&
+                body.events?.some(x => ['knowledge', 'memory'].includes(moduleOf(x.type))))) continue;
         const before = s;
-        s = replay(cat, [e], before);
+        s = replay(cat, clean.slice(start, i + 1), before);
+        start = i + 1;
         if (s.world['knowledge'] === before.world['knowledge'] && s.world['memory'] === before.world['memory']) continue;
         const a = slices(before), b = slices(s);
         const src = { event: e.id, seq: e.seq };
