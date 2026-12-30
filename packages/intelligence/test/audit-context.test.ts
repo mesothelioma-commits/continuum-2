@@ -39,7 +39,7 @@ test('AUD-14 initial extraction and delayed tracking omit absent knowledge but r
     const base = sceneOf(s, 'I wave.');
     const restricted = 'Jo hid the spare chart at the pier';
     const sc = { ...base, sections: [...base.sections, { id: 'away', title: 'Away', tier: 1 as const, keep: 1,
-        lines: [{ id: 'chart', text: restricted, for: [id(s, 'Jo')] }] }] };
+        lines: [{ id: 'chart', text: restricted, for: [id(s, 'Jo')] }, { id:'visible', text:visible, for:[id(s,'Robin')] }] }] };
     const reply = 'Jo Park waves from the pier.';
     const models = scripted({ narrate: { text: reply }, extract: { text: '{"ops":[],"nothing":true}' } });
     const d = director({ models, catalog: CATALOG }), signal = new AbortController().signal;
@@ -62,10 +62,14 @@ test('AUD-14 tracking a fork excludes later main facts and the summary sees only
     const fork = main.fork('fork', point);
     fork.do([op('knowledge.add', { text: own, knownBy: 'all' })]);
     const lines = Array.from({ length: 26 }, (_, i) => [i % 2 ? 'reply' : 'player', 'We mend the nets.'] as const);
-    const sc = { ...sceneOf(fork, 'Go on.', { lines }), branchId: 'fork' };
+    const onBranch = (s: typeof main, fact: string) => {
+        const base = sceneOf(s, 'Go on.', {lines});
+        return {...base, sections:[...base.sections,{ id:'scene', title:'Scene', tier:1 as const,keep:1,lines:[{id:'door',text:fact,for:'all' as const}] }]};
+    };
+    const sc = { ...onBranch(fork, own), branchId: 'fork' };
     const models = scripted({ extract: { text: '{"ops":[],"nothing":true}' }, summary: { text: '{"sentences":[]}' } });
     const d = director({ models, catalog: CATALOG }), signal = new AbortController().signal;
-    await d.track(sceneOf(main, 'Go on.'), 'We mend the nets.', signal);
+    await d.track(onBranch(main,other), 'We mend the nets.', signal);
     await d.track(sc, 'We mend the nets.', signal);
     await d.background('summary', sc, signal);
     const inputs = models.calls.map(c => JSON.stringify(c.messages));

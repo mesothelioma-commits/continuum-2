@@ -20,6 +20,8 @@ Use the standalone web app on your own computer. The practice story uses scripte
 
 To play the scene above, [install the included Clock Shop campaign](docs/START-CAMPAIGN.md#play-the-clock-shop). You can read the opening before configuring a narrator.
 
+On Android, [install Continuum from Chrome](docs/PLAY.md#install-on-android) using your server's HTTPS address.
+
 ## Where to go next
 
 | I want to… | Start here |
@@ -37,3 +39,7 @@ To play the scene above, [install the included Clock Shop campaign](docs/START-C
 AI wrote all of the application code. The project uses the [MIT license](LICENSE). Separately distributed campaigns can have their own terms.
 
 [Browse the documentation](docs/README.md) · [Report a problem](CONTRIBUTING.md#report-a-problem) · [Review the roadmap](docs/DEVELOPMENT-ROADMAP.md)
+
+## Troubleshooting a story
+
+Use [Story diagnostics](docs/STORY-DIAGNOSTICS.md) in Storyteller or To review to inspect review outcomes, model runs, background work and device delays. Share a redacted report only when you choose.

@@ -5,6 +5,7 @@ import type { ChatMessage, Lane, ModelRequest, Models, Step } from '@cn2/applica
 import { isComplete } from '@cn2/application';
 import type { Catalog } from '@cn2/core';
 import type { z } from 'zod';
+import { estimateTokens } from '../gateway/signals.ts';
 import { readObject } from './text.ts';
 
 export type RoleId = 'narrate' | 'intent' | 'extract' | 'review' | 'character' | 'memory' | 'world' | 'npc' | 'relate' | 'edit' | 'scene' | 'campaign' | 'simulate' | 'summary';
@@ -18,7 +19,7 @@ export type Role<I, A, O> = Readonly<{
     view: 'story' | 'actor';
     timeoutMs: number;
     maxOutput: number;
-    prompt: (input: I) => readonly ChatMessage[];
+    prompt: (input: I, report?: (omitted: number) => void) => readonly ChatMessage[];
     /** The answer's shape; null for prose. */
     answer: z.ZodType<A> | null;
     /** What of a well-formed answer may be used. */
@@ -34,14 +35,23 @@ export type Meta = Readonly<{ storyId: string; attemptId: string | null }>;
 const WHY: Readonly<Record<string, string>> = { length: 'the answer was cut off', filter: 'the provider withheld the answer', incomplete: 'the answer stopped early', cancelled: 'stopped', error: 'the call failed' };
 
 export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, input: I, meta: Meta, signal: AbortSignal, onText?: (piece: string) => void): Promise<Outcome<O>> {
+    let guide: { omittedOperations?: number } = {};
     const fail = (why: string, receipt: Step['receipt'], more: { ambiguous?: boolean; retry?: boolean; waits?: boolean } = {}): Outcome<O> =>
-        ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { role: role.id, ok: false, why, dropped: [], receipt } });
+        ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { ...guide, role: role.id, ok: false, why, dropped: [], receipt } });
     if (!models.ready(role.id)) return fail('no model is set up for this', null);
-    const messages = role.prompt(input);
+    const messages = role.prompt(input, omittedOperations => { guide = { omittedOperations }; });
+    if (role.id === 'extract') {
+        const room = models.room(role.id);
+        const used = messages.reduce((n,m) => n + estimateTokens(m.content) + 4,0);
+        if (room && used + Math.min(room.maxOutput,role.maxOutput) > room.contextTokens)
+            return fail('The tracker context cannot fit the instructions and output reservation. Nothing was sent.',null);
+    }
     const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput: role.maxOutput, storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
     const limit = AbortSignal.timeout(role.timeoutMs);
     const a = await models.ask(req, AbortSignal.any([signal, limit]), onText);
-    const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs, usage: r.usage, costMicros: r.costMicros };
+    const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
+            attempts: r.attempts, firstTextMs: r.firstTextMs,
+            ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), usage: r.usage, costMicros: r.costMicros };
     if (!isComplete(a)) {
         const late = limit.aborted && !signal.aborted;
         return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: r.error?.ambiguous ?? late, retry: !signal.aborted && (r.error ? r.error.retryable : true), waits: r.error?.kind === 'limit' || r.error?.kind === 'paused' });
@@ -53,6 +63,11 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const obj = readObject(a.text), parsed = obj === null ? null : role.answer.safeParse(obj);
     if (!parsed?.success) return fail('the answer could not be read', receipt, { retry: true });
     const c = role.check(parsed.data, input);
-    if (c.unreadable) return fail('nothing in the answer could be used', receipt, { retry: true });
-    return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
+    if (c.unreadable) {
+        const failed = fail('nothing in the answer could be used', receipt, { retry: true });
+        // The provider controls operation names. Keep only fixed categories on failure.
+        const dropped = c.dropped.map(reason => reason.endsWith(': its quote is not in the text') ? 'quote is not in the text' : 'unsupported operation');
+        return { ...failed, step: { ...failed.step, dropped } };
+    }
+    return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { ...guide, role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
 }

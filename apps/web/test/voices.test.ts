@@ -17,8 +17,8 @@ test('anything odd is as if it had not been chosen, and the rest stays', () => {
 test('contrast is WCAG\'s', () => { assert.equal(contrast('#000000', '#ffffff'), 21); assert.ok(Math.abs(contrast('#777777', '#ffffff') - 4.48) < 0.01); });
 test('the account\'s word counts over this device\'s, what was not sent yet over both, and what is this device\'s stays', () => {
     const here = { ...DEFAULTS, theme: 'Light' as const, leading: 2, size: 26, left: true };
-    const p = joined(here, { theme: 'AMOLED' }, { marks: true });
-    assert.deepEqual([p.theme, p.leading, p.marks, p.size, p.left], ['AMOLED', DEFAULTS.leading, true, 26, true]);
+    const p = joined(here, { theme: 'AMOLED' }, { marks: true, theme: 'Contrast' });
+    assert.deepEqual([p.theme, p.leading, p.marks, p.size, p.left], ['Light', DEFAULTS.leading, true, 26, true]);
     assert.deepEqual(joined(here, { size: 14, left: false }, {}).size, 26, 'the server cannot set what is the device\'s');
-    assert.deepEqual(patchOf({ theme: DEFAULTS.theme, leading: 2 }), { theme: null, leading: 2 });
+    assert.deepEqual(patchOf({ marks: DEFAULTS.marks, leading: 2 }), { marks: null, leading: 2 });
 });

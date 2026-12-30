@@ -115,7 +115,7 @@ export function readStory(ctx: Context, p: Ports, storyId: string): StorySummary
 
 export { stateAt, CHECKPOINT_EVERY } from './state.ts';
 import { stateAt } from './state.ts';
-import { openReviews } from './reviews.ts';
+import { reviewCount } from './reviews.ts';
 import { rereadJobs } from './tracking.ts';
 import { mayReadDraft } from './turns.ts';
 
@@ -168,7 +168,7 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
         branches: p.history.branches(storyId).filter(x => !x.archivedAt && !(x.again && x.head === x.forkSeq && x.id !== b.id)).length,
         undo: story.role === 'viewer' ? null : lastChange(p, b),
         ...visible,
-        reviews: openReviews(ctx, p, storyId)?.length ?? null,
+        reviews: reviewCount(ctx, p, storyId) ?? null,
         modules: {
             installed: state.bundle.map(e => ({ id: e.id, version: e.version })),
             dormant: Object.entries(state.dormant).map(([id, d]) => ({ id, version: d.version })).sort((x, y) => x.id.localeCompare(y.id)),
@@ -496,7 +496,7 @@ export function turnNotes(p: Ports, branchId: string): TurnNote[] {
 export { TRIES, keepDraft, plainWriter, runAttempt, trackJob, turnJobs, workJobs, type TrackPayload, type WorkPayload } from './turns.ts';
 export { askToRead, readTurns, settleUnknown, toRead, trackHandler, type AskResult, type ReadTurn } from './tracking.ts';
 export { MAY, directorHandlers, workHandler } from './work.ts';
-export { afterTurn, stage, type Staged } from './stage.ts';
+export { afterTurn, dialoguePlan, stage, type Staged } from './stage.ts';
 export * from './reviews.ts';
 export * from './ai-view.ts';
 export { AI_KEYS, saveAi, settingsOf, startWithStandard, usePreset, type AiResult, type Settled } from './settings.ts';
@@ -551,3 +551,5 @@ export function packAction(ctx: Context, p: Ports, storyId: string, c: {commandI
 export { activePacks, packAllows, packSettings, trackerNote } from '@cn2/modules';
 
 export { campaignMenu, campaignMove, campaignRequest, campaignShelf } from './launch.ts';
+
+export { diagnostics } from './diagnostics.ts';

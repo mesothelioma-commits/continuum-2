@@ -1,0 +1,32 @@
+{
+    "id": "/",
+    "name": "Continuum",
+    "short_name": "Continuum",
+    "description": "Play and manage your roleplay stories on your Continuum server.",
+    "lang": "en",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#14191C",
+    "theme_color": "#14191C",
+    "icons": [
+        {
+            "src": "/continuum-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/continuum-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/continuum-maskable.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

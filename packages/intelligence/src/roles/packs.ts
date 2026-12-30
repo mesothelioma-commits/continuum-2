@@ -36,28 +36,32 @@ function hit(key:string, text:string) {
     return re.test(text);
 }
 
-export function lore(packs:Enabled, recent:string, latest:string, total=6, maxChars=5000) {
+export function lore(packs:ReadonlyArray<{pack:Pick<Pack,'id'|'lore'|'loreNote'|'loreLimit'>}>, recent:string, latest:string, total=6, maxChars=5000) {
+    if (total <= 0) return "";
     const matches=packs.flatMap(({pack}) => (pack.lore??[]).flatMap((entry,order)=>{
         const n=entry.keys.filter(k=>hit(k,recent)).length;
         const late=entry.keys.filter(k=>hit(k,latest)).length;
         return n ? [{pack,order,fresh:Number(late>0),score:n+late,line:'- '+entry.title+': '+entry.text}] : [];
     })).sort((a,b)=>b.fresh-a.fresh || b.score-a.score || a.order-b.order);
+    const used=new Map<string,number>(), notes=new Set<string>(), lines:string[]=[];
     const heading='Real-world reference. Characters know only what the story says they know.';
-    const used=new Map<string,number>(), notes=new Set<string>(), lines=new Set<string>();
     let chars=heading.length;
-    for(const {pack,line} of matches) {
-        if(lines.size>=total) break;
+    for(const {pack,line:full} of matches) {
         const n=used.get(pack.id)??0;
-        if(n>=(pack.loreLimit??3) || lines.has(line)) continue;
-        const note=pack.loreNote && !notes.has(pack.loreNote) ? pack.loreNote : '';
-        const cost=1+line.length+(note ? 1+note.length : 0);
-        if(chars+cost>maxChars) continue;
-        lines.add(line);
-        if(note) notes.add(note);
+        const overhead=1+(pack.loreNote && !notes.has(pack.loreNote) ? 1+pack.loreNote.length : 0);
+        const room=maxChars-chars-overhead;
+        if(n>=(pack.loreLimit??3) || room<=0) continue;
+        // Keep the highest ranked hit with its full knowledge note. Cut only at a sentence boundary.
+        const line=full.length<=room ? full : !lines.length ? full.slice(0,room).match(/^.*[.!?](?=\s)/)?.[0] : undefined;
+        if(!line || lines.includes(line)) continue;
+        const cost=overhead+line.length;
+        lines.push(line);
+        if(pack.loreNote) notes.add(pack.loreNote);
         chars+=cost;
         used.set(pack.id,n+1);
+        if(lines.length===total) break;
     }
-    return lines.size ? [heading,...notes,...lines].join('\n') : '';
+    return lines.length ? [heading,...notes,...lines].join('\n') : '';
 }
 
 function fill(text:string|undefined, values:Values) {

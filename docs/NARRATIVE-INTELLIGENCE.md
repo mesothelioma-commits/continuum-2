@@ -46,12 +46,32 @@ Use the [P16 anonymous review procedure](../evidence/P16/P16.5.md) for sampling,
 
 The narrator and extractor receive the scene clock explicitly, including when the extractor trims its state context. A displayed clock time on its own in a reply is insufficient evidence for advancing the simulation. The extractor holds such proposed advances for review. Explicit player instructions and supported elapsed actions still use the normal planner.
 
-The lore character allowance covers the rendered reference block, including its heading, unique notes, entry lines and line breaks. A matching entry must fit with its note. Skip entries that would overflow and continue in priority order. The total and each pack's entry limits still apply.
-
-For initial extraction and delayed tracking, include public and narrator lines and audience-restricted lines known by the player character or someone present. Apply the same audience test to module records with knownBy, including knowledge and businesses. Keep story-wide actor and item references so a completed reply can establish an off-scene action. A reference alone does not establish that the action happened.
-
 When continuity review and synchronous tracking succeed, the deterministic time check compares supported present-tense device readings against the starting story time plus preceding tracked advances. A mismatch records a reversible edit of the time span citing now/time, and the revised text passes through tracking again. The check skips quoted device claims and recognized memory, schedule and non-current contexts. It is a narrow English-language check. Live drafts may still display uncorrected text until the turn finishes. Existing turns are unchanged.
 
-The clock check previews relative advances and absolute targets using the installed module. Distinct actions can consume equal durations. Competing estimates for the same passage, refused moves and batches beyond the reply limit wait for review. A change cited only in the player's words cannot locate a device reading inside the reply. Consistent and unknown claims protect their spans from automatic correction. An empty second reading after a time-only repair preserves unchanged, supported elapsed actions.
+See [conversation pacing](TURN-CONTRACT.md#conversation-pacing) for the 150-word clock fallback. The engine counts speech after the final wording is settled, even if extraction has to wait. See [tracking interruptions](TURN-CONTRACT.md#tracking-interruptions) for the boundary between engine timing and model proposals.
 
-When earlier turns await tracking, the narrator receives a warning to avoid exact readings. After catch-up, a conflicting reading in an existing reply goes to Review. The worker leaves the saved words intact.
+### Worn clothing
+
+Present characters' wearing lists show explicitly known open or closed states. An unspecified fastening is unknown. The narrator should keep existing layers and avoid inferring unseen layers. A reviewer cannot introduce unsupported fastening terms from a wearing list. A clothing.wear proposal needs a unique action outside quoted speech supporting each proposed change. Unclear English wording goes to Review. This check does not infer that a garment was removed or that an older outfit has returned.
+
+### Equipment references
+
+Equipment readings describe items already in the inventory. For worn or carried items on a present person, give the quantity and holder. For items in the current location, give quantity and location scope without assuming ownership. A remote equipment reference does not establish local availability. The narrator distinguishes device features, plans and shop listings from possessions. The tracker should only record actual acquisitions.
+
+The extractor may include up to 12 optional activities alongside ops. Each has a verbatim quote and integer minutes from 1 to 60. Invalid estimates are optional and cannot invalidate otherwise usable operations. See [hybrid activity timing](TURN-CONTRACT.md#hybrid-activity-timing) for precedence, validation and fallback. No additional provider request is required.
+
+### Piercing placement and visibility
+
+A piercing fact is not a present sighting. For body-tagged or zoned jewelry facts, the prompt checks the subject, player knowledge, location, line of sight and clothing at each site. The waist and hips are separate. The narrator and reviewer receive a fact only when every identified site is bare and accessible. A mixed profile line is withheld as a whole while any relevant site is covered. Unknown coverage does not establish visibility. A character can retain a known detail as private background without treating it as visible. Story knowledge, historical lines and campaign files remain unchanged.
+
+Author separate facts per site with an explicit subject, zone and audience. Distinguish worn pieces from stored alternatives. Free-form historical prose and untagged descriptions can still contain earlier mistakes.
+
+## Owner review levels
+
+Home and the story flag count Important entries only. When the count is zero, Review log still opens the owner's panel. GET reviews includes the level and a reason with each current entry. Older responses without a level still show as Important.
+
+- Important covers unread replies, conflicts, financial and ownership decisions, relationships, knowledge, consent, unfamiliar operations and large clock adjustments. A proposed advance of ten minutes or more, an absolute clock change or multiple advances in one finding stay visible unless already recorded or duplicated.
+- Diagnostics keeps advisory notes and uncertain everyday details such as posture, object movement and small time estimates available for inspection. Owners can still preview a proposal against current state. A validation failure never grants permission to apply it.
+- Routine preserves repeated decisions on the same evidence and revision, operations already recorded on that turn, small suggested advances where the turn already moved time and single posture or activity fields replaced by later writes. These entries cannot be applied from the log or by direct approval.
+
+Classification uses current branch history including corrections and undo. Reading the queue never closes a record or executes an old proposal. The historical diagnostic report retains original statuses across branches. Its open count can exceed the flag. Background simulation remains advisory. Ordinary validated tracking continues through the turn planner.

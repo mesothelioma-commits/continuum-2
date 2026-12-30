@@ -125,8 +125,13 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .measure { padding-block: var(--space-5) var(--space-3); }
 .measure h1 { font: 400 2rem/1.25 var(--reading); margin-bottom: var(--space-4); overflow-wrap: anywhere; }
 .line { font: var(--narration-style, normal) var(--narration-weight, 400) var(--narration-size, var(--size))/var(--prose-leading, 1.55) var(--narration-font, var(--reading)); color: var(--narration-color, var(--narration)); margin-bottom: var(--space-4); overflow-wrap: anywhere; }
-.line.player { border-right: 3px solid var(--accent); padding-right: var(--space-4); margin-block: var(--space-6); }
-.line.player:first-child { margin-top: 0; }
+.line.player {
+    margin-block: var(--player-above, var(--space-8)) var(--player-below, var(--space-8));
+    border-block: 1px solid var(--line);
+    border-right: 3px solid var(--accent);
+    padding-block: var(--space-4);
+    padding-right: var(--space-4);
+}
 .line.player .options { margin-right: 0; }
 .who { display: block; font: 600 .75rem/1.5 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .line.reply .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -241,3 +246,9 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .party { overflow-wrap: anywhere; } .party .stack > label { width: 100%; min-width: 0; } .party textarea { display: block; } .party p { white-space: pre-wrap; }
 
 .party fieldset { min-width: 0; width: 100%; margin: var(--space-3) 0; padding: var(--space-3); border: 1px solid var(--line); } .party select, .party input { max-width: 100%; } .party legend { max-width: 100%; font-weight: 600; } .party details { margin-block: var(--space-2); } .party summary { cursor: pointer; }
+
+.story-diagnostics { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.story-diagnostics details { width: 100%; min-width: 0; border-top: 1px solid var(--line); }
+.story-diagnostics summary { cursor: pointer; min-height: var(--target); padding-block: var(--space-3); }
+.story-diagnostics details p { margin-block: var(--space-2); }
+.story-diagnostics .stack { width: 100%; }

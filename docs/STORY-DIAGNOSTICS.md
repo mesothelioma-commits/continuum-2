@@ -1,0 +1,37 @@
+# Story diagnostics
+
+Open **Storyteller / Story diagnostics** as the story owner. The same panel is in **To review**, even after the last item is resolved while the panel is open. Opening the panel reads a snapshot. Refresh to see newer decisions or calls. There is no background upload, remote support account or automatic approval. Viewing a report never sends a model request.
+
+## Investigating an incident
+
+1. Note when it happened. Download the report before leaving the story if the problem involves browser responsiveness. The device log lives only in memory.
+2. Expand Signals for the most frequent categories and checks to try. One incident can produce several signals. For example, a timeout can leave an unread reply and a queued retry.
+3. Look under Review decisions. Each flag shows the time, branch number, source, operation names, cause category and decision. New rejected operations include the engine validation code when available. For not_found check the target exists on this branch. For ambiguous check whether several targets share the same name. For forbidden check permissions. A suggestion alone does not indicate a malfunction.
+4. Use the run number to find the exact recorded steps. The narrator writes the reply, extract proposes changes, review checks claims and edit may adjust wording. The engine can refuse a proposal even when the model call succeeded. Several models may have contributed to the same turn. A link records provenance and does not prove fault.
+5. Look for repeated failed steps, filtered proposals, clock corrections or retries. Check the connection before resubmitting an uncertain call. A request with an unknown result may already have been billed. First text and total times measure model calls. They do not measure rendering time.
+6. For menu lag compare slow clicks with delayed requests and offline events. A repeated browser delay without a matching request points toward local work. An HTTP failure is a separate signal. Neither observation alone proves a cause.
+7. Use the normal review controls to inspect active proposals and decide what to do. Diagnostics cannot change them.
+
+## Scope and retention
+
+The owner sees records across all branches of one story, newest first within each list. Review totals reflect stored status across the whole story. An open record on another branch or an older revision need not appear in the active review queue. Applied and dismissed are explicit decisions. Settled means the engine closed the flag, for example after tracking succeeded. The report reflects the stored status, not a replay of every subsequent undo.
+
+Each page includes up to 25 flags, 25 traces and 25 exceptional or pending tasks, plus any additional available traces directly linked to those flags and tasks. This includes discarded turns, queued, running, failed, cancelled and uncertain work, and completed retries. Page numbers use offsets. Changing activity can move items between pages and linked runs can repeat. Treat each page independently. Run, branch and model numbers are local to the downloaded page.
+
+Reviews follow story retention. Traces are pruned on trace writes after 30 days. Older records may lack a trace link, validation code or detailed provider timings. No model is attributed by guessing from nearby timestamps. Traces are local to this installation and their links are omitted from story file exports. The historical app build for each turn is unknown. The report build identifies the server generating it.
+
+The owner workspace keeps the latest 50 device signals for this open story. Slow clicks measure at least 100 ms from the event timestamp to the next animation frame, coalesced per frame. This is a diagnostic approximation. It excludes hidden tabs and delays over a minute. Resource timing observes same-origin story and preferences fetches lasting at least 1.5 seconds or returning HTTP errors where supported. It does not inspect request data. The panel name at observation time is context and may differ from where a request began. Browser support varies. Slow model calls are flagged at 30 seconds. These thresholds never change model quality, budgets or timeouts.
+
+## Sharing a report
+
+**Download diagnostic report** saves one continuum-2/diagnostics@1 JSON page. Inspect the file before attaching it to a support conversation. Keep it outside a public repository. Reports include precise dates, timing and token counts, system names, operation kinds, review status and numbered model references. These can reveal patterns of activity. The download excludes model names, connection details, account, story and branch identifiers, prompt content, player and narrator text, operation arguments, raw errors, event targets, URLs and secrets. Model names are visible separately in the owner panel. Do not send a save, database, credentials or raw server logs for routine triage.
+
+For an offline frequency and latency summary with Node 24, run `node tools/diagnose.ts <path-to-report.json>`. It accepts one validated report up to 16 MiB. It needs no network, database or provider. The summary groups decisions by source, operation, code and status, model-step issues by role, jobs by outcome and device symptoms by panel. Compare separate pages by role and failure type, not by page-local numbers.
+
+## Implementation
+
+GET /api/v2/stories/:id/diagnostics?page=0 requires an authenticated story owner. The server sends private, no-store responses. The response contains the exportable report and separate owner model labels. The client adds local device signals only when preparing the snapshot. Static cause categories are derived from structured codes where available and otherwise from known reason patterns. These categories can miss unfamiliar reasons. They are investigation hints. This is not a complete system log or a cross-account monitoring service.
+
+## Clock previews
+
+Each successful new extraction step can show how many minutes passed validation, how many clock proposals were held and the sum of their explicitly proposed relative minutes. Absolute targets do not contribute to the held minute count. Each row describes one pass. Do not add passes together. A preview can be superseded or discarded before commit. Clock corrections include both displayed readings and scheduled countdowns. Exports contain aggregate numbers without the appointment, dialogue or story date.

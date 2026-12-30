@@ -3,7 +3,7 @@
 import { runtime, type Bundle, type Catalog } from '@cn2/core';
 import { z } from 'zod';
 
-export type GuideEntry = Readonly<{ kind: string; schema: number; module: string; fields: string; summary: string; text: string }>;
+export type GuideEntry = Readonly<{ payload?: z.ZodType; kind: string; schema: number; module: string; fields: string; summary: string; text: string }>;
 type J = { type?: string | string[]; enum?: unknown[]; const?: unknown; anyOf?: J[]; oneOf?: J[]; properties?: Record<string, J>; required?: string[]; items?: J; additionalProperties?: J | boolean };
 
 function shape(j: J, depth = 0): string {
@@ -29,7 +29,7 @@ export function operationGuide(cat: Catalog, bundle: Bundle): readonly GuideEntr
     for (const [module, m] of runtime(cat, bundle).active) for (const [kind, c] of Object.entries(m.def.commands)) {
         if (!c.permissions.includes('model')) continue;
         const fields = shape(z.toJSONSchema(c.payload as z.ZodType, { unrepresentable: 'any', io: 'input' }) as J);
-        out.push({ kind, schema: c.schema, module, fields, summary: c.summary, text: `${kind} ${fields}: ${c.summary}` });
+        out.push({ kind, payload: c.payload as z.ZodType, schema: c.schema, module, fields, summary: c.summary, text: `${kind} ${fields}: ${c.summary}` });
     }
     out.sort((a, b) => a.kind.localeCompare(b.kind));
     mine.set(key, out);

@@ -8,7 +8,7 @@ import { maybeCheckpoint, type Publish } from './change.ts';
 import type { Director, Finding } from './director.ts';
 import type { CommandKey, Commit, JobRecord, Ports } from './ports.ts';
 import { aiSettings, readKey, sceneAt } from './scene.ts';
-import { afterTurn, stage } from './stage.ts';
+import { afterTurn, priorSpeech, stageTurn } from './stage.ts';
 import { stateAt } from './state.ts';
 import { TRIES, reviewsOf, sceneAfter, trackJob, workJobs, type TrackPayload } from './turns.ts';
 import type { Handler } from './worker.ts';
@@ -68,7 +68,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 return { reason:'superseded during extraction' };
             // An error of the engine's own: told to a person once, never tried in a circle.
             const why = `Reading this reply for changes failed: ${e instanceof Error ? e.message.slice(0, 200) : 'unknown error'}.`;
-            p.direction.record(reviewsOf(p, { storyId, branchId, occurrence: x.occurrence, revision: x.revision, source: 'tracking' }, [{ kind: 'untracked', why, quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
+            p.direction.record(reviewsOf(p, { storyId, branchId, occurrence: x.occurrence, revision: x.revision, source: 'tracking', traceKey: job.workKey }, [{ kind: 'untracked', why, quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
             refresh(p, publish, storyId, branchId);
             return { failed: why };
         }
@@ -84,7 +84,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
 
         const text = (id: string) => p.history.revision(id)?.text ?? '';
         const player = text(turn.player), reply = text(turn.reply), had = turn.from !== null, now = () => p.clock.now().toISOString();
-        const of = { storyId, branchId, occurrence: x.occurrence, revision: turn.now, source: 'tracking' };
+        const of = { storyId, branchId, occurrence: x.occurrence, revision: turn.now, source: 'tracking', traceKey: job.workKey };
         const scene = sceneAt(p, { storyId, branchId, seq: turn.seq - 1, player, attemptId: turn.body.attemptId }, before(CATALOG, at.events, turn.seq));
         const kept = had ? ' What it changed before stays as it was.' : '';
         const giveUp = (why: string, held: Finding[] = []) => {
@@ -98,9 +98,10 @@ export function trackHandler(director: Director, publish: Publish): Handler {
             }
             return { failed:why };
         };
+        let speechCarry: number | undefined;
         let ops: Operation[], events: ModuleEvent[], findings: Finding[] = [], world = scene.state.world;
         const known = x.again ? null : sameWords(p, at.events, turn, player, reply);
-        if (known) ({ ops, events } = known);
+        if (known) ({ ops, events, speechCarry } = known);
         else {
             const got = await director.track(scene, reply, signal);
             signal.throwIfAborted();
@@ -124,7 +125,15 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 disputed.push({ kind:'held',why:'The words this rests on contradict the story. Decide that first.',quote:c.quote,ops:[c.op],cites:[] });
                 return false;
             });
-            const newId = () => p.ids.next(), staged = stage(scene.state, candidates, newId);
+            const newId = () => p.ids.next(), staged = stageTurn(scene, reply, candidates, [...got.findings,...disputed], newId);
+            const clockEffects = (events: readonly ModuleEvent[]) => canonical(events.filter(e => e.type.startsWith('clock.')).map(({type,data}) => ({type,data})));
+            // A disputed retry must not erase the engine's timing or offer it again as an extra advance.
+            if (!had && (turn.body.events || turn.body.speechCarry !== undefined) &&
+                (turn.body.speechCarry !== staged.speechCarry ||
+                    clockEffects(turn.body.events ?? []) !== clockEffects(staged.events)) &&
+                [...got.findings,...disputed,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.')))) {
+                return giveUp('The new reading disputed the clock. The previous timing stays in place. Check the reply before reading it again.');
+            }
             // Changes read before are replaced whole or not at all; "nothing changed" counts only when said outright.
             if (had && (got.partial || staged.refused.length || got.findings.length || disputed.length)) {
                 const previous = effective(at.events).corrected.get(turn.seq)?.operations ?? turn.body.ops ?? [];
@@ -135,6 +144,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 return giveUp(`The reply was read again, but the story refused part of what it changed (${why}).`,held);
             }
             if (had && !got.candidates.length && !got.nothing) return giveUp('The reply was read again, but no changes could be read from it.');
+            speechCarry = staged.speechCarry ?? (had || turn.body.speechCarry !== undefined ? priorSpeech(scene) : undefined);
             const after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
             ops = [...staged.ops, ...after.ops]; events = [...staged.events, ...after.events]; world = after.world;
             findings = [...got.findings, ...disputed, ...staged.refused];
@@ -143,13 +153,13 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         await whenIdle(p, storyId, signal);
         const then = look();
         if (!then.turn || then.turn.from !== turn.from) return { reason: 'superseded while it was read' };
-        let body: Extract<EventBody, { type: 'event.corrected' }> = { type: 'event.corrected', seq: turn.seq, operations: ops, events, revision: turn.now };
+        let body: Extract<EventBody, { type: 'event.corrected' }> = { type: 'event.corrected', seq: turn.seq, operations: ops, events, ...(speechCarry !== undefined ? { speechCarry } : {}), revision: turn.now };
         try { validate(CATALOG, then.events, body); }
         catch (e) {
             if (!(e instanceof InvalidEvent)) throw e;
-            if (had) return giveUp(`The reply as it is now no longer fits what came after it (${e.message}).`);
+            if (had || turn.body.events || turn.body.speechCarry !== undefined) return giveUp(`The reply as it is now no longer fits what came after it (${e.message}).`);
             findings.push({ kind: 'held', why: `These changes do not fit what came after this reply: ${e.message}`, quote: '', ops, cites: [] });
-            body = { ...body, operations: [], events: [] };
+            body = { type:'event.corrected', seq:turn.seq, revision:turn.now, operations: [], events: [] };
             world = scene.state.world;
         }
         // The work that follows a turn follows its first reading, if it is still the newest.
@@ -162,13 +172,13 @@ export function trackHandler(director: Director, publish: Publish): Handler {
 }
 
 /** What the same words changed when they were read before: an edit undone or restored brings its own changes back, without a model. */
-function sameWords(p: Ports, events: readonly HistoryEvent[], turn: ReadTurn, player: string, reply: string): { ops: Operation[]; events: ModuleEvent[] } | null {
-    const read: Array<{ key: string; ops: Operation[]; events: ModuleEvent[] }> = [];
-    if (turn.body.events) read.push({ key: readKey(turn.body.player.revision, turn.body.reply.revision), ops: turn.body.ops ?? [], events: turn.body.events });
-    for (const e of events) if (e.body.type === 'event.corrected' && e.body.seq === turn.seq && e.body.revision && e.body.events) read.push({ key: e.body.revision, ops: e.body.operations ?? [], events: e.body.events });
+function sameWords(p: Ports, events: readonly HistoryEvent[], turn: ReadTurn, player: string, reply: string): { speechCarry: number | undefined; ops: Operation[]; events: ModuleEvent[] } | null {
+    const read: Array<{ speechCarry: number | undefined; key: string; ops: Operation[]; events: ModuleEvent[] }> = [];
+    if (turn.body.events && turn.body.tracked !== false) read.push({ speechCarry:turn.body.speechCarry, key: readKey(turn.body.player.revision, turn.body.reply.revision), ops: turn.body.ops ?? [], events: turn.body.events });
+    for (const e of events) if (e.body.type === 'event.corrected' && e.body.seq === turn.seq && e.body.revision && e.body.events) read.push({ speechCarry:e.body.speechCarry, key: e.body.revision, ops: e.body.operations ?? [], events: e.body.events });
     // An earlier turn read again since would have changed what these were planned on; validate() decides whether they still fit.
     const k = read.reverse().find(r => { const [a, b] = r.key.split('|') as [string, string]; return p.history.revision(a)?.text === player && p.history.revision(b)?.text === reply; });
-    return k ? { ops: [...k.ops], events: [...k.events] } : null;
+    return k ? { speechCarry:k.speechCarry, ops: [...k.ops], events: [...k.events] } : null;
 }
 
 export type AskResult = { kind: 'not-found' } | { kind: 'refused'; reason: string } | { kind: 'queued' };
@@ -193,7 +203,7 @@ export function settleUnknown(p: Ports): number {
         const storyId = job.branchId ? p.history.branch(job.branchId)?.storyId : undefined;
         if (job.kind === 'track' && storyId) {
             const x = job.payload as TrackPayload;
-            p.direction.record(reviewsOf(p, { storyId, branchId: job.branchId!, occurrence: x.occurrence, revision: x.revision, source: 'tracking' }, [{ kind: 'untracked', why: 'The server stopped while this reply was being read for changes. It may have been billed, so it was not read again by itself.', quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
+            p.direction.record(reviewsOf(p, { storyId, branchId: job.branchId!, occurrence: x.occurrence, revision: x.revision, source: 'tracking', traceKey: job.workKey }, [{ kind: 'untracked', why: 'The server stopped while this reply was being read for changes. It may have been billed, so it was not read again by itself.', quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
         }
         p.jobs.resolve(job.workKey, 'fail', 'the server stopped while it ran; it may have been billed, so it was not run again');
     }

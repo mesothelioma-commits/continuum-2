@@ -2,6 +2,12 @@
 
 [Documentation](README.md) · [Local setup](LOCAL-SETUP.md) · [Campaigns](START-CAMPAIGN.md)
 
+## Install on Android
+
+Open your server's HTTPS address in Chrome on Android. On the sign-in page or Home, tap **Install Continuum** and confirm. You can also use Chrome's three-dot menu, then **Add to Home screen** and **Install**. If you only see a shortcut option, check that you opened the HTTPS site in Chrome rather than an in-app browser.
+
+Launch Continuum from its icon. It opens in a standalone window and respects your account's Home and resume settings. You can choose **Reading** then **Colours, this device** for an AMOLED theme. Play needs a connection to your server. If you open the app offline, reconnect and tap **Try again**.
+
 ## Try a turn without AI
 
 On **Home**, choose **Try a practice story**. Use **Show me where** to locate each control. Advance the clock, hand the item to Robin and open **Known** to see what Sam knows. Follow the guide to correct a location, undo the correction and apply it again.

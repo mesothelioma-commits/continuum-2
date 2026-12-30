@@ -562,6 +562,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     assetRoutes(app, { ports: p, contextFor, fail }, deps.integrations);
     libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });
     storyAiRoutes(app, {
+        build: deps.build,
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,
         stop: storyId => { const mine = [...running.values()].filter(r => r.storyId === storyId); for (const r of mine) r.ac.abort(new Error('stopped by a person')); return mine.length > 0; },
     });

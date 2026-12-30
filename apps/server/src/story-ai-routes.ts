@@ -2,11 +2,12 @@
 // decision, what the owner chose, and a turn's account of itself. Authorization is in the use cases.
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { AiSettingsBody, UsePreset, Decide, Id, KeepDraft, PreviewReview, type AiView, type GivenView, type PreviewReceipt, type ReviewItem, type TurnTrace, type WorkView } from '@cn2/contracts';
-import { applyReview, askToRead, dismissReview, headText, keepDraft, openReviews, previewReview, readAi, readTrace, readWork, saveAi, sceneOf, usePreset, viewStory, CATALOG, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
+import { diagnostics, applyReview, askToRead, dismissReview, headText, keepDraft, reviewQueue, previewReview, readAi, readTrace, readWork, saveAi, sceneOf, usePreset, viewStory, CATALOG, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
 import { given, pick, qualityTrend } from '@cn2/intelligence';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{
+    build: string;
     publish: Publish;
     answer: (reply: FastifyReply, r: ChangeResult) => FastifyReply;
     refuse: (reply: FastifyReply, reason: string, problems?: WireProblem[]) => FastifyReply;
@@ -52,11 +53,21 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         return reply.code(202).send({ queued: true });
     });
 
+    app.get<P & { Querystring: { page?: string } }>('/api/v2/stories/:id/diagnostics', async (req, reply) => {
+        const ctx = contextFor(req, reply);
+        if (!ctx) return reply;
+        reply.header('Cache-Control', 'private, no-store');
+        const page = req.query.page ?? '0';
+        if (typeof page !== 'string' || !/^\d{1,6}$/.test(page)) return fail(reply, 'malformed', 'Check the page number.');
+        const result = ids(req.params.id) && diagnostics(ctx, p, req.params.id, Number(page), k.build);
+        return result || fail(reply, 'not-found', NONE);
+    });
+
     app.get<P>('/api/v2/stories/:id/reviews', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
-        const list = ids(req.params.id) ? openReviews(ctx, p, req.params.id) : null;
-        return list ? { reviews: list.map(item) } : fail(reply, 'not-found', NONE);
+        const list = ids(req.params.id) ? reviewQueue(ctx, p, req.params.id) : null;
+        return list ? { reviews: list.map(({record,level,reason}) => ({ ...item(record), level, reason })) } : fail(reply, 'not-found', NONE);
     });
     for (const [verb, run] of [['apply', applyReview], ['dismiss', dismissReview]] as const) {
         app.post<P>(`/api/v2/stories/:id/reviews/:rid/${verb}`, async (req, reply) => {

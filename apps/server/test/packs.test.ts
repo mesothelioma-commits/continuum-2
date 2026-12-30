@@ -37,7 +37,7 @@ test('narrator sees matching lore and options, tracker receives native names, of
         assert.equal(save(true).kind,'committed');
         const call=(purpose:string)=>e.models.calls.filter(c=>c.purpose===purpose).at(-1)?.messages.map(m=>m.content).join(' ')??'';
         await e.turn('I ask about cannabis.');
-        assert.ok(!call('narrate').includes('Marijuana: the plant and the bud'), 'AUD-12 the complete reference exceeds 1000 characters');
+        assert.ok(call('narrate').includes('Marijuana: the plant and the bud'), 'AUD-12 the first reference can fit at a sentence boundary');
         assert.equal(save(true,2000).kind,'committed');
         await e.turn('I ask about cannabis once more.');
         assert.ok(call('narrate').includes('Marijuana: the plant and the bud'));

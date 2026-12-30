@@ -3,7 +3,7 @@
 // call from stored history; nothing here is kept between calls.
 import type { Context, HistoryEvent, State } from '@cn2/core';
 import { headOf } from './change.ts';
-import { CATALOG, promptSections, sceneFrame } from '@cn2/modules';
+import { CATALOG, piercingSight, promptSections, sceneFrame } from '@cn2/modules';
 import type { AiSettings, Scene, StoryLine, StoryNote, Trace } from './director.ts';
 import type { Derivation, Ports } from './ports.ts';
 import { settingsOf } from './settings.ts';
@@ -85,10 +85,12 @@ export function sceneAt(p: Ports, o: SceneOf, given: { state?: State; talk?: rea
     const state = given.state ?? stateAt(p, o.branchId, o.seq);
     const lines = given.talk ?? dialogue(p, state.lines);
     const recent = `${lines.slice(-4).map(l => l.text).join('\n')}\n${o.player}`;
+    const frame = sceneFrame(CATALOG, state.bundle, state.world);
     return {
+        piercingSight:piercingSight(CATALOG,state.bundle,state.world,frame.player),
         campaignGuidance: p.library.instance(o.storyId)?.guidance ?? '',
         storyId: o.storyId, attemptId: o.attemptId, branchId: o.branchId, head: o.seq, state, events: given.events ?? p.history.events(o.branchId, o.seq), lines,
-        frame: sceneFrame(CATALOG, state.bundle, state.world), sections: promptSections(CATALOG, state.bundle, state.world, { recent }),
+        frame, sections: promptSections(CATALOG, state.bundle, state.world, { recent }),
         notes: notesOf(p, o.branchId, state), settings: aiSettings(p, o.storyId), player: o.player,
     };
 }

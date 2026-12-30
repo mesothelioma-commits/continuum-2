@@ -27,7 +27,7 @@ export type EventBody =
     | { type: 'modules.changed'; action: BundleAction; bundle: Array<{ id: string; version: string; settings?: unknown }> }
     | { type: 'turn.committed'; attemptId: string; player: { occurrence: string; revision: string }; reply: { occurrence: string; revision: string };
         /** What the reply changed (P08.3), committed with its text: undone, redone and replaced together with it. */
-        ops?: Operation[]; events?: ModuleEvent[];
+        ops?: Operation[]; events?: ModuleEvent[]; speechCarry?: number;
         /** The reply was saved, but what it changed has not been read yet. */
         tracked?: false }
     | { type: 'revision.added'; occurrence: string; revision: string }
@@ -35,7 +35,7 @@ export type EventBody =
     /** `work`: the engine takes back what it had done (a publication that was withdrawn), not a person. */
     | { type: 'event.undone'; seq: number; work?: string }
     /** A replacement for what an earlier world or module event, or a turn, changed (a turn keeps its lines): `events` (P05) or, in older histories, legacy `ops`. */
-    | { type: 'event.corrected'; seq: number; ops?: WorldOp[]; operations?: Operation[]; events?: ModuleEvent[];
+    | { type: 'event.corrected'; seq: number; ops?: WorldOp[]; operations?: Operation[]; events?: ModuleEvent[]; speechCarry?: number;
         /** For a turn: the player and reply revisions its effects were read from (`<player>|<reply>`). */
         revision?: string }
     | { type: 'lines.imported'; lines: Array<{ occurrence: string; revision: string; role: 'player' | 'reply' }> };
@@ -145,7 +145,7 @@ export function asItStands(events: readonly HistoryEvent[]): HistoryEvent[] {
         if (undone.has(e.seq) || e.body.type === 'event.undone' || e.body.type === 'event.corrected') return { ...e, body: NOOP };
         const fix = corrected.get(e.seq);
         if (!fix) return e;
-        if (e.body.type === 'turn.committed') return { ...e, body: { ...e.body, ops: [...(fix.operations ?? [])], events: [...(fix.events ?? [])] } };
+        if (e.body.type === 'turn.committed') return { ...e, body: { ...e.body, ...(fix.speechCarry !== undefined ? { speechCarry: fix.speechCarry } : {}), ops: [...(fix.operations ?? [])], events: [...(fix.events ?? [])] } };
         return { ...e, body: fix.events ? { type: 'module', ops: [...(fix.operations ?? [])], events: [...fix.events] } : { type: 'world', ops: [...(fix.ops ?? [])] } };
     });
 }

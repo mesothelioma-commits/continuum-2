@@ -599,6 +599,7 @@ export const Decide = z.strictObject({ ...change });
 export const PreviewReview = z.strictObject({ expectedHead: Head });
 /** Something that waits for the owner: a change held back, a contradiction, a reply not read, a suggestion. */
 export const ReviewItem = z.object({
+    level: z.enum(['important','diagnostic','routine']).optional(), reason: z.string().optional(),
     id: Id, source: z.string(), kind: z.enum(['held', 'conflict', 'untracked', 'suggestion']), why: z.string(), quote: z.string(),
     ops: z.array(z.unknown()), cites: z.array(z.string()), line: Id.nullable(), createdAt: z.iso.datetime(),
 });
@@ -678,6 +679,7 @@ export type UseCard = z.infer<typeof UseCard>;
  * know; the rest is counted. `sent` false: built again now, for no account of that turn is kept.
  */
 export type GivenView = {
+    delivery?: 'composed' | 'rejected' | 'unknown' | 'attempted' | 'acknowledged';
     head: string; line: string | null; at: string | null; sent: boolean;
     model: string | null; room: { holds: number; used: number; reply: number } | null; fits: boolean;
     rules: string[]; groups: Array<{ title: string; lines: Array<{ text: string; given: boolean; tokens: number; why: string }> }>;
@@ -876,3 +878,5 @@ export type CampaignInstance={id:string; version:number;legacy:boolean;test:bool
 
 export const CampaignMove=z.strictObject({...change,mode:z.enum(['choice','action']),index:z.int().min(0).max(100)});
 export type CampaignScript=Pick<CampaignBody,'actions'|'narrative'>;
+
+export * from './diagnostics.ts';

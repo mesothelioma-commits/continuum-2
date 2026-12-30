@@ -101,6 +101,14 @@ Home, Library and approval in Studio lead to the same [campaign setup](START-CAM
 
 Keep the positions of Reading controls stable during normal preference saves. Apply choices locally while the account request is pending. Opening a desktop panel or changing unrelated preferences should reuse the transcript when its inputs are unchanged. The composer must refresh its keyboard hint when Enter preferences change. The long-story browser regression holds the save request open while toggling device options and checks both control position and document-level style changes. Set CN2_READING_TIMINGS=1 to log synchronous click and layout times for diagnosis.
 
+## Device themes
+
+Reading saves Colours immediately for the signed-in account in this browser profile. Each device keeps its cached theme. A new browser or one with cleared site data starts with Follow the device. The app ignores older account-wide theme values and does not send theme changes. Back to the standard look resets the theme here. Line spacing and voice styles still follow the account.
+
 ## Transcript boundaries
 
-Player lines use a right-hand accent with the same left text alignment as narration. The gap after a player message is 32 CSS pixels. Pending and saved turns share these rules.
+Player lines use a right-hand accent with the same left text alignment as narration. Reading lets each player set the outside space above and below their messages independently on this device, from 16 to 96 CSS pixels in steps of 8. Changes appear immediately in the story. Back to the standard look restores 48 pixels on each side. Both edges retain a thin horizontal divider and 16 pixels of inside padding. Sent, streaming and saved player messages share these boundaries.
+
+## Story diagnostics
+
+[Story diagnostics](STORY-DIAGNOSTICS.md) loads on demand inside Storyteller and To review. Keep current review actions separate from read-only decision history. Slow browser signals are held in the owner workspace only until the story closes.

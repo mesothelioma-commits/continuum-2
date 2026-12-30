@@ -1,5 +1,6 @@
 // What waits for the owner (P08.3, P10.3-1, UX02-50). None of it has changed the story and none of it stops the player.
 // Each says why it waits and the words it rests on; deciding shows first, in words, what it would change now.
+import { StoryDiagnostics } from './Diagnostics.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ReviewItem } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
@@ -9,19 +10,36 @@ import { Proposal, Undo } from '../present/Correct.tsx';
 const KIND: Record<ReviewItem['kind'], string> = { held: 'A change was held back', conflict: 'Something does not fit', untracked: 'A reply was not read for changes', suggestion: 'A suggestion' };
 
 export function Reviews({ s, client, blocked, notice, line, source }: { s: StoryState; client: StoryClient; blocked: boolean; notice: boolean; /** The page of a line, to change its words. */ line: (id: string) => void; source: (line: string) => void }) {
+    const [expanded,setExpanded] = useState({diagnostic:false,routine:false});
     const story = s.story!.id, [items, set] = useState<ReviewItem[] | 'failed' | null>(null), [said, setSaid] = useState(''), [again, setAgain] = useState(0), told = useRef<HTMLParagraphElement>(null);
     useEffect(() => { let on = true; reviewsOf(story).then(x => { if (on) set(x); }, () => { if (on) set('failed'); }); return () => { on = false; }; }, [story, s.reviews, s.head, again]);
     // What was decided on goes away, and the focus with it: it moves to the words that say so.
     const done = (words: string) => { setSaid(words); setAgain(n => n + 1); told.current?.focus(); };
     return (
         <div className="here">
-            <p ref={told} tabIndex={-1} role="status" className={said ? 'good' : 'muted small'} data-testid="decided">{said || 'None of this has changed the story. It can wait as long as you like.'}</p>
+            <p ref={told} tabIndex={-1} role="status" className={said ? 'good' : 'muted small'} data-testid="decided">{said || 'Only important decisions count on the flag. Diagnostics and routine entries can wait.'}</p>
+            <StoryDiagnostics story={story} />
             <Undo {...{ s, client, blocked }} />
             {blocked && <p className="muted small">{s.status !== 'live' ? 'Offline. Only already loaded changes can be reviewed.' : 'Wait for the current turn to finish before deciding.'}</p>}
             {items === null && <p className="muted">Loading…</p>}
             {items === 'failed' && <p className="muted">These could not be loaded. <button type="button" onClick={() => setAgain(n => n + 1)}>Try again</button></p>}
-            {Array.isArray(items) && !items.length && <p className="muted">Nothing waits for you.</p>}
-            {Array.isArray(items) && items.length > 0 && <ul>{items.map(x => <Item key={x.id} {...{ s, client, blocked, x, line, source, done }} />)}</ul>}
+            {Array.isArray(items) && <>
+                {!items.some(x => !x.level || x.level === 'important') && <p className="muted">Nothing waits for you.</p>}
+                <ul>{items.filter(x => !x.level || x.level === 'important').map(x => <Item key={x.id} {...{ s, client, blocked, x, line, source, done }} />)}</ul>
+                {(['diagnostic','routine'] as const).map(level => {
+                    const rows = items.filter(x => x.level === level);
+                    return rows.length > 0 && <details key={level} onToggle={e => {
+                        const show = e.currentTarget.open;
+                        setExpanded(old => ({...old,[level]:show}));
+                    }}>
+                        <summary>{level === 'diagnostic' ? 'Diagnostics' : 'Routine'} ({rows.length})</summary>
+                        {expanded[level] && <ul>{rows.map(x => level === 'routine'
+                            ? <li key={x.id}><strong>{x.reason}</strong><span>{x.why}</span>{x.quote && <q>{x.quote}</q>}
+                                {x.line && <button type="button" onClick={() => source(x.line!)}>Show it in the story</button>}</li>
+                            : <Item key={x.id} {...{ s, client, blocked, x, line, source, done }} />)}</ul>}
+                    </details>;
+                })}
+            </>}
             {notice && s.notice && <p role="status" className="warn">{s.notice}</p>}
         </div>
     );
@@ -36,17 +54,17 @@ function Item({ s, client, blocked, x, line, source, done }: { s: StoryState; cl
         try { await action(); } finally { setPending(false); }
     };
     const read = () => readAgain(s.story!.id, x.line!).then(() => done('It is being read again. What it changed will show by itself.'), (e: unknown) => setFailed(e instanceof ApiError && e.body ? e.body.message : 'The server did not answer. Try again.'));
-    const dismiss = () => client.dismissReview(x.id, s.head).then(r => { if (r !== null) done(unread ? 'Noted: that reply changed nothing.' : 'Dismissed. The story stays as it is.'); else setFailed('Dismissal was not confirmed. Check the list before trying again.'); });
+    const dismiss = () => client.dismissReview(x.id, s.head).then(r => { if (r !== null) done(unread ? 'No further changes. Time already counted stays on the clock.' : 'Dismissed. The story stays as it is.'); else setFailed('Dismissal was not confirmed. Check the list before trying again.'); });
     return (
         <li data-testid="waiting" aria-current={open ? true : undefined}>
-            <strong>{KIND[x.kind]}</strong><span id={why}>{x.why}</span>{x.quote && <q className="muted">{x.quote}</q>}
+            <strong>{KIND[x.kind]}</strong>{x.reason && <span className="muted small">{x.reason}</span>}<span id={why}>{x.why}</span>{x.quote && <q className="muted">{x.quote}</q>}
             {x.kind === 'conflict' && !x.cites.length && <span className="muted small">No fact was named that shows this.</span>}
             {open ? <Proposal {...{ s, client, blocked }} look={head => previewReview(s.story!.id, x.id, head)} make={p => client.approve(p.head, { review: x.id })} label="Apply it" top cancel={() => { setOpen(false); queueMicrotask(() => look.current?.focus()); }} done={() => done('Applied. The story has it now.')} /> : <>
                 <div className="row">
                     {x.ops.length > 0 && <button type="button" ref={look} disabled={pending || s.status !== 'live'} aria-describedby={why} onClick={() => setOpen(true)}>See what it would change</button>}
                     {unread && x.line && <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(read)}>Read it again</button>}
                     {!unread && !x.ops.length && x.line && <button type="button" aria-describedby={why} data-thing={x.line} onClick={() => line(x.line!)}>Change the reply’s words</button>}
-                    <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(dismiss)}>{unread ? 'It changed nothing' : 'Dismiss'}</button>
+                    <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(dismiss)}>{unread ? 'It changed nothing else' : 'Dismiss'}</button>
                     {x.line && <button type="button" className="quiet" aria-describedby={why} onClick={() => source(x.line!)}>Show it in the story</button>}
                 </div>
                 <p className="muted small">{unread ? 'If it did change something, read it again, or put that right on the page of the thing or person.' : 'Dismissed, it is gone from here and the story stays as it is.'}</p>

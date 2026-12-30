@@ -6,7 +6,9 @@ import { z } from 'zod';
 import type { AiSettings, Candidate, Edit, Finding, SceneFrame } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
 import type { GuideEntry } from './guide.ts';
-import { elapsedEvidence, heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
+import { heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
+import type { Estimate } from './activities.ts';
+import { completedDuration, elapsedAction, timeClaim } from './timing.ts';
 import { MODES, type IntentPart, type Known, type Reading, type Unclear } from './intent.ts';
 import type { Tic } from './prose.ts';
 import type { Role } from './run.ts';
@@ -25,7 +27,10 @@ export function narratorRules(s: AiSettings, player: string | null, now?: string
         'The state below is what is true now. It outranks anything earlier in the talk. Do not contradict it, and do not state as fact what it does not say; where it says a thing is not known or does not exist, keep it so.',
         'What only one person knows stays with that person: others do not act on it, and the narration does not tell it.',
         'A plan, a request, a memory or a wish is not something that happened. A proposal nobody agreed to is not agreed. A limit or a no is respected without being argued with.',
-        ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. Avoid exact readings unless needed.`] : []),
+        ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. For a scheduled event subtract the current story time from its start, including in dialogue. Never invent a countdown. When a completed activity takes whole minutes, show that passage in the narration at the point it ends, for example "Three minutes later, the doors open." Keep estimates and deadlines distinct. Do not add time for brief gestures or each line of dialogue.`] : []),
+        'Match the established language of the story and the player. Keep intentional names, quotations and language switches. Check for stray words from another language fused to the prose before returning it.',
+        'Use only established items and quantities, including in dialogue. Equipment readings describe the same inventory, never additional units. A location listing, sales offer, wish or past claim does not establish ownership. Do not invent spare equipment or assume a device feature is a separate device.',
+        'Use the current wearing list for each person. Keep the same clothes, layers and fastenings until a change happens on the page. A description or an older outfit does not override the current one. Do not invent what is underneath. Keep each piercing at its established site with its own jewelry. Never confuse the navel (waist) with the pubic mound (hips). A bare waist does not expose the hips. Ignore earlier narration that contradicts the current outfit or placement. Do not describe details through covering layers or assume stored jewelry is worn.',
         'Take things in the order they happen, and let time pass only as much as what happens takes, unless the newest message moves it.',
         `Write ${s.words[0]} to ${s.words[1]} words of story: no headings, no lists, no notes about the state or these rules. End where the player can act; do not end every reply with a question.`,
         ...(s.style.trim() ? [`How the story's owner wants it told (it changes the telling, never what is true or who knows what): ${s.style.trim().replace(/\s*\n+\s*/g, ' ')}`] : []),
@@ -82,8 +87,9 @@ export const CHARACTER: Role<CharacterInput, z.infer<typeof CharacterAnswer>, Ch
 
 // ---- State Extractor ----
 export type ExtractInput = Readonly<{
-    now?: string;
+    accountOwner?: (account: unknown) => string | null;
     output?: number;
+    now?: string;
     expandAct?: (payload:Record<string,unknown>) => Record<string,unknown>;
     reply: string; player: string; state: string; guide: readonly GuideEntry[]; names: string; things: readonly Known[]; people: readonly Known[];
     playerName: string | null; settings: AiSettings; room: number;
@@ -91,18 +97,16 @@ export type ExtractInput = Readonly<{
 const STATUS = ['done', 'planned', 'asked', 'remembered', 'imagined', 'refused', 'said', 'tried'] as const;
 const ExtractAnswer = z.object({
     ops: z.array(z.object({ kind: Str(80), payload: z.record(z.string(), z.unknown()), quote: Str(4000), status: z.enum(STATUS).default('done') })).max(400),
+    activities:z.array(z.object({quote:Str(400),minutes:z.number().int().min(1).max(60)})).max(12).catch([]).optional(),
     nothing: z.boolean().default(false),
 });
-export type Extracted = Readonly<{ partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
+export type Extracted = Readonly<{ activities?: readonly Estimate[]; partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
 export const EXTRACT_CAP = 200;
 /** The operations a prompt offers, cut to fit: first those whose words are in the text, then the everyday ones. */
 export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: number): GuideEntry[] {
     const t = plain(text).toLowerCase(), EVERY = /^(clock|item|place|person|posture|clothing|scene|knowledge|memory|relation|schedule|consent|environment|touch|money|text)\./;
-    const priority = new Set<string>();
-    if (/\b(give|gives|gave|hands?|handed|pass(?:es|ed)?|toss(?:es|ed)?)\b/.test(t)) priority.add('item.give');
-    if (/\b(pays?|paid|bought|spent)\b/.test(t)) priority.add('money.pay');
-    if (/\b(wait\w*|minutes?|hours?|later)\b/.test(t)) priority.add('clock.advance');
-    const rank = (g: GuideEntry) => priority.has(g.kind) ? -3 : (EVERY.test(g.kind) ? 0 : 1) - (t.includes(g.module) ? 2 : 0);
+    const handoff = /\b(?:hand(?:s|ed)?|giv(?:e|es|ing)|gave|pass(?:es|ed)?)\b/.test(t);
+    const rank = (g: GuideEntry) => handoff && g.kind === 'item.give' ? -4 : (EVERY.test(g.kind) ? 0 : 1) - (t.includes(g.module) ? 2 : 0);
     let left = tokens;
     const taken = new Set<string>();
     for (const g of [...guide].sort((a, b) => rank(a) - rank(b))) { const n = estimateTokens(g.text) + 1; if (n <= left) { left -= n; taken.add(g.kind); } }
@@ -110,23 +114,28 @@ export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: num
 }
 export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracted> = {
     id: 'extract', title: 'State Extractor', lane: 'core', view: 'story', timeoutMs: 120_000, maxOutput: 6000,
-    prompt: i => {
-        const fixed = 500 + estimateTokens(i.names), room = Math.max(0, i.room - Math.min(i.output ?? 6000, 6000) - fixed);
+    prompt: (i, report) => {
+        const fixed = 560 + estimateTokens(i.names) + estimateTokens(i.playerName ?? '');
+        const room = Math.max(0, i.room - Math.min(6000, i.output ?? 6000) - fixed);
         const guide = fitGuide(i.guide, `${i.player}\n${i.reply}`, Math.floor(room * 0.4)), used = guide.reduce((n, g) => n + estimateTokens(g.text) + 1, 0);
+        report?.(i.guide.length-guide.length);
         // What happened last is what stands: a text too long for the room keeps its end.
         const reply = tail(i.reply, Math.floor((room - used) * 0.6)), player = tail(i.player, Math.floor((room - used) * 0.2));
-        const state = tail(i.state, Math.max(0, room - used - estimateTokens(reply) - estimateTokens(player)));
-        return [{
+        const stateBudget = Math.max(0, room - used - estimateTokens(reply) - estimateTokens(player));
+        const render = (state: string) => [{
             role: 'system', content: `Record what changed in a story, from the player's message and the reply to it. ${RULE}\n${JSON_ONLY}\n`
-                + '{"ops":[{"kind":"operation","payload":{...},"quote":"exact words that show it","status":"done"}],"nothing":false}\n'
+                + '{"ops":[{"kind":"<exact operation name>","payload":{},"quote":"<verbatim source span>","status":"done"}],"nothing":false}\n'
                 + `Give an operation only for something the text shows happening or being said, in the order it happens. status is one of ${STATUS.join(', ')}: use done only for what happens now in the text.\n`
-                + 'quote: copy the words exactly from the message or the reply. No quote, no operation.\n'
+                + 'Copy kind from the start of a line in <operations>. Supply its required fields in payload. For quote copy a short continuous passage from <message> or <reply> including the action and its context. Preserve spelling and punctuation. No paraphrase, ellipsis, or text from <state>.\n'
                 + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
-                + (i.now ? `Story clock before this turn: ${i.now}. A clock display alone does not advance time. Cite the action or duration that makes time pass.\n` : '')
-                + 'If time passes, give one clock operation, at the point where it passes. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
+                + (i.now ? `For completed everyday tasks with no stated duration, estimate realistic whole minutes in an optional top-level "activities" array of {"quote":"exact action words","minutes":4}. One per task. Use context such as a quick versus leisurely shower. Never put estimates in ops. Exclude plans, gestures, dialogue, repeated descriptions and explicitly timed actions. A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
+                + 'References to existing items, device features, possible purchases or dialogue about possessions are not acquisitions. A garment already being worn, mentioned or touched does not change its fastening, coverage or transparency. Only track an actual change. Do not estimate time for dialogue: the engine counts it. Give one clock operation per distinct elapsed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
-        }, { role: 'user', content: `Names: ${i.names}\n${material('state', state)}\n${material('message', player)}\n${material('reply', reply)}` }];
+        }, { role: 'user', content: `Names: ${i.names}\n${material('state', state + (i.now ? '\nStory clock before this turn: ' + i.now : ''))}\n${material('message', player)}\n${material('reply', reply)}\nReturn only the JSON object. Verify each kind against the operation list and each quote against the two passages above. Omit commentary and unchanged state.` }] as const;
+        const available = i.room - Math.min(6000,i.output ?? 6000) -
+            render('').reduce((n,m) => n + estimateTokens(m.content) + 4,0);
+        return render(tail(i.state, Math.min(stateBudget, available - 2)));
     },
     answer: ExtractAnswer,
     check: (a, i) => {
@@ -138,24 +147,49 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             if (!g) { dropped.push(`${o.kind}: not an operation the story takes from a reply`); continue; }
             if (!quotes(both, o.quote)) { dropped.push(`${o.kind}: its quote is not in the text`); continue; }
             read++;
-            const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload: o.kind === "touch.act" && i.expandAct ? i.expandAct(o.payload) : o.payload }, quote: o.quote, beat };
+            const parsed = o.kind === 'money.pay' || o.kind.startsWith('clock.') ? g.payload?.safeParse(o.payload) : undefined;
+            const payload = o.kind === 'touch.act' && i.expandAct ? i.expandAct(o.payload) : parsed?.success ? parsed.data : o.payload;
+            const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload }, quote: o.quote, beat };
             if (o.status !== 'done') { dropped.push(`${o.kind}: ${o.status}, not done`); continue; }
+            if (parsed && !parsed.success) { findings.push(heldFinding(c,'The proposal does not match the installed command schema.')); continue; }
             // An answer for the player's character counts only in the player's own words; anyone else's is named (goal.answer who).
             const spoken = (o.payload['who'] ?? i.playerName) as unknown, own = i.playerName && typeof spoken === 'string' && [i.playerName, i.playerName.split(' ')[0]!, i.people.find(p => p.name === i.playerName)?.id].some(x => x?.toLowerCase() === spoken.trim().toLowerCase());
             if (o.kind === 'goal.answer' && (own || !o.payload['who']) && !quotes(i.player, o.quote)) { findings.push(heldFinding(c, 'Only you answer for your character: the message did not say this.')); continue; }
-            const why = notShown(c.op, o.quote, both, i.things, i.people, i.playerName);
-            if (why) { findings.push(heldFinding(c, why)); continue; }
-            if ((o.kind === 'clock.advance' || o.kind === 'clock.set') && !elapsedEvidence(o.quote, i.player, i.reply)) {
-                findings.push(heldFinding(c, 'A display, ambiguous reference or proposed action does not establish elapsed time. Check the clock change.'));
+            if (o.kind === 'story.slip' && Object.values(o.payload).some(v => typeof v === 'string' && timeClaim(v))) {
+                dropped.push('story.slip: time corrections require the validated clock');
                 continue;
             }
+            const duration = o.kind === 'clock.advance' ? completedDuration(o.quote) : null;
+            if (duration !== null && duration !== o.payload['minutes']) {
+                findings.push(heldFinding(c,'The proposed time does not match the duration of the completed action.'));
+                continue;
+            }
+            const why = notShown(c.op, o.quote, both, i.things, i.people, i.player, i.playerName, o.kind === 'money.pay' ? i.accountOwner?.(o.payload['account']) : null);
+            if (why) { findings.push(heldFinding(c, why)); continue; }
             list.push(c);
         }
-        const once = onceOnly(list);
+        // A successful read may have noticed movement but missed a narrated time skip.
+        // Never bypass a disputed clock or combine a fallback with a scheduled catch-up.
+        if (guide.has('clock.advance') && read === a.ops.length && (a.nothing || a.ops.length) &&
+            !a.ops.some(o => /^(clock|schedule)\./.test(o.kind))) {
+            const action = elapsedAction(i.reply);
+            if (action && placesOf(both,action.quote).length === 1 && !notShown(action.op,action.quote,both,i.things,i.people,i.player,i.playerName)) {
+                const at = placesOf(both,action.quote)[0]!.start;
+                const positions = list.map(c => placesOf(both,c.quote));
+                const first = positions.findIndex(h => h[0]!.start >= at);
+                const index = first < 0 ? list.length : first;
+                if (positions.every((h,j) => h.length === 1 && (j < index ? h[0]!.end <= at : h[0]!.start >= at))) {
+                    list.splice(index,0,action);
+                    list.forEach((c,beat) => { list[beat] = { ...c,beat }; });
+                }
+            }
+        }
+        const once = onceOnly(list,both);
+        findings.push(...once.held);
         dropped.push(...once.dropped);
         // Past the cap nothing is quietly lost: the rest goes to Review.
         for (const c of once.keep.slice(EXTRACT_CAP)) findings.push(heldFinding(c, `More than ${EXTRACT_CAP} changes in one reply: this one waits for you.`));
-        return { value: { candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
+        return { value: { ...(a.activities?.length ? {activities:a.activities} : {}), candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
     },
     fallback: () => ({ candidates: [], findings: [], nothing: false }),
 };
@@ -168,7 +202,7 @@ const ReviewAnswer = z.object({
         serious: z.boolean().default(false),
     })).max(60),
 });
-export type Reviewed = Readonly<{ edits: readonly Edit[]; findings: readonly Finding[]; protectedQuotes?: readonly string[] }>;
+export type Reviewed = Readonly<{ protectedSpans?: readonly {start:number;end:number}[]; edits: readonly Edit[]; findings: readonly Finding[] }>;
 /** Most edits one pass may make: past this the reply is not flawed, it is another reply. */
 export const MAX_EDITS = 4;
 export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> = {
@@ -180,7 +214,7 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
         return [{
             role: 'system', content: `Check a story reply against what is true. ${RULE}\n${JSON_ONLY}\n`
                 + '{"claims":[{"quote":"exact words of the reply","verdict":"consistent|unknown|contradicted","cite":"id of the fact","why":"...","replace":"the same words made right","serious":false}]}\n'
-                + 'List only claims the facts contradict. The facts are as they were when the reply began: what the reply itself changes, in order (time passing, a door opened, a thing handed over), is not a contradiction. A character may lie, guess, joke, remember an earlier time or be wrong in speech; that is not one either. What the facts do not mention is unknown, not wrong.\n'
+                + 'Check the entire reply in one pass and list all distinct contradictions together. Omit consistent or unknown claims. The facts are as they were when the reply began: what the reply itself changes, in order (time passing, a door opened, a thing handed over), is not a contradiction. A character may lie, guess, joke, remember an earlier time or be wrong in speech; that is not one either. What the facts do not mention is unknown, not wrong. A wearing list identifies garments, not every fold, sleeve or fastening. Do not rewrite a compatible description to repeat outfit details. Never add a layer or change a fastening without explicit evidence. Check piercing locations separately. A bare waist cannot expose a piercing covered by underwear. Never move a piercing or its jewelry to another site.\n'
                 + 'contradicted needs the id of the one fact that shows it. replace: as few words as possible, with nothing the fact does not say; never delete a line. serious: true if it breaks a limit, an answer to a proposal, who knows a secret, or something that cannot be undone.',
         }, { role: 'user', content: `${material('facts', facts.map(e => `[${e.id}] ${e.text}`).join('\n'))}\n${material('message', tail(i.player, 1500))}\n${material('reply', reply)}` }];
     },
@@ -204,7 +238,8 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
             if (edits.length >= MAX_EDITS || edits.some(d => at[0]!.start < d.end && d.start < at[0]!.end)) { hold(truth); continue; }
             edits.push({ start: at[0]!.start, end: at[0]!.end, before: i.reply.slice(at[0]!.start, at[0]!.end), after: c.replace!, cite: e.id });
         }
-        return { value: { edits, findings, protectedQuotes: a.claims.filter(c => c.verdict !== 'contradicted').map(c => c.quote) }, dropped };
+        const protectedSpans = a.claims.filter(c => c.verdict !== 'contradicted').flatMap(c => placesOf(i.reply,c.quote));
+        return { value: { edits, findings, protectedSpans }, dropped };
     },
     fallback: () => ({ edits: [], findings: [] }),
 };
@@ -212,6 +247,12 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
 export function unsafeEdit(before: string, after: string, truth: string, player: string): string | null {
     if (!after.trim()) return 'it only deletes';
     if (after.length > before.length * 2 + 80) return 'it writes something new';
+    // A cited outfit is not permission to invent a new state for a garment.
+    if (/\bwearing:/i.test(truth)) {
+        const changes = after.match(/\b(?:open|closed|unbuttoned|buttoned|unzipped|zipped|untied|tied|unfastened|fastened|sheer|transparent|opaque|bare|naked)\b/gi) ?? [];
+        const supported = new Set(plain(before+' '+truth).toLowerCase().match(/[a-z]+/g));
+        if (changes.some(w=>!supported.has(w.toLowerCase()))) return 'the outfit does not establish that detail';
+    }
     const given = plain(`${before} ${truth} ${player}`).toLowerCase();
     const n = numbersIn(after).find(x => !numbersIn(given).includes(x));
     if (n) return `it brings in ${n}`;

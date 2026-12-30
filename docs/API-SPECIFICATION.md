@@ -266,3 +266,7 @@ GET /api/v2/modules includes packs with id, version, kind, title, adult marker, 
 ## Campaign launch
 
 Authenticated GET /api/v2/campaigns lists account editions. POST /api/v2/campaigns accepts a strict action and up to 16 MiB. Use install with file or author with payload, then repeat with approve set to the returned approval digest. Use edit with id and version for author source. Use preview or launch with CampaignSetup. Retry launch with the identical setup and key. The response contains summary, story or error as applicable. Use inspect, keep or discard with story for owned playtests. GET /api/v2/stories/:id/campaign returns the current menu and run metadata. POST /api/v2/stories/:id/campaign-move uses CampaignMove with commandId, expectedHead, mode and index. See [package semantics](START-CAMPAIGN.md).
+
+## Story diagnostics
+
+Owner-only GET /api/v2/stories/:id/diagnostics?page=0 returns Diagnostics from packages/contracts/src/diagnostics.ts. See [scope, pagination and download policy](STORY-DIAGNOSTICS.md). Only the report object is downloadable. Model labels are separate.

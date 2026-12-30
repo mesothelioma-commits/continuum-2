@@ -23,8 +23,10 @@ function theirs(s: PromptSection, l: Line, you: string | null): boolean {
 const DOES: Readonly<Record<string, string>> = { narrate: 'write', extract: 'read', review: 'check', edit: 'edit', intent: 'understand', character: 'think' };
 
 export function given(cat: Catalog, scene: Scene, trace: Trace | null, model: (Room & Readonly<{ model: string }>) | null): GivenLines {
-    const you = scene.frame.player, store = storeOf(cat, scene);
-    const sent = !!trace?.steps.some(s => s.role === 'narrate' && s.receipt);
+    const you = scene.frame.player, store = storeOf(cat, scene), receipt = trace?.steps.filter(s => s.role === 'narrate').at(-1)?.receipt;
+    const sent = !!receipt && (receipt.attempts ?? 0) > 0;
+    const delivery = !trace?.manifest ? 'composed' : sent ? receipt?.finish === 'stop' ? 'acknowledged' : 'attempted'
+        : trace.manifest.fits === false || receipt?.attempts === 0 ? 'rejected' : 'unknown';
     const names = Object.entries(scene.frame.names).map(([id, name]) => ({ id, name }));
     const made = trace?.manifest ? null : composeNarration(scene, store, readMessage(scene.player, thingsOf(scene), names), model ?? { contextTokens: 200_000, maxOutput: 8000 });
     const manifest = trace?.manifest ?? made!.manifest, by = new Map(manifest.entries.map(e => [e.id, e])), shown = new Set<string>();
@@ -36,8 +38,8 @@ export function given(cat: Catalog, scene: Scene, trace: Trace | null, model: (R
     const story = (e: ContextEntry) => e.section !== 'talk' && !e.id.startsWith('intent/') && !e.id.startsWith('put-right/'), talk = manifest.entries.filter(e => e.id.startsWith('line/'));
     const wrote = trace?.steps.filter(s => s.role === 'narrate').at(-1)?.receipt?.model;
     return {
-        at: scene.frame.now, sent, model: sent ? wrote ?? null : model?.model ?? null, fits: made ? made.ok : sent,
-        room: trace?.manifest || model ? { holds: manifest.contextTokens, used: manifest.used, reply: manifest.reply } : null,
+        at: scene.frame.now, sent, delivery, model: sent ? wrote ?? null : model?.model ?? null, fits: made ? made.ok : manifest.fits ?? (manifest.used + manifest.reply <= manifest.contextTokens),
+        room: sent || model ? { holds: manifest.contextTokens, used: manifest.used, reply: manifest.reply } : null,
         rules: narratorRules(scene.settings, you ? scene.frame.names[you] ?? null : null, scene.frame.now).split('\n'),
         groups: [...groups, { title: 'What your character knows', lines: minds }, { title: 'Earlier in the story', lines: before }].filter(g => g.lines.length),
         unseen: manifest.entries.filter(e => story(e) && e.status !== 'omitted' && !shown.has(e.id)).length, left: manifest.entries.filter(e => story(e) && e.status === 'omitted').length,

@@ -5,6 +5,7 @@
 // never the newest message, is cut to make room. Every line given, left out or kept back is accounted for.
 import type { ChatMessage, ContextEntry, Manifest, PromptSection, Scene } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
+import { timeClaim } from './timing.ts';
 import { recall } from '../memory/recall.ts';
 import type { RecordStore } from '../memory/records.ts';
 import { mayShow, type Viewer } from '../memory/view.ts';
@@ -53,6 +54,10 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     // 1. What the state says, each line where the people who may know it are.
     for (const s of scene.sections) for (const [i, l] of s.lines.entries()) {
         const id = `${s.id}/${l.id}`, g = groupFor(listenersOf(l), s.id, here);
+        if (s.id === 'slips' && timeClaim(l.text)) {
+            entries.push({id, section:s.id, tokens:0, status:'withheld', why:'use the current clock and schedule'});
+            continue;
+        }
         if (g === null) { entries.push({ id, section: s.id, tokens: 0, status: 'withheld', why: 'nobody here knows it' }); continue; }
         const priv = g.startsWith(PRIVATE);
         // A secret left out of this prompt is still one: a draft that tells it again is caught again.
@@ -61,6 +66,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         add(g, priv ? onlyTitle(g) : s.title, id, l.text, s.tier + i / 1000, i < s.keep);
     }
     // 2. What the message is read as, and what the people here might do.
+    if (scene.deferTracking) add('pending','Earlier state changes are pending','pending/tracking','Do not assert current clock readings or rely on unconfirmed state changes.',0,true);
     if(scene.campaignGuidance) add('campaign','Narrator guidance. Keep private.','campaign/guidance',scene.campaignGuidance,0.1,true);
     if (guidance.text) add('packs', 'Story pack guidance', 'packs/guidance', guidance.text, 0.1, true);
     readingLines(reading).forEach((t, i) => add('intent', 'The newest message, read closely', `intent/${i}`, t, 0.1, true));
@@ -80,8 +86,13 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
             const priv = g.startsWith(PRIVATE), text = r.kind === 'belief' ? `${name(r.knower ?? '')} ${r.status === 'inferred' ? 'suspects' : 'believes'}: ${r.text}${r.wrong ? ' (it is not so)' : ''}` : r.text;
             if (priv && !(frame.player && g.slice(5).split(',').includes(frame.player))) secrets.push({ id, text: r.text });
             if (opts.without?.has(id)) { entries.push({ id, section: 'memory', tokens: 0, status: 'withheld', why: 'it was told where it may not be' }); continue; }
+            const sites=scene.piercingSight?.get(id);
+            if (sites===null) {
+                entries.push({id,section:'memory',tokens:0,status:'withheld',why:'the detail is not established in view'});
+                continue;
+            }
             why.set(id, x.why);
-            add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, text, x.near ? rank : 2.5, r.mandatory);
+            add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, sites ? '[Body site: '+sites+'] '+text : text, x.near ? rank : 2.5, r.mandatory);
         }
     };
     if (frame.player) remember({ kind: 'actor', id: frame.player }, 1.2);
@@ -95,8 +106,6 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
 
     // 5. What must be there.
     const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now);
-    if (scene.deferTracking) add('pending', 'Pending continuity', 'pending/clock',
-        'Earlier changes are still being tracked. The clock is provisional. Avoid exact times and device readings until tracking catches up.', 0, true);
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();
@@ -108,7 +117,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     };
     for (const it of items) if (it.must) take(it, true);
     const manifest = (): Manifest => ({
-        contextTokens: room.contextTokens, reply, used,
+        contextTokens: room.contextTokens, reply, used, fits: used <= prompt,
         entries: [...items.map((it): ContextEntry => ({ id: it.id, section: it.group, tokens: it.tokens, status: taken.has(it) ? 'included' : 'omitted', why: taken.has(it) ? (it.must ? 'always given' : why.get(it.id) ?? 'it fits') : 'no room left' })), ...entries],
     });
     if (used > prompt) return { ok: false, need: Math.ceil((used + 1) / MARGIN) + reply, have: room.contextTokens, manifest: manifest() };
@@ -156,6 +165,6 @@ export function actorView(scene: Scene, store: RecordStore, who: string, tokens 
     for (const s of [...scene.sections].sort((a, b) => a.tier - b.tier)) if (SHOWN.has(s.id)) for (const l of s.lines) if (may(l) && about(s, l)) add(l.text);
     // Limits everyone must respect are told to the narrator; their owner knows their own.
     for (const l of scene.sections.find(s => s.id === 'limits')?.lines ?? []) if (l.for === 'narrator' && l.text.startsWith(scene.frame.names[who] ?? '\0')) add(l.text);
-    for (const x of recall(store, { kind: 'actor', id: who }, `${scene.lines.at(-1)?.text ?? ''} ${scene.player}`, { now: scene.frame.now, present: scene.frame.present }).slice(0, 24)) add(x.record.kind === 'belief' ? `Believes: ${x.record.text}` : x.record.text);
+    for (const x of recall(store, { kind: 'actor', id: who }, `${scene.lines.at(-1)?.text ?? ''} ${scene.player}`, { now: scene.frame.now, present: scene.frame.present }).slice(0, 24)) add(scene.piercingSight?.get(x.record.id)===null ? 'Known privately or out of view. Do not imply visibility: '+x.record.text : x.record.kind === 'belief' ? `Believes: ${x.record.text}` : x.record.text);
     return lines.join('\n');
 }

@@ -34,6 +34,7 @@ export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true
 export type StoryNote = Readonly<{ kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
 
 export type Scene = Readonly<{
+    piercingSight?:ReadonlyMap<string,string|null>;
     campaignGuidance?:string;
     /** Earlier unread changes must be planned first. This reply starts at attempt one in the queue. */
     deferTracking?: boolean;
@@ -54,9 +55,10 @@ export type Scene = Readonly<{
 }>;
 
 /** An operation read from text, with the words that show it. */
-export type Candidate = Readonly<{ op: Operation; quote: string; beat: number }>;
+export type Candidate = Readonly<{ op: Operation; quote: string; beat: number; activity?: readonly {end:number; minutes:number}[] }>;
 /** Something a person should decide. `ops` are what would happen if they agree. */
 export type Finding = Readonly<{
+    validationCode?: string;
     kind: 'held' | 'conflict' | 'untracked' | 'suggestion';
     why: string;
     quote: string;
@@ -66,10 +68,9 @@ export type Finding = Readonly<{
 }>;
 /** One line of a prompt's account of itself: what was given, left out or kept back, and why. Kept-back text is never copied here. */
 export type ContextEntry = Readonly<{ id: string; section: string; tokens: number; status: 'included' | 'omitted' | 'withheld'; why: string }>;
-export type Manifest = Readonly<{ contextTokens: number; reply: number; used: number; entries: readonly ContextEntry[] }>;
-export type Step = Readonly<{ role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'> | null }>;
-export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string;
-    verdict?: 'contradicted'; at?: string; audience?: 'all' | 'narrator' | readonly string[]; sourceRevision?: string }>;
+export type Manifest = Readonly<{ fits?: boolean; contextTokens: number; reply: number; used: number; entries: readonly ContextEntry[] }>;
+export type Step = Readonly<{ clock?: { planned:number; held:number; heldMinutes:number }; omittedOperations?: number; role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'attempts'|'firstTextMs'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
+export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string; clock?: { verdict: "contradicted"; at: string; audience: string; revision: string; beat: number } }>;
 export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
 
 /** A GivenView without where it stands: what the storyteller's side lays out. */
@@ -78,7 +79,7 @@ export type GivenLines = Omit<GivenView, 'head' | 'line'>;
 export type StopReason = 'interrupted' | 'failed' | 'incomplete' | 'limit' | 'too-long' | 'clarify' | 'withheld';
 export type Draft =
     /** `tracked` false: it was not read for changes; `retry`: reading it again by itself is safe (nothing was billed for nothing). */
-    | Readonly<{ kind: 'reply'; text: string; /** As the model wrote it, before any correction. */ draft: string; candidates: readonly Candidate[]; tracked: boolean; retry: boolean; findings: readonly Finding[]; trace: Trace }>
+    | Readonly<{ kind: 'reply'; text: string; /** As the model wrote it, before any correction. */ draft: string; candidates: readonly Candidate[]; independentTime?: Candidate; tracked: boolean; retry: boolean; findings: readonly Finding[]; trace: Trace }>
     /** Nothing is committed. `text` is what was written so far; `message` says what to do. */
     | Readonly<{ kind: 'stopped'; reason: StopReason; text: string; message: string; finish: Finish | null; trace: Trace }>;
 

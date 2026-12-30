@@ -23,7 +23,7 @@ export function readTurns(events: readonly HistoryEvent[], state: Pick<State, 'l
         if (b.type !== 'turn.committed' || undone.has(e.seq) || !(b.events || b.tracked === false)) continue;
         const player = active.get(b.player.occurrence), reply = active.get(b.reply.occurrence);
         if (!player || !reply) continue;
-        const own = b.events ? readKey(b.player.revision, b.reply.revision) : null, fix = corrected.get(e.seq);
+        const own = b.events && b.tracked !== false ? readKey(b.player.revision, b.reply.revision) : null, fix = corrected.get(e.seq);
         // A correction by hand is a person's word on the text as it was then: it counts as read from it.
         out.push({ seq: e.seq, body: b, player, reply, now: readKey(player, reply), from: fix ? fix.revision ?? own ?? readKey(b.player.revision, b.reply.revision) : own });
     }

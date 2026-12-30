@@ -52,3 +52,55 @@ If an earlier active reply still needs tracking, save the new reply and its firs
 Before accepting a late result or recording a failure, compare the active player and reply revisions and the prior tracking revision. A superseded result cannot produce a retry, Review entry or correction. A matching result can survive unrelated changes in line position. Deleting a line hides it. Undo remains the way to take back its effects.
 
 A partially refused re-read preserves the original changes. New valid operations wait together in Review, excluding operations already applied by that turn. An unchanged retry cannot create another identical finding. A complete empty operations array explicitly clears previous tracking. A truncated or malformed answer cannot. Deferred reads respect conflicting claims.
+
+## Tracking evidence, December 2026
+
+The tracker checks the citation in context before accepting money, handoffs or elapsed time. Uncertain evidence goes to Review. Payments and time proposals use validated payloads and overlapping source spans to distinguish a duplicate from another action. Repeated text with ambiguous offsets is held.
+
+Inline and queued reads preview relative and absolute clock changes with model permissions. The reply limit applies to the sum. A current display correction requires unambiguous positions and records the source revision, audience, beat and contradicted time. An unchanged wait lost after a display-only edit remains with a review notice. Conflicting re-reads require a decision. Delayed tracking flags stale display text without editing committed prose.
+
+## Scheduled countdowns
+
+A minutes-remaining claim can be corrected against a uniquely matched upcoming plan in the audience's schedule lines. The matcher considers regular English singular and plural forms together. If the two forms identify different plans, neither deadline is assumed. Explicit references and short spoken readings after a clock check use story-local time at the cited span, including only validated earlier clock beats. Held advances contribute zero. The correction stores the schedule citation, time, audience, branch revision and reversible span. Ambiguous matches and rescheduled plans are left alone. A delayed read raises a conflict instead of rewriting a saved line.
+
+A single clear completed activity with an explicit minute duration may supply a missing advance on a successful read, including one that extracted other changes. The citation must be unique and orderable among those changes. A clock or schedule proposal, even one held for review, prevents this fallback. It uses the same model permissions, pause and per-reply limit as other changes. This does not assign arbitrary minutes for gestures, conversation or real time between requests. Model-proposed time slips are filtered, including old time slips during narration composition. Existing history and review decisions remain intact.
+
+Narration guidance asks for explicit elapsed transitions and consistent language. With review enabled, an isolated short run of Han characters joined to a Latin word outside direct speech can raise a suggestion. Recent player input and style guidance containing Han suppress this heuristic. A generated insertion alone does not turn off the check. It never rewrites the text or requests another generation.
+
+### Conversation pacing
+
+When tracking is enabled and the story uses Clock 2.0.0, each 150 spoken words advances the clock one minute at the end of the exchange, before due work. Count the player's message and final reply once. Count only paired double quotes, including curly quotes and guillemets on one line. A contraction or hyphenated word counts once. Quoted writing can resemble speech. Unquoted dialogue is not counted.
+
+The optional speechCarry value (0 to 149) on turn.committed and event.corrected holds leftover words for that branch. Old turns need no migration or backfill. An explicit clock set resets the fraction. Pauses and unresolved clock proposals suppress dialogue timing. Timed activities already cover the exchange. For a single, separately cited "N minutes later" transition, count player speech and completed dialogue before the transition only, provided the combined advance fits the limit. The normal model planner and advance limit apply. Undo follows the effective history. A delayed read uses the same staging path. Editing an earlier turn does not reschedule later committed events.
+
+Tracking sends large item lists grouped by holder when that reduces size. Each row retains the item ID, name, quantity and remaining attributes. The current clock follows the state instead of changing the prompt prefix. Identical replacement text does not require another pass. A changed reply still goes through extraction and review again.
+
+### Overlapping checks on a corrected draft
+
+When the first review or style edit changes wording and the draft contains no clock reading or minute reference, the first extraction cannot affect that edit. Start the required checks on the revised text as soon as review and style finish. Consume both passes in draft order and compare their evidence before committing. Time-sensitive corrections and later passes still wait for their preceding extraction. The same review, retry, cancellation and spending controls apply. Calls may overlap, so summing their durations overstates elapsed time.
+
+When all proposed operations are unusable, retain only fixed diagnostic categories for unsupported operations and missing source quotes. The failed read remains eligible for normal tracking recovery. No raw proposal or unmatched quote is needed in the failure trace.
+
+### Independent elapsed time
+
+A held advance citing an earlier display does not block a separate, uniquely cited completed duration later in the reply. Only one validated clock advance can qualify, and its minutes must match the explicit duration. Competing durations, ambiguous citations, rejected operations, pauses and limits retain their safeguards. The display stays in Review unless a single held advance matches both the minute earned through completed dialogue before that display and the displayed time. A display cannot supply elapsed time. Automatic display and countdown edits wait when the baseline is disputed. The same checks apply during delayed tracking. Display checks and countdowns include only completed quotations before the check.
+
+### Tracking interruptions
+
+On a failed or deferred extraction, the saved turn may contain engine timing and a fractional word count even with tracked set to false. Use only final text, never failed model proposals. One unambiguous completed duration can pass the normal evidence, planning and limit checks. Other changes and due work wait for successful tracking. Timing alone does not mark the turn read. A retry stages from before the exchange and replaces its effects in place. If a retry disputes the provisional clock, preserve it and ask for review. Dismissing the unread review keeps recorded time. No background job retimes old saves.
+
+### Hybrid activity timing
+
+With tracking enabled and Clock 2.0.0 running, the existing extraction request can estimate completed tasks. The estimate is advisory. The engine matches it to a unique verbatim passage in the player's message or final narration and checks an activity-specific range. Explicit clock operations, disputed timing, and scheduled catch-up take precedence. A clock display alone supplies no duration. Pauses and the story advance limit still apply.
+
+Common English actions have whole-minute defaults even when the tracker fails. Examples include making coffee or tea (4), getting dressed (3), taking a shower (10), cleaning a room (12) and cooking a meal (15). A cited estimate can shorten or lengthen these within bounds. Less predictable work such as assembling furniture needs a supported estimate. A brief gesture, spoken plan or unrecognized action has no default. The rules are conservative English heuristics and can miss unusual phrasing. They do not infer travel from a destination.
+
+Distinct sequential tasks add. Overlap cues such as "while" and "meanwhile" share the longer interval. Count each activity category once per exchange to avoid charging for an echo of the player's action. The exchange's dialogue shares the task interval at 150 words per minute. Only excess words contribute to the prior dialogue remainder. Clock checks and countdowns use work completed before that point in the text. A single ordinary clock command represents the estimated work, with the same validation, replay and undo as other advances. A delayed successful read can replace a default with a better estimate at the original turn. No historical backfill.
+
+A single completed interval described as spending, burning, killing, passing or wasting a stated number of minutes can establish elapsed time. The subject and duration must be explicit. Uncertain statements, quoted speech, multiple minute amounts in the same cited sentence and mismatched proposals remain subject to validation.
+
+A single standalone current phone, watch, display or clock reading after recognized activities can refine their total within the combined activity bounds and story limit. Concurrent bounds overlap just like the estimates. The reading cannot create a new interval or imply a change of day. A held advance must agree with the same reading and interval. Multiple clock proposals, an implausible jump, a stated duration for the activity or an unresolved conflict still prevent automatic reconciliation. Entering a shower needs a follow-up completion cue such as getting out or drying off.
+
+## Review after wording changes
+
+When both extractions contain exactly one posture.set or exactly one item.move with the same payload and nested, uniquely located quotations in the same source, the final extraction proceeds through normal validation. A different payload or ambiguous evidence retains the prior guard. See NARRATIVE-INTELLIGENCE.md for owner review levels and the distinction between historical flags and pending decisions.

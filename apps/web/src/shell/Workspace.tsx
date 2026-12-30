@@ -1,6 +1,7 @@
 import { InstanceTools } from '../Campaigns.tsx';
 // The story workspace (UX03, UX09.10): rail, status, story and composer, and one panel for everything else. Beside the
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
+import { DeviceLog, useDeviceLog } from './device-log.ts';
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { capabilities, listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
@@ -23,7 +24,7 @@ import { Reviews } from '../story/Reviews.tsx';
 import { Icon } from './icons.tsx';
 import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
 import { Voices as VoicesView } from './Voices.tsx';
-import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
+import { DEFAULTS, PLAYER_GAPS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
 import { Strip } from './Strip.tsx';
 import { Shared } from '../story/Shared.tsx';
 import { SafeBar } from './Fallback.tsx';
@@ -83,10 +84,18 @@ function Reading({ prefs, change, saving }: { saving: ReturnType<typeof usePrefs
                 {saving.sync === 'waiting' && <button type="button" onClick={() => void saving.retry()}>Retry saving</button>}
             </div>
             <p className="muted small">These follow you to your other devices. What is marked “this device” stays here.</p>
-            <label className="field">Colours<select value={prefs.theme} onChange={e => change({ theme: e.target.value as Prefs['theme'] })}>{(['system', ...THEMES] as const).map(t => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}</select></label>
+            <label className="field">Colours, this device<select value={prefs.theme} onChange={e => change({ theme: e.target.value as Prefs['theme'] })}>{(['system', ...THEMES] as const).map(t => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}</select></label>
             <label className="field">Text size, this device<select value={prefs.size} onChange={e => change({ size: Number(e.target.value) })}>{SIZES.map(z => <option key={z} value={z}>{z ? `${z} px` : 'Fits the screen'}</option>)}</select></label>
             <label className="field">Line spacing<select value={prefs.leading} onChange={e => change({ leading: Number(e.target.value) })}>{[1.35, 1.55, 1.75, 2].map((z, i) => <option key={z} value={z}>{['Tight', 'Standard', 'Open', 'Wide'][i]}</option>)}</select></label>
             <p className="sample prose">The lamp hums. <span className="quote">“Stay a while,”</span> says Robin. <span className="action"><span className="mark">*</span>Robin moves the chair closer.<span className="mark">*</span></span></p>
+            <h3>Player message spacing, this device</h3>
+            {(['playerAbove', 'playerBelow'] as const).map(key => (
+                <label key={key} className="field">{key === 'playerAbove' ? 'Space above' : 'Space below'}
+                    <select value={prefs[key]} onChange={e => change({ [key]: Number(e.target.value) })}>
+                        {PLAYER_GAPS.map(px => <option key={px} value={px}>{px} px{px === DEFAULTS[key] ? ' (default)' : ''}</option>)}
+                    </select>
+                </label>
+            ))}
             <Voices prefs={prefs} change={change} />
             <label className="check"><input type="checkbox" checked={prefs.hideNav} onChange={e => change({ hideNav: e.target.checked })} /> Hide the bottom bar while writing, this device</label>
             <label className="check"><input type="checkbox" checked={prefs.left} onChange={e => change({ left: e.target.checked })} /> Send button on the left, this device</label>
@@ -163,6 +172,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
     const [looks, setLooks] = useState(0), alerts = useAlerts(s, prefs.news.all && prefs.news.world, looks), looked = useCallback(() => setLooks(n => n + 1), []);
     const [jumps, setJumps] = useState(0), jump = (id: PanelId, to: string | null = null) => { open(id, to); setJumps(n => n + 1); };
     const [finding, setFinding] = useState(false), owner = s.story?.role === 'owner', places = PLACES.filter(p => !p.owner || owner);
+    const log = useDeviceLog(owner ? s.story?.id : undefined, panel, s.status);
     const practice = usePractice(s, account, panel);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || s.tools === 'stale' || !!s.pending || !!s.sent;
@@ -278,7 +288,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                     {panel && (
                         <div className="panel" ref={aside} role={over ? 'dialog' : 'complementary'} aria-labelledby="panel-name">
                             <div className="panel-head"><h2 id="panel-name" tabIndex={-1}>{nameOf(panel)}</h2><button type="button" className="icon" aria-label={`Close ${nameOf(panel)}`} onClick={() => close()}><Icon name="close" /></button></div>
-                            <div className="panel-body">
+                            <DeviceLog.Provider value={log}><div className="panel-body">
                                 {restricted && <p role="alert">Only the owner can open this tool. Close this panel to return to the story.</p>}
                                 {practice && over && <StepHere p={practice} />}
                                 {panel === 'scene' && s.scene && thing && page('the scene')}
@@ -313,7 +323,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                     <button type="button" className="go" onClick={onSignOut}><Icon name="lock" /><span>Sign out {name}</span></button>
                                     <p className="muted small">Still being built: {TO_COME.join(', ')}.</p>
                                 </>}
-                            </div>
+                            </div></DeviceLog.Provider>
                         </div>
                     )}
                 </div>
