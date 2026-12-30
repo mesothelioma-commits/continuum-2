@@ -103,7 +103,7 @@ Keep the positions of Reading controls stable during normal preference saves. Ap
 
 ## Transcript boundaries
 
-Player lines use a right-hand accent with the same left text alignment as narration. Both edges have 48 CSS pixels of outside space, a thin horizontal divider and 16 pixels of inside padding. Sent, streaming and saved player messages share these boundaries.
+Player lines use a right-hand accent with the same left text alignment as narration. Reading lets each player set the outside space above and below their messages independently on this device, from 16 to 96 CSS pixels in steps of 8. Changes appear immediately in the story. Back to the standard look restores 48 pixels on each side. Both edges retain a thin horizontal divider and 16 pixels of inside padding. Sent, streaming and saved player messages share these boundaries.
 
 ## Story diagnostics
 

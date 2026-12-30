@@ -19,8 +19,9 @@ export const HOME = ['resume', 'stories', 'new', 'restore', 'trash', 'backups'] 
 export type HomePart = (typeof HOME)[number];
 export type HomePrefs = Readonly<{ order: readonly HomePart[]; hidden: readonly HomePart[]; /** Opening the app opens the story played last. */ last: boolean }>;
 export const HOME_STD: HomePrefs = { order: HOME, hidden: [], last: false };
-export type Prefs = Readonly<{ home: HomePrefs; /** What Enter does where one writes; `auto`: it sends, but not on a touch screen. */ enter: 'auto' | 'send' | 'line'; keys: Keys; voices: Voices; /** The asterisks round an action are shown. */ marks: boolean; theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone and world: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean; /** News that touches their plans. */ world: boolean }> }>;
-export const DEFAULTS: Prefs = { home: HOME_STD, enter: 'auto', keys: KEYS_STD, voices: VOICES_STD, marks: false, theme: 'system', size: 0, leading: 1.55, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
+export type Prefs = Readonly<{ home: HomePrefs; /** What Enter does where one writes; `auto`: it sends, but not on a touch screen. */ enter: 'auto' | 'send' | 'line'; keys: Keys; voices: Voices; /** The asterisks round an action are shown. */ marks: boolean; theme: 'system' | (typeof THEMES)[number]; size: number; leading: number; playerAbove: number; playerBelow: number; hideNav: boolean; left: boolean; mini: boolean; strip: readonly StripPart[]; /** The two between Story and More at the bottom. */ pins: readonly PanelId[]; /** What may mark the app from the character's phone and world: `all` off quiets everything, whatever the others say. */ news: Readonly<{ all: boolean; messages: boolean; calls: boolean; pages: boolean; /** News that touches their plans. */ world: boolean }> }>;
+export const DEFAULTS: Prefs = { home: HOME_STD, enter: 'auto', keys: KEYS_STD, voices: VOICES_STD, marks: false, theme: 'system', size: 0, leading: 1.55, playerAbove: 48, playerBelow: 48, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
+export const PLAYER_GAPS = [16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96];
 export const SIZES = [0, 16, 18, 20, 22, 26, 32];
 /** These follow the account; the rest (text size, what Enter does, where Send is, the bars) is this device's. */
 const FOLLOWS = ['theme', 'leading', 'strip', 'pins', 'news', 'keys', 'voices', 'marks', 'home'] as const satisfies ReadonlyArray<keyof Prefs>;
@@ -48,6 +49,8 @@ export function checked(raw: Partial<Record<keyof Prefs, unknown>>): Prefs {
         theme: (THEMES as readonly unknown[]).includes(raw.theme) ? raw.theme as Prefs['theme'] : 'system',
         size: SIZES.includes(raw.size as number) ? raw.size as number : 0,
         leading: typeof raw.leading === 'number' && raw.leading >= 1.3 && raw.leading <= 2 ? raw.leading : DEFAULTS.leading,
+        playerAbove: PLAYER_GAPS.includes(raw.playerAbove as number) ? raw.playerAbove as number : DEFAULTS.playerAbove,
+        playerBelow: PLAYER_GAPS.includes(raw.playerBelow as number) ? raw.playerBelow as number : DEFAULTS.playerBelow,
         hideNav: flag('hideNav'), left: flag('left'), mini: flag('mini'),
         strip: Array.isArray(raw.strip) && raw.strip.length === STRIP.length && STRIP.every(x => (raw.strip as unknown[]).includes(x)) ? raw.strip as StripPart[] : DEFAULTS.strip,
         pins: Array.isArray(raw.pins) && raw.pins.length === 2 && raw.pins[0] !== raw.pins[1] && raw.pins.every(x => PLACES.some(p => p.id === x)) ? raw.pins as PanelId[] : DEFAULTS.pins,
@@ -70,6 +73,8 @@ export function applyPrefs(p: Prefs): void {
     };
     property('--prose-size', p.size ? `${p.size / 16}rem` : null);
     property('--prose-leading', String(p.leading));
+    property('--player-above', p.playerAbove === DEFAULTS.playerAbove ? null : `${p.playerAbove}px`);
+    property('--player-below', p.playerBelow === DEFAULTS.playerBelow ? null : `${p.playerBelow}px`);
     root.toggleAttribute('data-marks', p.marks);
     for (const [k, v] of varsOf(p.voices)) property(k, v);
 }

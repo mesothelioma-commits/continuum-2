@@ -24,7 +24,7 @@ import { Reviews } from '../story/Reviews.tsx';
 import { Icon } from './icons.tsx';
 import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
 import { Voices as VoicesView } from './Voices.tsx';
-import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
+import { DEFAULTS, PLAYER_GAPS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
 import { Strip } from './Strip.tsx';
 import { Shared } from '../story/Shared.tsx';
 import { SafeBar } from './Fallback.tsx';
@@ -88,6 +88,14 @@ function Reading({ prefs, change, saving }: { saving: ReturnType<typeof usePrefs
             <label className="field">Text size, this device<select value={prefs.size} onChange={e => change({ size: Number(e.target.value) })}>{SIZES.map(z => <option key={z} value={z}>{z ? `${z} px` : 'Fits the screen'}</option>)}</select></label>
             <label className="field">Line spacing<select value={prefs.leading} onChange={e => change({ leading: Number(e.target.value) })}>{[1.35, 1.55, 1.75, 2].map((z, i) => <option key={z} value={z}>{['Tight', 'Standard', 'Open', 'Wide'][i]}</option>)}</select></label>
             <p className="sample prose">The lamp hums. <span className="quote">“Stay a while,”</span> says Robin. <span className="action"><span className="mark">*</span>Robin moves the chair closer.<span className="mark">*</span></span></p>
+            <h3>Player message spacing, this device</h3>
+            {(['playerAbove', 'playerBelow'] as const).map(key => (
+                <label key={key} className="field">{key === 'playerAbove' ? 'Space above' : 'Space below'}
+                    <select value={prefs[key]} onChange={e => change({ [key]: Number(e.target.value) })}>
+                        {PLAYER_GAPS.map(px => <option key={px} value={px}>{px} px{px === DEFAULTS[key] ? ' (default)' : ''}</option>)}
+                    </select>
+                </label>
+            ))}
             <Voices prefs={prefs} change={change} />
             <label className="check"><input type="checkbox" checked={prefs.hideNav} onChange={e => change({ hideNav: e.target.checked })} /> Hide the bottom bar while writing, this device</label>
             <label className="check"><input type="checkbox" checked={prefs.left} onChange={e => change({ left: e.target.checked })} /> Send button on the left, this device</label>

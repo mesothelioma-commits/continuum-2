@@ -118,3 +118,25 @@ test('11-T15 layout: save progress, a failed patch and explicit retry on one acc
     expect(attempts).toBe(2);
     expect((await chosen(page)).leading).toBe(1.75);
 });
+
+test('Reading adjusts both player margins independently and remembers them on reload', async ({ page }) => {
+    await kitchen(page, 'Spacing', [], 'ReaderGap');
+    await say(page, 'Look around.');
+    await say(page, 'Step forward.');
+    const player = page.locator('.line.player').last();
+    const gaps = () => player.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return [Math.round(rect.top - el.previousElementSibling!.getBoundingClientRect().bottom),
+            Math.round(el.nextElementSibling!.getBoundingClientRect().top - rect.bottom)];
+    });
+    await open(page);
+    await panel(page).getByLabel('Space above').selectOption('96');
+    await expect.poll(gaps).toEqual([96, 48]);
+    await panel(page).getByLabel('Space below').selectOption('16');
+    await expect.poll(gaps).toEqual([96, 16]);
+    await page.reload();
+    await open(page);
+    await expect.poll(gaps).toEqual([96, 16]);
+    await panel(page).getByRole('button', { name: 'Back to the standard look' }).click();
+    await expect.poll(gaps).toEqual([48, 48]);
+});

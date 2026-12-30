@@ -126,7 +126,7 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
 .measure h1 { font: 400 2rem/1.25 var(--reading); margin-bottom: var(--space-4); overflow-wrap: anywhere; }
 .line { font: var(--narration-style, normal) var(--narration-weight, 400) var(--narration-size, var(--size))/var(--prose-leading, 1.55) var(--narration-font, var(--reading)); color: var(--narration-color, var(--narration)); margin-bottom: var(--space-4); overflow-wrap: anywhere; }
 .line.player {
-    margin-block: var(--space-8);
+    margin-block: var(--player-above, var(--space-8)) var(--player-below, var(--space-8));
     border-block: 1px solid var(--line);
     border-right: 3px solid var(--accent);
     padding-block: var(--space-4);
