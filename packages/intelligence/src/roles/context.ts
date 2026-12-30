@@ -9,6 +9,7 @@ import { recall } from '../memory/recall.ts';
 import type { RecordStore } from '../memory/records.ts';
 import { mayShow, type Viewer } from '../memory/view.ts';
 import { narratorRules, type CharacterNote } from './core.ts';
+import { narrationPacks } from './packs.ts';
 import { readingLines, type Reading } from './intent.ts';
 
 export type Room = Readonly<{ contextTokens: number; maxOutput: number }>;
@@ -20,7 +21,7 @@ export function budgetOf(room: Room, words: readonly [number, number]): { reply:
 }
 
 export type Composed =
-    | Readonly<{ ok: true; messages: readonly ChatMessage[]; manifest: Manifest; secrets: ReadonlyArray<{ id: string; text: string }> }>
+    | Readonly<{ ok: true; avoid:string[]; maxOutput:number; messages: readonly ChatMessage[]; manifest: Manifest; secrets: ReadonlyArray<{ id: string; text: string }> }>
     | Readonly<{ ok: false; need: number; have: number; manifest: Manifest }>;
 
 type Item = { id: string; group: string; text: string; rank: number; must: boolean; tokens: number };
@@ -37,7 +38,10 @@ function groupFor(aud: 'all' | 'narrator' | readonly string[], section: string, 
 export function composeNarration(scene: Scene, store: RecordStore, reading: Reading, room: Room, opts: { characters?: readonly CharacterNote[]; without?: ReadonlySet<string>; notes?: readonly string[] } = {}): Composed {
     const { frame } = scene, name = (id: string) => frame.names[id] ?? id;
     const here = new Set([...frame.present, ...(frame.player ? [frame.player] : [])]);
-    const { reply, prompt } = budgetOf(room, scene.settings.words);
+    const guidance = narrationPacks(scene);
+    const [lo, hi] = scene.settings.words;
+    const words = [Math.max(lo,guidance.words), Math.max(hi,guidance.words)] as const;
+    const { reply, prompt } = budgetOf(room, words);
     const entries: ContextEntry[] = [], items: Item[] = [], titles = new Map<string, string>(), order: string[] = [];
     const secrets: Array<{ id: string; text: string }> = [], why = new Map<string, string>();
     const add = (group: string, title: string, id: string, text: string, rank: number, must: boolean) => {
@@ -57,6 +61,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         add(g, priv ? onlyTitle(g) : s.title, id, l.text, s.tier + i / 1000, i < s.keep);
     }
     // 2. What the message is read as, and what the people here might do.
+    if (guidance.text) add('packs', 'Story pack guidance', 'packs/guidance', guidance.text, 0.1, true);
     readingLines(reading).forEach((t, i) => add('intent', 'The newest message, read closely', `intent/${i}`, t, 0.1, true));
     for (const c of opts.characters ?? []) { const g = `${PRIVATE}:${c.who}`; add(g, onlyTitle(g), `character/${c.who}`, c.text, 0.5, false); }
     for (const [i, t] of (opts.notes ?? []).entries()) add('put-right', 'For this reply', `put-right/${i}`, t, 0, true);
@@ -88,7 +93,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
-    const rules = narratorRules(scene.settings, frame.player ? name(frame.player) : null);
+    const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null);
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();
@@ -127,7 +132,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     const body = groups.map(g => { const ls = items.filter(it => it.group === g && taken.has(it)); return ls.length ? `## ${titles.get(g)}\n${ls.map(l => `- ${l.text}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n');
     const messages: ChatMessage[] = [{ role: 'system', content: `${rules}\n\n# The state now\n\n${body}` }, ...kept.map((i): ChatMessage => ({ role: lines[i]!.role === 'player' ? 'user' : 'assistant', content: lines[i]!.text })), { role: 'user', content: scene.player }];
     if (!newestStands(messages, scene.player)) throw new Error('the newest message is not the last one sent');
-    return { ok: true, messages, manifest: manifest(), secrets };
+    return { ok: true, avoid:guidance.avoid, maxOutput:reply, messages, manifest: manifest(), secrets };
 }
 
 /** The last check before anything is sent: the newest message, whole, as the player's own last message. */

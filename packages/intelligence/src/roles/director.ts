@@ -8,9 +8,10 @@ import type { Background, Director, Draft, Edit, Finding, Manifest, Proposal, Sc
 import { isComplete } from '@cn2/application';
 import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
-import { actorView, budgetOf, composeNarration } from './context.ts';
+import { actorView, composeNarration } from './context.ts';
 import { CHARACTER, EDIT, EXTRACT, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
 import { evidenceOf, secretsTold, timeEdits } from './evidence.ts';
+import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
 import { ticsIn } from './prose.ts';
@@ -41,7 +42,7 @@ export function stateText(cat: Catalog, scene: Scene): string {
     return `${views.map(([m, v]) => `${m}: ${v}`).join('\n')}\n${lines.map(l => `- ${l}`).join('\n')}`;
 }
 const extractInput = (d: DirectorDeps, scene: Scene, reply: string) => ({
-    reply, player: scene.player, state: stateText(d.catalog, scene), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
+    reply, player: scene.player, state: stateText(d.catalog, scene) + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
     things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens,
 });
 
@@ -75,12 +76,14 @@ export function director(d: DirectorDeps): Director {
         // 3. The draft. A secret told in the narration is written once more without it.
         if (!d.models.ready('narrate')) return stop('failed', 'No model is set up to write the story. The owner adds one under AI connections.');
         const room = d.models.room('narrate') ?? SMALL;
+        let packAvoid:string[] = [];
         let text = '', without = new Set<string>();
         for (let pass = 0; ; pass++) {
             const c = composeNarration(scene, store, reading, room, { characters: pass ? [] : characters, without, notes: pass ? ['Do not tell what only one person knows, nor hint that there is something untold.'] : [] });
             manifest = c.manifest;
             if (!c.ok) return stop('too-long', `This scene needs about ${c.need} tokens and the model holds ${c.have}. Nothing was left out and nothing was sent: use a model that holds more, or shorten the message or the story's standing rules.`);
-            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: budgetOf(room, scene.settings.words).reply, storyId: scene.storyId, attemptId: scene.attemptId }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass ? undefined : onText);
+            packAvoid = c.avoid;
+            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, storyId: scene.storyId, attemptId: scene.attemptId }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass ? undefined : onText);
             const r = a.receipt;
             steps.push({ role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs, usage: r.usage, costMicros: r.costMicros } });
             if (signal.aborted) return stop('interrupted', 'Stopped. What was written so far is kept as a draft.', a.text, r.finish);
@@ -103,7 +106,7 @@ export function director(d: DirectorDeps): Director {
         const review = (reply: string) => (scene.settings.review && d.models.ready('review') ? runRole(d.models, REVIEW, { reply, player: scene.player, evidence, frame: scene.frame, room: reviewRoom }, meta, signal) : null);
         const extract = (reply: string) => (scene.settings.track && !scene.deferTracking && d.models.ready('extract') ? runRole(d.models, EXTRACT, extractInput(d, scene, reply), meta, signal) : null);
         const voice = (scene.state.world['voice'] as { narration?: { avoid?: string[] } | null; voices?: Record<string, { bits?: string[]; phrases?: string[]; ticsOk?: string[] }> } | undefined);
-        const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: voice?.narration?.avoid ?? [], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
+        const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: [...voice?.narration?.avoid ?? [], ...packAvoid], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
         let read: Outcome<Extracted> | null = null, seen: Outcome<Reviewed> | null = null;
         for (let cycle = 0; ; cycle++) {
             const [x, v, e] = await Promise.all([extract(text), review(text), cycle === 0 && tics.length && d.models.ready('edit') ? runRole(d.models, EDIT, { reply: text, tics }, meta, signal) : null]);

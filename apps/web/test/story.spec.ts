@@ -30,7 +30,7 @@ test.beforeEach(({ context }) => useShell(context));
 async function see(page: Page, tool: 'Scene' | 'Modules') {
     if (isClassic()) {
         const box = page.locator('details.modules');
-        if (tool === 'Modules' && await box.getAttribute('open') === null) await box.locator('summary').click();
+        if (tool === 'Modules' && await box.getAttribute('open') === null) await box.locator('summary.module-title').click();
         return;
     }
     const b = page.getByRole('navigation', { name: 'Story and tools' }).getByRole('button', { name: tool });

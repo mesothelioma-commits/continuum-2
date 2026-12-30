@@ -246,7 +246,10 @@ export const TiesView = z.object({
 });
 export type TiesView = z.infer<typeof TiesView>;
 export const ModuleRef = z.object({ id: z.string(), version: z.string() });
-export const StoryModules = z.object({ installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
+const PackValues = z.record(z.string(), z.union([z.string().max(1000), z.boolean()]));
+export const PackChoice = z.strictObject({ id: z.string(), version: z.string(), on: z.boolean(), options: PackValues });
+const LoreLimits = z.strictObject({loreTotal:z.number().int().min(1).max(20), loreChars:z.number().int().min(1000).max(20000)});
+export const StoryModules = z.object({ lore:LoreLimits.optional(), packs: z.array(PackChoice).optional(), installed: z.array(ModuleRef), dormant: z.array(ModuleRef), canRollBack: z.boolean() });
 export const Branch = z.object({ id: Id, parentId: Id.nullable(), forkSeq: z.number().int().nullable(), head: Head, name: z.string().nullable().default(null) });
 export const StoryView = z.object({ story: StoryRef, branch: Branch, head: Head, world: World,
     /** null when the story has not said who the player's character is. */
@@ -502,7 +505,16 @@ export const PreviewReceipt = z.object({ words: ChangeWords, token: Id, head: He
 export type PreviewReceipt = z.infer<typeof PreviewReceipt>;
 export const ChangeModules = z.object({ ...change, action: z.enum(['install', 'update', 'disable', 'rollback']), modules: z.array(z.object({ id: z.string().min(1).max(40), version: z.string().max(20).optional() })).max(20).default([]) });
 export type ChangeModules = z.infer<typeof ChangeModules>;
+export const ChangePacks = z.strictObject({ ...change, lore:LoreLimits.optional(), packs: z.array(PackChoice).max(25) });
+export const PackAction = z.strictObject({ ...change, action: z.string().max(80) });
 export const ModuleCatalog = z.object({
+    packs: z.array(z.object({
+        id:z.string(), title:z.string(), kind:z.string(), version:z.string(), describe:z.string(), adult:z.boolean(),
+        options:z.array(z.object({ id:z.string(), label:z.string(), kind:z.string(), describe:z.string().optional(), group:z.string().optional(),
+            choices:z.array(z.object({id:z.string(), label:z.string()})).optional() })),
+        defaults:PackValues, source:z.string(),
+        actions:z.array(z.object({ id:z.string(), label:z.string(), group:z.string(), draft:z.string(), if:PackValues.optional() })),
+    })).default([]),
     base: z.array(ModuleRef),
     modules: z.array(z.object({ id: z.string(), version: z.string(), summary: z.string(), requires: z.record(z.string(), z.string()), conflicts: z.record(z.string(), z.string()), operations: z.array(z.string()) })),
 });

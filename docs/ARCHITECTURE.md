@@ -70,3 +70,7 @@ Assets use the application owner and character projection, SQLite asset port and
 ## Long history reads
 
 SQLite connections reuse immutable events for one branch (250 to 30,000 events) and at most 32,000 revisions for bulk reads. Transactions bypass this reuse. External writes invalidate it through SQLite data_version and local purge clears it. A frozen prefix tip keys the last replay state per history port. Undo and correction tails still pass canContinue before incremental replay. Cold replay reads the database directly. Dialogue is keyed by history port and individual frozen lines. Appending can reuse unchanged lines. Only immutable scene state is used for final module replay and invariant checks. The queue scan is skipped only for unedited, already tracked transcripts. The memory builder may reuse the exact scene head after its last record change. Every request still checks membership and builds current settings, notes, audience projections and reviews. No prompt selection or provider policy changes.
+
+## Story packs
+
+The catalog configuration hook runs at bundle transitions before removed slices become dormant. The packs module stores a reversible field difference. It validates the pinned settings and plans trusted data through native owner commands during replay. The intelligence layer reads enabled guidance for the current scene. [Details](STORY-PACKS.md).

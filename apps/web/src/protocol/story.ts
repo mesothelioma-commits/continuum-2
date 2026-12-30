@@ -546,6 +546,9 @@ export function createStoryClient(storyId: string, accountId: string) {
         /** Parts of a card or persona from the owner's library, as one change. */
         cast(x: { card: string; version: number; who: string | null; parts: string[]; here: boolean }) { return change('/cast', x); },
         /** Install, update, disable or roll back modules (owners only); the whole new set is checked by the server. */
+        packs(packs: NonNullable<Modules['packs']>, lore?:Modules['lore']) { return change('/packs', {packs,lore}); },
+        packAction(action:string) { return change('/pack-action', {action}); },
+        packDraft(text:string) { this.setDraft([state.draft,text].filter(Boolean).join(' ')); },
         modules(action: 'install' | 'update' | 'disable' | 'rollback', modules: Array<{ id: string; version?: string }> = []) { return change('/modules', { action, modules }); },
         /** Another reply to the turn this reply answers, on a branch of its own. The first one keeps all that followed it. */
         async again(reply: string) { const id = crypto.randomUUID(); other = id; if (await change(`/lines/${reply}/again`, {}, { commandId: id }) === null && other === id) other = null; },

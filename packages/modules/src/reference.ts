@@ -85,7 +85,7 @@ export function renderOperationsDoc(cat: Catalog): string {
         out.push(`## ${def.id} ${def.version}`, '', def.summary, '');
         out.push(`- Engine: ${def.engine}`, `- Requires: ${deps(def.requires)}`, `- Works with: ${deps(def.optional)}`, `- Conflicts with: ${deps(def.conflicts)}`);
         out.push(`- Settings: ${def.settings ? `\`${json(def.settings.schema)}\`, default \`${JSON.stringify(def.settings.defaults)}\`` : 'none'}`);
-        out.push(`- Model sees: ${def.modelFields.join(', ')}`, `- Selectors: ${Object.keys(def.selectors).join(', ')}`);
+        out.push(`- Model sees: ${def.modelFields.join(', ') || 'none'}`, `- Selectors: ${Object.keys(def.selectors).join(', ') || 'none'}`);
         if (def.migration) out.push(`- Migration from the previous version: ${def.migration.summary}`);
         out.push('', '| Operation | Schema | Who | What |', '| --- | --- | --- | --- |');
         for (const [kind, c] of Object.entries(def.commands)) out.push(`| \`${kind}\` | ${c.schema} | ${c.permissions.join(', ')} | ${c.summary} |`);

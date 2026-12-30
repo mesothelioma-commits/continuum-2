@@ -81,6 +81,7 @@ export const CHARACTER: Role<CharacterInput, z.infer<typeof CharacterAnswer>, Ch
 
 // ---- State Extractor ----
 export type ExtractInput = Readonly<{
+    expandAct?: (payload:Record<string,unknown>) => Record<string,unknown>;
     reply: string; player: string; state: string; guide: readonly GuideEntry[]; names: string; things: readonly Known[]; people: readonly Known[];
     playerName: string | null; settings: AiSettings; room: number;
 }>;
@@ -129,7 +130,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             if (!g) { dropped.push(`${o.kind}: not an operation the story takes from a reply`); continue; }
             if (!quotes(both, o.quote)) { dropped.push(`${o.kind}: its quote is not in the text`); continue; }
             read++;
-            const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload: o.payload }, quote: o.quote, beat };
+            const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload: o.kind === "touch.act" && i.expandAct ? i.expandAct(o.payload) : o.payload }, quote: o.quote, beat };
             if (o.status !== 'done') { dropped.push(`${o.kind}: ${o.status}, not done`); continue; }
             // An answer for the player's character counts only in the player's own words; anyone else's is named (goal.answer who).
             const spoken = (o.payload['who'] ?? i.playerName) as unknown, own = i.playerName && typeof spoken === 'string' && [i.playerName, i.playerName.split(' ')[0]!, i.people.find(p => p.name === i.playerName)?.id].some(x => x?.toLowerCase() === spoken.trim().toLowerCase());

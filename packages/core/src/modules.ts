@@ -96,6 +96,7 @@ export type Catalog = Readonly<{
     modules: readonly ModuleDef[];
     /** The bundle a history runs before its first bundle change: every history recorded before modules existed. */
     base: Bundle;
+    configure?: (cat: Catalog, from: Bundle, to: Bundle, world: Record<string, unknown>) => Record<string, unknown>;
     legacy: (ops: readonly LegacyWorldOp[]) => ModuleEvent[];
     get: (id: string, version: string) => ModuleDef | undefined;
     /** Versions of a module, oldest first. */
@@ -149,10 +150,10 @@ export function checkCatalog(modules: readonly ModuleDef[], base: Bundle): strin
     return out;
 }
 
-export function defineCatalog(c: { modules: readonly ModuleDef[]; base: Bundle; legacy: Catalog['legacy'] }): Catalog {
+export function defineCatalog(c: { modules: readonly ModuleDef[]; base: Bundle; configure?: NonNullable<Catalog['configure']>; legacy: Catalog['legacy'] }): Catalog {
     const byKey = new Map(c.modules.map(m => [`${m.id}@${m.version}`, m]));
     const cat: Catalog = Object.freeze({
-        modules: c.modules, base: c.base, legacy: c.legacy,
+        modules: c.modules, base: c.base, legacy: c.legacy, ...(c.configure ? { configure:c.configure } : {}),
         get: (id: string, version: string) => byKey.get(`${id}@${version}`),
         versions: (id: string) => c.modules.filter(m => m.id === id).map(m => m.version).sort(compareVersions),
     });
@@ -320,8 +321,16 @@ export function changeBundle(cat: Catalog, world: World, dormant: Dormant, from:
         else w[e.id] = structuredClone(cat.get(e.id, e.version)!.initial);
     }
     const next = new Set(to.map(e => e.id));
-    for (const e of from) if (!next.has(e.id)) d[e.id] = { version: e.version, slice: world[e.id] };
-    return { world: w, dormant: d };
+    // Give a configuration change a chance to withdraw its contributions
+    // before removed slices go dormant, including on an atomic rollback.
+    const removed = from.filter(e => !next.has(e.id));
+    for (const e of removed) w[e.id] = world[e.id];
+    const configured = cat.configure?.(cat, from, to, w) ?? w;
+    for (const e of removed) {
+        d[e.id] = { version: e.version, slice: configured[e.id] };
+        delete configured[e.id];
+    }
+    return { world: configured, dormant: d };
 }
 
 // ---- planning: the one pipeline for preview and commit ---------------------------------------------------------

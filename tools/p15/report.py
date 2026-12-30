@@ -138,7 +138,7 @@ def collect(ci):
     for r in registers['packs']:
         p = editions[r['id']]
         require(p['sha256']==r['sha256'] and p['version']==r['version'],'Wrong pack projection')
-        row('packs',r['id'],['P15.3 pack lifecycle '+r['id']],'Lifecycle exercised. Content equivalence remains open.')
+        row('packs',r['id'],['P15.3 pack lifecycle '+r['id'],'original pack '+r['id']],'Source digest, settings and replay exercised. Legacy behavior review remains open.')
     for r in registers['authorization']:
         key = r['id']
         row('authorization',key,checks['authorization'][key],

@@ -364,7 +364,7 @@ Which card or persona someone was written from, and at which version.
 - Works with: clock ^2.0.0, scene ^1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: of, all
 
 | Operation | Schema | Who | What |
@@ -1012,7 +1012,7 @@ Chance encounters at venues: one settled roll per visit; the stranger becomes a 
 - Works with: hours ^1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state, open, since
 
 | Operation | Schema | Who | What |
@@ -1106,7 +1106,7 @@ A building's plan: levels, room outlines, furniture spots, doors, windows, stair
 - Works with: none
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: plans, plan
 
 | Operation | Schema | Who | What |
@@ -1568,7 +1568,7 @@ When a place is open: opening hours as people write them, and whether it is open
 - Works with: none
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: all, of, status
 
 | Operation | Schema | Who | What |
@@ -1605,7 +1605,7 @@ When a place is open: opening hours as people write them, closures for a while (
 - Works with: none
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: all, of, status, closures, closedAt, openAt
 - Migration from the previous version: Up from 1.0.0: the same hours, nothing shut. Down: the closures are dropped.
 
@@ -3088,7 +3088,7 @@ The player's own notes for this story.
 - Works with: none
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: text
 
 | Operation | Schema | Who | What |
@@ -3200,6 +3200,29 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - it came → ok
 - only the engine delivers → forbidden
 - only the engine takes deliveries in → forbidden
+
+## packs 1.0.0
+
+Pinned story pack editions, options and reversible definitions.
+
+- Engine: ^1.0.0
+- Requires: none
+- Works with: none
+- Conflicts with: none
+- Settings: `{"type":"object","properties":{"entries":{"maxItems":25,"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"version":{"type":"string"},"on":{"type":"boolean"},"options":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"anyOf":[{"type":"string","maxLength":1000},{"type":"boolean"}]}}},"required":["id","version","on","options"],"additionalProperties":false}},"loreTotal":{"type":"integer","minimum":1,"maximum":20},"loreChars":{"type":"integer","minimum":1000,"maximum":20000}},"required":["entries","loreTotal","loreChars"],"additionalProperties":false}`, default `{"entries":[],"loreTotal":6,"loreChars":5000}`
+- Model sees: none
+- Selectors: none
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+
+
+| Event | What |
+| --- | --- |
+
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
 
 ## person 1.0.0
 
@@ -3844,7 +3867,7 @@ What the profile writers fill in for made-up people (NPC profiles, age, gender, 
 - Works with: none
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state, npc, person, persona
 
 | Operation | Schema | Who | What |
@@ -3910,7 +3933,7 @@ What is due in the world and when: each thing comes up once, in order, when the 
 - Works with: money ^1.0.0, city ^1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state, waiting, ended, get, endOf, through, behind, seenBy
 
 | Operation | Schema | Who | What |
@@ -4129,7 +4152,7 @@ A campaign's rules: when a condition holds, do something once; while it holds, t
 - Works with: person >=1.0.0, scene >=1.0.0, posture >=1.0.0, item >=1.0.0, clothing >=1.0.0, schedule >=1.0.0, calendar >=1.0.0, timer >=1.0.0, awaiting >=1.0.0, environment >=1.0.0, knowledge >=1.0.0, memory >=1.0.0, privacy >=1.0.0, relation >=1.0.0, text >=1.0.0, meter >=1.0.0, mark >=1.0.0, cycle >=1.0.0, fluid >=1.0.0, physique >=1.0.0, touch >=1.0.0, bed >=1.0.0, substance >=1.0.0, love >=1.0.0, consent >=1.0.0, money >=1.0.0, work >=1.0.0, prices >=1.0.0, order >=1.0.0, business >=1.0.0, gear >=1.0.0, story >=1.0.0, media >=1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state
 
 | Operation | Schema | Who | What |
@@ -4184,7 +4207,7 @@ A campaign's rules: when a condition holds, do something once; while it holds, t
 - Works with: person >=1.0.0, scene >=1.0.0, posture >=1.0.0, item >=1.0.0, clothing >=1.0.0, schedule >=1.0.0, calendar >=1.0.0, timer >=1.0.0, awaiting >=1.0.0, environment >=1.0.0, knowledge >=1.0.0, memory >=1.0.0, privacy >=1.0.0, relation >=1.0.0, text >=1.0.0, meter >=1.0.0, mark >=1.0.0, cycle >=1.0.0, fluid >=1.0.0, physique >=1.0.0, touch >=1.0.0, bed >=1.0.0, substance >=1.0.0, love >=1.0.0, consent ^1.1.0, money >=1.0.0, work >=1.0.0, prices >=1.0.0, order >=1.0.0, business >=1.0.0, gear >=1.0.0, story >=1.0.0, media >=1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state
 - Migration from the previous version: Up from 1.0.0 and down again: the same rules.
 
@@ -4331,8 +4354,8 @@ Who perceives what: seeing, hearing, overhearing and touch make knowledge, each 
 - Works with: touch ^1.0.0, physique ^1.0.0, clothing ^1.0.0, posture ^1.0.0, environment ^1.0.0, meter ^1.0.0, item ^2.0.0, scene ^1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
-- Selectors: 
+- Model sees: none
+- Selectors: none
 
 | Operation | Schema | Who | What |
 | --- | --- | --- | --- |
@@ -4602,7 +4625,7 @@ How closely the world follows each person (active, important, recurring, backgro
 - Works with: resident ^1.0.0, queue ^1.0.0, text ^1.0.0, money ^1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state, of, why, subject, naps, dormant
 
 | Operation | Schema | Who | What |
@@ -4745,7 +4768,7 @@ Who someone is, as it changes slowly: traits in groups, core and learned persona
 - Works with: none
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state, traitsOf, drivesOf
 
 | Operation | Schema | Who | What |
@@ -4805,7 +4828,7 @@ Getting around: the world's map and fares, and trips on foot, by bike, bus, ride
 - Works with: item ^2.0.0, gear ^1.1.0, money ^1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state, trips
 
 | Operation | Schema | Who | What |
@@ -4840,7 +4863,7 @@ Getting around: the world's map and fares, and trips on foot, by bike, bus, ride
 - Works with: item ^2.0.0, gear ^1.1.0, money ^1.0.0, scene ^1.0.0
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: state, trips, way, lines
 - Migration from the previous version: Up from 1.0.0: the same map and trips, no lines and nobody on the way. Down: lines are dropped; refused while someone is on the way.
 
@@ -4925,7 +4948,7 @@ How each person talks (a voice sheet), and how this story's narration reads. By 
 - Works with: none
 - Conflicts with: none
 - Settings: none
-- Model sees: 
+- Model sees: none
 - Selectors: of, narration
 
 | Operation | Schema | Who | What |

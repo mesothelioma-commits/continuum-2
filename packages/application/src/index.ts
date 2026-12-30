@@ -7,7 +7,7 @@ import {
     REDUCER_VERSION, type State, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
-import { CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
+import { packSettings, activePacks, packAllows, packChoices, packBundle, packDefaults, editions, type PackChoice, CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
 import type { CreateStory, LinesPage, Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
@@ -168,6 +168,7 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
         modules: {
             installed: state.bundle.map(e => ({ id: e.id, version: e.version })),
             dormant: Object.entries(state.dormant).map(([id, d]) => ({ id, version: d.version })).sort((x, y) => x.id.localeCompare(y.id)),
+            ...(story.role === 'owner' ? { packs: packChoices(state.bundle), lore:{loreTotal:packSettings(state.bundle).loreTotal,loreChars:packSettings(state.bundle).loreChars} } : {}),
             canRollBack: previousBundle(p, b.id) !== null,
         },
         practice: practiceOf(p, storyId, state.world, p.history.events(b.id)),
@@ -178,6 +179,13 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
 /** Every module version this build can run, for the module panel and GET /api/v2/modules. */
 export function moduleCatalog() {
     return {
+        packs: editions.map(p => ({
+            id:p.id, title:p.title, version:p.version, describe:p.describe, adult:!!p.adult, kind:p.kind ?? 'content',
+            source:JSON.stringify(p, null, 2), defaults:packDefaults(p), actions:p.actions ?? [],
+            options:[...p.options ?? [], ...(!p.platforms ? [] : p.ops!.filter(o => o.op === 'platform.define').map(o => ({
+                id:'platform-'+o['id'], label:String(o['name']), group:'Platforms', kind:'toggle', describe:String(o['about']),
+            })))],
+        })),
         base: CATALOG.base.map(e => ({ id: e.id, version: e.version })),
         modules: CATALOG.modules.map(m => ({ id: m.id, version: m.version, summary: m.summary, requires: { ...m.requires }, conflicts: { ...m.conflicts }, operations: Object.keys(m.commands) })),
     };
@@ -503,3 +511,36 @@ export * from './studio.ts';
 export * from './campaign.ts';
 
 export * from './assets.ts';
+
+export function changePacks(ctx: Context, p: Ports, storyId: string, c: {commandId:string; expectedHead:string; packs:PackChoice[]; lore?:{loreTotal:number;loreChars:number}|undefined}, publish: Publish): ChangeResult {
+    return commitChange(ctx, p, storyId, {
+        commandId:c.commandId, expectedHead:c.expectedHead, digestOf:{packs:c.packs,lore:c.lore??null},
+        build:(role, b) => {
+            if (role !== 'owner') return {refused:'Only the owner can configure story packs.'};
+            try {
+                const bundle = packBundle(CATALOG, stateAt(p,b.id).bundle, c.packs, c.lore);
+                return {body:{type:'modules.changed', action:'set', bundle:[...bundle]}};
+            } catch (e) { if (e instanceof InvalidEvent) return {refused:e.message}; throw e; }
+        },
+    }, publish);
+}
+
+export function packAction(ctx: Context, p: Ports, storyId: string, c: {commandId:string; expectedHead:string; action:string}, publish: Publish): ChangeResult {
+    return commitChange(ctx, p, storyId, {
+        commandId:c.commandId, expectedHead:c.expectedHead, digestOf:{packAction:c.action},
+        build:(role, b) => {
+            if (role !== 'owner') return {refused:'Only the owner can use pack actions.'};
+            const s = stateAt(p,b.id);
+            const who = (s.world['scene'] as {player?:string}|undefined)?.player;
+            if (!who) return {refused:'Choose a player character first.'};
+            const action = activePacks(s.bundle).flatMap(({pack,values}) =>
+                pack.actions?.filter(a => a.id === c.action && packAllows(a.if,values)) ?? [])[0];
+            if (!action) return {refused:'This action is unavailable.'};
+            const ops = action.ops.map(({op,...payload}) => ({kind:op, schema:1, payload:{...payload,who}}));
+            const r = planAtHead(p,b.id,ops,role);
+            return r.ok ? {body:{type:'module',ops:[...r.ops],events:[...r.events]}} : refusedBy(r.errors);
+        },
+    }, publish);
+}
+
+export { activePacks, packAllows, packSettings, trackerNote } from '@cn2/modules';

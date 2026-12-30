@@ -102,3 +102,7 @@ In **Library**, open **Campaign Studio** and start in a saved world. Edit the ex
 ### Assets and optional services
 
 Choose **Library** then **Assets** and select a story you own. Add a picture, mark a spot, save a version or restore a private picture file. The list and story text remain available without a picture. Image generation, local voice and group delivery are off by default. See [optional integrations](docs/OPTIONAL-INTEGRATIONS.md).
+
+## Story packs
+
+Open Modules inside a story and choose Story packs. The [pack guide](docs/STORY-PACKS.md) covers the 25 bundled editions, settings and actions.

@@ -246,7 +246,7 @@ Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCH
 
 Read [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md), [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md).
 
-[Local parity evidence](../evidence/P15/P15.5.md) distinguishes executed controls from accepted equivalence. The phase is open.
+[Local parity evidence](../evidence/P15/P15.5.md) distinguishes executed controls from accepted equivalence. The phase is open. [Original pack implementation](../evidence/P15/original-packs.md) adds source and replay evidence.
 
 - [x] **P15.1** Implement runners that compare frozen legacy observations with v2 and canonicalize the results. **Pass when** timing noise is excluded but semantic drift fails, with no running legacy host required.
 - [ ] **P15.2** Port legacy test intent and all historical scenarios. **Pass when** each accepted difference has a signed decision and replacement test.

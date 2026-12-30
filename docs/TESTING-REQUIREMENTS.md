@@ -71,3 +71,7 @@ P16 also checks schema 21 to 22 trace compatibility and exact reconstruction of 
 ## Independent acceptance
 
 Use the [P17 protocol](../evidence/P17/P17.5.md) to reproduce candidate hashing, clean rebuild and adjacent repeats. Named tests and synthetic adjacent cases provide engineering evidence only. Keep reviewer-selected cases independent. Do not consult retrieval holdouts while optimizing.
+
+## Bundled story packs
+
+Check [pack sources, replay, model inputs and browser controls](../evidence/P15/original-packs.md) whenever pack data, settings, commands or role prompts change. The archived P15 report describes its original build.

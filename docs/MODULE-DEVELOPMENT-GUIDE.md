@@ -199,3 +199,7 @@ Every legacy operation family has a differential fixture (50 families, 263 of 26
 ## Campaign Studio locks
 
 The default plan takes the latest base module versions plus gear and its required dependencies. Change pins in Module versions. The server resolves exact versions through the engine catalog including version ranges, conflicts and cycles, then rehearses the change on fresh state before accepting it. A vehicle requires gear. The preview lists changes from the previous edition. Restoring an edition appends a new revision. Installation never loads executable code from the package.
+
+## Pinned packs
+
+See [Story packs](STORY-PACKS.md). Keep each shipped catalog and mapping available for replay. Add a version for changed definitions or semantics. Run the digest and replay tests and regenerate the module reference. Never evaluate imported code.

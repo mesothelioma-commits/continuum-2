@@ -88,3 +88,7 @@ Library links to /library/worlds. The [P12.1 journey](../evidence/P12/P12.1.md) 
 ## P13 assets and reconnect
 
 Library links to /library/assets. Recent records have purpose filters, version selection, archive, dimming, a text view, private download and relinking. Label coordinates are percentages of the uncropped picture. The ordered list remains available in safe start and without the file. A picture cannot create a story fact. Local voice transcripts remain drafts. The [P13 journeys](../evidence/P13/P13.5.md) cover G10, 9.8A/B and Early-T15. In P14 Assets can pin a campaign edition. Home previews pictures, missing captions, isolated worlds and the campaign before import. Administrator backup retries reuse the request key on the same page.
+
+## Original story packs
+
+Both shells use the owner Modules panel. [Story packs](STORY-PACKS.md) lists content, switchable and narration editions. Choices belong to the current branch. Draft adds text to the composer. Record commits an action immediately.

@@ -51,7 +51,8 @@ export function ModulesPanel({ modules, client, disabled, open }: { modules: Mod
     const available = [...new Set(cat?.modules.map(m => m.id) ?? [])].filter(id => !installed.has(id)).sort();
     return (
         <details className="modules" open={open}>
-            <summary>Modules</summary>
+            <summary className="module-title">Modules</summary>
+            {cat && cat.packs.length > 0 && modules.packs && <PackPanel lore={modules.lore} packs={cat.packs} saved={modules.packs} client={client} disabled={disabled} />}
             <ul aria-label="Installed modules">
                 {modules.installed.map(m => {
                     return (
@@ -67,4 +68,72 @@ export function ModulesPanel({ modules, client, disabled, open }: { modules: Mod
             {modules.canRollBack && <button type="button" disabled={disabled} onClick={() => void client.modules('rollback')}>Roll back the last module change</button>}
         </details>
     );
+}
+
+type Edition = ModuleCatalog['packs'][number];
+type Selection = NonNullable<Modules['packs']>;
+function PackEditor({pack, saved, client, disabled}: {pack:Edition; saved:Selection; client:StoryClient; disabled:boolean}) {
+    const entry = saved.find(x => x.id === pack.id);
+    const initial = {...pack.defaults, ...entry?.options};
+    const [values,set] = useState(initial);
+    const [on,toggle] = useState(entry?.on ?? false);
+    const dirty = on !== !!entry?.on || Object.keys(initial).some(k => values[k] !== initial[k]);
+    const actions = pack.actions.filter(a => Object.entries(a.if ?? {}).every(([k,v]) => values[k] === v));
+    return <div>
+        <p><strong>{pack.title}</strong> v{pack.version} {pack.adult && '(Adults only)'}</p>
+        <p>{pack.describe}</p>
+        <fieldset disabled={disabled}>
+            <legend>Story settings</legend>
+            <label><input type="checkbox" checked={on} onChange={e => toggle(e.target.checked)} /> Enable this pack</label>
+            {pack.options.map((o,i) => {
+                const update = (value:string|boolean) => set({...values,[o.id]:value});
+                return <div key={o.id}>
+                    {o.group && o.group !== pack.options[i-1]?.group && <h4>{o.group}</h4>}
+                    <label>{o.label}{' '}
+                        {o.kind === 'toggle' ? <input type="checkbox" checked={!!values[o.id]} onChange={e => update(e.target.checked)} />
+                            : o.choices ? <select style={{maxWidth:'100%'}} value={String(values[o.id])} onChange={e => update(e.target.value)}>
+                                {o.choices.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+                            : <textarea maxLength={1000} value={String(values[o.id])} onChange={e => update(e.target.value)} />}
+                    </label>
+                    {o.describe && <p><small>{o.describe}</small></p>}
+                </div>;
+            })}
+            <p>Saving adds required modules to this branch. Enabled packs can send guidance and your settings to the configured models.</p>
+            <button type="button" onClick={() => set(pack.defaults)}>Restore defaults</button>{' '}
+            <button type="button" disabled={!dirty} onClick={() => void client.packs([...saved.filter(x => x.id !== pack.id), {id:pack.id,version:pack.version,on,options:values}])}>Save pack</button>
+            {on && !dirty && actions.length > 0 && <details><summary>Pack actions</summary>
+                <p>Draft adds text to your message. Record changes the story immediately.</p>
+                {actions.map(a => <p key={a.id}>{a.label}{' '}
+                    <button type="button" onClick={() => client.packDraft(a.draft)}>Draft {a.label}</button>{' '}
+                    <button type="button" onClick={() => void client.packAction(a.id)}>Record {a.label}</button></p>)}
+            </details>}
+        </fieldset>
+        <details><summary>Original pack data</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'24rem',overflow:'auto'}}>{pack.source}</pre></details>
+    </div>;
+}
+function PackPanel({packs,saved,client,disabled,lore}:{lore:Modules['lore']; packs:Edition[]; saved:Selection; client:StoryClient; disabled:boolean}) {
+    const [id,choose] = useState('');
+    const active = saved.filter(x => x.on).map(x => x.id);
+    const pack = packs.find(p => p.id === id);
+    return <details>
+        <summary>Story packs ({active.length} enabled)</summary>
+        {lore && <details><summary>Lore limits for all packs</summary>
+            <form key={JSON.stringify(lore)} onSubmit={e=>{
+                e.preventDefault();
+                const data=new FormData(e.currentTarget);
+                void client.packs(saved,{loreTotal:Number(data.get('total')),loreChars:Number(data.get('chars'))});
+            }}>
+                <label>Entries per reply <input name="total" type="number" required min={1} max={20} defaultValue={lore.loreTotal}/></label>
+                <label>Characters per reply <input name="chars" type="number" required min={1000} max={20000} defaultValue={lore.loreChars}/></label>
+                <button disabled={disabled}>Save lore limits</button>
+            </form>
+        </details>}
+        <label>Choose a pack <select style={{maxWidth:'100%'}} value={id} onChange={e => choose(e.target.value)}>
+            <option value="">Select a pack</option>
+            {['content','switchable','narration'].map(kind => <optgroup key={kind} label={kind}>
+                {packs.filter(p => p.kind === kind).map(p => <option key={p.id} value={p.id}>{p.title}{p.id.endsWith('-chat') && ' (chat)'}{active.includes(p.id) && ' - enabled'}</option>)}
+            </optgroup>)}
+        </select></label>
+        {pack && <PackEditor key={id+JSON.stringify(saved)} pack={pack} saved={saved} client={client} disabled={disabled} />}
+    </details>;
 }
