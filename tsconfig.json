@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["packages/*/src", "packages/*/test", "apps/server", "apps/worker", "tools/*.ts"],
+  "include": ["packages/*/src", "packages/*/test", "apps/server", "apps/worker", "tools/*.ts", "tools/p16/*.ts"],
   "exclude": ["**/node_modules", "apps/web"]
 }

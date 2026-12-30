@@ -1423,7 +1423,7 @@
           "id": "P16.1",
           "action": "Run 100, 500 and 1,000-turn profiles and fault matrix",
           "accept": "independent replay and recovery agree",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1432,7 +1432,7 @@
           "id": "P16.2",
           "action": "Measure authorized live narration and score 100-turn windows",
           "accept": "quality metrics include sample sizes and human review",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1441,7 +1441,7 @@
           "id": "P16.3",
           "action": "Run target-machine concurrency, load, mobile and network tests",
           "accept": "tail latency and memory reports include failures",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1450,7 +1450,7 @@
           "id": "P16.4",
           "action": "Complete five-user onboarding and 20 human party rounds on an approved staging copy",
           "accept": "private projections and recovery meet criteria",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1459,7 +1459,7 @@
           "id": "P16.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Attach evidence per client and device for every mandatory outcome including blocked checks",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

@@ -59,3 +59,7 @@ For the initial archive review and save clean output as evidence/P15/P15.5-ci.tx
 For the tracking follow-up use the four track15 faults. The earlier p15 batch remains available separately. To refresh the current snapshot after archiving a different clean commit, first replace the two reviewed text logs, then run python -I tools/p15/report.py --refresh. It checks that Git holds the previous dashboard and manifest unchanged. Validate again without flags, check --release separately and record the gate output. Prior evidence remains in Git.
 
 The P15 tracking gate requires a matching clean build ID and four unique fault blocks. Each must name its own P15.2 regression among the tests that caught it. Output order is irrelevant. Duplicate, borrowed or missing detectors fail.
+
+## P16 execution
+
+Follow the [qualification packet](../evidence/P16/P16.5.md) for the five campaign runs, recovery, human observations and evidence gate. Run the p16 batch of four planted faults against the committed build. The checker requires each fault to trip the qualification regression.

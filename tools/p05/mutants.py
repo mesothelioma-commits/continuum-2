@@ -161,6 +161,10 @@ MUTANTS = [
     ('track15b review a stale failure', 'packages/application/src/tracking.ts', 'if (!current || current.from !== turn.from)', 'if (false)'),
     ('track15c accept a partly unreadable replacement', 'packages/application/src/tracking.ts', 'got.partial || staged.refused.length', 'staged.refused.length'),
     ('track15d retry a fourth time', 'packages/application/src/tracking.ts', 'x.n >= TRIES', 'x.n > TRIES'),
+    ('p16a ignore privacy', 'tools/p16/review.py', "or w['privacy'] or", "or False or"),
+    ('p16b count repeated people', 'tools/p16/review.py', "len({s['tester'] for s in seats})==5", "len(seats)==5"),
+    ('p16c allow missing review', 'tools/p16/review.py', "w['reviewed']==ids", "True"),
+    ('p16d skip the long interruption', 'tools/p16/gate_check.py', "final['pauseMs']>=300000", "True"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

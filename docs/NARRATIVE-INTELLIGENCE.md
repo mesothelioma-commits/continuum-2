@@ -37,3 +37,7 @@ For each 100 completed turns and campaign totals, record numerator, denominator,
 | Contradictions | Replies with confirmed conflicts / scored replies | <2% |
 | Agency and privacy | Confirmed unauthorized decisions or exposures | 0 |
 Label expectations independently of model output. Match effect, actor, target, timing and evidence. Preserve plausible alternatives. Review suspected contradictions plus a random 20 unflagged responses per 100-turn live window with human judgement. Use separate development and holdout sets. Track verbosity, repeated phrases, unsolicited recaps, emotional drift, pacing, character initiative and unresolved actions. Compare matched runs and publish the first failing stage, including storage, retrieval, context, prose, extraction or rendering. An AI reviewer can help triage but cannot independently certify its own output.
+
+## Window review
+
+Use the [P16 anonymous review procedure](../evidence/P16/P16.5.md) for sampling, independent labels and per-window confidence intervals. Prompt presence and repeated openings in scripted traces are diagnostic only.

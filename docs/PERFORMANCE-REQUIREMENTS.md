@@ -40,3 +40,7 @@ Record AI calls, usage, measured latency, quality delta and failures by purpose.
 At 10,000 the hour's p95 is 74% lower than v1's, and adding them all at once (`resident.many`) takes under 1% of v1's time: the target of 30% is met for both. v1 can only add one at a time. **Adding them one at a time is slower in v2**: 1,000 in 0.16 s (v1 0.12 s), 10,000 in 32 s (v1 15 s), so whatever brings a town must use `resident.many`.
 
 Skipping ahead (`node tools/p09/skip.ts`): a year with 1,000 residents takes 6.8 s; a step holds up other requests for 17 ms at the median, 30 ms at p95, 63 ms at most. 90 days with 10,000 residents: 11.1 s; 87, 285 and 1,064 ms. The last is over the 250 ms wanted for an independent read; stories of that size need the snapshot of a large state to be cheaper (P16).
+
+## P16 local baseline
+
+[Qualification](../evidence/P16/P16.5.md) runs one fresh process per history size with warm-up and 30 samples. Cold reopens SQLite with OS caches intact. Warm and cold order alternates. Independent reads use a second story waiting on a two-second scripted response in the same file. Appends include the director and scripted extraction, with growing history. Scene construction is a partial context measurement. RSS includes fixture creation. Heap growth is a post-GC delta across the whole measured run. Event-loop delay includes setup. Target instrumentation and device testing remain separate.
