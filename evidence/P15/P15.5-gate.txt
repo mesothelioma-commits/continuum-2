@@ -1,11 +1,12 @@
-P15 gate: 13 problems
+P15 gate: 14 problems
+ - Planted defects detected by the intended suite
  - P15.2 verification
  - P14 prerequisite gate is open
  - authorization open: 4
  - features open: 46
- - historical-scenarios open: 77
- - historical-tests open: 147
- - intents open: 1188
+ - historical-scenarios open: 53
+ - historical-tests open: 129
+ - intents open: 1145
  - journeys open: 160
  - operations open: 74
  - packs open: 25

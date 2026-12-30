@@ -1,12 +1,17 @@
-commit 676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531, node v24.24.0
+commit 9029f2ab243ff1be1a5713b97a1be6208affc19a, node v24.24.0
 
-CAUGHT  p15a discard effect order
-    by: P15.1 only harness time and object insertion order are incidental
-CAUGHT  p15b ignore a changed review head
-    by: P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision
-CAUGHT  p15c accept different observations
-    by: P15.4 missing, duplicated, changed or unverified evidence blocks release
-CAUGHT  p15d accept one pass for the whole register
-    by: P15.4 missing, duplicated, changed or unverified evidence blocks release
+CAUGHT  track15a process a dependent reply early
+    by: P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures
+    by: P15.2 ST-601 overlapping workers cannot read a dependent handoff before its prerequisite
+CAUGHT  track15b review a stale failure
+    by: P15.2 LLM-501 stale successes, truncations, partial refusals and malformed results leave the durable queue alone
+CAUGHT  track15c accept a partly unreadable replacement
+    by: P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen
+    by: the copy and the original go their own ways, and the copy can be played on
+CAUGHT  track15d retry a fourth time
+    by: LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again
+    by: P15.2 ST-301 ST-403 ST-405 ST-502 each occurrence gets three tries across restarts
+    by: P15.2 ST-602 99, 100, 101 and 105 failed replies keep their own three attempts after reload
+    by: ST-405, ST-502: a new or changed reply with the same words starts its own three tries
 
-4/4 caught (of 99, chosen by: p15)
+4/4 caught (of 103, chosen by: track15)
