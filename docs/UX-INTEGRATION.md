@@ -99,7 +99,7 @@ Home, Library and approval in Studio lead to the same [campaign setup](START-CAM
 
 ## Reading panel responsiveness
 
-Keep the positions of Reading controls stable during normal preference saves. Apply choices locally while the account request is pending. Opening a desktop panel or changing unrelated preferences should reuse the transcript and composer when their inputs are unchanged. The long-story browser regression holds the save request open while toggling device options and checks both control position and document-level style changes. Set CN2_READING_TIMINGS=1 to log synchronous click and layout times for diagnosis.
+Keep the positions of Reading controls stable during normal preference saves. Apply choices locally while the account request is pending. Opening a desktop panel or changing unrelated preferences should reuse the transcript when its inputs are unchanged. The composer must refresh its keyboard hint when Enter preferences change. The long-story browser regression holds the save request open while toggling device options and checks both control position and document-level style changes. Set CN2_READING_TIMINGS=1 to log synchronous click and layout times for diagnosis.
 
 ## Transcript boundaries
 

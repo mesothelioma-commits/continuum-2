@@ -39,8 +39,9 @@ test('Start Campaign through Studio, Home and Library with independent instances
     await button('More').click();
     await page.locator('.panel').getByRole('button',{name:'Modules',exact:true}).click();
     await button('Start Again').click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('dialog').getByRole('button',{name:'Cancel'}).click();
+    const again=page.getByRole('dialog',{name:'Start Campaign'});
+    await expect(again).toBeVisible();
+    await again.getByRole('button',{name:'Cancel'}).click();
     await page.goto('/library');
     await button('Playtest').click();
     await button('Launch playtest').click();

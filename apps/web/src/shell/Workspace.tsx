@@ -4,7 +4,7 @@ import { InstanceTools } from '../Campaigns.tsx';
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { capabilities, listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
-import { Composer as ComposerView } from '../story/Composer.tsx';
+import { Composer } from '../story/Composer.tsx';
 import { SourceStatus } from '../present/Source.tsx';
 import { Transcript as TranscriptView } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
@@ -69,9 +69,8 @@ function usePanel() {
 
 const PART: Record<StripPart, string> = { time: 'Time', place: 'Place', people: 'People' };
 // Opening a desktop tool or saving a preference leaves the story props unchanged.
-// Keep the actual story and control subtrees mounted and skip that reconciliation.
+// The composer also reads the active Enter preference from the document on render.
 const Transcript = memo(TranscriptView);
-const Composer = memo(ComposerView);
 const Keyboard = memo(KeyboardView, (a, b) => a.change === b.change && a.prefs.keys === b.prefs.keys && a.prefs.enter === b.prefs.enter);
 const Voices = memo(VoicesView, (a, b) => a.change === b.change && a.prefs.voices === b.prefs.voices && a.prefs.theme === b.prefs.theme && a.prefs.marks === b.prefs.marks);
 
