@@ -15,8 +15,8 @@ S, M, L and XL describe relative engineering uncertainty. Split large tickets in
 Copied from [the ledger](../registers/backlog.json), which decides if the two differ. A ticked box is a verified ticket.
 
 - **Done:** P00 to P09, 10 of 19 phases. Including P10.3, P10.4 and the implementation tickets for P11 through P14, 68 of 95 tickets are verified. All were verified offline except P00.2, verified live.
-- **Active:** P10 to P14. P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). P10.1 and P10.2 remain blocked on physical input, sustained play and assistive technology. See the [observation procedures](../evidence/P10/observations.md). P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) tracks gallery and state gaps. The recovery follow-up covers read-only drafts, pending submissions, delayed corrections and failed checks. Source tracing now checks the active branch and compares edited lines. A competing revision requires review before saving. The [next batch](../handoffs/2026-12-29-P10-checks.md) adds presence checks, correction recovery and timestamped diagnostics. The [draft and session batch](../handoffs/2026-12-29-P10-drafts.md) covers conflicting tabs, interrupted reply reads and account changes. Clean CI and the state matrix have been refreshed. The current runtime still needs its hour of sustained play. The [interface and recovery batch](../evidence/P10/P10.5.md) adds turn receipts, retries, recent administrator activity and provider options. The gate remains open. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
-- **Planned:** P15 to P18.
+- **Active:** P10 to P15. P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). P10.1 and P10.2 remain blocked on physical input, sustained play and assistive technology. See the [observation procedures](../evidence/P10/observations.md). P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) tracks gallery and state gaps. The recovery follow-up covers read-only drafts, pending submissions, delayed corrections and failed checks. Source tracing now checks the active branch and compares edited lines. A competing revision requires review before saving. The [next batch](../handoffs/2026-12-29-P10-checks.md) adds presence checks, correction recovery and timestamped diagnostics. The [draft and session batch](../handoffs/2026-12-29-P10-drafts.md) covers conflicting tabs, interrupted reply reads and account changes. Clean CI and the state matrix have been refreshed. The current runtime still needs its hour of sustained play. The [interface and recovery batch](../evidence/P10/P10.5.md) adds turn receipts, retries, recent administrator activity and provider options. The gate remains open. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
+- **Planned:** P16 to P18.
 
 ## Milestone decisions
 
@@ -49,7 +49,7 @@ An independent audit of commit ce9ebc9 reported 16 findings and two open gamepla
 | P12 | Ship creation tools | P05 P09 P10 | Authoring | L | Active |
 | P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L | Active |
 | P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL | Active |
-| P15 | Prove functional parity | P14 | QA | XL | Planned |
+| P15 | Prove functional parity | P14 | QA | XL | Active |
 | P16 | Qualify gameplay | P15 | QA | XL | Planned |
 | P17 | Independent acceptance | P16 | Review | L | Planned |
 | P18 | Launch Continuum 2.0 | P17 | Release | L | Planned |
@@ -245,6 +245,8 @@ Read [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md), [DATABASE-SCHEMA](DATABASE-SCH
 ## P15 · Prove functional parity
 
 Read [FEATURE-PARITY-MATRIX](FEATURE-PARITY-MATRIX.md), [TESTING-REQUIREMENTS](TESTING-REQUIREMENTS.md).
+
+[Local parity evidence](../evidence/P15/P15.5.md) distinguishes executed controls from accepted equivalence. The phase is open.
 
 - [ ] **P15.1** Implement runners that compare frozen legacy observations with v2 and canonicalize the results. **Pass when** timing noise is excluded but semantic drift fails, with no running legacy host required.
 - [ ] **P15.2** Port legacy test intent and all historical scenarios. **Pass when** each accepted difference has a signed decision and replacement test.

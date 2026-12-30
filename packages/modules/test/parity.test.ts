@@ -5,6 +5,7 @@
 // clothing, answers to questions about space) must be equal, by names. A scenario edited without recording it again
 // fails, as does a family whose listed legacy operations are not all exercised. Each scenario's recorded events, replayed
 // by the reducers alone, must rebuild the world the plans produced.
+import { fingerprint } from './compare.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -420,15 +421,18 @@ const hash = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).dige
 const families = readdirSync(new URL('parity/', ROOT)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort();
 
 for (const family of families) {
-    test(`P06 parity: ${family} matches the legacy engine step by step`, () => {
+    test(`P06 parity: ${family} matches the legacy engine step by step`, t => {
         const spec = JSON.parse(readFileSync(new URL(`parity/${family}.json`, ROOT), 'utf8')) as Spec;
         const rec = JSON.parse(readFileSync(new URL(`fixtures/parity/${family}.json`, ROOT), 'utf8')) as Recorded;
         assert.equal(rec.scenarios, hash(spec.scenarios), `parity/${family}.json changed since it was recorded: record it again (tools/p06/legacy-record.mjs --write) and review the diff`);
+        assert.deepEqual([spec.family, rec.family, rec.source], [family, family, '67383a69bcd762fcce3e435f8f2b3c081781d5ff']);
+        assert.deepEqual(rec.recorded.map(s => [s.name,s.steps.length]),spec.scenarios.map(s => [s.name,s.steps.length]));
         const used = new Set(spec.scenarios.flatMap(sc => sc.steps.map(st => st.legacy.op)));
         assert.deepEqual(spec.ops.filter(o => !used.has(o)), [], 'every listed legacy operation is exercised');
         const B = spec.bundle === 'P07' ? P07_BUNDLE : spec.bundle === 'P09' ? P09_BUNDLE : P06_BUNDLE;
         for (const [si, sc] of spec.scenarios.entries()) {
             const empty = changeBundle(CATALOG, {}, {}, [], B).world as World;
+            const expected: unknown[] = [], actual: unknown[] = [];
             let world = empty;
             const events: ModuleEvent[] = [];
             let n = 0;
@@ -441,8 +445,15 @@ for (const family of families) {
                 assert.equal(r.ok, want, `${at}: v1 ${legacy.ok ? 'accepted it' : `refused it (${legacy.reason})`}${st.differs ? `; v2 is meant to ${st.v2expect} it (${st.differs})` : ''}; v2 ${r.ok ? 'accepted it' : `refused it: ${r.errors.map(e => `${e.code} ${e.message}`).join('; ')}`}`);
                 if (r.ok) { world = r.world; events.push(...r.events); }
                 // A deliberate difference may say what v2 is meant to show instead (v2seen), observation by observation.
-                if (legacy.seen) assert.deepEqual(observe(readerOf(B, world), st.observe ?? [], st.ask), st.v2seen ? { ...legacy.seen, ...st.v2seen } : legacy.seen, `${at}: the world differs from v1's${st.v2seen ? ` (and from what v2 is meant to show: ${st.differs})` : ''}`);
+                const seen = legacy.seen ? observe(readerOf(B, world), st.observe ?? [], st.ask) : null;
+                const target = legacy.seen ? (st.v2seen ? { ...legacy.seen, ...st.v2seen } : legacy.seen) : null;
+                assert.deepEqual(seen,target,at);
+                expected.push([want,target]);
+                actual.push([r.ok,seen]);
             }
+            const a = fingerprint({ value: expected }), b = fingerprint({ value: actual });
+            assert.equal(b,a,sc.name);
+            if (process.env['P15_TRACE'] === '1') t.diagnostic(['P15',family,si,actual.length,a,b].join(' '));
             const again: Record<string, unknown> = { ...empty };
             for (const ev of events) reduceEvent(runtime(CATALOG, B), again, ev);
             assert.deepEqual(again, world, `${family} / ${sc.name}: replaying the recorded events gives another world`);

@@ -1,0 +1,1835 @@
+{
+  "authorization": {
+    "auth:assets": [
+      "P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture",
+      "P13.3 cancelled and revoked work never keeps late bytes, paused jobs stay local",
+      "P13.1 and P13.3 wrong account resume denied, voice requires consent and changes no story, album restore is atomic"
+    ],
+    "auth:backups": [
+      "over HTTP: owners only, the name of the file, large bodies here and nowhere else, administrators for backups"
+    ],
+    "auth:connections-edit": [
+      "P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing"
+    ],
+    "auth:connections-use": [
+      "P08.1 a key is kept in its own file and appears in no answer, log or database",
+      "P08.1 a story's calls are shown to its members only"
+    ],
+    "auth:diagnostics": [
+      "U14, INT-12: accounts are an administrator's; to anyone else every address says no, whatever they send, and tells nothing",
+      "P15.3 ordinary accounts cannot use administration, setup or retired host routes"
+    ],
+    "auth:extension": [
+      "fresh boot: an empty data folder, no AI secrets, no SillyTavern: ready, migrated, capabilities without secrets",
+      "P15.3 ordinary accounts cannot use administration, setup or retired host routes"
+    ],
+    "auth:login": [
+      "sessions end: sign-out, expiry, a changed sign-in epoch and a disabled account",
+      "sign-in: wrong password and unknown name give the same answer; repeated failures are limited"
+    ],
+    "auth:model-ops": [
+      "P15.3 all 263 command permissions on the pinned and current catalogs",
+      "P15.3 denied command batches cannot change state on the current bundle"
+    ],
+    "auth:own-data": [
+      "two accounts cannot read each other's stories by id, list, guess or a stolen story id",
+      "another account can neither follow nor write to the story; a viewer can follow but not write"
+    ],
+    "auth:party-gm": [
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority"
+    ],
+    "auth:party-join": [
+      "P11.1: five separate submissions survive restart, no sixth seat, award or extra lock"
+    ],
+    "auth:party-member": [
+      "P11.3: revoke during generation cancels staging and removes transcript access",
+      "P11.3: no private version or GM-only note can be copied into the shared reply"
+    ],
+    "auth:relay": [
+      "P13.4 public and seat destinations cannot cross, check lost receipts without redelivery and deny revoked seats"
+    ],
+    "auth:setup": [
+      "the owner creates an account with the admin tool, then signs in to the running server",
+      "P15.3 ordinary accounts cannot use administration, setup or retired host routes"
+    ],
+    "auth:spending-limits": [
+      "P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)",
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
+    ],
+    "auth:st-import": [
+      "P15.3 ordinary accounts cannot use administration, setup or retired host routes"
+    ],
+    "auth:studio": [
+      "P12.1 no story needed, private editions survive restart, stale drafts and retries never replace a newer edition",
+      "P12.4 Early-T24 clean import, privacy, checksum, atomic failure and no live play writes"
+    ],
+    "auth:users": [
+      "U14, INT-12: accounts are an administrator's; to anyone else every address says no, whatever they send, and tells nothing"
+    ]
+  },
+  "earlier": {
+    "app-play:1000": [
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction"
+    ],
+    "app-play:1035": [
+      "P04.4 a crash at any write of a turn commit leaves no trace of it, and the turn can still be saved"
+    ],
+    "app-play:1067": [
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again"
+    ],
+    "app-play:1089": [
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ],
+    "app-play:1126": [
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published"
+    ],
+    "app-play:1145": [
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once"
+    ],
+    "app-play:1164": [
+      "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can"
+    ],
+    "app-play:1281": [
+      "a long story in pages: every line once and in order, both ways; around one line; a line that is gone gives the newest"
+    ],
+    "app-play:1294": [
+      "a long story in pages: every line once and in order, both ways; around one line; a line that is gone gives the newest"
+    ],
+    "audit-0.99.154:100": [
+      "P09.3 what a story takes back, others take back; what it corrects, they correct; a person's own undo is respected"
+    ],
+    "audit-0.99.154:116": [
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ],
+    "audit-0.99.154:127": [
+      "LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent"
+    ],
+    "audit-0.99.154:143": [
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them"
+    ],
+    "audit-0.99.154:152": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "audit-0.99.154:167": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "audit-0.99.154:176": [
+      "P06 parity: geography matches the legacy engine step by step"
+    ],
+    "audit-0.99.154:184": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "audit-0.99.154:192": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "audit-0.99.154:199": [
+      "P08.1 only a request certainly not taken is sent again, at most twice (LLM-003)"
+    ],
+    "audit-0.99.154:212": [
+      "LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles"
+    ],
+    "audit-0.99.154:222": [
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules"
+    ],
+    "audit-0.99.154:23": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "audit-0.99.154:230": [
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched"
+    ],
+    "audit-0.99.154:33": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "audit-0.99.154:41": [
+      "P15.2 ENG-305 cancelling a plan cannot make a premature model completion valid"
+    ],
+    "audit-0.99.154:54": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "audit-0.99.154:67": [
+      "ENG-409: letting go counts in the order it was done, not by the story's clock; what was let go does not come back"
+    ],
+    "audit-0.99.154:83": [
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before"
+    ],
+    "audit-0.99.91:103": [
+      "P06 parity: skills matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:115": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:128": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:136": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:28": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:37": [
+      "P06 parity: stories matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:49": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:61": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:72": [
+      "P06 parity: relationships matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:86": [
+      "P06 parity: profiles matches the legacy engine step by step"
+    ],
+    "audit-0.99.91:94": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "audit-0.99.92-round2:108": [
+      "P12.1 no story needed, private editions survive restart, stale drafts and retries never replace a newer edition"
+    ],
+    "audit-0.99.92-round2:124": [
+      "P08.1 a key is kept in its own file and appears in no answer, log or database"
+    ],
+    "audit-0.99.92-round2:144": [
+      "P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history"
+    ],
+    "audit-0.99.92-round2:151": [
+      "LLM-107: a long message or reply keeps its end when it is read for changes"
+    ],
+    "audit-0.99.92-round2:159": [
+      "LLM-104: the same clock advance twice in one answer counts once"
+    ],
+    "audit-0.99.92-round2:16": [
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them"
+    ],
+    "audit-0.99.92-round2:166": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "audit-0.99.92-round2:184": [
+      "P06 parity: world matches the legacy engine step by step"
+    ],
+    "audit-0.99.92-round2:194": [
+      "LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles"
+    ],
+    "audit-0.99.92-round2:201": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "audit-0.99.92-round2:208": [
+      "settings in layers: the standard, a preset at one version, the story's own; and new stories start with the standard preset"
+    ],
+    "audit-0.99.92-round2:219": [
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules"
+    ],
+    "audit-0.99.92-round2:225": [
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line"
+    ],
+    "audit-0.99.92-round2:234": [
+      "P06 parity: characters matches the legacy engine step by step"
+    ],
+    "audit-0.99.92-round2:247": [
+      "P12.1 no story needed, private editions survive restart, stale drafts and retries never replace a newer edition"
+    ],
+    "audit-0.99.92-round2:28": [
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
+    ],
+    "audit-0.99.92-round2:37": [
+      "LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent"
+    ],
+    "audit-0.99.92-round2:48": [
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once"
+    ],
+    "audit-0.99.92-round2:60": [
+      "LLM-108, AUTH-101: a fact that has ended is left out of prompts and checks"
+    ],
+    "audit-0.99.92-round2:76": [
+      "P06 parity: work matches the legacy engine step by step"
+    ],
+    "audit-0.99.92-round2:89": [
+      "P07.1 corrected words do not return; a change in the story keeps the old version as history"
+    ],
+    "audit-0.99.92:125": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch"
+    ],
+    "audit-0.99.92:150": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "audit-0.99.92:175": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "audit-0.99.92:207": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "audit-0.99.92:48": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "audit-0.99.92:5": [
+      "LLM-101: every operation a model is offered is one it may ask for, with the schema the story runs"
+    ],
+    "audit-0.99.92:68": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "audit-0.99.92:97": [
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings"
+    ],
+    "audit4:22": [
+      "P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read"
+    ],
+    "audit4:36": [
+      "P06 parity: consent matches the legacy engine step by step"
+    ],
+    "audit4:48": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "audit4:56": [
+      "P06 parity: profiles matches the legacy engine step by step"
+    ],
+    "audit6:27": [
+      "P06 parity: cameras matches the legacy engine step by step"
+    ],
+    "audit6:40": [
+      "P06 parity: substances matches the legacy engine step by step"
+    ],
+    "audit6:53": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "audit6:64": [
+      "P06 parity: consent matches the legacy engine step by step"
+    ],
+    "audit6:75": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "audit7:101": [
+      "P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read"
+    ],
+    "audit7:33": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "audit7:59": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "audit7:72": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "audit7:86": [
+      "P06 parity: skills matches the legacy engine step by step"
+    ],
+    "audit8:18": [
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
+    ],
+    "audit8:28": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "audit8:38": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "audit8:47": [
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
+    ],
+    "audit8:60": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "audit8:71": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "audit9:105": [
+      "P06 parity: characters matches the legacy engine step by step"
+    ],
+    "audit9:121": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "audit9:129": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "audit9:27": [
+      "P06 parity: geography matches the legacy engine step by step"
+    ],
+    "audit9:36": [
+      "P06 parity: geography matches the legacy engine step by step"
+    ],
+    "audit9:44": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "audit9:52": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "audit9:63": [
+      "P06 parity: waiting matches the legacy engine step by step"
+    ],
+    "audit9:74": [
+      "P06 parity: texting matches the legacy engine step by step"
+    ],
+    "audit9:83": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "audit9:93": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "core:313": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing"
+    ],
+    "core:320": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "finding:legacy-restore-not-atomic": [
+      "P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier"
+    ],
+    "jobs:85": [
+      "P04.4 an expired lease is fenced: the old worker cannot finish, the new one writes the result once"
+    ],
+    "life:401": [
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings"
+    ],
+    "reaudit-0.99.156:120": [
+      "another reply that does not come: the story is back where it was, and nobody sees an empty branch; a stopped one too"
+    ],
+    "reaudit-0.99.156:135": [
+      "deleted for good: only from the trash and with its title; every row of it goes, nothing of another story"
+    ],
+    "reaudit-0.99.156:15": [
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction"
+    ],
+    "reaudit-0.99.156:155": [
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published"
+    ],
+    "reaudit-0.99.156:164": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "reaudit-0.99.156:198": [
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again"
+    ],
+    "reaudit-0.99.156:213": [
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line"
+    ],
+    "reaudit-0.99.156:225": [
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
+    ],
+    "reaudit-0.99.156:264": [
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once"
+    ],
+    "reaudit-0.99.156:288": [
+      "P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier"
+    ],
+    "reaudit-0.99.156:303": [
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings"
+    ],
+    "reaudit-0.99.156:321": [
+      "another installation takes the file; whoever brings it back owns it, and the old owner is nobody there"
+    ],
+    "reaudit-0.99.156:353": [
+      "P09.3 what a story takes back, others take back; what it corrects, they correct; a person's own undo is respected"
+    ],
+    "reaudit-0.99.156:369": [
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before"
+    ],
+    "reaudit-0.99.156:388": [
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published"
+    ],
+    "reaudit-0.99.156:397": [
+      "P09.3 what a story takes back, others take back; what it corrects, they correct; a person's own undo is respected"
+    ],
+    "reaudit-0.99.156:407": [
+      "ENG-409: letting go counts in the order it was done, not by the story's clock; what was let go does not come back"
+    ],
+    "reaudit-0.99.156:43": [
+      "A08 the same creation key with another title or template is a conflict and leaves the first story as it was"
+    ],
+    "reaudit-0.99.156:438": [
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent"
+    ],
+    "reaudit-0.99.156:448": [
+      "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can"
+    ],
+    "reaudit-0.99.156:461": [
+      "P11.4 PARTY-204: newer unrelated parties cannot hide a member-owned party"
+    ],
+    "reaudit-0.99.156:478": [
+      "P13.3 cancelled and revoked work never keeps late bytes, paused jobs stay local"
+    ],
+    "reaudit-0.99.156:523": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "reaudit-0.99.156:542": [
+      "ST-202: a fork reads its own copy of an unread reply, and the parent keeps its own"
+    ],
+    "reaudit-0.99.156:558": [
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing"
+    ],
+    "reaudit-0.99.156:566": [
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once"
+    ],
+    "reaudit-0.99.156:581": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "reaudit-0.99.156:587": [
+      "LLM-203: a countdown is no statement of the time, and is never corrected by itself"
+    ],
+    "reaudit-0.99.156:596": [
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ],
+    "reaudit-0.99.156:607": [
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ],
+    "reaudit-0.99.156:620": [
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ],
+    "reaudit-0.99.156:642": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "reaudit-0.99.156:648": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "reaudit-0.99.156:65": [
+      "A08 the same creation key with another title or template is a conflict and leaves the first story as it was"
+    ],
+    "reaudit-0.99.156:657": [
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans"
+    ],
+    "reaudit-0.99.156:665": [
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them"
+    ],
+    "reaudit-0.99.156:675": [
+      "P15.2 ENG-305 cancelling a plan cannot make a premature model completion valid"
+    ],
+    "reaudit-0.99.156:688": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "reaudit-0.99.156:697": [
+      "P15.2 ENG-307 tray removal counts items both in and on it at the capacity boundary"
+    ],
+    "reaudit-0.99.156:706": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "reaudit-0.99.156:718": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "reaudit-0.99.156:728": [
+      "P06 parity: geography matches the legacy engine step by step"
+    ],
+    "reaudit-0.99.156:734": [
+      "P09.4 every module: what its examples leave behind is the same after twelve days, in one jump or in steps"
+    ],
+    "reaudit-0.99.156:746": [
+      "P09.3 services: found from another story, used there, answered back, and told to nobody else"
+    ],
+    "reaudit-0.99.156:756": [
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched"
+    ],
+    "reaudit-0.99.156:773": [
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules"
+    ],
+    "reaudit-0.99.156:87": [
+      "P13.3 picture deletion removes bytes and records, trash denies access, hashes stay within a story"
+    ]
+  },
+  "history": {
+    "APP-301": [
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction"
+    ],
+    "APP-302": [
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction"
+    ],
+    "APP-303": [
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published"
+    ],
+    "APP-304": [
+      "a long story in pages: every line once and in order, both ways; around one line; a line that is gone gives the newest"
+    ],
+    "APP-305": [
+      "P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished",
+      "P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture"
+    ],
+    "APP-306": [
+      "P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished",
+      "P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture"
+    ],
+    "APP-307": [
+      "P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier"
+    ],
+    "APP-308": [
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision"
+    ],
+    "APP-309": [
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision"
+    ],
+    "APP-401": [
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published"
+    ],
+    "APP-402": [
+      "a long story in pages: every line once and in order, both ways; around one line; a line that is gone gives the newest"
+    ],
+    "APP-403": [
+      "P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished",
+      "P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture"
+    ],
+    "APP-404": [
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision"
+    ],
+    "APP-405": [
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts",
+      "P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again",
+      "P05.2 a malformed batch is refused with every failing index, before anything is planned"
+    ],
+    "APP-406": [
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision"
+    ],
+    "APP-407": [
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision"
+    ],
+    "APP-408": [
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed"
+    ],
+    "APP-409": [
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction"
+    ],
+    "APP-501": [
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction"
+    ],
+    "APP-502": [
+      "P15.2 APP-502 APP-602 malformed entries cannot vanish from a batch"
+    ],
+    "APP-601": [
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts",
+      "P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again",
+      "P05.2 a malformed batch is refused with every failing index, before anything is planned"
+    ],
+    "APP-602": [
+      "P15.2 APP-502 APP-602 malformed entries cannot vanish from a batch"
+    ],
+    "APP-603": [
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision"
+    ],
+    "APP-604": [
+      "ENG-311: an unread reply is still reported after fifty more turns",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "DATA-301": [
+      "P04.1 a schema-3 database moves to history with its lines, ids, head and receipts intact, after a checked backup",
+      "A08 the same creation key with another title or template is a conflict and leaves the first story as it was",
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings"
+    ],
+    "ENG-301": [
+      "P15.2 ENG-301 ENG-303 ENG-410 a frozen fork never sees later edits, even after 22 reversals"
+    ],
+    "ENG-302": [
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before",
+      "ENG-310, ENG-411: who published first holds it, whatever the stories' clocks say and though every row was written at one instant"
+    ],
+    "ENG-303": [
+      "P15.2 ENG-301 ENG-303 ENG-410 a frozen fork never sees later edits, even after 22 reversals"
+    ],
+    "ENG-304": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ],
+    "ENG-305": [
+      "P15.2 ENG-305 cancelling a plan cannot make a premature model completion valid"
+    ],
+    "ENG-306": [
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them",
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice"
+    ],
+    "ENG-307": [
+      "P15.2 ENG-307 tray removal counts items both in and on it at the capacity boundary"
+    ],
+    "ENG-308": [
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans"
+    ],
+    "ENG-309": [
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "dressing: from the skin out, what is covered, and what has to come off first"
+    ],
+    "ENG-310": [
+      "ENG-310, ENG-411: who published first holds it, whatever the stories' clocks say and though every row was written at one instant",
+      "ENG-310: two stories claim one thing before the world hears of either: who did it first has it, not who joined first"
+    ],
+    "ENG-311": [
+      "ENG-311: an unread reply is still reported after fifty more turns"
+    ],
+    "ENG-401": [
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings",
+      "the copy and the original go their own ways, and the copy can be played on"
+    ],
+    "ENG-402": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ],
+    "ENG-403": [
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them",
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice"
+    ],
+    "ENG-404": [
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them",
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice"
+    ],
+    "ENG-405": [
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans"
+    ],
+    "ENG-406": [
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans"
+    ],
+    "ENG-407": [
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "dressing: from the skin out, what is covered, and what has to come off first"
+    ],
+    "ENG-408": [
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before"
+    ],
+    "ENG-409": [
+      "ENG-409: letting go counts in the order it was done, not by the story's clock; what was let go does not come back"
+    ],
+    "ENG-410": [
+      "P15.2 ENG-301 ENG-303 ENG-410 a frozen fork never sees later edits, even after 22 reversals"
+    ],
+    "ENG-411": [
+      "ENG-310, ENG-411: who published first holds it, whatever the stories' clocks say and though every row was written at one instant"
+    ],
+    "ENG-501": [
+      "A13 a source id twice in one batch: the same text is one line; different texts refuse the batch with a reason per row",
+      "A14 a changed text at a known source id is held back for review and never replaces the selected revision",
+      "P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles",
+      "a file that is not whole or not true is refused with a reason, and nothing is written"
+    ],
+    "ENG-502": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ],
+    "ENG-503": [
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans"
+    ],
+    "ENG-504": [
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "dressing: from the skin out, what is covered, and what has to come off first"
+    ],
+    "ENG-601": [
+      "A13 a source id twice in one batch: the same text is one line; different texts refuse the batch with a reason per row",
+      "A14 a changed text at a known source id is held back for review and never replaces the selected revision",
+      "P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles",
+      "a file that is not whole or not true is refused with a reason, and nothing is written"
+    ],
+    "ENG-602": [
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans"
+    ],
+    "ENG-603": [
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "dressing: from the skin out, what is covered, and what has to come off first"
+    ],
+    "LLM-301": [
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
+    ],
+    "LLM-302": [
+      "LLM-302: 59, 60, 61 and 205 changes in one reply: none is lost without a word"
+    ],
+    "LLM-303": [
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ],
+    "LLM-304": [
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ],
+    "LLM-305": [
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ],
+    "LLM-306": [
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)"
+    ],
+    "LLM-307": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "LLM-308": [
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ],
+    "LLM-401": [
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts"
+    ],
+    "LLM-402": [
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ],
+    "LLM-403": [
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
+    ],
+    "LLM-404": [
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)"
+    ],
+    "LLM-501": [
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review",
+      "LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it"
+    ],
+    "LLM-502": [
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ],
+    "LLM-601": [
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)"
+    ],
+    "PACK-301": [
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched"
+    ],
+    "PACK-302": [
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched"
+    ],
+    "PACK-303": [
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched",
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions"
+    ],
+    "PACK-304": [
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched"
+    ],
+    "PACK-401": [
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched",
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions"
+    ],
+    "PACK-402": [
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched",
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions"
+    ],
+    "PACK-403": [
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions",
+      "P12.4 Early-T24 clean import, privacy, checksum, atomic failure and no live play writes",
+      "P05.5 a dependency chain is installed, updated, disabled and rolled back atomically; every broken step changes nothing"
+    ],
+    "PARTY-301": [
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.1: pause, return to identical words, head change and account closure fence old input"
+    ],
+    "PARTY-302": [
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.1: pause, return to identical words, head change and account closure fence old input"
+    ],
+    "PARTY-401": [
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.1: pause, return to identical words, head change and account closure fence old input"
+    ],
+    "PARTY-402": [
+      "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can"
+    ],
+    "PARTY-501": [
+      "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can"
+    ],
+    "PARTY-601": [
+      "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can"
+    ],
+    "PARTY-602": [
+      "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can"
+    ],
+    "ST-301": [
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ],
+    "ST-302": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "ST-303": [
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review"
+    ],
+    "ST-304": [
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line"
+    ],
+    "ST-402": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "ST-403": [
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ],
+    "ST-404": [
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review"
+    ],
+    "ST-405": [
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ],
+    "ST-501": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "ST-502": [
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries"
+    ],
+    "ST-601": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "ST-602": [
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ]
+  },
+  "suites": {
+    "tests/actionlog.test.js": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "tests/acts.test.js": [
+      "P06 parity: intimacy matches the legacy engine step by step"
+    ],
+    "tests/adult-narration.test.js": [
+      "P06 parity: intimacy matches the legacy engine step by step"
+    ],
+    "tests/adult-studio.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/agency.test.js": [
+      "P06 parity: goalplans matches the legacy engine step by step"
+    ],
+    "tests/american.test.js": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "tests/app-play.test.js": [
+      "two accounts cannot read each other's stories by id, list, guess or a stolen story id"
+    ],
+    "tests/app.test.js": [
+      "two accounts cannot read each other's stories by id, list, guess or a stolen story id"
+    ],
+    "tests/architecture.test.js": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "tests/arrive-dress.test.js": [
+      "P06 parity: clothing matches the legacy engine step by step"
+    ],
+    "tests/attempts.test.js": [
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again"
+    ],
+    "tests/audience.test.js": [
+      "P06 parity: audience matches the legacy engine step by step"
+    ],
+    "tests/audit-0.99.154.test.js": [
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before",
+      "ENG-409: letting go counts in the order it was done, not by the story's clock; what was let go does not come back",
+      "LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles",
+      "LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent",
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched",
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written",
+      "P06 parity: geography matches the legacy engine step by step",
+      "P06 parity: inventory matches the legacy engine step by step",
+      "P06 parity: shoot matches the legacy engine step by step",
+      "P06 parity: spatial matches the legacy engine step by step",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)",
+      "P08.1 only a request certainly not taken is sent again, at most twice (LLM-003)",
+      "P09.3 what a story takes back, others take back; what it corrects, they correct; a person's own undo is respected",
+      "P15.2 ENG-305 cancelling a plan cannot make a premature model completion valid",
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them"
+    ],
+    "tests/audit-0.99.91.test.js": [
+      "P06 parity: body matches the legacy engine step by step",
+      "P06 parity: inventory matches the legacy engine step by step",
+      "P06 parity: profiles matches the legacy engine step by step",
+      "P06 parity: relationships matches the legacy engine step by step",
+      "P06 parity: shoot matches the legacy engine step by step",
+      "P06 parity: skills matches the legacy engine step by step",
+      "P06 parity: stories matches the legacy engine step by step",
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/audit-0.99.92-round2.test.js": [
+      "LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles",
+      "LLM-104: the same clock advance twice in one answer counts once",
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk",
+      "LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent",
+      "LLM-107: a long message or reply keeps its end when it is read for changes",
+      "LLM-108, AUTH-101: a fact that has ended is left out of prompts and checks",
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history",
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P06 parity: characters matches the legacy engine step by step",
+      "P06 parity: time matches the legacy engine step by step",
+      "P06 parity: work matches the legacy engine step by step",
+      "P06 parity: world matches the legacy engine step by step",
+      "P07.1 corrected words do not return; a change in the story keeps the old version as history",
+      "P08.1 a key is kept in its own file and appears in no answer, log or database",
+      "P12.1 no story needed, private editions survive restart, stale drafts and retries never replace a newer edition",
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them",
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart",
+      "settings in layers: the standard, a preset at one version, the story's own; and new stories start with the standard preset"
+    ],
+    "tests/audit-0.99.92.test.js": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch",
+      "LLM-101: every operation a model is offered is one it may ask for, with the schema the story runs",
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written",
+      "P06 parity: inventory matches the legacy engine step by step",
+      "P06 parity: time matches the legacy engine step by step",
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings"
+    ],
+    "tests/audit4.test.js": [
+      "P06 parity: body matches the legacy engine step by step",
+      "P06 parity: consent matches the legacy engine step by step",
+      "P06 parity: profiles matches the legacy engine step by step",
+      "P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read"
+    ],
+    "tests/audit6.test.js": [
+      "P06 parity: cameras matches the legacy engine step by step",
+      "P06 parity: consent matches the legacy engine step by step",
+      "P06 parity: inventory matches the legacy engine step by step",
+      "P06 parity: spatial matches the legacy engine step by step",
+      "P06 parity: substances matches the legacy engine step by step"
+    ],
+    "tests/audit7.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step",
+      "P06 parity: shoot matches the legacy engine step by step",
+      "P06 parity: skills matches the legacy engine step by step",
+      "P06 parity: spatial matches the legacy engine step by step",
+      "P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read"
+    ],
+    "tests/audit8.test.js": [
+      "P06 parity: fans matches the legacy engine step by step",
+      "P06 parity: time matches the legacy engine step by step",
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
+    ],
+    "tests/audit9.test.js": [
+      "P06 parity: characters matches the legacy engine step by step",
+      "P06 parity: fans matches the legacy engine step by step",
+      "P06 parity: geography matches the legacy engine step by step",
+      "P06 parity: inventory matches the legacy engine step by step",
+      "P06 parity: spatial matches the legacy engine step by step",
+      "P06 parity: texting matches the legacy engine step by step",
+      "P06 parity: time matches the legacy engine step by step",
+      "P06 parity: waiting matches the legacy engine step by step"
+    ],
+    "tests/author.test.js": [
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions"
+    ],
+    "tests/authoring.test.js": [
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions"
+    ],
+    "tests/autopilot.test.js": [
+      "P06 parity: autopilot matches the legacy engine step by step"
+    ],
+    "tests/autoreply.test.js": [
+      "another reply: its own changes and none of the first one's; both stay, with all that followed; arrows go between them"
+    ],
+    "tests/await-in-person.test.js": [
+      "P06 parity: waiting matches the legacy engine step by step"
+    ],
+    "tests/back-home.test.js": [
+      "P06 parity: waiting matches the legacy engine step by step"
+    ],
+    "tests/backup.test.js": [
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings"
+    ],
+    "tests/bed.test.js": [
+      "P06 parity: intimacy matches the legacy engine step by step"
+    ],
+    "tests/body.test.js": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "tests/bonds.test.js": [
+      "P06 parity: relationships matches the legacy engine step by step"
+    ],
+    "tests/budget.test.js": [
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)"
+    ],
+    "tests/business.test.js": [
+      "P06 parity: businesses matches the legacy engine step by step"
+    ],
+    "tests/calendar.test.js": [
+      "P06 parity: calendar matches the legacy engine step by step"
+    ],
+    "tests/capacity.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "tests/cast.test.js": [
+      "P06 parity: characters matches the legacy engine step by step"
+    ],
+    "tests/catch-up.test.js": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "tests/chapters.test.js": [
+      "P06 parity: stories matches the legacy engine step by step"
+    ],
+    "tests/checkpoints.test.js": [
+      "P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history"
+    ],
+    "tests/citylife.test.js": [
+      "P06 parity: citylife matches the legacy engine step by step"
+    ],
+    "tests/closing.test.js": [
+      "P06 parity: orders matches the legacy engine step by step"
+    ],
+    "tests/containers.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "tests/context.test.js": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "tests/contextreport.test.js": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "tests/core.test.js": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "tests/correct.test.js": [
+      "INT-09, Early-T08: a preview that is out of date, too old or used once more changes nothing; a new one shows how things are now"
+    ],
+    "tests/custom-project.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/dashboard.test.js": [
+      "one thing by its id: only what the character may know, the line it came from, and what they can do, checked again when they do it"
+    ],
+    "tests/dates.test.js": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/day-montage.test.js": [
+      "P09.4 every module: what its examples leave behind is the same after twelve days, in one jump or in steps"
+    ],
+    "tests/deals.test.js": [
+      "P06 parity: relationships matches the legacy engine step by step"
+    ],
+    "tests/director.test.js": [
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed"
+    ],
+    "tests/dress-pref.test.js": [
+      "P06 parity: clothing matches the legacy engine step by step"
+    ],
+    "tests/echo.test.js": [
+      "another reply: its own changes and none of the first one's; both stay, with all that followed; arrows go between them"
+    ],
+    "tests/economy.test.js": [
+      "P06 parity: money matches the legacy engine step by step"
+    ],
+    "tests/electronics.test.js": [
+      "P06 parity: gear matches the legacy engine step by step"
+    ],
+    "tests/encounters.test.js": [
+      "P06 parity: encounters matches the legacy engine step by step"
+    ],
+    "tests/fan-in-story.test.js": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "tests/fanperson.test.js": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "tests/fanquote.test.js": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "tests/fans.test.js": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "tests/fansend.test.js": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "tests/fantext.test.js": [
+      "P06 parity: fans matches the legacy engine step by step"
+    ],
+    "tests/feature-registry.test.js": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "tests/fitness.test.js": [
+      "P06 parity: gear matches the legacy engine step by step"
+    ],
+    "tests/fixture-conversations.test.js": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch"
+    ],
+    "tests/floorplan.test.js": [
+      "P06 parity: plans matches the legacy engine step by step"
+    ],
+    "tests/fluids.test.js": [
+      "P06 parity: fluids matches the legacy engine step by step"
+    ],
+    "tests/gallery.test.js": [
+      "P06 parity: gallery matches the legacy engine step by step"
+    ],
+    "tests/gear.test.js": [
+      "P06 parity: gear matches the legacy engine step by step"
+    ],
+    "tests/goals.test.js": [
+      "P06 parity: goals matches the legacy engine step by step"
+    ],
+    "tests/gps.test.js": [
+      "P06 parity: geography matches the legacy engine step by step"
+    ],
+    "tests/growth.test.js": [
+      "P06 parity: skills matches the legacy engine step by step"
+    ],
+    "tests/handoff.test.js": [
+      "P06 parity: travel matches the legacy engine step by step"
+    ],
+    "tests/health-state.test.js": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "tests/health.test.js": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "tests/here-inside.test.js": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "tests/host.test.js": [
+      "two accounts cannot read each other's stories by id, list, guess or a stolen story id"
+    ],
+    "tests/identity.test.js": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch"
+    ],
+    "tests/imports.test.js": [
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings"
+    ],
+    "tests/inspect.test.js": [
+      "one thing by its id: only what the character may know, the line it came from, and what they can do, checked again when they do it"
+    ],
+    "tests/interpret.test.js": [
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed"
+    ],
+    "tests/jobs.test.js": [
+      "P06 parity: work matches the legacy engine step by step"
+    ],
+    "tests/keepplace.test.js": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "tests/kit.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "tests/kitchen.test.js": [
+      "P06 parity: gear matches the legacy engine step by step"
+    ],
+    "tests/knowledge.test.js": [
+      "P06 parity: knowledge matches the legacy engine step by step"
+    ],
+    "tests/knows.test.js": [
+      "P06 parity: knowledge matches the legacy engine step by step"
+    ],
+    "tests/lending.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "tests/library-packs.test.js": [
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions"
+    ],
+    "tests/life.test.js": [
+      "P06 parity: citylife matches the legacy engine step by step"
+    ],
+    "tests/llm-routing.test.js": [
+      "P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing"
+    ],
+    "tests/lore-adult.test.js": [
+      "P06 parity: memory matches the legacy engine step by step"
+    ],
+    "tests/lore-cannabis.test.js": [
+      "P06 parity: memory matches the legacy engine step by step"
+    ],
+    "tests/lore-lingerie.test.js": [
+      "P06 parity: memory matches the legacy engine step by step"
+    ],
+    "tests/lore.test.js": [
+      "P06 parity: memory matches the legacy engine step by step"
+    ],
+    "tests/love.test.js": [
+      "P06 parity: relationships matches the legacy engine step by step"
+    ],
+    "tests/made-so-far.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/marketing.test.js": [
+      "P06 parity: marketing matches the legacy engine step by step"
+    ],
+    "tests/media.test.js": [
+      "P06 parity: outlets matches the legacy engine step by step"
+    ],
+    "tests/memories.test.js": [
+      "P07.1 a record carries its scope, source event, who knows it, how, and who may be shown it"
+    ],
+    "tests/memory-age.test.js": [
+      "P07.1 a record carries its scope, source event, who knows it, how, and who may be shown it"
+    ],
+    "tests/memory-records.test.js": [
+      "P07.1 a record carries its scope, source event, who knows it, how, and who may be shown it"
+    ],
+    "tests/metrics.test.js": [
+      "what a reply was written from: what the character may know in words, the rest as a number"
+    ],
+    "tests/model.test.js": [
+      "P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing"
+    ],
+    "tests/move-continuity.test.js": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "tests/newstext.test.js": [
+      "P06 parity: texting matches the legacy engine step by step"
+    ],
+    "tests/nightout.test.js": [
+      "P06 parity: citylife matches the legacy engine step by step"
+    ],
+    "tests/notes-keep.test.js": [
+      "P06 parity: rules matches the legacy engine step by step"
+    ],
+    "tests/npc.test.js": [
+      "P06 parity: personality matches the legacy engine step by step"
+    ],
+    "tests/offers-here.test.js": [
+      "P06 parity: relationships matches the legacy engine step by step"
+    ],
+    "tests/op-contracts.test.js": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "tests/op-fields.test.js": [
+      "P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written"
+    ],
+    "tests/operator.test.js": [
+      "P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing"
+    ],
+    "tests/outfits.test.js": [
+      "P06 parity: clothing matches the legacy engine step by step"
+    ],
+    "tests/own-choices-firm.test.js": [
+      "P06 parity: goalplans matches the legacy engine step by step"
+    ],
+    "tests/packs.test.js": [
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions"
+    ],
+    "tests/panel-parity.test.js": [
+      "one thing by its id: only what the character may know, the line it came from, and what they can do, checked again when they do it"
+    ],
+    "tests/party.test.js": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards"
+    ],
+    "tests/past-days.test.js": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/people.test.js": [
+      "P06 parity: characters matches the legacy engine step by step"
+    ],
+    "tests/permits.test.js": [
+      "P06 parity: consent matches the legacy engine step by step"
+    ],
+    "tests/personas.test.js": [
+      "P06 parity: profiles matches the legacy engine step by step"
+    ],
+    "tests/photovideo.test.js": [
+      "P06 parity: gear matches the legacy engine step by step"
+    ],
+    "tests/physical.test.js": [
+      "P06 parity: body matches the legacy engine step by step"
+    ],
+    "tests/pictures.test.js": [
+      "P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished"
+    ],
+    "tests/platforms.test.js": [
+      "P06 parity: platforms matches the legacy engine step by step"
+    ],
+    "tests/postbank.test.js": [
+      "P06 parity: platforms matches the legacy engine step by step"
+    ],
+    "tests/postplan.test.js": [
+      "P06 parity: postplan matches the legacy engine step by step"
+    ],
+    "tests/preview.test.js": [
+      "INT-09, Early-T08: a preview that is out of date, too old or used once more changes nothing; a new one shows how things are now"
+    ],
+    "tests/prices.test.js": [
+      "P06 parity: prices matches the legacy engine step by step"
+    ],
+    "tests/production.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/prompt-measure.test.js": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "tests/property-items.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "tests/provenance.test.js": [
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch"
+    ],
+    "tests/quality-trend.test.js": [
+      "what a reply was written from: what the character may know in words, the rest as a number"
+    ],
+    "tests/reading-settings.test.js": [
+      "what a reply was written from: what the character may know in words, the rest as a number"
+    ],
+    "tests/reaudit-0.99.156.test.js": [
+      "A08 the same creation key with another title or template is a conflict and leaves the first story as it was",
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published",
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before",
+      "ENG-409: letting go counts in the order it was done, not by the story's clock; what was let go does not come back",
+      "LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing",
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts",
+      "LLM-203: a countdown is no statement of the time, and is never corrected by itself",
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier",
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched",
+      "P06 parity: body matches the legacy engine step by step",
+      "P06 parity: geography matches the legacy engine step by step",
+      "P06 parity: inventory matches the legacy engine step by step",
+      "P06 parity: spatial matches the legacy engine step by step",
+      "P06 parity: time matches the legacy engine step by step",
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)",
+      "P09.3 services: found from another story, used there, answered back, and told to nobody else",
+      "P09.3 what a story takes back, others take back; what it corrects, they correct; a person's own undo is respected",
+      "P09.4 every module: what its examples leave behind is the same after twelve days, in one jump or in steps",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can",
+      "P11.4 PARTY-204: newer unrelated parties cannot hide a member-owned party",
+      "P13.3 cancelled and revoked work never keeps late bytes, paused jobs stay local",
+      "P13.3 picture deletion removes bytes and records, trash denies access, hashes stay within a story",
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction",
+      "P15.2 ENG-305 cancelling a plan cannot make a premature model completion valid",
+      "P15.2 ENG-307 tray removal counts items both in and on it at the capacity boundary",
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans",
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left",
+      "ST-202: a fork reads its own copy of an unread reply, and the parent keeps its own",
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings",
+      "another installation takes the file; whoever brings it back owns it, and the old owner is nobody there",
+      "another reply that does not come: the story is back where it was, and nobody sees an empty branch; a stopped one too",
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them",
+      "deleted for good: only from the trash and with its title; every row of it goes, nothing of another story"
+    ],
+    "tests/reaudit-0.99.157.test.js": [
+      "A08 the same creation key with another title or template is a conflict and leaves the first story as it was",
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published",
+      "ENG-310, ENG-411: who published first holds it, whatever the stories' clocks say and though every row was written at one instant",
+      "ENG-310: two stories claim one thing before the world hears of either: who did it first has it, not who joined first",
+      "ENG-311: an unread reply is still reported after fifty more turns",
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before",
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again",
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts",
+      "LLM-302: 59, 60, 61 and 205 changes in one reply: none is lost without a word",
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review",
+      "P04.1 a schema-3 database moves to history with its lines, ids, head and receipts intact, after a checked backup",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier",
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched",
+      "P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306)",
+      "P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)",
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice",
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions",
+      "P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture",
+      "P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished",
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction",
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision",
+      "P15.2 ENG-301 ENG-303 ENG-410 a frozen fork never sees later edits, even after 22 reversals",
+      "P15.2 ENG-305 cancelling a plan cannot make a premature model completion valid",
+      "P15.2 ENG-307 tray removal counts items both in and on it at the capacity boundary",
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans",
+      "ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries",
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings",
+      "a long story in pages: every line once and in order, both ways; around one line; a line that is gone gives the newest",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them",
+      "dressing: from the skin out, what is covered, and what has to come off first",
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
+    ],
+    "tests/reaudit-0.99.158.test.js": [
+      "APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published",
+      "ENG-310, ENG-411: who published first holds it, whatever the stories' clocks say and though every row was written at one instant",
+      "ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before",
+      "ENG-409: letting go counts in the order it was done, not by the story's clock; what was let go does not come back",
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts",
+      "LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules",
+      "P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched",
+      "P05.2 a malformed batch is refused with every failing index, before anything is planned",
+      "P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again",
+      "P05.5 a dependency chain is installed, updated, disabled and rolled back atomically; every broken step changes nothing",
+      "P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)",
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice",
+      "P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions",
+      "P12.4 Early-T24 clean import, privacy, checksum, atomic failure and no live play writes",
+      "P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture",
+      "P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished",
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction",
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision",
+      "P15.2 ENG-301 ENG-303 ENG-410 a frozen fork never sees later edits, even after 22 reversals",
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries",
+      "a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings",
+      "a long story in pages: every line once and in order, both ways; around one line; a line that is gone gives the newest",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them",
+      "dressing: from the skin out, what is covered, and what has to come off first",
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart",
+      "the copy and the original go their own ways, and the copy can be played on"
+    ],
+    "tests/reaudit-0.99.159.test.js": [
+      "A13 a source id twice in one batch: the same text is one line; different texts refuse the batch with a reason per row",
+      "A14 a changed text at a known source id is held back for review and never replaces the selected revision",
+      "G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review",
+      "LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it",
+      "P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles",
+      "P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)",
+      "P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction",
+      "P15.2 APP-502 APP-602 malformed entries cannot vanish from a batch",
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left",
+      "ST-405, ST-502: a new or changed reply with the same words starts its own three tries",
+      "a file that is not whole or not true is refused with a reason, and nothing is written",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "dressing: from the skin out, what is covered, and what has to come off first",
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
+    ],
+    "tests/reaudit-0.99.160.test.js": [
+      "A13 a source id twice in one batch: the same text is one line; different texts refuse the batch with a reason per row",
+      "A14 a changed text at a known source id is held back for review and never replaces the selected revision",
+      "LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again",
+      "LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; \"nothing\" said outright counts",
+      "LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed",
+      "P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles",
+      "P05.2 a malformed batch is refused with every failing index, before anything is planned",
+      "P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again",
+      "P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)",
+      "P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision",
+      "P15.2 APP-502 APP-602 malformed entries cannot vanish from a batch",
+      "P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans",
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left",
+      "a file that is not whole or not true is refused with a reason, and nothing is written",
+      "a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed",
+      "dressing: from the skin out, what is covered, and what has to come off first",
+      "intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart"
+    ],
+    "tests/recall.test.js": [
+      "P07.3 private material is excluded before ranking: rankers and embedders see only the viewer's records"
+    ],
+    "tests/repair.test.js": [
+      "INT-09, Early-T08: a preview that is out of date, too old or used once more changes nothing; a new one shows how things are now"
+    ],
+    "tests/replies.test.js": [
+      "another reply: its own changes and none of the first one's; both stay, with all that followed; arrows go between them"
+    ],
+    "tests/residents.test.js": [
+      "P06 parity: residents matches the legacy engine step by step"
+    ],
+    "tests/retrieve.test.js": [
+      "P07.3 private material is excluded before ranking: rankers and embedders see only the viewer's records"
+    ],
+    "tests/review.test.js": [
+      "INT-09, Early-T08: a preview that is out of date, too old or used once more changes nothing; a new one shows how things are now"
+    ],
+    "tests/rules.test.js": [
+      "P06 parity: rules matches the legacy engine step by step"
+    ],
+    "tests/scenefacts.test.js": [
+      "P06 parity: knowledge matches the legacy engine step by step"
+    ],
+    "tests/schedule.test.js": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/screen.test.js": [
+      "one thing by its id: only what the character may know, the line it came from, and what they can do, checked again when they do it"
+    ],
+    "tests/script.test.js": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "tests/second-lead.test.js": [
+      "P06 parity: characters matches the legacy engine step by step"
+    ],
+    "tests/sentence-spaces.test.js": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "tests/services.test.js": [
+      "P06 parity: services matches the legacy engine step by step"
+    ],
+    "tests/shoot-groups.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/shoot.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/shots.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/skip-deals.test.js": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice"
+    ],
+    "tests/skip-marketing.test.js": [
+      "P06 parity: marketing matches the legacy engine step by step"
+    ],
+    "tests/skip.test.js": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice"
+    ],
+    "tests/snapshots.test.js": [
+      "P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history"
+    ],
+    "tests/space.test.js": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "tests/split.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "tests/sponsorships.test.js": [
+      "P06 parity: sponsors matches the legacy engine step by step"
+    ],
+    "tests/stacks.test.js": [
+      "P06 parity: inventory matches the legacy engine step by step"
+    ],
+    "tests/stages.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/stances.test.js": [
+      "P06 parity: spatial matches the legacy engine step by step"
+    ],
+    "tests/style.test.js": [
+      "LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk"
+    ],
+    "tests/substances.test.js": [
+      "P06 parity: substances matches the legacy engine step by step"
+    ],
+    "tests/swipes.test.js": [
+      "another reply: its own changes and none of the first one's; both stay, with all that followed; arrows go between them"
+    ],
+    "tests/switchable.test.js": [
+      "P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing"
+    ],
+    "tests/text-show.test.js": [
+      "P06 parity: texting matches the legacy engine step by step"
+    ],
+    "tests/then-now.test.js": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/tiers.test.js": [
+      "P06 parity: residents matches the legacy engine step by step"
+    ],
+    "tests/time-left.test.js": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/time-talk.test.js": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/timeline.test.js": [
+      "P06 parity: time matches the legacy engine step by step"
+    ],
+    "tests/timeskip.test.js": [
+      "P09.4 every module: what its examples leave behind is the same after twelve days, in one jump or in steps"
+    ],
+    "tests/topology.test.js": [
+      "P06 parity: geography matches the legacy engine step by step"
+    ],
+    "tests/trace.test.js": [
+      "what a reply was written from: what the character may know in words, the rest as a number"
+    ],
+    "tests/tracker-groups.test.js": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "tests/tracker-notes.test.js": [
+      "ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left"
+    ],
+    "tests/tuning.test.js": [
+      "what a reply was written from: what the character may know in words, the rest as a number"
+    ],
+    "tests/vices.test.js": [
+      "P06 parity: substances matches the legacy engine step by step"
+    ],
+    "tests/video-comments.test.js": [
+      "P06 parity: outlets matches the legacy engine step by step"
+    ],
+    "tests/video-ideas-cast.test.js": [
+      "P06 parity: shoot matches the legacy engine step by step"
+    ],
+    "tests/voice.test.js": [
+      "P06 parity: words matches the legacy engine step by step"
+    ],
+    "tests/voices-apart.test.js": [
+      "P06 parity: personality matches the legacy engine step by step"
+    ],
+    "tests/washing.test.js": [
+      "P06 parity: clothing matches the legacy engine step by step"
+    ],
+    "tests/wear.test.js": [
+      "P06 parity: clothing matches the legacy engine step by step"
+    ],
+    "tests/weekday.test.js": [
+      "P06 parity: calendar matches the legacy engine step by step"
+    ],
+    "tests/world.test.js": [
+      "P06 parity: world matches the legacy engine step by step"
+    ],
+    "tests/worldhistory.test.js": [
+      "P06 parity: world matches the legacy engine step by step"
+    ],
+    "tests/worldshare.test.js": [
+      "P06 parity: world matches the legacy engine step by step"
+    ]
+  },
+  "verified": {
+    "action:party:decide": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:join": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:leave": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:lock": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:next": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:pause": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:ready": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:resume": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:submit": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "action:party:transcript": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "api:GET:/api/chats/:id/city": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice",
+      "P09.3 routes: a world is its owner's alone, the story joins, is shown, and leaves; plans are the owner's",
+      "P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing"
+    ],
+    "api:GET:/api/chats/:id/plan": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice",
+      "P09.3 routes: a world is its owner's alone, the story joins, is shown, and leaves; plans are the owner's",
+      "P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing"
+    ],
+    "api:GET:/api/chats/:id/world": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice",
+      "P09.3 routes: a world is its owner's alone, the story joins, is shown, and leaves; plans are the owner's",
+      "P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing"
+    ],
+    "api:GET:/api/parties": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "api:POST:/api/chats/:id/plan": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice",
+      "P09.3 routes: a world is its owner's alone, the story joins, is shown, and leaves; plans are the owner's",
+      "P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing"
+    ],
+    "api:POST:/api/chats/:id/world": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice",
+      "P09.3 routes: a world is its owner's alone, the story joins, is shown, and leaves; plans are the owner's",
+      "P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing"
+    ],
+    "api:POST:/api/parties": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority",
+      "P11.2: ordered seats, deadline, authored standing action, leave, join and ban",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "city.due-work": [
+      "something that comes up while the clock moves takes its own place in the order; something that only causes itself is stopped",
+      "something whose cause was called off is refused, with why; each reader sees what is meant for them"
+    ],
+    "city.population": [
+      "someone from the crowd who is met is counted once",
+      "the city lives the same weeks however the clock is moved, and in every story of the same world"
+    ],
+    "city.tiers": [
+      "promotion and demotion preserve identity and debts",
+      "a resident who walks in is one person, linked for good, whatever either is called later"
+    ],
+    "media.manifest": [
+      "P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture",
+      "P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished"
+    ],
+    "memory.records": [
+      "P07.1 a record carries its scope, source event, who knows it, how, and who may be shown it",
+      "P07.1 a fork sees only its own history: what was learned after the fork point is not in it"
+    ],
+    "party.app": [
+      "P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note",
+      "P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent",
+      "P11.3: revoke during generation cancels staging and removes transcript access"
+    ],
+    "party.coordinator": [
+      "P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards",
+      "P11.2: same frozen item, tie in reverse request order, one award, old head and replay"
+    ],
+    "people.goals": [
+      "goals: set, put off, taken up again and settled, each step kept; what is due is in what is coming",
+      "someone acts on a goal with their own time, money and things, and only when the place is open"
+    ],
+    "people.offscreen": [
+      "someone acts on a goal with their own time, money and things, and only when the place is open",
+      "nobody acts while they are with the player, nor on a goal the engine was not let act on, nor in their sleep, nor in their usual hours"
+    ],
+    "people.plans": [
+      "P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice"
+    ],
+    "retrieval.hybrid": [
+      "P07.3 private material is excluded before ranking: rankers and embedders see only the viewer's records",
+      "P07.3 the corpus: every labelled case, word matching alone and with meaning; held-out questions scored apart"
+    ]
+  }
+}

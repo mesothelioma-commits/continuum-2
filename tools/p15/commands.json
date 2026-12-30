@@ -1,0 +1,1054 @@
+{
+ "clock.advance": [
+  "clock@2.0.0:clock.advance",
+  true
+ ],
+ "clock.set": [
+  "clock@2.0.0:clock.set",
+  true
+ ],
+ "clock.pause": [
+  "clock@2.0.0:clock.pause",
+  false
+ ],
+ "weather.set": [
+  "environment@1.0.0:environment.weather",
+  true
+ ],
+ "place.add": [
+  "place@1.2.0:place.create",
+  true
+ ],
+ "place.set": [
+  "place@1.2.0:place.update",
+  true
+ ],
+ "place.remove": [
+  "place@1.2.0:place.remove",
+  false
+ ],
+ "scene.set": [
+  "scene@1.0.0:scene.set",
+  true
+ ],
+ "char.add": [
+  "actor@1.1.0:actor.create",
+  true
+ ],
+ "char.profile": [
+  "person@1.0.0:person.profile",
+  false
+ ],
+ "char.set": [
+  "person@1.0.0:person.set",
+  true
+ ],
+ "char.move": [
+  "place@1.2.1:place.move",
+  true
+ ],
+ "char.remove": [
+  "person@1.0.0:person.remove",
+  false
+ ],
+ "item.add": [
+  "item@2.0.0:item.create",
+  true
+ ],
+ "item.move": [
+  "item@2.0.0:item.move",
+  true
+ ],
+ "item.set": [
+  "item@2.0.0:item.update",
+  true
+ ],
+ "item.lend": [
+  "item@2.0.0:item.lend",
+  true
+ ],
+ "item.return": [
+  "item@2.0.0:item.return",
+  true
+ ],
+ "item.split": [
+  "item@2.0.0:item.split",
+  true
+ ],
+ "item.merge": [
+  "item@2.0.0:item.merge",
+  true
+ ],
+ "item.remove": [
+  "item@2.0.0:item.remove",
+  true
+ ],
+ "meter.define": [
+  "meter@1.0.0:meter.define",
+  false
+ ],
+ "meter.add": [
+  "meter@1.0.0:meter.add",
+  true
+ ],
+ "meter.set": [
+  "meter@1.0.0:meter.set",
+  true
+ ],
+ "account.add": [
+  "money@1.0.0:money.account",
+  false
+ ],
+ "account.set": [
+  "money@1.0.0:money.update",
+  false
+ ],
+ "money.tx": [
+  "money@1.0.0:money.pay",
+  true
+ ],
+ "debt.set": [
+  "money@1.0.0:money.debt",
+  true
+ ],
+ "debt.remove": [
+  "money@1.0.0:money.removeDebt",
+  false
+ ],
+ "rel.set": [
+  "relation@1.0.0:relation.set",
+  true
+ ],
+ "rel.add": [
+  "relation@1.0.0:relation.add",
+  true
+ ],
+ "fact.add": [
+  "knowledge@1.0.0:knowledge.add",
+  true
+ ],
+ "fact.reveal": [
+  "knowledge@1.0.0:knowledge.reveal",
+  true
+ ],
+ "fact.set": [
+  "knowledge@1.0.0:knowledge.update",
+  false
+ ],
+ "fact.remove": [
+  "knowledge@1.0.0:knowledge.remove",
+  false
+ ],
+ "thread.add": [
+  "story@1.0.0:story.thread",
+  true
+ ],
+ "thread.set": [
+  "story@1.0.0:story.update",
+  true
+ ],
+ "event.add": [
+  "schedule@1.0.0:schedule.add",
+  true
+ ],
+ "event.set": [
+  "schedule@1.0.0:schedule.update",
+  true
+ ],
+ "memory.add": [
+  "memory@1.0.0:memory.add",
+  true
+ ],
+ "slip.add": [
+  "story@1.0.0:story.slip",
+  true
+ ],
+ "memory.policy": [
+  "memory@1.0.0:memory.policy",
+  false
+ ],
+ "memory.remove": [
+  "memory@1.0.0:memory.remove",
+  false
+ ],
+ "memory.set": [
+  "memory@1.0.0:memory.update",
+  false
+ ],
+ "deal.propose": [
+  "consent@1.0.0:consent.propose",
+  true
+ ],
+ "deal.respond": [
+  "consent@1.0.0:consent.respond",
+  true
+ ],
+ "deal.withdraw": [
+  "consent@1.0.0:consent.withdraw",
+  true
+ ],
+ "deal.terms": [
+  "consent@1.0.0:consent.terms",
+  true
+ ],
+ "deal.close": [
+  "consent@1.0.0:consent.close",
+  true
+ ],
+ "deal.reopen": [
+  "consent@1.0.0:consent.reopen",
+  false
+ ],
+ "limit.set": [
+  "consent@1.0.0:consent.limit",
+  true
+ ],
+ "limit.remove": [
+  "consent@1.0.0:consent.unlimit",
+  false
+ ],
+ "capacity.set": [
+  "rules@1.0.0:rules.capacity",
+  false
+ ],
+ "rule.set": [
+  "rules@1.0.0:rules.enable",
+  false
+ ],
+ "notes.set": [
+  "notes@1.0.0:notes.set",
+  false
+ ],
+ "outlet.add": [
+  "media@1.0.0:media.outlet",
+  false
+ ],
+ "outlet.set": [
+  "media@1.0.0:media.outletUpdate",
+  true
+ ],
+ "outlet.metric": [
+  "media@1.0.0:media.metric",
+  true
+ ],
+ "project.add": [
+  "media@1.0.0:media.project",
+  true
+ ],
+ "project.set": [
+  "media@1.0.0:media.projectUpdate",
+  true
+ ],
+ "project.record": [
+  "media@1.0.0:media.record",
+  true
+ ],
+ "project.asset": [
+  "media@1.0.0:media.asset",
+  true
+ ],
+ "project.release": [
+  "media@1.0.0:media.release",
+  true
+ ],
+ "promo.run": [
+  "media@1.0.0:media.promo",
+  true
+ ],
+ "sale.record": [
+  "media@1.0.0:media.sale",
+  true
+ ],
+ "outlet.payout": [
+  "media@1.0.0:media.payout",
+  true
+ ],
+ "stance.set": [
+  "consent@1.0.0:consent.stance",
+  false
+ ],
+ "stance.shift": [
+  "consent@1.0.0:consent.shift",
+  true
+ ],
+ "push.record": [
+  "consent@1.0.0:consent.push",
+  true
+ ],
+ "permit.add": [
+  "consent@1.0.0:consent.permit",
+  true
+ ],
+ "permit.use": [
+  "consent@1.0.0:consent.use",
+  true
+ ],
+ "permit.end": [
+  "consent@1.0.0:consent.revoke",
+  true
+ ],
+ "belief.set": [
+  "knowledge@1.0.0:knowledge.believe",
+  true
+ ],
+ "belief.drop": [
+  "knowledge@1.0.0:knowledge.drop",
+  true
+ ],
+ "fact.change": [
+  "knowledge@1.0.0:knowledge.change",
+  true
+ ],
+ "belief.confirm": [
+  "knowledge@1.0.0:knowledge.confirm",
+  true
+ ],
+ "milestone.config": [
+  "relation@1.0.0:relation.track",
+  false
+ ],
+ "rel.status": [
+  "relation@1.0.0:relation.status",
+  true
+ ],
+ "rel.keep": [
+  "relation@1.0.0:relation.keep",
+  true
+ ],
+ "milestone.add": [
+  "relation@1.0.0:relation.first",
+  true
+ ],
+ "milestone.remove": [
+  "relation@1.0.0:relation.unfirst",
+  false
+ ],
+ "drive.set": [
+  "trait@1.0.0:trait.drive",
+  false
+ ],
+ "drive.shift": [
+  "trait@1.0.0:trait.shift",
+  true
+ ],
+ "marketing.config": [
+  "media@1.0.0:media.marketing",
+  false
+ ],
+ "social.join": [
+  "media@1.0.0:media.social",
+  true
+ ],
+ "social.set": [
+  "media@1.0.0:media.socialUpdate",
+  true
+ ],
+ "social.leave": [
+  "media@1.0.0:media.socialLeave",
+  true
+ ],
+ "ads.set": [
+  "media@1.0.0:media.ads",
+  true
+ ],
+ "ad.run": [
+  "media@1.0.0:media.ad",
+  true
+ ],
+ "upkeep.config": [
+  "meter@1.0.0:meter.upkeep",
+  false
+ ],
+ "game.hand": [
+  "game@1.0.0:game.hand",
+  false
+ ],
+ "city.event": [
+  "city@1.0.0:city.event",
+  true
+ ],
+ "world.claim": [
+  "city@1.0.0:city.claim",
+  true
+ ],
+ "resident.add": [
+  "resident@1.0.0:resident.add",
+  true
+ ],
+ "resident.set": [
+  "resident@1.0.0:resident.update",
+  true
+ ],
+ "resident.note": [
+  "resident@1.0.0:resident.note",
+  true
+ ],
+ "venue.offer": [
+  "prices@1.0.0:prices.offer",
+  true
+ ],
+ "venue.set": [
+  "prices@1.0.0:prices.level",
+  true
+ ],
+ "price.set": [
+  "prices@1.0.0:prices.set",
+  true
+ ],
+ "job.add": [
+  "work@1.0.0:work.add",
+  true
+ ],
+ "job.set": [
+  "work@1.0.0:work.update",
+  true
+ ],
+ "job.take": [
+  "work@1.0.0:work.take",
+  true
+ ],
+ "job.leave": [
+  "work@1.0.0:work.leave",
+  true
+ ],
+ "job.shift": [
+  "work@1.0.0:work.shift",
+  true
+ ],
+ "calendar.add": [
+  "calendar@1.0.0:calendar.add",
+  true
+ ],
+ "calendar.set": [
+  "calendar@1.0.0:calendar.update",
+  true
+ ],
+ "climate.set": [
+  "environment@1.0.0:environment.climate",
+  false
+ ],
+ "news.add": [
+  "city@1.0.0:city.news",
+  true
+ ],
+ "citylife.start": [
+  "city@1.0.0:city.life",
+  false
+ ],
+ "fluid.set": [
+  "fluid@1.0.0:fluid.set",
+  false
+ ],
+ "fluid.release": [
+  "fluid@1.0.0:fluid.release",
+  true
+ ],
+ "voice.set": [
+  "voice@1.0.0:voice.set",
+  false
+ ],
+ "narration.set": [
+  "voice@1.0.0:voice.narration",
+  false
+ ],
+ "voice.tic": [
+  "voice@1.0.0:voice.tic",
+  false
+ ],
+ "gear.define": [
+  "gear@1.0.0:gear.define",
+  false
+ ],
+ "gear.fit": [
+  "gear@1.0.0:gear.fit",
+  false
+ ],
+ "gear.set": [
+  "gear@1.0.0:gear.update",
+  true
+ ],
+ "gear.fill": [
+  "gear@1.0.0:gear.fill",
+  true
+ ],
+ "gear.service": [
+  "gear@1.0.0:gear.service",
+  true
+ ],
+ "gear.use": [
+  "gear@1.0.0:gear.use",
+  true
+ ],
+ "skill.set": [
+  "skill@1.0.0:skill.set",
+  false
+ ],
+ "skill.practice": [
+  "skill@1.0.0:skill.practice",
+  true
+ ],
+ "travel.map": [
+  "travel@1.0.0:travel.map",
+  false
+ ],
+ "travel": [
+  "travel@1.0.0:travel.go",
+  true
+ ],
+ "task.define": [
+  "skill@1.0.0:skill.defineTask",
+  false
+ ],
+ "task.do": [
+  "skill@1.0.0:skill.task",
+  true
+ ],
+ "timer.start": [
+  "timer@1.0.0:timer.start",
+  true
+ ],
+ "timer.stop": [
+  "timer@1.0.0:timer.stop",
+  true
+ ],
+ "bed.config": [
+  "bed@1.0.0:bed.config",
+  false
+ ],
+ "bed.profile": [
+  "bed@1.0.0:bed.profile",
+  false
+ ],
+ "bed.reveal": [
+  "bed@1.0.0:bed.reveal",
+  false
+ ],
+ "npc.config": [
+  "profile@1.0.0:profile.npcConfig",
+  false
+ ],
+ "npc.profile": [
+  "profile@1.0.0:profile.npc",
+  false
+ ],
+ "npc.tried": [
+  "profile@1.0.0:profile.npcTried",
+  false
+ ],
+ "love.config": [
+  "love@1.0.0:love.config",
+  false
+ ],
+ "love.set": [
+  "love@1.0.0:love.set",
+  false
+ ],
+ "outfit.prefer": [
+  "clothing@1.0.0:clothing.prefer",
+  false
+ ],
+ "outfit.config": [
+  "clothing@1.0.0:clothing.config",
+  false
+ ],
+ "outfit.pick": [
+  "clothing@1.0.0:clothing.pick",
+  false
+ ],
+ "outfit.tried": [
+  "clothing@1.0.0:clothing.tried",
+  false
+ ],
+ "outfit.shown": [
+  "clothing@1.0.0:clothing.shown",
+  true
+ ],
+ "person.config": [
+  "profile@1.0.0:profile.peopleConfig",
+  false
+ ],
+ "person.set": [
+  "profile@1.0.0:profile.person",
+  false
+ ],
+ "person.tried": [
+  "profile@1.0.0:profile.personTried",
+  false
+ ],
+ "post.plan": [
+  "media@1.0.0:media.schedule",
+  false
+ ],
+ "post.bank": [
+  "media@1.0.0:media.bank",
+  false
+ ],
+ "money.split": [
+  "money@1.0.0:money.split",
+  false
+ ],
+ "account.grow": [
+  "money@1.0.0:money.grow",
+  false
+ ],
+ "persona.config": [
+  "profile@1.0.0:profile.personaConfig",
+  false
+ ],
+ "persona.set": [
+  "profile@1.0.0:profile.persona",
+  false
+ ],
+ "persona.tried": [
+  "profile@1.0.0:profile.personaTried",
+  false
+ ],
+ "persona.suggest": [
+  "profile@1.0.0:profile.suggest",
+  true
+ ],
+ "persona.answer": [
+  "profile@1.0.0:profile.answer",
+  false
+ ],
+ "door.set": [
+  "place@1.2.0:place.door",
+  true
+ ],
+ "population.set": [
+  "resident@1.0.0:resident.population",
+  false
+ ],
+ "population.meet": [
+  "resident@1.0.0:resident.meet",
+  false
+ ],
+ "goal.set": [
+  "goal@1.0.0:goal.set",
+  true
+ ],
+ "offscreen.add": [
+  "goal@1.0.0:goal.offscreen",
+  false
+ ],
+ "offscreen.reveal": [
+  "goal@1.0.0:goal.reveal",
+  true
+ ],
+ "trait.core": [
+  "trait@1.0.0:trait.core",
+  false
+ ],
+ "trait.rules": [
+  "trait@1.0.0:trait.rules",
+  false
+ ],
+ "trait.evidence": [
+  "trait@1.0.0:trait.evidence",
+  true
+ ],
+ "plan.set": [
+  "floorplan@1.0.0:floorplan.set",
+  false
+ ],
+ "map.set": [
+  "place@1.2.0:place.map",
+  false
+ ],
+ "kit.buy": [
+  "media@1.0.0:media.buy",
+  true
+ ],
+ "kit.set": [
+  "media@1.0.0:media.kit",
+  false
+ ],
+ "sponsor.add": [
+  "media@1.0.0:media.sponsor",
+  false
+ ],
+ "sponsor.forgive": [
+  "media@1.0.0:media.sponsorForgive",
+  false
+ ],
+ "sponsor.offer": [
+  "media@1.0.0:media.sponsorOffer",
+  false
+ ],
+ "sponsor.accept": [
+  "media@1.0.0:media.sponsorAccept",
+  true
+ ],
+ "sponsor.decline": [
+  "media@1.0.0:media.sponsorDecline",
+  true
+ ],
+ "sponsor.counter": [
+  "media@1.0.0:media.sponsorCounter",
+  true
+ ],
+ "sponsor.deliver": [
+  "media@1.0.0:media.sponsorDeliver",
+  true
+ ],
+ "service.list": [
+  "media@1.0.0:media.serviceList",
+  false
+ ],
+ "service.use": [
+  "media@1.0.0:media.use",
+  true
+ ],
+ "service.reply": [
+  "media@1.0.0:media.serviceReply",
+  false
+ ],
+ "body.set": [
+  "physique@1.0.0:physique.measure",
+  false
+ ],
+ "physical.config": [
+  "physique@1.0.0:physique.config",
+  false
+ ],
+ "pos.set": [
+  "posture@1.0.0:posture.set",
+  true
+ ],
+ "contact.set": [
+  "touch@1.0.0:touch.set",
+  true
+ ],
+ "contact.end": [
+  "touch@1.0.0:touch.end",
+  true
+ ],
+ "wear.set": [
+  "clothing@1.0.0:clothing.wear",
+  true
+ ],
+ "wear.off": [
+  "clothing@1.0.0:clothing.strip",
+  true
+ ],
+ "light.set": [
+  "environment@1.0.0:environment.light",
+  true
+ ],
+ "act.set": [
+  "touch@1.0.0:touch.act",
+  true
+ ],
+ "act.end": [
+  "touch@1.0.0:touch.stop",
+  true
+ ],
+ "anatomy.set": [
+  "physique@1.0.0:physique.anatomy",
+  false
+ ],
+ "bill.set": [
+  "money@1.0.0:money.bill",
+  false
+ ],
+ "order.add": [
+  "order@1.0.0:order.add",
+  true
+ ],
+ "order.set": [
+  "order@1.0.0:order.update",
+  true
+ ],
+ "text.add": [
+  "text@1.0.0:text.add",
+  true
+ ],
+ "await.add": [
+  "await@1.0.0:await.add",
+  true
+ ],
+ "await.done": [
+  "await@1.0.0:await.done",
+  true
+ ],
+ "text.read": [
+  "text@1.0.0:text.read",
+  true
+ ],
+ "habit.set": [
+  "habit@1.0.0:habit.set",
+  false
+ ],
+ "habit.done": [
+  "habit@1.0.0:habit.done",
+  true
+ ],
+ "audience.config": [
+  "media@1.0.0:media.audience",
+  false
+ ],
+ "project.quality": [
+  "media@1.0.0:media.quality",
+  true
+ ],
+ "camera.set": [
+  "media@1.0.0:media.camera",
+  true
+ ],
+ "privacy.set": [
+  "privacy@1.0.0:privacy.set",
+  true
+ ],
+ "encounter.config": [
+  "encounter@1.0.0:encounter.config",
+  false
+ ],
+ "encounter.end": [
+  "encounter@1.0.0:encounter.end",
+  false
+ ],
+ "substance.define": [
+  "substance@1.0.0:substance.define",
+  false
+ ],
+ "substance.use": [
+  "substance@1.0.0:substance.use",
+  true
+ ],
+ "substance.stock": [
+  "substance@1.0.0:substance.stock",
+  true
+ ],
+ "substance.set": [
+  "substance@1.0.0:substance.set",
+  false
+ ],
+ "substance.config": [
+  "substance@1.0.0:substance.config",
+  false
+ ],
+ "substance.profile": [
+  "substance@1.0.0:substance.profile",
+  false
+ ],
+ "platform.define": [
+  "media@1.0.0:media.platform",
+  false
+ ],
+ "platform.channel": [
+  "media@1.0.0:media.channel",
+  false
+ ],
+ "platform.config": [
+  "media@1.0.0:media.platformOptions",
+  false
+ ],
+ "platform.enable": [
+  "media@1.0.0:media.platformsOn",
+  false
+ ],
+ "tube.browse": [
+  "media@1.0.0:media.browse",
+  true
+ ],
+ "tube.watch": [
+  "media@1.0.0:media.watch",
+  true
+ ],
+ "tube.stop": [
+  "media@1.0.0:media.watchStop",
+  true
+ ],
+ "live.start": [
+  "media@1.0.0:media.live",
+  true
+ ],
+ "live.end": [
+  "media@1.0.0:media.liveEnd",
+  true
+ ],
+ "shoot.plan": [
+  "media@1.0.0:media.shootPlan",
+  true
+ ],
+ "shoot.start": [
+  "media@1.0.0:media.shootStart",
+  true
+ ],
+ "shoot.beat": [
+  "media@1.0.0:media.shootBeat",
+  true
+ ],
+ "shoot.mark": [
+  "media@1.0.0:media.shootMark",
+  false
+ ],
+ "shoot.retake": [
+  "media@1.0.0:media.shootRetake",
+  true
+ ],
+ "shoot.ooc": [
+  "media@1.0.0:media.shootOoc",
+  false
+ ],
+ "shoot.offscript": [
+  "media@1.0.0:media.shootOffscript",
+  true
+ ],
+ "shoot.wrap": [
+  "media@1.0.0:media.shootWrap",
+  true
+ ],
+ "shoot.edit": [
+  "media@1.0.0:media.shootEdit",
+  true
+ ],
+ "shoot.concept": [
+  "media@1.0.0:media.shootConcept",
+  false
+ ],
+ "shoot.scoring": [
+  "media@1.0.0:media.shootScoring",
+  false
+ ],
+ "shoot.drop": [
+  "media@1.0.0:media.shootDrop",
+  false
+ ],
+ "media.add": [
+  "media@1.0.0:media.add",
+  true
+ ],
+ "media.set": [
+  "media@1.0.0:media.update",
+  true
+ ],
+ "media.copy": [
+  "media@1.0.0:media.copy",
+  true
+ ],
+ "media.send": [
+  "media@1.0.0:media.send",
+  true
+ ],
+ "media.upload": [
+  "media@1.0.0:media.upload",
+  true
+ ],
+ "media.delete": [
+  "media@1.0.0:media.delete",
+  true
+ ],
+ "fans.config": [
+  "media@1.0.0:media.fans",
+  false
+ ],
+ "fans.read": [
+  "media@1.0.0:media.fansRead",
+  true
+ ],
+ "comment.add": [
+  "media@1.0.0:media.comment",
+  true
+ ],
+ "fan.rename": [
+  "media@1.0.0:media.fanRename",
+  false
+ ],
+ "message.add": [
+  "media@1.0.0:media.message",
+  true
+ ],
+ "fans.focus": [
+  "media@1.0.0:media.focus",
+  true
+ ],
+ "fan.dm": [
+  "media@1.0.0:media.dm",
+  true
+ ],
+ "fan.block": [
+  "media@1.0.0:media.block",
+  true
+ ],
+ "fan.person": [
+  "media@1.0.0:media.fanPerson",
+  false
+ ],
+ "fans.draft": [
+  "media@1.0.0:media.draft",
+  true
+ ],
+ "comment.set": [
+  "media@1.0.0:media.commentUpdate",
+  true
+ ],
+ "message.reply": [
+  "media@1.0.0:media.reply",
+  true
+ ],
+ "request.offer": [
+  "media@1.0.0:media.offer",
+  true
+ ],
+ "request.answer": [
+  "media@1.0.0:media.answer",
+  true
+ ],
+ "request.move": [
+  "media@1.0.0:media.move",
+  false
+ ],
+ "request.deliver": [
+  "media@1.0.0:media.deliver",
+  true
+ ],
+ "autopilot.set": [
+  "media@1.0.0:media.autopilot",
+  false
+ ],
+ "business.add": [
+  "business@1.0.0:business.add",
+  true
+ ],
+ "business.set": [
+  "business@1.0.0:business.update",
+  true
+ ],
+ "business.tag": [
+  "media@1.0.0:media.tag",
+  true
+ ],
+ "business.buy": [
+  "business@1.0.0:business.buy",
+  true
+ ],
+ "mark.add": [
+  "mark@1.0.0:mark.add",
+  true
+ ],
+ "mark.clear": [
+  "mark@1.0.0:mark.clear",
+  true
+ ],
+ "cycle.set": [
+  "cycle@1.0.0:cycle.set",
+  false
+ ],
+ "cycle.start": [
+  "cycle@1.0.0:cycle.start",
+  true
+ ],
+ "trait.set": [
+  "trait@1.0.0:trait.set",
+  true
+ ],
+ "trait.remove": [
+  "trait@1.0.0:trait.remove",
+  false
+ ],
+ "macro": [
+  "rules@1.0.0:rules.happen",
+  true
+ ]
+}

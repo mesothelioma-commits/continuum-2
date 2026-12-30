@@ -236,3 +236,17 @@ test('Early-T21: an open story page hears nothing more once its session has ende
     assert.ok(!heard.includes('data:'), heard);
     await w.app.close();
 });
+
+test('P15.3 ordinary accounts cannot use administration, setup or retired host routes', async () => {
+    const w = await world();
+    try {
+        const user = await signIn(w,'Blair');
+        for (const path of ['/admin/accounts','/admin/server','/admin/models','/admin/backups']) {
+            assert.equal((await get(w,'/api/v2'+path,user)).statusCode,403,path);
+            assert.equal((await get(w,'/api/v2'+path)).statusCode,401,path);
+        }
+        for (const path of ['/api/setup','/api/v2/setup','/api/import/sillytavern','/api/v2/import/sillytavern','/api/campaign-library/sillytavern']) {
+            assert.equal((await post(w,path,user,{})).statusCode,404,path);
+        }
+    } finally { await w.app.close(); w.store.close(); }
+});

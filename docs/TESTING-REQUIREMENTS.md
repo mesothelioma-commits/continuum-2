@@ -39,3 +39,19 @@ Moving time is tested by comparing whole states, not chosen fields: `packages/mo
 ## As built (P09.5)
 
 `apps/server/test/p09-gate.test.ts` holds the phase's demonstrations whole: two campaigns share a closure whose cause is looked for, and not found, in the second story's history, state, prompt, plans and pages, in the world's tables, and in the world at every revision; a plan asked, agreed and moved is followed through a restart in the middle of a skip with the same end; a world is stopped and started again from its watermark. `apps/server/test/town.ts` makes the stories. Planted bugs for the phase are named `p09a` to `p09e` in `tools/p05/mutants.py`.
+
+## P15 local runner
+
+With Node 24 first, run the following in Git Bash on a committed implementation. Keep the browser port exclusive. The clean checkout runs both native clients with scripted data. Only the optional projection audit reads a pinned source directory.
+
+~~~sh
+python -I tools/p06/register.py
+node --test packages/modules/test/parity.test.ts packages/modules/test/compare.test.ts apps/server/test/parity.test.ts tools/test/parity.test.ts
+P15_TRACE=1 bash tools/ci.sh "$(git rev-parse HEAD)"
+python -I tools/p05/mutants.py p15
+python -I tools/p15/report.py
+python -I tools/p15/report.py --release
+python -I tools/p15/gate_check.py
+~~~
+
+For the initial archive review and save clean output as evidence/P15/P15.5-ci.txt and mutant output as P15.5-mutants.txt. Use report.py --write once to create the dashboard and manifest. Preserve earlier snapshots in Git. Regeneration refuses different existing artifacts. Plain report validation checks evidence integrity. The release switch also refuses any open obligation. The gate adds the ticket ledger, prior gate and mutation checks. To audit source origins independently, run python -I tools/p15/verify_sources.py with the read-only reference folder as its single argument. No running legacy service is needed.

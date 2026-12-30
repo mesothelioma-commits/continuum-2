@@ -1,0 +1,324 @@
+[
+  {
+    "id": "adult-narration",
+    "version": "1.2.0",
+    "sha256": "cc2e10f06643bf5ab6200e2720bbac1057102554edd3aa4fb0cd77cbac12e3e0",
+    "commands": {},
+    "sections": {
+      "options": 16,
+      "rules": 32,
+      "acts": 21,
+      "positions": 45,
+      "mods": 19
+    }
+  },
+  {
+    "id": "adult-studio-chat",
+    "version": "2.0.0",
+    "sha256": "8dd516e5a1ba6be6e64b1457f3de2e0af621b9073c9ecba972dd95b7dfbefeaf",
+    "commands": {
+      "shoot.concept": 114,
+      "shoot.scoring": 1
+    },
+    "sections": {
+      "options": 0,
+      "ops": 115,
+      "rules": 0
+    }
+  },
+  {
+    "id": "adult-studio",
+    "version": "2.0.0",
+    "sha256": "e71c970439b86cb8044b35e522faa8a0c734114758a91760cabbeb02950802b7",
+    "commands": {
+      "shoot.concept": 114,
+      "shoot.scoring": 1
+    },
+    "sections": {
+      "ops": 115
+    }
+  },
+  {
+    "id": "car-workshop-chat",
+    "version": "1.0.1",
+    "sha256": "671e5f7def576cc480d3e5af559513ef5d6dadccc9c1bb044580617a139a53ef",
+    "commands": {
+      "gear.define": 1
+    },
+    "sections": {
+      "options": 0,
+      "ops": 1,
+      "rules": 0
+    }
+  },
+  {
+    "id": "car-workshop",
+    "version": "1.0.1",
+    "sha256": "1711618a5d416ddfefecf3d215208b21e9f9148ac8f007af6ed06286884090ef",
+    "commands": {
+      "gear.define": 1
+    },
+    "sections": {
+      "ops": 1
+    }
+  },
+  {
+    "id": "complete-people",
+    "version": "1.0.0",
+    "sha256": "2b4c80e7d2382bed6a7a354bec0b480be85a93ba7538a1a68743f89ba506e37b",
+    "commands": {
+      "person.config": 2
+    },
+    "sections": {
+      "options": 1,
+      "ops": 2,
+      "rules": 0
+    }
+  },
+  {
+    "id": "computers-electronics-chat",
+    "version": "1.0.1",
+    "sha256": "e90066a562f19da6802576094adb2e2ac4f49469c67bcdd02d7b457fab8432e4",
+    "commands": {
+      "gear.define": 4,
+      "task.define": 12
+    },
+    "sections": {
+      "options": 0,
+      "ops": 16,
+      "rules": 0
+    }
+  },
+  {
+    "id": "computers-electronics",
+    "version": "1.0.1",
+    "sha256": "00cdcc8476a69c6e36b28869e27ba150f586df0944a331b9414539a11765585b",
+    "commands": {
+      "gear.define": 4,
+      "task.define": 12
+    },
+    "sections": {
+      "ops": 16
+    }
+  },
+  {
+    "id": "creator-platforms",
+    "version": "1.1.0",
+    "sha256": "ab62a5febadeb7b757513cfee62990e554ac4d25868b059f18aa3589845ca1c8",
+    "commands": {
+      "platform.define": 4,
+      "platform.config": 6
+    },
+    "sections": {
+      "options": 3,
+      "ops": 10,
+      "actions": 0,
+      "rules": 0
+    }
+  },
+  {
+    "id": "fitness-outdoors-chat",
+    "version": "1.0.1",
+    "sha256": "26d70306356d06ea2a53ab28d64b979ef8fa4d6a18e354486502b91439c11c88",
+    "commands": {
+      "meter.define": 1,
+      "gear.define": 3,
+      "task.define": 10
+    },
+    "sections": {
+      "options": 0,
+      "ops": 14,
+      "rules": 0
+    }
+  },
+  {
+    "id": "fitness-outdoors",
+    "version": "1.0.1",
+    "sha256": "5d00001b7ccfef6dd22d2319f266de268f2944d2a1ac5dc00212c02ce9ea1e7d",
+    "commands": {
+      "meter.define": 1,
+      "gear.define": 3,
+      "task.define": 10
+    },
+    "sections": {
+      "ops": 14
+    }
+  },
+  {
+    "id": "in-bed",
+    "version": "1.0.0",
+    "sha256": "0e898b48bc9759344be734c368778350884fc59028e4798ed3f81253e56a7c43",
+    "commands": {
+      "bed.config": 6
+    },
+    "sections": {
+      "options": 3,
+      "ops": 6,
+      "rules": 0
+    }
+  },
+  {
+    "id": "kitchen-garden-chat",
+    "version": "1.0.1",
+    "sha256": "1d1f0127f7adff37b64a8c0b70ff5dc8cfb4e94013b9a6d37d77cc5fd689a29b",
+    "commands": {
+      "gear.define": 5,
+      "task.define": 11
+    },
+    "sections": {
+      "options": 0,
+      "ops": 16,
+      "rules": 0
+    }
+  },
+  {
+    "id": "kitchen-garden",
+    "version": "1.0.1",
+    "sha256": "262f3675d01250e0931abb68e80a82a35299243a1ab675bb43f963eeacf86c3f",
+    "commands": {
+      "gear.define": 5,
+      "task.define": 11
+    },
+    "sections": {
+      "ops": 16
+    }
+  },
+  {
+    "id": "lore-adult",
+    "version": "1.1.0",
+    "sha256": "a44706f7e14554ceecf65e19c3631cc4bc88f93c58233fe0debf16ed55621708",
+    "commands": {},
+    "sections": {
+      "options": 0,
+      "rules": 0,
+      "lore": 53
+    }
+  },
+  {
+    "id": "lore-cannabis",
+    "version": "1.0.0",
+    "sha256": "96cf12f31ba111055ecc1af4770103231f78a475ec4d2da4cc219197b890b14e",
+    "commands": {},
+    "sections": {
+      "options": 0,
+      "rules": 0,
+      "lore": 32
+    }
+  },
+  {
+    "id": "lore-lingerie",
+    "version": "1.0.0",
+    "sha256": "78de59cd0cd14a307155138b96a4def09753c174993f823992bad5bbb47e0c21",
+    "commands": {},
+    "sections": {
+      "options": 0,
+      "rules": 0,
+      "lore": 86
+    }
+  },
+  {
+    "id": "love-languages",
+    "version": "1.0.0",
+    "sha256": "6dcf9522aaba9fdbb75828d7b3c39c65b2e531fc745379dbdfcdeebf5907505e",
+    "commands": {
+      "love.config": 1
+    },
+    "sections": {
+      "options": 0,
+      "ops": 1,
+      "rules": 1,
+      "lore": 7
+    }
+  },
+  {
+    "id": "npcs",
+    "version": "1.0.0",
+    "sha256": "358cdecaba497591c137de14c1459e5520329958fa3e6f8ed91f90e90f25d2f0",
+    "commands": {
+      "npc.config": 2
+    },
+    "sections": {
+      "options": 1,
+      "ops": 2,
+      "rules": 0
+    }
+  },
+  {
+    "id": "outfits",
+    "version": "1.0.0",
+    "sha256": "0c0fc17c6ad0cc9c6fd298d78a5cbcd7380a309bfe9983866443af48c4ecf40f",
+    "commands": {
+      "outfit.config": 2
+    },
+    "sections": {
+      "options": 1,
+      "ops": 2,
+      "rules": 0
+    }
+  },
+  {
+    "id": "own-choices",
+    "version": "1.1.0",
+    "sha256": "c3417cbd4c6c3addd11c84b53c4cec224e2ef7e6e7532585ec826b938f8995d5",
+    "commands": {},
+    "sections": {
+      "options": 5,
+      "rules": 2
+    }
+  },
+  {
+    "id": "personalities",
+    "version": "1.0.0",
+    "sha256": "5491bda9a0443caeef9b798cbd1e3b243273fb7ce01b7ec03e88293e498f0d90",
+    "commands": {
+      "persona.config": 2
+    },
+    "sections": {
+      "options": 1,
+      "ops": 2,
+      "rules": 1
+    }
+  },
+  {
+    "id": "photo-video-chat",
+    "version": "1.0.1",
+    "sha256": "e7b2eee00795dd3e553e3e71c8180bb63cd0cd6c99ccbfedc851f4ea5dfc384c",
+    "commands": {
+      "gear.define": 5,
+      "task.define": 10
+    },
+    "sections": {
+      "options": 0,
+      "ops": 15,
+      "rules": 0
+    }
+  },
+  {
+    "id": "photo-video",
+    "version": "1.0.1",
+    "sha256": "1715a564429f9de91355d9a1c361e60eb1be7e0df17af601fe6656d2302c60d9",
+    "commands": {
+      "gear.define": 5,
+      "task.define": 10
+    },
+    "sections": {
+      "ops": 15
+    }
+  },
+  {
+    "id": "vices",
+    "version": "1.1.0",
+    "sha256": "aa4060db002e38e128629eeed8d19d8bab015eef079e34d8621d8e87c01809c2",
+    "commands": {
+      "substance.define": 8,
+      "substance.config": 6,
+      "price.set": 15
+    },
+    "sections": {
+      "options": 9,
+      "ops": 29,
+      "actions": 14,
+      "rules": 1
+    }
+  }
+]

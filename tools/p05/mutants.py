@@ -153,6 +153,10 @@ MUTANTS = [
     ('p14b trust mismatched picture content', 'packages/application/src/story-dependencies.ts', 'if (clean.hash !== key || clean.png !== png)', 'if (false)'),
     ('p14c preserve the wrong snapshot', 'tools/p14/recover.ts', "if (later) { copy(later,'preserved.sqlite');", "if (later) { copy(source,'preserved.sqlite');"),
     ('p14d reinstall dependencies on retry', 'packages/application/src/story-file.ts', "if (r.kind === 'created' && s.dependencies)", "if (s.dependencies)"),
+    ('p15a discard effect order', 'packages/modules/test/compare.ts', 'x.map(encode).join', 'x.map(encode).sort().join'),
+    ('p15b ignore a changed review head', 'packages/application/src/reviews.ts', "if (!fresh) return staleOf(b);\n        if (!standing", "if (false) return staleOf(b);\n        if (!standing"),
+    ('p15c accept different observations', 'tools/p15/report.py', 'steps == count and expected == actual', 'steps == count'),
+    ('p15d accept one pass for the whole register', 'tools/p15/report.py', "all(r['status'] == 'pass' for r in results)", "any(r['status'] == 'pass' for r in results)"),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

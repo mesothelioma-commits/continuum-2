@@ -1332,7 +1332,7 @@
           "id": "P15.1",
           "action": "Implement runners that compare frozen legacy observations with v2 and canonicalize the results",
           "accept": "timing noise is excluded but semantic drift fails, with no running legacy host required",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1341,7 +1341,7 @@
           "id": "P15.2",
           "action": "Port legacy test intent and all historical scenarios",
           "accept": "each accepted difference has a signed decision and replacement test",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1350,7 +1350,7 @@
           "id": "P15.3",
           "action": "Exercise clients, packs, commands and every permission case",
           "accept": "unverified rows block the release report",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1359,7 +1359,7 @@
           "id": "P15.4",
           "action": "Publish diff dashboard and evidence manifest",
           "accept": "each result resolves to a test, build and artifact",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1368,7 +1368,7 @@
           "id": "P15.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Every required parity obligation passes or has explicit approved replacement or retirement",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

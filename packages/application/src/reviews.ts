@@ -70,7 +70,11 @@ export function dismissReview(ctx: Context, p: Ports, storyId: string, id: strin
     const role = p.stories.role(storyId, ctx.accountId), r = p.direction.review(id);
     if (!role || (mayDecide(role) && r?.storyId !== storyId)) return { kind: 'not-found' };
     if (!mayDecide(role) || !r) return { kind: 'refused', reason: NOT_YOURS };
-    const b = p.history.currentBranch(storyId);
+    const { current:b, fresh } = bind(p,storyId,c.expectedHead);
+    if (r.status === 'open') {
+        if (!fresh) return staleOf(b);
+        if (!standing(p,b.id)(r)) return { kind:'refused', reason:'That review no longer belongs to this version of the story.' };
+    }
     const turn = r.finding.kind === 'untracked' && r.status === 'open' ? readTurns(p.history.events(b.id), stateAt(p, b.id)).find(t => t.body.reply.occurrence === r.occurrence && t.now === r.revision && t.from === null) : undefined;
     if (!turn) {
         if (r.status === 'applied') return { kind: 'refused', reason: 'That was decided already.' };
