@@ -1,0 +1,68 @@
+Targeted files by group. P08c uses the updated mutation harness on the same application commit.
+p08a ['apps/server/test/gateway.test.ts']
+commit baec2e15fda0a4adf219720702e60bd34cc10b7a, node v24.24.0
+
+CAUGHT  p08a a claim of stop beats evidence of a cut
+    by: P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)
+    by: P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads through SQLite reopen
+CAUGHT  p08a a stream without its end marker is whole
+    by: P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601)
+CAUGHT  p08a a request that may have been billed is retried
+    by: P08.1 a key goes only to its own address: a redirect is not followed
+    by: P15.2 LLM-306 dispatch exceptions distinguish certain rejection from unknown usage in both lanes
+CAUGHT  p08a a call past the limit is sent
+    by: P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404)
+    by: P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305)
+    by: P15.2 LLM-303 LLM-304 LLM-305 account for empty fallbacks and concurrent manual requests across stories
+    by: P15.2 LLM-306 dispatch exceptions distinguish certain rejection from unknown usage in both lanes
+    by: P15.2 LLM-403 cost and combined limits release definite refusals and retain unknown exposure
+    by: P15.2 LLM-404 one batch and four fractional charges both reach the owner threshold
+
+4/4 caught (of 107, chosen by: p08a)
+p08b ['packages/intelligence/test/roles.test.ts', 'packages/intelligence/test/responsibilities.test.ts']
+commit baec2e15fda0a4adf219720702e60bd34cc10b7a, node v24.24.0
+
+CAUGHT  p08b the newest message is not counted in the room
+    by: LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk
+    by: P08.2 whatever the room, what must be given is there in full or nothing is sent, and a prompt that is sent fits
+CAUGHT  p08b what must be given can be trimmed
+    by: P08.2 whatever the room, what must be given is there in full or nothing is sent, and a prompt that is sent fits
+CAUGHT  p08b a secret left out once is no longer a secret
+    by: P08.4 a secret left out of the second prompt is still looked for in what comes back
+CAUGHT  p08b a correction may only delete
+    by: P08.5 Continuity Reviewer: evaluation
+
+4/4 caught (of 107, chosen by: p08b)
+p08c ['apps/server/test/director.test.ts', 'apps/server/test/tracking-parity.test.ts']
+commit baec2e15fda0a4adf219720702e60bd34cc10b7a, node v24.24.0
+
+CAUGHT  p08c a refused change is not told to anyone
+    by: LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; "nothing" said outright counts
+    by: P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen
+    by: P15.2 LLM-501 stale successes, truncations, partial refusals and malformed results leave the durable queue alone
+    by: a change the story refuses is held for the owner, who can preview and apply or dismiss it; one kept back never brings its neighbours down
+CAUGHT  p08c a partly refused second reading replaces the first
+    by: LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; "nothing" said outright counts
+    by: P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later changes on reopen
+CAUGHT  p08c a later reply is read before an earlier one
+    by: P15.2 ST-302 ST-402 ST-501 dependent exchanges resume in order across page breaks and failures
+    by: P15.2 ST-601 overlapping workers cannot read a dependent handoff before its prerequisite
+    by: ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left
+CAUGHT  p08c a changed reply is written over by an old reading
+    by: LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it
+
+4/4 caught (of 107, chosen by: p08c)
+
+p08d ['apps/server/test/work.test.ts']
+commit baec2e15fda0a4adf219720702e60bd34cc10b7a, node v24.24.0
+
+CAUGHT  p08d work may change what it is not allowed to
+    by: what each kind of work may do by itself is a short fixed list; anything else is held for the owner, and what no longer fits is dropped with a reason
+CAUGHT  p08d work for an undone reply is written
+    by: a result whose reply was undone, edited or taken out while it ran expires: no event, no Review, only its account
+CAUGHT  p08d work is written while a reply runs
+    by: nothing is written while a reply is being written: the reply commits first, and the result follows it
+CAUGHT  p08d a note outlives the lines it was written from
+    by: a chapter's summary is a note beside the story, read by the narrator, and stands only while its lines do
+
+4/4 caught (of 107, chosen by: p08d)

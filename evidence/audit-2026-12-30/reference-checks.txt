@@ -1,0 +1,70 @@
+Reference 67383a69bcd762fcce3e435f8f2b3c081781d5ff
+python -I -B tools/reference_guard.py ../continuum-next-reference
+ACCEPTED
+python -I -B tools/verify-kit.py --legacy ../continuum-next-reference
+Matched 480 reference blobs
+python -I -B -m unittest discover -s tests -v
+test_local_change_is_refused (test_reference_guard.Guard.test_local_change_is_refused) ... ok
+test_other_commit_is_refused (test_reference_guard.Guard.test_other_commit_is_refused) ... ok
+test_production_directory_is_refused (test_reference_guard.Guard.test_production_directory_is_refused) ... ok
+test_protected_roots_from_local_config (test_reference_guard.Guard.test_protected_roots_from_local_config) ... ok
+test_workspace_is_refused (test_reference_guard.Guard.test_workspace_is_refused) ... ok
+test_writable_baseline_is_refused_until_locked (test_reference_guard.Guard.test_writable_baseline_is_refused_until_locked) ... ok
+OK
+node tools/p06/legacy-record.mjs ../continuum-next-reference
+audience: 1 scenarios, 39 steps, 3 legacy operations
+autopilot: 1 scenarios, 18 steps, 1 legacy operations
+body: 4 scenarios, 87 steps, 8 legacy operations
+businesses: 1 scenarios, 32 steps, 3 legacy operations
+calendar: 3 scenarios, 29 steps, 3 legacy operations
+cameras: 1 scenarios, 44 steps, 1 legacy operations
+characters: 3 scenarios, 46 steps, 5 legacy operations
+citylife: 3 scenarios, 99 steps, 2 legacy operations
+clothing: 4 scenarios, 60 steps, 7 legacy operations
+consent: 3 scenarios, 87 steps, 14 legacy operations
+encounters: 1 scenarios, 41 steps, 2 legacy operations
+environment: 2 scenarios, 22 steps, 2 legacy operations
+fans: 1 scenarios, 74 steps, 16 legacy operations
+fluids: 1 scenarios, 27 steps, 2 legacy operations
+gallery: 1 scenarios, 41 steps, 6 legacy operations
+gear: 2 scenarios, 58 steps, 6 legacy operations
+geography: 4 scenarios, 56 steps, 5 legacy operations
+goalplans: 2 scenarios, 49 steps, 3 legacy operations
+goals: 1 scenarios, 35 steps, 3 legacy operations
+hours: 1 scenarios, 22 steps, 1 legacy operations
+intimacy: 3 scenarios, 102 steps, 10 legacy operations
+inventory: 5 scenarios, 96 steps, 8 legacy operations
+knowledge: 4 scenarios, 87 steps, 9 legacy operations
+marketing: 1 scenarios, 56 steps, 7 legacy operations
+memory: 1 scenarios, 32 steps, 4 legacy operations
+money: 5 scenarios, 99 steps, 8 legacy operations
+orders: 1 scenarios, 21 steps, 2 legacy operations
+outlets: 1 scenarios, 59 steps, 10 legacy operations
+personality: 1 scenarios, 34 steps, 7 legacy operations
+plans: 1 scenarios, 23 steps, 1 legacy operations
+platforms: 1 scenarios, 62 steps, 9 legacy operations
+postplan: 1 scenarios, 33 steps, 2 legacy operations
+prices: 1 scenarios, 24 steps, 3 legacy operations
+profiles: 1 scenarios, 42 steps, 11 legacy operations
+relationships: 2 scenarios, 50 steps, 9 legacy operations
+residents: 1 scenarios, 31 steps, 5 legacy operations
+rules: 3 scenarios, 53 steps, 3 legacy operations
+senses: 2 scenarios, 38 steps, 5 legacy operations
+services: 1 scenarios, 69 steps, 4 legacy operations
+shoot: 1 scenarios, 84 steps, 12 legacy operations
+skills: 1 scenarios, 33 steps, 6 legacy operations
+spatial: 5 scenarios, 83 steps, 2 legacy operations
+sponsors: 1 scenarios, 61 steps, 8 legacy operations
+stories: 2 scenarios, 41 steps, 3 legacy operations
+substances: 2 scenarios, 67 steps, 6 legacy operations
+texting: 1 scenarios, 19 steps, 2 legacy operations
+time: 4 scenarios, 69 steps, 7 legacy operations
+timepass: 3 scenarios, 42 steps, 4 legacy operations
+travel: 2 scenarios, 47 steps, 2 legacy operations
+waiting: 2 scenarios, 32 steps, 2 legacy operations
+words: 1 scenarios, 31 steps, 5 legacy operations
+work: 2 scenarios, 41 steps, 5 legacy operations
+world: 2 scenarios, 29 steps, 4 legacy operations
+legacy-record: 0 problems
+python -I -B tools/p06/register.py
+register: 0 problems; 263 of 263 legacy operations parity-verified

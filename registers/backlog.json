@@ -297,15 +297,16 @@
           "id": "P03.3",
           "action": "Wire request identity, authorization, telemetry and mock provider",
           "accept": "two accounts cannot read each other's stories",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/P03/P03.3.md",
             "evidence/P03/P03.3-tests.txt",
             "apps/server/test/identity.test.ts"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         },
         {
           "id": "P03.4",
@@ -329,8 +330,9 @@
           "id": "P03.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "CI launches from a clean checkout and exercises a complete fake turn",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/P03/P03.5.md",
             "evidence/P03/P03.5-ci.txt",
@@ -338,7 +340,7 @@
             "tools/p03/gate_check.py"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         }
       ],
       "rollback": "Return to empty scaffold without touching legacy"
@@ -429,8 +431,9 @@
           "id": "P04.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Transfer a mug, advance time, restart and recover one exact state under concurrent tabs",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/P04/P04.5.md",
             "evidence/P04/P04.5-ci.txt",
@@ -448,7 +451,7 @@
             "evidence/audit-ce9ebc9/bench-after.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         }
       ],
       "rollback": "Disable writes and restore the paired pre-migration snapshot"
@@ -526,8 +529,9 @@
           "id": "P05.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Install, update, disable and roll back a dependency chain atomically",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/P05/P05.5.md",
             "evidence/P05/P05-server-tests.txt",
@@ -542,7 +546,7 @@
             "evidence/audit-ce9ebc9/mutants-p05.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         }
       ],
       "rollback": "Pin previous module bundle and restore compatible history"
@@ -627,8 +631,9 @@
           "id": "P06.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "All registered legacy operation families have differential fixtures and no unowned behavior",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/P06/P06.5.md",
             "evidence/P06/P06.5-tests.txt",
@@ -639,7 +644,7 @@
             "evidence/P06/follow-ups.md"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         }
       ],
       "rollback": "Disable one module at its version boundary without deleting records"
@@ -716,8 +721,9 @@
           "id": "P07.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Reconstruct a six-month callback for one actor without exposing the same fact to another",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/P07/P07.5.md",
             "evidence/P07/P07.5-tests.txt",
@@ -727,7 +733,7 @@
             "evidence/P07/P07.2-legacy.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         }
       ],
       "rollback": "Disable derived indexes and rebuild from visible sources"
@@ -763,8 +769,9 @@
           "id": "P08.2",
           "action": "Compose the role graph, intent, context and actor views",
           "accept": "active instructions and newest player action survive trimming",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P08/P08.2.md",
@@ -772,14 +779,15 @@
             "evidence/P08/P08.5-mutants.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         },
         {
           "id": "P08.3",
           "action": "Stage extraction, continuity review and corrections before commit",
           "accept": "interrupted or stale proposals cannot replace accepted actions",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P08/P08.3.md",
@@ -787,28 +795,30 @@
             "evidence/P08/P08.5-mutants.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         },
         {
           "id": "P08.4",
           "action": "Add independent background work and diagnostics",
           "accept": "out-of-order results rescope or expire with no hidden writes",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P08/P08.4.md",
             "evidence/P08/P08.5-tests.txt",
             "evidence/P08/P08.5-mutants.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         },
         {
           "id": "P08.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "All 14 responsibilities have input, output, failure and evaluation cases",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P08/P08.5.md",
             "evidence/P08/P08.5-tests.txt",
@@ -816,7 +826,7 @@
             "evidence/P08/P08.5-ci.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         }
       ],
       "rollback": "Pin the previous prompt graph and stop new dispatch while preserving drafts"
@@ -893,8 +903,9 @@
           "id": "P09.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Two campaigns share a public closure while its private cause stays private",
-          "status": "active",
+          "status": "verified-offline",
           "evidence": [
+              "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P09/P09.5.md",
             "evidence/P09/P09.5-tests.txt",
@@ -902,7 +913,7 @@
             "evidence/P09/P09.5-ci.txt"
           ],
           "blockers": [],
-          "commit": null
+          "commit": "baec2e15fda0a4adf219720702e60bd34cc10b7a"
         }
       ],
       "rollback": "Pause world workers and replay from last consistent watermark"

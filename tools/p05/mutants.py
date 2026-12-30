@@ -106,9 +106,12 @@ MUTANTS = [
     ('p08b a secret left out once is no longer a secret', RCTX, "secrets.push({ id, text: l.text });\n        if (opts.without", "if (!opts.without?.has(id)) secrets.push({ id, text: l.text });\n        if (opts.without"),
     ('p08b a correction may only delete', RCORE, "if (!after.trim()) return 'it only deletes';", ""),
     ('p08c a refused change is not told to anyone', STAGE, "refused.push({ kind: 'held', why: `The story refused this: ${r.why}`, quote: c.quote, ops: [c.op], cites: [] }); continue;", "continue;"),
-    ('p08c a partly refused second reading replaces the first', TRACK, "if (had && staged.refused.length) return giveUp(", "if (false) return giveUp("),
+    ('p08c a partly refused second reading replaces the first', TRACK, "if (had && (got.partial || staged.refused.length || got.findings.length || disputed.length)) {", "if (false) {"),
     ('p08c a later reply is read before an earlier one', TRACK, "        if (first) return { defer: { until: later(p, 5),", "        if (false && first) return { defer: { until: later(p, 5),"),
-    ('p08c a changed reply is written over by an old reading', TRACK, "if (!then.turn || then.turn.from !== turn.from) return {", "if (!then.turn) return {"),
+    # Extraction and the subsequent idle wait each recheck the same source revision.
+    ('p08c a changed reply is written over by an old reading', TRACK,
+     ("if (!current || current.from !== turn.from) return {", "if (!then.turn || then.turn.from !== turn.from) return {"),
+     ("if (!current) return {", "if (!then.turn) return {")),
     ('p08d work may change what it is not allowed to', WORK, "if (!may.kinds.includes(o.kind)) {", "if (false) {"),
     ('p08d work for an undone reply is written', WORK, "        const then = look(), turn = then.turn;\n", "        const then = look(), turn = then.turn ?? source;\n"),
     ('p08d work is written while a reply runs', TRACK, "    while (p.turns.running(storyId)) {", "    while (false as boolean) {"),
@@ -189,11 +192,15 @@ def main():
     for name, rel, old, new in chosen:
         path = ROOT / rel
         text = path.read_text(encoding='utf-8', newline='')
-        if text.count(old) != 1:
+        edits = [(old, new)] if isinstance(old, str) else list(zip(old, new, strict=True))
+        if any(text.count(before) != 1 for before, _ in edits):
             print(f'BROKEN  {name}: the planted text is not found exactly once in {rel}')
             continue
         try:
-            path.write_text(text.replace(old, new), encoding='utf-8', newline='')
+            changed = text
+            for before, after in edits:
+                changed = changed.replace(before, after)
+            path.write_text(changed, encoding='utf-8', newline='')
             code, failed = run_tests()
         finally:
             path.write_text(text, encoding='utf-8', newline='')
