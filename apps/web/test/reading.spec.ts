@@ -114,7 +114,7 @@ test('Early-T20: marks are drawn right while a reply comes in and after; what is
 test('a layout that makes no sense is the standard one, with the draft kept; a choice made without the server is sent later, over what came meanwhile', async ({ page }) => {
     await kitchen(page, 'Odd', [], 'Noel'); await box(page).fill('A draft that stays.');
     await ask(page, 'PATCH', '/me/preferences', { theme: 'Plaid', strip: ['nowhere'], pins: ['x', 'x'], leading: 2 });
-    await page.reload(); await expect(box(page)).toHaveValue('A draft that stays.'); await expect(page.locator('.strip button')).toHaveCount(4); await open(page); await expect(panel(page).getByLabel('Colours')).toHaveValue('system'); await expect(panel(page).getByLabel('Line spacing')).toHaveValue('2');
+    await page.reload(); await expect(box(page)).toHaveValue('A draft that stays.'); await expect(page.locator('.strip button')).toHaveCount(5); await expect(page.getByTestId('strip-reviews')).toHaveText('Review log'); await open(page); await expect(panel(page).getByLabel('Colours')).toHaveValue('system'); await expect(panel(page).getByLabel('Line spacing')).toHaveValue('2');
     await page.route('**/me/preferences', r => (r.request().postData()?.includes('1.75') ? r.abort() : r.continue()));
     await panel(page).getByLabel('Line spacing').selectOption('1.75');
     await panel(page).getByLabel('Colours').selectOption('Contrast'); expect(await theme(page)).toBe('Contrast'); await page.reload(); await expect.poll(() => theme(page)).toBe('Contrast');

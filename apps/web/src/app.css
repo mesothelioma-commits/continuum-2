@@ -190,6 +190,12 @@ button[aria-pressed=true]:not(.go, .icon) { border-color: var(--accent); box-sha
     .strip { padding: 0 var(--space-2); min-height: 48px; gap: 0; } .chip .long { display: none; } .chip .short { display: inline; } .chip.people { min-width: var(--target); flex: none; }
     .measure h1 { font-size: 1.5rem; margin-bottom: var(--space-3); } .measure { padding-top: var(--space-4); }
 }
+/* Leave space for the review log and connection even on a 320px screen. */
+@media (max-width: 380px) {
+    .strip { padding-inline: 2px; flex-wrap: wrap; }
+    .strip .chip { padding-inline: 3px; gap: 3px; }
+    .strip .chip.place { min-width: var(--target); }
+}
 /* A short cover: the fixed parts give way before the text does. */
 @media (max-width: 719px) and (max-height: 760px) {
     .strip { min-height: 44px; } .bottom .go { min-height: 48px; gap: 0; } .measure h1 { font-size: 1.25rem; margin-bottom: var(--space-2); } .measure { padding-top: var(--space-2); }

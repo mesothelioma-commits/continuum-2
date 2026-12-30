@@ -269,11 +269,11 @@ test('the strip follows the story, says when it is too dark to see, and keeps th
     await change('/commands', { ops: [op('clock.advance', { minutes: 90 }), op('environment.light', { place: 'The lounge at the end of the long corridor', light: 'dark' })] });
     await expect(page.getByTestId('strip-clock')).toHaveText('Mon, Mar 2 · 4:31 PM');
     await expect(page.getByTestId('strip-people')).toHaveText('Too dark to see');
-    await expect(page.locator('.strip').getByRole('button', { name: /review/ })).toHaveCount(0);
+    await expect(page.locator('.strip').getByRole('button', { name: 'Review log', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Reading', exact: true }).click();
     await page.getByRole('button', { name: 'Move People forward' }).click(); await page.getByRole('button', { name: 'Move People forward' }).click();
     const order = () => page.locator('.strip button').evaluateAll(l => l.map(e => e.classList[1]));
-    expect(await order()).toEqual(['people', 'clock', 'place', 'link']);
+    expect(await order()).toEqual(['people', 'clock', 'place', 'reviews', 'link']);
     await page.reload();
     await expect(page.getByTestId('strip-clock')).toBeVisible();
     expect((await order())[0]).toBe('people');
