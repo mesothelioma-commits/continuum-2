@@ -5,6 +5,7 @@
 // never the newest message, is cut to make room. Every line given, left out or kept back is accounted for.
 import type { ChatMessage, ContextEntry, Manifest, PromptSection, Scene } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
+import { timeClaim } from './timing.ts';
 import { recall } from '../memory/recall.ts';
 import type { RecordStore } from '../memory/records.ts';
 import { mayShow, type Viewer } from '../memory/view.ts';
@@ -53,6 +54,10 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     // 1. What the state says, each line where the people who may know it are.
     for (const s of scene.sections) for (const [i, l] of s.lines.entries()) {
         const id = `${s.id}/${l.id}`, g = groupFor(listenersOf(l), s.id, here);
+        if (s.id === 'slips' && timeClaim(l.text)) {
+            entries.push({id, section:s.id, tokens:0, status:'withheld', why:'use the current clock and schedule'});
+            continue;
+        }
         if (g === null) { entries.push({ id, section: s.id, tokens: 0, status: 'withheld', why: 'nobody here knows it' }); continue; }
         const priv = g.startsWith(PRIVATE);
         // A secret left out of this prompt is still one: a draft that tells it again is caught again.

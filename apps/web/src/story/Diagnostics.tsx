@@ -78,6 +78,7 @@ function Report({ data }: { data: Diagnostics }) {
                 {t.used!==null && <p>Prompt {t.used} of {t.room} tokens</p>}
                 <p>{t.corrections} corrections including {t.clockCorrections} clock changes</p>
                 {t.steps.map((s,i)=><p key={i}>{role(s)} | {s.ms===null?'No timing':s.ms+' ms'} | {s.finish ?? 'No finish recorded'} | {s.dropped} filtered
+                    {s.clock && ' | Clock preview +' + s.clock.planned + ' min, ' + s.clock.held + ' held' + (s.clock.heldMinutes ? ' (+'+s.clock.heldMinutes+' min)' : '')}
                     {s.failure && ' | '+s.failure}{s.attempts!==null && ' | attempts '+s.attempts}
                     {s.firstTextMs!==null && ' | first text '+s.firstTextMs+' ms'}
                     {s.input!==null && ' | '+(s.measured?'':'estimated ')+s.input+' input tokens'}

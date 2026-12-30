@@ -31,3 +31,7 @@ For an offline frequency and latency summary with Node 24, run `node tools/diagn
 ## Implementation
 
 GET /api/v2/stories/:id/diagnostics?page=0 requires an authenticated story owner. The server sends private, no-store responses. The response contains the exportable report and separate owner model labels. The client adds local device signals only when preparing the snapshot. Static cause categories are derived from structured codes where available and otherwise from known reason patterns. These categories can miss unfamiliar reasons. They are investigation hints. This is not a complete system log or a cross-account monitoring service.
+
+## Clock previews
+
+Each successful new extraction step can show how many minutes passed validation, how many clock proposals were held and the sum of their explicitly proposed relative minutes. Absolute targets do not contribute to the held minute count. Each row describes one pass. Do not add passes together. A preview can be superseded or discarded before commit. Clock corrections include both displayed readings and scheduled countdowns. Exports contain aggregate numbers without the appointment, dialogue or story date.

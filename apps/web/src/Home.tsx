@@ -1,3 +1,4 @@
+import { Install } from './shell/Install.tsx';
 import { Campaigns } from './Campaigns.tsx';
 // Home (P10.2-5): going on where one left off, the account's stories, a new one, one brought back from a file, what is put
 // away or in the trash, and, for an administrator, backups of the whole installation. Opening a story writes nothing.
@@ -57,6 +58,7 @@ export function Home({ account, admin, name, onOpen, onEnded }: { admin: boolean
             {error && <p className="alert" role="alert">{error} <button type="button" onClick={() => void load()}>Load again</button></p>}
             <p role="status" className={said ? '' : 'sr-only'}>{list === null && !error ? 'Loading…' : said}</p>
             {home.order.filter(k => !home.hidden.includes(k)).map(k => <Fragment key={k}>{parts[k]}</Fragment>)}
+            <Install />
             <Arrange admin={admin} home={home} choose={x => choose({ home: x })} days={list?.trashDays ?? null} keep={async d => { await savePreferences({ trashDays: d }); await load(); }} failed={failed} />
         </main>
     );

@@ -67,6 +67,11 @@ export function applyPrefs(p: Prefs): void {
     if (root.dataset['theme'] !== theme) {
         if (theme === undefined) delete root.dataset['theme']; else root.dataset['theme'] = theme;
     }
+    const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (bar && bar.dataset['theme'] !== p.theme) {
+        bar.content = getComputedStyle(root).getPropertyValue('--surface').trim();
+        bar.dataset['theme'] = p.theme;
+    }
     const property = (key: string, value: string | null) => {
         if (root.style.getPropertyValue(key) === (value ?? '')) return;
         if (value === null) root.style.removeProperty(key); else root.style.setProperty(key, value);

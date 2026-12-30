@@ -7,6 +7,7 @@ import type { AiSettings, Candidate, Edit, Finding, SceneFrame } from '@cn2/appl
 import { estimateTokens } from '../gateway/signals.ts';
 import type { GuideEntry } from './guide.ts';
 import { heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
+import { completedDuration, elapsedAction, timeClaim } from './timing.ts';
 import { MODES, type IntentPart, type Known, type Reading, type Unclear } from './intent.ts';
 import type { Tic } from './prose.ts';
 import type { Role } from './run.ts';
@@ -25,7 +26,7 @@ export function narratorRules(s: AiSettings, player: string | null, now?: string
         'The state below is what is true now. It outranks anything earlier in the talk. Do not contradict it, and do not state as fact what it does not say; where it says a thing is not known or does not exist, keep it so.',
         'What only one person knows stays with that person: others do not act on it, and the narration does not tell it.',
         'A plan, a request, a memory or a wish is not something that happened. A proposal nobody agreed to is not agreed. A limit or a no is respected without being argued with.',
-        ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. Avoid exact readings unless needed.`] : []),
+        ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. For a scheduled event subtract the current story time from its start, including in dialogue. Never invent a countdown. Make any elapsed minutes explicit in the action.`] : []),
         'Take things in the order they happen, and let time pass only as much as what happens takes, unless the newest message moves it.',
         `Write ${s.words[0]} to ${s.words[1]} words of story: no headings, no lists, no notes about the state or these rules. End where the player can act; do not end every reply with a question.`,
         ...(s.style.trim() ? [`How the story's owner wants it told (it changes the telling, never what is true or who knows what): ${s.style.trim().replace(/\s*\n+\s*/g, ' ')}`] : []),
@@ -124,7 +125,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
                 + (i.now ? `Story clock before this turn: ${i.now}. A clock display alone does not advance time. Cite the action or duration that makes time pass.\n` : '')
-                + 'Give one clock operation per distinct elapsed action, in order. Never count one action twice. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
+                + 'Give one clock operation per distinct elapsed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
         }, { role: 'user', content: `Names: ${i.names}\n${material('state', state)}\n${material('message', player)}\n${material('reply', reply)}` }];
     },
@@ -146,9 +147,22 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             // An answer for the player's character counts only in the player's own words; anyone else's is named (goal.answer who).
             const spoken = (o.payload['who'] ?? i.playerName) as unknown, own = i.playerName && typeof spoken === 'string' && [i.playerName, i.playerName.split(' ')[0]!, i.people.find(p => p.name === i.playerName)?.id].some(x => x?.toLowerCase() === spoken.trim().toLowerCase());
             if (o.kind === 'goal.answer' && (own || !o.payload['who']) && !quotes(i.player, o.quote)) { findings.push(heldFinding(c, 'Only you answer for your character: the message did not say this.')); continue; }
+            if (o.kind === 'story.slip' && Object.values(o.payload).some(v => typeof v === 'string' && timeClaim(v))) {
+                dropped.push('story.slip: time corrections require the validated clock');
+                continue;
+            }
+            const duration = o.kind === 'clock.advance' ? completedDuration(o.quote) : null;
+            if (duration !== null && duration !== o.payload['minutes']) {
+                findings.push(heldFinding(c,'The proposed time does not match the duration of the completed action.'));
+                continue;
+            }
             const why = notShown(c.op, o.quote, both, i.things, i.people, i.player, i.playerName, o.kind === 'money.pay' ? i.accountOwner?.(o.payload['account']) : null);
             if (why) { findings.push(heldFinding(c, why)); continue; }
             list.push(c);
+        }
+        if (a.nothing && !a.ops.length && guide.has('clock.advance')) {
+            const action = elapsedAction(i.reply);
+            if (action && !quotes(i.player,action.quote)) list.push(action);
         }
         const once = onceOnly(list,both);
         findings.push(...once.held);

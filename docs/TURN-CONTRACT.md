@@ -58,3 +58,9 @@ A partially refused re-read preserves the original changes. New valid operations
 The tracker checks the citation in context before accepting money, handoffs or elapsed time. Uncertain evidence goes to Review. Payments and time proposals use validated payloads and overlapping source spans to distinguish a duplicate from another action. Repeated text with ambiguous offsets is held.
 
 Inline and queued reads preview relative and absolute clock changes with model permissions. The reply limit applies to the sum. A current display correction requires unambiguous positions and records the source revision, audience, beat and contradicted time. An unchanged wait lost after a display-only edit remains with a review notice. Conflicting re-reads require a decision. Delayed tracking flags stale display text without editing committed prose.
+
+## Scheduled countdowns
+
+A minutes-remaining claim can be corrected against a uniquely matched upcoming plan in the audience's schedule lines. Explicit references and short spoken readings after a clock check use story-local time at the cited span, including only validated earlier clock beats. Held advances contribute zero. The correction stores the schedule citation, time, audience, branch revision and reversible span. Ambiguous matches and rescheduled plans are left alone. A delayed read raises a conflict instead of rewriting a saved line.
+
+A single clear completed activity with an explicit minute duration may supply a missing advance on an otherwise empty successful read. It uses the same model permissions, pause and per-reply limit as other changes. This does not assign arbitrary minutes for gestures, conversation or real time between requests. Model-proposed time slips are filtered, including old time slips during narration composition. Existing history and review decisions remain intact.

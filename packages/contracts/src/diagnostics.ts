@@ -13,6 +13,7 @@ export const DiagnosticCause = z.enum([
 export type DiagnosticCause = z.infer<typeof DiagnosticCause>;
 const signal = z.strictObject({ cause:DiagnosticCause, count });
 const step = z.strictObject({
+    clock:z.strictObject({planned:count,held:count,heldMinutes:count}).optional(),
     role:label, model:ref.nullable(), ok:z.boolean(), ms:count.nullable(), finish:label.nullable(),
     firstTextMs:count.nullable(), attempts:count.nullable(), failure:label.nullable(),
     input:count.nullable(), output:count.nullable(), measured:z.boolean(),

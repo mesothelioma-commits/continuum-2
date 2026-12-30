@@ -18,7 +18,7 @@ const group = (s:string) => origins.has(s) ? s : 'other';
 const stamp = (value:string) => new Date(value).toISOString();
 function why(s:string, fallback:Cause): Cause {
     if (/displayed time alone/i.test(s)) return 'clock-reading';
-    if (/moves the clock/i.test(s)) return 'clock-limit';
+    if (/moves the clock|more than the limit/i.test(s)) return 'clock-limit';
     if (/story refused this/i.test(s)) return 'validation';
     if (/same change twice|duplicate/i.test(s)) return 'duplicate';
     if (/quote is not|no quote/i.test(s)) return 'missing-quote';
@@ -57,8 +57,8 @@ export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='l
     });
     const runs=data.traces.map(({key,createdAt,trace})=>{
         const local:Cause[]=[];
-        const clockCorrections=trace.edits.filter(e=>e.cite==='now/time').length;
-        for (const edit of trace.edits) local.push(edit.cite==='now/time'?'clock-repair':'correction');
+        const clockCorrections=trace.edits.filter(e=>e.clock || e.cite==='now/time').length;
+        for (const edit of trace.edits) local.push(edit.clock || edit.cite==='now/time'?'clock-repair':'correction');
         const m=trace.manifest;
         if (m && m.used+m.reply>m.contextTokens) local.push('context');
         const steps=trace.steps.map(s=>{
@@ -69,7 +69,10 @@ export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='l
             if (!s.ok) issues.push(failures.get(failure ?? '') ?? why(s.why ?? '',receipt?.finish==='length'?'capacity':'provider'));
             if (ms!==null && ms>=30000) issues.push('slow');
             local.push(...issues);
-            return {role:group(s.role),model:receipt?.model ? number(models,receipt.model) : null,ok:s.ok,ms,
+            const timing = s.clock;
+            const clock = timing && [timing.planned,timing.held,timing.heldMinutes].every(x=>Number.isSafeInteger(x) && x>=0)
+                ? {planned:timing.planned,held:timing.held,heldMinutes:timing.heldMinutes} : undefined;
+            return {...(clock ? {clock} : {}),role:group(s.role),model:receipt?.model ? number(models,receipt.model) : null,ok:s.ok,ms,
                 failure, attempts:receipt?.attempts ?? null, firstTextMs:receipt?.firstTextMs == null ? null : Math.max(0,Math.round(receipt.firstTextMs)),
                 input:receipt?.usage?.input ?? null,output:receipt?.usage?.output ?? null,measured:receipt?.usage?.measured ?? false,
                 finish:receipt && finishes.has(receipt.finish) ? receipt.finish : null,dropped:s.dropped.length,signals:counts(issues)};

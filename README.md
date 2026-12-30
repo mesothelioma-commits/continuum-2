@@ -20,6 +20,8 @@ Use the standalone web app on your own computer. The practice story uses scripte
 
 To play the scene above, [install the included Clock Shop campaign](docs/START-CAMPAIGN.md#play-the-clock-shop). You can read the opening before configuring a narrator.
 
+On Android, [install Continuum from Chrome](docs/PLAY.md#install-on-android) using your server's HTTPS address.
+
 ## Where to go next
 
 | I want to… | Start here |

@@ -14,6 +14,7 @@ import { Library } from './Library.tsx';
 import { Account as AccountPage } from './Account.tsx';
 import { Admin } from './Admin.tsx';
 import { StoryPanel } from './StoryPanel.tsx';
+import { Install } from './shell/Install.tsx';
 import { SafeBar } from './shell/Fallback.tsx';
 import { within } from './shell/safe.ts';
 import { DEFAULTS, applyPrefs, readPrefs, usePrefs } from './shell/prefs.ts';
@@ -157,6 +158,7 @@ function SignIn({ onIn, why }: { onIn: (m: Me) => void; why: string | null }) {
                 {error && <p className="alert" role="alert">{error}</p>}
                 <button type="submit" className="primary" disabled={busy}>Sign in</button>
             </form>
+            <Install />
             <SafeBar />
         </main>
     );

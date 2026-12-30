@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {diagnostics,readTrace} from '@cn2/application';
+import {undoEdits} from '@cn2/intelligence';
+import {setup,op,wait,read,NOTHING} from './play.ts';
+
+const plan=op('schedule.add',{title:'Studio rehearsal',at:'2026-03-02T15:50'});
+test('a refused jump cannot change a spoken countdown or leave a false correction for the next prompt', async()=>{
+    const draft='The rehearsal starts soon. A door clicks. She checks the time. "Twenty minutes."';
+    const e=setup({narrate:{text:draft},extract:[read(wait(8,'A door clicks.'),{kind:'story.slip',payload:{said:'Twenty minutes',truth:'Forty-one minutes'},quote:'A door clicks.'}),NOTHING]});
+    try {
+        e.run(plan,op('story.slip',{said:'12 minutes',truth:'41 minutes'}));
+        const t=await e.turn('I listen.');
+        assert.equal(t.reply.text,draft.replace('Twenty','Forty-nine'));
+        assert.equal(e.now().slice(11,16),'15:01');
+        assert.ok(e.reviews().some(r=>r.finding.ops.some(o=>o.kind==='clock.advance')));
+        const trace=readTrace(e.ctx(),e.p,e.story,t.attemptId)!.trace;
+        assert.equal(undoEdits(t.reply.text,trace.edits),draft);
+        assert.match(trace.edits[0]!.cite,/^schedule\/plan:/);
+        assert.equal(trace.edits[0]!.clock?.verdict,'contradicted');
+        const report=diagnostics(e.ctx(),e.p,e.story)!.report;
+        assert.equal(report.runs[0]?.clockCorrections,1);
+        assert.deepEqual(report.runs[0]?.steps.find(s=>s.role==='extract')?.clock,{planned:0,held:1,heldMinutes:8});
+        assert.ok(!JSON.stringify(e.models.calls.find(c=>c.purpose==='narrate')).includes('41 minutes'));
+        const last=e.p.history.events(e.view().branch.id).at(-1)!.body;
+        assert.ok(last.type==='turn.committed' && !last.ops?.some(o=>o.kind==='story.slip'));
+    } finally { e.store.close(); }
+});
+
+test('an explicit completed activity moves time once and countdowns use the correct beat',async()=>{
+    const draft='10 minutes until rehearsal. They walked for seven minutes. "10 minutes until rehearsal."';
+    const e=setup({narrate:{text:draft},extract:NOTHING});
+    try {
+        e.run(plan);
+        const t=await e.turn('I head out.');
+        assert.equal(t.reply.text,'49 minutes until rehearsal. They walked for seven minutes. "42 minutes until rehearsal."');
+        assert.equal(e.now().slice(11,16),'15:08');
+    } finally { e.store.close(); }
+});
+
+test('a plan, unrelated duration or ambiguous countdown cannot move time or change dialogue',async()=>{
+    const draft='They might walk for nine minutes. "I need ten minutes. Five minutes until rehearsal."';
+    const e=setup({narrate:{text:draft},extract:NOTHING});
+    try {
+        e.run(plan,op('schedule.add',{title:'Second rehearsal',at:'2026-03-02T15:40'}));
+        assert.equal((await e.turn('I listen.')).reply.text,draft);
+        assert.equal(e.now().slice(11,16),'15:01');
+    } finally {e.store.close();}
+});
+
+test('delayed tracking flags the saved countdown without rewriting it',async()=>{
+    const draft='Ten minutes until rehearsal.';
+    const e=setup({narrate:{text:draft},extract:[{text:'bad'},NOTHING]});
+    try {
+        e.run(plan);
+        await e.turn('I listen.');
+        await e.work();
+        assert.equal(e.view().messages.at(-1)?.text,draft);
+        assert.ok(e.reviews().some(r=>r.finding.why.includes('Forty-nine minutes')));
+    } finally { e.store.close(); }
+});
