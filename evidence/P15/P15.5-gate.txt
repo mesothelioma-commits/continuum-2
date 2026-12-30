@@ -1,5 +1,4 @@
-P15 gate: 14 problems
- - Planted defects detected by the intended suite
+P15 gate: 13 problems
  - P15.2 verification
  - P14 prerequisite gate is open
  - authorization open: 4

@@ -1340,7 +1340,7 @@
             "evidence/P15/manifest.json"
           ],
           "blockers": [],
-          "commit": "9029f2ab243ff1be1a5713b97a1be6208affc19a"
+          "commit": "84b761faf7cf3f91de9abea8ffcac61a416e9a3e"
         },
         {
           "id": "P15.2",
@@ -1354,7 +1354,7 @@
             "evidence/P15/manifest.json"
           ],
           "blockers": ["53 historical scenarios, 129 earlier audit rows and 1145 individual legacy cases remain open. Intentional changes require signed decisions and replacement tests."],
-          "commit": "9029f2ab243ff1be1a5713b97a1be6208affc19a"
+          "commit": "84b761faf7cf3f91de9abea8ffcac61a416e9a3e"
         },
         {
           "id": "P15.3",
@@ -1368,7 +1368,7 @@
             "evidence/P15/manifest.json"
           ],
           "blockers": [],
-          "commit": "9029f2ab243ff1be1a5713b97a1be6208affc19a"
+          "commit": "84b761faf7cf3f91de9abea8ffcac61a416e9a3e"
         },
         {
           "id": "P15.4",
@@ -1383,7 +1383,7 @@
             "evidence/P15/index.html"
           ],
           "blockers": [],
-          "commit": "9029f2ab243ff1be1a5713b97a1be6208affc19a"
+          "commit": "84b761faf7cf3f91de9abea8ffcac61a416e9a3e"
         },
         {
           "id": "P15.5",
@@ -1400,7 +1400,7 @@
             "evidence/P15/P15.5-gate.txt"
           ],
           "blockers": ["P14.5 and P15.2 remain open. See the manifest for mandatory unverified rows."],
-          "commit": "9029f2ab243ff1be1a5713b97a1be6208affc19a"
+          "commit": "84b761faf7cf3f91de9abea8ffcac61a416e9a3e"
         }
       ],
       "rollback": "Reopen failing module gates and keep old baseline unchanged"

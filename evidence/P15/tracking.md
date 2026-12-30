@@ -21,3 +21,7 @@ No legacy host, live model, production data, deployment or device tests were use
 The first tracking run on 9029f2a passed clean CI and caught every planted fault. The first gate read only the first failing test after each fault. A preexisting test found track15d ahead of both P15.2 tests, so the gate incorrectly reported missing mutation evidence. The track15c run also reported the independent story-copy control. Its failure was absent in clean CI. Investigate it separately from the intended mutation detection.
 
 The corrected parser checks the expected detector per fault, including a detector that runs after another suite. Regression tests reject a borrowed detector, repeated block, wrong SHA, broken mutation or failed total. Fourteen independent reruns of the story-copy control passed on the restored implementation. The extra failure during mutation was not reproduced on clean code.
+
+Clean build 84b761faf7cf3f91de9abea8ffcac61a416e9a3e passed 685 Node and 187 Chromium cases. The 3 optional timing cases were skipped. All four tracking faults were caught. See [results](P15.5.md).
+
+The extra story-copy detector recurred only during the partial replacement mutation. Its setup deliberately changes a reply so one quoted clause is absent on re-read. The same test passed in both clean checkouts and all 14 independent clean reruns.
