@@ -191,6 +191,28 @@ test('a server stopped mid-reply discards the attempt on its next start and hand
     await w.app.close(); // the crashed server's own cancel finds its storage closed and logs it, without throwing
 });
 
+test('shutdown ends every open story stream without waiting for clients or the next heartbeat', async () => {
+    const w = await world();
+    const alex = await signIn(w, 'Alex');
+    const story = (await api(w, alex, 'POST', '/stories', { title: 'Harbor' })).body;
+    const signal = AbortSignal.timeout(5000);
+    const connect = async () => {
+        const r = await fetch(`${w.base}/api/v2/stories/${story.id}/events`, { headers: { cookie: alex.cookie }, signal });
+        assert.equal(r.status, 200);
+        const reader = r.body!.getReader();
+        assert.match(new TextDecoder().decode((await reader.read()).value), /retry: 1000/);
+        return reader;
+    };
+    try {
+        const [left, first, second] = await Promise.all([connect(), connect(), connect()]);
+        await left.cancel();
+        await Promise.all([w.app.close(), ...[first, second].map(async reader => {
+            while (!(await reader.read()).done) { /* drain any queued events to normal EOF */ }
+        })]);
+        assert.equal(signal.aborted, false);
+    } finally { await w.app.close(); w.store.close(); }
+});
+
 test('a clean stop records a running reply as interrupted before storage closes', async () => {
     const w = await world();
     const alex = await signIn(w, 'Alex');
@@ -198,7 +220,12 @@ test('a clean stop records a running reply as interrupted before storage closes'
     const at = await headsOf(w, alex, story.id);
     await api(w, alex, 'POST', `/stories/${story.id}/turns`, { commandId: crypto.randomUUID(), expectedHead: at(0), text: 'Go.' });
     await w.step(1);
+    const stream = await fetch(`${w.base}/api/v2/stories/${story.id}/events`, {
+        headers: { cookie: alex.cookie }, signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(stream.status, 200);
     await w.app.close();
+    assert.match(await stream.text(), /event: token/);
     w.store.close();
     const db = new DatabaseSync(w.file);
     assert.deepEqual({ ...db.prepare('SELECT status, reason FROM attempts').get() }, { status: 'discarded', reason: 'interrupted' });

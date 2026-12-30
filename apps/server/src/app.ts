@@ -243,6 +243,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         running.set(attemptId, { storyId, ac, done });
     };
     for (const u of p.turns.unfinished()) { const d = p.turns.discard(u.storyId, u.attemptId, 'interrupted'); if (d) publish(u.storyId)(d); } // left by a stopped server
+    // Fastify waits for active responses before onClose. Story streams have no natural end.
+    const streams = new Set<() => void>();
+    app.addHook('preClose', async () => {
+        for (const end of streams) end();
+    });
     // Stopping: cancel running replies and wait until each is recorded as discarded, before storage closes.
     app.addHook('onClose', async () => {
         const all = [...running.values()];
@@ -418,7 +423,17 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         for (const e of p.turns.eventsAfter(storyId, after, 10_000)) send(e);
         const leave = hub.listen(storyId, send);
         const beat = setInterval(() => still() && res.write(': keep-alive\n\n'), (deps.heartbeatSeconds ?? 15) * 1000);
-        req.raw.on('close', () => { clearInterval(beat); leave(); });
+        const detach = () => {
+            if (!streams.delete(end)) return;
+            clearInterval(beat);
+            leave();
+        };
+        const end = () => {
+            detach();
+            res.end();
+        };
+        streams.add(end);
+        res.once('close', detach);
     });
 
     const refuse = (reply: FastifyReply, reason: string, problems?: WireProblem[]) =>
