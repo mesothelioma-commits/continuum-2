@@ -7,6 +7,7 @@ import type { Candidate, Edit, Finding, PromptSection, SceneFrame } from '@cn2/a
 import { hash64, type RecordStore } from '../memory/records.ts';
 import { contentWords, outsideSpeech, placesOf, plain, sentences } from './text.ts';
 import type { Known, Reading } from './intent.ts';
+import { mentionsTimeFilled, timeFilled } from './timing.ts';
 import { readMessage } from './intent.ts';
 
 export type Evidence = Readonly<{ id: string; text: string; fingerprint: string; for: 'all' | 'narrator' | readonly string[] }>;
@@ -70,6 +71,8 @@ export function notShown(op: Operation, quote: string, text: string, things: rea
         return null;
     }
     if (clock(op.kind)) {
+        if (op.kind === 'clock.advance' && mentionsTimeFilled(action))
+            return timeFilled(sentence)===p['minutes'] ? null : reason;
         const directive = /^(?:(?:please|we|i)\s+)?(?:skip|advance|fast[- ]forward|jump|set (?:the )?clock)\b/i;
         const dated = /^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;
         if (directive.test(player.trim()) && (start < player.length || directive.test(action))) return null;

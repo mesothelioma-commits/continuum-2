@@ -13,9 +13,28 @@ const value = (s:string) => units.get(s.toLowerCase().replace(' ','-')) ?? Numbe
 const stamp = (s:string) => Date.parse(s.slice(0,16)+'Z');
 export const timeClaim = (s:string) => /\b(?:minutes?|hours?|\d{1,2}:\d{2})\b/i.test(s);
 
+const filledPrefix = /\b(?:they|we|he|she|I|you|the two of them)\s+(?:burn(?:s|ed|t)?(?: through)?|kill(?:s|ed)?|waste[sd]?|pass(?:es|ed)?|spends?|spent)\s+(?:(?:the|those|another)\s+)?(?:next\s+)?$/i;
+export function mentionsTimeFilled(text:string):boolean {
+    const bare=outsideSpeech(text).replace(/[*_]/g,'').trim();
+    return [...bare.matchAll(quantity)].some(hit=>filledPrefix.test(bare.slice(0,hit.index)));
+}
+
+/** Completed time-filling narration. Require an actor, not a suggestion or an instruction. */
+export function timeFilled(text:string):number|null {
+    const bare=outsideSpeech(text).replace(/[*_]/g,'').trim();
+    if (/\b(?:maybe|if|would|may|could|will|shall|should|might|can|must|almost|roughly|about|not|never|no|without|plan\w*|hope\w*|remember\w*|imagin\w*|usually|always|every day|ago|yesterday|tomorrow|earlier|left|remaining)\b|n't\b|\?/i.test(bare)) return null;
+    const hits=[...bare.matchAll(quantity)];
+    if (hits.length!==1) return null;
+    const hit=hits[0]!;
+    if (!filledPrefix.test(bare.slice(0,hit.index))) return null;
+    return value(hit[1]!) || null;
+}
+
 // A completed, timed activity can be tracked even if the extractor only returned
 // "nothing". Do not estimate durations for dialogue, gestures or off-screen cuts.
 export function completedDuration(s:string): number | null {
+    const filled=timeFilled(s);
+    if (filled!==null) return filled;
     const bare = outsideSpeech(s).replace(/[*_]/g,'').trim();
     if (/\b(?:would|may|could|might|should|if|will|can|must|always|normally|sometimes|plan\w*|expect\w*|about|almost|roughly|another|not|never|ago|earlier|remember\w*|yesterday|tomorrow|usually|until|left|before|remaining)\b|n't\b|\?/i.test(bare)) return null;
     const hits = [...bare.matchAll(quantity)];
