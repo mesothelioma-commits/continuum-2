@@ -57,3 +57,5 @@ Present characters' wearing lists show explicitly known open or closed states. A
 ### Equipment references
 
 Equipment readings describe items already in the inventory. For worn or carried items on a present person, give the quantity and holder. For items in the current location, give quantity and location scope without assuming ownership. A remote equipment reference does not establish local availability. The narrator distinguishes device features, plans and shop listings from possessions. The tracker should only record actual acquisitions.
+
+The extractor may include up to 12 optional activities alongside ops. Each has a verbatim quote and integer minutes from 1 to 60. Invalid estimates are optional and cannot invalidate otherwise usable operations. See [hybrid activity timing](TURN-CONTRACT.md#hybrid-activity-timing) for precedence, validation and fallback. No additional provider request is required.

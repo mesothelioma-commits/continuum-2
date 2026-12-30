@@ -9,11 +9,12 @@ import { dialoguePlan, isComplete, stage } from '@cn2/application';
 import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
-import { CHARACTER, EDIT, EXTRACT, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
+import { CHARACTER, EDIT, EXTRACT, EXTRACT_CAP, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
 import { identity, notShown, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
 import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
+import { activityTime } from './activities.ts';
 import { countdowns, elapsedAction, timeClaim } from './timing.ts';
 import { outsideSpeech, placesOf } from './text.ts';
 import { ticsIn } from './prose.ts';
@@ -106,6 +107,12 @@ function independentDuration(reply: string, moves: readonly Candidate[], held: r
 
 // Preview only clock commands against an immutable world. No scheduling, receipts or allocated IDs.
 function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
+    if (read.ok && !read.value.partial && read.value.candidates.length<EXTRACT_CAP &&
+        !read.value.candidates.some(c=>/^(clock|schedule)\./.test(c.op.kind)) &&
+        !read.value.findings.some(f=>f.ops.some(o=>o.kind.startsWith('clock.')))) {
+        const activity=activityTime(scene,reply,read.value.activities);
+        if (activity) read={...read,value:{...read.value,nothing:false,candidates:[...read.value.candidates,activity]}};
+    }
     const { candidates } = read.value;
     let { findings } = read.value;
     const moves = candidates.filter(c => c.op.kind.startsWith('clock.'));
@@ -297,10 +304,10 @@ export function director(d: DirectorDeps): Director {
             const source = { revision: scene.branchId + '/' + scene.head, audience: scene.frame.player ?? 'story' };
             const times: Edit[] = [];
             if (scene.settings.review && preview && !preview.independent && !disputedTime) {
-                if (preview.beats) times.push(...timeEdits(text,scene.frame.now,preview.beats,source,preview.speech));
+                if (preview.beats) times.push(...timeEdits(text,scene.frame.now,preview.beats.filter(b=>!b.activity),source,preview.speech));
                 // A refused advance contributes zero. A reschedule cannot use the old deadline.
                 if (!preview.read.value.candidates.some(c=>c.op.kind.startsWith('schedule.')))
-                    times.push(...countdowns(scene,text,preview.beats ?? [],preview.speech));
+                    times.push(...countdowns(scene,text,preview.beats?.filter(b=>!b.activity) ?? [],preview.speech));
             }
             const edits = wording(v, styleEdits, times);
             if (!edits.length) break;
@@ -331,10 +338,11 @@ export function director(d: DirectorDeps): Director {
         // The final prose survives a missing extraction. Never reuse a failed model's proposals.
         const skip = !tracked && scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0') ? elapsedAction(text) : null;
         const both = scene.player + '\n' + text;
+        const estimate = !tracked && !skip && !disputed.length && !findings.some(f=>f.ops.some(o=>o.kind.startsWith('clock.'))) ? activityTime(scene,text) : undefined;
         const independentTime = skip && (skip.op.payload as {minutes:number}).minutes <= scene.settings.maxAdvanceMinutes &&
             placesOf(both,skip.quote).length === 1 && !notShown(skip.op,skip.quote,both,things,people,scene.player,null) &&
             !disputed.some(q => skip.quote.includes(q) || q.includes(skip.quote)) &&
-            !findings.some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ? skip : null;
+            !findings.some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ? skip : estimate;
         return { kind: 'reply', text, draft: written, candidates, ...(independentTime ? { independentTime } : {}), tracked, retry: !!read && read.retry && !read.ambiguous, findings, trace: trace() };
     }
 
@@ -343,11 +351,11 @@ export function director(d: DirectorDeps): Director {
         const {read:o, beats, independent, speech} = clockRead(scene,result,reply);
         const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
-        const stale: Finding[] = (beats && !independent ? timeEdits(reply,scene.frame.now,beats,undefined,speech) : []).map(e => ({
+        const stale: Finding[] = (beats && !independent ? timeEdits(reply,scene.frame.now,beats.filter(b=>!b.activity),undefined,speech) : []).map(e => ({
             kind: 'conflict', quote: e.before, why: 'After delayed tracking, the clock at this point reads ' + e.after + '. Check the original reply.', ops: [], cites: [e.cite],
         }));
         if (!independent && !o.value.candidates.some(c=>c.op.kind.startsWith('schedule.')))
-            for (const e of countdowns(scene,reply,beats ?? [],speech)) stale.push({kind:'conflict',quote:e.before,why:'The schedule now gives ' + e.after + ' at this point. Check the original countdown.',ops:[],cites:[e.cite,'now/time']});
+            for (const e of countdowns(scene,reply,beats?.filter(b=>!b.activity) ?? [],speech)) stale.push({kind:'conflict',quote:e.before,why:'The schedule now gives ' + e.after + ' at this point. Check the original countdown.',ops:[],cites:[e.cite,'now/time']});
         return { kind: 'read', partial: !!o.value.partial, candidates: o.value.candidates, findings: [...o.value.findings,...stale], nothing: o.value.nothing && !stale.length, trace };
     }
 

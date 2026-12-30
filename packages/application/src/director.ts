@@ -54,7 +54,7 @@ export type Scene = Readonly<{
 }>;
 
 /** An operation read from text, with the words that show it. */
-export type Candidate = Readonly<{ op: Operation; quote: string; beat: number }>;
+export type Candidate = Readonly<{ op: Operation; quote: string; beat: number; activity?: readonly {end:number; minutes:number}[] }>;
 /** Something a person should decide. `ops` are what would happen if they agree. */
 export type Finding = Readonly<{
     validationCode?: string;

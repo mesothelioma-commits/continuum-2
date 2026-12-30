@@ -110,6 +110,20 @@ export function dialoguePlan(scene: Scene, reply: string, candidates: readonly C
     if (!scene.settings.track || !clock || clock.paused || !scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0')) return;
     const moves = candidates.filter(c => c.op.kind.startsWith('clock.'));
     let end = reply.length, explicit = 0;
+    const activity = moves.length === 1 ? moves[0]!.activity : undefined;
+    if (activity?.length) {
+        // The exchange shares elapsed time with the activity. Only speech beyond
+        // that interval adds time. Keep any unused fraction from earlier turns.
+        const prior = priorSpeech(scene), player = spoken(scene.player);
+        const duration = activity[activity.length-1]!.minutes;
+        const extra = prior + Math.max(0,player + spoken(reply) - duration*150);
+        const minutes = Math.floor(extra/150);
+        if (duration+minutes > scene.settings.maxAdvanceMinutes) return;
+        return {minutes,carry:extra%150,before:(at:number)=>{
+            const elapsed=activity.filter(step=>step.end<=at).at(-1)?.minutes ?? 0;
+            return Math.max(elapsed,Math.floor((prior+player+spoken(reply.slice(0,at)))/150));
+        }};
+    }
     if (moves.length) {
         const move = moves[0]!;
         if (moves.length !== 1 || move.op.kind !== 'clock.advance' ||

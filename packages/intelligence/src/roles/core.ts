@@ -7,6 +7,7 @@ import type { AiSettings, Candidate, Edit, Finding, SceneFrame } from '@cn2/appl
 import { estimateTokens } from '../gateway/signals.ts';
 import type { GuideEntry } from './guide.ts';
 import { heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
+import type { Estimate } from './activities.ts';
 import { completedDuration, elapsedAction, timeClaim } from './timing.ts';
 import { MODES, type IntentPart, type Known, type Reading, type Unclear } from './intent.ts';
 import type { Tic } from './prose.ts';
@@ -96,9 +97,10 @@ export type ExtractInput = Readonly<{
 const STATUS = ['done', 'planned', 'asked', 'remembered', 'imagined', 'refused', 'said', 'tried'] as const;
 const ExtractAnswer = z.object({
     ops: z.array(z.object({ kind: Str(80), payload: z.record(z.string(), z.unknown()), quote: Str(4000), status: z.enum(STATUS).default('done') })).max(400),
+    activities:z.array(z.object({quote:Str(400),minutes:z.number().int().min(1).max(60)})).max(12).catch([]).optional(),
     nothing: z.boolean().default(false),
 });
-export type Extracted = Readonly<{ partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
+export type Extracted = Readonly<{ activities?: readonly Estimate[]; partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
 export const EXTRACT_CAP = 200;
 /** The operations a prompt offers, cut to fit: first those whose words are in the text, then the everyday ones. */
 export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: number): GuideEntry[] {
@@ -113,7 +115,7 @@ export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: num
 export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracted> = {
     id: 'extract', title: 'State Extractor', lane: 'core', view: 'story', timeoutMs: 120_000, maxOutput: 6000,
     prompt: (i, report) => {
-        const fixed = 450 + estimateTokens(i.names) + estimateTokens(i.playerName ?? '');
+        const fixed = 560 + estimateTokens(i.names) + estimateTokens(i.playerName ?? '');
         const room = Math.max(0, i.room - Math.min(6000, i.output ?? 6000) - fixed);
         const guide = fitGuide(i.guide, `${i.player}\n${i.reply}`, Math.floor(room * 0.4)), used = guide.reduce((n, g) => n + estimateTokens(g.text) + 1, 0);
         report?.(i.guide.length-guide.length);
@@ -127,7 +129,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + 'Copy kind from the start of a line in <operations>. Supply its required fields in payload. For quote copy a short continuous passage from <message> or <reply> including the action and its context. Preserve spelling and punctuation. No paraphrase, ellipsis, or text from <state>.\n'
                 + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
-                + (i.now ? `A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
+                + (i.now ? `For completed everyday tasks with no stated duration, estimate realistic whole minutes in an optional top-level "activities" array of {"quote":"exact action words","minutes":4}. One per task. Use context such as a quick versus leisurely shower. Never put estimates in ops. Exclude plans, gestures, dialogue, repeated descriptions and explicitly timed actions. A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
                 + 'References to existing items, device features, possible purchases or dialogue about possessions are not acquisitions. A garment already being worn, mentioned or touched does not change its fastening, coverage or transparency. Only track an actual change. Do not estimate time for dialogue: the engine counts it. Give one clock operation per distinct elapsed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
         }, { role: 'user', content: `Names: ${i.names}\n${material('state', state + (i.now ? '\nStory clock before this turn: ' + i.now : ''))}\n${material('message', player)}\n${material('reply', reply)}\nReturn only the JSON object. Verify each kind against the operation list and each quote against the two passages above. Omit commentary and unchanged state.` }];
@@ -184,7 +186,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
         dropped.push(...once.dropped);
         // Past the cap nothing is quietly lost: the rest goes to Review.
         for (const c of once.keep.slice(EXTRACT_CAP)) findings.push(heldFinding(c, `More than ${EXTRACT_CAP} changes in one reply: this one waits for you.`));
-        return { value: { candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
+        return { value: { ...(a.activities?.length ? {activities:a.activities} : {}), candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
     },
     fallback: () => ({ candidates: [], findings: [], nothing: false }),
 };
