@@ -116,6 +116,20 @@ export function Round(props: Props) {
 }
 
 export function Transcript({ room, mine }: { room: PartyView; mine: boolean }) {
+    const [routes, allow] = useState<(string|null)[]>([]), [results, report] = useState<Record<string,string>>({});
+    useEffect(() => {
+        let active = true;
+        void call<{ seats: (string|null)[] }>('GET','/parties/' + room.id + '/destination',null).then(x => { if (active) allow(x.seats); },() => {});
+        return () => { active = false; };
+    }, [room.id]);
+    const relay = async (id: string, cursor: number) => {
+        if (!confirm(mine ? 'Send this reply including your own part to the configured private destination?' : 'Send this approved public reply to the configured group?')) return;
+        report(old => ({ ...old, [id]: 'sending' }));
+        try {
+            const r = await call<{ status: string }>('POST','/parties/' + room.id + '/deliver',null,{ id,cursor,asSeat: mine,consent: true });
+            report(old => ({ ...old,[id]: r.status }));
+        } catch { report(old => ({ ...old,[id]: 'unconfirmed' })); }
+    };
     const [rows, set] = useState<PartyFeed['deliveries']>([]);
     const [failed, fail] = useState(false), [retry, again] = useState(0);
     useEffect(() => {
@@ -136,6 +150,8 @@ export function Transcript({ room, mine }: { room: PartyView; mine: boolean }) {
     return <section><h2>Transcript</h2>
         {failed ? <button onClick={() => again(retry + 1)}>Retry transcript</button> : !rows.length && <p>No published replies yet.</p>}
         {rows.map(r => <article key={r.id}><h3>{new Date(r.at).toLocaleString()}</h3><p>{r.shared}</p>
-            {r.personal && <p><strong>Only for you</strong> {r.personal}</p>}</article>)}
+            {r.personal && <p><strong>Only for you</strong> {r.personal}</p>}
+            {routes.includes(r.seatId) && <div className="row"><button disabled={results[r.id] === 'sent'} onClick={() => void relay(r.id,r.cursor)}>{results[r.id] ? 'Check delivery' : mine ? 'Send to private destination' : 'Send to group'}</button>
+                <span role="status">{results[r.id]}</span></div>}</article>)}
     </section>;
 }

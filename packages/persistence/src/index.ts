@@ -45,6 +45,7 @@ export type Store = StorageProbe & Readonly<{
     notes: Notes;
     parties: PartyStore;
     preferences: PreferenceStore;
+    assets: Ports['assets'];
     library: Library;
     watching: WatchingStore;
     archive: Archive;
@@ -618,6 +619,23 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             return { rev, chosen };
         }),
     };
+    const assets: Ports['assets'] = {
+        atomic: tx,
+        list: (story,owner,branch) => all('SELECT body FROM picture_jobs WHERE story=? AND owner=? AND branch=? ORDER BY rowid DESC',story,owner,branch).map(r => JSON.parse(String(r['body']))),
+        get: id => JSON.parse(String(one('SELECT body FROM picture_jobs WHERE id=?',id)?.['body'] ?? 'null')),
+        save: x => { run('INSERT INTO picture_jobs VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body WHERE story=excluded.story AND owner=excluded.owner AND branch=excluded.branch',x.id,x.story,x.owner,x.branch,JSON.stringify(x)); },
+        has: (story,hash) => !!one('SELECT 1 FROM picture_data WHERE story=? AND hash=?',story,hash),
+        bytes: (story,hash) => one('SELECT png FROM picture_data WHERE story=? AND hash=?',story,hash)?.['png'] as string ?? null,
+        put: (story,hash,png) => { run('INSERT OR IGNORE INTO picture_data VALUES (?,?,?)',story,hash,png); },
+        prune: story => { run(`DELETE FROM picture_data WHERE story=? AND NOT EXISTS
+            (SELECT 1 FROM picture_jobs WHERE story=? AND json_extract(body,'$.status')='ready' AND json_extract(body,'$.hash')=picture_data.hash)`,story,story); },
+        dispatch: id => JSON.parse(String(one('SELECT body FROM group_dispatch WHERE id=?',id)?.['body'] ?? 'null')),
+        record: d => { run('INSERT INTO group_dispatch VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body WHERE owner=excluded.owner AND story=excluded.story',d.id,d.story,d.owner,JSON.stringify(d)); },
+        recover: () => tx(() => {
+            run(`UPDATE picture_jobs SET body=json_set(body,'$.status','unknown','$.note','Server restarted. Check this job before requesting another.') WHERE json_extract(body,'$.status')='running'`);
+            run(`UPDATE group_dispatch SET body=json_set(body,'$.status','unknown') WHERE json_extract(body,'$.status')='sending'`);
+        }),
+    };
     const library: Library = {
         digest: sha256,
         scenarios: owner => all(`SELECT id, version, json_extract(body, '$.title') AS title FROM campaign_editions
@@ -745,7 +763,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, parties, preferences, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, assets, parties, preferences, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {
@@ -802,5 +820,5 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
 
 /** The application's ports, backed by this store. */
 export function portsOf(store: Store, ids: Ids, clock: Clock): Ports {
-    return { parties: store.parties, preferences: store.preferences, library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
+    return { assets: store.assets, parties: store.parties, preferences: store.preferences, library: store.library, watching: store.watching, notes: store.notes, archive: store.archive, accounts: store.accounts, sessions: store.sessions, stories: store.stories, history: store.history, turns: store.turns, jobs: store.jobs, direction: store.direction, admins: store.admins, models: store.models, worlds: store.worlds, ids, clock };
 }

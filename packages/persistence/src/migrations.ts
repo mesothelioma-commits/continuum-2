@@ -312,4 +312,18 @@ CREATE TABLE campaign_editions (
   FOREIGN KEY(account_id,world_id,world_version) REFERENCES world_templates(account_id,id,version) ON DELETE CASCADE) STRICT;
 CREATE TRIGGER campaign_editions_fixed BEFORE UPDATE ON campaign_editions BEGIN SELECT RAISE(ABORT, 'a campaign edition is immutable'); END;
 ` },
+    {
+        id: 20, name: 'branch pictures and scoped dispatch receipts', sql: `
+CREATE TABLE picture_jobs (
+ id TEXT PRIMARY KEY, story TEXT NOT NULL, owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ branch TEXT NOT NULL, body TEXT NOT NULL CHECK(json_valid(body)),
+ FOREIGN KEY(story,branch) REFERENCES branches(story_id,id) ON DELETE CASCADE) STRICT;
+CREATE INDEX picture_scope ON picture_jobs(story,owner,branch);
+CREATE TABLE picture_data (
+ story TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE, hash TEXT NOT NULL, png TEXT NOT NULL,
+ PRIMARY KEY(story,hash)) STRICT;
+CREATE TABLE group_dispatch (
+ id TEXT PRIMARY KEY, story TEXT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+ owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, body TEXT NOT NULL CHECK(json_valid(body))) STRICT;
+` },
 ];

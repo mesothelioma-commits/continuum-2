@@ -24,3 +24,7 @@ Use pinned build artifacts and migration versions, non-root processes, scoped da
 - [ ] Maintain user-facing known issues, service runbook, reporting contact, media storage forecast, retention decisions and rollback ownership. Public or paid distribution requires a separate decision on rights, privacy, support and operational capacity.
 
 Do not treat this design document as a deployable Compose file. P03 added the development image (Dockerfile: non-root, production dependencies only, data in /data, readiness health check) and compose.yaml (own project and volume, localhost only, read-only root filesystem, no capabilities). Production configuration is validated in P18. Since P04 the server saves a checked copy (for example before the P05 upgrade to schema version 5) of an existing database in `backups/` under the data directory before any schema upgrade (VACUUM INTO, then an integrity and version check); rolling back means stopping the server and restoring that copy. The background worker runs inside the server process and stops with it.
+
+## Optional services
+
+A normal install needs no media or transport service. [Optional integration settings](OPTIONAL-INTEGRATIONS.md) are server-local. Omit CN2_INTEGRATIONS_FILE to disable all three. Retain the data directory. An interrupted submission remains available for reconciliation. Do not retry a paid request to find out whether it succeeded.

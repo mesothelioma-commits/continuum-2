@@ -387,7 +387,7 @@ export interface WatchingStore { get(storyId: string, accountId: string): Watchi
 /** What each account chose for itself. A change is one step: read, merged by name (null: taken out) and written. */
 export interface PreferenceStore { get(accountId: string): PreferencesView | null; change(accountId: string, patch: Readonly<Record<string, unknown>>, now: string): PreferencesView; /** The accounts that chose something for this. */ having(key: string): string[] }
 
-export type Ports = Readonly<{ parties: PartyStore; preferences: PreferenceStore; library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
+export type Ports = Readonly<{ assets: AssetStore; parties: PartyStore; preferences: PreferenceStore; library: Library; watching: WatchingStore; notes: Notes; archive: Archive; worlds: Worlds; accounts: Accounts; sessions: Sessions; stories: Stories; history: History; turns: Turns; jobs: Jobs; direction: Direction; admins: Admins; models: ModelStore; ids: Ids; clock: Clock }>;
 
 export type PartyReview = {
     head: string; findings: PartyFinding[]; selected: PartyVersion[]; approval: string | null;
@@ -413,4 +413,20 @@ export interface PartyStore {
     story(round: string): string | null;
     receipt(story: string, account: string, key: string, digest: string): 'conflict' | { revision: number; roundId: string } | null;
     save(party: PartyRecord, account: string, key: string, digest: string, action: string, at: string): void;
+}
+
+export type AssetRecord = import('@cn2/contracts').Picture & { story: string; owner: string; branch: string; epoch: number; request: string; adapter?: string; remote: string | null; prompt: string };
+export type Dispatch = { id: string; story: string; owner: string; status: 'sending' | 'unknown' | 'sent'; route: string };
+export interface AssetStore {
+    atomic<T>(f: () => T): T;
+    list(story: string, owner: string, branch: string): AssetRecord[];
+    get(id: string): AssetRecord | null;
+    save(x: AssetRecord): void;
+    has(story: string, digest: string): boolean;
+    bytes(story: string, digest: string): string | null;
+    put(story: string, digest: string, bytes: string): void;
+    prune(story: string): void;
+    dispatch(id: string): Dispatch | null;
+    record(d: Dispatch): void;
+    recover(): void;
 }

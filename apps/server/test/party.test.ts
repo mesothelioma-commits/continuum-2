@@ -1,3 +1,5 @@
+import { deliver } from '../src/asset-routes.ts';
+import type { Message, Relay } from '../src/optional.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openStore, portsOf } from '@cn2/persistence';
@@ -339,4 +341,39 @@ test('P11.2: cycles block only dependent actions and stay fixed for authorized r
     assert.deepEqual(result.findings.map(f => f.outcome), ['blocked', 'blocked']);
     assert.equal(ok(act(x, revision, ALEX, key)).duplicate, true);
     assert.deepEqual(viewParty().review, result);
+});
+
+test('P13.4 public and seat destinations cannot cross, check lost receipts without redelivery and deny revoked seats', async () => {
+    const e = resolved(), { p,story,ctx,act,viewParty } = e;
+    const seat = viewParty().seats[0]!.id;
+    ok(act({ action:'write',target:null,text:'A flag rises.' }));
+    ok(act({ action:'write',target:seat,text:'Private cabin.' }));
+    ok(act({ action:'approve',versions:selected(e) }));
+    ok(act({ action:'publish',approval:viewParty().review!.approval! }));
+    const sent: Message[] = [];
+    let checks = 0;
+    const route = (owner: string, target: string | null): Relay => ({
+        story,owner,seat:target,identity:owner,
+        send: async m => { sent.push(m); if (target) throw new Error('Receipt lost'); },
+        check: async key => { checks++; return sent.some(x => x.id === key); },
+    });
+    const group = route(ALEX,null), direct = route(BLAIR,seat), services = { routes:[group,direct] };
+    const request = (a: string) => {
+        const row = readPartyFeed(ctx(a),p,story)!.deliveries[0]!;
+        return { id:row.id,cursor:row.cursor,asSeat:a === BLAIR,consent:true as const };
+    };
+    const shared = request(ALEX), personal = request(BLAIR);
+    assert.equal(await deliver(ctx(BLAIR),p,{ routes:[group] },story,personal),null);
+    assert.equal(await deliver(ctx(),p,services,story,personal),null);
+    assert.equal(await deliver(ctx(),p,services,story,shared),'sent');
+    assert.equal(await deliver(ctx(),p,services,story,shared),'sent');
+    assert.equal(sent.length,1); assert.equal(sent[0]!.personal,null);
+    assert.equal(sent[0]!.shared,'A flag rises.');
+    assert.equal(await deliver(ctx(BLAIR),p,services,story,personal),'unknown');
+    assert.equal(await deliver(ctx(BLAIR),p,services,story,personal),'sent');
+    assert.equal(sent.length,2); assert.equal(sent[1]!.personal,'Private cabin.'); assert.equal(checks,1);
+    ok(act({ action:'revoke',seatId:seat }));
+    assert.equal(await deliver(ctx(BLAIR),p,services,story,personal),null);
+    assert.equal(sent.length,2);
+    e.store.close();
 });

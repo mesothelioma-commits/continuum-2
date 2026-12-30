@@ -797,3 +797,5 @@ export type PartyReceipt = z.infer<typeof PartyReceipt>;
 export * from './studio.ts';
 
 export * from './campaign.ts';
+
+export * from './assets.ts';

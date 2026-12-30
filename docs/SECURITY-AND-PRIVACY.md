@@ -77,3 +77,9 @@ Removal denies subsequent reads and retries. The open page refreshes every five 
 ## Resolved party audiences
 
 GM access permits adjudication and review in that campaign. A party seat grants no story or other campaign authority. Joining by ID requires GM opt-in. Revocation also bans self-rejoin until the GM assigns the account again. Recipient feeds filter by story, current account and immutable seat identity at the database boundary. Private replies have no public fallback. A literal-copy check rejects recognized GM instructions and private draft text when copied between audiences. It cannot detect every paraphrase or a malicious GM disclosing information independently. Review public text before approval. An account that receives authorized text can retain its own copies.
+
+## P13 media boundary
+
+Only an active owner may view pictures in the selected branch, download bytes or reconcile requests. No public thumbnail endpoint exists. Recheck the account authorization epoch, branch and scene revision on completion. Validate PNG dimensions, chunk integrity, scan line bounds and media type. Strip ancillary metadata. Local voice accepts bounded mono PCM. Transcripts remain temporary drafts and carry no command authority. Generation requires explicit consent. The prompt is the displayed scene projection and author description. The player must review any identifying text before sending. A third party may retain work it has already received.
+
+[Optional integration settings](OPTIONAL-INTEGRATIONS.md) stay outside source control and the served web root. Only a trusted operator chooses service endpoints. No redirects. The scoped group relay is a trusted downstream processor. Seat approval does not grant a public destination access to personal text. Validate the mapping externally before enabling any delivery.

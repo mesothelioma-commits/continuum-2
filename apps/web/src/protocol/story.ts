@@ -228,7 +228,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         // Where they left off; or the end of the story; or the same part again, with what was added if it reached the end.
         const part = toPlace ? `lines=${PAGE}&around=${toPlace.id}` : first ? `lines=${state.later ? n : Math.min(MAX_LINES, n + PAGE)}&from=${first}` : `lines=${Math.max(PAGE, Math.min(n, KEPT))}`;
         let v: StoryView;
-        try { v = await call('GET', `/stories/${storyId}/view?${part}`, StoryView); }
+        try { v = await call('GET', `/stories/${storyId}/view?${part}`, StoryView, undefined, undefined, accountId); }
         catch (e) {
             if (closed || mine !== loads) return;
             if (deniedView(e)) return;
@@ -300,7 +300,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         }
     }
     function connect() {
-        const mine = es = new EventSource(`/api/v2/stories/${storyId}/events?after=${lastId}`);
+        const mine = es = new EventSource(`/api/v2/stories/${storyId}/events?after=${lastId}&account=${encodeURIComponent(accountId)}`);
         const current = () => !closed && es === mine;
         mine.onopen = () => { if (current()) set({ status: 'live' }); };
         mine.onerror = () => {
@@ -312,6 +312,8 @@ export function createStoryClient(storyId: string, accountId: string) {
             if (!current()) return;
             const id = Number(e.lastEventId);
             if (id && id <= lastId) return; // never apply an event twice
+            // Pruned token ranges or an invalid cursor require a fresh authorized view.
+            if (!Number.isSafeInteger(id) || id < 0 || (id > lastId + 1 && type === 'token')) { wake(); return; }
             if (id) lastId = id;
             f(JSON.parse(e.data));
         });
@@ -345,6 +347,19 @@ export function createStoryClient(storyId: string, accountId: string) {
     }
     /** Which command each reply answers, from its started event. */
     const attempts = new Map<string, string>();
+
+    // A restored tab may still think its old socket is live. Reconcile from the
+    // authoritative snapshot before replaying anything. Never resend on wake.
+    const wake = () => {
+        if (closed || state.status === 'missing' || state.status === 'signed-out') return;
+        hangUp();
+        void load();
+    };
+    const visible = () => { if (document.visibilityState === 'visible') wake(); };
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) wake(); };
+    globalThis.addEventListener?.('online', wake);
+    globalThis.addEventListener?.('pageshow', restored);
+    globalThis.document?.addEventListener('visibilitychange', visible);
 
     // Do not overwrite a newer draft, even if the browser has not delivered its storage event yet.
     function displaced(text: string) {
@@ -482,7 +497,11 @@ export function createStoryClient(storyId: string, accountId: string) {
         },
         dismissSource() { set({ source: null }); },
         reload() { void load(); },
-        close() { closed = true; clearTimeout(retry); hangUp(); subs.clear(); globalThis.removeEventListener?.('storage', elsewhere as EventListener); },
+        close() {
+            globalThis.removeEventListener?.('online', wake);
+            globalThis.removeEventListener?.('pageshow', restored);
+            globalThis.document?.removeEventListener('visibilitychange', visible);
+            closed = true; clearTimeout(retry); hangUp(); subs.clear(); globalThis.removeEventListener?.('storage', elsewhere as EventListener); },
         /** The text in the box, with where the caret is. */
         setDraft(text: string, start?: number, end?: number) {
             if (!box || state.story?.role === 'viewer') return;

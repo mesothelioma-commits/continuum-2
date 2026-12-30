@@ -596,3 +596,19 @@ test('a withheld fragment is never requested or offered for keeping', async () =
     await c.keep();
     assert.equal(changes.length, 0);
 });
+
+test('P13.2 duplicate tokens and commits apply once and a missing token reloads the snapshot', async () => {
+    const c = await start(), key = randomUUID(), attemptId = began(1,key,'First');
+    const part = { attemptId,text:'Once' };
+    stream().say(2,'token',part); stream().say(2,'token',part);
+    assert.equal(c.get().pending?.text,'Once');
+    saved(3,attemptId,'First');
+    stream().say(3,'committed',{ attemptId,head:'wrong',messages:[] });
+    assert.equal(c.get().messages.length,2);
+    assert.notEqual(c.get().head,'wrong');
+    const next = began(4,randomUUID(),'Next'), old = stream();
+    old.say(6,'token',{ attemptId:next,text:'Out of order' });
+    await until(() => stream() !== old && c.get().pending === null,'reconcile from authorized view');
+    assert.equal(c.get().messages.length,2);
+    assert.equal(posts.length,0);
+});

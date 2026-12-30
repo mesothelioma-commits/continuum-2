@@ -1168,7 +1168,7 @@
           "id": "P13.1",
           "action": "Implement native session recovery across browser tabs and devices",
           "accept": "the selected revision, permissions and pending events survive a tab or device switch",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1177,7 +1177,7 @@
           "id": "P13.2",
           "action": "Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients",
           "accept": "both clients agree on accepted history and stale edits are resolved explicitly",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1186,7 +1186,7 @@
           "id": "P13.3",
           "action": "Implement the picture library with its Assets screen, optional image adapters (any provider, local ComfyUI) and local voice adapters",
           "accept": "consent, cancellation and missing asset cases pass",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1195,7 +1195,7 @@
           "id": "P13.4",
           "action": "Implement optional Slack or other group transport via scoped adapter",
           "accept": "mocked deliveries respect audience and idempotency",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1204,7 +1204,7 @@
           "id": "P13.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "A clean standalone install plays a full session with every optional integration absent (G10) and contacts no legacy build or endpoint",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

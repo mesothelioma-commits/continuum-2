@@ -19,6 +19,7 @@ import { fileRoutes } from './file-routes.ts';
 import type { AdminActivity } from '@cn2/contracts';
 import { accountRoutes } from './account-routes.ts';
 import { partyRoutes } from './party-routes.ts';
+import { assetRoutes } from './asset-routes.ts';
 import { libraryRoutes } from './library-routes.ts';
 import type { Backups } from './backups.ts';
 import { createHub, type Hub } from './hub.ts';
@@ -29,6 +30,7 @@ export type AppDeps = Readonly<{
     storage: StorageProbe;
     ports: Ports;
     providers?: readonly Provider[];
+    integrations?: import('./optional.ts').Integrations;
     partyModels?: import('@cn2/application').Models;
     /** The role graph and what is set up to write with it (P08); a story is written by it whenever `kind` is not null. */
     director?: Readonly<{ writer: Director; kind: () => 'api' | 'local' | null }>;
@@ -132,6 +134,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
     /** The per-request context, or a 401 already sent. */
     const contextFor = (req: FastifyRequest, reply: FastifyReply): Context | null => {
+        if (req.signed && req.headers['x-cn2-account'] && req.headers['x-cn2-account'] !== req.signed.account.id) {
+            void fail(reply,'unauthenticated','The signed-in account changed.'); return null;
+        }
         if (!req.signed) { void fail(reply, 'unauthenticated', 'Sign in to continue.'); return null; }
         return Object.freeze({
             accountId: req.signed.account.id, worldId: null, campaignId: null, branchId: null, actorId: null,
@@ -394,11 +399,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const out: TurnStatus = { attemptId: r.attemptId, status: r.status, reason: r.reason, playerText: r.playerText, text: r.text, message: r.message };
         return out;
     });
-    app.get<{ Params: { id: string }; Querystring: { after?: string } }>('/api/v2/stories/:id/events', async (req, reply) => {
+    app.get<{ Params: { id: string }; Querystring: { after?: string; account?: string } }>('/api/v2/stories/:id/events', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
         const storyId = req.params.id;
         if (!Id.safeParse(storyId).success || !readStory(ctx, p, storyId)) return fail(reply, 'not-found', NOT_FOUND);
+        if (req.query.account && req.query.account !== ctx.accountId) return fail(reply,'unauthenticated','The signed-in account changed.');
         const header = req.headers['last-event-id'];
         const after = Number(typeof header === 'string' ? header : req.query.after ?? 0) || 0;
         reply.hijack();
@@ -550,6 +556,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
     accountRoutes(app, { ports: p, contextFor, fail, limiter, session: req => req.signed!.tokenHash, server: async account => ({ activity: recent.map(({ action, at, by }) => ({ action, at, you: by === account })), build: deps.build, storage: { detail: '', ...await deps.storage.check() }, ...(deps.disk?.() ?? { bytes: null, free: null }) }) });
     partyRoutes(app, { ports: p, contextFor, fail, publish, models: deps.partyModels });
+    assetRoutes(app, { ports: p, contextFor, fail }, deps.integrations);
     libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });
     storyAiRoutes(app, {
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,

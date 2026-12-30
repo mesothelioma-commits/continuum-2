@@ -60,3 +60,9 @@ The Library port keeps private world templates separate from story worlds and ca
 ## Campaign editions and sandbox
 
 A campaign edition references an exact owner-scoped world edition. The editor holds a tab-local draft, and the server rechecks schema, graph, references, module resolution and approval on every proposed write. SQLite provides the hashing and writer ports. Preview exercises the installed module implementations on fresh state. Only a confirmed scenario plan can append an edition. Browser rehearsal traverses choices in memory without access to story commands or model calls. A public package is a separate projection. The checksum detects changes and does not establish authorship.
+
+## Native recovery and optional adapters
+
+A restored tab closes its old stream, reloads the authenticated branch snapshot including selected revisions and any pending attempt, and follows numbered events from that snapshot. A repeated event is ignored. A missing token causes a fresh read. The server checks membership on stream delivery and the page binds its view and stream to the expected account. Pending command receipts are queried without resending text. Edits retain their expected head.
+
+Assets use the application owner and character projection, SQLite asset port and explicit server adapter interfaces. Files and group deliveries are separate from canonical story changes. See [adapter contracts](OPTIONAL-INTEGRATIONS.md).

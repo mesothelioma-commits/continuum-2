@@ -60,7 +60,7 @@ Migration 16 adds parties (one live collection per story, unique round ID), part
 
 Migration 17 adds a round lookup on party_commands and three tables scoped by story and immutable lock generation. party_resolutions stores adjudication and the resulting story head. party_versions stores one immutable version per audience and attempt. party_delivery has a unique key across story, generation, account and seat with an index for authorized cursor reads. The public GM row uses an empty seat key. Update triggers protect recorded rows. Permanent story deletion cascades. Old schema 16 collections default to round one and simultaneous wait-for-everyone play. A backup contains restricted drafts and receipts. Ordinary story exports omit them.
 
-The schema-3 upgrade regression checks each migration through 19, the existing transcript and receipts, and the absence of party membership and deliveries for the original story.
+The schema-3 upgrade regression checks each migration through 20, the existing transcript and receipts, and the absence of party membership and deliveries for the original story.
 
 ## Schema 18 | World Studio
 
@@ -69,3 +69,7 @@ Migration 18 creates world_templates. The primary key combines account, template
 ## Schema 19 | Campaign Studio
 
 campaign_editions stores a private JSON scenario and approval receipt under account, UUID and version. A composite foreign key pins an edition of world_templates owned by the same account. Updates are forbidden. Approved imports append the public world copy and scenario in one transaction. A new edition can restore earlier content. No live story tables participate.
+
+## Schema 20 | Pictures and group delivery
+
+picture_jobs binds request IDs, provenance, captions, version families, labels and status to owner, story and branch. picture_data stores validated PNG bytes as base64, keyed by story and SHA-256. Removing a link prunes bytes only when no ready picture in the story still needs them. group_dispatch records a published receipt ID, account, story, destination fingerprint and delivery status. All three cascade on story deletion. Startup changes interrupted jobs and sends to unknown. The model ledger separately reconciles open reservations. No endpoint tokens enter these tables.

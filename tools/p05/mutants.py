@@ -145,6 +145,10 @@ MUTANTS = [
     ('p12b grant the optional objective on both paths', 'packages/contracts/src/campaign.ts', 'side ||= c.completesSide', 'side = true'),
     ('p12c accept changes after approval', 'packages/application/src/campaign.ts', 'if (approve !== receipt)', 'if (false)'),
     ('p12d ignore a package checksum mismatch', 'packages/application/src/campaign.ts', 'if (packageChecksum(p,source.bundle.payload) !== source.bundle.checksum)', 'if (false)'),
+    ('p13a replay a duplicate token', 'apps/web/src/protocol/story.ts', 'if (id && id <= lastId) return;', 'if (id && id < lastId) return;'),
+    ('p13b relink unrelated bytes', 'apps/server/src/asset-routes.ts', 'if (job.hash !== data.hash) return null;', 'if (false) return null;'),
+    ('p13c ignore permission loss after image submission', 'apps/server/src/asset-routes.ts', 'if (!scope || scope.head !== x.head || scope.branch !== x.branch || x.epoch !== ctx.authEpoch)', 'if (false)'),
+    ('p13d redeliver a group message after a lost receipt', 'apps/server/src/asset-routes.ts', 'if (prior) accepted = await route.check(msg.id,signal);', 'if (false) accepted = true;'),
 ]
 
 TESTS = ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.ts', 'tools/test/*.test.ts']

@@ -244,3 +244,11 @@ Authenticated GET /api/v2/templates lists the owner's latest template IDs, title
 ## Campaign Studio (P12.2 through P12.4)
 
 The authenticated GET /api/v2/studio lists the owner's latest editions and the engine module catalog. GET /api/v2/studio/{id}?version=1 reads a specific edition. Adding &file=public requests a shareable projection and can fail for a private reference. POST /api/v2/studio takes StudioRequest (up to 1 MiB). The author source pins an existing world version. The import source carries a strict continuum-2/scenario@1 package. API clients must check the result kind. A refused result supplies reasons. A preview returns the proposed world, scenario, activation order, changes and an approval digest. Submit the same request with approve equal to that digest to commit. Stale approvals are refused. Retrying the same approved request against the saved head returns that edition.
+
+## P13 recovery, pictures and transport
+
+A native view can send X-CN2-Account and the event stream may supply account alongside after. These are account consistency checks. Session authentication still determines access.
+
+Under /api/v2/stories/{story}/assets an owner can GET the current branch collection or POST PictureInput. GET /{id} returns authorized PNG bytes with no-store. POST /{id} takes AssetAction. Label, archive, restore and version selection include a revision. A check polls an existing request. A cancel prevents late completion. POST /album/restore accepts a strict cn2-pictures-1 collection in one transaction. POST /voice/local takes a consented VoiceRequest. Upload bodies are limited to 6 MiB and album bodies to 24 MiB. [Operator interfaces](OPTIONAL-INTEGRATIONS.md) describe optional services.
+
+GET /api/v2/parties/{story}/destination returns configured seat scopes for the signed-in account only. POST /api/v2/parties/{story}/deliver takes the published receipt ID, cursor, asSeat flag and consent. The application derives all words and the recipient from the authorized transcript. Repeated requests return the recorded status or check the same receipt.

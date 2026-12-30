@@ -8,6 +8,7 @@ import { openStore, portsOf, SCHEMA_VERSION } from '@cn2/persistence';
 import { CATALOG, directorHandlers, emptyTrash, handlers, isPractice, settleUnknown, syncWorlds, workOnce } from '@cn2/application';
 import { director, gateway, mockProvider, pick } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
+import { configured, type Integrations } from './optional.ts';
 import { buildApp } from './app.ts';
 import { createHub } from './hub.ts';
 import { fileSecrets } from './secrets.ts';
@@ -40,6 +41,7 @@ try {
 }
 
 const ports = portsOf(store, { next: randomUUID }, { now: () => new Date() });
+store.assets.recover();
 store.models.recover(); // calls a stopped server left: their cost stays unknown
 const secrets = fileSecrets(join(config.dataDir, 'model-keys.json'));
 
@@ -80,7 +82,11 @@ const sweep = () => { if (!workerStop.signal.aborted) try { emptyTrash(ports); }
 sweep();
 const sweeps = setInterval(sweep, 3_600_000);
 
+let integrations: Integrations = {};
+try { integrations = configured(config.integrations); }
+catch { console.error('Optional integrations disabled. Check the settings file.'); }
 const app = buildApp({
+    integrations,
     partyModels: models,
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
     disk: () => { try { const f = statfsSync(config.dataDir); return { bytes: statSync(join(config.dataDir, 'continuum.sqlite')).size, free: f.bavail * f.bsize }; } catch { return { bytes: null, free: null }; } },

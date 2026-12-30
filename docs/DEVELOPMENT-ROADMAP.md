@@ -47,7 +47,7 @@ An independent audit of commit ce9ebc9 reported 16 findings and two open gamepla
 | P10 | Deliver the flagship app | P04 P08 | Web | XL | Active |
 | P11 | Support multiplayer | P09 P10 | Platform | XL | Active |
 | P12 | Ship creation tools | P05 P09 P10 | Authoring | L | Active |
-| P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L | Planned |
+| P13 | Recover sessions and connect integrations | P08 P10 P11 | Adapters | L | Active |
 | P14 | Keep and recover data safely | P06 P11 P12 P13 | Data | XL | Planned |
 | P15 | Prove functional parity | P14 | QA | XL | Planned |
 | P16 | Qualify gameplay | P15 | QA | XL | Planned |
@@ -217,6 +217,8 @@ Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GU
 ## P13 · Recover sessions and connect integrations
 
 Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
+
+[Native recovery and optional integrations](../evidence/P13/P13.5.md) are implemented locally. Phase closure requires P08, P10 and P11.
 
 - [ ] **P13.1** Implement native session recovery across browser tabs and devices. **Pass when** the selected revision, permissions and pending events survive a tab or device switch.
 - [ ] **P13.2** Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients. **Pass when** both clients agree on accepted history and stale edits are resolved explicitly.

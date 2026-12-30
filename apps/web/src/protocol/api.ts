@@ -16,12 +16,13 @@ export class ApiError extends Error {
 let csrf = '';
 export const setCsrf = (token: string) => { csrf = token; };
 
-export async function call<T>(method: string, path: string, schema: z.ZodType<T> | null, body?: unknown, idempotencyKey?: string): Promise<T> {
+export async function call<T>(method: string, path: string, schema: z.ZodType<T> | null, body?: unknown, idempotencyKey?: string, account?: string, signal?: AbortSignal): Promise<T> {
     const headers: Record<string, string> = { 'x-cn2-protocol': `${PROTOCOL.major}.${PROTOCOL.minor}` };
+    if (account) headers['x-cn2-account'] = account;
     if (body !== undefined) headers['content-type'] = 'application/json';
     if (method !== 'GET' && csrf) headers['x-cn2-csrf'] = csrf;
     if (idempotencyKey) headers['idempotency-key'] = idempotencyKey;
-    const r = await fetch(`/api/v2${path}`, { method, headers, credentials: 'same-origin', ...(body !== undefined ? { body: body instanceof Blob ? body : JSON.stringify(body) } : {}) });
+    const r = await fetch(`/api/v2${path}`, { method, headers, ...(signal ? { signal } : {}), credentials: 'same-origin', ...(body !== undefined ? { body: body instanceof Blob ? body : JSON.stringify(body) } : {}) });
     if (r.status === 426) { location.reload(); throw new ApiError(426, null); }
     const json: unknown = r.status === 204 ? null : await r.json().catch(() => null);
     if (!r.ok) {

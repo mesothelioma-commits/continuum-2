@@ -7,6 +7,7 @@ import { createStoryClient } from './protocol/story.ts';
 import { Workspace } from './shell/Workspace.tsx';
 import { Parties } from './Parties.tsx';
 import { Home, stayOnHome } from './Home.tsx';
+import { Assets } from './Assets.tsx';
 import { CampaignStudio } from './CampaignStudio.tsx';
 import { WorldStudio } from './WorldStudio.tsx';
 import { Library } from './Library.tsx';
@@ -100,6 +101,7 @@ export function App() {
     const page = (inside: ReactNode, look = true) => <>{look && <Look key={account.accountId} account={account.accountId} />}<Bar me={account} onGo={to} onSignOut={leave} /><SafeBar />{inside}</>;
     const party = new RegExp(`^/parties(?:/${ID})?$`).exec(path);
     if (party) return page(<Parties key={account.accountId + path} id={party[1] ?? null} go={to} onEnded={ended} />);
+    if (path === '/library/assets') return page(<Assets key={account.accountId} account={account.accountId} onEnded={ended} />);
     if (path === '/library/campaigns') return page(<CampaignStudio key={account.accountId} account={account.accountId} onEnded={ended} />);
     if (path === '/library/worlds') return page(<WorldStudio key={account.accountId} account={account.accountId} onEnded={ended} />);
     if (inLibrary(path)) return page(<Library key={account.accountId} account={account.accountId} item={new RegExp(`^/library/${ID}$`).exec(path)?.[1] ?? null} go={to} onEnded={ended} />);
