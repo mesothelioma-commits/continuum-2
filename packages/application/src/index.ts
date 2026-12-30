@@ -551,3 +551,5 @@ export function packAction(ctx: Context, p: Ports, storyId: string, c: {commandI
 export { activePacks, packAllows, packSettings, trackerNote } from '@cn2/modules';
 
 export { campaignMenu, campaignMove, campaignRequest, campaignShelf } from './launch.ts';
+
+export { diagnostics } from './diagnostics.ts';

@@ -876,3 +876,5 @@ export type CampaignInstance={id:string; version:number;legacy:boolean;test:bool
 
 export const CampaignMove=z.strictObject({...change,mode:z.enum(['choice','action']),index:z.int().min(0).max(100)});
 export type CampaignScript=Pick<CampaignBody,'actions'|'narrative'>;
+
+export * from './diagnostics.ts';

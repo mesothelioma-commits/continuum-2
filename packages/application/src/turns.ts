@@ -34,7 +34,7 @@ export function plainWriter(provider: Provider): Director {
     };
 }
 
-export type ReviewOf = Readonly<{ storyId: string; branchId: string; occurrence: string | null; revision: string | null; source: string }>;
+export type ReviewOf = Readonly<{ traceKey?: string; storyId: string; branchId: string; occurrence: string | null; revision: string | null; source: string }>;
 export const reviewsOf = (p: Ports, of: ReviewOf, findings: readonly Finding[], now: string): ReviewRecord[] =>
     findings.map(finding => ({ id: p.ids.next(), ...of, status: 'open', finding, createdAt: now, closedAt: null }));
 
@@ -88,7 +88,7 @@ type TurnIds = { event: string; player: string; playerRevision: string; reply: s
 /** What a draft's commit carries: its changes, staged; what was held; and the work it calls for. */
 function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft, { kind: 'reply' }>, ids: TurnIds, now: string): { jobs: JobSpec[]; extras: TurnExtras } {
     const { storyId, branchId } = scene, revision = readKey(ids.playerRevision, ids.replyRevision);
-    const review = (f: readonly Finding[]) => reviewsOf(p, { storyId, branchId, occurrence: ids.reply, revision, source: 'turn' }, f, now);
+    const review = (f: readonly Finding[]) => reviewsOf(p, { storyId, branchId, occurrence: ids.reply, revision, source: 'turn', ...(scene.attemptId ? {traceKey:scene.attemptId} : {}) }, f, now);
     if (scene.deferTracking) {
         const job = trackJob(branchId,{ occurrence:ids.reply,revision,at:scene.head+1,n:1 });
         return { jobs:[job],extras:{ text:draft.text,tracked:false,reviews:review(draft.findings) } };

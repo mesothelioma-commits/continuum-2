@@ -1,0 +1,46 @@
+import { test,expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { DiagnosticReport } from '@cn2/contracts';
+import { kitchen,box } from './play.ts';
+
+test('Story diagnostics load on demand and download only the safe report',async({page})=>{
+    const k=await kitchen(page,'Synthetic private title');
+    await box(page).fill('I write a private synthetic line.');
+    await page.getByRole('button',{name:'Send',exact:true}).click();
+    await expect(page.getByTestId('message')).toHaveCount(2,{timeout:15000});
+    let reads=0;
+    page.on('request',r=>{if(r.url().includes('/diagnostics?')) reads++;});
+    await page.getByRole('button',{name:'Storyteller',exact:true}).filter({visible:true}).click();
+    const toggle=page.getByText('Story diagnostics',{exact:true});
+    await expect(toggle).toBeVisible();
+    expect(reads).toBe(0);
+    await page.route('**/me/preferences?sample',r=>r.fulfill({status:503,body:'private response'}));
+    await page.evaluate(async()=>{await fetch('/api/v2/me/preferences?sample');});
+    await page.getByRole('heading',{name:'Storyteller',exact:true}).evaluate(h=>{
+        h.addEventListener('click',()=>{const end=performance.now()+140; while(performance.now()<end) { /* synthetic main thread delay */ }},{once:true});
+        (h as HTMLElement).click();
+    });
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
+    const response=page.waitForResponse(r=>r.url().includes('/diagnostics?'));
+    await toggle.click();
+    const result=await response;
+    expect(result.status()).toBe(200);
+    expect(result.headers()['cache-control']).toContain('no-store');
+    const button=page.getByRole('button',{name:'Download diagnostic report'});
+    await expect(button).toBeVisible();
+    await page.getByText(/^Model runs \(/).click();
+    await page.setViewportSize({width:390,height:844});
+    await expect(button).toBeVisible();
+    expect(await page.locator('.panel-body').evaluate(p=>p.scrollWidth<=p.clientWidth+1)).toBe(true);
+    const pending=page.waitForEvent('download');
+    await button.click();
+    const text=readFileSync(await (await pending).path(),'utf8');
+    const report=DiagnosticReport.parse(JSON.parse(text));
+    expect(report.device?.some(x=>x.kind==='slow-click')).toBe(true);
+    expect(text).not.toContain('private response');
+    const {device: _device,...server}=report;
+    expect(server).toEqual((await result.json()).report);
+    for(const value of ['private synthetic','Synthetic private',k.at.slice(9),'"models"']) expect(text).not.toContain(value);
+    await page.getByRole('button',{name:'Refresh diagnostics'}).click();
+    await expect.poll(()=>reads).toBe(2);
+});

@@ -79,3 +79,7 @@ Check [pack sources, replay, model inputs and browser controls](../evidence/P15/
 ## Start Campaign
 
 Use the [acceptance ledger](../evidence/P12/start-campaign.md). Keep campaign fixtures synthetic. Verify replay, two independent starts, role visibility, duplicate creation keys, rollback and version isolation. Browser journeys must cover Home, Library, Studio and disposable playtests. Keep private acceptance files outside the checkout.
+
+## Diagnostic reports
+
+Run apps/server/test/diagnostics.test.ts and apps/web/test/diagnostics.spec.ts with synthetic inputs. Cover owner checks, decision retention, exact trace links, missing traces, pagination, redaction, provider failures, local browser signals and the exported file. Never add private reports to the repository.

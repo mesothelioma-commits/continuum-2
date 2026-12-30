@@ -1,5 +1,6 @@
 // What waits for the owner (P08.3, P10.3-1, UX02-50). None of it has changed the story and none of it stops the player.
 // Each says why it waits and the words it rests on; deciding shows first, in words, what it would change now.
+import { StoryDiagnostics } from './Diagnostics.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ReviewItem } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
@@ -16,6 +17,7 @@ export function Reviews({ s, client, blocked, notice, line, source }: { s: Story
     return (
         <div className="here">
             <p ref={told} tabIndex={-1} role="status" className={said ? 'good' : 'muted small'} data-testid="decided">{said || 'None of this has changed the story. It can wait as long as you like.'}</p>
+            <StoryDiagnostics story={story} />
             <Undo {...{ s, client, blocked }} />
             {blocked && <p className="muted small">{s.status !== 'live' ? 'Offline. Only already loaded changes can be reviewed.' : 'Wait for the current turn to finish before deciding.'}</p>}
             {items === null && <p className="muted">Loading…</p>}

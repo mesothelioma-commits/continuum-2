@@ -8,6 +8,7 @@
 | --- | --- |
 | Take a first turn | [Practice, start a story and recover drafts](PLAY.md) |
 | Host a game | [Run a party](PLAY.md#run-a-party) · [Choose a narrator](LOCAL-SETUP.md#connect-a-narrator) |
+| Investigate review flags and delays | [Story diagnostics and private reports](STORY-DIAGNOSTICS.md) |
 | Launch a campaign | [Play The Clock Shop](START-CAMPAIGN.md#play-the-clock-shop) · [Campaign file format](START-CAMPAIGN.md#creating-an-edition) |
 | Create a setting | [World Studio and Campaign Studio](CAMPAIGN-SPECIFICATION.md) · [Pictures and voice](OPTIONAL-INTEGRATIONS.md) |
 | Customize a branch | [Story packs](STORY-PACKS.md) · [Module operations](modules/OPERATIONS.md) |

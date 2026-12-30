@@ -104,3 +104,7 @@ Keep the positions of Reading controls stable during normal preference saves. Ap
 ## Transcript boundaries
 
 Player lines use a right-hand accent with the same left text alignment as narration. The gap after a player message is 32 CSS pixels. Pending and saved turns share these rules.
+
+## Story diagnostics
+
+[Story diagnostics](STORY-DIAGNOSTICS.md) loads on demand inside Storyteller and To review. Keep current review actions separate from read-only decision history. Slow browser signals are held in the owner workspace only until the story closes.

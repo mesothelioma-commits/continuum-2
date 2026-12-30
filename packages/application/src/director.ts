@@ -57,6 +57,7 @@ export type Scene = Readonly<{
 export type Candidate = Readonly<{ op: Operation; quote: string; beat: number }>;
 /** Something a person should decide. `ops` are what would happen if they agree. */
 export type Finding = Readonly<{
+    validationCode?: string;
     kind: 'held' | 'conflict' | 'untracked' | 'suggestion';
     why: string;
     quote: string;
@@ -67,7 +68,7 @@ export type Finding = Readonly<{
 /** One line of a prompt's account of itself: what was given, left out or kept back, and why. Kept-back text is never copied here. */
 export type ContextEntry = Readonly<{ id: string; section: string; tokens: number; status: 'included' | 'omitted' | 'withheld'; why: string }>;
 export type Manifest = Readonly<{ contextTokens: number; reply: number; used: number; entries: readonly ContextEntry[] }>;
-export type Step = Readonly<{ role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'> | null }>;
+export type Step = Readonly<{ role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'attempts'|'firstTextMs'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
 export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string }>;
 export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
 

@@ -583,6 +583,38 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         settings: id => { const r = one('SELECT body FROM story_settings WHERE story_id = ?', id); return r ? JSON.parse(String(r['body'])) as StorySettings : null; },
         saveSettings: (id, x) => { run('INSERT INTO story_settings (story_id, body) VALUES (?, ?) ON CONFLICT(story_id) DO UPDATE SET body = excluded.body', id, JSON.stringify(x)); },
         review: id => { const r = one('SELECT * FROM reviews WHERE id = ?', id); return r ? reviewOf(r) : null; },
+        diagnosticPage: (id, offset, limit) => {
+            const totals = { open: 0, applied: 0, dismissed: 0, settled: 0 };
+            for (const row of all('SELECT status, count(*) AS n FROM reviews WHERE story_id = ? GROUP BY status', id))
+                totals[row['status'] as ReviewRecord['status']] = Number(row['n']);
+            const reviews = all(`SELECT * FROM reviews WHERE rowid IN (
+                SELECT rowid FROM reviews WHERE story_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?
+            ) ORDER BY created_at DESC, rowid DESC`, id, limit, offset).map(reviewOf);
+            const tasks = all(`SELECT * FROM (
+                SELECT j.work_key AS ref, j.updated_at AS stamp, j.kind AS system, j.state, j.attempts, j.reason
+                FROM jobs j JOIN branches b ON j.branch_id=b.id
+                WHERE b.story_id=? AND (j.state <> 'completed' OR j.attempts > 1)
+                UNION ALL SELECT id, created_at, 'turn', status, 1, reason FROM attempts WHERE story_id=? AND status='discarded'
+            ) ORDER BY stamp DESC, ref DESC LIMIT ? OFFSET ?`, id, id, limit, offset).map(r => ({
+                key:String(r['ref']), at:String(r['stamp']), system:String(r['system']), state:String(r['state']),
+                attempts:Number(r['attempts']), reason:String(r['reason'] ?? ''),
+            }));
+            // Never expand long prompt manifests here. Only the summary, steps and edit categories are needed.
+            const traces = all(`SELECT key, created_at, body FROM traces WHERE rowid IN (
+                SELECT rowid FROM traces WHERE story_id=? ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?
+            ) ORDER BY created_at DESC, rowid DESC`, id, limit, offset);
+            const moreTraces = traces.length === limit;
+            if (moreTraces) traces.pop();
+            const keys = new Set(traces.map(r => String(r['key'])));
+            for (const key of [...reviews.slice(0,limit-1).map(r => r.traceKey), ...tasks.slice(0,limit-1).map(t => t.key)]) {
+                if (!key || keys.has(key)) continue;
+                keys.add(key);
+                const row = one('SELECT key, created_at, body FROM traces WHERE story_id=? AND key=?', id, key);
+                if (row) traces.push(row);
+            }
+            return { reviews, totals, tasks, moreTraces,
+                traces: traces.map(r => ({ storyId:id, key:String(r['key']), createdAt:String(r['created_at']), trace:JSON.parse(String(r['body'])) as TraceRecord['trace'] })) };
+        },
         reviews: (id, status) => all('SELECT * FROM reviews WHERE story_id = ? AND (? IS NULL OR status = ?) ORDER BY created_at, rowid', id, status, status).map(reviewOf),
         record: (list, trace) => tx(() => { for (const x of list) addReview(x); if (trace) addTrace(trace); }),
         close: (id, status, now) => tx(() => closeReview(id, status, now)),
@@ -754,7 +786,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
                 revisions: all('SELECT * FROM revisions WHERE story_id = ? ORDER BY rowid', id).map(r => revisionOf(r)!).map(({ id, occurrence, parentId, text, source, createdAt }) => ({ id, occurrence, parentId, text, source, createdAt })),
                 events: all(`SELECT * FROM events WHERE ${mine} ORDER BY rowid`, id).map(r => ({ branchId: str(r['branch_id']), seq: Number(r['seq']), id: str(r['id']), body: JSON.parse(str(r['body'])) as StoryContents['events'][number]['body'], actorId: orNull(r['actor_id']), createdAt: str(r['created_at']) })),
                 notes: all(`SELECT * FROM derivations WHERE ${mine} ORDER BY rowid`, id).map(r => ({ workKey: str(r['work_key']), kind: str(r['kind']), branchId: str(r['branch_id']), ofSeq: Number(r['of_seq']), text: str(r['text']), sourceRevision: orNull(r['source_revision']) })),
-                reviews: direction.reviews(id, null).map(r => ({ ...r })),
+                reviews: direction.reviews(id, null).map(({ traceKey: _local, ...r }) => r),
                 identities: all('SELECT * FROM identity_map WHERE story_id = ? ORDER BY rowid', id).map(r => ({ namespace: str(r['namespace']), sourceId: str(r['source_id']), targetId: str(r['target_id']) })),
                 settings: direction.settings(id) as Record<string, unknown> | null,
                 journal: notes.list(id, s.ownerId).map(({ storyId: _s, accountId: _a, rev: _r, ...n }) => ({ ...n, tags: [...n.tags], who: [...n.who], told: [...n.told] })),
@@ -775,7 +807,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             const insertEvents = db.prepare('INSERT INTO events (branch_id, seq, id, type, version, body, actor_id, created_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?)');
             for (const e of x.events) insertEvents.run(e.branchId, e.seq, e.id, e.body.type, JSON.stringify(e.body), e.actorId, e.createdAt);
             for (const n of x.notes) run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', `${s.id}:${n.workKey}`, n.kind, n.branchId, n.ofSeq, n.text, n.sourceRevision, s.createdAt);
-            for (const r of x.reviews as unknown as ReviewRecord[]) { addReview(r); if (r.closedAt) run('UPDATE reviews SET closed_at = ? WHERE id = ?', r.closedAt, r.id); }
+            for (const { traceKey: _local, ...r } of x.reviews as unknown as ReviewRecord[]) { addReview(r); if (r.closedAt) run('UPDATE reviews SET closed_at = ? WHERE id = ?', r.closedAt, r.id); }
             for (const m of x.identities) run('INSERT INTO identity_map (story_id, namespace, source_id, target_id) VALUES (?, ?, ?, ?)', s.id, m.namespace, m.sourceId, m.targetId);
             if (x.settings) direction.saveSettings(s.id, x.settings as StorySettings);
             for (const n of x.journal ?? []) notes.save({ ...n, storyId: s.id, accountId: s.ownerId }, 0);

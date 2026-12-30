@@ -68,7 +68,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 return { reason:'superseded during extraction' };
             // An error of the engine's own: told to a person once, never tried in a circle.
             const why = `Reading this reply for changes failed: ${e instanceof Error ? e.message.slice(0, 200) : 'unknown error'}.`;
-            p.direction.record(reviewsOf(p, { storyId, branchId, occurrence: x.occurrence, revision: x.revision, source: 'tracking' }, [{ kind: 'untracked', why, quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
+            p.direction.record(reviewsOf(p, { storyId, branchId, occurrence: x.occurrence, revision: x.revision, source: 'tracking', traceKey: job.workKey }, [{ kind: 'untracked', why, quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
             refresh(p, publish, storyId, branchId);
             return { failed: why };
         }
@@ -84,7 +84,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
 
         const text = (id: string) => p.history.revision(id)?.text ?? '';
         const player = text(turn.player), reply = text(turn.reply), had = turn.from !== null, now = () => p.clock.now().toISOString();
-        const of = { storyId, branchId, occurrence: x.occurrence, revision: turn.now, source: 'tracking' };
+        const of = { storyId, branchId, occurrence: x.occurrence, revision: turn.now, source: 'tracking', traceKey: job.workKey };
         const scene = sceneAt(p, { storyId, branchId, seq: turn.seq - 1, player, attemptId: turn.body.attemptId }, before(CATALOG, at.events, turn.seq));
         const kept = had ? ' What it changed before stays as it was.' : '';
         const giveUp = (why: string, held: Finding[] = []) => {
@@ -193,7 +193,7 @@ export function settleUnknown(p: Ports): number {
         const storyId = job.branchId ? p.history.branch(job.branchId)?.storyId : undefined;
         if (job.kind === 'track' && storyId) {
             const x = job.payload as TrackPayload;
-            p.direction.record(reviewsOf(p, { storyId, branchId: job.branchId!, occurrence: x.occurrence, revision: x.revision, source: 'tracking' }, [{ kind: 'untracked', why: 'The server stopped while this reply was being read for changes. It may have been billed, so it was not read again by itself.', quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
+            p.direction.record(reviewsOf(p, { storyId, branchId: job.branchId!, occurrence: x.occurrence, revision: x.revision, source: 'tracking', traceKey: job.workKey }, [{ kind: 'untracked', why: 'The server stopped while this reply was being read for changes. It may have been billed, so it was not read again by itself.', quote: '', ops: [], cites: [] }], p.clock.now().toISOString()), null);
         }
         p.jobs.resolve(job.workKey, 'fail', 'the server stopped while it ran; it may have been billed, so it was not run again');
     }

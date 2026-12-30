@@ -102,3 +102,7 @@ The catalog configuration hook runs at bundle transitions before removed slices 
 ## Native campaign launch
 
 [Campaign editions](START-CAMPAIGN.md) are account-owned immutable input. Application launch.ts resolves exact pins and plans the complete sequence against fresh in-memory state before persistence. The library transaction encloses story creation and its creation receipt, initial events, settings, authored transcript revision, run pin, optional shared membership and replacement of a restarted test. Replay consumes normal module events. Preview discards the plan. Only selected public fields reach the shelf. Guidance enters narration, while author notes and unrevealed choices stay out of ordinary story views. The launch boundary protects initialization from history changes.
+
+## Diagnostics
+
+The [owner diagnostic projection](STORY-DIAGNOSTICS.md) reads existing reviews, traces, jobs and discarded attempts. New local review bodies carry an optional trace key. New step receipts include first text time, attempt count, failure category and uncertainty. No new table, migration, prompt copy or telemetry service is needed. The application projects a bounded report through the direction port without replaying the story or expanding compressed entry runs.

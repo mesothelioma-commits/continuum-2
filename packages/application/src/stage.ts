@@ -10,9 +10,9 @@ export type Staged = Readonly<{ ops: Operation[]; events: ModuleEvent[]; world: 
 type NewId = () => string;
 
 /** Operations on a copy, all or none: what they change, or why not. */
-export function tryOps(bundle: State['bundle'], world: World, ops: readonly Operation[], role: Role, newId: NewId): Staged | { why: string } {
+export function tryOps(bundle: State['bundle'], world: World, ops: readonly Operation[], role: Role, newId: NewId): Staged | { why: string; code: string } {
     const r = plan(CATALOG, bundle, world, { ops: [...ops], role, actorId: null, newId });
-    return r.ok ? { ops: [...r.ops], events: [...r.events], world: r.world } : { why: r.errors.map(e => e.message).join('; ') };
+    return r.ok ? { ops: [...r.ops], events: [...r.events], world: r.world } : { code: r.errors[0]?.code ?? 'invalid', why: r.errors.map(e => e.message).join('; ') };
 }
 
 export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readonly Candidate[], newId: NewId): Staged & { refused: Finding[] } {
@@ -20,7 +20,7 @@ export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readon
     let world = state.world;
     for (const c of candidates) {
         const r = tryOps(state.bundle, world, [c.op], 'model', newId);
-        if ('why' in r) { refused.push({ kind: 'held', why: `The story refused this: ${r.why}`, quote: c.quote, ops: [c.op], cites: [] }); continue; }
+        if ('why' in r) { refused.push({ kind: 'held', validationCode: r.code, why: `The story refused this: ${r.why}`, quote: c.quote, ops: [c.op], cites: [] }); continue; }
         ops.push(...r.ops); events.push(...r.events); world = r.world;
     }
     return { ops, events, world, refused };

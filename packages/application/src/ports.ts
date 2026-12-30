@@ -116,11 +116,19 @@ export type CommitResult =
 /** Something for a person to decide, tied to the reply (and the exact revisions) it came from. */
 export type ReviewRecord = Readonly<{
     id: string; storyId: string; branchId: string; occurrence: string | null; revision: string | null;
+    traceKey?: string;
     status: 'open' | 'applied' | 'dismissed' | 'settled'; source: string; finding: Finding; createdAt: string; closedAt: string | null;
 }>;
 /** One turn's or one piece of background work's account of itself. Holds private lines' ids, never their words. */
 export type TraceRecord = Readonly<{ key: string; storyId: string; createdAt: string; trace: Trace }>;
 export interface Direction {
+    diagnosticPage(storyId: string, offset: number, limit: number): {
+        reviews: ReviewRecord[];
+        totals: Record<ReviewRecord['status'], number>;
+        moreTraces: boolean;
+        traces: TraceRecord[];
+        tasks: { key: string; at: string; system: string; state: string; attempts: number; reason: string }[];
+    };
     /** As they were kept: read them with `settingsOf`. */
     settings(storyId: string): StorySettings | null;
     saveSettings(storyId: string, s: StorySettings): void;

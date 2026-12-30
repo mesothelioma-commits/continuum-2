@@ -37,3 +37,7 @@ To play the scene above, [install the included Clock Shop campaign](docs/START-C
 AI wrote all of the application code. The project uses the [MIT license](LICENSE). Separately distributed campaigns can have their own terms.
 
 [Browse the documentation](docs/README.md) · [Report a problem](CONTRIBUTING.md#report-a-problem) · [Review the roadmap](docs/DEVELOPMENT-ROADMAP.md)
+
+## Troubleshooting a story
+
+Use [Story diagnostics](docs/STORY-DIAGNOSTICS.md) in Storyteller or To review to inspect review outcomes, model runs, background work and device delays. Share a redacted report only when you choose.

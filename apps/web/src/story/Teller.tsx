@@ -1,6 +1,7 @@
 // How this story is told (P10.2-6, UX02-12, UX02-48): the preset under it, each setting with where it comes from, which
 // model does what, and what a reply was given to write from. The last shows only what the player's character may know;
 // everything else is one number, for the owner of a story plays in it too.
+import { StoryDiagnostics } from './Diagnostics.tsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AiSettingsBody, AiView, GivenView, LibraryItem } from '@cn2/contracts';
 import type { z } from 'zod';
@@ -34,6 +35,7 @@ export function Teller({ s, client, account, given, library }: { s: StoryState; 
     return (
         <div className="here teller">
             <p className="muted small">For this story, on every branch, from the next reply on. Nothing already written changes.</p>
+            <StoryDiagnostics story={story} />
             <section aria-labelledby="preset" className="stack"><h3 id="preset">Preset</h3>
                 <p className="small">{on ? `${on.title}, version ${on.version}, as it was when you chose it.` : 'None: the standard settings.'}{on && on.newest === null && ' It is not in your library any more.'}</p>
                 {on && on.newest !== null && on.newest > on.version && <div className="row"><span className="small">There is a version {on.newest}.</span><button type="button" disabled={busy} onClick={() => void act(() => usePreset(story, { id: on.id, version: on.newest! }), `Version ${on.newest} is used from the next reply on.`)}>Use version {on.newest}</button></div>}

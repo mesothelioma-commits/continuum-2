@@ -41,7 +41,9 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput: role.maxOutput, storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
     const limit = AbortSignal.timeout(role.timeoutMs);
     const a = await models.ask(req, AbortSignal.any([signal, limit]), onText);
-    const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs, usage: r.usage, costMicros: r.costMicros };
+    const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
+            attempts: r.attempts, firstTextMs: r.firstTextMs,
+            ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), usage: r.usage, costMicros: r.costMicros };
     if (!isComplete(a)) {
         const late = limit.aborted && !signal.aborted;
         return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: r.error?.ambiguous ?? late, retry: !signal.aborted && (r.error ? r.error.retryable : true), waits: r.error?.kind === 'limit' || r.error?.kind === 'paused' });

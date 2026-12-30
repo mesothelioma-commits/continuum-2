@@ -63,7 +63,7 @@ export function workHandler(director: Director, publish: Publish): Handler {
             if (!r.ok) { notes.push(`dropped ${o.kind}: ${r.errors.map(e => e.message).join('; ')}`); continue; }
             ops.push(...r.ops); events.push(...r.events); world = r.world;
         }
-        const reviews = reviewsOf(p, { storyId, branchId, occurrence: turn.body.reply.occurrence, revision: x.revision, source: x.work }, findings, now);
+        const reviews = reviewsOf(p, { storyId, branchId, occurrence: turn.body.reply.occurrence, revision: x.revision, source: x.work, traceKey: job.workKey }, findings, now);
         let derivation: Derivation | undefined;
         if (out.note) {
             const { from, upTo, ...n } = out.note, ofSeq = upTo ?? turn.seq;

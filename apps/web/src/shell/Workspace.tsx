@@ -1,6 +1,7 @@
 import { InstanceTools } from '../Campaigns.tsx';
 // The story workspace (UX03, UX09.10): rail, status, story and composer, and one panel for everything else. Beside the
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
+import { DeviceLog, useDeviceLog } from './device-log.ts';
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { capabilities, listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
@@ -163,6 +164,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
     const [looks, setLooks] = useState(0), alerts = useAlerts(s, prefs.news.all && prefs.news.world, looks), looked = useCallback(() => setLooks(n => n + 1), []);
     const [jumps, setJumps] = useState(0), jump = (id: PanelId, to: string | null = null) => { open(id, to); setJumps(n => n + 1); };
     const [finding, setFinding] = useState(false), owner = s.story?.role === 'owner', places = PLACES.filter(p => !p.owner || owner);
+    const log = useDeviceLog(owner ? s.story?.id : undefined, panel, s.status);
     const practice = usePractice(s, account, panel);
     const over = !!panel && !wide, aside = useRef<HTMLDivElement>(null);
     const blocked = s.status !== 'live' || s.tools === 'stale' || !!s.pending || !!s.sent;
@@ -278,7 +280,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                     {panel && (
                         <div className="panel" ref={aside} role={over ? 'dialog' : 'complementary'} aria-labelledby="panel-name">
                             <div className="panel-head"><h2 id="panel-name" tabIndex={-1}>{nameOf(panel)}</h2><button type="button" className="icon" aria-label={`Close ${nameOf(panel)}`} onClick={() => close()}><Icon name="close" /></button></div>
-                            <div className="panel-body">
+                            <DeviceLog.Provider value={log}><div className="panel-body">
                                 {restricted && <p role="alert">Only the owner can open this tool. Close this panel to return to the story.</p>}
                                 {practice && over && <StepHere p={practice} />}
                                 {panel === 'scene' && s.scene && thing && page('the scene')}
@@ -313,7 +315,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                     <button type="button" className="go" onClick={onSignOut}><Icon name="lock" /><span>Sign out {name}</span></button>
                                     <p className="muted small">Still being built: {TO_COME.join(', ')}.</p>
                                 </>}
-                            </div>
+                            </div></DeviceLog.Provider>
                         </div>
                     )}
                 </div>
