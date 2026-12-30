@@ -1,0 +1,14 @@
+First clean CI attempt on a2f842dacbeffca4678e733387120daf17c12627
+  x   17 [workspace] › test\admin.spec.ts:70:1 › every part at five sizes: nothing sticks out, targets are big enough, no axe finding (1.0m)
+  -   32 [workspace] › test\admin.spec.ts:81:1 › 11-T15 operator: configure nested options and inspect bounded administrator activity
+  x   20 [workspace] › test\character.spec.ts:87:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe; states in words, private things folded; all of it by keyboard (1.0m)
+    Test timeout of 60000ms exceeded.
+    Test timeout of 60000ms exceeded.
+  2 failed
+  1 did not run
+  188 passed (13.3m)
+Retry with --last-failed --workers 1 --trace off
+  ok 1 [workspace] › test\admin.spec.ts:70:1 › every part at five sizes: nothing sticks out, targets are big enough, no axe finding (22.8s)
+  ok 2 [workspace] › test\admin.spec.ts:81:1 › 11-T15 operator: configure nested options and inspect bounded administrator activity (1.8s)
+  ok 3 [workspace] › test\character.spec.ts:87:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe; states in words, private things folded; all of it by keyboard (19.3s)
+  3 passed (2.1m)

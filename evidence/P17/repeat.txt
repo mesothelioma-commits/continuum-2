@@ -1,0 +1,85 @@
+candidate a2f842dacbeffca4678e733387120daf17c12627
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two accounts cannot read each other's stories by id, list, guess or a stolen story id (15206.395ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the same idempotency key creates one story; writes need the session's CSRF token and our own origin (1595.7228ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ sessions end: sign-out, expiry, a changed sign-in epoch and a disabled account (2339.6735ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ sign-in: wrong password and unknown name give the same answer; repeated failures are limited (3960.3178ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the session cookie is HttpOnly and SameSite=Strict, and the database holds only hashes (1275.9069ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ telemetry: every response has a trace id that matches one log line; no story text or credentials in logs (760.8753ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the mock provider streams a fixed reply offline, can be cancelled, and is listed in capabilities (647.4541ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ U13: what an account chose follows it to another session, merged by name; it is nobody else's, and an older page undoes nothing (1376.661ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ U14, INT-12: accounts are an administrator's; to anyone else every address says no, whatever they send, and tells nothing (1559.9977ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ U14: made, given a new password, made an administrator, closed and opened again; what takes rights away ends the sessions at once (2113.653ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ one's own password: the old one is asked for, guesses are counted, this session goes on and the others end (4640.2818ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ Early-T21: an open story page hears nothing more once its session has ended (1315.1779ms)
+(node:51596) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P15.3 ordinary accounts cannot use administration, setup or retired host routes (698.9768ms)
+✔ P16 long reads preserve edits, undo, fork isolation and external purge across warm and cold paths (3624.9191ms)
+✔ P16 schema 22 preserves old traces and round trips long context decisions across reopen and replacement (539.5032ms)
+✔ P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note (902.717ms)
+✔ P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority (592.9617ms)
+✔ P11.1: pause, return to identical words, head change and account closure fence old input (694.9404ms)
+✔ P11.1: five separate submissions survive restart, no sixth seat, award or extra lock (603.8299ms)
+✔ P11.2: same frozen item, tie in reverse request order, one award, old head and replay (525.8769ms)
+✔ P11.2: ordered seats, deadline, authored standing action, leave, join and ban (332.1485ms)
+✔ P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent (267.3273ms)
+✔ P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can (309.4507ms)
+✔ P11.3: revoke during generation cancels staging and removes transcript access (220.1807ms)
+✔ P11.3: no private version or GM-only note can be copied into the shared reply (254.4234ms)
+✔ P11.4: server restart mid-generation needs explicit recovery, stale completion cannot replace the alternate (369.7238ms)
+✔ P11.4 PARTY-204: newer unrelated parties cannot hide a member-owned party (1019.9372ms)
+✔ P11.2: cycles block only dependent actions and stay fixed for authorized retries (279.3521ms)
+✔ P13.4 public and seat destinations cannot cross, check lost receipts without redelivery and deny revoked seats (433.0503ms)
+✔ a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings (1883.233ms)
+✔ the copy and the original go their own ways, and the copy can be played on (905.9429ms)
+✔ another installation takes the file; whoever brings it back owns it, and the old owner is nobody there (1162.2491ms)
+✔ the same file with the same key is one copy; the key with another file is a conflict (809.6073ms)
+✔ text that looks like an id stays as it was written (296.2242ms)
+✔ a file that is not whole or not true is refused with a reason, and nothing is written (828.2379ms)
+(node:53832) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ over HTTP: owners only, the name of the file, large bodies here and nowhere else, administrators for backups (9255.3766ms)
+✔ P14.3 story export and each restored table can be interrupted and retried (1913.4517ms)
+✔ P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line (313.9331ms)
+✔ P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles (129.8878ms)
+✔ P04.1 events and revisions cannot be changed or deleted, and rows cannot cross stories (479.0649ms)
+✔ P04.1 a schema-3 database moves to history with its lines, ids, head and receipts intact, after a checked backup (215.7941ms)
+✔ P04.2 two matching requests yield one committed result; the same key with a different body is a conflict (97.0905ms)
+✔ P04.2 two connections racing on one head: exactly one commits, the other is told the new head (89.981ms)
+✔ P04.2 a turn and its background job commit together, or neither does (the outbox) (223.4217ms)
+✔ P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history (38452.5208ms)
+✔ P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier (308.4753ms)
+✔ P04.4 an expired lease is fenced: the old worker cannot finish, the new one writes the result once (160.862ms)
+✔ P04.4 work that may have been billed is never run again by itself: an expired lease makes it unknown until the owner decides (145.4417ms)
+✔ P04.4 cancelling a running job stops its heartbeat and refuses its result; an undone turn gets no note (156.2107ms)
+✔ P04.4 a crash at any write of a turn commit leaves no trace of it, and the turn can still be saved (1856.5244ms)
+✔ P04.4 a crash at any write of a world command leaves no trace, and its retry commits once (1111.3664ms)
+✔ P04.4 a writer killed at random points never loses an acknowledged command, and history stays whole (17475.1309ms)
+✔ P04.4 a worker killed mid-job: the job is recovered after its lease and its result is written exactly once (2627.0608ms)
+✔ migrations apply once, in order (151.9892ms)
+✔ a failing migration rolls back entirely: no partial tables, version unchanged, not ready (546.0305ms)
+✔ the database file is left in WAL mode (298.1768ms)
+✔ P16 migration 22 reads schema 21 trace JSON without rewriting the original (91.7341ms)
+✔ P14.1 UTC daily and six calendar months, leap day, no pruning manual or upgrade files (3804.324ms)
+✔ P14.3 backup interruptions never expose partial data or expire the last good copy (4318.1434ms)
+✔ P14.4 staged restore never replaces an occupied installation and rollback preserves subsequent play (1401.4581ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 60
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74065.789

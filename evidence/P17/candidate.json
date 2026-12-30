@@ -1,0 +1,108 @@
+{
+  "budgetMisses": [],
+  "candidate": "a2f842dacbeffca4678e733387120daf17c12627",
+  "ciLines": {
+    "access": [
+      129,
+      133,
+      225,
+      230,
+      139
+    ],
+    "long-history": [
+      180,
+      181
+    ],
+    "migration": [
+      740,
+      737,
+      738
+    ],
+    "operations": [
+      727,
+      730,
+      725
+    ],
+    "restore": [
+      771,
+      772,
+      270
+    ]
+  },
+  "evidence": {
+    "LICENSE": "d15b94ba1625ae04ce1c4d546bfd4f8827c2bc8fab336cdb32fd721f9eba6848",
+    "docs/DATABASE-SCHEMA.md": "40d6c8bc62285fb98da83e75cf067daedcd5337bd4b76c785d1a8b2285bca9bb",
+    "docs/DEPLOYMENT.md": "488cadc03543fb89e6b76af46f2f44f6dce7092482b32744d1d714dc1bfa1231",
+    "docs/RECOVERY.md": "690b2c5741c98cb530f55513fed5f4e6a63ef9fca87c07489c73ac13c6bf128e",
+    "docs/SECURITY-AND-PRIVACY.md": "8adca94d667b76401fd457db3469170e578e934b6f0339d9d4f4207beb4e791d",
+    "evidence/P15/manifest.json": "096bb26741b58f62d54db8429e361f7bfbd0050198cd3a21e3d71ba09b9ed22e",
+    "evidence/P16/P16.5-ci.txt": "c23ead66581f0e64864e7f304ed99f98aacc387323d01dc68743071ad7547db3",
+    "evidence/P16/P16.5-gate.txt": "405b51e9a3f9423f582f9ff40871684f744a3f18b282fdf5bd92eb9ca19b37e8",
+    "evidence/P16/P16.5-mutants.txt": "6e7abe319a82d35ead60ffee3bbca56c259618a5190face5c7890c6db152d409",
+    "evidence/P16/P16.5.md": "381a7eb4780870218136db324ca55fcfca64d31d0460f32a19243777623dd991",
+    "evidence/P16/runs.json": "fac7e8b2e7f7ee4c06f30e8576089784dc8b95266175c976bee1fd0db0d15807",
+    "evidence/P17/adjacent.json": "074cf9d4a049804800c4eb9e82f0cc6bac2bd9c5b01de7365654ee01a2e7ac37",
+    "evidence/P17/findings.json": "6ceb187c15d43814214bc2691e15bf45a989359d3309b0cc4ce2d36f768a9f18",
+    "evidence/P17/repeat.txt": "1314277f2e1052aaa4b24f95cbe0a406fc6118a9faf627281c98e371af90d999",
+    "evidence/P17/review.md": "bd87105f3a4e36d21fdc0def39ecafe884ecb5a65d4736319dcf7ac84a2ed58a",
+    "package-lock.json": "1860996ef9cb6faef90ee0733bc6034b75c86f777681d6423a1f53b5257c377a",
+    "packages/persistence/src/migrations.ts": "b65297995b32d331abfb90294c70f4847074f1dbf6013c033758efbf9f4e08ae",
+    "registers/risks.csv": "8105a7880a4501ffa2c737c70496d7cf56cbf498501f33fb80ecfb1b5a550fa9"
+  },
+  "rebuilt": {
+    "assets/index-BQscjBnv.js": "746151be31b48d5c1ac6e5792bdcd95c88cde18fd79d554ef0c8a2c5ebc02b33",
+    "assets/index-GsNx2233.css": "d80f6b9374f88daf124b16123e1c7ed39478a4c04421adb12c7a50985fd80484",
+    "assets/inter-latin-400-normal-BUn-TCDi.woff2": "08cda4409b33df8ec06d085f3fba5631df7721043a255907dfbd26de967c59e2",
+    "assets/inter-latin-500-normal-Blzu4CY6.woff2": "d7e8778c4f1ea16acf0f62abee75800334b2e7aaffbc0f0a4f8110ecbf8dbf9f",
+    "assets/inter-latin-600-normal-Wun7TJiI.woff2": "feee3c632557d09f868113a4f8bad0c06255e6c9d0fd9294e8e07635f0d891c6",
+    "assets/source-serif-4-latin-400-italic-DIpmwTSD.woff2": "1778ba2903c226b22decf42a3b868d0e482ba6d1d5e2a2c295fe7799c292fa50",
+    "assets/source-serif-4-latin-400-normal-zrXlctZ-.woff2": "73cf209c6750ff2222a794866859950d84faf8f919ecb1cba419388d53b04dc9",
+    "index.html": "80c4f2e7d25b0965049d4464348849c005406ae4d27301a9a47df10bd32f1994",
+    "licenses/inter-license.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+    "licenses/lucide-static-license.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "licenses/source-serif-4-license.txt": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9"
+  },
+  "repeatLines": {
+    "access": [
+      4,
+      8,
+      39,
+      44,
+      14
+    ],
+    "long-history": [
+      29,
+      30
+    ],
+    "migration": [
+      74,
+      71,
+      72
+    ],
+    "operations": [
+      67,
+      70,
+      65
+    ],
+    "restore": [
+      76,
+      77,
+      54
+    ]
+  },
+  "source": "5d54ba03ddb4bab4d2a769fec8c0b16cc0c89d4f8fe1cf6e5d7051a987e8b0af",
+  "tested": {
+    "assets/index-BQscjBnv.js": "746151be31b48d5c1ac6e5792bdcd95c88cde18fd79d554ef0c8a2c5ebc02b33",
+    "assets/index-GsNx2233.css": "d80f6b9374f88daf124b16123e1c7ed39478a4c04421adb12c7a50985fd80484",
+    "assets/inter-latin-400-normal-BUn-TCDi.woff2": "08cda4409b33df8ec06d085f3fba5631df7721043a255907dfbd26de967c59e2",
+    "assets/inter-latin-500-normal-Blzu4CY6.woff2": "d7e8778c4f1ea16acf0f62abee75800334b2e7aaffbc0f0a4f8110ecbf8dbf9f",
+    "assets/inter-latin-600-normal-Wun7TJiI.woff2": "feee3c632557d09f868113a4f8bad0c06255e6c9d0fd9294e8e07635f0d891c6",
+    "assets/source-serif-4-latin-400-italic-DIpmwTSD.woff2": "1778ba2903c226b22decf42a3b868d0e482ba6d1d5e2a2c295fe7799c292fa50",
+    "assets/source-serif-4-latin-400-normal-zrXlctZ-.woff2": "73cf209c6750ff2222a794866859950d84faf8f919ecb1cba419388d53b04dc9",
+    "index.html": "80c4f2e7d25b0965049d4464348849c005406ae4d27301a9a47df10bd32f1994",
+    "licenses/inter-license.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+    "licenses/lucide-static-license.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "licenses/source-serif-4-license.txt": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9"
+  },
+  "web": "e00c595daec5a188063f5ff42442c860352b3aaf691a98d38303ea108cceb5c7"
+}

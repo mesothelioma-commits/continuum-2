@@ -11,3 +11,5 @@ All three optional Chromium measurements passed separately. At 25k messages the 
 Long-history follow-up replaces repeated transcript freezing and redundant full reads. The prior measurements remain the baseline. Repeat the qualification packet before relying on the optimized build. No data migration is needed to revert.
 
 The first optimization missed two timing budgets and clean CI failed during browser startup. The second pass introduces schema 22. Preserve an isolated pre-upgrade backup for rollback. See the repeated measurements and P17 acceptance packet before making any readiness claim.
+
+Local candidate a2f842dacbeffca4678e733387120daf17c12627 passed 690 Node tests and 191 Chromium cases, with 3 optional skips. The 25k workload met local budgets, with limited RSS margin and a slower cold reopen. Keep the earlier failed runs for comparison. P16.2 through P16.5 remain open.

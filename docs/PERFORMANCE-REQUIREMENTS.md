@@ -48,3 +48,5 @@ Skipping ahead (`node tools/p09/skip.ts`): a year with 1,000 residents takes 6.8
 The P16 long-history follow-up uses the same five process sizes and 30 samples. Compare the [original table and repeated run](../evidence/P16/P16.5.md). Warm reads can reuse immutable rows and replay. Cold reads reopen the store. Include the import high-water mark and report every overrun.
 
 After the first follow-up, profiling still found repeated text joins, full validation replay, unnecessary note and queue scans and large trace writes. Repeat all controls after the second follow-up and migration 22. The 25k sample must include the complete persisted manifest.
+
+The [P16 candidate](../evidence/P16/P16.5.md) measured 109 ms p95 for scripted append, 7 ms scene assembly, 33 ms independent read and 584 MiB peak RSS at 25k messages. Cold reopen rose to 509 ms from 391 ms. Repeat cold-start profiling and RSS on target hardware.

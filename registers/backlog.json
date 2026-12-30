@@ -1430,7 +1430,7 @@
             "evidence/P16/runs.json"
           ],
           "blockers": [],
-          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P16.2",
@@ -1443,7 +1443,7 @@
             "evidence/P16/runs.json"
           ],
           "blockers": ["No authorized live model run or independent human-scored windows."],
-          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P16.3",
@@ -1456,7 +1456,7 @@
             "evidence/P16/runs.json"
           ],
           "blockers": ["Missing target hardware, network, physical devices and full service telemetry."],
-          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P16.4",
@@ -1469,7 +1469,7 @@
             "evidence/P16/runs.json"
           ],
           "blockers": ["No approved staging copy, five human onboarding observations or 20 human rounds."],
-          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P16.5",
@@ -1484,7 +1484,7 @@
             "evidence/P16/P16.5-gate.txt"
           ],
           "blockers": ["P15.5 and P16.2 through P16.4 remain open. Historical differences are unresolved."],
-          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         }
       ],
       "rollback": "Reduce rollout scope, retain failed seeds and rerun affected profiles"
@@ -1507,46 +1507,80 @@
           "id": "P17.1",
           "action": "Freeze candidate and evidence hashes",
           "accept": "clean build matches tested artifact",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P17/P17.5.md",
+            "evidence/P17/candidate.json",
+            "evidence/P17/findings.json"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P17.2",
           "action": "Request independent engineering and privacy review",
           "accept": "reviewer receives synthetic repros and full limitations",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P17/P17.5.md",
+            "evidence/P17/candidate.json",
+            "evidence/P17/findings.json",
+            "evidence/P17/review.md"
+          ],
+          "blockers": ["Review packet prepared locally. No authorized delivery or independent reviewer acknowledgement."],
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P17.3",
           "action": "Review migrations, restore, operations, access and release terms",
           "accept": "unresolved findings have an owner and severity",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P17/P17.5.md",
+            "evidence/P17/candidate.json",
+            "evidence/P17/findings.json",
+            "evidence/P17/review.md",
+            "evidence/P17/repeat.txt",
+            "evidence/P17/adjacent.json",
+            "evidence/P17/browser-retry.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P17.4",
           "action": "Repeat failed controls and independent holdout scenarios",
           "accept": "original and adjacent cases pass",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P17/P17.5.md",
+            "evidence/P17/candidate.json",
+            "evidence/P17/findings.json",
+            "evidence/P17/review.md",
+            "evidence/P17/repeat.txt",
+            "evidence/P17/adjacent.json",
+            "evidence/P17/browser-retry.txt"
+          ],
+          "blockers": ["Original and adjacent local controls rerun. Independent reviewer-selected holdout observations are missing."],
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         },
         {
           "id": "P17.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "No unresolved critical or high-impact defect, privacy failure or unverified mandatory check",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P17/P17.5.md",
+            "evidence/P17/candidate.json",
+            "evidence/P17/findings.json",
+            "evidence/P17/review.md",
+            "evidence/P17/repeat.txt",
+            "evidence/P17/adjacent.json",
+            "evidence/P17/browser-retry.txt",
+            "evidence/P17/P17.5-gate.txt"
+          ],
+          "blockers": ["P16.5 remains open. Independent engineering and privacy review, unseen cases and unresolved high findings block acceptance."],
+          "commit": "a2f842dacbeffca4678e733387120daf17c12627"
         }
       ],
       "rollback": "Reject the candidate and return affected tickets to active"
