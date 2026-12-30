@@ -425,7 +425,7 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             if (perks.length || mentioned(b.name, b.kind)) line(`business:${b.id}`, `${b.name} (${b.kind})${b.person ? `, ${name(b.person)}` : ''}${b.about ? `: ${b.about}` : ''}${perks.length ? `. Open offers: ${perks.map(x => x.text).join('; ')}` : ''}.`, b.knownBy === 'all' ? 'all' : b.knownBy);
         }
     });
-    section('gear', 'Vehicles and gear (actual readings)', 2, () => {
+    section('gear', 'Equipment status for existing items (do not count again)', 2, () => {
         if (has('gear')) for (const g of r.select<Any[]>('gear', 'fitted')) {
             const def: Any = r.select('gear', 'def', g.profile), item: Any = r.select('item', 'get', g.item);
             if (!def || !item) continue;
@@ -435,8 +435,11 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             });
             const parts = r.select<Any[]>('gear', 'parts', g.item).filter(x => x.state !== 'ok').map(x => { const pd = def.parts.find((q: Any) => q.id === x.id); return `${x.name}: ${x.state === 'failed' ? pd?.failure || 'failed' : pd?.symptom || x.state}`; });
             const news = g.news.filter((x: Any) => ago(x.at) < 1440).map((x: Any) => x.text);
-            const near = here.has(item.holder?.id) || item.holder?.id === place;
-            if (near || mentioned(item.name, ...(def.words ?? [])) || news.length || parts.length) line(`gear:${g.item}`, `${item.name}: ${[...stats.filter((s: Any) => near || s.matters).map((s: Any) => s.text), ...parts, ...news].join('; ') || 'in order'}.`);
+            const held = ['carried','worn'].includes(item.holder?.kind) && here.has(item.holder.id);
+            const local = !!place && item.holder?.kind === 'place' && item.holder.id === place;
+            const near = held || local;
+            const scope = near ? 'quantity ' + item.qty + (held ? ', with ' + name(item.holder.id) : ', in this location') : 'availability here unconfirmed';
+            if (near || mentioned(item.name, ...(def.words ?? [])) || news.length || parts.length) line(`gear:${g.item}`, `${item.name} (${scope}): ${[...stats.filter((s: Any) => near || s.matters).map((s: Any) => s.text), ...parts, ...news].join('; ') || 'in order'}.`);
         }
     });
 

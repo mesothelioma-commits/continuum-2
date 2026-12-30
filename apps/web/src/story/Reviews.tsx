@@ -38,7 +38,7 @@ function Item({ s, client, blocked, x, line, source, done }: { s: StoryState; cl
         try { await action(); } finally { setPending(false); }
     };
     const read = () => readAgain(s.story!.id, x.line!).then(() => done('It is being read again. What it changed will show by itself.'), (e: unknown) => setFailed(e instanceof ApiError && e.body ? e.body.message : 'The server did not answer. Try again.'));
-    const dismiss = () => client.dismissReview(x.id, s.head).then(r => { if (r !== null) done(unread ? 'Noted: that reply changed nothing.' : 'Dismissed. The story stays as it is.'); else setFailed('Dismissal was not confirmed. Check the list before trying again.'); });
+    const dismiss = () => client.dismissReview(x.id, s.head).then(r => { if (r !== null) done(unread ? 'No further changes. Time already counted stays on the clock.' : 'Dismissed. The story stays as it is.'); else setFailed('Dismissal was not confirmed. Check the list before trying again.'); });
     return (
         <li data-testid="waiting" aria-current={open ? true : undefined}>
             <strong>{KIND[x.kind]}</strong><span id={why}>{x.why}</span>{x.quote && <q className="muted">{x.quote}</q>}
@@ -48,7 +48,7 @@ function Item({ s, client, blocked, x, line, source, done }: { s: StoryState; cl
                     {x.ops.length > 0 && <button type="button" ref={look} disabled={pending || s.status !== 'live'} aria-describedby={why} onClick={() => setOpen(true)}>See what it would change</button>}
                     {unread && x.line && <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(read)}>Read it again</button>}
                     {!unread && !x.ops.length && x.line && <button type="button" aria-describedby={why} data-thing={x.line} onClick={() => line(x.line!)}>Change the reply’s words</button>}
-                    <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(dismiss)}>{unread ? 'It changed nothing' : 'Dismiss'}</button>
+                    <button type="button" aria-describedby={why} disabled={blocked || pending} onClick={() => void run(dismiss)}>{unread ? 'It changed nothing else' : 'Dismiss'}</button>
                     {x.line && <button type="button" className="quiet" aria-describedby={why} onClick={() => source(x.line!)}>Show it in the story</button>}
                 </div>
                 <p className="muted small">{unread ? 'If it did change something, read it again, or put that right on the page of the thing or person.' : 'Dismissed, it is gone from here and the story stays as it is.'}</p>

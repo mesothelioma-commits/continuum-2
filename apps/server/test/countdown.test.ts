@@ -130,3 +130,25 @@ test('a prior generated insertion does not establish a player language preferenc
         assert.equal(e.reviews().filter(r=>r.finding.why.includes('language switch')).length,2);
     } finally {e.store.close();}
 });
+
+for (const deferred of [false,true]) test('a held display does not freeze a separate elapsed beat'+(deferred?' on retry':''),async()=>{
+    const display='The clock reads 15:02.', jump='Two minutes later, the gate opens.';
+    const good=read(wait(1,display),wait(2,jump));
+    const e=setup({narrate:{text:display+' '+jump},extract:deferred?[{text:'invalid'},good]:good});
+    try {
+        await e.turn('I watch.');
+        if (deferred) await e.work();
+        assert.equal(e.now().slice(11,16),'15:03');
+        const held=e.reviews().flatMap(r=>r.finding.ops.filter(o=>o.kind==='clock.advance'));
+        assert.deepEqual(held.map(o=>o.payload),[{minutes:1}]);
+    } finally {e.store.close();}
+});
+
+test('an uncertain elapsed action still blocks a conflicting sequence',async()=>{
+    const disputed='They waited for five minutes.', jump='Two minutes later, the gate opens.';
+    const e=setup({narrate:{text:disputed+' '+jump},extract:read(wait(1,disputed),wait(2,jump))});
+    try {
+        await e.turn('I watch.');
+        assert.equal(e.now().slice(11,16),'15:01');
+    } finally {e.store.close();}
+});

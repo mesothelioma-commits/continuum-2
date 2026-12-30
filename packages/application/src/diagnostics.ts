@@ -19,7 +19,7 @@ const stamp = (value:string) => new Date(value).toISOString();
 function why(s:string, fallback:Cause): Cause {
     if (/displayed time alone/i.test(s)) return 'clock-reading';
     if (/moves the clock|more than the limit/i.test(s)) return 'clock-limit';
-    if (/story refused this/i.test(s)) return 'validation';
+    if (s === 'unsupported operation' || /story refused this/i.test(s)) return 'validation';
     if (/same change twice|duplicate/i.test(s)) return 'duplicate';
     if (/quote is not|no quote/i.test(s)) return 'missing-quote';
     if (/not done|nothing was paid yet|only planned/i.test(s)) return 'not-completed';

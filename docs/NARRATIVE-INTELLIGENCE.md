@@ -48,8 +48,12 @@ The narrator and extractor receive the scene clock explicitly, including when th
 
 When continuity review and synchronous tracking succeed, the deterministic time check compares supported present-tense device readings against the starting story time plus preceding tracked advances. A mismatch records a reversible edit of the time span citing now/time, and the revised text passes through tracking again. The check skips quoted device claims and recognized memory, schedule and non-current contexts. It is a narrow English-language check. Live drafts may still display uncorrected text until the turn finishes. Existing turns are unchanged.
 
-See [conversation pacing](TURN-CONTRACT.md#conversation-pacing) for the 150-word clock fallback. The engine counts speech after the final wording is settled.
+See [conversation pacing](TURN-CONTRACT.md#conversation-pacing) for the 150-word clock fallback. The engine counts speech after the final wording is settled, even if extraction has to wait. See [tracking interruptions](TURN-CONTRACT.md#tracking-interruptions) for the boundary between engine timing and model proposals.
 
 ### Worn clothing
 
 Present characters' wearing lists show explicitly known open or closed states. An unspecified fastening is unknown. The narrator should keep existing layers and avoid inferring unseen layers. A reviewer cannot introduce unsupported fastening terms from a wearing list. A clothing.wear proposal needs a unique action outside quoted speech supporting each proposed change. Unclear English wording goes to Review. This check does not infer that a garment was removed or that an older outfit has returned.
+
+### Equipment references
+
+Equipment readings describe items already in the inventory. For worn or carried items on a present person, give the quantity and holder. For items in the current location, give quantity and location scope without assuming ownership. A remote equipment reference does not establish local availability. The narrator distinguishes device features, plans and shop listings from possessions. The tracker should only record actual acquisitions.

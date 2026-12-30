@@ -63,6 +63,11 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const obj = readObject(a.text), parsed = obj === null ? null : role.answer.safeParse(obj);
     if (!parsed?.success) return fail('the answer could not be read', receipt, { retry: true });
     const c = role.check(parsed.data, input);
-    if (c.unreadable) return fail('nothing in the answer could be used', receipt, { retry: true });
+    if (c.unreadable) {
+        const failed = fail('nothing in the answer could be used', receipt, { retry: true });
+        // The provider controls operation names. Keep only fixed categories on failure.
+        const dropped = c.dropped.map(reason => reason.endsWith(': its quote is not in the text') ? 'quote is not in the text' : 'unsupported operation');
+        return { ...failed, step: { ...failed.step, dropped } };
+    }
     return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { ...guide, role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
 }

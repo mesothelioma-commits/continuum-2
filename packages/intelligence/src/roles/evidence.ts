@@ -148,7 +148,7 @@ const OTHER = /\b(?:alarm|appointment|meeting|tomorrow|scheduled|timer|countdown
 const device = (phrase: string) => /\b(?:phone|clock|watch|display|screen)\b/i.test(phrase) && !/\b(?:showed|said)\b/i.test(phrase);
 
 /** Correct only a contradicted current reading, using elapsed beats before its exact span. */
-export function timeEdits(reply: string, began: string, candidates: readonly Candidate[], source?: { revision: string; audience: string }): Edit[] {
+export function timeEdits(reply: string, began: string, candidates: readonly Candidate[], source?: { revision: string; audience: string }, speech?:(at:number)=>number): Edit[] {
     const moves = [];
     for (const c of candidates) {
         if (!clock(c.op.kind)) continue;
@@ -164,7 +164,7 @@ export function timeEdits(reply: string, began: string, candidates: readonly Can
         while (parts[index + 1] && parts[index + 1]!.at <= m.index) index++;
         const sentence = plain(parts[index]?.text ?? '');
         if (PAST.test(sentence)) continue;
-        const passed = moves.filter(x => x.at < m.index).reduce((n, x) => n + x.minutes, 0);
+        const passed = (speech?.(m.index) ?? 0) + moves.filter(x => x.at < m.index).reduce((n, x) => n + x.minutes, 0);
         const now = new Date(start + passed * 60000);
         const h = Number(m[2]), minute = Number(m[3]), suffix = m[4] ?? '';
         if (h > 23 || minute > 59 || (suffix && (h < 1 || h > 12)) || !Number.isFinite(now.getTime())) continue;

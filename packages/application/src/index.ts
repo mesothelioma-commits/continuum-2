@@ -496,7 +496,7 @@ export function turnNotes(p: Ports, branchId: string): TurnNote[] {
 export { TRIES, keepDraft, plainWriter, runAttempt, trackJob, turnJobs, workJobs, type TrackPayload, type WorkPayload } from './turns.ts';
 export { askToRead, readTurns, settleUnknown, toRead, trackHandler, type AskResult, type ReadTurn } from './tracking.ts';
 export { MAY, directorHandlers, workHandler } from './work.ts';
-export { afterTurn, stage, type Staged } from './stage.ts';
+export { afterTurn, dialoguePlan, stage, type Staged } from './stage.ts';
 export * from './reviews.ts';
 export * from './ai-view.ts';
 export { AI_KEYS, saveAi, settingsOf, startWithStandard, usePreset, type AiResult, type Settled } from './settings.ts';

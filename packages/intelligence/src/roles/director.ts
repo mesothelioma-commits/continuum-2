@@ -5,16 +5,16 @@
 import type { Catalog, Operation } from '@cn2/core';
 import { modelView, runtime } from '@cn2/core';
 import type { Candidate, Background, Director, Draft, Edit, Finding, Manifest, Proposal, Scene, Step, StopReason, Trace, Tracking } from '@cn2/application';
-import { isComplete, stage } from '@cn2/application';
+import { dialoguePlan, isComplete, stage } from '@cn2/application';
 import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
 import { CHARACTER, EDIT, EXTRACT, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
-import { identity, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
+import { identity, notShown, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
 import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
-import { countdowns, timeClaim } from './timing.ts';
+import { countdowns, elapsedAction, timeClaim } from './timing.ts';
 import { outsideSpeech, placesOf } from './text.ts';
 import { ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
@@ -86,14 +86,54 @@ function clockStep(read:Outcome<Extracted>, beats:readonly Candidate[] | null): 
     }};
 }
 
+// A disputed display cannot set the clock. It also cannot invalidate a later,
+// independently stated duration. Keep the display under review without using
+// its uncertain time to rewrite either the reading or a countdown.
+function independentDuration(reply: string, moves: readonly Candidate[], held: readonly Finding[]): boolean {
+    const move = moves[0];
+    if (moves.length !== 1 || !move || move.op.kind !== 'clock.advance' || !held.length) return false;
+    const explicit = elapsedAction(reply);
+    if (!explicit || (explicit.op.payload as { minutes:number }).minutes !== (move.op.payload as { minutes:number }).minutes) return false;
+    const action = placesOf(reply,explicit.quote), cited = placesOf(reply,move.quote);
+    if (action.length !== 1 || cited.length !== 1 || cited[0]!.start < action[0]!.start || cited[0]!.end > action[0]!.end) return false;
+    return held.every(f => {
+        if (f.kind !== 'held' || f.ops.length !== 1 || f.ops[0]!.kind !== 'clock.advance' ||
+            !/\b\d{1,2}:\d\d\b/.test(f.quote) || /\b(?:later|wait\w*|pass\w*|elaps\w*|spent|took|lasted|after|for)\b/i.test(f.quote)) return false;
+        const spans = placesOf(reply,f.quote);
+        return spans.length === 1 && spans[0]!.end <= action[0]!.start;
+    });
+}
+
 // Preview only clock commands against an immutable world. No scheduling, receipts or allocated IDs.
-function clockRead(scene: Scene, read: Outcome<Extracted>) {
-    const { candidates, findings } = read.value;
+function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
+    const { candidates } = read.value;
+    let { findings } = read.value;
     const moves = candidates.filter(c => c.op.kind.startsWith('clock.'));
+    const pace = dialoguePlan(scene,reply,candidates);
+    // A reading can confirm an independently earned minute, never supply one.
+    const held = findings.filter(f => f.ops.some(op => op.kind.startsWith('clock.')));
+    if (pace?.minutes && held.length === 1 && (!moves.length || independentDuration(reply,moves,held))) {
+        const f = held[0]!, op = f.ops[0], spans = placesOf(reply,f.quote);
+        const display = /\b(\d{1,2}):(\d\d)(?!:|\d)\s*([ap]\.?m\.?)?/i.exec(f.quote);
+        if (f.kind === 'held' && f.ops.length === 1 && op?.kind === 'clock.advance' && display && spans.length === 1 &&
+            /\b(clock|phone|watch|display|screen|time)\b/i.test(f.quote) && !/\b(minutes?|hours?|later|wait\w*|pass\w*|after|before|ago|until)\b/i.test(f.quote) &&
+            f.quote.match(/\d+:\d+/g)?.length === 1) {
+            const elapsed = pace.before(spans[0]!.start);
+            const now = new Date(Date.parse(scene.frame.now.slice(0,16)+'Z') + elapsed*60000);
+            const h = now.getUTCHours();
+            const hour = display[3] ? (h%12 || 12) === Number(display[1]) && /^p/i.test(display[3]) === (h>=12) : h === Number(display[1]);
+            if (elapsed && hour && now.getUTCMinutes() === Number(display[2]) && (op.payload as {minutes?:number} | null)?.minutes === elapsed) {
+                findings = findings.filter(x => x !== f);
+                read = {...read,value:{...read.value,findings}};
+            }
+        }
+    }
     const beats: Candidate[] = [];
     let world = scene.state.world, total = 0;
     const minute = () => (world['clock'] as { minute?: number } | undefined)?.minute;
-    let uncertain = findings.some(f => f.ops.some(op => op.kind.startsWith('clock.')));
+    const heldClock = findings.filter(f => f.ops.some(op => op.kind.startsWith('clock.')));
+    const independent = independentDuration(reply, moves, heldClock);
+    let uncertain = heldClock.length > 0 && !independent;
     for (const c of moves) {
         const before = minute();
         const preview = stage({ bundle: scene.state.bundle, world }, [c], () => 'clock-preview');
@@ -112,7 +152,7 @@ function clockRead(scene: Scene, read: Outcome<Extracted>) {
         const value = { ...read.value, candidates: candidates.filter(c => !held.includes(c)), findings: [...findings, ...held.map(c => heldFinding(c, why))] };
         return { read: { ...read, value }, beats: null };
     }
-    return { read, beats: uncertain ? null : beats };
+    return { read, beats: uncertain ? null : beats, independent, speech:uncertain ? undefined : pace?.before };
 }
 
 export function director(d: DirectorDeps): Director {
@@ -182,9 +222,41 @@ export function director(d: DirectorDeps): Director {
         const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: [...voice?.narration?.avoid ?? [], ...packAvoid], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
         let read: Outcome<Extracted> | null = null, seen: Outcome<Reviewed> | null = null;
         const divergence: Finding[] = [];
+        const wording = (v:Outcome<Reviewed>|null, styleEdits:readonly Edit[], times:Edit[]) => {
+            const facts = [...times, ...(v?.value.edits ?? []).filter(f => !timeClaim(f.before) && !timeClaim(f.after) && !times.some(t => t.start < f.end && f.start < t.end))];
+            const style = styleEdits.filter(s => !facts.some(f => s.start < f.end && f.start < s.end) && !(v?.value.findings ?? []).some(f => s.before.includes(f.quote)));
+            return [...facts,...style].filter(e => e.before !== e.after);
+        };
+        // On the first pass only, the original extraction cannot veto a wording edit.
+        // If no clock or countdown can be repaired, start the required second read
+        // as soon as review and style settle. Consume both reads in draft order.
+        const recheck = (reply:string) => Promise.all([extract(reply),review(reply)]).then(
+            pair => ({pair}), (error:unknown) => ({error}));
+        let pending: ReturnType<typeof recheck> | undefined;
         for (let cycle = 0; ; cycle++) {
-            const [x, v, e] = await Promise.all([extract(text), review(text), cycle === 0 && tics.length && d.models.ready('edit') ? runRole(d.models, EDIT, { reply: text, tics }, meta, signal) : null]);
-            const preview = x?.ok ? clockRead(scene,x) : null;
+            let x: Outcome<Extracted> | null, v: Outcome<Reviewed> | null, styleEdits: readonly Edit[] = [];
+            let editStep: Step | undefined;
+            if (pending) {
+                const checked = await pending;
+                pending = undefined;
+                if ('error' in checked) throw checked.error;
+                [x,v] = checked.pair;
+            } else {
+                const first = extract(text);
+                const checked = Promise.all([review(text), cycle === 0 && tics.length && d.models.ready('edit') ? runRole(d.models, EDIT, { reply: text, tics }, meta, signal) : null]).then(([reviewed,edited]) => {
+                    if (first && cycle === 0 && cycles > 0 && !signal.aborted && !/:\d\d|minutes?\b/i.test(text)) {
+                        const edits = wording(reviewed, edited?.value ?? [], []);
+                        if (edits.length) pending = recheck(applyEdits(text, edits).text);
+                    }
+                    return {reviewed,edited};
+                });
+                const [result,{reviewed,edited}] = await Promise.all([first,checked]);
+                x = result;
+                v = reviewed;
+                styleEdits = edited?.value ?? [];
+                editStep = edited?.step;
+            }
+            const preview = x?.ok ? clockRead(scene,x,text) : null;
             const previous: Outcome<Extracted> | null = read;
             read = preview?.read ?? x; seen = v;
             if (x) {
@@ -192,7 +264,7 @@ export function director(d: DirectorDeps): Director {
                 notes.push('Tracking pass ' + (cycle + 1) + ': ' + x.value.candidates.map(c => c.op.kind + '@' + c.beat).join(', ') + ' (' + x.value.findings.length + ' findings)');
             }
             if (v) steps.push(v.step);
-            if (e) steps.push(e.step);
+            if (editStep) steps.push(editStep);
             if (signal.aborted) return stop('interrupted', 'Stopped before the reply was saved. It is kept as a draft.', text);
             if (previous?.ok && read?.ok) {
                 // A corrected countdown may remove a bad proposal on the next read.
@@ -224,17 +296,15 @@ export function director(d: DirectorDeps): Director {
             const disputedTime = v?.value.findings.some(f => f.kind === 'conflict' && preview?.beats?.some(b => b.quote.includes(f.quote) || f.quote.includes(b.quote)));
             const source = { revision: scene.branchId + '/' + scene.head, audience: scene.frame.player ?? 'story' };
             const times: Edit[] = [];
-            if (scene.settings.review && preview && !disputedTime) {
-                if (preview.beats) times.push(...timeEdits(text,scene.frame.now,preview.beats,source));
+            if (scene.settings.review && preview && !preview.independent && !disputedTime) {
+                if (preview.beats) times.push(...timeEdits(text,scene.frame.now,preview.beats,source,preview.speech));
                 // A refused advance contributes zero. A reschedule cannot use the old deadline.
                 if (!preview.read.value.candidates.some(c=>c.op.kind.startsWith('schedule.')))
-                    times.push(...countdowns(scene,text,preview.beats ?? []));
+                    times.push(...countdowns(scene,text,preview.beats ?? [],preview.speech));
             }
-            const facts = [...times, ...(v?.value.edits ?? []).filter(f => !timeClaim(f.before) && !timeClaim(f.after) && !times.some(t => t.start < f.end && f.start < t.end))];
-            const style = (e?.value ?? []).filter(s => !facts.some(f => s.start < f.end && f.start < s.end) && !(v?.value.findings ?? []).some(f => s.before.includes(f.quote)));
-            const edits = [...facts,...style].filter(e => e.before !== e.after);
+            const edits = wording(v, styleEdits, times);
             if (!edits.length) break;
-            if (cycle >= cycles) { notes.push(`${facts.length} contradiction${facts.length === 1 ? '' : 's'} left after ${cycles} corrections`); break; }
+            if (cycle >= cycles) { notes.push(`${edits.length} contradiction${edits.length === 1 ? '' : 's'} left after ${cycles} corrections`); break; }
             const done = applyEdits(text, edits);
             text = done.text;
             made.push(...done.applied);
@@ -258,19 +328,26 @@ export function director(d: DirectorDeps): Director {
         const tracked = !scene.settings.track || !!read?.ok;
         if (seen && !seen.ok) notes.push(`not checked: ${seen.step.why}`);
         if (!tracked && !scene.deferTracking) findings.push({ kind: 'untracked', why: read ? `The reply was saved, but reading it for changes failed: ${read.step.why}.` : 'No model is set up to read replies for changes.', quote: '', ops: [], cites: [] });
-        return { kind: 'reply', text, draft: written, candidates, tracked, retry: !!read && read.retry && !read.ambiguous, findings, trace: trace() };
+        // The final prose survives a missing extraction. Never reuse a failed model's proposals.
+        const skip = !tracked && scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0') ? elapsedAction(text) : null;
+        const both = scene.player + '\n' + text;
+        const independentTime = skip && (skip.op.payload as {minutes:number}).minutes <= scene.settings.maxAdvanceMinutes &&
+            placesOf(both,skip.quote).length === 1 && !notShown(skip.op,skip.quote,both,things,people,scene.player,null) &&
+            !disputed.some(q => skip.quote.includes(q) || q.includes(skip.quote)) &&
+            !findings.some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ? skip : null;
+        return { kind: 'reply', text, draft: written, candidates, ...(independentTime ? { independentTime } : {}), tracked, retry: !!read && read.retry && !read.ambiguous, findings, trace: trace() };
     }
 
     async function track(scene: Scene, reply: string, signal: AbortSignal): Promise<Tracking> {
         const result = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId }, signal);
-        const {read:o, beats} = clockRead(scene,result);
+        const {read:o, beats, independent, speech} = clockRead(scene,result,reply);
         const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
-        const stale: Finding[] = (beats ? timeEdits(reply,scene.frame.now,beats) : []).map(e => ({
+        const stale: Finding[] = (beats && !independent ? timeEdits(reply,scene.frame.now,beats,undefined,speech) : []).map(e => ({
             kind: 'conflict', quote: e.before, why: 'After delayed tracking, the clock at this point reads ' + e.after + '. Check the original reply.', ops: [], cites: [e.cite],
         }));
-        if (!o.value.candidates.some(c=>c.op.kind.startsWith('schedule.')))
-            for (const e of countdowns(scene,reply,beats ?? [])) stale.push({kind:'conflict',quote:e.before,why:'The schedule now gives ' + e.after + ' at this point. Check the original countdown.',ops:[],cites:[e.cite,'now/time']});
+        if (!independent && !o.value.candidates.some(c=>c.op.kind.startsWith('schedule.')))
+            for (const e of countdowns(scene,reply,beats ?? [],speech)) stale.push({kind:'conflict',quote:e.before,why:'The schedule now gives ' + e.after + ' at this point. Check the original countdown.',ops:[],cites:[e.cite,'now/time']});
         return { kind: 'read', partial: !!o.value.partial, candidates: o.value.candidates, findings: [...o.value.findings,...stale], nothing: o.value.nothing && !stale.length, trace };
     }
 

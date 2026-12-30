@@ -103,19 +103,39 @@ export function priorSpeech(scene: Scene): number {
     return 0;
 }
 
-/** Dialogue is timed at the end of an exchange, after all validated actions and before due work. */
+/** A separate "minutes later" transition starts after the preceding dialogue.
+ * A timed activity may already include the conversation, so never add both there. */
+export function dialoguePlan(scene: Scene, reply: string, candidates: readonly Candidate[]) {
+    const clock = scene.state.world['clock'] as {paused?:boolean} | undefined;
+    if (!scene.settings.track || !clock || clock.paused || !scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0')) return;
+    const moves = candidates.filter(c => c.op.kind.startsWith('clock.'));
+    let end = reply.length, explicit = 0;
+    if (moves.length) {
+        const move = moves[0]!;
+        if (moves.length !== 1 || move.op.kind !== 'clock.advance' ||
+            !/^[*_\s]*(?:\d+|[a-z-]+(?: [a-z]+)?) minutes? later\b/i.test(move.quote)) return;
+        end = reply.indexOf(move.quote);
+        if (end < 0 || reply.lastIndexOf(move.quote) !== end) return;
+        explicit = Number((move.op.payload as {minutes?:number} | null)?.minutes);
+        if (!Number.isSafeInteger(explicit) || explicit < 1) return;
+    }
+    const player = spoken(scene.player), dialogue = spoken(reply.slice(0,end));
+    if (!player && !dialogue) return;
+    const base = priorSpeech(scene) + player, total = base + dialogue, minutes = Math.floor(total / 150);
+    if (minutes + explicit > scene.settings.maxAdvanceMinutes) return;
+    return { minutes, carry:total % 150, before:(at:number) => Math.floor((base + spoken(reply.slice(0,Math.min(at,end)))) / 150) };
+}
+
+/** Apply dialogue once, before due work. */
 export function stageTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
     const staged = stage(scene.state, candidates, newId);
-    const clock = staged.world['clock'] as { paused?: boolean } | undefined;
-    if (!scene.settings.track || !clock || clock.paused || !scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0') ||
-        staged.events.some(e => e.type.startsWith('clock.')) ||
-        [...findings,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.')))) return staged;
-    const words = spoken(scene.player) + spoken(reply);
-    if (!words) return staged;
-    const total = priorSpeech(scene) + words, minutes = Math.floor(total / 150);
-    if (!minutes) return { ...staged, speechCarry:total };
-    if (minutes > scene.settings.maxAdvanceMinutes) return staged;
+    if ([...findings,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ||
+        (staged.events.some(e => e.type.startsWith('clock.')) && !candidates.some(c => c.op.kind === 'clock.advance'))) return staged;
+    const pace = dialoguePlan(scene,reply,candidates);
+    if (!pace) return staged;
+    const {minutes,carry} = pace;
+    if (!minutes) return { ...staged, speechCarry:carry };
     const tick = tryOps(scene.state.bundle, staged.world, [{ kind:'clock.advance', schema:1, payload:{ minutes } }], 'model', newId);
     if ('why' in tick) return staged;
-    return { ops:[...staged.ops,...tick.ops], events:[...staged.events,...tick.events], world:tick.world, refused:staged.refused, speechCarry:total % 150 };
+    return { ops:[...staged.ops,...tick.ops], events:[...staged.events,...tick.events], world:tick.world, refused:staged.refused, speechCarry:carry };
 }

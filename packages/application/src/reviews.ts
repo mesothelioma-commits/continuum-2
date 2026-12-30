@@ -84,7 +84,7 @@ export function dismissReview(ctx: Context, p: Ports, storyId: string, id: strin
     }
     return commitChange(ctx, p, storyId, {
         commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { review: id, apply: false },
-        build: () => ({ body: { type: 'event.corrected', seq: turn.seq, operations: [], events: [], revision: turn.now }, extra: { closeReviews: { ids: [id], status: 'dismissed' } } }),
+        build: () => ({ body: { type: 'event.corrected', seq: turn.seq, operations: turn.body.ops ?? [], events: turn.body.events ?? [], revision: turn.now }, extra: { closeReviews: { ids: [id], status: 'dismissed' } } }),
     }, publish);
 }
 

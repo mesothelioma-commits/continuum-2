@@ -78,7 +78,7 @@ export type GivenLines = Omit<GivenView, 'head' | 'line'>;
 export type StopReason = 'interrupted' | 'failed' | 'incomplete' | 'limit' | 'too-long' | 'clarify' | 'withheld';
 export type Draft =
     /** `tracked` false: it was not read for changes; `retry`: reading it again by itself is safe (nothing was billed for nothing). */
-    | Readonly<{ kind: 'reply'; text: string; /** As the model wrote it, before any correction. */ draft: string; candidates: readonly Candidate[]; tracked: boolean; retry: boolean; findings: readonly Finding[]; trace: Trace }>
+    | Readonly<{ kind: 'reply'; text: string; /** As the model wrote it, before any correction. */ draft: string; candidates: readonly Candidate[]; independentTime?: Candidate; tracked: boolean; retry: boolean; findings: readonly Finding[]; trace: Trace }>
     /** Nothing is committed. `text` is what was written so far; `message` says what to do. */
     | Readonly<{ kind: 'stopped'; reason: StopReason; text: string; message: string; finish: Finish | null; trace: Trace }>;
 

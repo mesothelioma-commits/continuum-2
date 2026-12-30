@@ -89,16 +89,10 @@ type TurnIds = { event: string; player: string; playerRevision: string; reply: s
 function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft, { kind: 'reply' }>, ids: TurnIds, now: string): { jobs: JobSpec[]; extras: TurnExtras } {
     const { storyId, branchId } = scene, revision = readKey(ids.playerRevision, ids.replyRevision);
     const review = (f: readonly Finding[]) => reviewsOf(p, { storyId, branchId, occurrence: ids.reply, revision, source: 'turn', ...(scene.attemptId ? {traceKey:scene.attemptId} : {}) }, f, now);
-    if (scene.deferTracking) {
-        const job = trackJob(branchId,{ occurrence:ids.reply,revision,at:scene.head+1,n:1 });
-        return { jobs:[job],extras:{ text:draft.text,tracked:false,reviews:review(draft.findings) } };
-    }
-    if (!draft.tracked) {
-        // Nothing of an unread reply is guessed: its changes, and all that follows from them, wait for the reading.
-        const jobs = draft.retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: 2 })] : [];
-        return { jobs, extras: { text: draft.text, tracked: false, reviews: review(draft.findings.filter(f => !(draft.retry && f.kind === 'untracked'))) } };
-    }
-    const newId = () => p.ids.next(), staged = stageTurn(scene, draft.text, draft.candidates, draft.findings, newId), after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
+    const pending = scene.deferTracking || !draft.tracked;
+    const candidates = pending ? (draft.independentTime ? [draft.independentTime] : []) : draft.candidates;
+    const newId = () => p.ids.next(), staged = stageTurn(scene, draft.text, candidates, draft.findings, newId);
+    const after = pending ? {ops:[],events:[],world:staged.world} : afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
     let valid = true;
     let ops = [...staged.ops, ...after.ops], events = [...staged.events, ...after.events], world = after.world;
     const held: Finding[] = [...draft.findings, ...staged.refused];
@@ -113,8 +107,15 @@ function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft
     catch (e) {
         // Planned one by one they were fine; together they are not. The text stands, and a person decides the rest.
         if (!(e instanceof InvalidEvent)) throw e;
-        if (staged.ops.length) held.push({ kind: 'held', why: `These changes do not fit together: ${e.message}`, quote: '', ops: draft.candidates.map(c => c.op), cites: [] });
+        if (staged.ops.length) held.push({ kind: 'held', why: `These changes do not fit together: ${e.message}`, quote: '', ops: candidates.map(c => c.op), cites: [] });
         valid = false; ops = []; events = []; world = scene.state.world;
+    }
+    if (pending) {
+        const retry = scene.deferTracking || draft.retry;
+        const jobs = retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: scene.deferTracking ? 1 : 2 })] : [];
+        return { jobs, extras: { text:draft.text, tracked:false, ...(events.length ? { ops, events } : {}),
+            ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}),
+            reviews:review(held.filter(f => !(retry && f.kind === 'untracked'))) } };
     }
     const due = scene.settings.background ? director.due(sceneAfter(scene, world, draft.text, ids, p), draft.text, ops) : [];
     return { jobs: workJobs(due, scene.attemptId!, revision), extras: { text: draft.text, ops, events, ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}), reviews: review(held) } };

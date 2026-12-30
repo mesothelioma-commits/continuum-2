@@ -69,8 +69,22 @@ Narration guidance asks for explicit elapsed transitions and consistent language
 
 ### Conversation pacing
 
-When tracking succeeds and the story uses Clock 2.0.0, each 150 spoken words advances the clock one minute at the end of the exchange, before due work. Count the player's message and final reply once. Count only paired double quotes, including curly quotes and guillemets on one line. A contraction or hyphenated word counts once. Quoted writing can resemble speech. Unquoted dialogue is not counted.
+When tracking is enabled and the story uses Clock 2.0.0, each 150 spoken words advances the clock one minute at the end of the exchange, before due work. Count the player's message and final reply once. Count only paired double quotes, including curly quotes and guillemets on one line. A contraction or hyphenated word counts once. Quoted writing can resemble speech. Unquoted dialogue is not counted.
 
-The optional speechCarry value (0 to 149) on turn.committed and event.corrected holds leftover words for that branch. Old turns need no migration or backfill. An explicit clock set resets the fraction. An exchange with a clock event, held clock change or paused clock earns no extra minutes. The normal model planner and advance limit apply. Undo follows the effective history. A delayed read uses the same staging path. Editing an earlier turn does not reschedule later committed events.
+The optional speechCarry value (0 to 149) on turn.committed and event.corrected holds leftover words for that branch. Old turns need no migration or backfill. An explicit clock set resets the fraction. Pauses and unresolved clock proposals suppress dialogue timing. Timed activities already cover the exchange. For a single, separately cited "N minutes later" transition, count player speech and completed dialogue before the transition only, provided the combined advance fits the limit. The normal model planner and advance limit apply. Undo follows the effective history. A delayed read uses the same staging path. Editing an earlier turn does not reschedule later committed events.
 
 Tracking sends large item lists grouped by holder when that reduces size. Each row retains the item ID, name, quantity and remaining attributes. The current clock follows the state instead of changing the prompt prefix. Identical replacement text does not require another pass. A changed reply still goes through extraction and review again.
+
+### Overlapping checks on a corrected draft
+
+When the first review or style edit changes wording and the draft contains no clock reading or minute reference, the first extraction cannot affect that edit. Start the required checks on the revised text as soon as review and style finish. Consume both passes in draft order and compare their evidence before committing. Time-sensitive corrections and later passes still wait for their preceding extraction. The same review, retry, cancellation and spending controls apply. Calls may overlap, so summing their durations overstates elapsed time.
+
+When all proposed operations are unusable, retain only fixed diagnostic categories for unsupported operations and missing source quotes. The failed read remains eligible for normal tracking recovery. No raw proposal or unmatched quote is needed in the failure trace.
+
+### Independent elapsed time
+
+A held advance citing an earlier display does not block a separate, uniquely cited completed duration later in the reply. Only one validated clock advance can qualify, and its minutes must match the explicit duration. Competing durations, ambiguous citations, rejected operations, pauses and limits retain their safeguards. The display stays in Review unless a single held advance matches both the minute earned through completed dialogue before that display and the displayed time. A display cannot supply elapsed time. Automatic display and countdown edits wait when the baseline is disputed. The same checks apply during delayed tracking. Display checks and countdowns include only completed quotations before the check.
+
+### Tracking interruptions
+
+On a failed or deferred extraction, the saved turn may contain engine timing and a fractional word count even with tracked set to false. Use only final text, never failed model proposals. One unambiguous completed duration can pass the normal evidence, planning and limit checks. Other changes and due work wait for successful tracking. Timing alone does not mark the turn read. A retry stages from before the exchange and replaces its effects in place. If a retry disputes the provisional clock, preserve it and ask for review. Dismissing the unread review keeps recorded time. No background job retimes old saves.

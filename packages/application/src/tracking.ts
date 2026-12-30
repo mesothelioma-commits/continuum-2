@@ -126,6 +126,14 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 return false;
             });
             const newId = () => p.ids.next(), staged = stageTurn(scene, reply, candidates, [...got.findings,...disputed], newId);
+            const clockEffects = (events: readonly ModuleEvent[]) => canonical(events.filter(e => e.type.startsWith('clock.')).map(({type,data}) => ({type,data})));
+            // A disputed retry must not erase the engine's timing or offer it again as an extra advance.
+            if (!had && (turn.body.events || turn.body.speechCarry !== undefined) &&
+                (turn.body.speechCarry !== staged.speechCarry ||
+                    clockEffects(turn.body.events ?? []) !== clockEffects(staged.events)) &&
+                [...got.findings,...disputed,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.')))) {
+                return giveUp('The new reading disputed the clock. The previous timing stays in place. Check the reply before reading it again.');
+            }
             // Changes read before are replaced whole or not at all; "nothing changed" counts only when said outright.
             if (had && (got.partial || staged.refused.length || got.findings.length || disputed.length)) {
                 const previous = effective(at.events).corrected.get(turn.seq)?.operations ?? turn.body.ops ?? [];
@@ -136,7 +144,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 return giveUp(`The reply was read again, but the story refused part of what it changed (${why}).`,held);
             }
             if (had && !got.candidates.length && !got.nothing) return giveUp('The reply was read again, but no changes could be read from it.');
-            speechCarry = staged.speechCarry ?? (had ? priorSpeech(scene) : undefined);
+            speechCarry = staged.speechCarry ?? (had || turn.body.speechCarry !== undefined ? priorSpeech(scene) : undefined);
             const after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
             ops = [...staged.ops, ...after.ops]; events = [...staged.events, ...after.events]; world = after.world;
             findings = [...got.findings, ...disputed, ...staged.refused];
@@ -149,7 +157,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         try { validate(CATALOG, then.events, body); }
         catch (e) {
             if (!(e instanceof InvalidEvent)) throw e;
-            if (had) return giveUp(`The reply as it is now no longer fits what came after it (${e.message}).`);
+            if (had || turn.body.events || turn.body.speechCarry !== undefined) return giveUp(`The reply as it is now no longer fits what came after it (${e.message}).`);
             findings.push({ kind: 'held', why: `These changes do not fit what came after this reply: ${e.message}`, quote: '', ops, cites: [] });
             body = { type:'event.corrected', seq:turn.seq, revision:turn.now, operations: [], events: [] };
             world = scene.state.world;
@@ -166,7 +174,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
 /** What the same words changed when they were read before: an edit undone or restored brings its own changes back, without a model. */
 function sameWords(p: Ports, events: readonly HistoryEvent[], turn: ReadTurn, player: string, reply: string): { speechCarry: number | undefined; ops: Operation[]; events: ModuleEvent[] } | null {
     const read: Array<{ speechCarry: number | undefined; key: string; ops: Operation[]; events: ModuleEvent[] }> = [];
-    if (turn.body.events) read.push({ speechCarry:turn.body.speechCarry, key: readKey(turn.body.player.revision, turn.body.reply.revision), ops: turn.body.ops ?? [], events: turn.body.events });
+    if (turn.body.events && turn.body.tracked !== false) read.push({ speechCarry:turn.body.speechCarry, key: readKey(turn.body.player.revision, turn.body.reply.revision), ops: turn.body.ops ?? [], events: turn.body.events });
     for (const e of events) if (e.body.type === 'event.corrected' && e.body.seq === turn.seq && e.body.revision && e.body.events) read.push({ speechCarry:e.body.speechCarry, key: e.body.revision, ops: e.body.operations ?? [], events: e.body.events });
     // An earlier turn read again since would have changed what these were planned on; validate() decides whether they still fit.
     const k = read.reverse().find(r => { const [a, b] = r.key.split('|') as [string, string]; return p.history.revision(a)?.text === player && p.history.revision(b)?.text === reply; });

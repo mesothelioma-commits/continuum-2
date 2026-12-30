@@ -45,7 +45,7 @@ function forms(word:string): string[] {
 }
 const tokens = (s:string) => plain(s).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['the','and','for','with','from','her','his','our','their','this','that','your','into','have','time','today','tomorrow'].includes(w)).flatMap(forms) ?? [];
 type Plan = {id:string;name:string;status:string;at:string};
-export function countdowns(scene:Scene, reply:string, beats:readonly Candidate[]):Edit[] {
+export function countdowns(scene:Scene, reply:string, beats:readonly Candidate[], speech?:(at:number)=>number):Edit[] {
     const schedule = scene.state.world['schedule'] as {plans:Record<string,Plan>} | undefined;
     if (!schedule || !/minutes?\b/i.test(reply)) return [];
     const visible = scene.sections.find(s=>s.id==='schedule')?.lines ?? [];
@@ -75,7 +75,7 @@ export function countdowns(scene:Scene, reply:string, beats:readonly Candidate[]
         const matches = plans.filter(p=>tokens(p.name).some(w=>context.has(w)));
         if (matches.length!==1) continue;
         const plan=matches[0]!, prior=moves.filter(m=>m.end<=at);
-        const now=stamp(scene.frame.now)+prior.reduce((n,m)=>n+m.minutes,0)*60000;
+        const now=stamp(scene.frame.now)+(speech?.(at) ?? 0)*60000+prior.reduce((n,m)=>n+m.minutes,0)*60000;
         const minutes=(stamp(plan.at)-now)/60000;
         if (!Number.isInteger(minutes) || minutes<1 || minutes>999 || minutes===value(hit[1]!)) continue;
         const raw=hit[1]!;
