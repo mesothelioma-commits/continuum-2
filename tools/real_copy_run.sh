@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Run a test script against a COPY of the owner's real database on the server (owner approval, 27 December 2026).
 #
-#   CN_HOST=... bash tools/real_copy_run.sh <label> <local test script> [args for the script...]
+#   2.0: CN_HOST=alias bash tools/real_copy_run.sh --v2 CONTAINER LABEL SCRIPT [args...]
+#   Legacy: CN_HOST=alias bash tools/real_copy_run.sh LABEL SCRIPT [args...]
+# See docs/RECOVERY.md for the 2.0 volume backup and isolated diagnostic.
 #
-# The order is fixed, and each step stops the run if it fails:
+# Legacy workflow:
 #  1. A fresh backup of the live database (VACUUM INTO) beside it, named continuum.before-<label>.sqlite; its integrity
 #     is checked and its chat and message counts must equal the live ones.
 #  2. A copy of that backup in its own folder (appdata/continuum-2-<label>), owned like the live file; the copy must
@@ -14,6 +16,13 @@
 #  5. The test's output is fetched to scratch/real-copy-<label>.out, and the copy's folder is removed. The backup stays.
 # Nothing here writes to the live database or its folder except the backup file in step 1.
 set -euo pipefail
+# Explicit 2.0 mode runs the Docker client over SSH. No remote shell interpolation or live path guesses.
+if [[ "${1:-}" == --v2 ]]; then
+  shift
+  : "${CN_HOST:?set CN_HOST to a server SSH alias}"
+  exec node "$(dirname "$0")/copy-v2.mjs" "$@"
+fi
+[[ "${1:-}" != --* ]] || { echo "unknown copy mode" >&2; exit 1; }
 LABEL="$1"; SCRIPT="$2"; shift 2
 [[ "$LABEL" =~ ^[a-z0-9-]+$ ]] || { echo "label: lowercase letters, digits and dashes"; exit 1; }
 : "${CN_HOST:?set CN_HOST}"

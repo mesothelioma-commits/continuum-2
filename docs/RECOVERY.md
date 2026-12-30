@@ -8,6 +8,18 @@ An administrator can use **Back up now** on Home. The server checks at startup a
 
 Snapshots contain private accounts, password hashes and story data. Keep the matching executable, module bundle and protected configuration separately. Database copies exclude model-keys.json. Protect a second copy on separate storage within the approved environment. Check its digest independently. A digest alone cannot authenticate a file.
 
+## Isolated 2.0 diagnostics
+
+For synthetic verification, run `bash tools/p03/compose_check.sh 15280` from the repository with Node 24, Docker and Compose v2. The checker uses a new project, image, loopback port, network, synthetic account and data volume. It refuses port 5280. It exercises a mock turn, copies the new database, changes a title in the copy and checks the original after restarting its own server. It removes its test resources, including synthetic backups.
+
+For an authorized server diagnostic, identify the SSH alias and the running **2.0** container first. The Docker CLI must be able to use Docker over SSH on that server. Use a fresh label and a reviewed script that outputs only approved aggregates. Example with placeholders from the repository root
+
+    CN_HOST=server-alias bash tools/real_copy_run.sh --v2 container-name audit-001 tools/copy-summary.mjs
+
+The legacy invocation without a mode still targets the original installation. Never use it for 2.0. The 2.0 mode expects the official image layout with /app, CN2_DATA_DIR=/data and a mounted /data directory. It uses the running image ID. A helper opens the mounted source read-only, takes an online SQLite backup and checks integrity, foreign keys, migration version and row counts for stories, branches, events, occurrences and revisions. The current schema has no messages table. If counts diverge, investigate concurrent activity and repeat with a fresh label.
+
+The checked backup remains in the named server volume printed by the runner. Protect that volume as private data. A separate work volume gets a byte-checked copy. The diagnostic runs without networking or source mounts, with the copy at `/r/work/continuum.sqlite`, the app path at `process.argv[2]` and additional arguments starting at index 3. The runner rechecks the original container and counts after the test and removes the work volume even on diagnostic failure. Only diagnostic output is saved locally in the ignored `scratch/real-copy-LABEL.out`. Both stdout and stderr are captured. Review scripts for sensitive output before use. A forced interruption can leave volumes behind. Inspect exact names and ownership before any cleanup.
+
 ## Restoring into a separate directory
 
 Use Node 24 and trusted standalone snapshots. Work only on authorized copies. For production, require a fresh checked server-side backup, stop writes and keep all original files together on that server. Never transport real data to a workstation. Leave existing installations intact. The commands below use example paths.
