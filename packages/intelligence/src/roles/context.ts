@@ -61,6 +61,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         add(g, priv ? onlyTitle(g) : s.title, id, l.text, s.tier + i / 1000, i < s.keep);
     }
     // 2. What the message is read as, and what the people here might do.
+    if (scene.deferTracking) add('pending','Earlier state changes are pending','pending/tracking','Do not assert current clock readings or rely on unconfirmed state changes.',0,true);
     if(scene.campaignGuidance) add('campaign','Narrator guidance. Keep private.','campaign/guidance',scene.campaignGuidance,0.1,true);
     if (guidance.text) add('packs', 'Story pack guidance', 'packs/guidance', guidance.text, 0.1, true);
     readingLines(reading).forEach((t, i) => add('intent', 'The newest message, read closely', `intent/${i}`, t, 0.1, true));
@@ -106,7 +107,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     };
     for (const it of items) if (it.must) take(it, true);
     const manifest = (): Manifest => ({
-        contextTokens: room.contextTokens, reply, used,
+        contextTokens: room.contextTokens, reply, used, fits: used <= prompt,
         entries: [...items.map((it): ContextEntry => ({ id: it.id, section: it.group, tokens: it.tokens, status: taken.has(it) ? 'included' : 'omitted', why: taken.has(it) ? (it.must ? 'always given' : why.get(it.id) ?? 'it fits') : 'no room left' })), ...entries],
     });
     if (used > prompt) return { ok: false, need: Math.ceil((used + 1) / MARGIN) + reply, have: room.contextTokens, manifest: manifest() };

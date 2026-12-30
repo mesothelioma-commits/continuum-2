@@ -34,6 +34,7 @@ try {
         console.error(`backed up schema ${have} to ${copy}`);
     }
     store.migrate(new Date());
+    store.expireDrafts(new Date());
 } catch (e) {
     console.error(e instanceof Error ? e.message : String(e));
     store.close();
@@ -84,8 +85,12 @@ function wake() {
 }
 const tick = setInterval(wake, 5_000);
 // What has been in the trash for as long as its owner chose (nobody has to choose; then nothing goes by itself).
-const sweep = () => { if (!workerStop.signal.aborted) try { emptyTrash(ports); } catch (e) { console.error('trash:', e instanceof Error ? e.message : e); } };
-sweep();
+const sweep = (expire = true) => {
+    if (workerStop.signal.aborted) return;
+    if (expire) try { store.expireDrafts(new Date()); } catch { console.error('Draft expiration failed. Retrying next hour.'); }
+    try { emptyTrash(ports); } catch (e) { console.error('trash:', e instanceof Error ? e.message : e); }
+};
+sweep(false);
 const sweeps = setInterval(sweep, 3_600_000);
 
 let integrations: Integrations = {};

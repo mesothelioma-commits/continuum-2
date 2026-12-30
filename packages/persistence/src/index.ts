@@ -55,6 +55,7 @@ export type Store = StorageProbe & Readonly<{
     version(): number;
     /** A consistent copy of the whole database (VACUUM INTO), checked before it is reported done. */
     backup(file: string): void;
+    expireDrafts(now: Date): void;
     close(): void;
 }>;
 
@@ -272,6 +273,13 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     const reviewOf = (r: Row): ReviewRecord => ({ ...(JSON.parse(String(r['body'])) as ReviewRecord), status: r['status'] as ReviewRecord['status'], closedAt: r['closed_at'] === null ? null : String(r['closed_at']) });
     const addReview = (x: ReviewRecord) => { run('INSERT INTO reviews (id, story_id, branch_id, occurrence, revision, kind, status, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', x.id, x.storyId, x.branchId, x.occurrence, x.revision, x.finding.kind, x.status, JSON.stringify(x), x.createdAt); };
     const closeReview = (id: string, status: string, now: string) => run("UPDATE reviews SET status = ?, closed_at = ? WHERE id = ? AND status = 'open'", status, now, id).changes === 1;
+    const expire = (now: Date) => {
+        const cutoff = new Date(now.getTime() - TRACE_DAYS * 86_400_000).toISOString();
+        run('DELETE FROM traces WHERE created_at < ?', cutoff);
+        // Preserve stream cursors and command receipts, never touch live or committed turns.
+        run("UPDATE story_events SET data=json_remove(json_set(data,'$.playerText',''),'$.message') WHERE type IN ('started','discarded') AND attempt_id IN (SELECT id FROM attempts WHERE status='discarded' AND created_at < ? AND (player_text<>'' OR text<>'' OR message IS NOT NULL))", cutoff);
+        run("UPDATE attempts SET text='', player_text='', message=NULL WHERE status='discarded' AND created_at < ? AND (player_text<>'' OR text<>'' OR message IS NOT NULL)", cutoff);
+    };
     const addTrace = (t: TraceRecord) => {
         const { body, runs } = encodeTrace(t.trace);
         run('INSERT INTO traces (key, story_id, body, created_at, entry_runs) VALUES (?, ?, ?, ?, ?) ON CONFLICT(story_id, key) DO UPDATE SET body = excluded.body, created_at = excluded.created_at, entry_runs = excluded.entry_runs', t.key, t.storyId, body, t.createdAt, runs);
@@ -912,6 +920,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
                 return { ok: false, detail: 'storage unavailable' };
             }
         },
+        expireDrafts: now => tx(() => expire(now)),
         close() { db.close(); },
     };
 }

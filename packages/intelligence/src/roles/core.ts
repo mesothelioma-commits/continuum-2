@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { AiSettings, Candidate, Edit, Finding, SceneFrame } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
 import type { GuideEntry } from './guide.ts';
-import { displayOnly, heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
+import { heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
 import { MODES, type IntentPart, type Known, type Reading, type Unclear } from './intent.ts';
 import type { Tic } from './prose.ts';
 import type { Role } from './run.ts';
@@ -82,6 +82,8 @@ export const CHARACTER: Role<CharacterInput, z.infer<typeof CharacterAnswer>, Ch
 
 // ---- State Extractor ----
 export type ExtractInput = Readonly<{
+    accountOwner?: (account: unknown) => string | null;
+    output?: number;
     now?: string;
     expandAct?: (payload:Record<string,unknown>) => Record<string,unknown>;
     reply: string; player: string; state: string; guide: readonly GuideEntry[]; names: string; things: readonly Known[]; people: readonly Known[];
@@ -97,7 +99,8 @@ export const EXTRACT_CAP = 200;
 /** The operations a prompt offers, cut to fit: first those whose words are in the text, then the everyday ones. */
 export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: number): GuideEntry[] {
     const t = plain(text).toLowerCase(), EVERY = /^(clock|item|place|person|posture|clothing|scene|knowledge|memory|relation|schedule|consent|environment|touch|money|text)\./;
-    const rank = (g: GuideEntry) => (EVERY.test(g.kind) ? 0 : 1) - (t.includes(g.module) ? 2 : 0);
+    const handoff = /\b(?:hand(?:s|ed)?|giv(?:e|es|ing)|gave|pass(?:es|ed)?)\b/.test(t);
+    const rank = (g: GuideEntry) => handoff && g.kind === 'item.give' ? -4 : (EVERY.test(g.kind) ? 0 : 1) - (t.includes(g.module) ? 2 : 0);
     let left = tokens;
     const taken = new Set<string>();
     for (const g of [...guide].sort((a, b) => rank(a) - rank(b))) { const n = estimateTokens(g.text) + 1; if (n <= left) { left -= n; taken.add(g.kind); } }
@@ -105,12 +108,14 @@ export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: num
 }
 export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracted> = {
     id: 'extract', title: 'State Extractor', lane: 'core', view: 'story', timeoutMs: 120_000, maxOutput: 6000,
-    prompt: i => {
-        const fixed = 700 + estimateTokens(i.names), room = Math.max(1500, i.room - 6000 - fixed);
+    prompt: (i, report) => {
+        const fixed = 450 + estimateTokens(i.names) + estimateTokens(i.playerName ?? '');
+        const room = Math.max(0, i.room - Math.min(6000, i.output ?? 6000) - fixed);
         const guide = fitGuide(i.guide, `${i.player}\n${i.reply}`, Math.floor(room * 0.4)), used = guide.reduce((n, g) => n + estimateTokens(g.text) + 1, 0);
+        report?.(i.guide.length-guide.length);
         // What happened last is what stands: a text too long for the room keeps its end.
         const reply = tail(i.reply, Math.floor((room - used) * 0.6)), player = tail(i.player, Math.floor((room - used) * 0.2));
-        const state = tail(i.state, Math.max(200, room - used - estimateTokens(reply) - estimateTokens(player)));
+        const state = tail(i.state, Math.max(0, room - used - estimateTokens(reply) - estimateTokens(player)));
         return [{
             role: 'system', content: `Record what changed in a story, from the player's message and the reply to it. ${RULE}\n${JSON_ONLY}\n`
                 + '{"ops":[{"kind":"operation","payload":{...},"quote":"exact words that show it","status":"done"}],"nothing":false}\n'
@@ -119,7 +124,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
                 + (i.now ? `Story clock before this turn: ${i.now}. A clock display alone does not advance time. Cite the action or duration that makes time pass.\n` : '')
-                + 'If time passes, give one clock operation, at the point where it passes. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
+                + 'Give one clock operation per distinct elapsed action, in order. Never count one action twice. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
         }, { role: 'user', content: `Names: ${i.names}\n${material('state', state)}\n${material('message', player)}\n${material('reply', reply)}` }];
     },
@@ -133,22 +138,20 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             if (!g) { dropped.push(`${o.kind}: not an operation the story takes from a reply`); continue; }
             if (!quotes(both, o.quote)) { dropped.push(`${o.kind}: its quote is not in the text`); continue; }
             read++;
-            const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload: o.kind === "touch.act" && i.expandAct ? i.expandAct(o.payload) : o.payload }, quote: o.quote, beat };
+            const parsed = o.kind === 'money.pay' || o.kind.startsWith('clock.') ? g.payload?.safeParse(o.payload) : undefined;
+            const payload = o.kind === 'touch.act' && i.expandAct ? i.expandAct(o.payload) : parsed?.success ? parsed.data : o.payload;
+            const c: Candidate = { op: { kind: o.kind, schema: g.schema, payload }, quote: o.quote, beat };
             if (o.status !== 'done') { dropped.push(`${o.kind}: ${o.status}, not done`); continue; }
+            if (parsed && !parsed.success) { findings.push(heldFinding(c,'The proposal does not match the installed command schema.')); continue; }
             // An answer for the player's character counts only in the player's own words; anyone else's is named (goal.answer who).
             const spoken = (o.payload['who'] ?? i.playerName) as unknown, own = i.playerName && typeof spoken === 'string' && [i.playerName, i.playerName.split(' ')[0]!, i.people.find(p => p.name === i.playerName)?.id].some(x => x?.toLowerCase() === spoken.trim().toLowerCase());
             if (o.kind === 'goal.answer' && (own || !o.payload['who']) && !quotes(i.player, o.quote)) { findings.push(heldFinding(c, 'Only you answer for your character: the message did not say this.')); continue; }
-            const why = notShown(c.op, o.quote, both, i.things, i.people);
+            const why = notShown(c.op, o.quote, both, i.things, i.people, i.player, i.playerName, o.kind === 'money.pay' ? i.accountOwner?.(o.payload['account']) : null);
             if (why) { findings.push(heldFinding(c, why)); continue; }
-            const minutes = o.kind === 'clock.advance' ? Number(o.payload['minutes']) : 0;
-            if (minutes > 0 && displayOnly(o.quote) && !quotes(i.player, o.quote)) {
-                findings.push(heldFinding(c, 'A displayed time alone does not establish elapsed time. Check the clock change.'));
-                continue;
-            }
-            if (minutes > i.settings.maxAdvanceMinutes) { findings.push(heldFinding(c, `This moves the clock ${minutes} minutes, more than the ${i.settings.maxAdvanceMinutes} a reply may.`)); continue; }
             list.push(c);
         }
-        const once = onceOnly(list);
+        const once = onceOnly(list,both);
+        findings.push(...once.held);
         dropped.push(...once.dropped);
         // Past the cap nothing is quietly lost: the rest goes to Review.
         for (const c of once.keep.slice(EXTRACT_CAP)) findings.push(heldFinding(c, `More than ${EXTRACT_CAP} changes in one reply: this one waits for you.`));

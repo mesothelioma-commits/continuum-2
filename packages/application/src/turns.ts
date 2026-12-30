@@ -64,8 +64,8 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
             (body.type === 'turn.committed' && body.tracked === false)) && firstUnread(p,storyId,a.branchId,readTurns(base.events,base.state),base.head);
         const scene = pending ? { ...base,deferTracking:true } : base;
         // A draft is shown as it is written only where nobody else reads along: what it holds is not checked yet.
-        const shown = director.open || p.stories.members(storyId) === 1;
-        const draft = await director.turn(scene, signal, piece => { if (shown) deliver(p.turns.token(storyId, attemptId, piece)); });
+        const shown = () => director.open || p.stories.members(storyId) === 1;
+        const draft = await director.turn(scene, signal, piece => { if (shown()) deliver(p.turns.token(storyId, attemptId, piece)); });
         const trace = director.open ? undefined : { key: attemptId, storyId, createdAt: now(), trace: draft.trace };
         if (draft.kind === 'stopped') {
             deliver(p.turns.discard(storyId, attemptId, draft.reason, { message: draft.message, text: draft.reason === 'withheld' ? '' : draft.text, ...(trace ? { trace } : {}) }));

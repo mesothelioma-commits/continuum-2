@@ -4,16 +4,17 @@
 // person. A reply that broke off, was cut or was withheld is never read for changes. Nothing here writes to the story.
 import type { Catalog, Operation } from '@cn2/core';
 import { modelView, runtime } from '@cn2/core';
-import type { Background, Director, Draft, Edit, Finding, Manifest, Proposal, Scene, Step, StopReason, Trace, Tracking } from '@cn2/application';
-import { isComplete } from '@cn2/application';
+import type { Candidate, Background, Director, Draft, Edit, Finding, Manifest, Proposal, Scene, Step, StopReason, Trace, Tracking } from '@cn2/application';
+import { isComplete, stage } from '@cn2/application';
 import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
 import { CHARACTER, EDIT, EXTRACT, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
-import { evidenceOf, secretsTold, timeEdits } from './evidence.ts';
+import { identity, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
 import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
+import { placesOf } from './text.ts';
 import { ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
 
@@ -33,8 +34,9 @@ const peopleOf = (scene: Scene): Known[] => Object.entries(scene.frame.names).ma
 
 /** What an extractor is given: the state's lines, then each module's own model view. */
 export function stateText(cat: Catalog, scene: Scene): string {
-    const lines = scene.sections.flatMap(s => s.lines.map(l => l.text));
-    const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).map(([m, v]) => [m, JSON.stringify(v)] as const).filter(([, v]) => v !== '{}' && v !== 'null');
+    const here = new Set([...scene.frame.present, scene.frame.player]);
+    const lines = scene.sections.flatMap(s => s.lines.filter(l => l.for === 'all' || (Array.isArray(l.for) && l.for.some(id => here.has(id)))).map(l => l.text));
+    const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).filter(([m]) => !['knowledge', 'memory'].includes(m)).map(([m, v]) => [m, JSON.stringify(v)] as const).filter(([, v]) => v !== '{}' && v !== 'null');
     const sub = scene.state.world['substance'] as { config?: { supply?: boolean }; defs?: Record<string, { stashes?: Record<string, { id: string; name: string }> }> } | undefined;
     const stashes = sub?.config?.supply ? Object.values(sub.defs ?? {}).flatMap(d => Object.values(d.stashes ?? {}).map(x => `${x.id} (${x.name})`)) : [];
     if (stashes.length) views.push(['kinds of stash', stashes.join('; ')]);
@@ -42,9 +44,42 @@ export function stateText(cat: Catalog, scene: Scene): string {
     return `${views.map(([m, v]) => `${m}: ${v}`).join('\n')}\n${lines.map(l => `- ${l}`).join('\n')}`;
 }
 const extractInput = (d: DirectorDeps, scene: Scene, reply: string) => ({
+    accountOwner: (account: unknown) => {
+        const money = scene.state.world['money'] as {accounts?: Record<string,{id:string;name:string;owner:string|null}>} | undefined;
+        return Object.values(money?.accounts ?? {}).find(a => [a.id,a.name].some(k => k.toLowerCase() === String(account).trim().toLowerCase()))?.owner ?? null;
+    },
     reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene) + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
-    things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens,
+    things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens, output: (d.models.room('extract') ?? SMALL).maxOutput,
 });
+
+// Preview only clock commands against an immutable world. No scheduling, receipts or allocated IDs.
+function clockRead(scene: Scene, read: Outcome<Extracted>) {
+    const { candidates, findings } = read.value;
+    const moves = candidates.filter(c => c.op.kind.startsWith('clock.'));
+    const beats: Candidate[] = [];
+    let world = scene.state.world, total = 0;
+    const minute = () => (world['clock'] as { minute?: number } | undefined)?.minute;
+    let uncertain = findings.some(f => f.ops.some(op => op.kind.startsWith('clock.')));
+    for (const c of moves) {
+        const before = minute();
+        const preview = stage({ bundle: scene.state.bundle, world }, [c], () => 'clock-preview');
+        if (preview.refused.length) { uncertain = true; continue; }
+        world = preview.world;
+        const after = minute();
+        if (before === undefined || after === undefined) { uncertain = true; continue; }
+        const minutes = after - before;
+        total += minutes;
+        beats.push({ ...c, op: { kind: 'clock.advance', schema: 1, payload: { minutes } } });
+    }
+    const limit = scene.settings.maxAdvanceMinutes;
+    if (total > limit || (uncertain && moves.length)) {
+        const why = total > limit ? 'This reply advances ' + total + ' minutes, more than the limit of ' + limit + '.' : 'The clock changes could not be confirmed together. Check their order and duration.';
+        const held = total > limit ? candidates : moves;
+        const value = { ...read.value, candidates: candidates.filter(c => !held.includes(c)), findings: [...findings, ...held.map(c => heldFinding(c, why))] };
+        return { read: { ...read, value }, beats: null };
+    }
+    return { read, beats: uncertain ? null : beats };
+}
 
 export function director(d: DirectorDeps): Director {
     const cycles = d.correctionCycles ?? 2;
@@ -83,11 +118,13 @@ export function director(d: DirectorDeps): Director {
             manifest = c.manifest;
             if (!c.ok) return stop('too-long', `This scene needs about ${c.need} tokens and the model holds ${c.have}. Nothing was left out and nothing was sent: use a model that holds more, or shorten the message or the story's standing rules.`);
             packAvoid = c.avoid;
-            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, storyId: scene.storyId, attemptId: scene.attemptId }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass ? undefined : onText);
+            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, storyId: scene.storyId, attemptId: scene.attemptId }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass || c.secrets.length || characters.length || scene.campaignGuidance ? undefined : onText);
             const r = a.receipt;
             steps.push({ role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
             attempts: r.attempts, firstTextMs: r.firstTextMs,
             ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), usage: r.usage, costMicros: r.costMicros } });
+            if ((signal.aborted || !isComplete(a)) && (pass || secretsTold(a.text,c.secrets,scene.frame).length))
+                return stop('withheld', 'The interrupted draft contained private information. Send the message again.', '', r.finish);
             if (signal.aborted) return stop('interrupted', 'Stopped. What was written so far is kept as a draft.', a.text, r.finish);
             if (r.error?.kind === 'limit' || r.error?.kind === 'paused') return stop('limit', r.error.message, a.text, r.finish);
             if (!isComplete(a)) return stop(a.text.trim() ? 'incomplete' : 'failed', a.text.trim() ? 'The reply broke off. It is kept as a draft: keep it as it is, or send the message again.' : r.error?.message ?? 'The model gave no reply.', a.text, r.finish);
@@ -110,14 +147,42 @@ export function director(d: DirectorDeps): Director {
         const voice = (scene.state.world['voice'] as { narration?: { avoid?: string[] } | null; voices?: Record<string, { bits?: string[]; phrases?: string[]; ticsOk?: string[] }> } | undefined);
         const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: [...voice?.narration?.avoid ?? [], ...packAvoid], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
         let read: Outcome<Extracted> | null = null, seen: Outcome<Reviewed> | null = null;
+        const divergence: Finding[] = [];
         for (let cycle = 0; ; cycle++) {
             const [x, v, e] = await Promise.all([extract(text), review(text), cycle === 0 && tics.length && d.models.ready('edit') ? runRole(d.models, EDIT, { reply: text, tics }, meta, signal) : null]);
-            read = x; seen = v;
-            if (x) steps.push(x.step);
+            const preview = x?.ok ? clockRead(scene,x) : null;
+            const previous: Outcome<Extracted> | null = read;
+            read = preview?.read ?? x; seen = v;
+            if (x) {
+                steps.push(x.step);
+                notes.push('Tracking pass ' + (cycle + 1) + ': ' + x.value.candidates.map(c => c.op.kind + '@' + c.beat).join(', ') + ' (' + x.value.findings.length + ' findings)');
+            }
             if (v) steps.push(v.step);
             if (e) steps.push(e.step);
             if (signal.aborted) return stop('interrupted', 'Stopped before the reply was saved. It is kept as a draft.', text);
-            const times = scene.settings.review && x?.ok ? timeEdits(text, scene.frame.now, x.value.candidates) : [];
+            if (previous?.ok && read?.ok) {
+                const after = new Set(read.value.candidates.map(identity));
+                const missing = previous.value.candidates.filter(c => !after.has(identity(c)) && (placesOf(text,c.quote).length || placesOf(scene.player,c.quote).length));
+                if (missing.length) {
+                    const why = 'Tracking changed after a wording correction despite unchanged evidence. Check the original proposal.';
+                    notes.push(why);
+                    // A display-only repair cannot erase an untouched, validated wait. Never append
+                    // the old action to a competing extraction or offer an already applied op again.
+                    if (read.value.nothing && previous.value.candidates.length === missing.length &&
+                        made.every(edit => edit.clock) && missing.every(c => c.op.kind === 'clock.advance')) {
+                        divergence.push({kind:'suggestion',why,quote:missing[0]!.quote,ops:[],cites:['now/time']});
+                        read = previous;
+                    } else {
+                        divergence.push(...missing.map(c => heldFinding(c,why)));
+                        const changed = new Set(missing.map(c => c.op.kind.split('.')[0]));
+                        read = { ...read, value: { ...read.value, candidates: read.value.candidates.filter(c => !changed.has(c.op.kind.split('.')[0])), nothing: false } };
+                    }
+                    break;
+                }
+            }
+            const disputedTime = v?.value.findings.some(f => f.kind === 'conflict' && preview?.beats?.some(b => b.quote.includes(f.quote) || f.quote.includes(b.quote)));
+            const times = scene.settings.review && preview?.beats && !disputedTime
+                ? timeEdits(text, scene.frame.now, preview.beats, { revision: scene.branchId + '/' + scene.head, audience: scene.frame.player ?? 'story' }) : [];
             const facts = [...times, ...(v?.value.edits ?? []).filter(f => !times.some(t => t.start < f.end && f.start < t.end))];
             const style = (e?.value ?? []).filter(s => !facts.some(f => s.start < f.end && f.start < s.end) && !(v?.value.findings ?? []).some(f => s.before.includes(f.quote)));
             if (!facts.length && !style.length) break;
@@ -126,7 +191,7 @@ export function director(d: DirectorDeps): Director {
             text = done.text;
             made.push(...done.applied);
         }
-        const findings: Finding[] = [...(seen?.value.findings ?? []), ...(seen?.value.edits ?? []).map((e): Finding => ({ kind: 'conflict', why: `The story says otherwise, and two corrections did not settle it. Suggested: "${e.after}"`, quote: e.before, ops: [], cites: [e.cite] })), ...(read?.value.findings ?? [])];
+        const findings: Finding[] = [...divergence, ...(seen?.value.findings ?? []), ...(seen?.value.edits ?? []).map((e): Finding => ({ kind: 'conflict', why: `The story says otherwise, and two corrections did not settle it. Suggested: "${e.after}"`, quote: e.before, ops: [], cites: [e.cite] })), ...(read?.value.findings ?? [])];
         // What rests on words in dispute waits with them.
         const disputed = findings.filter(f => f.kind === 'conflict').map(f => f.quote);
         const candidates = (read?.value.candidates ?? []).filter(c => {
@@ -141,10 +206,14 @@ export function director(d: DirectorDeps): Director {
     }
 
     async function track(scene: Scene, reply: string, signal: AbortSignal): Promise<Tracking> {
-        const o = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId }, signal);
+        const result = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId }, signal);
+        const {read:o, beats} = clockRead(scene,result);
         const trace: Trace = { manifest: null, steps: [o.step], edits: [], notes: [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
-        return { kind: 'read', partial: !!o.value.partial, candidates: o.value.candidates, findings: o.value.findings, nothing: o.value.nothing, trace };
+        const stale: Finding[] = beats ? timeEdits(reply,scene.frame.now,beats).map(e => ({
+            kind: 'conflict', quote: e.before, why: 'After delayed tracking, the clock at this point reads ' + e.after + '. Check the original reply.', ops: [], cites: [e.cite],
+        })) : [];
+        return { kind: 'read', partial: !!o.value.partial, candidates: o.value.candidates, findings: [...o.value.findings,...stale], nothing: o.value.nothing && !stale.length, trace };
     }
 
     return {

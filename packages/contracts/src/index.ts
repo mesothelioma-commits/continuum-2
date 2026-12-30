@@ -678,6 +678,7 @@ export type UseCard = z.infer<typeof UseCard>;
  * know; the rest is counted. `sent` false: built again now, for no account of that turn is kept.
  */
 export type GivenView = {
+    delivery?: 'composed' | 'rejected' | 'unknown' | 'attempted' | 'acknowledged';
     head: string; line: string | null; at: string | null; sent: boolean;
     model: string | null; room: { holds: number; used: number; reply: number } | null; fits: boolean;
     rules: string[]; groups: Array<{ title: string; lines: Array<{ text: string; given: boolean; tokens: number; why: string }> }>;

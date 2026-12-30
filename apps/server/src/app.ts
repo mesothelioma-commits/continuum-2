@@ -73,7 +73,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         logger: { level: deps.logLevel ?? 'info', ...(deps.logStream ? { stream: deps.logStream } : {}) },
         genReqId: () => randomUUID(),
         trustProxy: deps.trustProxy ?? false,
-        disableRequestLogging: true,
+        logController: new Fastify.LogController({ disableRequestLogging: true }),
         bodyLimit: 256 * 1024,
     });
     const p = deps.ports;

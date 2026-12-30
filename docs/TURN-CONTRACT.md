@@ -52,3 +52,9 @@ If an earlier active reply still needs tracking, save the new reply and its firs
 Before accepting a late result or recording a failure, compare the active player and reply revisions and the prior tracking revision. A superseded result cannot produce a retry, Review entry or correction. A matching result can survive unrelated changes in line position. Deleting a line hides it. Undo remains the way to take back its effects.
 
 A partially refused re-read preserves the original changes. New valid operations wait together in Review, excluding operations already applied by that turn. An unchanged retry cannot create another identical finding. A complete empty operations array explicitly clears previous tracking. A truncated or malformed answer cannot. Deferred reads respect conflicting claims.
+
+## Tracking evidence, December 2026
+
+The tracker checks the citation in context before accepting money, handoffs or elapsed time. Uncertain evidence goes to Review. Payments and time proposals use validated payloads and overlapping source spans to distinguish a duplicate from another action. Repeated text with ambiguous offsets is held.
+
+Inline and queued reads preview relative and absolute clock changes with model permissions. The reply limit applies to the sum. A current display correction requires unambiguous positions and records the source revision, audience, beat and contradicted time. An unchanged wait lost after a display-only edit remains with a review notice. Conflicting re-reads require a decision. Delayed tracking flags stale display text without editing committed prose.

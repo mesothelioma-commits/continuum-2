@@ -89,7 +89,10 @@ export function Given({ s, client, line, back }: { s: StoryState; client: StoryC
             {head}
             <h3 id="given-for" ref={top} tabIndex={-1}>{line ? 'What this reply was given' : 'What the next reply is given'}</h3>
             {got.at && <p className="muted small">{whenOf(got.at)}</p>}
-            {line && !got.sent && <p className="small">No account of that reply was kept. This is built again from the story as it stood then, with today’s rules.</p>}
+            {line && got.delivery === 'unknown' && <p className="small">This record does not confirm whether the prompt was sent.</p>}
+            {line && got.delivery === 'rejected' && <p className="small">The prompt was refused before it was sent.</p>}
+            {line && got.delivery === 'attempted' && <p className="small">The request was attempted. A complete reply was not confirmed.</p>}
+            {line && !got.sent && (!got.delivery || got.delivery === 'composed') && <p className="small">No account of that reply was kept. This is built again from the story as it stood then, with today’s rules.</p>}
             {!line && <p className="muted small">As it stands now, before your next turn is added.</p>}
             {got.model && <p className="small">Model: {got.model}</p>}
             {got.room && <p className="small">{n(got.room.used)} of the {n(got.room.holds)} tokens the model holds, with {n(got.room.reply)} left for the reply.</p>}

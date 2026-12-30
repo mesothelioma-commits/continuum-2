@@ -6,7 +6,7 @@ import type { Operation } from '@cn2/core';
 import type { Candidate, Edit, Finding, PromptSection, SceneFrame } from '@cn2/application';
 import { hash64, type RecordStore } from '../memory/records.ts';
 import { contentWords, outsideSpeech, placesOf, plain, sentences } from './text.ts';
-import type { IntentPart, Known, Reading } from './intent.ts';
+import type { Known, Reading } from './intent.ts';
 import { readMessage } from './intent.ts';
 
 export type Evidence = Readonly<{ id: string; text: string; fingerprint: string; for: 'all' | 'narrator' | readonly string[] }>;
@@ -42,55 +42,108 @@ export function secretsTold(reply: string, secrets: ReadonlyArray<{ id: string; 
     return out;
 }
 
-const NOT_DONE: Readonly<Partial<Record<IntentPart['mode'], string>>> = {
-    plans: 'only says it will happen', asks: 'only asks for it', refuses: 'says it does not happen', tries: 'says it was only started', remembers: 'recalls it from before', imagines: 'only imagines it', says: 'only has someone say it',
-};
 const HANDOVER = new Set(['item.give', 'item.move', 'item.take', 'item.lend']);
-/**
- * A change of hands or a payment the text nowhere shows done. `text` is all that was read; the words around every
- * mention of the thing decide, so a tracker's own claim that it happened is not taken alone.
- */
-export function notShown(op: Operation, quote: string, text: string, things: readonly Known[], people: readonly Known[]): string | null {
-    const p = op.payload as Record<string, unknown>, ref = String(p['item'] ?? '').toLowerCase();
+const uncertain = /\b(?:not|never|no|without|might|would|could|should|will|if|maybe|plans?|going to|wants? to|tries|remember\w*|imagin\w*|tomorrow|yesterday)\b|n't\b|\?/i;
+const clock = (k: string) => k === 'clock.advance' || k === 'clock.set';
+const normalized = (q: string) => plain(q).toLowerCase().trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
+
+/** Require a unique source and inspect surrounding speech, negation and plans even for a short quote. */
+export function notShown(op: Operation, quote: string, text: string, things: readonly Known[], people: readonly Known[], player: string, playerName: string | null, owner?: string | null): string | null {
+    if (!HANDOVER.has(op.kind) && op.kind !== 'money.pay' && !clock(op.kind)) return null;
+    const p = op.payload as Record<string, unknown>, hits = placesOf(text, quote);
+    const reason = 'Check this change. The words do not clearly show it happened: "' + quote.slice(0, 160) + '".';
+    if (hits.length !== 1) return 'The source action is ambiguous. ' + reason;
+    const { start, end } = hits[0]!;
+    const sentence = sentences(text).find(s => s.at <= start && s.at+s.text.length > start)?.text ?? quote;
+    const action = outsideSpeech(text).slice(start,end).trim();
+    if (!action || uncertain.test(plain(sentence)) || uncertain.test(action)) return reason;
+    if (clock(op.kind)) {
+        const directive = /^(?:(?:please|we|i)\s+)?(?:skip|advance|fast[- ]forward|jump|set (?:the )?clock)\b/i;
+        const dated = /^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;
+        if (directive.test(player.trim()) && (start < player.length || directive.test(action))) return null;
+        if (dated.test(player.trim()) && dated.test(action) && !/\b(?:phone|screen|clock reads|display|watch)\b/i.test(action)) return null;
+        if (/\b(?:display\w*|reads?|shows?|timestamp|alarm|timer|message|appointment|schedule\w*|countdown)\b/i.test(action) && !/\b(?:pass(?:es|ed)?|elaps\w*)\b/i.test(action)) return reason;
+        return /\b(?:wait(?:s|ed)?|slept|sleep\w*|(?:minutes?|hours?|days?|seconds?)\s+(?:pass(?:es|ed)?|elaps\w*|later)|(?:for|after|spent|spends?|took|lasted)\s+[\w -]+(?:minutes?|hours?|days?|seconds?))\b/i.test(action) ? null : reason;
+    }
+    const names = (ref: unknown) => people.find(t => [t.id,t.name].some(n => n.toLowerCase() === String(ref).toLowerCase()));
+    const named = (line: string, who: Known) => [who.name,who.name.split(' ')[0]!].some(n =>
+        placesOf(line,n).some(h => !/\p{L}/u.test(line[h.start-1] ?? '') && !/\p{L}/u.test(line[h.end] ?? '')));
     if (HANDOVER.has(op.kind)) {
-        const thing = things.find(t => t.id.toLowerCase() === ref || t.name.toLowerCase() === ref);
-        if (!thing) return null;
-        const about = readMessage(text, things, people).parts.filter(x => x.object === thing.name && (x.act === 'give' || x.act === 'take'));
-        if (!about.length || about.some(x => x.mode === 'does')) return null;
-        const w = about.map(x => NOT_DONE[x.mode]).find(Boolean);
-        return w ? `The text ${w}: "${about[0]!.quote.slice(0, 160)}". If the ${thing.name} did change hands, approve this.` : null;
+        const thing = things.find(t => [t.id,t.name].some(n => n.toLowerCase() === String(p['item']).toLowerCase()));
+        if (!thing) return null; // The engine reports an unresolved reference with its precise validation error.
+        const part = readMessage(action, things, people).parts.find(x => x.object === thing.name && x.mode === 'does');
+        const to = names(p['to'] ?? p['actor']);
+        if (op.kind === 'item.move') return part && /\b(?:put|puts|move[sd]?|place[sd]?|drop(?:s|ped)?|take[s]?|pick[s]? up|hand[s]?)\b/i.test(action) ? null : reason;
+        if (!part || !to) return reason;
+        if (op.kind === 'item.take') return part.act === 'take' && named(action,to) ? null : reason;
+        const verb = /\b(?:giv(?:e|es)|gave|hand(?:s|ed)?|pass(?:es|ed)?|toss(?:es|ed)?|lend[s]?|lent|return(?:s|ed)?|slide[s]?|slid)\b/i.exec(action);
+        if (part.act !== 'give' || !verb) return reason;
+        const recipient = action.slice(verb.index+verb[0].length);
+        return named(recipient,to) || (to.name === playerName && /\b(?:you|me)\b/i.test(recipient)) ? null : reason;
     }
-    if (op.kind === 'money.pay' && p['income'] !== true) {
-        const parts = readMessage(quote, things, people).parts.filter(x => x.act === 'buy');
-        const w = parts.length && !parts.some(x => x.mode === 'does') ? parts.map(x => NOT_DONE[x.mode]).find(Boolean) : null;
-        return w ? `The text ${w}: "${quote.slice(0, 160)}". Nothing was paid yet. If it was, approve this.` : null;
-    }
-    return null;
+    const cents = Number(p['cents']);
+    const amount = [...action.matchAll(/(?:\$\s*|USD\s*)(\d+(?:\.\d{1,2})?)(?![\d.]\d)|(\d+(?:\.\d{1,2})?)\s*(dollars?|bucks?|cents?)\b/gi)];
+    if (amount.length !== 1 || Math.round(Number(amount[0]![1] ?? amount[0]![2]) * (/^cent/i.test(amount[0]![3] ?? '') ? 1 : 100)) !== Math.abs(cents)) return reason;
+    const verb = cents < 0 ? /\b(?:pays?|paid|spent|spends?|buys?|bought|tipped|tips?|donated|donates?)\b/i : /\b(?:received?|receives|earns?|earned|collected|deposited|refunded)\b/i;
+    const actor = owner ? names(owner) : undefined;
+    const subject = action.split(verb)[0]!;
+    if (actor && !named(subject,actor) && !(actor.name === playerName && /\b(?:I|you)\b/i.test(subject))) return reason;
+    return verb.test(action) && !/\b(?:was|is|gets?) paid\b/i.test(action) ? null : reason;
 }
 
-/** Two candidates that are one event told twice, or read twice. */
-export function onceOnly(list: readonly Candidate[]): { keep: Candidate[]; dropped: string[] } {
-    const keep: Candidate[] = [], dropped: string[] = [], seen = new Set<string>();
-    const same = (c: Candidate) => `${c.op.kind} ${JSON.stringify(c.op.payload)}${c.op.kind.startsWith('clock.') ? '' : ` ${plain(c.quote).toLowerCase()}`}`;
-    for (const c of list) { const k = same(c); if (seen.has(k)) dropped.push(`${c.op.kind}: the same change twice`); else { seen.add(k); keep.push(c); } }
-    return { keep, dropped };
+function canonical(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => [k,canonical(v)]));
+}
+export const identity = (c: Candidate) => c.op.kind + ' ' + JSON.stringify(canonical(c.op.payload)) + ' ' + normalized(c.quote);
+
+/** Only overlapping citations can describe the same clock beat or payment. */
+export function onceOnly(list: readonly Candidate[], text: string) {
+    const keep: Candidate[] = [], dropped: string[] = [], held: Finding[] = [], seen = new Set<string>();
+    const groups: { key:string; start:number; end:number; first:Candidate; conflict:boolean }[] = [];
+    for (const c of list) {
+        const k = c.op.kind;
+        if (!clock(k) && k !== 'money.pay') {
+            const key = identity(c);
+            if (seen.has(key)) dropped.push(k + ': the same change twice');
+            else { seen.add(key); keep.push(c); }
+            continue;
+        }
+        const hit = placesOf(text,c.quote)[0]!;
+        const key = clock(k) ? 'time' : 'payment';
+        const group = groups.find(g => g.key === key && hit.start < g.end && hit.end > g.start);
+        if (!group) { groups.push({ key, ...hit, first:c, conflict:false }); keep.push(c); continue; }
+        const payload = (x: Candidate) => {
+            const p = x.op.payload as Record<string,unknown>;
+            return x.op.kind === 'money.pay' ? [String(p['account']).trim().toLowerCase(), p['cents'],p['income'] ?? false] : canonical(p);
+        };
+        if (group.first.op.kind === k && JSON.stringify(payload(group.first)) === JSON.stringify(payload(c))) dropped.push(k + ': the same change twice');
+        else {
+            const why = 'Different changes cite the same action. Check which is correct.';
+            if (!group.conflict) { keep.splice(keep.indexOf(group.first),1); held.push(heldFinding(group.first,why)); }
+            group.conflict = true;
+            held.push(heldFinding(c,why));
+        }
+    }
+    return {keep,dropped,held};
 }
 // A present clock reading is evidence about the displayed time, not elapsed time.
 // Keep offsets in the original string (plain and outsideSpeech preserve length).
-const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:reads?|says?|said|shows?|showed)|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
+const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:displays?|reads?|says?|said|shows?|showed)|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
 const PAST = /\b(?:remember\w*|recall\w*|earlier|yesterday|last (?:night|week)|had been|back then|when it was)\b/i;
 const OTHER = /\b(?:alarm|appointment|meeting|tomorrow|scheduled|timer|countdown|message|timestamp|photo|recording|broken|stopped|wrong|slow|fast|ahead|behind|zone|local time|if|would|could|will|later|ago|minutes? (?:pass|elapse)|hours? (?:pass|elapse))\b/i;
 const device = (phrase: string) => /\b(?:phone|clock|watch|display|screen)\b/i.test(phrase) && !/\b(?:showed|said)\b/i.test(phrase);
 
-export function displayOnly(quote: string): boolean {
-    const text = plain(quote).trim();
-    return !/\b(?:pass\w*|elaps\w*|wait\w*|later|minutes?|hours?|until|skip\w*)\b/i.test(text)
-        && (/^\d{1,2}:\d\d(?:\s*[ap]\.?m\.?)?$/i.test(text) || [...text.matchAll(CLOCK)].some(m => device(m[1]!)));
-}
-
 /** Correct only a contradicted current reading, using elapsed beats before its exact span. */
-export function timeEdits(reply: string, began: string, candidates: readonly Candidate[]): Edit[] {
-    const moves = candidates.filter(c => c.op.kind === 'clock.advance').map(c => ({ at: placesOf(reply, c.quote)[0]?.start ?? -1, minutes: Number((c.op.payload as { minutes?: number }).minutes) }));
+export function timeEdits(reply: string, began: string, candidates: readonly Candidate[], source?: { revision: string; audience: string }): Edit[] {
+    const moves = [];
+    for (const c of candidates) {
+        if (!clock(c.op.kind)) continue;
+        const spans = placesOf(reply,c.quote);
+        if (spans.length !== 1 || c.op.kind !== 'clock.advance') return [];
+        moves.push({ at: spans[0]!.end, minutes: Number((c.op.payload as { minutes?: number }).minutes), beat: c.beat });
+    }
     const start = Date.parse(began.slice(0, 16) + ':00Z');
     if (!Number.isFinite(start) || moves.some(x => !Number.isSafeInteger(x.minutes) || x.minutes < 0)) return [];
     const out: Edit[] = [], text = plain(reply), narration = outsideSpeech(reply), parts = sentences(reply);
@@ -119,7 +172,7 @@ export function timeEdits(reply: string, began: string, candidates: readonly Can
             return c === c.toUpperCase() ? letter.toUpperCase() : letter;
         });
         const after = String(hour).padStart(!twelve && m[2]!.length === 2 ? 2 : 1, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0') + half;
-        out.push({ start: at, end, before: reply.slice(at, end), after, cite: 'now/time' });
+        out.push({ start: at, end, before: reply.slice(at, end), after, cite: 'now/time', ...(source ? { clock: { ...source, verdict: 'contradicted', at: now.toISOString(), beat: moves.filter(x => x.at < m.index).at(-1)?.beat ?? -1 } } : {}) });
     }
     return out;
 }
