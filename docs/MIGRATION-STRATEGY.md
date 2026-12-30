@@ -1,6 +1,6 @@
 # Migration and feature-preserving cutover
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
 
 **Old saves are not brought in** (owner, 28 December 2026, [ADR-0007](../decisions/ADR-0007-no-old-saves.md)). The operating rule and steps 6 and 7 still hold; the table and steps 1–5 are kept as a record of how it was to be done.
 

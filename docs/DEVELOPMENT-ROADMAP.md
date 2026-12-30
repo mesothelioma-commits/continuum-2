@@ -1,6 +1,6 @@
 # Continuum 2.0 development roadmap
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Ticket ledger](../registers/backlog.json)
 
 ## How to execute
 

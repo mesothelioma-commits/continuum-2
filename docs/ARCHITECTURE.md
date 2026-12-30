@@ -1,10 +1,16 @@
 # Architecture and dependency rules
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
 
-## Proposed decisions to validate in P02
+## Runtime architecture
 
-Use a strict TypeScript modular monolith on supported Node.js, PostgreSQL for the multiuser deployment, React for the web client, shared runtime schemas with generated OpenAPI and an outbox-backed job runner. Evaluate SQLite and Svelte against the same prototypes before pinning (done in P02: ADR-0004 chose SQLite with one writer per server, ADR-0005 chose React with a framework-free protocol client; both accepted). Use one product version with web and worker entry points. No distributed services, external vector database or Redis requirement. Record decisions and alternatives in the ADR template.
+Continuum is a TypeScript modular monolith. The [React client](../decisions/ADR-0005-web-client.md) uses a framework-independent protocol layer to talk to the Node.js server. The server runs background work in process and uses [SQLite with one writer per server](../decisions/ADR-0004-database.md). Local setup needs no separate database, Redis or vector service.
+
+### How a change reaches the story
+
+The server authenticates a request before the application checks access to the story. The engine validates proposed changes, including suggestions from a narrator. The application commits accepted changes through persistence. See the [turn contract](TURN-CONTRACT.md) for ordering and retries.
+
+The following design rules include targets. Consult the [source map](../CONTRIBUTING.md#find-the-right-place) and [ledger](../registers/backlog.json) for implementation status.
 
 ```mermaid
 flowchart TD
@@ -21,7 +27,7 @@ flowchart TD
  G --> L[Local services]
 ```
 
-## Proposed workspace
+## Workspace responsibilities
 
 | Path | Responsibility | Forbidden dependency |
 | --- | --- | --- |
@@ -30,11 +36,29 @@ flowchart TD
 | apps/web | Accessible browser UI | Authoritative state writes |
 | packages/contracts | Wire and state schemas, error codes | Runtime host imports |
 | packages/core | Immutable context, command planning, pure reduction | Network, storage, ambient clock |
-| packages/modules | Domain contracts and event handlers (one package; one file per module version since P05; helper files shared by modules without being modules since P06: space.ts answers questions about space, when.ts about times, words.ts about names, willing.ts about willingness, anatomy.ts about bodies, sight.ts about what can be seen and felt of a body, forgotten.ts about words taken out by hand, planning.ts about what people can do and when, public.ts about what other stories may be told; the media module alone is a folder of files, media/, which import each other and the shared helpers only). Since P08 prompt.ts reads every installed module's state into lines, each with who may know it; like index.ts it may import modules, and no module may import it | Direct cross-domain writes; importing another module's file; I/O |
-| packages/application | Use cases and ports; since P08 the turn (turns.ts), staging a reply's changes on a copy (stage.ts), reading replies again (tracking.ts), Review (reviews.ts), what a member's page may know (`viewStory`, things.ts for things and people, phone.ts for the phone, ties.ts for relationships, pages.ts for fan pages and the bank, journal.ts for the journal and private notes, map.ts for the map and trips, around.ts for the world and home.ts for the list of stories and opt-in trash expiry, practice.ts for the scripted guide, library.ts for cards, personas and presets and taking them into a story, settings.ts and ai-view.ts for how a story is told, preview.ts and wording.ts for a change shown before it is made, corrections.ts and fixes.ts for putting a fact right, by the rules in packages/modules/src/pov.ts, known.ts, contacts.ts, ties.ts, pages.ts, journal.ts, map.ts and world.ts since P10) and background work (work.ts); since P09 worlds several stories share (worlds.ts, world-log.ts) the city and plans as a story has them (living.ts), and skipping ahead (skip.ts) | DOM and UI callbacks |
+| packages/modules | Domain rules, commands and events | Direct cross-domain writes; importing another module's file; I/O |
+| packages/application | Story turns, permissions, views and background work | DOM and UI callbacks |
 | packages/persistence | Repository, transactions, migrations, leases | Narrative prompts |
-| packages/intelligence | Context and provider orchestration; since P07 a story's memory (`src/memory/`): records rebuilt from a branch's history with their sources (records.ts), what each viewer may be shown (view.ts), retrieval that chooses the viewer's records before ranking (retrieve.ts), cited summaries from a model and their revocation (consolidate.ts), and the cited memory block a prompt is given (context.ts). Since P08 the gateway to any model (`src/gateway/`), what the talk brings to mind (`src/memory/recall.ts`) and the role graph (`src/roles/`): the prompt a turn is written from, the fourteen responsibilities and their checks | Unvalidated commit access; reading another viewer's records |
+| packages/intelligence | Memory, context and provider orchestration | Unvalidated commit access; reading another viewer's records |
 | packages/testkit | Factories, goldens, fake clocks and providers | Production credentials |
+
+<details>
+<summary>Implementation notes by package</summary>
+
+**packages/modules**
+
+Domain contracts and event handlers (one package; one file per module version since P05; helper files shared by modules without being modules since P06: space.ts answers questions about space, when.ts about times, words.ts about names, willing.ts about willingness, anatomy.ts about bodies, sight.ts about what can be seen and felt of a body, forgotten.ts about words taken out by hand, planning.ts about what people can do and when, public.ts about what other stories may be told; the media module alone is a folder of files, media/, which import each other and the shared helpers only). Since P08 prompt.ts reads every installed module's state into lines, each with who may know it; like index.ts it may import modules, and no module may import it
+
+**packages/application**
+
+Use cases and ports; since P08 the turn (turns.ts), staging a reply's changes on a copy (stage.ts), reading replies again (tracking.ts), Review (reviews.ts), what a member's page may know (`viewStory`, things.ts for things and people, phone.ts for the phone, ties.ts for relationships, pages.ts for fan pages and the bank, journal.ts for the journal and private notes, map.ts for the map and trips, around.ts for the world and home.ts for the list of stories and opt-in trash expiry, practice.ts for the scripted guide, library.ts for cards, personas and presets and taking them into a story, settings.ts and ai-view.ts for how a story is told, preview.ts and wording.ts for a change shown before it is made, corrections.ts and fixes.ts for putting a fact right, by the rules in packages/modules/src/pov.ts, known.ts, contacts.ts, ties.ts, pages.ts, journal.ts, map.ts and world.ts since P10) and background work (work.ts); since P09 worlds several stories share (worlds.ts, world-log.ts) the city and plans as a story has them (living.ts), and skipping ahead (skip.ts)
+
+**packages/intelligence**
+
+Context and provider orchestration; since P07 a story's memory (`src/memory/`): records rebuilt from a branch's history with their sources (records.ts), what each viewer may be shown (view.ts), retrieval that chooses the viewer's records before ranking (retrieve.ts), cited summaries from a model and their revocation (consolidate.ts), and the cited memory block a prompt is given (context.ts). Since P08 the gateway to any model (`src/gateway/`), what the talk brings to mind (`src/memory/recall.ts`) and the role graph (`src/roles/`): the prompt a turn is written from, the fourteen responsibilities and their checks
+
+</details>
+
 ## Runtime boundaries
 
 Construct a fresh context containing account, world, campaign, branch, actor, principal, authorization epoch, base revision, cancellation and trace ID for every unit of work. No ambient mutable host, active chat, global generator or global transaction. Account and branch caches require full namespace and revision. Invalidate on membership or content changes.

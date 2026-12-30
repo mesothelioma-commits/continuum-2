@@ -1,5 +1,7 @@
 # Optional integrations
 
+[Documentation](README.md) · [Play](PLAY.md) · [Local setup](LOCAL-SETUP.md)
+
 Leave CN2_INTEGRATIONS_FILE unset for standalone operation. Neither starting the app nor opening Assets submits a request. The practice story stays offline. All examples and tests use disposable content.
 
 ## Pictures and voice

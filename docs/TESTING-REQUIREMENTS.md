@@ -1,6 +1,6 @@
 # Verification plan and release gates
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
 
 ## Test pyramid
 

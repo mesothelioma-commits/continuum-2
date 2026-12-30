@@ -1,5 +1,7 @@
 # Original story packs
 
+[Documentation](README.md) · [Play](PLAY.md) · [Local setup](LOCAL-SETUP.md)
+
 Open **Modules** in a story, expand **Story packs**, choose an edition and check **Enable this pack**. Set the options, then choose **Save pack** before selecting another entry. Uncheck and save to turn it off. Restore defaults fills in the original option values for review. Original pack data shows the complete definition including notes, rules, catalogs and actions.
 
 Packs start off. Only the story owner can change them. Settings travel with the branch and its history. A save can install or update required modules. Turning a pack off withdraws its unchanged definitions while retaining modules, later edits and consequences. Roll back the last module change to restore a previous selection. A registered channel or published video keeps its platform enabled.

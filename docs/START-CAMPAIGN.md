@@ -1,8 +1,21 @@
 # Start Campaign and the campaign@2 format
 
-Use **Library / Campaigns** to import the [synthetic clock shop](../fixtures/clock-shop.campaign.json). Review the summary, approve the edition and choose **Start Campaign**. You can also start from Home or Campaign Studio. Check the role, starting time and world, then start with the defaults or change unlocked fields. Cancel leaves the installed edition intact. No provider is called during initialization. Sending a normal turn afterwards uses the account's configured services.
+[Documentation](README.md) · [Play](PLAY.md) · [Local setup](LOCAL-SETUP.md)
 
-**Start Again** opens a fresh setup for the pinned edition. Use Manage Versions to start another installed version. A running story autosaves normally. Raw story backup export is unavailable for campaign runs because it contains private simulation data. Keep the server database backed up.
+## Play The Clock Shop
+
+Start with a [local account](LOCAL-SETUP.md). The example uses the file `fixtures/clock-shop.campaign.json` in your checkout. Launching the opening makes no provider call. Sending a normal turn afterwards can use configured services and incur charges.
+
+1. Open **Library → Campaign Studio → Install campaign**.
+2. Under **Campaign file**, select [the Clock Shop file](../fixtures/clock-shop.campaign.json). Choose **Validate campaign**, review the summary and choose **Approve and install**.
+3. Choose **Start Campaign** for *The Clock Shop*. Check the role, time and world. Keep the defaults for this run and confirm **Start Campaign** in the dialog. Cancelling leaves the installed edition intact.
+4. Look for the workshop at 9 AM and the line “The workshop bell rings. A parcel slides under the door.” Try drafting “I turn the parcel over. Is there a return address?”
+
+[View the opening on a phone](../evidence/P12/campaign-opening.png) · [See the desktop view](assets/clock-shop.png)
+
+You can also launch an installed edition from **Home** or **Library** and customize unlocked fields.
+
+**Start Again** opens a fresh setup for the pinned edition. Use Manage Versions to start another installed version. A running story autosaves normally. Raw story backup export is unavailable for campaign runs because it contains private simulation data. Keep a [database backup](RECOVERY.md).
 
 ## Creating an edition
 

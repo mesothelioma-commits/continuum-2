@@ -1,6 +1,6 @@
 # Trust boundaries and privacy acceptance
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
 
 ## Separation of powers
 

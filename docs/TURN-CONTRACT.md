@@ -1,6 +1,6 @@
 # One turn: staged contract, identities, import boundary and trace
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md) · Proposed in P02 ([ADR-0002](../decisions/ADR-0002-standalone-app.md)); proven by the spike in spikes/turn; pinned at the P02 gate
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md) · Proposed in P02 ([ADR-0002](../decisions/ADR-0002-standalone-app.md)); proven by the spike in spikes/turn; pinned at the P02 gate
 
 ## Identities
 

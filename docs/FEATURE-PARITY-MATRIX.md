@@ -1,6 +1,6 @@
 # Behavior inventory and parity decisions
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
 
 ## Immutable reference
 

@@ -1,6 +1,6 @@
 # Logical database schema and constraints
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
 
 ## Storage contract
 

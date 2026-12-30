@@ -1,6 +1,6 @@
 # Product requirements and scope
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
 
 ## Product promise
 

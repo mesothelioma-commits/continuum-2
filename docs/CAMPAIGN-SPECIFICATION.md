@@ -1,6 +1,8 @@
 # World and campaign authoring
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
+
+For a playable example, [install The Clock Shop](START-CAMPAIGN.md#play-the-clock-shop). For simulation commands, use the [module reference](modules/OPERATIONS.md).
 
 ## Separation
 

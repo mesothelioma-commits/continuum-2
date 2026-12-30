@@ -1,6 +1,6 @@
 # Building the interface design (P10)
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md) · [The design](ux/README.md) · [ADR-0006](../decisions/ADR-0006-interface-design.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md) · [The design](ux/README.md) · [ADR-0006](../decisions/ADR-0006-interface-design.md)
 
 **Baseline.** The design is pinned to c47f89c448b7c7df1e81985656404ad996763ef4, which was `main` when it arrived: no drift. Its P04 and P08 dependencies are verified. Its 53 routes match `apps/server/src`.
 

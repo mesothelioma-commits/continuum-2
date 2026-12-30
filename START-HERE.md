@@ -1,5 +1,7 @@
 # Begin the rebuild
 
+> **Historical instructions.** This page records the original rebuild kit. For the current app, use [local setup](docs/LOCAL-SETUP.md). For development, see [Contributing](CONTRIBUTING.md).
+
 1. Extract the ZIP to a new directory. Open the inner Continuum-2.0 folder as the root of a fresh repository. Keep the current installation, original saves and legacy checkout outside this directory. Do not install this kit in SillyTavern.
 2. Read [the project rules](CLAUDE.md) and [the phase plan](docs/DEVELOPMENT-ROADMAP.md). Run the first command below with Python 3.10 or newer. On Windows use py -3 if needed.
 3. Provide a separate clean checkout or export of the reference commit identified in the [inventory guide](docs/FEATURE-PARITY-MATRIX.md). Use LF and original bytes. Run the second command with its path. A mismatch requires investigation. Use a disposable copy for legacy tests.

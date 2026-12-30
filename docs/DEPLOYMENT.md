@@ -1,10 +1,16 @@
 # Self-hosting, release and recovery
 
-[Kit index](../README.md) · [Execution order](DEVELOPMENT-ROADMAP.md)
+[Documentation](README.md) · [Roadmap](DEVELOPMENT-ROADMAP.md)
+
+## Local development
+
+Follow [local setup](LOCAL-SETUP.md) for the working Node and Compose paths. The [Compose file](../compose.yaml) publishes only on localhost. The [image](../Dockerfile) runs as a non-root user with data under `/data`. The server runs its own background worker. SQLite stores the installation in `continuum.sqlite`.
+
+Before upgrading an existing installation, make and verify a [separate backup](RECOVERY.md). On startup the server makes a checked pre-upgrade copy under `backups/` before migrating an existing database. Keep the matching build and configuration.
 
 ## Proposed deployment
 
-Target a small self-hosted Docker Compose installation on the owner's Matrix server. Stage on a separate project, storage root, database, host route and network. Use one versioned server and web distribution, one worker entry point and PostgreSQL unless P02 selects another validated database (ADR-0004 chose SQLite, which needs no database container). Keep optional model, voice and media services independent. No mandatory cloud infrastructure beyond approved model connections. Preserve existing proxy and private access arrangements until a reviewed change is necessary.
+Target a small self-hosted Docker Compose installation on the owner's Matrix server. Stage on a separate project, storage root, database, host route and network. Keep the web and server builds together and follow the [SQLite decision](../decisions/ADR-0004-database.md). Keep optional model, voice and media services independent. No mandatory cloud infrastructure beyond approved model connections. Preserve existing proxy and private access arrangements until a reviewed change is necessary.
 
 Use pinned build artifacts and migration versions, non-root processes, scoped data mounts and external secret injection. Expose the web entry through the existing TLS proxy. Keep database and worker administration internal. Configure trusted forwarded headers, streamed-response handling, idle timeouts and connection health. Test mobile reconnect through the actual proxy.
 
@@ -23,7 +29,7 @@ Use pinned build artifacts and migration versions, non-root processes, scoped da
 - [ ] Halt expansion on data mismatch, hidden disclosure, runaway processing, duplicate committed action or unverified backup. Follow [native recovery](RECOVERY.md) for rollback. Never run an older executable against an incompatible newer schema.
 - [ ] Maintain user-facing known issues, service runbook, reporting contact, media storage forecast, retention decisions and rollback ownership. Public or paid distribution requires a separate decision on rights, privacy, support and operational capacity.
 
-Do not treat this design document as a deployable Compose file. P03 added the development image (Dockerfile: non-root, production dependencies only, data in /data, readiness health check) and compose.yaml (own project and volume, localhost only, read-only root filesystem, no capabilities). Production configuration is validated in P18. Since P04 the server saves a checked copy (for example before the P05 upgrade to schema version 5) of an existing database in `backups/` under the data directory before any schema upgrade (VACUUM INTO, then an integrity and version check); rolling back means stopping the server and restoring that copy. The background worker runs inside the server process and stops with it.
+Production validation belongs to [P18](DEVELOPMENT-ROADMAP.md) and remains open.
 
 ## Optional services
 
