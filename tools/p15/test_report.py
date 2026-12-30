@@ -13,6 +13,21 @@ class Evidence(unittest.TestCase):
         for status in ('blocked','unverified','unknown','failed'):
             self.assertFalse(complete([{'status':'pass'},{'status':status}]))
 
+    def test_detectors(self):
+        parser = runpy.run_path(str(Path(__file__).with_name('faults.py')))
+        caught = parser['caught']
+        titles = parser['EXPECTED']
+        lines = ['commit abc, node v24.24.0']
+        for code,title in titles.items():
+            lines.extend(['CAUGHT  track15'+code+' fault','    by: another suite','    by: '+title+'control'])
+        log = '\n'.join(lines+['4/4 caught (of 103, chosen by: track15)'])
+        self.assertTrue(caught(log,'abc'))
+        self.assertFalse(caught(log,'wrong'))
+        self.assertFalse(caught(log.replace('track15a','track15b'),'abc'))
+        self.assertFalse(caught(log.replace(titles['c'],titles['d']),'abc'))
+        self.assertFalse(caught(log.replace('CAUGHT  track15a','BROKEN  track15a'),'abc'))
+        self.assertFalse(caught(log.replace('4/4','3/4'),'abc'))
+
     def test_trace(self):
         validate = report['validate_trace']
         for record in ((1,'a','b'),(2,'a','a')):

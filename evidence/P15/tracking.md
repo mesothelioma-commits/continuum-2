@@ -19,3 +19,5 @@ The review ledger covers 24 of the 27 historical tracking and model scenarios, 1
 No legacy host, live model, production data, deployment or device tests were used. SQLite reload tests use new connections to temporary files. They do not simulate a physical power loss.
 
 The first tracking run on 9029f2a passed clean CI and caught every planted fault. The first gate read only the first failing test after each fault. A preexisting test found track15d ahead of both P15.2 tests, so the gate incorrectly reported missing mutation evidence. The track15c run also reported the independent story-copy control. Its failure was absent in clean CI. Investigate it separately from the intended mutation detection.
+
+The corrected parser checks the expected detector per fault, including a detector that runs after another suite. Regression tests reject a borrowed detector, repeated block, wrong SHA, broken mutation or failed total. Fourteen independent reruns of the story-copy control passed on the restored implementation. The extra failure during mutation was not reproduced on clean code.
