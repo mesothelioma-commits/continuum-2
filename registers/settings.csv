@@ -25,8 +25,8 @@ dailyBackgroundCalls,0,both,P08 AI,redesigned,"ADR-0001: owner-set spending limi
 dailyBackgroundCents,0,both,P08 AI,redesigned,"ADR-0001: owner-set spending limit, off by default","converted to an owner limit (0 means off), ADR-0001",unverified,
 faceMode,"""off""",sillytavern,P05 Core,preserved,,carried by key into the v2 settings of its module; the default is kept,unverified,
 faceWeight,0.6,sillytavern,P05 Core,preserved,,carried by key into the v2 settings of its module; the default is kept,unverified,
-loreTotal,6,sillytavern,P05 Core,preserved,,carried by key into the v2 settings of its module; the default is kept,unverified,
-loreChars,5000,sillytavern,P05 Core,preserved,,carried by key into the v2 settings of its module; the default is kept,unverified,
+loreTotal,6,sillytavern,P05 Core,preserved,Distinct rendered entries across enabled packs,carried by key into the v2 settings of its module; the default is kept,unverified,evidence/audit-2026-12-30/follow-up.md
+loreChars,5000,sillytavern,P05 Core,preserved,Includes the heading and notes and line breaks,carried by key into the v2 settings of its module; the default is kept,unverified,evidence/audit-2026-12-30/follow-up.md
 pictureProvider,"""comfyui""",both,P05 Core,preserved,,carried by key into the v2 settings of its module; the default is kept,unverified,
 pictureConnection,"""""",both,P05 Core,preserved,,carried by key into the v2 settings of its module; the default is kept,unverified,
 pictureModel,"""""",both,P08 AI,preserved,,carried by key into the v2 settings of its module; the default is kept,unverified,

@@ -64,6 +64,7 @@ export const properNames = (t: string): string[] =>
 
 /** The end of a text, within so many tokens: what happened last matters most. */
 export function tail(text: string, tokens: number): string {
+    if (tokens <= 0) return '';
     if (estimateTokens(text) <= tokens) return text;
     let t = text.slice(-Math.max(0, Math.floor(tokens * 4)));
     const cut = t.search(/[.!?…]["”’)]*\s|\n/);

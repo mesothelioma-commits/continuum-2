@@ -52,6 +52,7 @@ export type Store = StorageProbe & Readonly<{
     archive: Archive;
     /** Apply missing migrations in one transaction. Returns the ids applied. */
     migrate(now: Date): number[];
+    expireDiagnostics(now: Date): void;
     version(): number;
     /** A consistent copy of the whole database (VACUUM INTO), checked before it is reported done. */
     backup(file: string): void;
@@ -272,10 +273,24 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     const reviewOf = (r: Row): ReviewRecord => ({ ...(JSON.parse(String(r['body'])) as ReviewRecord), status: r['status'] as ReviewRecord['status'], closedAt: r['closed_at'] === null ? null : String(r['closed_at']) });
     const addReview = (x: ReviewRecord) => { run('INSERT INTO reviews (id, story_id, branch_id, occurrence, revision, kind, status, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', x.id, x.storyId, x.branchId, x.occurrence, x.revision, x.finding.kind, x.status, JSON.stringify(x), x.createdAt); };
     const closeReview = (id: string, status: string, now: string) => run("UPDATE reviews SET status = ?, closed_at = ? WHERE id = ? AND status = 'open'", status, now, id).changes === 1;
+    // Keep the command digest and terminal receipt so an expired request cannot be replayed.
+    const expireDiagnostics = (now: Date) => tx(() => {
+        const cutoff = new Date(now.getTime() - TRACE_DAYS * 86_400_000).toISOString();
+        run('DELETE FROM traces WHERE created_at < ?', cutoff);
+        run(`DELETE FROM story_events WHERE attempt_id IN
+            (SELECT id FROM attempts WHERE status = 'discarded' AND created_at < ?)`, cutoff);
+        run(`UPDATE attempts SET player_text = '', text = '', message = NULL
+            WHERE status = 'discarded' AND created_at < ? AND (player_text <> '' OR text <> '' OR message IS NOT NULL)`, cutoff);
+    });
+    let lastExpiry = -Infinity;
     const addTrace = (t: TraceRecord) => {
         const { body, runs } = encodeTrace(t.trace);
         run('INSERT INTO traces (key, story_id, body, created_at, entry_runs) VALUES (?, ?, ?, ?, ?) ON CONFLICT(story_id, key) DO UPDATE SET body = excluded.body, created_at = excluded.created_at, entry_runs = excluded.entry_runs', t.key, t.storyId, body, t.createdAt, runs);
-        run('DELETE FROM traces WHERE created_at < ?', new Date(Date.parse(t.createdAt) - TRACE_DAYS * 86_400_000).toISOString());
+        const now = Date.parse(t.createdAt);
+        if (now - lastExpiry >= 3_600_000) {
+            expireDiagnostics(new Date(now));
+            lastExpiry = now;
+        } else run('DELETE FROM traces WHERE created_at < ?', new Date(now - TRACE_DAYS * 86_400_000).toISOString());
     };
     const addNote = (d: Derivation) => { run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(work_key) DO NOTHING', d.workKey, d.kind, d.branchId, d.ofSeq, d.text, d.sourceRevision, new Date().toISOString()); };
     const enqueue = (j: JobSpec, branchId: string | null, now: string, due = now) => {
@@ -829,7 +844,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     };
 
     return {
-        file, assets, parties, preferences, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version,
+        file, assets, parties, preferences, library, notes, watching, archive, accounts, sessions, stories, history, turns, jobs, direction, admins, models, worlds, version, expireDiagnostics,
         migrate(now) {
             db.exec('BEGIN IMMEDIATE');
             try {

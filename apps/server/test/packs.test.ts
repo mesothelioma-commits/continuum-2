@@ -33,10 +33,13 @@ test('narrator sees matching lore and options, tracker receives native names, of
     try {
         const packs=moduleCatalog().packs.filter(x=>['adult-narration','lore-cannabis','kitchen-garden-chat'].includes(x.id))
             .map(({id,version})=>({id,version,on:true,options:id==='adult-narration'?{own:'Use the test style.',banned:'test cliche'}:{}}));
-        const save=(on:boolean)=>changePacks(e.ctx(),e.p,e.story,{...e.cmd(),packs:on?packs:[],lore:{loreTotal:1,loreChars:1000}},e.publish);
+        const save=(on:boolean,loreChars=1000)=>changePacks(e.ctx(),e.p,e.story,{...e.cmd(),packs:on?packs:[],lore:{loreTotal:1,loreChars}},e.publish);
         assert.equal(save(true).kind,'committed');
         const call=(purpose:string)=>e.models.calls.filter(c=>c.purpose===purpose).at(-1)?.messages.map(m=>m.content).join(' ')??'';
         await e.turn('I ask about cannabis.');
+        assert.ok(!call('narrate').includes('Marijuana: the plant and the bud'), 'AUD-12 the complete reference exceeds 1000 characters');
+        assert.equal(save(true,2000).kind,'committed');
+        await e.turn('I ask about cannabis once more.');
         assert.ok(call('narrate').includes('Marijuana: the plant and the bud'));
         assert.ok(call('narrate').includes('Use the test style.'));
         assert.ok(call('narrate').includes('test cliche'));
@@ -44,7 +47,7 @@ test('narrator sees matching lore and options, tracker receives native names, of
         assert.ok(call('extract').includes('watering the herbs'));
         assert.equal(save(false).kind,'committed');
         await e.turn('I ask about cannabis again.');
-        assert.equal(e.models.count('narrate'),2);
+        assert.equal(e.models.count('narrate'),3);
         assert.ok(!call('narrate').includes('Marijuana: the plant and the bud'));
         assert.ok(!call('narrate').includes('Use the test style.'));
         assert.ok(!call('extract').includes('watering the herbs'));

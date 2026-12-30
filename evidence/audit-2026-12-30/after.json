@@ -1,0 +1,3589 @@
+{
+  "main": [
+    {
+      "id": "A",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01",
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 1,
+      "held": 0,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          6
+        ],
+        [
+          10853,
+          26
+        ],
+        [
+          351,
+          4
+        ],
+        [
+          10853,
+          26
+        ],
+        [
+          351,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45577,
+        1467,
+        45577,
+        1467
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The phone reads 15:01.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "B",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01",
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 1,
+      "held": 0,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          6
+        ],
+        [
+          10854,
+          27
+        ],
+        [
+          351,
+          4
+        ],
+        [
+          10854,
+          27
+        ],
+        [
+          351,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45580,
+        1470,
+        45580,
+        1470
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The phone displays 15:01.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "C",
+      "out": "committed",
+      "now": "2026-03-02T15:11:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          18
+        ],
+        [
+          10865,
+          47
+        ],
+        [
+          363,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45629,
+        1519
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "They wait five minutes. They walk for five minutes. The phone reads 15:11.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "D",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 2,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          11
+        ],
+        [
+          10859,
+          46
+        ],
+        [
+          356,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45600,
+        1490
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "They wait ten minutes. The watch reads 15:11.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "E",
+      "out": "committed",
+      "now": "2026-03-02T15:11:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        424,
+        881
+      ],
+      "usage": [
+        [
+          374,
+          12
+        ],
+        [
+          10862,
+          26
+        ],
+        [
+          359,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1566,
+        45613,
+        1503
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The phone reads 15:01. They walk for ten minutes.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "F",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          6
+        ],
+        [
+          10853,
+          6
+        ],
+        [
+          351,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45577,
+        1467
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The phone reads 03:01.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "G",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01",
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 1,
+      "held": 1,
+      "budget": [
+        128000,
+        424,
+        881
+      ],
+      "usage": [
+        [
+          374,
+          6
+        ],
+        [
+          10855,
+          26
+        ],
+        [
+          353,
+          4
+        ],
+        [
+          10855,
+          26
+        ],
+        [
+          353,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1564,
+        45585,
+        1475,
+        45585,
+        1475
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The watch reads 15:01.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "H",
+      "out": "committed",
+      "now": "2026-03-02T15:11:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01",
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 1,
+      "held": 0,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          11
+        ],
+        [
+          10859,
+          26
+        ],
+        [
+          356,
+          4
+        ],
+        [
+          10859,
+          6
+        ],
+        [
+          356,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45600,
+        1490,
+        45600,
+        1490
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "They wait ten minutes. The phone reads 15:11.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "I",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 1,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          6
+        ],
+        [
+          10853,
+          26
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45577
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The watch reads 15:22.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "J",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 1,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          10
+        ],
+        [
+          10857,
+          27
+        ],
+        [
+          355,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45595,
+        1485
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "\"We could wait ten minutes,\" says Robin.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "K",
+      "out": "committed",
+      "now": "2026-03-03T00:09:00",
+      "n": "2026-03-02 23:49",
+      "x": [
+        "2026-03-02T23:49"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        425,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          13
+        ],
+        [
+          10856,
+          28
+        ],
+        [
+          366,
+          4
+        ]
+      ],
+      "entries": 7,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45589,
+        1531
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "They walk for twenty minutes. The phone reads 00:09.",
+      "reverse": true,
+      "holder": null,
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 1,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          4
+        ],
+        [
+          10851,
+          28
+        ],
+        [
+          349,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45568,
+        1458
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "Robin smiles.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "M",
+      "out": "committed",
+      "now": "2026-03-02T15:06:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          17
+        ],
+        [
+          10864,
+          26
+        ],
+        [
+          362,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45624,
+        1514
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The phone reads 15:01. They wait five minutes. The phone reads 15:06.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "N",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 1,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          11
+        ],
+        [
+          10859,
+          26
+        ],
+        [
+          356,
+          4
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45600,
+        1490
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "They wait ten minutes. The phone reads 15:11.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "id": "O",
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [
+        "\"15:21\": a consistent claim changes nothing"
+      ],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        420,
+        881
+      ],
+      "usage": [
+        [
+          370,
+          6
+        ],
+        [
+          10853,
+          6
+        ],
+        [
+          351,
+          22
+        ]
+      ],
+      "entries": 6,
+      "omitted": 0,
+      "chars": [
+        1548,
+        45577,
+        1467
+      ],
+      "nPack": false,
+      "xPack": false,
+      "reply": "The phone reads 15:21.",
+      "reverse": true,
+      "holder": "Robin Vale",
+      "db": [
+        "ok",
+        0,
+        1
+      ]
+    },
+    {
+      "modules": [
+        "actor@1.1.0",
+        "await@1.1.0",
+        "bed@1.0.0",
+        "business@1.1.0",
+        "calendar@1.0.0",
+        "cast@1.0.0",
+        "city@1.2.0",
+        "clock@2.0.0",
+        "clothing@1.1.0",
+        "consent@1.1.0",
+        "cycle@1.0.0",
+        "encounter@1.0.0",
+        "environment@1.0.0",
+        "floorplan@1.0.0",
+        "fluid@1.0.0",
+        "game@1.0.0",
+        "gear@1.1.0",
+        "goal@1.2.0",
+        "habit@1.0.0",
+        "hours@1.1.0",
+        "item@2.1.0",
+        "knowledge@1.1.0",
+        "love@1.0.0",
+        "mark@1.0.0",
+        "media@1.1.0",
+        "memory@1.1.0",
+        "meter@1.1.0",
+        "money@1.1.0",
+        "notes@1.0.0",
+        "order@1.1.0",
+        "packs@1.0.0",
+        "person@1.0.0",
+        "phone@1.0.0",
+        "physique@1.0.0",
+        "place@1.3.1",
+        "posture@1.1.0",
+        "prices@1.0.0",
+        "privacy@1.0.0",
+        "profile@1.0.0",
+        "queue@1.0.0",
+        "relation@1.0.0",
+        "resident@1.1.0",
+        "rules@1.1.0",
+        "scene@1.0.0",
+        "schedule@1.0.0",
+        "senses@1.0.0",
+        "skill@1.0.0",
+        "story@1.0.0",
+        "substance@1.0.0",
+        "text@1.1.0",
+        "tier@1.0.0",
+        "timer@1.0.0",
+        "touch@1.0.0",
+        "trait@1.0.0",
+        "travel@1.1.0",
+        "voice@1.0.0",
+        "work@1.0.0"
+      ]
+    },
+    {
+      "id": "adult-narration",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "adult-narration",
+          "version": "1.2.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 59,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        745,
+        881
+      ],
+      "usage": [
+        [
+          691,
+          3
+        ],
+        [
+          11262,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 7,
+      "omitted": 0,
+      "chars": [
+        2896,
+        47293,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "touch",
+        "posture",
+        "meter",
+        "fluid",
+        "mark"
+      ]
+    },
+    {
+      "id": "adult-studio-chat",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "adult-studio-chat",
+          "version": "2.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 756,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        494,
+        881
+      ],
+      "usage": [
+        [
+          428,
+          3
+        ],
+        [
+          10916,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 9,
+      "omitted": 0,
+      "chars": [
+        1788,
+        45840,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "media"
+      ]
+    },
+    {
+      "id": "adult-studio",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "adult-studio",
+          "version": "2.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1285,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        513,
+        881
+      ],
+      "usage": [
+        [
+          435,
+          3
+        ],
+        [
+          10916,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 11,
+      "omitted": 0,
+      "chars": [
+        1813,
+        45840,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "media"
+      ]
+    },
+    {
+      "id": "car-workshop-chat",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "car-workshop-chat",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1085,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        550,
+        881
+      ],
+      "usage": [
+        [
+          460,
+          3
+        ],
+        [
+          10998,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 13,
+      "omitted": 0,
+      "chars": [
+        1914,
+        46186,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "meter"
+      ]
+    },
+    {
+      "id": "car-workshop",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "car-workshop",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 956,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        569,
+        881
+      ],
+      "usage": [
+        [
+          467,
+          3
+        ],
+        [
+          10998,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 15,
+      "omitted": 0,
+      "chars": [
+        1939,
+        46186,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "meter"
+      ]
+    },
+    {
+      "id": "complete-people",
+      "headingCounts": [
+        0,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "complete-people",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 991,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        515,
+        881
+      ],
+      "usage": [
+        [
+          405,
+          3
+        ],
+        [
+          10902,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 16,
+      "omitted": 0,
+      "chars": [
+        1673,
+        45784,
+        1456
+      ],
+      "nPack": false,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "place",
+        "packs",
+        "profile",
+        "scene"
+      ]
+    },
+    {
+      "id": "computers-electronics-chat",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "computers-electronics-chat",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 957,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        625,
+        881
+      ],
+      "usage": [
+        [
+          498,
+          3
+        ],
+        [
+          11245,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 19,
+      "omitted": 0,
+      "chars": [
+        2062,
+        47225,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "meter"
+      ]
+    },
+    {
+      "id": "computers-electronics",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "computers-electronics",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 905,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        644,
+        881
+      ],
+      "usage": [
+        [
+          505,
+          3
+        ],
+        [
+          11245,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 21,
+      "omitted": 0,
+      "chars": [
+        2087,
+        47225,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "meter"
+      ]
+    },
+    {
+      "id": "creator-platforms",
+      "headingCounts": [
+        0,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "creator-platforms",
+          "version": "1.1.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1136,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        572,
+        881
+      ],
+      "usage": [
+        [
+          426,
+          3
+        ],
+        [
+          10980,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 22,
+      "omitted": 0,
+      "chars": [
+        1748,
+        46112,
+        1456
+      ],
+      "nPack": false,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "media"
+      ]
+    },
+    {
+      "id": "fitness-outdoors-chat",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "fitness-outdoors-chat",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1416,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        637,
+        881
+      ],
+      "usage": [
+        [
+          475,
+          3
+        ],
+        [
+          11120,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 25,
+      "omitted": 0,
+      "chars": [
+        1949,
+        46696,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "skill",
+        "meter",
+        "habit",
+        "gear"
+      ]
+    },
+    {
+      "id": "fitness-outdoors",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "fitness-outdoors",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 954,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        656,
+        881
+      ],
+      "usage": [
+        [
+          482,
+          3
+        ],
+        [
+          11120,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 27,
+      "omitted": 0,
+      "chars": [
+        1974,
+        46696,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "skill",
+        "meter",
+        "habit",
+        "gear"
+      ]
+    },
+    {
+      "id": "in-bed",
+      "headingCounts": [
+        0,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "in-bed",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1113,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        629,
+        881
+      ],
+      "usage": [
+        [
+          447,
+          3
+        ],
+        [
+          10936,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 28,
+      "omitted": 0,
+      "chars": [
+        1823,
+        45927,
+        1456
+      ],
+      "nPack": false,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "touch",
+        "bed",
+        "meter"
+      ]
+    },
+    {
+      "id": "kitchen-garden-chat",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "kitchen-garden-chat",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1298,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        706,
+        881
+      ],
+      "usage": [
+        [
+          507,
+          3
+        ],
+        [
+          11186,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 31,
+      "omitted": 0,
+      "chars": [
+        2073,
+        46976,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "timer",
+        "meter"
+      ]
+    },
+    {
+      "id": "kitchen-garden",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "kitchen-garden",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1157,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        725,
+        881
+      ],
+      "usage": [
+        [
+          514,
+          3
+        ],
+        [
+          11186,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 33,
+      "omitted": 0,
+      "chars": [
+        2098,
+        46976,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "timer",
+        "meter"
+      ]
+    },
+    {
+      "id": "lore-adult",
+      "headingCounts": [
+        1,
+        0
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "lore-adult",
+          "version": "1.1.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": true,
+      "save": "committed",
+      "ms": 1284,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        905,
+        881
+      ],
+      "usage": [
+        [
+          682,
+          3
+        ],
+        [
+          10848,
+          6
+        ],
+        [
+          346,
+          4
+        ]
+      ],
+      "entries": 35,
+      "omitted": 0,
+      "chars": [
+        2800,
+        45556,
+        1446
+      ],
+      "nPack": true,
+      "xPack": false,
+      "notes": [
+        false,
+        false
+      ],
+      "lore": 53,
+      "added": [
+        "packs"
+      ]
+    },
+    {
+      "id": "lore-cannabis",
+      "headingCounts": [
+        1,
+        0
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "lore-cannabis",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": true,
+      "save": "committed",
+      "ms": 1616,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        972,
+        881
+      ],
+      "usage": [
+        [
+          737,
+          3
+        ],
+        [
+          10849,
+          6
+        ],
+        [
+          347,
+          4
+        ]
+      ],
+      "entries": 37,
+      "omitted": 0,
+      "chars": [
+        3028,
+        45561,
+        1451
+      ],
+      "nPack": true,
+      "xPack": false,
+      "notes": [
+        false,
+        false
+      ],
+      "lore": 32,
+      "added": [
+        "packs"
+      ]
+    },
+    {
+      "id": "lore-lingerie",
+      "headingCounts": [
+        1,
+        0
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "lore-lingerie",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": true,
+      "save": "committed",
+      "ms": 1591,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        914,
+        881
+      ],
+      "usage": [
+        [
+          667,
+          3
+        ],
+        [
+          10849,
+          6
+        ],
+        [
+          347,
+          4
+        ]
+      ],
+      "entries": 39,
+      "omitted": 0,
+      "chars": [
+        2730,
+        45560,
+        1450
+      ],
+      "nPack": true,
+      "xPack": false,
+      "notes": [
+        false,
+        false
+      ],
+      "lore": 86,
+      "added": [
+        "packs"
+      ]
+    },
+    {
+      "id": "love-languages",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "love-languages",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": true,
+      "save": "committed",
+      "ms": 1501,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        1125,
+        881
+      ],
+      "usage": [
+        [
+          866,
+          3
+        ],
+        [
+          10888,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 41,
+      "omitted": 0,
+      "chars": [
+        3561,
+        45725,
+        1455
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "lore": 7,
+      "added": [
+        "packs",
+        "love"
+      ]
+    },
+    {
+      "id": "npcs",
+      "headingCounts": [
+        0,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "npcs",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1636,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        756,
+        881
+      ],
+      "usage": [
+        [
+          490,
+          3
+        ],
+        [
+          10904,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 42,
+      "omitted": 0,
+      "chars": [
+        1976,
+        45789,
+        1456
+      ],
+      "nPack": false,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "place",
+        "packs",
+        "profile",
+        "scene"
+      ]
+    },
+    {
+      "id": "outfits",
+      "headingCounts": [
+        0,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "outfits",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1719,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        775,
+        881
+      ],
+      "usage": [
+        [
+          497,
+          3
+        ],
+        [
+          10922,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 44,
+      "omitted": 0,
+      "chars": [
+        2001,
+        45868,
+        1456
+      ],
+      "nPack": false,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "clothing"
+      ]
+    },
+    {
+      "id": "own-choices",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "own-choices",
+          "version": "1.1.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1593,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        983,
+        881
+      ],
+      "usage": [
+        [
+          689,
+          3
+        ],
+        [
+          10962,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 47,
+      "omitted": 0,
+      "chars": [
+        2803,
+        46036,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "place",
+        "packs",
+        "consent"
+      ]
+    },
+    {
+      "id": "personalities",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "personalities",
+          "version": "1.0.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 1684,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        906,
+        881
+      ],
+      "usage": [
+        [
+          600,
+          3
+        ],
+        [
+          10967,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 49,
+      "omitted": 0,
+      "chars": [
+        2425,
+        46056,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "place",
+        "packs",
+        "profile",
+        "scene"
+      ]
+    },
+    {
+      "id": "photo-video-chat",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "photo-video-chat",
+          "version": "1.0.1",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 2096,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        916,
+        881
+      ],
+      "usage": [
+        [
+          598,
+          3
+        ],
+        [
+          11126,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 51,
+      "omitted": 0,
+      "chars": [
+        2413,
+        46722,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "meter"
+      ]
+    },
+    {
+      "id": "photo-video",
+      "headingCounts": [
+        1,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "photo-video",
+          "on": true,
+          "options": {},
+          "version": "1.0.1"
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 753,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        935,
+        881
+      ],
+      "usage": [
+        [
+          605,
+          3
+        ],
+        [
+          11126,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 53,
+      "omitted": 0,
+      "chars": [
+        2438,
+        46722,
+        1456
+      ],
+      "nPack": true,
+      "xPack": true,
+      "notes": [
+        true,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "gear",
+        "skill",
+        "meter"
+      ]
+    },
+    {
+      "id": "vices",
+      "headingCounts": [
+        0,
+        1
+      ],
+      "saved": true,
+      "observed": [
+        {
+          "id": "vices",
+          "version": "1.1.0",
+          "on": true,
+          "options": {}
+        }
+      ],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 166,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        870,
+        881
+      ],
+      "usage": [
+        [
+          532,
+          3
+        ],
+        [
+          10996,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 54,
+      "omitted": 0,
+      "chars": [
+        2126,
+        46176,
+        1456
+      ],
+      "nPack": false,
+      "xPack": true,
+      "notes": [
+        false,
+        true
+      ],
+      "added": [
+        "clock",
+        "item",
+        "place",
+        "packs",
+        "substance"
+      ]
+    },
+    {
+      "id": "off",
+      "headingCounts": [
+        0,
+        0
+      ],
+      "saved": true,
+      "observed": [],
+      "loreHit": null,
+      "save": "committed",
+      "ms": 158,
+      "out": "committed",
+      "now": "2026-03-02T15:01:00",
+      "n": "2026-03-02 15:01",
+      "x": [
+        "2026-03-02T15:01"
+      ],
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "issues": [],
+      "edits": 0,
+      "held": 0,
+      "budget": [
+        128000,
+        889,
+        881
+      ],
+      "usage": [
+        [
+          539,
+          3
+        ],
+        [
+          10850,
+          6
+        ],
+        [
+          348,
+          4
+        ]
+      ],
+      "entries": 56,
+      "omitted": 0,
+      "chars": [
+        2151,
+        45566,
+        1456
+      ],
+      "nPack": false,
+      "xPack": false,
+      "notes": [
+        false,
+        false
+      ],
+      "added": [
+        "packs"
+      ]
+    },
+    {
+      "db": [
+        "ok",
+        0,
+        26
+      ]
+    },
+    {
+      "limit": 1000,
+      "size": 1707,
+      "lengths": [
+        576,
+        385
+      ],
+      "max": 757
+    },
+    {
+      "limit": 5000,
+      "size": 4468,
+      "lengths": [
+        576,
+        646,
+        598,
+        625,
+        666,
+        607
+      ],
+      "max": 757
+    }
+  ],
+  "edges": [
+    {
+      "id": "P",
+      "first": "2026-03-02T15:01:00",
+      "before": "2026-03-02T15:01:00",
+      "after": "2026-03-02T15:01:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "The phone reads 15:01.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ]
+      ],
+      "held": 0,
+      "edits": [
+        {
+          "start": 16,
+          "end": 21,
+          "before": "15:21",
+          "after": "15:01",
+          "cite": "now/time",
+          "at": "2026-03-02T15:01:00",
+          "verdict": "contradicted",
+          "audience": "all",
+          "sourceRevision": "2c6b9f7b-3f05-4ac2-bacf-f9f33fbc5cd0@3"
+        }
+      ],
+      "tokens": [
+        "The phone reads 15:21."
+      ],
+      "trace2": [
+        "narrate",
+        "review"
+      ],
+      "db": 2
+    },
+    {
+      "id": "Q",
+      "first": "2026-03-02T15:01:00",
+      "before": "2026-03-02T15:01:00",
+      "after": "2026-03-02T15:01:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "They wait six minutes. They walk for seven minutes.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ]
+      ],
+      "held": 2,
+      "edits": [],
+      "tokens": [
+        "They wait six minutes. T",
+        "hey walk for seven minut",
+        "es."
+      ],
+      "trace2": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "db": 2
+    },
+    {
+      "id": "R",
+      "first": "2026-03-02T15:01:00",
+      "before": "2026-03-02T15:01:00",
+      "after": "2026-03-02T15:01:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "They wait ten minutes. The phone reads 15:01.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ]
+      ],
+      "held": 1,
+      "edits": [],
+      "tokens": [
+        "They wait ten minutes. T",
+        "he phone reads 15:01."
+      ],
+      "trace2": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "db": 2
+    },
+    {
+      "id": "S",
+      "first": "2026-03-02T15:01:00",
+      "before": "2026-03-02T15:01:00",
+      "after": "2026-03-02T15:01:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "Robin nods.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          true
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          true
+        ],
+        [
+          "review",
+          null,
+          true
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          true
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          true
+        ],
+        [
+          "review",
+          null,
+          true
+        ]
+      ],
+      "held": 0,
+      "edits": [],
+      "tokens": [],
+      "trace2": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "db": 2
+    },
+    {
+      "id": "T",
+      "first": "2026-03-02T15:01:00",
+      "before": "2026-03-02T15:01:00",
+      "after": "2026-03-02T16:01:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "They wait an hour.",
+      "second": "The phone reads 15:01.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T16:01",
+          false
+        ]
+      ],
+      "held": 1,
+      "edits": [],
+      "tokens": [
+        "They wait an hour."
+      ],
+      "trace2": [
+        "narrate",
+        "review"
+      ],
+      "db": 4
+    },
+    {
+      "id": "U",
+      "first": "2026-03-02T15:11:00",
+      "before": "2026-03-02T15:11:00",
+      "after": "2026-03-02T15:11:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "They wait ten minutes.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:11",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:11",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ]
+      ],
+      "held": 0,
+      "edits": [],
+      "tokens": [
+        "They wait ten minutes."
+      ],
+      "trace2": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "db": 2
+    },
+    {
+      "id": "V",
+      "first": "2026-03-03T00:09:00",
+      "before": "2026-03-03T00:09:00",
+      "after": "2026-03-03T00:09:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "They walk for twenty minutes. The phone reads 00:09.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 23:49",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T23:49",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-03 00:09",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-03T00:09",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ]
+      ],
+      "held": 0,
+      "edits": [],
+      "tokens": [
+        "They walk for twenty min",
+        "utes. The phone reads 00",
+        ":09."
+      ],
+      "trace2": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "db": 2,
+      "items": [
+        [
+          "blue mug",
+          "place"
+        ]
+      ]
+    },
+    {
+      "id": "W",
+      "first": "2026-03-02T15:01:00",
+      "before": "2026-03-02T15:01:00",
+      "after": "2026-03-02T15:01:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "Robin nods.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          true
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          true
+        ],
+        [
+          "review",
+          null,
+          false
+        ]
+      ],
+      "held": 0,
+      "edits": [],
+      "tokens": [
+        "Robin nods."
+      ],
+      "trace2": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "db": 2
+    },
+    {
+      "id": "X",
+      "first": "2026-03-02T15:06:00",
+      "before": "2026-03-02T15:06:00",
+      "after": "2026-03-02T15:06:00",
+      "one": "committed",
+      "two": "committed",
+      "reply": "They wait five minutes. The phone reads 15:06.",
+      "second": "Robin nods.",
+      "calls": [
+        [
+          "narrate",
+          "2026-03-02 15:01",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:01",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ],
+        [
+          "narrate",
+          "2026-03-02 15:06",
+          false
+        ],
+        [
+          "extract",
+          "2026-03-02T15:06",
+          false
+        ],
+        [
+          "review",
+          null,
+          false
+        ]
+      ],
+      "held": 0,
+      "edits": [],
+      "tokens": [
+        "They wait five minutes. ",
+        "The phone reads 15:06."
+      ],
+      "trace2": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "db": 2
+    }
+  ],
+  "context": [
+    {
+      "contextTokens": 1000,
+      "reason": "too-long",
+      "sent": false,
+      "fits": false,
+      "calls": []
+    },
+    {
+      "contextTokens": 2048,
+      "sent": true,
+      "fits": true,
+      "calls": [
+        {
+          "role": "narrate",
+          "budget": 1299,
+          "clock": true,
+          "give": false
+        },
+        {
+          "role": "extract",
+          "budget": 1849,
+          "clock": true,
+          "give": true
+        }
+      ]
+    },
+    {
+      "contextTokens": 4096,
+      "sent": true,
+      "fits": true,
+      "calls": [
+        {
+          "role": "narrate",
+          "budget": 1299,
+          "clock": true,
+          "give": false
+        },
+        {
+          "role": "extract",
+          "budget": 3366,
+          "clock": true,
+          "give": true
+        }
+      ]
+    },
+    {
+      "contextTokens": 8192,
+      "sent": true,
+      "fits": true,
+      "calls": [
+        {
+          "role": "narrate",
+          "budget": 1299,
+          "clock": true,
+          "give": false
+        },
+        {
+          "role": "extract",
+          "budget": 4972,
+          "clock": true,
+          "give": true
+        }
+      ]
+    },
+    {
+      "contextTokens": 12000,
+      "sent": true,
+      "fits": true,
+      "calls": [
+        {
+          "role": "narrate",
+          "budget": 1299,
+          "clock": true,
+          "give": false
+        },
+        {
+          "role": "extract",
+          "budget": 6464,
+          "clock": true,
+          "give": true
+        }
+      ]
+    },
+    {
+      "contextTokens": 16000,
+      "sent": true,
+      "fits": true,
+      "calls": [
+        {
+          "role": "narrate",
+          "budget": 1299,
+          "clock": true,
+          "give": false
+        },
+        {
+          "role": "extract",
+          "budget": 8039,
+          "clock": true,
+          "give": true
+        }
+      ]
+    },
+    {
+      "contextTokens": 128000,
+      "sent": true,
+      "fits": true,
+      "calls": [
+        {
+          "role": "narrate",
+          "budget": 1299,
+          "clock": true,
+          "give": false
+        },
+        {
+          "role": "extract",
+          "budget": 12855,
+          "clock": true,
+          "give": true
+        }
+      ]
+    },
+    {
+      "id": "lore-adult",
+      "cap": 3,
+      "lines": 3,
+      "first": true,
+      "none": true
+    },
+    {
+      "id": "lore-cannabis",
+      "cap": 3,
+      "lines": 3,
+      "first": true,
+      "none": true
+    },
+    {
+      "id": "lore-lingerie",
+      "cap": 3,
+      "lines": 3,
+      "first": true,
+      "none": true
+    },
+    {
+      "id": "love-languages",
+      "cap": 3,
+      "lines": 3,
+      "first": false,
+      "none": true
+    }
+  ],
+  "ledger": [
+    {
+      "id": "Y",
+      "cents": 1000,
+      "lines": 0,
+      "held": 1,
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "dropped": [],
+      "now": "2026-03-02T15:01:00",
+      "clocks": [
+        true,
+        true,
+        false
+      ],
+      "out": "committed"
+    },
+    {
+      "id": "Z",
+      "cents": 600,
+      "lines": 1,
+      "held": 0,
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "dropped": [
+        "money.pay: the same change twice"
+      ],
+      "now": "2026-03-02T15:01:00",
+      "clocks": [
+        true,
+        true,
+        false
+      ],
+      "out": "committed"
+    },
+    {
+      "id": "AA",
+      "cents": 600,
+      "lines": 1,
+      "held": 0,
+      "roles": [
+        "narrate",
+        "extract",
+        "review"
+      ],
+      "dropped": [
+        "money.pay: the same change twice"
+      ],
+      "now": "2026-03-02T15:01:00",
+      "clocks": [
+        true,
+        true,
+        false
+      ],
+      "out": "committed"
+    }
+  ],
+  "retention": [
+    {
+      "trace": [
+        "narrate"
+      ],
+      "draft": {
+        "draft": 20,
+        "input": 22
+      },
+      "events": 1
+    },
+    {
+      "trace": [
+        "narrate"
+      ],
+      "draft": {
+        "draft": 20,
+        "input": 22
+      },
+      "events": 1
+    },
+    {
+      "trace": null,
+      "draft": {
+        "draft": 0,
+        "input": 0
+      },
+      "events": 0,
+      "now": "2026-03-02T15:01:00",
+      "held": 1,
+      "roles": [
+        "narrate",
+        "extract"
+      ],
+      "times": [
+        "2026-03-02 15:01",
+        "2026-03-02 15:01",
+        "2026-03-02T15:01"
+      ],
+      "outcomes": [
+        "discarded",
+        "committed"
+      ]
+    }
+  ]
+}

@@ -5,9 +5,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actorView, buildRecords, composeNarration, director, estimateTokens, mustAsk, needsModel, newestStands, operationGuide, readMessage, scripted, thingsOf, INTENT, runRole } from '@cn2/intelligence';
 import type { Scene } from '@cn2/application';
+import { given } from '@cn2/intelligence';
 import { CATALOG, NEWEST, household, id, op, sceneOf } from './scene.ts';
 
 const ROOM = { contextTokens: 32_000, maxOutput: 4_000 };
+test('AUD-11 a small extractor sees the relevant handoff and stays within its actual budget', async () => {
+    for (const contextTokens of [2048,4096,8192]) {
+        const room = {contextTokens,maxOutput:Math.min(2000,contextTokens/2)};
+        const models = scripted({extract:{text:'{"ops":[],"nothing":true}'}},room);
+        await director({models,catalog:CATALOG}).track(sceneOf(household(),'I hold out my hand for the mug.'),'Robin hands Sam the blue mug.',new AbortController().signal);
+        const req=models.calls[0]!;
+        assert.match(req.messages[0]!.content,/item\.give/);
+        assert.ok(req.messages.reduce((n,m)=>n+estimateTokens(m.content)+4,room.maxOutput)<=contextTokens);
+    }
+});
+
+test('AUD-13 a refused manifest is neither a fitting prompt nor evidence of dispatch', async () => {
+    const scene=sceneOf(household(),'I wait. '.repeat(500));
+    const models=scripted({narrate:{text:'Unused.'}},{contextTokens:1000,maxOutput:500});
+    const draft=await director({models,catalog:CATALOG}).turn(scene,new AbortController().signal,()=>{});
+    const report=given(CATALOG,scene,draft.trace,null);
+    assert.deepEqual([models.calls.length,report.sent,report.fits],[0,false,false]);
+});
 const compose = (sc: Scene, room = ROOM) => composeNarration(sc, buildRecords(CATALOG, { story: 'story', branch: 'main' }, sc.events), readMessage(sc.player, thingsOf(sc), []), room);
 const sent = (c: ReturnType<typeof compose>) => { assert.ok(c.ok); return c.messages.map(m => m.content).join('\n'); };
 

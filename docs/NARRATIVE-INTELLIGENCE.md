@@ -46,4 +46,12 @@ Use the [P16 anonymous review procedure](../evidence/P16/P16.5.md) for sampling,
 
 The narrator and extractor receive the scene clock explicitly, including when the extractor trims its state context. A displayed clock time on its own in a reply is insufficient evidence for advancing the simulation. The extractor holds such proposed advances for review. Explicit player instructions and supported elapsed actions still use the normal planner.
 
+The lore character allowance covers the rendered reference block, including its heading, unique notes, entry lines and line breaks. A matching entry must fit with its note. Skip entries that would overflow and continue in priority order. The total and each pack's entry limits still apply.
+
+For initial extraction and delayed tracking, include public and narrator lines and audience-restricted lines known by the player character or someone present. Apply the same audience test to module records with knownBy, including knowledge and businesses. Keep story-wide actor and item references so a completed reply can establish an off-scene action. A reference alone does not establish that the action happened.
+
 When continuity review and synchronous tracking succeed, the deterministic time check compares supported present-tense device readings against the starting story time plus preceding tracked advances. A mismatch records a reversible edit of the time span citing now/time, and the revised text passes through tracking again. The check skips quoted device claims and recognized memory, schedule and non-current contexts. It is a narrow English-language check. Live drafts may still display uncorrected text until the turn finishes. Existing turns are unchanged.
+
+The clock check previews relative advances and absolute targets using the installed module. Distinct actions can consume equal durations. Competing estimates for the same passage, refused moves and batches beyond the reply limit wait for review. A change cited only in the player's words cannot locate a device reading inside the reply. Consistent and unknown claims protect their spans from automatic correction. An empty second reading after a time-only repair preserves unchanged, supported elapsed actions.
+
+When earlier turns await tracking, the narrator receives a warning to avoid exact readings. After catch-up, a conflicting reading in an existing reply goes to Review. The worker leaves the saved words intact.

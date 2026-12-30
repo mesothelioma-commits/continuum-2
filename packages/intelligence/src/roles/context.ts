@@ -95,6 +95,8 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
 
     // 5. What must be there.
     const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now);
+    if (scene.deferTracking) add('pending', 'Pending continuity', 'pending/clock',
+        'Earlier changes are still being tracked. The clock is provisional. Avoid exact times and device readings until tracking catches up.', 0, true);
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();

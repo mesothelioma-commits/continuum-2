@@ -42,18 +42,22 @@ export function lore(packs:Enabled, recent:string, latest:string, total=6, maxCh
         const late=entry.keys.filter(k=>hit(k,latest)).length;
         return n ? [{pack,order,fresh:Number(late>0),score:n+late,line:'- '+entry.title+': '+entry.text}] : [];
     })).sort((a,b)=>b.fresh-a.fresh || b.score-a.score || a.order-b.order);
-    const used=new Map<string,number>(), notes=new Set<string>(), lines:string[]=[];
-    let chars=0;
+    const heading='Real-world reference. Characters know only what the story says they know.';
+    const used=new Map<string,number>(), notes=new Set<string>(), lines=new Set<string>();
+    let chars=heading.length;
     for(const {pack,line} of matches) {
+        if(lines.size>=total) break;
         const n=used.get(pack.id)??0;
-        if(n>=(pack.loreLimit??3) || (lines.length && chars+line.length>maxChars)) continue;
-        lines.push(line);
-        if(pack.loreNote) notes.add(pack.loreNote);
-        chars+=line.length;
+        if(n>=(pack.loreLimit??3) || lines.has(line)) continue;
+        const note=pack.loreNote && !notes.has(pack.loreNote) ? pack.loreNote : '';
+        const cost=1+line.length+(note ? 1+note.length : 0);
+        if(chars+cost>maxChars) continue;
+        lines.add(line);
+        if(note) notes.add(note);
+        chars+=cost;
         used.set(pack.id,n+1);
-        if(lines.length===total) break;
     }
-    return lines.length ? ['Real-world reference. Characters know only what the story says they know.',...notes,...lines].join('\n') : '';
+    return lines.size ? [heading,...notes,...lines].join('\n') : '';
 }
 
 function fill(text:string|undefined, values:Values) {

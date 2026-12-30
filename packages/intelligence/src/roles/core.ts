@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { AiSettings, Candidate, Edit, Finding, SceneFrame } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
 import type { GuideEntry } from './guide.ts';
-import { displayOnly, heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
+import { elapsedEvidence, heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
 import { MODES, type IntentPart, type Known, type Reading, type Unclear } from './intent.ts';
 import type { Tic } from './prose.ts';
 import type { Role } from './run.ts';
@@ -83,6 +83,7 @@ export const CHARACTER: Role<CharacterInput, z.infer<typeof CharacterAnswer>, Ch
 // ---- State Extractor ----
 export type ExtractInput = Readonly<{
     now?: string;
+    output?: number;
     expandAct?: (payload:Record<string,unknown>) => Record<string,unknown>;
     reply: string; player: string; state: string; guide: readonly GuideEntry[]; names: string; things: readonly Known[]; people: readonly Known[];
     playerName: string | null; settings: AiSettings; room: number;
@@ -97,7 +98,11 @@ export const EXTRACT_CAP = 200;
 /** The operations a prompt offers, cut to fit: first those whose words are in the text, then the everyday ones. */
 export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: number): GuideEntry[] {
     const t = plain(text).toLowerCase(), EVERY = /^(clock|item|place|person|posture|clothing|scene|knowledge|memory|relation|schedule|consent|environment|touch|money|text)\./;
-    const rank = (g: GuideEntry) => (EVERY.test(g.kind) ? 0 : 1) - (t.includes(g.module) ? 2 : 0);
+    const priority = new Set<string>();
+    if (/\b(give|gives|gave|hands?|handed|pass(?:es|ed)?|toss(?:es|ed)?)\b/.test(t)) priority.add('item.give');
+    if (/\b(pays?|paid|bought|spent)\b/.test(t)) priority.add('money.pay');
+    if (/\b(wait\w*|minutes?|hours?|later)\b/.test(t)) priority.add('clock.advance');
+    const rank = (g: GuideEntry) => priority.has(g.kind) ? -3 : (EVERY.test(g.kind) ? 0 : 1) - (t.includes(g.module) ? 2 : 0);
     let left = tokens;
     const taken = new Set<string>();
     for (const g of [...guide].sort((a, b) => rank(a) - rank(b))) { const n = estimateTokens(g.text) + 1; if (n <= left) { left -= n; taken.add(g.kind); } }
@@ -106,11 +111,11 @@ export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: num
 export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracted> = {
     id: 'extract', title: 'State Extractor', lane: 'core', view: 'story', timeoutMs: 120_000, maxOutput: 6000,
     prompt: i => {
-        const fixed = 700 + estimateTokens(i.names), room = Math.max(1500, i.room - 6000 - fixed);
+        const fixed = 500 + estimateTokens(i.names), room = Math.max(0, i.room - Math.min(i.output ?? 6000, 6000) - fixed);
         const guide = fitGuide(i.guide, `${i.player}\n${i.reply}`, Math.floor(room * 0.4)), used = guide.reduce((n, g) => n + estimateTokens(g.text) + 1, 0);
         // What happened last is what stands: a text too long for the room keeps its end.
         const reply = tail(i.reply, Math.floor((room - used) * 0.6)), player = tail(i.player, Math.floor((room - used) * 0.2));
-        const state = tail(i.state, Math.max(200, room - used - estimateTokens(reply) - estimateTokens(player)));
+        const state = tail(i.state, Math.max(0, room - used - estimateTokens(reply) - estimateTokens(player)));
         return [{
             role: 'system', content: `Record what changed in a story, from the player's message and the reply to it. ${RULE}\n${JSON_ONLY}\n`
                 + '{"ops":[{"kind":"operation","payload":{...},"quote":"exact words that show it","status":"done"}],"nothing":false}\n'
@@ -138,14 +143,12 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             // An answer for the player's character counts only in the player's own words; anyone else's is named (goal.answer who).
             const spoken = (o.payload['who'] ?? i.playerName) as unknown, own = i.playerName && typeof spoken === 'string' && [i.playerName, i.playerName.split(' ')[0]!, i.people.find(p => p.name === i.playerName)?.id].some(x => x?.toLowerCase() === spoken.trim().toLowerCase());
             if (o.kind === 'goal.answer' && (own || !o.payload['who']) && !quotes(i.player, o.quote)) { findings.push(heldFinding(c, 'Only you answer for your character: the message did not say this.')); continue; }
-            const why = notShown(c.op, o.quote, both, i.things, i.people);
+            const why = notShown(c.op, o.quote, both, i.things, i.people, i.playerName);
             if (why) { findings.push(heldFinding(c, why)); continue; }
-            const minutes = o.kind === 'clock.advance' ? Number(o.payload['minutes']) : 0;
-            if (minutes > 0 && displayOnly(o.quote) && !quotes(i.player, o.quote)) {
-                findings.push(heldFinding(c, 'A displayed time alone does not establish elapsed time. Check the clock change.'));
+            if ((o.kind === 'clock.advance' || o.kind === 'clock.set') && !elapsedEvidence(o.quote, i.player, i.reply)) {
+                findings.push(heldFinding(c, 'A display, ambiguous reference or proposed action does not establish elapsed time. Check the clock change.'));
                 continue;
             }
-            if (minutes > i.settings.maxAdvanceMinutes) { findings.push(heldFinding(c, `This moves the clock ${minutes} minutes, more than the ${i.settings.maxAdvanceMinutes} a reply may.`)); continue; }
             list.push(c);
         }
         const once = onceOnly(list);
@@ -165,7 +168,7 @@ const ReviewAnswer = z.object({
         serious: z.boolean().default(false),
     })).max(60),
 });
-export type Reviewed = Readonly<{ edits: readonly Edit[]; findings: readonly Finding[] }>;
+export type Reviewed = Readonly<{ edits: readonly Edit[]; findings: readonly Finding[]; protectedQuotes?: readonly string[] }>;
 /** Most edits one pass may make: past this the reply is not flawed, it is another reply. */
 export const MAX_EDITS = 4;
 export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> = {
@@ -201,7 +204,7 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
             if (edits.length >= MAX_EDITS || edits.some(d => at[0]!.start < d.end && d.start < at[0]!.end)) { hold(truth); continue; }
             edits.push({ start: at[0]!.start, end: at[0]!.end, before: i.reply.slice(at[0]!.start, at[0]!.end), after: c.replace!, cite: e.id });
         }
-        return { value: { edits, findings }, dropped };
+        return { value: { edits, findings, protectedQuotes: a.claims.filter(c => c.verdict !== 'contradicted').map(c => c.quote) }, dropped };
     },
     fallback: () => ({ edits: [], findings: [] }),
 };

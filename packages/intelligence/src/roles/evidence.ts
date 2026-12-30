@@ -2,7 +2,7 @@
 // a fingerprint of its words and who may know it. A reviewer may cite only these; a citation whose words have changed
 // since, or that the reader may not see, proves nothing. Also the operations held because the text only plans, asks for
 // or remembers what they would record.
-import type { Operation } from '@cn2/core';
+import { canonical, type Operation } from '@cn2/core';
 import type { Candidate, Edit, Finding, PromptSection, SceneFrame } from '@cn2/application';
 import { hash64, type RecordStore } from '../memory/records.ts';
 import { contentWords, outsideSpeech, placesOf, plain, sentences } from './text.ts';
@@ -46,22 +46,53 @@ const NOT_DONE: Readonly<Partial<Record<IntentPart['mode'], string>>> = {
     plans: 'only says it will happen', asks: 'only asks for it', refuses: 'says it does not happen', tries: 'says it was only started', remembers: 'recalls it from before', imagines: 'only imagines it', says: 'only has someone say it',
 };
 const HANDOVER = new Set(['item.give', 'item.move', 'item.take', 'item.lend']);
-/**
- * A change of hands or a payment the text nowhere shows done. `text` is all that was read; the words around every
- * mention of the thing decide, so a tracker's own claim that it happened is not taken alone.
- */
-export function notShown(op: Operation, quote: string, text: string, things: readonly Known[], people: readonly Known[]): string | null {
+// Ambiguous amounts go to Review. Never guess a decimal point or infer a price from a catalog.
+function amountShown(words: string, cents: number) {
+    const small = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+    const amounts = [...words.matchAll(/(?:[$£€]\s*|\b)(\d+(?:\.\d{1,2})?|one|two|three|four|five|six|seven|eight|nine|ten)\b(?:\s*(cents?|dollars?|pounds?|euros?))?/gi)];
+    if (amounts.length !== 1) return false;
+    const [full, value, unit] = amounts[0]!;
+    if (!unit && !/[$£€]/.test(full)) return false;
+    const n = Number(value) || small.indexOf(value!.toLowerCase());
+    return Math.round(n * (/^cent/i.test(unit ?? '') ? 1 : 100)) === Math.abs(cents);
+}
+
+/** Keep the full sentence for negation and speech, but require the quoted action itself. */
+export function notShown(op: Operation, quote: string, text: string, things: readonly Known[], people: readonly Known[], player?: string | null): string | null {
+    if (!HANDOVER.has(op.kind) && op.kind !== 'money.pay') return null;
+    const hits = placesOf(text, quote);
+    const hit = hits[0];
+    if (!hit || hits.length !== 1) return 'The evidence does not identify a single transaction.';
+    const sentence = sentences(text).find(s => s.at <= hit.start && hit.start < s.at + s.text.length);
+    if (!sentence || !readMessage(sentence.text, things, people).parts.some(p => p.mode === 'does'))
+        return 'The cited action is not shown as completed.';
+    const words = outsideSpeech(text).slice(hit.start, hit.end);
+    if (!words.trim()) return 'Dialogue alone does not establish this change.';
     const p = op.payload as Record<string, unknown>, ref = String(p['item'] ?? '').toLowerCase();
     if (HANDOVER.has(op.kind)) {
         const thing = things.find(t => t.id.toLowerCase() === ref || t.name.toLowerCase() === ref);
         if (!thing) return null;
-        const about = readMessage(text, things, people).parts.filter(x => x.object === thing.name && (x.act === 'give' || x.act === 'take'));
-        if (!about.length || about.some(x => x.mode === 'does')) return null;
+        const about = readMessage(words, things, people).parts.filter(x => x.object === thing.name && (x.act === 'give' || x.act === 'take'));
+        if (!about.length) return 'The cited words do not show this item changing hands.';
+        if (op.kind === 'item.give' || op.kind === 'item.lend') {
+            const target = people.find(person => person.id === p['to'] || person.name === p['to']);
+            const after = words.split(/\b(?:give|gives|gave|hand|hands|handed|pass|passes|passed|toss|tosses|tossed|lend|lends|lent|return|returns|returned|slide|slides|slid)\b/i)[1];
+            if (!after || (target && !placesOf(after, target.name.split(' ')[0]!).length && !(target.name === player && /\b(?:you|me)\b/i.test(after))))
+                return 'Check who received the item.';
+        }
+        if (about.some(x => x.mode === 'does')) return null;
         const w = about.map(x => NOT_DONE[x.mode]).find(Boolean);
         return w ? `The text ${w}: "${about[0]!.quote.slice(0, 160)}". If the ${thing.name} did change hands, approve this.` : null;
     }
-    if (op.kind === 'money.pay' && p['income'] !== true) {
+    if (op.kind === 'money.pay') {
         const parts = readMessage(quote, things, people).parts.filter(x => x.act === 'buy');
+        const credit = Number(p['cents']) > 0;
+        const action = credit ? /\b(receives?|received|earns?|earned|deposits?|deposited|paid (?:me|you)|was paid|is paid|refund(?:ed)?)\b/i
+            : /\b(pays?|paid|buys?|bought|spends?|spent|charges?|charged|withdraws?|withdrew)\b/i;
+        if (!action.test(words) || !amountShown(words, Number(p['cents'])))
+            return 'Check the payment and amount. The cited words do not establish this transaction.';
+        if (!readMessage(quote, things, people).parts.some(x => x.mode === 'does'))
+            return 'The payment is not shown as completed.';
         const w = parts.length && !parts.some(x => x.mode === 'does') ? parts.map(x => NOT_DONE[x.mode]).find(Boolean) : null;
         return w ? `The text ${w}: "${quote.slice(0, 160)}". Nothing was paid yet. If it was, approve this.` : null;
     }
@@ -71,13 +102,13 @@ export function notShown(op: Operation, quote: string, text: string, things: rea
 /** Two candidates that are one event told twice, or read twice. */
 export function onceOnly(list: readonly Candidate[]): { keep: Candidate[]; dropped: string[] } {
     const keep: Candidate[] = [], dropped: string[] = [], seen = new Set<string>();
-    const same = (c: Candidate) => `${c.op.kind} ${JSON.stringify(c.op.payload)}${c.op.kind.startsWith('clock.') ? '' : ` ${plain(c.quote).toLowerCase()}`}`;
+    const same = (c: Candidate) => `${c.op.kind} ${canonical(c.op.payload)} ${plain(c.quote).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, '')}`;
     for (const c of list) { const k = same(c); if (seen.has(k)) dropped.push(`${c.op.kind}: the same change twice`); else { seen.add(k); keep.push(c); } }
     return { keep, dropped };
 }
 // A present clock reading is evidence about the displayed time, not elapsed time.
 // Keep offsets in the original string (plain and outsideSpeech preserve length).
-const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:reads?|says?|said|shows?|showed)|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
+const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:reads?|displays?|says?|said|shows?|showed)|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
 const PAST = /\b(?:remember\w*|recall\w*|earlier|yesterday|last (?:night|week)|had been|back then|when it was)\b/i;
 const OTHER = /\b(?:alarm|appointment|meeting|tomorrow|scheduled|timer|countdown|message|timestamp|photo|recording|broken|stopped|wrong|slow|fast|ahead|behind|zone|local time|if|would|could|will|later|ago|minutes? (?:pass|elapse)|hours? (?:pass|elapse))\b/i;
 const device = (phrase: string) => /\b(?:phone|clock|watch|display|screen)\b/i.test(phrase) && !/\b(?:showed|said)\b/i.test(phrase);
@@ -85,12 +116,32 @@ const device = (phrase: string) => /\b(?:phone|clock|watch|display|screen)\b/i.t
 export function displayOnly(quote: string): boolean {
     const text = plain(quote).trim();
     return !/\b(?:pass\w*|elaps\w*|wait\w*|later|minutes?|hours?|until|skip\w*)\b/i.test(text)
-        && (/^\d{1,2}:\d\d(?:\s*[ap]\.?m\.?)?$/i.test(text) || [...text.matchAll(CLOCK)].some(m => device(m[1]!)));
+        && (/^\d{1,2}:\d\d(?:\s*[ap]\.?m\.?)?$/i.test(text) || /\b(phone|clock|watch|display|screen)\b.*\d{1,2}:\d{2}/i.test(text) || [...text.matchAll(CLOCK)].some(m => device(m[1]!)));
+}
+
+/** Look around the quote as well. A model can quote just "wait" inside a suggestion. */
+export function elapsedEvidence(quote: string, player: string, reply: string): boolean {
+    const source = placesOf(reply, quote).length ? reply : player;
+    const hits = placesOf(source, quote);
+    if (hits.length !== 1) return false;
+    const hit = hits[0]!, bare = outsideSpeech(source);
+    const words = bare.slice(hit.start, hit.end).trim();
+    if (!words) return false;
+    const sentence = sentences(source).find(s => s.at <= hit.start && hit.start < s.at + s.text.length);
+    const context = sentence ? bare.slice(sentence.at, sentence.at + sentence.text.length) : words;
+    if (/\b(if|could|would|might|will|maybe|tomorrow|plan(?:s|ned)?|imagine\w*|remember\w*|didn't|don't|never|not)\b|\?/i.test(context)) return false;
+    if (/\b(skip|advance|jump|fast.forward|wait\w*|slept|sleep\w*|rest\w*|pass(?:es|ed)?|elapse\w*|later|overnight)\b/i.test(words)) return true;
+    if (displayOnly(words)) return false;
+    return /\b(minutes?|hours?|days?|weeks?|months?|years?|midnight|noon|monday|tuesday|wednesday|thursday|friday|saturday|sunday|arriv\w*|walk\w*|travel\w*|drove|drives?|wakes?|woke)\b/i.test(words);
 }
 
 /** Correct only a contradicted current reading, using elapsed beats before its exact span. */
 export function timeEdits(reply: string, began: string, candidates: readonly Candidate[]): Edit[] {
-    const moves = candidates.filter(c => c.op.kind === 'clock.advance').map(c => ({ at: placesOf(reply, c.quote)[0]?.start ?? -1, minutes: Number((c.op.payload as { minutes?: number }).minutes) }));
+    const moves = candidates.filter(c => c.op.kind === 'clock.advance').map(c => {
+        const spans = placesOf(reply, c.quote);
+        return { at: spans.length === 1 ? spans[0]!.end : -1, minutes: Number((c.op.payload as { minutes?: number }).minutes) };
+    });
+    if (moves.some(x => x.at < 0)) return [];
     const start = Date.parse(began.slice(0, 16) + ':00Z');
     if (!Number.isFinite(start) || moves.some(x => !Number.isSafeInteger(x.minutes) || x.minutes < 0)) return [];
     const out: Edit[] = [], text = plain(reply), narration = outsideSpeech(reply), parts = sentences(reply);
@@ -119,7 +170,7 @@ export function timeEdits(reply: string, began: string, candidates: readonly Can
             return c === c.toUpperCase() ? letter.toUpperCase() : letter;
         });
         const after = String(hour).padStart(!twelve && m[2]!.length === 2 ? 2 : 1, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0') + half;
-        out.push({ start: at, end, before: reply.slice(at, end), after, cite: 'now/time' });
+        out.push({ start: at, end, before: reply.slice(at, end), after, cite: 'now/time', at: now.toISOString().slice(0,19) });
     }
     return out;
 }

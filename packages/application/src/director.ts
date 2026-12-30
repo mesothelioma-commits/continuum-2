@@ -68,7 +68,8 @@ export type Finding = Readonly<{
 export type ContextEntry = Readonly<{ id: string; section: string; tokens: number; status: 'included' | 'omitted' | 'withheld'; why: string }>;
 export type Manifest = Readonly<{ contextTokens: number; reply: number; used: number; entries: readonly ContextEntry[] }>;
 export type Step = Readonly<{ role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'> | null }>;
-export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string }>;
+export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string;
+    verdict?: 'contradicted'; at?: string; audience?: 'all' | 'narrator' | readonly string[]; sourceRevision?: string }>;
 export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
 
 /** A GivenView without where it stands: what the storyteller's side lays out. */

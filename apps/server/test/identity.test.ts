@@ -136,6 +136,21 @@ test('the session cookie is HttpOnly and SameSite=Strict, and the database holds
     w.store.close();
 });
 
+test('AUD-15 startup emits no request logging deprecation and a request produces one sanitized record', async t => {
+    const warnings: string[] = [];
+    const capture = (w: Error & { code?: string }) => { if (w.code) warnings.push(w.code); };
+    process.on('warning', capture);
+    t.after(() => { process.off('warning', capture); });
+    const w = await world();
+    t.after(async () => { await w.app.close(); w.store.close(); });
+    const r = await w.app.inject({ method: 'POST', url: '/api/v2/stories', payload: { title: CANARY } });
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.ok(!warnings.includes('FSTDEP023'));
+    assert.equal(w.logs.length, 1);
+    assert.equal(JSON.parse(w.logs[0]!).traceId, r.headers['x-trace-id']);
+    assert.ok(!w.logs.join('').includes(CANARY));
+});
+
 test('telemetry: every response has a trace id that matches one log line; no story text or credentials in logs', async () => {
     const w = await world();
     const alex = await signIn(w, 'Alex');

@@ -84,7 +84,11 @@ function wake() {
 }
 const tick = setInterval(wake, 5_000);
 // What has been in the trash for as long as its owner chose (nobody has to choose; then nothing goes by itself).
-const sweep = () => { if (!workerStop.signal.aborted) try { emptyTrash(ports); } catch (e) { console.error('trash:', e instanceof Error ? e.message : e); } };
+const sweep = () => {
+    if (workerStop.signal.aborted) return;
+    try { store.expireDiagnostics(ports.clock.now()); } catch { console.error('Diagnostic expiry failed. Retrying at the next sweep.'); }
+    try { emptyTrash(ports); } catch (e) { console.error('trash:', e instanceof Error ? e.message : e); }
+};
 sweep();
 const sweeps = setInterval(sweep, 3_600_000);
 

@@ -10,7 +10,9 @@ import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
 import { CHARACTER, EDIT, EXTRACT, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
-import { evidenceOf, secretsTold, timeEdits } from './evidence.ts';
+import { evidenceOf, secretsTold } from './evidence.ts';
+import { checkClock, reconcileRead } from './clock.ts';
+import { placesOf } from './text.ts';
 import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
@@ -31,10 +33,16 @@ export function thingsOf(scene: Scene): Known[] {
 const allThings = (scene: Scene): Known[] => Object.values((scene.state.world['item'] as { items?: Record<string, { id: string; name: string }> } | undefined)?.items ?? {}).map(i => ({ id: i.id, name: i.name }));
 const peopleOf = (scene: Scene): Known[] => Object.entries(scene.frame.names).map(([id, name]) => ({ id, name }));
 
-/** What an extractor is given: the state's lines, then each module's own model view. */
+/** Keep story-wide references for evidenced actions, but scope audience-bearing records on both input paths. */
 export function stateText(cat: Catalog, scene: Scene): string {
-    const lines = scene.sections.flatMap(s => s.lines.map(l => l.text));
-    const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).map(([m, v]) => [m, JSON.stringify(v)] as const).filter(([, v]) => v !== '{}' && v !== 'null');
+    const here = new Set([...scene.frame.present, ...(scene.frame.player ? [scene.frame.player] : [])]);
+    const known = (audience: unknown) => audience === 'all' || (Array.isArray(audience) && audience.some(id => here.has(id)));
+    const lines = scene.sections.flatMap(s => s.lines.filter(l => l.for === 'narrator' || known(l.for)).map(l => l.text));
+    const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).map(([m, v]) => {
+        // Knowledge and business views duplicate records independently of the rendered sections.
+        const scoped = Array.isArray(v) ? v.filter(row => !row || typeof row !== 'object' || !('knownBy' in row) || known(row.knownBy)) : v;
+        return [m, JSON.stringify(scoped)] as const;
+    }).filter(([, v]) => v !== '{}' && v !== 'null');
     const sub = scene.state.world['substance'] as { config?: { supply?: boolean }; defs?: Record<string, { stashes?: Record<string, { id: string; name: string }> }> } | undefined;
     const stashes = sub?.config?.supply ? Object.values(sub.defs ?? {}).flatMap(d => Object.values(d.stashes ?? {}).map(x => `${x.id} (${x.name})`)) : [];
     if (stashes.length) views.push(['kinds of stash', stashes.join('; ')]);
@@ -43,7 +51,8 @@ export function stateText(cat: Catalog, scene: Scene): string {
 }
 const extractInput = (d: DirectorDeps, scene: Scene, reply: string) => ({
     reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene) + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
-    things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens,
+    things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings,
+    room: (d.models.room('extract') ?? SMALL).contextTokens, output: (d.models.room('extract') ?? SMALL).maxOutput,
 });
 
 export function director(d: DirectorDeps): Director {
@@ -83,9 +92,13 @@ export function director(d: DirectorDeps): Director {
             manifest = c.manifest;
             if (!c.ok) return stop('too-long', `This scene needs about ${c.need} tokens and the model holds ${c.have}. Nothing was left out and nothing was sent: use a model that holds more, or shorten the message or the story's standing rules.`);
             packAvoid = c.avoid;
-            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, storyId: scene.storyId, attemptId: scene.attemptId }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass ? undefined : onText);
+            // A token is persisted and delivered immediately. A later rewrite cannot retract it.
+            const protectedDraft = c.secrets.length > 0 || pass > 0;
+            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, storyId: scene.storyId, attemptId: scene.attemptId }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), protectedDraft ? undefined : onText);
             const r = a.receipt;
             steps.push({ role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs, usage: r.usage, costMicros: r.costMicros } });
+            if (protectedDraft && (signal.aborted || !isComplete(a)) && secretsTold(a.text, c.secrets, scene.frame).length)
+                return stop('withheld', 'The unfinished draft contained private information and was withheld.', '', r.finish);
             if (signal.aborted) return stop('interrupted', 'Stopped. What was written so far is kept as a draft.', a.text, r.finish);
             if (r.error?.kind === 'limit' || r.error?.kind === 'paused') return stop('limit', r.error.message, a.text, r.finish);
             if (!isComplete(a)) return stop(a.text.trim() ? 'incomplete' : 'failed', a.text.trim() ? 'The reply broke off. It is kept as a draft: keep it as it is, or send the message again.' : r.error?.message ?? 'The model gave no reply.', a.text, r.finish);
@@ -108,19 +121,28 @@ export function director(d: DirectorDeps): Director {
         const voice = (scene.state.world['voice'] as { narration?: { avoid?: string[] } | null; voices?: Record<string, { bits?: string[]; phrases?: string[]; ticsOk?: string[] }> } | undefined);
         const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: [...voice?.narration?.avoid ?? [], ...packAvoid], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
         let read: Outcome<Extracted> | null = null, seen: Outcome<Reviewed> | null = null;
+        let priorClockEdit: Extracted | undefined;
         for (let cycle = 0; ; cycle++) {
             const [x, v, e] = await Promise.all([extract(text), review(text), cycle === 0 && tics.length && d.models.ready('edit') ? runRole(d.models, EDIT, { reply: text, tics }, meta, signal) : null]);
-            read = x; seen = v;
+            const checked: ReturnType<typeof checkClock> | null = x?.ok
+                ? checkClock(scene, text, priorClockEdit ? reconcileRead(priorClockEdit, x.value, text) : x.value) : null;
+            read = checked && x ? { ...x, value: checked.value } : x;
+            seen = v;
             if (x) steps.push(x.step);
             if (v) steps.push(v.step);
             if (e) steps.push(e.step);
             if (signal.aborted) return stop('interrupted', 'Stopped before the reply was saved. It is kept as a draft.', text);
-            const times = scene.settings.review && x?.ok ? timeEdits(text, scene.frame.now, x.value.candidates) : [];
-            const facts = [...times, ...(v?.value.edits ?? []).filter(f => !times.some(t => t.start < f.end && f.start < t.end))];
+            const protectedSpans = (v?.value.protectedQuotes ?? []).flatMap(q => placesOf(text, q));
+            const permitted = (edit: Edit) => !protectedSpans.some(s => s.start < edit.end && edit.start < s.end);
+            const times = scene.settings.review && checked ? checked.edits.filter(permitted) : [];
+            const facts = [...times, ...(v?.value.edits ?? []).filter(f => permitted(f) && f.cite !== 'now/time' && !times.some(t => t.start < f.end && f.start < t.end))]
+                .map(f => ({ ...f, verdict: 'contradicted' as const, at: f.at ?? scene.frame.now,
+                    audience: evidence.find(item => item.id === f.cite)?.for ?? 'all', sourceRevision: scene.branchId + '@' + scene.head }));
             const style = (e?.value ?? []).filter(s => !facts.some(f => s.start < f.end && f.start < s.end) && !(v?.value.findings ?? []).some(f => s.before.includes(f.quote)));
             if (!facts.length && !style.length) break;
             if (cycle >= cycles) { notes.push(`${facts.length} contradiction${facts.length === 1 ? '' : 's'} left after ${cycles} corrections`); break; }
-            const done = applyEdits(text, [...facts, ...style]);
+            const done = applyEdits(text, [...facts, ...style.filter(permitted)]);
+            priorClockEdit = done.applied.length && done.applied.every(edit => edit.cite === 'now/time') ? checked?.value : undefined;
             text = done.text;
             made.push(...done.applied);
         }
@@ -142,7 +164,11 @@ export function director(d: DirectorDeps): Director {
         const o = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId }, signal);
         const trace: Trace = { manifest: null, steps: [o.step], edits: [], notes: [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
-        return { kind: 'read', partial: !!o.value.partial, candidates: o.value.candidates, findings: o.value.findings, nothing: o.value.nothing, trace };
+        const { value, edits } = checkClock(scene, reply, o.value);
+        const findings = [...value.findings];
+        if (scene.settings.review) for (const edit of edits) findings.push({ kind: 'conflict', quote: edit.before,
+            why: 'The recovered story clock indicates ' + edit.after + '. Check this saved reading.', ops: [], cites: [edit.cite] });
+        return { kind: 'read', partial: !!value.partial, candidates: value.candidates, findings, nothing: value.nothing, trace };
     }
 
     return {
