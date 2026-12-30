@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { attachPackage, createStory, exportStory, importStory, packageChecksum, studioIndex, stageScenario, readEdition, packageEdition, saveTemplate, listTemplates, readTemplate } from '@cn2/application';
+import { campaignRequest, campaignShelf, viewStory, attachPackage, createStory, exportStory, importStory, packageChecksum, studioIndex, stageScenario, readEdition, packageEdition, saveTemplate, listTemplates, readTemplate } from '@cn2/application';
 import { lintScenario, rehearse, type Scenario, type StudioRequest, type Package } from '@cn2/contracts';
 import { openStore, portsOf } from '@cn2/persistence';
 import { fakeClock, testContext } from '@cn2/testkit';
@@ -152,4 +152,17 @@ test('P14.2 the pinned public package installs once in an empty library without 
     assert.equal(studioIndex(f.ctx,f.p).items.length,1);
     assert.deepEqual(packageEdition(f.ctx,f.p,pin.id,pin.version),archive.file.story.dependencies!.campaign);
     db.close(); e.store.close(); f.store.close();
+});
+
+test('approved scenario@1 can start a limited story without leaking hidden world details',()=>{
+    const e=author();
+    try {
+        const x=e.save(e.input);
+        const b=campaignShelf(e.ctx,e.p)[0]!;
+        assert.equal(b.legacy,true);
+        assert.ok(!JSON.stringify(b).includes('PRIVATE-'));
+        const r=campaignRequest(e.ctx,e.p,{action:'launch',setup:{id:x.id,version:x.version,legacy:true,player:b.cast[0]!.id,title:'Boat',key:id()}});
+        assert.ok(r.story,r.error);
+        assert.equal(viewStory(e.ctx,e.p,r.story)!.scene?.you.name,'Guide');
+    } finally {e.store.close();}
 });

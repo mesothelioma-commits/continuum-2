@@ -2,7 +2,7 @@
 // decided in the use cases; what belongs to another account is not there.
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { ChangeItem, Id, PreviewCard, SaveItem, UseCard } from '@cn2/contracts';
-import { studioIndex, stageScenario, readEdition, packageEdition, listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
+import { campaignMenu, campaignRequest, campaignShelf, studioIndex, stageScenario, readEdition, packageEdition, listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{ publish: Publish; answer: (reply: FastifyReply, r: ChangeResult) => FastifyReply; refuse: (reply: FastifyReply, reason: string, problems?: WireProblem[]) => FastifyReply }>;
@@ -17,6 +17,23 @@ export function libraryRoutes(app: FastifyInstance, k: Kit): void {
             default: return fail(reply, 'not-found', NONE);
         }
     };
+    app.get('/api/v2/campaigns', async (req, reply) => {
+        const ctx=contextFor(req,reply);
+        return ctx ? campaignShelf(ctx,p) : reply;
+    });
+    app.post('/api/v2/campaigns',{bodyLimit:16*1024*1024},async(req,reply)=>{
+        const ctx=contextFor(req,reply);
+        return ctx ? campaignRequest(ctx,p,req.body) : reply;
+    });
+    app.get<P>('/api/v2/stories/:id/campaign',async(req,reply)=>{
+        const ctx=contextFor(req,reply);
+        if(!ctx) return reply;
+        if(p.stories.role(req.params.id,ctx.accountId)!=='owner') return {run:null};
+        const record=p.library.instance(req.params.id);
+        if(!record) return {run:null};
+        const {guidance,boundary,script,...run}=record;
+        return {run,...campaignMenu(p,req.params.id)};
+    });
     app.get('/api/v2/studio', async (req, reply) => {
         const ctx = contextFor(req, reply);
         return ctx ? studioIndex(ctx, p) : reply;

@@ -68,12 +68,14 @@ export type CreateStory = z.infer<typeof CreateStory>;
 /** What a story's own page needs of it. */
 export const StoryRef = z.object({ id: Id, title: z.string(), role: StoryRole, createdAt: z.iso.datetime() });
 export type StoryRef = z.infer<typeof StoryRef>;
+const CampaignOrigin=z.object({id:Id,version:z.number(),test:z.boolean(),legacy:z.boolean()});
 export const StorySummary = StoryRef.extend({
+    campaign:CampaignOrigin.optional(),
     /** When this account last did something in it. */ playedAt: z.iso.datetime(),
     /** This account's own. */ pinned: z.boolean(), archived: z.boolean(), /** The current branch's name, and how many there are. */ branch: z.string().nullable(), branches: z.number().int(),
 });
 export type StorySummary = z.infer<typeof StorySummary>;
-export const TrashedStory = z.object({ id: Id, title: z.string(), trashedAt: z.iso.datetime(), turns: z.number().int(), branches: z.number().int(), notes: z.number().int(), /** The shared world it is part of. */ world: z.string().nullable(), /** When it is deleted by itself; null: never. */ goes: z.iso.datetime().nullable().default(null) });
+export const TrashedStory = z.object({ campaign:z.boolean().optional(), id: Id, title: z.string(), trashedAt: z.iso.datetime(), turns: z.number().int(), branches: z.number().int(), notes: z.number().int(), /** The shared world it is part of. */ world: z.string().nullable(), /** When it is deleted by itself; null: never. */ goes: z.iso.datetime().nullable().default(null) });
 export type TrashedStory = z.infer<typeof TrashedStory>;
 /** Where the story played last was left, as far as its character knows. */
 export const Resume = z.object({ story: Id, branch: Id, you: z.string().nullable(), at: z.string().nullable(), place: z.string().nullable(), begun: z.boolean(), savedAt: z.iso.datetime().nullable(), writing: z.boolean(), reviews: z.number().int() });
@@ -92,7 +94,7 @@ export type StoryList = z.infer<typeof StoryList>;
 // A bare `s<seq>` from an older page is still understood, and is always stale. Streamed text is provisional until
 // the committed event.
 export const MessageRole = z.enum(['player', 'reply']);
-export const Message = z.object({ id: Id, role: MessageRole, text: z.string(), seq: z.number().int(), revision: Id.optional(), revisions: z.number().int().optional(),
+export const Message = z.object({ campaignLine:z.boolean().optional(), id: Id, role: MessageRole, text: z.string(), seq: z.number().int(), revision: Id.optional(), revisions: z.number().int().optional(),
     /** Other replies to the same turn: this is number `n` of `of`; the ones beside it are read on these branches (P10.2-1). */
     alternates: z.object({ n: z.number().int(), of: z.number().int(), before: Id.nullable(), after: Id.nullable() }).optional() });
 export type Message = z.infer<typeof Message>;
@@ -811,3 +813,66 @@ export * from './studio.ts';
 export * from './campaign.ts';
 
 export * from './assets.ts';
+
+// An edition describes intent. It cannot supply reduced events or a database snapshot.
+const campaignKey = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
+const campaignLabel = z.string().trim().min(1).max(120);
+const campaignImage = z.string().max(1400000).regex(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/);
+export const CastField = z.enum(['name','age','gender','pronouns','looks','about']);
+const campaignOp = z.strictObject({kind:z.string().max(100),schema:z.int().positive().optional(),payload:z.record(z.string(),z.unknown())});
+const answer=z.union([z.string().max(4000),z.number(),z.boolean()]);
+const additions=z.array(campaignOp).max(2000).optional();
+const customField=z.strictObject({
+    id:campaignKey,label:campaignLabel,kind:z.enum(['text','long','toggle','number','choice']),
+    initial:answer,min:z.number().optional(),max:z.number().optional(),choices:z.array(campaignLabel).max(50).optional(),
+});
+const campaignRole = z.strictObject({
+    id:campaignKey, label:campaignLabel, playable:z.boolean(), editable:z.array(CastField).max(6).default([]),
+    persona:z.boolean().default(false), portrait:campaignImage.optional(),
+    playerOps:additions,otherOps:additions,fields:z.array(customField).max(250).optional(),
+    variants:z.array(z.strictObject({id:campaignKey, card:CardBody,operations:additions,defaults:z.record(campaignKey,answer).optional(),
+        opening:z.string().max(50000).optional(),portrait:campaignImage.optional()})).min(1).max(20),
+});
+const campaignPin = z.strictObject({id:campaignKey,version:z.string().max(40),settings:z.unknown().optional()});
+export const CampaignBody = z.strictObject({
+    format:z.literal('continuum-2/campaign@2'),id:Id, version:z.int().positive(), title:campaignLabel,
+    description:z.string().max(4000), author:campaignLabel, rights:campaignLabel,
+    publication:z.enum(['author','distribution']), authorNotes:z.string().max(20000).optional(), cover:campaignImage.optional(),
+    world:z.strictObject({id:Id,version:z.int().positive(),title:campaignLabel,timezone:z.string().max(80),
+        shared:z.boolean().default(false),operations:z.array(campaignOp).max(15000)}),
+    at:z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/),location:campaignLabel,
+    cast:z.array(campaignRole).min(1).max(200),
+    pairings:z.array(z.strictObject({name:campaignLabel,operations:additions,versions:z.record(campaignKey,campaignKey)})).max(100).default([]),
+    modules:z.array(campaignPin).min(1).max(200), optional:z.array(campaignPin).max(100).default([]),
+    operations:z.array(campaignOp).max(15000), opening:z.string().max(50000).default(''),
+    guidance:z.string().max(12000).default(''), preset:PresetValues.default({}),
+    overrides:z.array(z.enum(['style','words','track','review','edit','background','maxAdvanceMinutes'])).max(7).default([]),
+    actions:z.array(z.strictObject({label:campaignLabel,id:campaignKey,params:z.record(campaignKey,z.union([z.string().max(200),z.number()]))})).max(100).optional(),
+    narrative:z.array(z.strictObject({title:campaignLabel,text:z.string().min(1).max(5000),
+        choices:z.array(z.strictObject({label:campaignLabel,target:z.int().nonnegative()})).max(20)})).max(200).default([]),
+});
+export type CampaignBody=z.infer<typeof CampaignBody>;
+export const CampaignFile=z.strictObject({payload:CampaignBody,checksum:z.string().regex(/^[a-f0-9]{64}$/)});
+export const CampaignSetup=z.strictObject({
+    id:Id,version:z.int().positive(),legacy:z.boolean().default(false),title:campaignLabel,
+    restart:Id.optional(),answers:z.record(campaignKey,z.record(campaignKey,answer)).optional(),
+    player:campaignKey,variants:z.record(campaignKey,campaignKey).default({}),
+    edits:z.record(campaignKey,z.partialRecord(CastField,z.union([z.string().max(4000),z.number()]))).default({}),
+    persona:z.strictObject({id:Id,version:z.int().positive()}).optional(),
+    optional:z.array(campaignKey).max(100).default([]),settings:PresetValues.default({}),
+    share:z.strictObject({id:Id.optional(),mode:z.enum(['shared','readonly'])}).optional(),
+    test:z.boolean().default(false),key:Id,
+});
+export type CampaignSetup=z.infer<typeof CampaignSetup>;
+export type CampaignListing=Pick<CampaignBody,'id'|'version'|'title'|'description'|'author'|'rights'|'cover'|'at'|'location'|'preset'|'overrides'> & {
+    pairings:Array<{name:string;versions:Record<string,string>}>;
+    legacy:boolean; world:Omit<CampaignBody['world'],'operations'>; cast:Array<Omit<CampaignBody['cast'][number],'variants'|'playerOps'|'otherOps'> & {
+        variants:Array<{id:string;defaults?:Record<string,string|number|boolean>|undefined;portrait?:string|undefined;card:PersonaBody}>}>;
+    modules:Array<{id:string;version:string}>; optional:Array<{id:string;version:string}>;
+    worlds:Array<{id:string;name:string}>; problem:string; authoring:boolean;
+};
+export type CampaignResponse={error?:string;approval?:string;story?:string;summary?:string;campaign?:CampaignListing;file?:unknown;inspection?:Record<string,unknown>};
+export type CampaignInstance={id:string; version:number;legacy:boolean;test:boolean;authoring:boolean;timezone:string};
+
+export const CampaignMove=z.strictObject({...change,mode:z.enum(['choice','action']),index:z.int().min(0).max(100)});
+export type CampaignScript=Pick<CampaignBody,'actions'|'narrative'>;

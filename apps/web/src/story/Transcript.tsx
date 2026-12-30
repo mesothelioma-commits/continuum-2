@@ -138,7 +138,7 @@ export function Transcript({ s, client, options, covered }: { covered: boolean; 
                     {newest && !s.pending && !s.sent && mayWrite && (
                         <div className="row end">
                             <Replies m={newest} blocked={blocked} go={go} />
-                            {newest.role === 'reply' && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.again(newest.id)}>Another reply</button>}
+                            {newest.role === 'reply' && !newest.campaignLine && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.again(newest.id)}>Another reply</button>}
                             {s.undo && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.undo()}>{UNDO[s.undo.what][s.undo.redo ? 1 : 0]}</button>}
                         </div>
                     )}

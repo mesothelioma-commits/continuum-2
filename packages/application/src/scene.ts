@@ -86,6 +86,7 @@ export function sceneAt(p: Ports, o: SceneOf, given: { state?: State; talk?: rea
     const lines = given.talk ?? dialogue(p, state.lines);
     const recent = `${lines.slice(-4).map(l => l.text).join('\n')}\n${o.player}`;
     return {
+        campaignGuidance: p.library.instance(o.storyId)?.guidance ?? '',
         storyId: o.storyId, attemptId: o.attemptId, branchId: o.branchId, head: o.seq, state, events: given.events ?? p.history.events(o.branchId, o.seq), lines,
         frame: sceneFrame(CATALOG, state.bundle, state.world), sections: promptSections(CATALOG, state.bundle, state.world, { recent }),
         notes: notesOf(p, o.branchId, state), settings: aiSettings(p, o.storyId), player: o.player,

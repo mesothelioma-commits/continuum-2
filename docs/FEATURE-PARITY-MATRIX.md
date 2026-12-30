@@ -130,3 +130,7 @@ Record individual reviews in tools/p15/reviews.json with group, id, outcome (pre
 ## P15.2 tracking review
 
 The [tracking batch](../evidence/P15/tracking.md) adds named controls for the 27 LLM and ST scenarios from audits 3 through 6. Approval records for preserved behaviors are individual offline comparisons by the implementer. They authorize no redesigns. Each historical review must include every test in its mapping. An individual TAP line and a broader scenario have independent acceptance criteria. No entire legacy test file passes by association.
+
+## Campaign starts
+
+[Native campaign launches](START-CAMPAIGN.md) support cast versions, pairings, role fields and simulation playtests. The limited scenario adapter preserves rehearsal. Native files do not import legacy executable setup scripts or promise binary compatibility with old pack bundles.

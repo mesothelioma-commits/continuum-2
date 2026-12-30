@@ -63,7 +63,7 @@ function Options({ s, client, m, later, blocked, notice, close, note, given, wri
                 </section>
                 <section aria-labelledby="go-on" className="stack">
                     <h3 id="go-on">Go on differently</h3>
-                    {m.role === 'reply' && <Choice name="Another reply" blocked={blocked} what={`A new reply to the same words, on a branch of its own. This one stays${later ? `, with the ${lines(later)} after it` : ''}.`} act={() => void client.again(m.id).then(close)} />}
+                    {m.role === 'reply' && !m.campaignLine && <Choice name="Another reply" blocked={blocked} what={`A new reply to the same words, on a branch of its own. This one stays${later ? `, with the ${lines(later)} after it` : ''}.`} act={() => void client.again(m.id).then(close)} />}
                     {m.role === 'reply' && later > 0 && <Choice name="New branch from here" blocked={blocked} what={`The story goes on from this reply. The ${lines(later)} after it stay on this branch.`} act={() => void client.fork(m).then(ok => { if (ok) close(); })} />}
                     {own && <Choice name="Take this turn back" blocked={blocked} what="The story goes on from before this turn, on a new branch, with your words back in the box. This branch stays as it is." act={() => void client.takeBack(m).then(ok => { if (ok) write(); })} />}
                 </section>

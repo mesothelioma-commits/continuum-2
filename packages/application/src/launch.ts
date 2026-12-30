@@ -1,0 +1,330 @@
+// Campaign instantiation. Only declarative, version-pinned commands enter the engine.
+import { z } from 'zod';
+import { canonical, plan, MAX_OPS, replay, resolve, type Context, type Operation } from '@cn2/core';
+import { CATALOG, sceneFrame } from '@cn2/modules';
+import { CampaignBody, CampaignSetup, CardBody, Id, PersonaBody, type CampaignListing, type CampaignResponse } from '@cn2/contracts';
+import { campaignCard } from './library.ts';
+import { AI_DEFAULTS } from './director.ts';
+import { clean, startWithStandard } from './settings.ts';
+import { commitChange, headOf, planAtHead, type Publish, type ChangeResult } from './change.ts';
+import { createWorld, setWorld } from './worlds.ts';
+import { stateAt } from './state.ts';
+import type { InitialEvent, Ports } from './ports.ts';
+
+class Invalid extends Error {}
+function fail(why:string):never { throw new Invalid(why); }
+function parse<T>(schema:z.ZodType<T>,value:unknown):T {
+    const r=schema.safeParse(value);
+    if(!r.success) fail('Check '+r.error.issues.slice(0,4).map(i=>i.path.join('.')+' ('+i.code+')').join(', '));
+    return r.data;
+}
+function checkTree(value:unknown) {
+    let count=0;
+    function visit(x:unknown,d:number) {
+        if(++count>400000 || d>32) fail('Package exceeds complexity limits.');
+        if(typeof x==='string' && /<script\b|javascript\s*:|-----BEGIN .*PRIVATE KEY|VENICE_INFERENCE_KEY__|\b(?:sk-|ghp_)[a-z0-9_-]{20,}|authorization:\s*bearer/i.test(x)) fail('Remove credentials or executable content.');
+        if(x && typeof x==='object') for(const [k,v] of Object.entries(x)) {
+            if(/^(?:__proto__|prototype|constructor|api[_-]?key|password|credentials?|authorization|script|accessToken|authToken|providerKey)$/i.test(k)) fail('Unsupported or sensitive field.');
+            visit(v,d+1);
+        }
+    }
+    visit(value,0);
+}
+const newest=()=>[...new Set(CATALOG.modules.map(m=>m.id))].map(id=>({id,version:CATALOG.versions(id).at(-1)!}));
+function legacy(ctx:Context,p:Ports,id:string,version:number):CampaignBody {
+    const e=p.library.edition(ctx.accountId,id,version)??fail('Scenario unavailable.');
+    const w=p.library.template(ctx.accountId,e.pin.id,e.pin.version)?.body??fail('World edition missing.');
+    const s=e.scenario, place=w.places.find(x=>x.id===s.start && !x.hidden)??fail('Opening place missing.');
+    const names=s.cast.map(r=>w.people.find(x=>x.id===r.actor)?.name??r.role);
+    if(!names.length) names.push('Player');
+    const modules=newest().map(m=>s.modules.find(x=>x.id===m.id)??m);
+    if(s.modules.some(m=>!modules.some(x=>x.id===m.id))) fail('Unknown scenario dependency.');
+    return parse(CampaignBody,{format:'continuum-2/campaign@2',id,version,title:s.title,rights:s.rights,author:'Scenario Studio',
+        publication:'author',description:s.scenes[0]!.objective,modules,
+        at:new Date(Date.UTC(2000,0,s.day,9)).toISOString().slice(0,16),location:place.name,
+        world:{...e.pin,title:w.title,timezone:'UTC',operations:w.places.filter(x=>!x.hidden).map(x=>({kind:'place.create',payload:{name:x.name}}))},
+        cast:names.map((name,i)=>({id:'role-'+i,label:s.cast[i]?.role??name,playable:true,variants:[{id:'original',card:{name,title:name}}]})),
+        operations:names.map(name=>({kind:'place.move',payload:{actor:name,to:place.name}})),opening:s.scenes[0]!.objective});
+}
+const get=(ctx:Context,p:Ports,x:{id:string;version:number;legacy:boolean})=>x.legacy?legacy(ctx,p,x.id,x.version):
+    p.library.campaign(ctx.accountId,x.id,x.version)??fail('That campaign edition is unavailable.');
+const fingerprint=(p:Ports,b:CampaignBody)=>p.library.digest(canonical(b.world));
+function listing(ctx:Context,p:Ports,b:CampaignBody,old=false):CampaignListing {
+    const {id,version,title,description,author,rights,at,location,cover,pairings,preset,overrides}=b;
+    const pin=({id,version}:{id:string;version:string})=>({id,version});
+    const {operations:_,...world}=b.world;
+    const problems=resolve(CATALOG,b.modules);
+    const standard=p.library.list(ctx.accountId).find(i=>i.standard && i.kind==='preset');
+    const inherited=standard && 'values' in standard.body && typeof standard.body.values==='object'?standard.body.values:{};
+    const settings={...AI_DEFAULTS,...clean(inherited),...clean(preset)};
+    return {id,version,title,description,author,rights,at,location,cover,pairings:pairings.map(({name,versions})=>({name,versions})),
+        preset:{...settings,words:[settings.words[0],settings.words[1]]},overrides,world,
+        legacy:old,authoring:b.publication==='author',problem:problems.ok?'':problems.problems.map(x=>x.message).join('. '),
+        cast:b.cast.map(({variants,playerOps,otherOps,...r})=>({...r,variants:variants.map(({id,portrait,card,defaults})=>({id,portrait,defaults,
+            card:PersonaBody.parse({name:card.name,title:card.title,gender:card.gender,age:card.age,pronouns:card.pronouns,looks:card.looks,
+                about:r.editable.includes('about')?card.about:''})}))})),
+        modules:b.modules.map(pin),optional:b.optional.map(pin),
+        worlds:!world.shared?[]:p.worlds.listFor(ctx.accountId).filter(w=>!w.paused && p.library.worldMatches(ctx.accountId,w.id,fingerprint(p,b))).map(({id,name})=>({id,name}))};
+}
+export function campaignShelf(ctx:Context,p:Ports) {
+    const items=p.library.campaigns(ctx.accountId).map(x=>listing(ctx,p,get(ctx,p,{...x,legacy:false})));
+    for(const x of p.library.scenarios(ctx.accountId)) {
+        for(let v=x.version;v>=1;v--) items.push(listing(ctx,p,legacy(ctx,p,x.id,v),true));
+    }
+    return items;
+}
+function defaults(b:CampaignBody,p:Ports) {
+    return parse(CampaignSetup,{id:b.id,version:b.version,title:b.title,key:p.ids.next(),player:b.cast.find(x=>x.playable)?.id});
+}
+function prepare(ctx:Context,p:Ports,b:CampaignBody,x:CampaignSetup) {
+    if(new Set([...b.modules,...b.optional].map(m=>m.id)).size!==b.modules.length+b.optional.length) fail('Duplicate module pin.');
+    if(!b.cast.some(r=>r.playable && r.id===x.player)) fail('Choose a playable role.');
+    if(new Set(b.cast.map(r=>r.id)).size!==b.cast.length) fail('Duplicate role.');
+    for(const k of [...Object.keys(x.edits),...Object.keys(x.variants),...Object.keys(x.answers??{})]) if(!b.cast.some(r=>r.id===k)) fail('Unknown role.');
+    for(const k of Object.keys(x.settings)) if(!b.overrides.some(o=>o===k)) fail('That setting is locked.');
+    if(x.share && (x.test||!b.world.shared||(!x.share.id && x.share.mode==='readonly'))) fail('Sharing is unavailable.');
+    if(x.share?.id && !listing(ctx,p,b).worlds.some(w=>w.id===x.share!.id)) fail('Choose an available matching world edition.');
+    const chosen=b.cast.map(r=>{
+        const id=x.variants[r.id]??b.pairings[0]?.versions[r.id]??r.variants[0]!.id;
+        const v=r.variants.find(v=>v.id===id)??fail('Unknown character version.');
+        const edits=x.edits[r.id]??{};
+        for(const k of Object.keys(edits)) if(!r.editable.some(f=>f===k)) fail('That character field is locked.');
+        const player=r.id===x.player;
+        let card=v.card;
+        if(player && x.persona) {
+            const item=p.library.get(x.persona.id);
+            if(!r.persona||item?.accountId!==ctx.accountId||item.kind!=='persona'||item.archived) fail('Persona unavailable.');
+            const person=parse(PersonaBody,p.library.body(item.id,x.persona.version));
+            card={...card,...Object.fromEntries(r.editable.map(f=>[f,person[f]]))};
+        }
+        const fields=r.fields??[], answers=x.answers?.[r.id]??{};
+        if(new Set(fields.map(f=>f.id)).size!==fields.length || Object.keys(answers).some(k=>!fields.some(f=>f.id===k))) fail('Unknown or repeated cast field.');
+        const values=fields.map(f=>{
+            const value=answers[f.id]??v.defaults?.[f.id]??f.initial;
+            if(f.kind==='number' ? typeof value!=='number'||value<(f.min??-1e9)||value>(f.max??1e9)
+                :f.kind==='toggle'?typeof value!=='boolean':typeof value!=='string'||(f.kind==='choice' && !f.choices?.includes(value))
+                ||value.length<(f.min??0)||value.length>(f.max??4000)) fail('Check '+f.label);
+            return [r.id+'.'+f.id,value] as const;
+        });
+        return {r,id,player,values,v,card:parse(CardBody,{...card,...edits})};
+    });
+    const pairing=b.pairings.find(pair=>Object.entries(pair.versions).every(([k,v])=>chosen.some(c=>c.r.id===k&&c.id===v)));
+    if(b.pairings.length && !pairing) fail('This pairing is unavailable.');
+    const selected=b.optional.filter(m=>x.optional.includes(m.id));
+    if(selected.length!==x.optional.length) fail('Unknown optional module.');
+    const bundle=[...b.modules,...selected];
+    const resolved=resolve(CATALOG,bundle);
+    if(!resolved.ok) fail(resolved.problems.map(x=>x.module+' '+x.message).join('. '));
+    const command=(kind:string,payload:unknown,schema?:number):Operation=>{
+        const m=bundle.find(x=>kind.startsWith(x.id+'.'));
+        const c=m && CATALOG.get(m.id,m.version)?.commands[kind];
+        if(!c || (schema!==undefined && c.schema!==schema)) fail('Missing or incompatible command '+kind);
+        return {kind,payload,schema:c.schema};
+    };
+    const player=chosen.find(c=>c.player)!;
+    if(chosen.some(c=>c.card.name.includes('@{'))) fail('Cast names cannot contain references.');
+    const tokens=new Map<string,string|number|boolean>(chosen.flatMap(c=>c.values));
+    for(const c of chosen) tokens.set(c.r.id,c.card.name);
+    tokens.set('player',player.card.name);
+    const expand=(s:string)=>s.replace(/@\{([a-z0-9.-]+)\}/g,(_,k:string)=>String(tokens.get(k)??fail('Unknown cast reference.')));
+    function fill(x:unknown):unknown {
+        if(typeof x==='string') {
+            const k=/^@\{([a-z0-9.-]+)\}$/.exec(x)?.[1];
+            return k && tokens.has(k)?tokens.get(k):expand(x);
+        }
+        if(Array.isArray(x)) return x.map(fill);
+        if(x&&typeof x==='object') {
+            const out:Record<string,unknown>={};
+            for(const [k,v] of Object.entries(x)){
+                const key=expand(k);
+                if(['__proto__','prototype','constructor'].includes(key)||Object.hasOwn(out,key)) fail('Invalid expanded reference.');
+                out[key]=fill(v);
+            }
+            return out;
+        }
+        return x;
+    }
+    const ops:Operation[]=[command('clock.begin',{at:b.at})];
+    for(const c of chosen) ops.push(command('actor.create',{name:c.card.name}));
+    ops.push(command('scene.player',{actor:player.card.name}));
+    for(const c of chosen) {
+        const card=parse(CardBody,fill(c.card));
+        const ref=c.player && x.persona?x.persona:{id:p.ids.next(),version:b.version};
+        ops.push(...campaignCard(card,ref,c.player).map(o=>command(o.kind,o.payload)));
+    }
+    const extra=chosen.flatMap(c=>[...c.v.operations??[],...(c.player?c.r.playerOps:c.r.otherOps)??[]]);
+    const commands=[...b.world.operations,...extra,...pairing?.operations??[],...b.operations];
+    if(commands.length>30000) fail('Too many setup operations.');
+    let expanded=0;
+    for(const o of commands) {
+        if(['scene.player','clock.begin','clock.set','clock.advance','cast.use'].includes(o.kind)) fail('Reserved setup command '+o.kind);
+        const payload=fill(o.payload);
+        expanded+=JSON.stringify(payload).length;
+        if(expanded>24000000) fail('Expanded operations exceed the limit.');
+        ops.push(command(o.kind,payload,o.schema));
+    }
+    ops.push(command('place.move',{actor:player.card.name,to:expand(b.location)}),command('scene.set',{place:expand(b.location),carry:false}));
+    const initial:InitialEvent[]=[{eventId:p.ids.next(),body:{type:'modules.changed',action:'set',bundle}}];
+    let world=replay(CATALOG,[{id:initial[0]!.eventId,seq:1,body:initial[0]!.body}]).world;
+    for(let i=0;i<ops.length;i+=MAX_OPS) {
+        const r=plan(CATALOG,bundle,world,{role:'owner',actorId:null,ops:ops.slice(i,i+MAX_OPS),newId:()=>p.ids.next()});
+        if(!r.ok) fail(r.errors.slice(0,4).map(e=>'Step '+(i+e.index+1)+' '+ops[i+e.index]?.kind+' '+e.field+' ('+e.code+')').join('. '));
+        initial.push({eventId:p.ids.next(),body:{type:'module',ops:[...r.ops],events:[...r.events]}});
+        world=r.world;
+    }
+    const frame=sceneFrame(CATALOG,bundle,world);
+    if(!frame.player || !frame.place || !frame.present.includes(frame.player)) fail('Opening needs a player at the visible starting place.');
+    const script=parse(CampaignBody.pick({narrative:true,actions:true}),fill({narrative:b.narrative,actions:b.actions}));
+    for(const a of script.actions??[]) {
+        const rules=world['rules'] as {happenings:{id:string;params?:string[]}[]}|undefined;
+        const macro=rules?.happenings.find(h=>h.id===a.id);
+        if(!macro || macro.params?.some(k=>!Object.hasOwn(a.params,k))) fail('Missing campaign action or parameter.');
+    }
+    const opening=expand(player.v.opening??(b.opening||b.narrative[0]?.text||''));
+    if(opening && !opening.trim()) fail('The opening cannot be blank space.');
+    if(opening.length>50000) fail('Opening is too long.');
+    return {initial,opening,script,guidance:expand(b.guidance),summary:chosen.length+' characters, '+bundle.length+' modules, '+ops.length+' operations. '+(opening?'One opening message.':'Player opens the story.')};
+}
+const request=z.discriminatedUnion('action',[
+    z.strictObject({action:z.literal('install'),file:z.strictObject({payload:z.unknown(),checksum:z.string().regex(/^[a-f0-9]{64}$/)}),approve:z.string().optional()}),
+    z.strictObject({action:z.literal('author'),payload:z.unknown(),approve:z.string().optional()}),
+    z.strictObject({action:z.literal('edit'),id:Id,version:z.int().positive()}),
+    z.strictObject({action:z.literal('preview'),setup:CampaignSetup}),
+    z.strictObject({action:z.literal('launch'),setup:CampaignSetup}),
+    z.strictObject({action:z.enum(['discard','keep','inspect']),story:Id}),
+]);
+function execute(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
+    checkTree(raw);
+    const q=parse(request,raw);
+    if(q.action==='install'||q.action==='author') {
+        const payload=q.action==='install'?q.file.payload:q.payload;
+        if(q.action==='install' && p.library.digest(canonical(payload))!==q.file.checksum) fail('Package checksum mismatch.');
+        const b=parse(CampaignBody,payload);
+        if(b.publication==='distribution' && b.authorNotes!==undefined) fail('Remove private notes from the distribution.');
+        try { new Intl.DateTimeFormat('en',{timeZone:b.world.timezone}).format(0); } catch { fail('Choose a valid time zone.'); }
+        for(const image of [b.cover,...b.cast.flatMap(r=>[r.portrait,...r.variants.map(v=>v.portrait)])]) if(image) {
+            try { const png=image.split(',')[1]!; if(p.archive.validatePicture(png).png!==png) fail('Remove metadata from images.'); } catch { fail('Invalid PNG artwork.'); }
+        }
+        if(b.publication==='distribution' && b.cast.some(r=>r.variants.some(v=>v.card.note))) fail('Remove private card notes before publication.');
+        if(b.narrative.some(n=>n.choices.some(c=>!b.narrative[c.target]))) fail('Unknown narrative destination.');
+        if(b.cast.some(r=>r.id==='player' && (!r.playable||b.cast.filter(x=>x.playable).length>1))) fail('Use a distinct role key when multiple players are selectable.');
+        if(b.cast.some(r=>new Set(r.variants.map(v=>v.id)).size!==r.variants.length)) fail('Duplicate character version.');
+        for(const pair of b.pairings) for(const [role,v] of Object.entries(pair.versions))
+            if(!b.cast.some(r=>r.id===role && r.variants.some(a=>a.id===v))) fail('Unknown pairing reference.');
+        if(b.pairings.length && b.pairings.some(pair=>b.cast.some(r=>r.variants.length>1 && !pair.versions[r.id]))) fail('Each pairing must select every variable role.');
+        const checksum=p.library.digest(canonical(b)), approval=p.library.digest(canonical([ctx.accountId,checksum,'install']));
+        const {summary}=prepare(ctx,p,b,defaults(b,p));
+        if(!q.approve) return {approval,summary,campaign:listing(ctx,p,b),...(q.action==='author'?{file:{payload:b,checksum}}:{})};
+        if(q.approve!==approval) fail('Package changed. Preview again.');
+        return p.library.atomic(()=>{
+            const prior=p.library.campaign(ctx.accountId,b.id,b.version);
+            if(prior && canonical(prior)!==canonical(b)) fail('This version is already installed. Increase the campaign version.');
+            if(!prior) p.library.installCampaign(ctx.accountId,b,checksum);
+            return {campaign:listing(ctx,p,b)};
+        });
+    }
+    if(q.action==='edit') {
+        const b=get(ctx,p,{...q,legacy:false});
+        if(b.publication!=='author') fail('This edition is for play only.');
+        return {file:b};
+    }
+    if(q.action==='keep'||q.action==='discard'||q.action==='inspect') {
+        const id=q.story, run=p.library.instance(id);
+        if(p.stories.role(id,ctx.accountId)!=='owner'||!run?.test) fail('Playtest unavailable.');
+        if(q.action==='inspect') {
+            if(!run.authoring) fail('Only author editions allow inspection.');
+            return {inspection:stateAt(p,p.history.currentBranch(id).id).world};
+        }
+        if(p.turns.running(id)) fail('Wait for the turn to finish.');
+        if(q.action==='keep') p.library.keepTest(id);
+        else p.stories.purge(id);
+        return {story:id};
+    }
+    if(!('setup' in q)) fail('Unknown request.');
+    const x=q.setup, b=get(ctx,p,x);
+    const {initial,opening,summary,script,guidance}=prepare(ctx,p,b,x);
+    if(q.action==='preview') return {summary};
+    return p.library.atomic(()=>{
+        const branch=p.ids.next();
+        const result=p.stories.create({id:p.ids.next(),ownerId:ctx.accountId,title:x.title,createdAt:ctx.now.toISOString()},x.key,branch,initial,canonical({campaign:x}));
+        if(result.kind==='conflict') fail('This launch key is already in use.');
+        const id=result.story.id;
+        if(result.kind!=='created') return {story:id};
+        if(x.restart) {
+            const prior=p.library.instance(x.restart);
+            if(!x.test||p.stories.role(x.restart,ctx.accountId)!=='owner'||!prior?.test||prior.id!==b.id||prior.version!==b.version||prior.legacy!==x.legacy||p.turns.running(x.restart)) fail('Test cannot be restarted.');
+        }
+        startWithStandard(p,ctx.accountId,id);
+        p.direction.saveSettings(id,{...p.direction.settings(id),...clean(b.preset),...clean(x.settings)});
+        if(opening) {
+            const occurrence=p.ids.next(), revision=p.ids.next();
+            const r=commitChange(ctx,p,id,{commandId:p.ids.next(),expectedHead:headOf(p.history.currentBranch(id)),digestOf:{opening},
+                build:()=>({body:{type:'lines.imported',lines:[{occurrence,revision,role:'reply'}]},
+                    extra:{occurrences:[{id:occurrence,role:'reply',authorId:null}],revisions:[{id:revision,occurrence,text:opening,source:'imported',parentId:null}]}})},()=>()=>{});
+            if(r.kind!=='committed') fail('Opening could not be recorded.');
+        }
+        p.library.launch(id,{id:b.id,version:b.version,test:x.test,authoring:b.publication==='author',legacy:x.legacy,timezone:b.world.timezone},
+            guidance,p.history.currentBranch(id).head,script);
+        if(x.share) {
+            const worldId=x.share.id??createWorld(ctx,p,b.world.title).id;
+            if(!x.share.id) p.library.bindWorld(ctx.accountId,worldId,fingerprint(p,b));
+            if(!p.library.worldMatches(ctx.accountId,worldId,fingerprint(p,b))) fail('Incompatible world.');
+            const joined=setWorld(ctx,p,id,{worldId,mode:x.share.mode,from:'now',writer:x.title});
+            if(joined.kind!=='ok') fail('Could not join that world.');
+        }
+        if(x.restart) p.stories.purge(x.restart);
+        return {story:id};
+    });
+}
+export function campaignRequest(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
+    try { return execute(ctx,p,raw); }
+    catch(e) { return {error:e instanceof Invalid?e.message:'Campaign validation or storage failed. No partial changes were saved.'}; }
+}
+
+// Menu progression follows occurrences on this branch. Neither an unvisited
+// destination nor the operation behind an action belongs in the player response.
+const STEP='cn2.campaign.choice';
+function chapter(p:Ports,story:string,branch:string) {
+    const run=p.library.instance(story);
+    if(!run) return null;
+    const path=run.script.narrative;
+    let at=0;
+    if(path.length) {
+        const state=stateAt(p,branch);
+        for(let i=state.lines.length-1;i>=0;i--) {
+            const line=state.lines[i]!;
+            if(line.role!=='reply') continue;
+            const target=p.history.mapped(story,STEP,line.occurrence);
+            if(target?.startsWith(line.occurrence+'/')) { at=Number(target.split('/')[1]);break; }
+        }
+    }
+    return {current:path[at],path,actions:run.script.actions??[]};
+}
+export function campaignMenu(p:Ports,story:string) {
+    const chapterNow=chapter(p,story,p.history.currentBranch(story).id);
+    return {choices:chapterNow?.current?.choices.map(c=>c.label)??[],actions:chapterNow?.actions.map(a=>a.label)??[]};
+}
+export function campaignMove(ctx:Context,p:Ports,story:string,c:{commandId:string;expectedHead:string;index:number;mode:'choice'|'action'},publish:Publish):ChangeResult {
+    return commitChange(ctx,p,story,{
+        commandId:c.commandId,expectedHead:c.expectedHead,digestOf:{campaignMove:c.mode,index:c.index},
+        build:(role,b)=>{
+            if(role!=='owner') return {refused:'Only the campaign owner can use that control.'};
+            const menu=chapter(p,story,b.id);
+            if(!menu) return {refused:'Campaign unavailable.'};
+            if(c.mode==='action') {
+                const action=menu.actions[c.index];
+                if(!action) return {refused:'Action unavailable.'};
+                const r=planAtHead(p,b.id,[{kind:'rules.happen',schema:1,payload:{id:action.id,params:action.params}}],role);
+                return r.ok?{body:{type:'module',ops:[...r.ops],events:[...r.events]}}:{refused:'This action cannot run right now.'};
+            }
+            const next=menu.current?.choices[c.index];
+            if(!next) return {refused:'Choice unavailable.'};
+            const occurrence=p.ids.next(),revision=p.ids.next();
+            return {body:{type:'lines.imported',lines:[{occurrence,revision,role:'reply'}]},extra:{
+                occurrences:[{id:occurrence,role:'reply',authorId:null}],
+                revisions:[{id:revision,occurrence,text:menu.path[next.target]!.text,source:'imported',parentId:null}],
+                identities:[{namespace:STEP,sourceId:occurrence,targetId:occurrence+'/'+next.target}],
+            }};
+        }
+    },publish);
+}

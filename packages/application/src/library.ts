@@ -162,3 +162,11 @@ export function useCard(ctx: Context, p: Ports, storyId: string, c: UseCard, pub
         },
     }, publish);
 }
+
+export function campaignCard(body: CardBody, ref:{id:string;version:number}, player:boolean) {
+    const kind=player?'persona':'card';
+    const ops=writing(null,body.name,{...ref,kind,body},new Set(saysOf(kind,body).keys()),null);
+    if(!player) return ops;
+    const voice=new Set([...saysOf('card',body).keys()].filter(k=>!saysOf('persona',body).has(k)));
+    return [...ops,...writing(null,body.name,{...ref,kind:'card',body},voice,null).filter(o=>o.kind!=='cast.use')];
+}

@@ -60,7 +60,7 @@ Migration 16 adds parties (one live collection per story, unique round ID), part
 
 Migration 17 adds a round lookup on party_commands and three tables scoped by story and immutable lock generation. party_resolutions stores adjudication and the resulting story head. party_versions stores one immutable version per audience and attempt. party_delivery has a unique key across story, generation, account and seat with an index for authorized cursor reads. The public GM row uses an empty seat key. Update triggers protect recorded rows. Permanent story deletion cascades. Old schema 16 collections default to round one and simultaneous wait-for-everyone play. A backup contains restricted drafts and receipts. Ordinary story exports omit them.
 
-The schema-3 upgrade regression checks each migration through 22, the existing transcript and receipts, and the absence of party membership and deliveries for the original story.
+The schema-3 upgrade regression checks each migration through 23, the existing transcript and receipts, and the absence of party membership and deliveries for the original story.
 
 ## Schema 18 | World Studio
 
@@ -77,3 +77,7 @@ picture_jobs binds request IDs, provenance, captions, version families, labels a
 **Schema 21 (P14)** story_packages pins at most one campaign edition per story. A composite foreign key selects the owner, campaign and edition. Updates are prohibited. Story deletion cascades. Import writes the new edition and pin in the same transaction as the story and private assets.
 
 **Schema 22 (P16)** adds nullable traces.entry_runs. Original JSON rows are unchanged. For manifests of 500 or more entries, consecutive equal sections, statuses and explanations are stored once with ordered ids and token counts. The trace reader reconstructs every entry. Replacing a long trace with a short one clears the column. The same transaction, expiry, membership checks and story deletion apply. Roll back to a checked pre-upgrade snapshot in isolation, preserving subsequent play separately.
+
+## Migration 23
+
+simulation_editions stores the immutable normalized account edition and checksum. simulation_runs associates a story with its edition, time zone, initialization boundary, playtest flags, narration guidance and branch script. simulation_worlds binds a shared world to a template fingerprint. Existing stories have no implicit campaign. State lives in ordinary story event history.

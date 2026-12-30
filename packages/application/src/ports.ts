@@ -365,6 +365,15 @@ export interface Notes {
 /** A card, persona or preset of one account at its newest version (P10.2-6). */
 export type LibraryRecord = LibraryItem & Readonly<{ accountId: string }>;
 export interface Library {
+    campaigns(owner:string): {id:string;version:number}[];
+    campaign(owner:string,id:string,version:number): import('@cn2/contracts').CampaignBody|null;
+    installCampaign(owner:string,body:import('@cn2/contracts').CampaignBody,checksum:string):void;
+    instance(story:string): (import('@cn2/contracts').CampaignInstance & {guidance:string;boundary:number;script:import("@cn2/contracts").CampaignScript})|null;
+    launch(story:string,pin:import('@cn2/contracts').CampaignInstance,guidance:string,boundary:number,script:import("@cn2/contracts").CampaignScript):void;
+    keepTest(story:string):void;
+    campaignWorld(id:string):boolean;
+    bindWorld(owner:string,id:string,fingerprint:string):void;
+    worldMatches(owner:string,id:string,fingerprint:string):boolean;
     digest(text: string): string;
     scenarios(owner: string): import('@cn2/contracts').StudioIndex['items'];
     edition(owner: string, id: string, version?: number): import('@cn2/contracts').Edition | null;

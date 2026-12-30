@@ -74,3 +74,7 @@ SQLite connections reuse immutable events for one branch (250 to 30,000 events) 
 ## Story packs
 
 The catalog configuration hook runs at bundle transitions before removed slices become dormant. The packs module stores a reversible field difference. It validates the pinned settings and plans trusted data through native owner commands during replay. The intelligence layer reads enabled guidance for the current scene. [Details](STORY-PACKS.md).
+
+## Native campaign launch
+
+[Campaign editions](START-CAMPAIGN.md) are account-owned immutable input. Application launch.ts resolves exact pins and plans the complete sequence against fresh in-memory state before persistence. The library transaction encloses story creation and its creation receipt, initial events, settings, authored transcript revision, run pin, optional shared membership and replacement of a restarted test. Replay consumes normal module events. Preview discards the plan. Only selected public fields reach the shelf. Guidance enters narration, while author notes and unrevealed choices stay out of ordinary story views. The launch boundary protects initialization from history changes.

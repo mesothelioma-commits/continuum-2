@@ -338,4 +338,17 @@ CREATE TRIGGER story_packages_fixed BEFORE UPDATE ON story_packages BEGIN SELECT
         id: 22, name: 'lossless context manifest runs for long stories', sql: `
 ALTER TABLE traces ADD COLUMN entry_runs TEXT CHECK(entry_runs IS NULL OR json_valid(entry_runs));
 ` },
+    {
+        id: 23, name: 'approved simulation campaigns and independent launch pins', sql: `
+CREATE TABLE simulation_editions(
+ owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ id TEXT NOT NULL, version INTEGER NOT NULL, body TEXT NOT NULL CHECK(json_valid(body)), checksum TEXT NOT NULL,
+ PRIMARY KEY(owner,id,version)) STRICT;
+CREATE TRIGGER simulation_fixed BEFORE UPDATE ON simulation_editions BEGIN SELECT RAISE(ABORT,'immutable campaign'); END;
+CREATE TABLE simulation_runs(
+ story TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, pin TEXT NOT NULL CHECK(json_valid(pin)),
+ guidance TEXT NOT NULL, boundary INTEGER NOT NULL, testing INTEGER NOT NULL, script TEXT NOT NULL CHECK(json_valid(script))) STRICT;
+CREATE TABLE simulation_worlds(
+ world TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, fingerprint TEXT NOT NULL) STRICT;
+` },
 ];

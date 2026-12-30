@@ -17,7 +17,7 @@ function keptFor(p: Ports, accountId: string): { days: number; since: string } |
     return typeof days === 'number' && days >= 1 && typeof since === 'string' ? { days, since } : null;
 }
 const goesAt = (s: ListedStory, k: { days: number; since: string }) => new Date(Date.parse(s.trashedAt! > k.since ? s.trashedAt! : k.since) + k.days * 86_400_000).toISOString();
-const inTrash = (p: Ports, s: ListedStory, k: ReturnType<typeof keptFor>): TrashedStory => ({ id: s.id, title: s.title, trashedAt: s.trashedAt!, ...p.stories.size(s.id), world: worldOf(p, s.id), goes: k && goesAt(s, k) });
+const inTrash = (p: Ports, s: ListedStory, k: ReturnType<typeof keptFor>): TrashedStory => ({ ...(p.library.instance(s.id)?{campaign:true}:{}),id: s.id, title: s.title, trashedAt: s.trashedAt!, ...p.stories.size(s.id), world: worldOf(p, s.id), goes: k && goesAt(s, k) });
 /** The shared world a branch of it is in, by name. */
 const worldOf = (p: Ports, storyId: string) => { for (const b of p.history.branches(storyId)) { const m = p.worlds.member(b.id); if (m) return p.worlds.get(m.worldId)?.name ?? null; } return null; };
 
@@ -25,7 +25,10 @@ const worldOf = (p: Ports, storyId: string) => { for (const b of p.history.branc
 export function readHome(ctx: Context, p: Ports): StoryList {
     const all = p.stories.listFor(ctx.accountId), here = all.filter(s => !s.trashedAt), last = here.find(s => !s.archivedAt), k = keptFor(p, ctx.accountId);
     return {
-        stories: here.map(listed), trash: all.filter(s => s.trashedAt && s.role === 'owner').map(s => inTrash(p, s, k)),
+        stories: here.map(s=>{
+            const run=s.role==='owner'?p.library.instance(s.id):null;
+            return {...listed(s),...(run?{campaign:{id:run.id,version:run.version,test:run.test,legacy:run.legacy}}:{})};
+        }), trash: all.filter(s => s.trashedAt && s.role === 'owner').map(s => inTrash(p, s, k)),
         resume: last ? resumeOf(ctx, p, last) : null, trashDays: k?.days ?? null,
     };
 }

@@ -262,3 +262,7 @@ POST /admin/backups accepts an optional UUID Idempotency-Key. Repeating the key 
 ## Original packs
 
 GET /api/v2/modules includes packs with id, version, kind, title, adult marker, description (describe), options, defaults, actions and source. Only the owner receives modules.packs and modules.lore in the story view. Under /api/v2/stories/{id}, POST /packs takes commandId, expectedHead, packs (the complete list of id, version, on and options) and optional lore (loreTotal and loreChars). POST /pack-action takes commandId, expectedHead and action (a bundled action id). Both require the owner. Definitions, operations and the player identity come from server state. See [Story packs](STORY-PACKS.md).
+
+## Campaign launch
+
+Authenticated GET /api/v2/campaigns lists account editions. POST /api/v2/campaigns accepts a strict action and up to 16 MiB. Use install with file or author with payload, then repeat with approve set to the returned approval digest. Use edit with id and version for author source. Use preview or launch with CampaignSetup. Retry launch with the identical setup and key. The response contains summary, story or error as applicable. Use inspect, keep or discard with story for owned playtests. GET /api/v2/stories/:id/campaign returns the current menu and run metadata. POST /api/v2/stories/:id/campaign-move uses CampaignMove with commandId, expectedHead, mode and index. See [package semantics](START-CAMPAIGN.md).

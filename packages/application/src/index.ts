@@ -7,7 +7,7 @@ import {
     REDUCER_VERSION, type State, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
-import { packSettings, activePacks, packAllows, packChoices, packBundle, packDefaults, editions, type PackChoice, CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
+import { sceneFrame, packSettings, activePacks, packAllows, packChoices, packBundle, packDefaults, editions, type PackChoice, CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
 import type { CreateStory, LinesPage, Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
@@ -69,6 +69,7 @@ export class CreateConflict extends Error {
 export function createStory(ctx: Context, p: Ports, input: { title: string; createKey: string | null; template: CreateStory['template']; start?: CreateStory['start']; world?: CreateStory['world'] }): StorySummary {
     let initial: InitialEvent | InitialEvent[] | null = null;
     if (input.world && 'id' in input.world && p.worlds.get(input.world.id)?.ownerId !== ctx.accountId) throw new CreateRefused('That world is not there.');
+    if (input.world && 'id' in input.world && p.library.campaignWorld(input.world.id)) throw new CreateRefused('Start a compatible campaign to join that world.');
     if (input.template === 'full') initial = fullStart(ctx, p, input.start ?? {});
     if (input.template === 'practice') initial = newest(p, practiceStart());
     if (input.template === 'mug') {
@@ -132,7 +133,8 @@ function previousBundle(p: Ports, branchId: string): readonly BundleEntry[] | nu
 function shown(p: Ports, b: BranchRecord, lines: State['lines'], start: number, end: number): Message[] {
     const branchId = b.id, others = alternates(p, b.storyId, b), counts = branchRevisions(p.history.events(branchId));
     const part = dialogue(p, start === 0 && end === lines.length ? lines : lines.slice(start, end));
-    return part.map(l => ({ id: l.occurrence, role: l.role, text: l.text, seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1, ...(others.has(l.occurrence) ? { alternates: others.get(l.occurrence)! } : {}) }));
+    const run=p.library.instance(b.storyId);
+    return part.map(l => ({ ...(run && l.role==='reply' && (l.seq<=run.boundary || (run.script.narrative.length && p.history.mapped(b.storyId,'cn2.campaign.choice',l.occurrence))) ? {campaignLine:true} : {}), id: l.occurrence, role: l.role, text: l.text, seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1, ...(others.has(l.occurrence) ? { alternates: others.get(l.occurrence)! } : {}) }));
 }
 export type LineWindow = Readonly<{ lines?: number | undefined; from?: string | undefined; around?: string | undefined }>;
 /** Where a window starts and ends. A line that is not on the branch (taken out, or another branch's) gives the newest. */
@@ -156,6 +158,8 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
     if (!story) return null;
     const b = p.history.currentBranch(storyId);
     const state = stateAt(p, b.id);
+    const visible = memberView(state,story.role==='owner');
+    if(visible.scene && !visible.scene.at && p.library.instance(storyId)) visible.scene.at=sceneFrame(CATALOG,state.bundle,state.world).now;
     const [start, end] = windowOf(state.lines, w), messages = shown(p, b, state.lines, start, end);
     const a = p.turns.running(storyId);
     return {
@@ -163,7 +167,7 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
         branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headOf(b), name: b.name },
         branches: p.history.branches(storyId).filter(x => !x.archivedAt && !(x.again && x.head === x.forkSeq && x.id !== b.id)).length,
         undo: story.role === 'viewer' ? null : lastChange(p, b),
-        ...memberView(state, story.role === 'owner'),
+        ...visible,
         reviews: openReviews(ctx, p, storyId)?.length ?? null,
         modules: {
             installed: state.bundle.map(e => ({ id: e.id, version: e.version })),
@@ -327,6 +331,7 @@ export function deleteLine(ctx: Context, p: Ports, storyId: string, occurrence: 
 
 /** Undo (or, aimed at an undo, redo) an earlier event: a new event; the old one stays in history. */
 export function undoEvent(ctx: Context, p: Ports, storyId: string, c: { commandId: string; expectedHead: string; seq: number }, publish: Publish): ChangeResult {
+    if(c.seq <= (p.library.instance(storyId)?.boundary ?? 0)) return {kind:'refused',reason:'Campaign initialization is fixed.'};
     const body: EventBody = { type: 'event.undone', seq: c.seq };
     return commitChange(ctx, p, storyId, {
         commandId: c.commandId, expectedHead: c.expectedHead, digestOf: body,
@@ -544,3 +549,5 @@ export function packAction(ctx: Context, p: Ports, storyId: string, c: {commandI
 }
 
 export { activePacks, packAllows, packSettings, trackerNote } from '@cn2/modules';
+
+export { campaignMenu, campaignMove, campaignRequest, campaignShelf } from './launch.ts';

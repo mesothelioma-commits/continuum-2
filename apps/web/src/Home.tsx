@@ -1,3 +1,4 @@
+import { Campaigns } from './Campaigns.tsx';
 // Home (P10.2-5): going on where one left off, the account's stories, a new one, one brought back from a file, what is put
 // away or in the trash, and, for an administrator, backups of the whole installation. Opening a story writes nothing.
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -105,13 +106,14 @@ function Row({ s, open, change }: { s: StorySummary; open: (id: string) => void;
     const [title, setTitle] = useState(s.title), own = s.role === 'owner';
     return (
         <li data-testid="story">
-            <div className="story-line"><a href={`/stories/${s.id}`} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(s.id); }}>{s.title}</a>
+            <div className="story-line"><a href={`/stories/${s.id}`} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(s.id); }}>{s.title}</a>{s.campaign?.test && <span>Playtest</span>}
                 <span className="muted small under">{[`Played ${when(s.playedAt)}`, branchOf(s), !own && (s.role === 'viewer' ? 'You may read it' : 'You play in it')].filter(Boolean).join(' · ')}</span></div>
             <details><summary aria-label={`More for ${s.title}`}>More</summary>
                 <div className="row">
                     <button type="button" aria-pressed={s.pinned} onClick={() => void change(s.id, { pinned: !s.pinned }, s.pinned ? `${s.title} is no longer pinned.` : `${s.title} is pinned.`)}>Pin</button>
                     <button type="button" onClick={() => void change(s.id, { archived: !s.archived }, s.archived ? `${s.title} is back in the list.` : `${s.title} is under Archived.`)}>{s.archived ? 'Take out of the archive' : 'Archive'}</button>
-                    {own && <a className="copy" href={exportPath(s.id)} download aria-label={`Save a copy of ${s.title}`}>Save a copy</a>}
+                    {s.campaign && <a className="copy" href={'/library?again='+s.campaign.id+'-'+s.campaign.version+'-'+String(s.campaign.legacy)}>Start Again</a>}
+                    {own && !s.campaign && <a className="copy" href={exportPath(s.id)} download aria-label={`Save a copy of ${s.title}`}>Save a copy</a>}
                     {own && <button type="button" onClick={() => void change(s.id, { trashed: true }, `${s.title} is in the trash. It can be put back from there.`)}>Move to trash</button>}
                 </div>
                 {own && <form className="row" onSubmit={e => { e.preventDefault(); if (title.trim() !== s.title) void change(s.id, { title }, `Renamed to ${title.trim()}.`); }}>
@@ -131,7 +133,7 @@ function Trashed({ t, change, gone }: { t: TrashedStory; change: Doing; gone: ()
             {sure && <form className="stack notice" onSubmit={e => void del(e)}>
                 <p>This deletes {t.title}: {[count(t.turns, 'turn', 'turns'), count(t.branches, 'branch', 'branches'), t.notes > 0 && count(t.notes, 'private note', 'private notes')].filter(Boolean).join(', ')}. It cannot be undone here.</p>
                 <p className="muted small">{t.world ? `What it told the world ${t.world} stays there. ` : ''}Backups made earlier still hold it.</p>
-                <a className="copy" href={exportPath(t.id)} download>Save a copy first</a>
+                {!t.campaign && <a className="copy" href={exportPath(t.id)} download>Save a copy first</a>}
                 <label htmlFor={`sure-${t.id}`}>To delete it, write its title: {t.title}</label>
                 <input id={`sure-${t.id}`} value={title} autoComplete="off" onChange={e => setTitle(e.target.value)} />
                 {error && <p className="alert" role="alert">{error}</p>}
@@ -144,6 +146,7 @@ function Trashed({ t, change, gone }: { t: TrashedStory; change: Doing; gone: ()
 type Kind = Exclude<CreateStory['template'], 'bare' | 'practice'>;
 const KINDS: Record<Kind, string> = { full: 'Everything (recommended)', blank: 'Only the basics, nothing set', mug: 'The test world: Robin, Sam and a mug' };
 function NewStory({ name, onOpen, onEnded }: { name: string; onOpen: (id: string) => void; onEnded: () => void }) {
+    const [selecting,campaigns]=useState(false);
     const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const [title, setTitle] = useState(''), [kind, setKind] = useState<Kind>('full'), [you, setYou] = useState(name), [place, setPlace] = useState('Home'), [at, setAt] = useState(() => `${day()}T09:00`);
     const [world, setWorld] = useState<'own' | 'new' | 'join' | 'hear'>('own'), [which, setWhich] = useState(''), [called, setCalled] = useState(''), [worlds, setWorlds] = useState<Array<{ id: string; name: string }>>([]);
@@ -162,6 +165,9 @@ function NewStory({ name, onOpen, onEnded }: { name: string; onOpen: (id: string
     return (
         <section aria-labelledby="new">
             <h2 id="new">New story</h2>
+            <div className="row"><button type="button" onClick={()=>{setKind('blank');campaigns(false);document.getElementById('title')?.focus();}}>Blank Story</button>
+                <button type="button" onClick={()=>campaigns(!selecting)}>{selecting?'Close campaigns':'Start Campaign'}</button></div>
+            {selecting && <Campaigns/>}
             <div className="row"><button type="button" disabled={busy} onClick={quick}>Quick Play</button><span className="muted small">You as {name}, at home, this morning. Everything can be changed later.</span></div>
             <div className="row"><button type="button" disabled={busy} onClick={() => void make({ title: 'Practice story', template: 'practice' })}>Try a practice story</button><span className="muted small">Seven short steps through what the app does. It needs no AI and asks none.</span></div>
             <form onSubmit={submit} className="stack">

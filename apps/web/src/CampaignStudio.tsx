@@ -1,3 +1,4 @@
+import { Campaigns } from './Campaigns.tsx';
 import { useEffect, useState } from 'react';
 import { Package, Scenario, lintScenario, rehearse, type Mark, type Scene, type StudioIndex, type StudioRequest, type StudioResult, type WorldEdition, type WorldIndex } from '@cn2/contracts';
 import { ApiError, edition, publicPackage, stage, studio, template, templates } from './protocol/api.ts';
@@ -91,6 +92,7 @@ function Sandbox({ s }: { s: Scenario }) {
 }
 
 export function CampaignStudio({ account, onEnded }: { account: string; onEnded: () => void }) {
+    const [savedCampaign,installed]=useState('');
     const key = 'cn2.campaign.' + account;
     const [data, index] = useState<StudioIndex>(), [worlds, library] = useState<WorldIndex>([]), [busy, wait] = useState(true);
     const [draft, set] = useState<Draft | null>(() => {
@@ -123,13 +125,18 @@ export function CampaignStudio({ account, onEnded }: { account: string; onEnded:
             say('Loaded version ' + version + (version !== base ? ' for review. Save as a new edition to restore it.' : '.'));
         });
     };
+    useEffect(()=>{
+        const id=new URLSearchParams(location.search).get('scenario');
+        const found=data?.items.find(x=>x.id===id);
+        if(found) open(found.id,found.version);
+    },[data]);
     const preview = async (input: StudioRequest) => {
         const r = await stage(input);
         if (r.kind === 'refused') { fail(r.reasons); return; }
         if (r.kind === 'preview') { show({ input, view: r }); say('Review the plan and playtest below.'); return; }
         const x = r.edition;
         reset({ id: x.id, base: x.version, s: x.scenario, world: { ...x.pin, body: plan!.view.world } }, false);
-        replace(''); say('Saved campaign version ' + x.version + '.'); await refresh();
+        installed(x.id); replace(''); say('Saved campaign version ' + x.version + '.'); await refresh();
     };
     const load = (f: File) => void run(async () => {
         show(undefined); review(undefined);
@@ -153,6 +160,7 @@ export function CampaignStudio({ account, onEnded }: { account: string; onEnded:
     return <main className="page home library stack" style={{ overflowWrap: 'anywhere' }}>
         <a className="copy" href="/library">Back to Library</a>
         <h1>Campaign Studio</h1>
+        <Campaigns studio saved={savedCampaign}/>
         <p>Build a branching scenario from a saved world. Try it here before sharing a copy.</p>
         <fieldset disabled={busy} className="stack"><legend>Your campaigns</legend>
             {data?.items.map(x => <button key={x.id} onClick={() => open(x.id,x.version)}>{x.title} &middot; version {x.version}</button>)}

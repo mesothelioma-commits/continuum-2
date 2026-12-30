@@ -679,6 +679,21 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         }),
     };
     const library: Library = {
+        campaigns:owner=>all('SELECT id,version FROM simulation_editions WHERE owner=? ORDER BY version DESC',owner).map(r=>({id:String(r['id']),version:Number(r['version'])})),
+        campaign:(owner,id,v)=>{
+            const r=one('SELECT body FROM simulation_editions WHERE owner=? AND id=? AND version=?',owner,id,v);
+            return r ? JSON.parse(String(r['body'])) : null;
+        },
+        installCampaign:(owner,x,sum)=>{run('INSERT INTO simulation_editions VALUES(?,?,?,?,?)',owner,x.id,x.version,JSON.stringify(x),sum);},
+        instance:id=>{
+            const r=one('SELECT * FROM simulation_runs WHERE story=?',id);
+            return r ? {...JSON.parse(String(r['pin'])),test:r['testing']===1,guidance:String(r['guidance']),boundary:Number(r['boundary']),script:JSON.parse(String(r['script']))} : null;
+        },
+        launch:(id,pin,guidance,boundary,script)=>{run('INSERT INTO simulation_runs VALUES(?,?,?,?,?,?)',id,JSON.stringify(pin),guidance,boundary,Number(pin.test),JSON.stringify(script));},
+        keepTest:id=>{run('UPDATE simulation_runs SET testing=0 WHERE story=?',id);},
+        campaignWorld:id=>!!one('SELECT world FROM simulation_worlds WHERE world=?',id),
+        bindWorld:(owner,id,sum)=>{run('INSERT INTO simulation_worlds VALUES(?,?,?)',id,owner,sum);},
+        worldMatches:(owner,id,sum)=>!!one('SELECT world FROM simulation_worlds WHERE world=? AND owner=? AND fingerprint=?',id,owner,sum),
         digest: sha256,
         scenarios: owner => all(`SELECT id, version, json_extract(body, '$.title') AS title FROM campaign_editions
             WHERE account_id = ? AND (id, version) IN (SELECT id, MAX(version) FROM campaign_editions WHERE account_id = ? GROUP BY id)

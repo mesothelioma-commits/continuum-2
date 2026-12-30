@@ -29,3 +29,7 @@ The optional room editor places circular or square markers at numeric percentage
 Review public export shows the complete outgoing data before download. Share only material cleared for distribution. Branches, consequences, cast goals, descriptive text and rights are public. The author secret, hidden locations, routes touching them, unshared rules, noncast residents and all save data stay out. A cast member whose home is hidden prevents export. Literal checks cannot recognize paraphrases. No external upload is made.
 
 A continuum-2/scenario@1 file contains a world projection and scenario with exact module pins and a SHA-256 checksum of canonical payload data. Choose a new campaign or an upgrade target before selecting a package. Inspect the preview and approve. Every import makes a separately pinned world copy. No credentials or executable extensions are accepted. Legacy installations and saves remain separate.
+
+## Live campaigns
+
+The branching requirements above apply to scenario@1. The [campaign@2 specification](START-CAMPAIGN.md) defines a separate open-ended simulation package with an embedded world, declarative initialization, optional scenes, approval, pinning and full playtests. Attaching an edition to an existing story does not initialize it.

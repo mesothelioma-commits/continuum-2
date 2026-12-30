@@ -208,6 +208,7 @@ Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GU
 
 - [x] **P12.1** Build World Studio for places, routes, calendars, population and shared rules. **Pass when** world template validates without a campaign.
 - [x] **P12.2** Build Campaign Studio for cast, roles, objectives, secrets and consequences. **Pass when** two paths reach distinct outcomes.
+  - [ ] [Start Campaign](START-CAMPAIGN.md) implemented locally. [Acceptance and remaining checks](../evidence/P12/start-campaign.md). Release verification pending.
 - [x] **P12.3** Add module resolver, preview, lint, upgrade and packaging. **Pass when** broken dependency leaves the live library unchanged.
 - [x] **P12.4** Build a clean import and author playtest sandbox. **Pass when** exported content installs on an empty instance without private data.
 - [ ] **P12.5** Run the phase gate and archive evidence. **Pass when** A nondeveloper builds and shares a branching scenario with a vehicle and optional side objective.

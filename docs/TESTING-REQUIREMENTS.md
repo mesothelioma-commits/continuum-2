@@ -75,3 +75,7 @@ Use the [P17 protocol](../evidence/P17/P17.5.md) to reproduce candidate hashing,
 ## Bundled story packs
 
 Check [pack sources, replay, model inputs and browser controls](../evidence/P15/original-packs.md) whenever pack data, settings, commands or role prompts change. The archived P15 report describes its original build.
+
+## Start Campaign
+
+Use the [acceptance ledger](../evidence/P12/start-campaign.md). Keep campaign fixtures synthetic. Verify replay, two independent starts, role visibility, duplicate creation keys, rollback and version isolation. Browser journeys must cover Home, Library, Studio and disposable playtests. Keep private acceptance files outside the checkout.

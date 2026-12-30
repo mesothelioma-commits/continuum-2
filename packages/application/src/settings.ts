@@ -9,7 +9,7 @@ import type { Ports } from './ports.ts';
 export const AI_KEYS = Object.keys(AI_DEFAULTS) as Array<keyof AiSettings>;
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** Only what may be there: a story's file can bring anything. */
-function clean(x: unknown): Partial<AiSettings> {
+export function clean(x: unknown): Partial<AiSettings> {
     const out: Record<string, unknown> = {};
     for (const k of AI_KEYS) { const r = PresetValues.shape[k].safeParse((x as Record<string, unknown> | null | undefined)?.[k]); if (r.success && r.data !== undefined) out[k] = r.data; }
     return out as Partial<AiSettings>;

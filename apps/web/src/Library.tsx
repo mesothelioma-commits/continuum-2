@@ -1,3 +1,4 @@
+import { Campaigns } from './Campaigns.tsx';
 // The account's cards, personas and presets (P10.2-6, UX02-12, UX02-15). Saving writes a new version and keeps the old
 // ones; no story changes by it. What is typed and not saved is kept on this device, for this account, like a turn is.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
@@ -100,6 +101,7 @@ export function Library({ account, item, go, onEnded }: { account: string; /** T
             <p className="muted">Yours alone. A story takes a copy of what you choose from here; changing it here later changes no story.</p>
             {error && <p className="alert" role="alert">{error} <button type="button" onClick={() => void load()}>Load again</button></p>}
             <p role="status" className={said ? '' : 'sr-only'}>{all === null && !error ? 'Loading…' : said}</p>
+            <Campaigns/>
             {all && (Object.keys(KIND) as LibraryKind[]).map(k => {
                 const mine = all.filter(x => x.kind === k), here = mine.filter(x => !x.archived), away = mine.filter(x => x.archived);
                 return (

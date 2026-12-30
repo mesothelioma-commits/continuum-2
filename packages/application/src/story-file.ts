@@ -33,6 +33,7 @@ function snapshot(ctx: Context,p: Ports,storyId: string,includeBytes: boolean): 
     const role = p.stories.listFor(ctx.accountId, storyId)[0]?.role;
     if (!role) return { kind: 'not-found' };
     if (role !== 'owner') return { kind: 'forbidden' };
+    if (p.library.instance(storyId)) return {kind:'forbidden'}; // full event logs contain unrevealed campaign data
     const story = p.archive.read(storyId);
     story.dependencies = collect(ctx,p,storyId,story,includeBytes);
     const states = Object.fromEntries([...histories(story)].map(([id, events]) => [id, p.archive.digest(canonical(replay(CATALOG, events)))]));

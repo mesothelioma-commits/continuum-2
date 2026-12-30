@@ -1,3 +1,4 @@
+import { InstanceTools } from '../Campaigns.tsx';
 // The story workspace (UX03, UX09.10): rail, status, story and composer, and one panel for everything else. Beside the
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -295,6 +296,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
                                 {panel === 'reviews' && !owner && <p role="alert">Only the owner can review changes.</p>}
                                 {panel === 'reviews' && s.story && owner && <Reviews key={s.branch} s={s} client={client} blocked={blocked} notice={over} line={id => into('line', id)} source={showLine} />}
                                 {panel === 'link' && <Connection s={s} client={client} />}
+                                {panel === 'modules' && owner && s.story && <InstanceTools key={s.story.id} id={s.story.id} client={client} head={s.head}/>}
                                 {panel === 'modules' && <ModulesPanel modules={s.modules} client={client} disabled={blocked} open />}
                                 {panel === 'reading' && <Reading saving={saving} prefs={prefs} change={change} />}
                                 {panel === 'more' && <>

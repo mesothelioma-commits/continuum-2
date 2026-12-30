@@ -1,3 +1,4 @@
+import { canonical } from '@cn2/core';
 // Worlds several stories are set in (P09.3, docs/WORLD-SIMULATION.md "Shared publication protocol"). A story keeps to
 // itself; what the allowlist (public.ts) finds public in its own committed history is published to the world's log, one
 // revision a row, never rewritten. Another story takes a publication when its own clock reaches it, as an event of its own
@@ -276,6 +277,13 @@ export function setWorld(ctx: Context, p: Ports, storyId: string, x: JoinInput):
     if (!role) return { kind: 'not-found' };
     if (role !== 'owner') return no(NOT_YOURS);
     if (p.direction.settings(storyId)?.practice) return no('This is a practice story: nothing of it goes into another.');
+    const run = p.library.instance(storyId);
+    if(!run && p.library.campaignWorld(x.worldId)) return no('Start a compatible campaign to join that world.');
+    if(run?.test) return no('Playtests are isolated.');
+    if(run) {
+        const template=p.library.campaign(ctx.accountId,run.id,run.version);
+        if(!template?.world.shared || !p.library.worldMatches(ctx.accountId,x.worldId,p.library.digest(canonical(template.world)))) return no('Incompatible campaign world.');
+    }
     const w = ownWorld(ctx, p, x.worldId);
     if (!w) return { kind: 'not-found' };
     const b = p.history.currentBranch(storyId), was = p.worlds.member(b.id);

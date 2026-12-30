@@ -148,6 +148,7 @@ export function lastChange(p: Ports, b: BranchRecord): { seq: number; what: 'cha
     while (e && e.body.type === 'event.corrected' && e.body.revision !== undefined && e.seq > 1) e = p.history.eventAt(b.id, e.seq - 1);
     // What the story was started with is not something done in it: taking that back would leave a story with nobody in it.
     const start = e?.seq === 2 ? p.history.eventAt(b.id, 1)?.body : null;
+    if (e && e.seq <= (p.library.instance(b.storyId)?.boundary ?? 0)) return null;
     if (!e || (start?.type === 'modules.changed' && start.action === 'set' && start.bundle.length > 1)) return null;
     let redo = false, x: HistoryEvent | null = e;
     while (x?.body.type === 'event.undone' && !x.body.work) { redo = !redo; x = p.history.eventAt(b.id, x.body.seq); }

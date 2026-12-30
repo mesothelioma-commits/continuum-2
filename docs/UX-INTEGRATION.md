@@ -92,3 +92,7 @@ Library links to /library/assets. Recent records have purpose filters, version s
 ## Original story packs
 
 Both shells use the owner Modules panel. [Story packs](STORY-PACKS.md) lists content, switchable and narration editions. Choices belong to the current branch. Draft adds text to the composer. Record commits an action immediately.
+
+## Start Campaign
+
+Home, Library and approval in Studio lead to the same [campaign setup](START-CAMPAIGN.md). Default to isolation and show the role, pairing, module pins, permitted changes and validation summary before launch. The Modules panel offers live campaign actions and playtest controls. Start Again keeps the current story.

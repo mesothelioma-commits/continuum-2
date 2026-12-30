@@ -12,7 +12,7 @@ const rule = z.strictObject({ id, text: z.string().trim().min(1).max(500), share
 export const WorldTemplate = z.strictObject({
     title: name,
     calendar: z.strictObject({ name, firstYear: z.int().min(-99999).max(99999), months: z.array(z.int().min(1).max(365)).min(1).max(24), week: z.int().min(1).max(30) }),
-    places: z.array(place).min(1).max(100), routes: z.array(route).max(300),
+    places: z.array(place).min(1).max(2000), routes: z.array(route).max(6000),
     people: z.array(person).max(200), rules: z.array(rule).max(100),
 }).superRefine((world, ctx) => {
     const seen = new Set<string>(), places = new Set(world.places.map(p => p.id));

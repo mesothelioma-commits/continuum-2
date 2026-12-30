@@ -61,6 +61,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         add(g, priv ? onlyTitle(g) : s.title, id, l.text, s.tier + i / 1000, i < s.keep);
     }
     // 2. What the message is read as, and what the people here might do.
+    if(scene.campaignGuidance) add('campaign','Narrator guidance. Keep private.','campaign/guidance',scene.campaignGuidance,0.1,true);
     if (guidance.text) add('packs', 'Story pack guidance', 'packs/guidance', guidance.text, 0.1, true);
     readingLines(reading).forEach((t, i) => add('intent', 'The newest message, read closely', `intent/${i}`, t, 0.1, true));
     for (const c of opts.characters ?? []) { const g = `${PRIVATE}:${c.who}`; add(g, onlyTitle(g), `character/${c.who}`, c.text, 0.5, false); }

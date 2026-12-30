@@ -127,3 +127,7 @@ Open Modules inside a story and choose Story packs. The [pack guide](docs/STORY-
 - [Structural verifier](tools/verify-kit.py) and [first cross-system test](acceptance/one-turn.md)
 
 See [the implementation rules](CLAUDE.md) before contributing. The [original rebuild guide](START-HERE.md) provides historical context.
+
+## Start Campaign
+
+[Install, customize, playtest and launch a campaign](docs/START-CAMPAIGN.md) from the Library. Try the [synthetic sample](fixtures/clock-shop.campaign.json) with an isolated story.
