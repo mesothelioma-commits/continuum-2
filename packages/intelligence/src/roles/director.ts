@@ -108,10 +108,15 @@ function independentDuration(reply: string, moves: readonly Candidate[], held: r
 // Preview only clock commands against an immutable world. No scheduling, receipts or allocated IDs.
 function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
     if (read.ok && !read.value.partial && read.value.candidates.length<EXTRACT_CAP &&
-        !read.value.candidates.some(c=>/^(clock|schedule)\./.test(c.op.kind)) &&
-        !read.value.findings.some(f=>f.ops.some(o=>o.kind.startsWith('clock.')))) {
+        !read.value.candidates.some(c=>/^(clock|schedule)\./.test(c.op.kind))) {
         const activity=activityTime(scene,reply,read.value.activities);
-        if (activity) read={...read,value:{...read.value,nothing:false,candidates:[...read.value.candidates,activity]}};
+        const held=read.value.findings.filter(f=>f.ops.some(o=>o.kind.startsWith('clock.')));
+        const f=held[0], op=f?.ops[0];
+        const confirms=activity?.reading && held.length===1 && f?.kind==='held' && !f.validationCode &&
+            f.ops.length===1 && op?.kind==='clock.advance' && placesOf(activity.reading,f.quote).length===1 &&
+            /\d+:\d\d/.test(f.quote) && (op.payload as {minutes?:number} | null)?.minutes===(activity.op.payload as {minutes:number}).minutes;
+        if (activity && (!held.length || confirms)) read={...read,value:{...read.value,nothing:false,
+            findings:read.value.findings.filter(x=>x!==f),candidates:[...read.value.candidates,activity]}};
     }
     const { candidates } = read.value;
     let { findings } = read.value;
