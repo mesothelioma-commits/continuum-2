@@ -2,9 +2,9 @@
 // the state, with a model's permissions; one the story refuses is held for a person with the story's own reason, and
 // whatever depended on it is refused in its turn. Then the engine's own passes run, as after every turn. The copy is
 // thrown away: only the events go into the commit, with the text they came from.
-import { plan, runtime, type ModuleEvent, type Operation, type Role, type State, type World } from '@cn2/core';
+import { effective, plan, runtime, type ModuleEvent, type Operation, type Role, type State, type World } from '@cn2/core';
 import { CATALOG, autopilotPlan, autopilotScene, billsDue, crewNote, leastPlan, sceneFrame } from '@cn2/modules';
-import type { Candidate, Finding } from './director.ts';
+import type { Candidate, Finding, Scene } from './director.ts';
 
 export type Staged = Readonly<{ ops: Operation[]; events: ModuleEvent[]; world: World }>;
 type NewId = () => string;
@@ -80,4 +80,42 @@ export function afterTurn(bundle: State['bundle'], from: World, newId: NewId, be
         for (const b of billsDue(at(world))) if (typeof runAll(b.ops) !== 'string') set({ log: b.did, tally: b.tally });
     }
     return { ops, events, world };
+}
+
+// Count only closed quotations. Apostrophes and hyphens within a word do not split it.
+function spoken(text: string): number {
+    let count = 0;
+    for (const m of text.replace(/[\u201c\u201d\u00ab\u00bb]/g,'"').matchAll(/"([^"\n]+)"/g))
+        count += m[1]!.match(/[\p{L}\p{N}]+(?:['\u2019-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
+    return count;
+}
+
+export function priorSpeech(scene: Scene): number {
+    const { undone, corrected } = effective(scene.events);
+    for (let i = scene.events.length - 1; i >= 0; i--) {
+        const { seq, body } = scene.events[i]!;
+        if (undone.has(seq) || (body.type !== 'turn.committed' && body.type !== 'module')) continue;
+        const fix = corrected.get(seq);
+        if ((fix?.events ?? body.events)?.some(e => e.type === 'clock.set' || e.type === 'clock.began')) return 0;
+        const carry = fix?.speechCarry ?? (body.type === 'turn.committed' ? body.speechCarry : undefined);
+        if (carry !== undefined && Number.isInteger(carry) && carry >= 0 && carry < 150) return carry;
+    }
+    return 0;
+}
+
+/** Dialogue is timed at the end of an exchange, after all validated actions and before due work. */
+export function stageTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
+    const staged = stage(scene.state, candidates, newId);
+    const clock = staged.world['clock'] as { paused?: boolean } | undefined;
+    if (!scene.settings.track || !clock || clock.paused || !scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0') ||
+        staged.events.some(e => e.type.startsWith('clock.')) ||
+        [...findings,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.')))) return staged;
+    const words = spoken(scene.player) + spoken(reply);
+    if (!words) return staged;
+    const total = priorSpeech(scene) + words, minutes = Math.floor(total / 150);
+    if (!minutes) return { ...staged, speechCarry:total };
+    if (minutes > scene.settings.maxAdvanceMinutes) return staged;
+    const tick = tryOps(scene.state.bundle, staged.world, [{ kind:'clock.advance', schema:1, payload:{ minutes } }], 'model', newId);
+    if ('why' in tick) return staged;
+    return { ops:[...staged.ops,...tick.ops], events:[...staged.events,...tick.events], world:tick.world, refused:staged.refused, speechCarry:total % 150 };
 }

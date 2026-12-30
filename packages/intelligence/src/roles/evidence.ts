@@ -49,7 +49,7 @@ const normalized = (q: string) => plain(q).toLowerCase().trim().replace(/\s+/g, 
 
 /** Require a unique source and inspect surrounding speech, negation and plans even for a short quote. */
 export function notShown(op: Operation, quote: string, text: string, things: readonly Known[], people: readonly Known[], player: string, playerName: string | null, owner?: string | null): string | null {
-    if (!HANDOVER.has(op.kind) && op.kind !== 'money.pay' && !clock(op.kind)) return null;
+    if (op.kind !== 'clothing.wear' && !HANDOVER.has(op.kind) && op.kind !== 'money.pay' && !clock(op.kind)) return null;
     const p = op.payload as Record<string, unknown>, hits = placesOf(text, quote);
     const reason = 'Check this change. The words do not clearly show it happened: "' + quote.slice(0, 160) + '".';
     if (hits.length !== 1) return 'The source action is ambiguous. ' + reason;
@@ -57,6 +57,18 @@ export function notShown(op: Operation, quote: string, text: string, things: rea
     const sentence = sentences(text).find(s => s.at <= start && s.at+s.text.length > start)?.text ?? quote;
     const action = outsideSpeech(text).slice(start,end).trim();
     if (!action || uncertain.test(plain(sentence)) || uncertain.test(action)) return reason;
+    if (op.kind === 'clothing.wear') {
+        // A description is not an action. Check each attribute independently.
+        const garment = things.find(t => t.id === p['item'] || t.name.toLowerCase() === String(p['item']).toLowerCase());
+        const words = garment?.name.toLowerCase().match(/[\p{L}]{3,}/gu);
+        if (words?.length && !words.some(w=>placesOf(action,w).length)) return reason;
+        const opens = /\b(?:opens|opening|unbuttons?|unzips?|unties?|unfastens?|(?:falls?|slips?|swings?|pulls?|pulled|tugs?|tugged|fell|slipped)\b[^.!?\n]{0,50}\bopen)\b/i;
+        const closes = /\b(?:closes|closing|fastens?|buttons?|zips?|ties?|(?:pulls?|pulled|tugs?|tugged)\b[^.!?\n]{0,50}\b(?:closed|shut|together))\b/i;
+        if (p['open'] !== undefined && !(p['open'] ? opens : closes).test(action)) return reason;
+        if (p['covers'] !== undefined && !/\b(?:covers?|uncovers?|reveals?|exposes?|rolls?|slides?|lifts?|lowers?|raises?|adjusts?|pulls?|slips?)\b/i.test(action)) return reason;
+        if (p['sheer'] !== undefined && !/\b(?:becomes?|turns?|goes?)\b[^.!?\n]{0,30}\b(?:sheer|opaque|transparent|see-through)\b/i.test(action)) return reason;
+        return null;
+    }
     if (clock(op.kind)) {
         const directive = /^(?:(?:please|we|i)\s+)?(?:skip|advance|fast[- ]forward|jump|set (?:the )?clock)\b/i;
         const dated = /^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;

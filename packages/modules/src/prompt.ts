@@ -157,7 +157,7 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             const home = has('voice') ? w['voice'].voices[id]?.home : null;
             if (d?.mood) bits.push(`mood: ${d.mood}${home ? ` (usually ${home})` : ''}`); else if (home) bits.push(`mood: ${home}, as usual`);
             if (d?.appearance && !(d.appearanceAt && ago(d.appearanceAt) > 120)) bits.push(`looks: ${d.appearance}`);
-            if (worn.length) bits.push(`wearing: ${worn.map(thing).join(', ')}`); else if (ex) bits.push('wearing nothing');
+            if (worn.length) bits.push(`wearing: ${worn.map(i => thing(i) + (i.open === true ? ' [open]' : i.open === false ? ' [closed]' : '')).join(', ')}`); else if (ex) bits.push('wearing nothing');
             if (held.length) bits.push(`holding or carrying: ${held.map(i => `${thing(i)}${i.inHand ? ' [in hand]' : ''}`).join(', ')}`);
             line(`present:${id}`, `${name(id)}${id === player ? ' (the player\'s character)' : ''}: ${bits.filter(Boolean).join('; ') || 'here'}.`);
         }

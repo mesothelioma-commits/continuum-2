@@ -28,6 +28,7 @@ export function narratorRules(s: AiSettings, player: string | null, now?: string
         'A plan, a request, a memory or a wish is not something that happened. A proposal nobody agreed to is not agreed. A limit or a no is respected without being argued with.',
         ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. For a scheduled event subtract the current story time from its start, including in dialogue. Never invent a countdown. When a completed activity takes whole minutes, show that passage in the narration at the point it ends, for example "Three minutes later, the doors open." Keep estimates and deadlines distinct. Do not add time for brief gestures or each line of dialogue.`] : []),
         'Match the established language of the story and the player. Keep intentional names, quotations and language switches. Check for stray words from another language fused to the prose before returning it.',
+        'Use the current wearing list for each person. Keep the same clothes, layers and fastenings until a change happens on the page. A description or an older outfit does not override the current one. Do not invent what is underneath.',
         'Take things in the order they happen, and let time pass only as much as what happens takes, unless the newest message moves it.',
         `Write ${s.words[0]} to ${s.words[1]} words of story: no headings, no lists, no notes about the state or these rules. End where the player can act; do not end every reply with a question.`,
         ...(s.style.trim() ? [`How the story's owner wants it told (it changes the telling, never what is true or who knows what): ${s.style.trim().replace(/\s*\n+\s*/g, ' ')}`] : []),
@@ -125,10 +126,10 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + 'quote: copy the words exactly from the message or the reply. No quote, no operation.\n'
                 + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
-                + (i.now ? `Story clock before this turn: ${i.now}. A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
-                + 'Give one clock operation per distinct elapsed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
+                + (i.now ? `A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
+                + 'A garment already being worn, mentioned or touched does not change its fastening, coverage or transparency. Only track an actual change. Do not estimate time for dialogue: the engine counts it. Give one clock operation per distinct elapsed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
-        }, { role: 'user', content: `Names: ${i.names}\n${material('state', state)}\n${material('message', player)}\n${material('reply', reply)}` }];
+        }, { role: 'user', content: `Names: ${i.names}\n${material('state', state + (i.now ? '\nStory clock before this turn: ' + i.now : ''))}\n${material('message', player)}\n${material('reply', reply)}` }];
     },
     answer: ExtractAnswer,
     check: (a, i) => {
@@ -207,7 +208,7 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
         return [{
             role: 'system', content: `Check a story reply against what is true. ${RULE}\n${JSON_ONLY}\n`
                 + '{"claims":[{"quote":"exact words of the reply","verdict":"consistent|unknown|contradicted","cite":"id of the fact","why":"...","replace":"the same words made right","serious":false}]}\n'
-                + 'List only claims the facts contradict. The facts are as they were when the reply began: what the reply itself changes, in order (time passing, a door opened, a thing handed over), is not a contradiction. A character may lie, guess, joke, remember an earlier time or be wrong in speech; that is not one either. What the facts do not mention is unknown, not wrong.\n'
+                + 'List only claims the facts contradict. The facts are as they were when the reply began: what the reply itself changes, in order (time passing, a door opened, a thing handed over), is not a contradiction. A character may lie, guess, joke, remember an earlier time or be wrong in speech; that is not one either. What the facts do not mention is unknown, not wrong. A wearing list identifies garments, not every fold, sleeve or fastening. Do not rewrite a compatible description to repeat outfit details. Never add a layer or change a fastening without explicit evidence.\n'
                 + 'contradicted needs the id of the one fact that shows it. replace: as few words as possible, with nothing the fact does not say; never delete a line. serious: true if it breaks a limit, an answer to a proposal, who knows a secret, or something that cannot be undone.',
         }, { role: 'user', content: `${material('facts', facts.map(e => `[${e.id}] ${e.text}`).join('\n'))}\n${material('message', tail(i.player, 1500))}\n${material('reply', reply)}` }];
     },
@@ -239,6 +240,12 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
 export function unsafeEdit(before: string, after: string, truth: string, player: string): string | null {
     if (!after.trim()) return 'it only deletes';
     if (after.length > before.length * 2 + 80) return 'it writes something new';
+    // A cited outfit is not permission to invent a new state for a garment.
+    if (/\bwearing:/i.test(truth)) {
+        const changes = after.match(/\b(?:open|closed|unbuttoned|buttoned|unzipped|zipped|untied|tied|unfastened|fastened|sheer|transparent|opaque|bare|naked)\b/gi) ?? [];
+        const supported = new Set(plain(before+' '+truth).toLowerCase().match(/[a-z]+/g));
+        if (changes.some(w=>!supported.has(w.toLowerCase()))) return 'the outfit does not establish that detail';
+    }
     const given = plain(`${before} ${truth} ${player}`).toLowerCase();
     const n = numbersIn(after).find(x => !numbersIn(given).includes(x));
     if (n) return `it brings in ${n}`;

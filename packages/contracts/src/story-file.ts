@@ -17,11 +17,11 @@ const Body = z.discriminatedUnion('type', [
     z.looseObject({ type: z.literal('world'), ops: Ops }),
     z.looseObject({ type: z.literal('module'), ops: Ops, events: ModuleEvents }),
     z.looseObject({ type: z.literal('modules.changed'), action: z.string(), bundle: z.array(z.looseObject({ id: z.string(), version: z.string() })) }),
-    z.looseObject({ type: z.literal('turn.committed'), attemptId: Uuid, player: Line, reply: Line, ops: Ops.optional(), events: ModuleEvents.optional() }),
+    z.looseObject({ type: z.literal('turn.committed'), speechCarry: z.number().int().min(0).max(149).optional(), attemptId: Uuid, player: Line, reply: Line, ops: Ops.optional(), events: ModuleEvents.optional() }),
     z.looseObject({ type: z.literal('revision.added'), occurrence: Uuid, revision: Uuid }),
     z.looseObject({ type: z.literal('occurrence.deleted'), occurrence: Uuid }),
     z.looseObject({ type: z.literal('event.undone'), seq: Seq }),
-    z.looseObject({ type: z.literal('event.corrected'), seq: Seq, ops: Ops.optional(), operations: Ops.optional(), events: ModuleEvents.optional() }),
+    z.looseObject({ type: z.literal('event.corrected'), speechCarry: z.number().int().min(0).max(149).optional(), seq: Seq, ops: Ops.optional(), operations: Ops.optional(), events: ModuleEvents.optional() }),
     z.looseObject({ type: z.literal('lines.imported'), lines: z.array(Line.extend({ role: Role })) }),
 ]);
 const Hash = z.string().regex(/^[0-9a-f]{64}$/);

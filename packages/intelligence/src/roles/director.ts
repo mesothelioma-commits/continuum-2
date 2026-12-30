@@ -33,11 +33,32 @@ export function thingsOf(scene: Scene): Known[] {
 const allThings = (scene: Scene): Known[] => Object.values((scene.state.world['item'] as { items?: Record<string, { id: string; name: string }> } | undefined)?.items ?? {}).map(i => ({ id: i.id, name: i.name }));
 const peopleOf = (scene: Scene): Known[] => Object.entries(scene.frame.names).map(([id, name]) => ({ id, name }));
 
+/** Keep every identity and field. Share repeated holder references and column names in large inventories. */
+export function inventoryText(view: unknown): string {
+    const original = JSON.stringify(view);
+    if (!Array.isArray(view) || view.length < 16) return original;
+    const groups = new Map<string,unknown[][]>();
+    for (const row of view) {
+        if (!row || typeof row !== 'object' || !('holder' in row) || typeof row.id !== 'string' || typeof row.name !== 'string') return original;
+        const {holder,id,name,qty,...extra} = row;
+        const key = JSON.stringify(holder);
+        if (key === undefined || typeof qty !== 'number') return original;
+        const group = groups.get(key) ?? [];
+        group.push(Object.keys(extra).length ? [id,name,qty,extra] : [id,name,qty]);
+        groups.set(key,group);
+    }
+    // Each group is self-describing even when a small context keeps only the tail.
+    const compact = [...groups].map(([holder,rows]) => JSON.stringify({holder:JSON.parse(holder), 'items [id,name,qty,attributes?]':rows})).join('\n');
+    return compact.length < original.length ? compact : original;
+}
+
 /** What an extractor is given: the state's lines, then each module's own model view. */
 export function stateText(cat: Catalog, scene: Scene): string {
     const here = new Set([...scene.frame.present, scene.frame.player]);
     const lines = scene.sections.filter(s => s.id !== 'slips').flatMap(s => s.lines.filter(l => l.for === 'all' || (Array.isArray(l.for) && l.for.some(id => here.has(id)))).map(l => l.text));
-    const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).filter(([m]) => !['knowledge', 'memory'].includes(m)).map(([m, v]) => [m, JSON.stringify(v)] as const).filter(([, v]) => v !== '{}' && v !== 'null');
+    const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).filter(([m]) => !['knowledge', 'memory'].includes(m)).map(([m, v]) => [m, m === 'item' ? inventoryText(v) : JSON.stringify(v)] as const).filter(([, v]) => v !== '{}' && v !== 'null');
+    // Keep stable catalogue data ahead of the changing scene for provider prefix caches.
+    views.sort(([a],[b]) => Number(b === 'item') - Number(a === 'item'));
     const sub = scene.state.world['substance'] as { config?: { supply?: boolean }; defs?: Record<string, { stashes?: Record<string, { id: string; name: string }> }> } | undefined;
     const stashes = sub?.config?.supply ? Object.values(sub.defs ?? {}).flatMap(d => Object.values(d.stashes ?? {}).map(x => `${x.id} (${x.name})`)) : [];
     if (stashes.length) views.push(['kinds of stash', stashes.join('; ')]);
@@ -211,9 +232,10 @@ export function director(d: DirectorDeps): Director {
             }
             const facts = [...times, ...(v?.value.edits ?? []).filter(f => !timeClaim(f.before) && !timeClaim(f.after) && !times.some(t => t.start < f.end && f.start < t.end))];
             const style = (e?.value ?? []).filter(s => !facts.some(f => s.start < f.end && f.start < s.end) && !(v?.value.findings ?? []).some(f => s.before.includes(f.quote)));
-            if (!facts.length && !style.length) break;
+            const edits = [...facts,...style].filter(e => e.before !== e.after);
+            if (!edits.length) break;
             if (cycle >= cycles) { notes.push(`${facts.length} contradiction${facts.length === 1 ? '' : 's'} left after ${cycles} corrections`); break; }
-            const done = applyEdits(text, [...facts, ...style]);
+            const done = applyEdits(text, edits);
             text = done.text;
             made.push(...done.applied);
         }

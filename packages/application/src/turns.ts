@@ -9,7 +9,7 @@ import type { Background, Director, Draft, Finding, Scene, StoryLine } from './d
 import type { DiscardReason, JobSpec, Ports, Provider, ReviewRecord, StoredEvent, TurnExtras } from './ports.ts';
 import { firstUnread, readTurns, trackJob } from './read-queue.ts';
 import { readKey, sceneAt } from './scene.ts';
-import { afterTurn, stage } from './stage.ts';
+import { afterTurn, stageTurn } from './stage.ts';
 
 /** Background work recorded with each committed turn (the outbox): a note on it, written by the worker. */
 export const turnJobs = (attemptId: string): JobSpec[] => [{ workKey: `turn-note:${attemptId}`, kind: 'turn-note', payload: { attemptId } }];
@@ -98,7 +98,8 @@ function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft
         const jobs = draft.retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: 2 })] : [];
         return { jobs, extras: { text: draft.text, tracked: false, reviews: review(draft.findings.filter(f => !(draft.retry && f.kind === 'untracked'))) } };
     }
-    const newId = () => p.ids.next(), staged = stage(scene.state, draft.candidates, newId), after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
+    const newId = () => p.ids.next(), staged = stageTurn(scene, draft.text, draft.candidates, draft.findings, newId), after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
+    let valid = true;
     let ops = [...staged.ops, ...after.ops], events = [...staged.events, ...after.events], world = after.world;
     const held: Finding[] = [...draft.findings, ...staged.refused];
     try {
@@ -113,10 +114,10 @@ function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft
         // Planned one by one they were fine; together they are not. The text stands, and a person decides the rest.
         if (!(e instanceof InvalidEvent)) throw e;
         if (staged.ops.length) held.push({ kind: 'held', why: `These changes do not fit together: ${e.message}`, quote: '', ops: draft.candidates.map(c => c.op), cites: [] });
-        ops = []; events = []; world = scene.state.world;
+        valid = false; ops = []; events = []; world = scene.state.world;
     }
     const due = scene.settings.background ? director.due(sceneAfter(scene, world, draft.text, ids, p), draft.text, ops) : [];
-    return { jobs: workJobs(due, scene.attemptId!, revision), extras: { text: draft.text, ops, events, reviews: review(held) } };
+    return { jobs: workJobs(due, scene.attemptId!, revision), extras: { text: draft.text, ops, events, ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}), reviews: review(held) } };
 }
 
 /** A stopped draft was never checked for what its reader may not know: in a shared story only the owner sees it. */

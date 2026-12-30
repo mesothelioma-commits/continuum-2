@@ -8,7 +8,7 @@ import { maybeCheckpoint, type Publish } from './change.ts';
 import type { Director, Finding } from './director.ts';
 import type { CommandKey, Commit, JobRecord, Ports } from './ports.ts';
 import { aiSettings, readKey, sceneAt } from './scene.ts';
-import { afterTurn, stage } from './stage.ts';
+import { afterTurn, priorSpeech, stageTurn } from './stage.ts';
 import { stateAt } from './state.ts';
 import { TRIES, reviewsOf, sceneAfter, trackJob, workJobs, type TrackPayload } from './turns.ts';
 import type { Handler } from './worker.ts';
@@ -98,9 +98,10 @@ export function trackHandler(director: Director, publish: Publish): Handler {
             }
             return { failed:why };
         };
+        let speechCarry: number | undefined;
         let ops: Operation[], events: ModuleEvent[], findings: Finding[] = [], world = scene.state.world;
         const known = x.again ? null : sameWords(p, at.events, turn, player, reply);
-        if (known) ({ ops, events } = known);
+        if (known) ({ ops, events, speechCarry } = known);
         else {
             const got = await director.track(scene, reply, signal);
             signal.throwIfAborted();
@@ -124,7 +125,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 disputed.push({ kind:'held',why:'The words this rests on contradict the story. Decide that first.',quote:c.quote,ops:[c.op],cites:[] });
                 return false;
             });
-            const newId = () => p.ids.next(), staged = stage(scene.state, candidates, newId);
+            const newId = () => p.ids.next(), staged = stageTurn(scene, reply, candidates, [...got.findings,...disputed], newId);
             // Changes read before are replaced whole or not at all; "nothing changed" counts only when said outright.
             if (had && (got.partial || staged.refused.length || got.findings.length || disputed.length)) {
                 const previous = effective(at.events).corrected.get(turn.seq)?.operations ?? turn.body.ops ?? [];
@@ -135,6 +136,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
                 return giveUp(`The reply was read again, but the story refused part of what it changed (${why}).`,held);
             }
             if (had && !got.candidates.length && !got.nothing) return giveUp('The reply was read again, but no changes could be read from it.');
+            speechCarry = staged.speechCarry ?? (had ? priorSpeech(scene) : undefined);
             const after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
             ops = [...staged.ops, ...after.ops]; events = [...staged.events, ...after.events]; world = after.world;
             findings = [...got.findings, ...disputed, ...staged.refused];
@@ -143,13 +145,13 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         await whenIdle(p, storyId, signal);
         const then = look();
         if (!then.turn || then.turn.from !== turn.from) return { reason: 'superseded while it was read' };
-        let body: Extract<EventBody, { type: 'event.corrected' }> = { type: 'event.corrected', seq: turn.seq, operations: ops, events, revision: turn.now };
+        let body: Extract<EventBody, { type: 'event.corrected' }> = { type: 'event.corrected', seq: turn.seq, operations: ops, events, ...(speechCarry !== undefined ? { speechCarry } : {}), revision: turn.now };
         try { validate(CATALOG, then.events, body); }
         catch (e) {
             if (!(e instanceof InvalidEvent)) throw e;
             if (had) return giveUp(`The reply as it is now no longer fits what came after it (${e.message}).`);
             findings.push({ kind: 'held', why: `These changes do not fit what came after this reply: ${e.message}`, quote: '', ops, cites: [] });
-            body = { ...body, operations: [], events: [] };
+            body = { type:'event.corrected', seq:turn.seq, revision:turn.now, operations: [], events: [] };
             world = scene.state.world;
         }
         // The work that follows a turn follows its first reading, if it is still the newest.
@@ -162,13 +164,13 @@ export function trackHandler(director: Director, publish: Publish): Handler {
 }
 
 /** What the same words changed when they were read before: an edit undone or restored brings its own changes back, without a model. */
-function sameWords(p: Ports, events: readonly HistoryEvent[], turn: ReadTurn, player: string, reply: string): { ops: Operation[]; events: ModuleEvent[] } | null {
-    const read: Array<{ key: string; ops: Operation[]; events: ModuleEvent[] }> = [];
-    if (turn.body.events) read.push({ key: readKey(turn.body.player.revision, turn.body.reply.revision), ops: turn.body.ops ?? [], events: turn.body.events });
-    for (const e of events) if (e.body.type === 'event.corrected' && e.body.seq === turn.seq && e.body.revision && e.body.events) read.push({ key: e.body.revision, ops: e.body.operations ?? [], events: e.body.events });
+function sameWords(p: Ports, events: readonly HistoryEvent[], turn: ReadTurn, player: string, reply: string): { speechCarry: number | undefined; ops: Operation[]; events: ModuleEvent[] } | null {
+    const read: Array<{ speechCarry: number | undefined; key: string; ops: Operation[]; events: ModuleEvent[] }> = [];
+    if (turn.body.events) read.push({ speechCarry:turn.body.speechCarry, key: readKey(turn.body.player.revision, turn.body.reply.revision), ops: turn.body.ops ?? [], events: turn.body.events });
+    for (const e of events) if (e.body.type === 'event.corrected' && e.body.seq === turn.seq && e.body.revision && e.body.events) read.push({ speechCarry:e.body.speechCarry, key: e.body.revision, ops: e.body.operations ?? [], events: e.body.events });
     // An earlier turn read again since would have changed what these were planned on; validate() decides whether they still fit.
     const k = read.reverse().find(r => { const [a, b] = r.key.split('|') as [string, string]; return p.history.revision(a)?.text === player && p.history.revision(b)?.text === reply; });
-    return k ? { ops: [...k.ops], events: [...k.events] } : null;
+    return k ? { speechCarry:k.speechCarry, ops: [...k.ops], events: [...k.events] } : null;
 }
 
 export type AskResult = { kind: 'not-found' } | { kind: 'refused'; reason: string } | { kind: 'queued' };

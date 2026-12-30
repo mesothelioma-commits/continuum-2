@@ -516,7 +516,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             const authorId = String(one('SELECT owner_id FROM stories WHERE id = ?', storyId)?.['owner_id'] ?? '') || null;
             const r = commitIn({
                 branchId: String(a['branch_id']), expectedHead: Number(a['base_seq']), eventId: ids.event, actorId: null, now, command: null, jobs,
-                body: { type: 'turn.committed', attemptId, player: { occurrence: ids.player, revision: ids.playerRevision }, reply: { occurrence: ids.reply, revision: ids.replyRevision }, ...(x.events ? { ops: [...(x.ops ?? [])], events: [...x.events] } : {}), ...(x.tracked === false ? { tracked: false as const } : {}) },
+                body: { type: 'turn.committed', attemptId, ...(x.speechCarry !== undefined ? { speechCarry:x.speechCarry } : {}), player: { occurrence: ids.player, revision: ids.playerRevision }, reply: { occurrence: ids.reply, revision: ids.replyRevision }, ...(x.events ? { ops: [...(x.ops ?? [])], events: [...x.events] } : {}), ...(x.tracked === false ? { tracked: false as const } : {}) },
                 ...(x.reviews ? { reviews: x.reviews } : {}), ...(x.trace ? { trace: x.trace } : {}),
                 occurrences: [{ id: ids.player, role: 'player', authorId }, { id: ids.reply, role: 'reply', authorId: null }],
                 revisions: [

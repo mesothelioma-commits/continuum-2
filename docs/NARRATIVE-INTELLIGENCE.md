@@ -47,3 +47,9 @@ Use the [P16 anonymous review procedure](../evidence/P16/P16.5.md) for sampling,
 The narrator and extractor receive the scene clock explicitly, including when the extractor trims its state context. A displayed clock time on its own in a reply is insufficient evidence for advancing the simulation. The extractor holds such proposed advances for review. Explicit player instructions and supported elapsed actions still use the normal planner.
 
 When continuity review and synchronous tracking succeed, the deterministic time check compares supported present-tense device readings against the starting story time plus preceding tracked advances. A mismatch records a reversible edit of the time span citing now/time, and the revised text passes through tracking again. The check skips quoted device claims and recognized memory, schedule and non-current contexts. It is a narrow English-language check. Live drafts may still display uncorrected text until the turn finishes. Existing turns are unchanged.
+
+See [conversation pacing](TURN-CONTRACT.md#conversation-pacing) for the 150-word clock fallback. The engine counts speech after the final wording is settled.
+
+### Worn clothing
+
+Present characters' wearing lists show explicitly known open or closed states. An unspecified fastening is unknown. The narrator should keep existing layers and avoid inferring unseen layers. A reviewer cannot introduce unsupported fastening terms from a wearing list. A clothing.wear proposal needs a unique action outside quoted speech supporting each proposed change. Unclear English wording goes to Review. This check does not infer that a garment was removed or that an older outfit has returned.
