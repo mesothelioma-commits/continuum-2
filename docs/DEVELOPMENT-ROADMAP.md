@@ -218,12 +218,12 @@ Read [CAMPAIGN-SPECIFICATION](CAMPAIGN-SPECIFICATION.md), [MODULE-DEVELOPMENT-GU
 
 Read [API-SPECIFICATION](API-SPECIFICATION.md), [ARCHITECTURE](ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECURITY-AND-PRIVACY.md).
 
-[Native recovery and optional integrations](../evidence/P13/P13.5.md) are implemented locally. Phase closure requires P08, P10 and P11.
+[Native recovery and optional integrations](../evidence/P13/P13.5.md) passed offline verification. The [gate](../evidence/P13/P13.5-gate.txt) awaits P10 and P11 closure.
 
-- [ ] **P13.1** Implement native session recovery across browser tabs and devices. **Pass when** the selected revision, permissions and pending events survive a tab or device switch.
-- [ ] **P13.2** Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients. **Pass when** both clients agree on accepted history and stale edits are resolved explicitly.
-- [ ] **P13.3** Implement the picture library with its Assets screen, optional image adapters (any provider, local ComfyUI) and local voice adapters. **Pass when** consent, cancellation and missing asset cases pass.
-- [ ] **P13.4** Implement optional Slack or other group transport via scoped adapter. **Pass when** mocked deliveries respect audience and idempotency.
+- [x] **P13.1** Implement native session recovery across browser tabs and devices. **Pass when** the selected revision, permissions and pending events survive a tab or device switch.
+- [x] **P13.2** Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients. **Pass when** both clients agree on accepted history and stale edits are resolved explicitly.
+- [x] **P13.3** Implement the picture library with its Assets screen, optional image adapters (any provider, local ComfyUI) and local voice adapters. **Pass when** consent, cancellation and missing asset cases pass.
+- [x] **P13.4** Implement optional Slack or other group transport via scoped adapter. **Pass when** mocked deliveries respect audience and idempotency.
 - [ ] **P13.5** Run the phase gate and archive evidence. **Pass when** A clean standalone install plays a full session with every optional integration absent (G10) and contacts no legacy build or endpoint.
 
 **Rollback** — Disable adapters and preserve queued work for explicit reconciliation.

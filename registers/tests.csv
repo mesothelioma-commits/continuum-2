@@ -98,7 +98,7 @@ tests/lore.test.js,dc69863bacdb5d3f93a5e45402049d1bc7a620c56fbd28e3903d7e2dcf60c
 tests/love.test.js,fe8fd23faeec912e1287ee4b5a40ae1a916a8115bba12b007ffab1bf9b6d91ce,pending,,unverified,
 tests/made-so-far.test.js,c10b55caa2743626a0ba6bacf0a5d4fb674e72f85ba5aa9bed9d663af5000194,pending,,unverified,
 tests/marketing.test.js,5c0518f6991be423490b0f8a1f3dea9630de826554fc3748de6f077fea4c3249,pending,,unverified,
-tests/media.test.js,8089a315db40ef83dc87fb64ff49be4dee274f66021135b4cc52d05296b1cbd3,pending,,unverified,
+tests/media.test.js,8089a315db40ef83dc87fb64ff49be4dee274f66021135b4cc52d05296b1cbd3,reviewed,apps/server/test/integrations.test.ts,partial,evidence/P13/P13.5.md (local adapter scope)
 tests/memories.test.js,14ecca9a62208ecdb3dfeb42046a8387688e1111c77efaa8310d6770ece28e71,pending,,unverified,
 tests/memory-age.test.js,5709e611e5112660822bcd65e1fb495bb1fc718608bbbbf3442fae762fb3a83d,pending,,unverified,
 tests/memory-records.test.js,996d607ea25c555b258843bffff83caa130d37303b7aeb3d7571806aa694db3d,pending,,unverified,
@@ -117,14 +117,14 @@ tests/outfits.test.js,58d333db565bea1be9bf0cbc8bb38d439a82ff10bf7ace2ddd4905cf68
 tests/own-choices-firm.test.js,2b731def9557f4e512d65274b0497a13877f057545fe51f9ff0f8090ce890f2d,pending,,unverified,
 tests/packs.test.js,b9f3f96cfa7d61848e6c132afa71d3c687e872ee379fa96e0ff94a608c483f16,reviewed,apps/server/test/campaign.test.ts,partial,evidence/P12/P12.5.md (native packages only)
 tests/panel-parity.test.js,9ef9b6eae22225196ca867fa267dbef2472892640b05588ee1c3abe1b7c32668,pending,,unverified,
-tests/party.test.js,9c2bf3168dc34ab2830e068bec000fc9c0bad89629a385d1ff06a67c34c3b666,reviewed,apps/server/test/party.test.ts and party-pilot.test.ts,partial,evidence/P11/P11.5.md (external transport pending P13.4)
+tests/party.test.js,9c2bf3168dc34ab2830e068bec000fc9c0bad89629a385d1ff06a67c34c3b666,reviewed,apps/server/test/party.test.ts and party-pilot.test.ts,partial,evidence/P11/P11.5.md (mock relay evidence/P13/P13.5.md and Slack-specific behavior unverified)
 tests/past-days.test.js,c10f3277cb730a614856e63c50356b1850be26db1f999213b40bda8e43700117,pending,,unverified,
 tests/people.test.js,1c9c886a2d2b7a99db6919cd16f0bb75580cd7d1ca0a40da3c1092c2be38b6ca,pending,,unverified,
 tests/permits.test.js,f0af4ae830f907170f89f2e887560757763d38e8d72a8724b4cfc91371dfd35e,pending,,unverified,
 tests/personas.test.js,555de5e209d9ef64db9672b94443b239eea3515ced7756c0d8e57b23523c2b72,pending,,unverified,
 tests/photovideo.test.js,c4cdece707aadb9b5c922503495254583cc9ed4ebd9db41660f69fd091121c66,pending,,unverified,
 tests/physical.test.js,6879820e24929a46e46b0536396f72322e4bcc2a7fd45805c408cbc300704c77,pending,,unverified,
-tests/pictures.test.js,567710c31c410fc8e49bd7ad407508f36597695b7b0f443ec69f2cbf45620a35,pending,,unverified,
+tests/pictures.test.js,567710c31c410fc8e49bd7ad407508f36597695b7b0f443ec69f2cbf45620a35,reviewed,apps/server/test/integrations.test.ts,partial,evidence/P13/P13.5.md (local adapter scope)
 tests/platforms.test.js,20dc47efb0c95f14c760642adb4060cbbf6973fe51c755ad6a998edd80c38291,pending,,unverified,
 tests/postbank.test.js,55cdbd9e7136d176712930ee7b3eb873bf9e741c87eee815caf422532e7c8bb4,pending,,unverified,
 tests/postplan.test.js,24c19d30404aab9bae0369de933abc190274d14009987631b7d15844afc63d77,pending,,unverified,

@@ -37,8 +37,15 @@ for phrase in ('P13.1-2 G10 two native clients', 'P13.3 Assets at phone width'):
     check(any(' ok ' in line and phrase in line for line in ci.splitlines()), phrase)
 faults = read('P13.5-mutants.txt')
 check(faults.startswith('commit ' + commit + ',') and '4/4 caught' in faults and 'MISSED' not in faults and 'BROKEN' not in faults, 'Planted faults on tested build')
-for suffix in 'abcd':
-    check(re.search(r'^CAUGHT  p13' + suffix + r' .+\n    by: .*P13\.', faults, re.M), 'Expected P13 detection for ' + suffix)
+def detected(report, suffix, title):
+    block = re.search(r'^CAUGHT  p13' + suffix + r' [^\n]+\n((?:    by: [^\n]+\n?)+)', report, re.M)
+    return block is not None and any(line.startswith('    by: ' + title) for line in block[1].splitlines())
+
+
+expected = {'a': 'P13.2 duplicate tokens', 'b': 'P13.3 private library',
+            'c': 'P13.3 cancelled and revoked', 'd': 'P13.4 public and seat'}
+for suffix, title in expected.items():
+    check(detected(faults, suffix, title), 'Expected P13 detection for ' + suffix)
 for ticket in phase['tasks'][:4]:
     check(ticket['status'] == 'verified-offline' and ticket['commit'] == commit and ticket['evidence'] and all((root / n).is_file() for n in ticket['evidence']), ticket['id'] + ' verification')
 for dep in phase['dependsOn']:

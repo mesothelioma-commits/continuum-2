@@ -1168,46 +1168,63 @@
           "id": "P13.1",
           "action": "Implement native session recovery across browser tabs and devices",
           "accept": "the selected revision, permissions and pending events survive a tab or device switch",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P13/P13.5.md",
+            "evidence/P13/P13.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "84ef70fcad38bfca8674325b290ad041542374df"
         },
         {
           "id": "P13.2",
           "action": "Support offline reconnect, duplicate event delivery and interrupted streaming between two native clients",
           "accept": "both clients agree on accepted history and stale edits are resolved explicitly",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P13/P13.5.md",
+            "evidence/P13/P13.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "84ef70fcad38bfca8674325b290ad041542374df"
         },
         {
           "id": "P13.3",
           "action": "Implement the picture library with its Assets screen, optional image adapters (any provider, local ComfyUI) and local voice adapters",
           "accept": "consent, cancellation and missing asset cases pass",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P13/P13.5.md",
+            "evidence/P13/P13.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "84ef70fcad38bfca8674325b290ad041542374df"
         },
         {
           "id": "P13.4",
           "action": "Implement optional Slack or other group transport via scoped adapter",
           "accept": "mocked deliveries respect audience and idempotency",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P13/P13.5.md",
+            "evidence/P13/P13.5-ci.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "84ef70fcad38bfca8674325b290ad041542374df"
         },
         {
           "id": "P13.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "A clean standalone install plays a full session with every optional integration absent (G10) and contacts no legacy build or endpoint",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P13/P13.5.md",
+            "evidence/P13/P13.5-ci.txt",
+            "evidence/P13/P13.5-mutants.txt",
+            "evidence/P13/P13.5-gate.txt"
+          ],
+          "blockers": ["P10.5 remains open.", "P11.5 is blocked by the P10 prerequisite."],
+          "commit": "84ef70fcad38bfca8674325b290ad041542374df"
         }
       ],
       "rollback": "Disable adapters and preserve queued work for explicit reconciliation"

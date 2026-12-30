@@ -1,0 +1,13 @@
+commit 84ef70fcad38bfca8674325b290ad041542374df, node v24.24.0
+
+CAUGHT  p13a replay a duplicate token
+    by: INT-05: a repeated event is applied once, and an older view never replaces a newer one
+    by: P13.2 duplicate tokens and commits apply once and a missing token reloads the snapshot
+CAUGHT  p13b relink unrelated bytes
+    by: P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture
+CAUGHT  p13c ignore permission loss after image submission
+    by: P13.3 cancelled and revoked work never keeps late bytes, paused jobs stay local
+CAUGHT  p13d redeliver a group message after a lost receipt
+    by: P13.4 public and seat destinations cannot cross, check lost receipts without redelivery and deny revoked seats
+
+4/4 caught (of 91, chosen by: p13)
