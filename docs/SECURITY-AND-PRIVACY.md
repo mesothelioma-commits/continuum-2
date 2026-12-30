@@ -85,3 +85,7 @@ Only an active owner may view pictures in the selected branch, download bytes or
 [Optional integration settings](OPTIONAL-INTEGRATIONS.md) stay outside source control and the served web root. Only a trusted operator chooses service endpoints. No redirects. The scoped group relay is a trusted downstream processor. Seat approval does not grant a public destination access to personal text. Validate the mapping externally before enabling any delivery.
 
 **P14 private recovery** See [retention and rollback](RECOVERY.md). Treat staging files and failed copies as sensitive. Recheck restored permissions before enabling access. Private owner exports include picture data and history. A campaign pin includes only its public projection. A restored world link confers no access to the original world.
+
+## Independent review packet
+
+Use the [draft request](../evidence/P17/review.md) and [findings](../evidence/P17/findings.json) for permission boundaries, repros, limitations and ownership. The packet stays local until explicitly authorized. Verify a trusted commit separately from checksums.

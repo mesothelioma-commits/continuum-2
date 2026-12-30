@@ -28,3 +28,7 @@ Do not treat this design document as a deployable Compose file. P03 added the de
 ## Optional services
 
 A normal install needs no media or transport service. [Optional integration settings](OPTIONAL-INTEGRATIONS.md) are server-local. Omit CN2_INTEGRATIONS_FILE to disable all three. Retain the data directory. An interrupted submission remains available for reconciliation. Do not retry a paid request to find out whether it succeeded.
+
+## Candidate control
+
+[Local acceptance](../evidence/P17/P17.5.md) covers the directly executed source and built web files. The freeze excludes deployment images. Require target image digests, backups, private checks, independent signatures and explicit owner authorization separately.

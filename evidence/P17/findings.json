@@ -1,0 +1,101 @@
+[
+  {
+    "id": "A01",
+    "area": "migration",
+    "owner": "Storage",
+    "severity": "medium",
+    "finding": "Migrations 1 through 22 are present. A target upgrade and compatibility journal are absent.",
+    "next": "Rehearse the upgrade on an authorized isolated installation and retain a sanitized journal.",
+    "status": "open"
+  },
+  {
+    "id": "A02",
+    "area": "restore",
+    "owner": "Operations",
+    "severity": "high",
+    "finding": "Local crash and restore controls do not establish recovery time or recovery point on the target.",
+    "next": "Set recovery objectives, check the fresh backup and rehearse isolated continuation with delivery disabled.",
+    "status": "open"
+  },
+  {
+    "id": "A03",
+    "area": "operations",
+    "owner": "Operations",
+    "severity": "high",
+    "finding": "Production image, staged health checks, encrypted off-host backup and rollback ownership are unverified.",
+    "next": "Document deployment digests, limits, retention, rollback operator, alerts and release stop conditions.",
+    "status": "open"
+  },
+  {
+    "id": "A04",
+    "area": "access",
+    "owner": "Privacy reviewer",
+    "severity": "high",
+    "finding": "Independent review of roles, private projections, revocation, provider trust and media access is outstanding.",
+    "next": "Review the access matrix and reproduce all isolation checks on the exact build.",
+    "status": "open"
+  },
+  {
+    "id": "A05",
+    "area": "terms",
+    "owner": "Release owner",
+    "severity": "high",
+    "finding": "The MIT source license does not establish redistribution rights for all media or approval to publish.",
+    "next": "Review notices, content rights, privacy policy, support and release scope. Record the owner decision.",
+    "status": "open"
+  },
+  {
+    "id": "A06",
+    "area": "parity",
+    "owner": "Engineering",
+    "severity": "high",
+    "finding": "Individual historical intent, identification differences and earlier gates remain unresolved.",
+    "next": "Close each applicable P10 through P15 obligation against primary evidence and signed scope decisions.",
+    "status": "open"
+  },
+  {
+    "id": "A07",
+    "area": "quality",
+    "owner": "Narrative QA",
+    "severity": "high",
+    "finding": "No approved live model or independently labelled narration windows.",
+    "next": "Complete P16.2 with prior owner approval and no change to quality policy.",
+    "status": "open"
+  },
+  {
+    "id": "A08",
+    "area": "capacity",
+    "owner": "Performance QA",
+    "severity": "high",
+    "finding": "Synthetic timing is local only. Real hardware, dense worlds, device and network budgets are outstanding.",
+    "next": "Investigate any budget misses and repeat P16.3 with target telemetry and physical devices.",
+    "status": "open"
+  },
+  {
+    "id": "A09",
+    "area": "party",
+    "owner": "Party QA",
+    "severity": "high",
+    "finding": "No approved staging copy with five human participants.",
+    "next": "Complete onboarding and 20 rounds including GM recovery, privacy and accounting.",
+    "status": "open"
+  },
+  {
+    "id": "A10",
+    "area": "review",
+    "owner": "Release owner",
+    "severity": "high",
+    "finding": "Independent engineering and privacy review requests have not been sent.",
+    "next": "Authorize named reviewers, delivery and a protected channel. Retain acknowledgements and findings.",
+    "status": "open"
+  },
+  {
+    "id": "A11",
+    "area": "holdout",
+    "owner": "Independent QA",
+    "severity": "high",
+    "finding": "Reviewer-selected unseen acceptance cases have not run.",
+    "next": "Have an independent reviewer precommit separate synthetic scenarios, run adjacent cases and retain original failures.",
+    "status": "open"
+  }
+]

@@ -1507,7 +1507,7 @@
           "id": "P17.1",
           "action": "Freeze candidate and evidence hashes",
           "accept": "clean build matches tested artifact",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1516,7 +1516,7 @@
           "id": "P17.2",
           "action": "Request independent engineering and privacy review",
           "accept": "reviewer receives synthetic repros and full limitations",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1525,7 +1525,7 @@
           "id": "P17.3",
           "action": "Review migrations, restore, operations, access and release terms",
           "accept": "unresolved findings have an owner and severity",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1534,7 +1534,7 @@
           "id": "P17.4",
           "action": "Repeat failed controls and independent holdout scenarios",
           "accept": "original and adjacent cases pass",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null
@@ -1543,7 +1543,7 @@
           "id": "P17.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "No unresolved critical or high-impact defect, privacy failure or unverified mandatory check",
-          "status": "planned",
+          "status": "active",
           "evidence": [],
           "blockers": [],
           "commit": null

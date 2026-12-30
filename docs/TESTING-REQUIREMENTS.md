@@ -67,3 +67,7 @@ Follow the [qualification packet](../evidence/P16/P16.5.md) for the five campaig
 Run node --test apps/server/test/long-history.test.ts when changing replay, history reads or dialogue caching. Compare cold replay against the original database rows. The P16 reader excludes subsequent P17 review tools only in addition to itself.
 
 P16 also checks schema 21 to 22 trace compatibility and exact reconstruction of 25,000 entries, including repeated IDs and replacement. Allow three minutes for the local Vite build and server readiness on slow hosts. Individual journey deadlines are unchanged.
+
+## Independent acceptance
+
+Use the [P17 protocol](../evidence/P17/P17.5.md) to reproduce candidate hashing, clean rebuild and adjacent repeats. Named tests and synthetic adjacent cases provide engineering evidence only. Keep reviewer-selected cases independent. Do not consult retrieval holdouts while optimizing.

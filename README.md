@@ -31,6 +31,7 @@ Prove one turn from a player's command through a validated change, durable histo
 - [Behavior inventory and parity decisions](docs/FEATURE-PARITY-MATRIX.md)
 - [Local parity results and outstanding reviews](evidence/P15/P15.5.md)
 - [Gameplay qualification and remaining device checks](evidence/P16/P16.5.md)
+- [Local candidate and independent acceptance requirements](evidence/P17/P17.5.md)
 - [Verification plan and release gates](docs/TESTING-REQUIREMENTS.md)
 - [Performance, responsiveness and capacity](docs/PERFORMANCE-REQUIREMENTS.md)
 - [Trust boundaries and privacy acceptance](docs/SECURITY-AND-PRIVACY.md)
