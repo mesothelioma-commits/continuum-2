@@ -1,0 +1,36 @@
+2bd75c127f77471bec26d118160d9df69de6e4a2
+bash tools/p03/compose_check.sh 15280
+v24.24.0
+Checking cn2-check-06c47405-2bc0-400d-86b5-a0d9ec2c4bc1 http://127.0.0.1:15280
+Healthy, isolated loopback port, mock only, web UI, non-root, read-only root and writable data verified
+Sign-in, branch head, streamed turn and committed pair verified
+Checked backup retained in server volume cn2-backup-cn2-check-06c47405-2bc0-400d-86b5-a0d9ec2c4bc1-ab70743f-64c7-4704-ad4c-cfd45ebedb5d
+Checked backup retained in server volume cn2-backup-cn2-check-06c47405-2bc0-400d-86b5-a0d9ec2c4bc1-b2c3531a-e7bb-43be-8e61-9a53e8eafe39
+Checked backup retained in server volume cn2-backup-cn2-check-06c47405-2bc0-400d-86b5-a0d9ec2c4bc1-3a746b62-7a2f-4a65-a05a-8870bcb0829b
+Backup integrity, separate copy, no network, diagnostic failure and cleanup verified {
+  stories: 1,
+  branches: 1,
+  events: 1,
+  occurrences: 2,
+  revisions: 2,
+  migration: 23
+}
+Orderly stop, password omission, session, original title and saved turn after restart verified
+compose check: PASS
+npm run check (exit 0)
+✔ no dependency violations found (400 modules, 1773 dependencies cruised)
+boundaries: 0 problems
+gen-modules: 0 problems
+ℹ 662 operations accepted, 338 refused; 365 ledger lines, 7 split transfers, 100 charges from other modules
+✔ Compose smoke tests reject the playtest port and shared storage before starting (3.5901ms)
+✔ 2.0 diagnostic has no source or backup mount and the source is read-only for both checks (2.4964ms)
+✔ 2.0 copy refuses incompatible mounts and failed snapshots before diagnostic execution (1.1744ms)
+✔ 2.0 failed diagnostic rechecks source and removes only the work volume (0.4488ms)
+ℹ tests 753
+ℹ suites 0
+ℹ pass 753
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83175.3435

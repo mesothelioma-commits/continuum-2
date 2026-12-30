@@ -286,12 +286,13 @@
           "accept": "fresh boot and readiness check pass without AI secrets",
           "status": "verified-offline",
           "evidence": [
+            "evidence/audit-2026-12-30/docker-copy.md",
             "evidence/P03/P03.2.md",
             "evidence/P03/P03.2-compose.txt",
             "evidence/P03/P03.2-tests.txt"
           ],
           "blockers": [],
-          "commit": "83dfaf427fcf38182f240fd52ce2556e498f1e61"
+          "commit": "2bd75c127f77471bec26d118160d9df69de6e4a2"
         },
         {
           "id": "P03.3",
