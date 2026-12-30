@@ -1332,46 +1332,70 @@
           "id": "P15.1",
           "action": "Implement runners that compare frozen legacy observations with v2 and canonicalize the results",
           "accept": "timing noise is excluded but semantic drift fails, with no running legacy host required",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P15/P15.5.md",
+            "evidence/P15/P15.5-ci.txt",
+            "evidence/P15/manifest.json"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531"
         },
         {
           "id": "P15.2",
           "action": "Port legacy test intent and all historical scenarios",
           "accept": "each accepted difference has a signed decision and replacement test",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P15/P15.5.md",
+            "evidence/P15/P15.5-ci.txt",
+            "evidence/P15/manifest.json"
+          ],
+          "blockers": ["Individual intent and trigger coverage is incomplete. Intentional changes require signed decisions and replacement tests."],
+          "commit": "676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531"
         },
         {
           "id": "P15.3",
           "action": "Exercise clients, packs, commands and every permission case",
           "accept": "unverified rows block the release report",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P15/P15.5.md",
+            "evidence/P15/P15.5-ci.txt",
+            "evidence/P15/manifest.json"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531"
         },
         {
           "id": "P15.4",
           "action": "Publish diff dashboard and evidence manifest",
           "accept": "each result resolves to a test, build and artifact",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P15/P15.5.md",
+            "evidence/P15/P15.5-ci.txt",
+            "evidence/P15/manifest.json",
+            "evidence/P15/index.html"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531"
         },
         {
           "id": "P15.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Every required parity obligation passes or has explicit approved replacement or retirement",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P15/P15.5.md",
+            "evidence/P15/P15.5-ci.txt",
+            "evidence/P15/manifest.json",
+            "evidence/P15/index.html",
+            "evidence/P15/P15.5-mutants.txt",
+            "evidence/P15/P15.5-gate.txt"
+          ],
+          "blockers": ["P14.5 and P15.2 remain open. See the manifest for mandatory unverified rows."],
+          "commit": "676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531"
         }
       ],
       "rollback": "Reopen failing module gates and keep old baseline unchanged"

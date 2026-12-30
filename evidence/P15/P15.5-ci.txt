@@ -1,0 +1,1117 @@
+ci: 676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531 on node v24.24.0, npm 11.21.3, in /tmp/tmp.XWHl0xA3c3/cn2-ci
+== install (lockfile only)
+
+added 198 packages in 9s
+== type check
+
+> continuum-2@0.0.0 typecheck
+> tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json
+
+== dependency boundaries
+
+> continuum-2@0.0.0 lint:imports
+> depcruise --config .dependency-cruiser.cjs apps packages && node tools/check-boundaries.mjs
+
+
+✔ no dependency violations found (381 modules, 1688 dependencies cruised)
+
+boundaries: 0 problems
+== generated module reference
+
+> continuum-2@0.0.0 gen:modules
+> node tools/gen-modules.ts
+
+gen-modules: 0 problems
+== unit and server tests
+
+> continuum-2@0.0.0 test
+> node --test "packages/*/test/**/*.test.ts" "apps/*/test/**/*.test.ts" "tools/test/*.test.ts" "spikes/*/test/*.test.ts"
+
+✔ 9.7A: a ferry closure reaches the line that is followed, the way there and the dinner that needs it, and is told once (479.1191ms)
+✔ 9.7B: a corrected time corrects the line, the way and the dinner; what was said first is kept; taken back, it runs again (369.2086ms)
+✔ what is private is on no list: a room nobody found, someone’s home, and a word that would lead there; what they saw themselves is (163.0412ms)
+✔ public dates: one-off, weekly and by the month on their days; one called off says so; the story’s own dates and reminders beside them (169.5542ms)
+✔ a shared world: the closure and its correction arrive with when they were published and when they were heard of; a private one stays (356.7614ms)
+✔ a skip that sees to the pages takes what is asked for, sends it and pays what is owed; a call is left; without being asked it leaves them alone (648.5781ms)
+✔ what is followed goes with the story’s file, for its owner (275.7305ms)
+(node:12328) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A01 A02 over HTTP: after a fork at the same sequence, the parent's page is told the story changed, and a retried fork returns its branch (1110.1084ms)
+(node:12328) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ A04 over HTTP: a turn's receipt says whether it runs, and a fresh page can ask what became of a command (711.7985ms)
+(node:12328) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ A08 over HTTP: reusing a creation key for another request is a conflict (523.7455ms)
+✔ configuration: a missing data folder, a bad port and an unknown setting are all reported at once (6.7994ms)
+✔ configuration: a relative data folder is refused; defaults fill the rest (2.313ms)
+✔ a bad configuration stops the server before it opens anything (exit 2) (2185.9371ms)
+✔ fresh boot: an empty data folder, no AI secrets, no SillyTavern: ready, migrated, capabilities without secrets (3047.6562ms)
+✔ a second boot on the same data folder applies nothing again and is ready (5586.0849ms)
+✔ a database from a newer build is refused at startup (exit 3) and left unchanged (4794.0737ms)
+(node:12036) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two installations keep separate databases (2962.9128ms)
+✔ readiness reports storage trouble as 503, and an old page is told to reload (426) (305.9669ms)
+✔ the owner creates an account with the admin tool, then signs in to the running server (8231.72ms)
+✔ another reply: its own changes and none of the first one's; both stay, with all that followed; arrows go between them (799.5044ms)
+✔ another reply that does not come: the story is back where it was, and nobody sees an empty branch; a stopped one too (286.8629ms)
+✔ what the engine made of a reply stays with it: memories and work under way do not reach the other reply (294.9807ms)
+✔ branches: a name, put away and found again; not the one being played; a viewer and a stranger change nothing (473.9845ms)
+✔ comparing: what followed on each, and what is different, only as far as the character can tell (264.1069ms)
+✔ undo by hand: the last change, edit or deletion, and doing it again; nothing to undo once the story went on (660.5537ms)
+✔ P12.2 distinct branches, optional side objective, vehicle, unreachable and cyclic choices (76.6494ms)
+✔ P12.3 broken dependency, stale preview, upgrade and rollback retain exact world and campaign versions (109.2985ms)
+✔ P12.4 Early-T24 clean import, privacy, checksum, atomic failure and no live play writes (204.4084ms)
+✔ P14.2 the pinned public package installs once in an empty library without private author data (257.8686ms)
+✔ INT-10: who holds the mug is traced to its line, put right in words, and undone; the owner, the line and the history stay (756.5993ms)
+✔ INT-09, Early-T08: a preview that is out of date, too old or used once more changes nothing; a new one shows how things are now (445.1151ms)
+✔ a thing's name, owner, description, condition and number, and taking it out; only for the owner and only where it can be (294.0797ms)
+✔ every kind of fact on a person's page that is a matter of words is put right or taken out from there; the rest says so (1238.7105ms)
+✔ what the character cannot tell is never named, only that there is more to it (511.676ms)
+✔ something held back is shown in words before it is decided (235.0843ms)
+✔ a turn commits its text and what it changed as one event, and undo takes back both (722.815ms)
+✔ G01: a consistent or an unknown verdict that carries a deletion changes nothing, and no fact is made (486.7258ms)
+✔ G02: arrival and greeting survive a jump to Tuesday 11:00; a plan alone leaves the clock (208.9781ms)
+✔ G04: 15:01 and forty minutes: the time given as now becomes 15:41, the remembered one stays, and undo takes back state and prose (234.7942ms)
+✔ LLM-203: a countdown is no statement of the time, and is never corrected by itself (0.8659ms)
+✔ LLM-104: the same clock advance twice in one answer counts once (177.9664ms)
+✔ a change the story refuses is held for the owner, who can preview and apply or dismiss it; one kept back never brings its neighbours down (373.0466ms)
+✔ LLM-001, LLM-101, LLM-202: an answer that cannot be read, or holds nothing usable, is a failure and changes nothing (391.4465ms)
+✔ LLM-006, ST-301, ST-403, ST-602: three tries, however often the worker looks or the server restarts; then a person, and only a person, asks again (312.9748ms)
+✔ ST-405, ST-502: a new or changed reply with the same words starts its own three tries (458.2482ms)
+✔ dismissing a reply that could not be read records that it changed nothing (322.1624ms)
+✔ LLM-201, LLM-301, LLM-401: a changed reply read again in part, or refused whole, keeps what it changed before; "nothing" said outright counts (353.6148ms)
+✔ LLM-308, LLM-402, LLM-502, LLM-601: an answer that was cut, filtered or left incomplete is never used, however well-formed (668.1092ms)
+✔ LLM-302: 59, 60, 61 and 205 changes in one reply: none is lost without a word (1091.85ms)
+✔ ST-001, ST-203: an edit there and back keeps the reply's own changes once, without asking the model again (370.4078ms)
+✔ ST-002, ST-201, ST-302, ST-402, ST-501, ST-601: 19 to 41 unread replies are read oldest first, each on the state the one before left (21038.9841ms)
+✔ LLM-501, ST-303, ST-404: what was read from words since changed touches neither the story nor Review (238.6443ms)
+✔ LLM-501: a correction made by hand while the reply was being read stands; the reading does not replace it (193.2441ms)
+✔ ST-202: a fork reads its own copy of an unread reply, and the parent keeps its own (203.388ms)
+✔ ENG-311: an unread reply is still reported after fifty more turns (2858.0402ms)
+✔ LLM-205: a reply that broke off is saved only when its player keeps it, and is then read once (270.3577ms)
+✔ stopping at any point commits nothing, and the draft is kept (316.4379ms)
+✔ the spending limit stops a turn with its reason, and nothing weaker is written instead (101.7369ms)
+✔ a shared story: no draft is shown before it is checked, and only the owner sees a stopped draft, Review or a turn's account (158.1322ms)
+✔ the engine's pass after a turn: a rule whose condition a reply made true fires with it, and undo takes both (178.5316ms)
+✔ a server stopped while reading leaves the outcome unknown: it is not read again by itself, and the owner is told (140.404ms)
+✔ P08.1 every adapter gives the same receipt for the same answer: stream, usage and ending (346.4783ms)
+✔ P08.1 a provider that answers whole instead of streaming gives the same receipt (55.5292ms)
+✔ P08.1 anything but a clean end is not a complete answer (LLM-004, LLM-308, LLM-402, LLM-502, LLM-601) (716.4204ms)
+✔ P08.1 only a request certainly not taken is sent again, at most twice (LLM-003) (377.8574ms)
+✔ P08.1 errors by status, an error inside a 200, silence, and a stop by the player (603.9739ms)
+✔ P08.1 a key goes only to its own address: a redirect is not followed (60.1538ms)
+✔ P08.1 a connection that keeps failing rests, and is tried again later (89.3265ms)
+✔ P08.1 no limit exists until the owner sets one; the last call goes to one asker (LLM-208, LLM-303, LLM-304, LLM-305) (527.7324ms)
+✔ P08.1 a cost limit holds under a race, and small costs add up (LLM-403, LLM-404) (389.0274ms)
+✔ P08.1 calls that failed are counted with what was measured, or as unknown (LLM-204, LLM-207, LLM-306) (130.2424ms)
+✔ P08.1 a server stopped in the middle of a call leaves it counted, cost unknown (44.4787ms)
+✔ P08.1 pause, nothing configured, another model for a purpose, and a request too long for the model (83.3742ms)
+✔ P08.1 the database holds no key (74.7773ms)
+✔ P08.1 the scripted double gives real receipts, in order, and stops when told (1.1961ms)
+✔ P04.2 over HTTP: a resent command answers with the first result; the same id with another body is 409 (10549.6167ms)
+✔ P04.5 gate: transfer a mug, advance time, restart cleanly and after a kill mid-reply, and recover one exact state in two tabs (11069.5268ms)
+✔ a new story with everything: every module at its newest version, who is played, where and when; asked twice it is one (224.7766ms)
+✔ Early-T02: alone, in a new shared world, in one that is there, or only hearing of it (181.2232ms)
+✔ the last played comes first, with where it was left; what is only read or done by the engine does not count (256.4234ms)
+✔ pinned and put away are one's own, and survive nothing being done; a renamed story stays the same story (183.5931ms)
+✔ in the trash a story is there for nobody and nothing runs in it; put back, all of it is as it was, and its work goes on (182.9578ms)
+✔ not while a reply is written or time is skipped (206.5639ms)
+✔ deleted for good: only from the trash and with its title; every row of it goes, nothing of another story (277.6457ms)
+✔ 9.9B: what bringing a file back would do is said first and nothing is written; the original stays as it is (248.9697ms)
+✔ the trash deletes nothing by itself until its owner says after how long; then counted from that choice, and only theirs (229.7223ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two accounts cannot read each other's stories by id, list, guess or a stolen story id (1212.0349ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the same idempotency key creates one story; writes need the session's CSRF token and our own origin (698.753ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ sessions end: sign-out, expiry, a changed sign-in epoch and a disabled account (1215.2071ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ sign-in: wrong password and unknown name give the same answer; repeated failures are limited (2282.4399ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the session cookie is HttpOnly and SameSite=Strict, and the database holds only hashes (519.3883ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ telemetry: every response has a trace id that matches one log line; no story text or credentials in logs (457.9966ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ the mock provider streams a fixed reply offline, can be cancelled, and is listed in capabilities (331.1214ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ U13: what an account chose follows it to another session, merged by name; it is nobody else's, and an older page undoes nothing (820.1619ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ U14, INT-12: accounts are an administrator's; to anyone else every address says no, whatever they send, and tells nothing (652.3199ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ U14: made, given a new password, made an administrator, closed and opened again; what takes rights away ends the sessions at once (1480.6804ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ one's own password: the old one is asked for, guesses are counted, this session goes on and the others end (2375.0204ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ Early-T21: an open story page hears nothing more once its session has ended (676.6552ms)
+(node:52680) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P15.3 ordinary accounts cannot use administration, setup or retired host routes (521.1353ms)
+✔ P13.3 private library checks consent, rejects corrupt bytes, strips metadata and repairs only a matching picture (207.4506ms)
+✔ P13.3 Early-T15 9.8B timeout and restart reconcile one accepted job without a second submission or charge (169.3834ms)
+✔ P13.3 cancelled and revoked work never keeps late bytes, paused jobs stay local (148.7906ms)
+✔ P13.3 injected ComfyUI workflow, provider bridge and local voice stay scoped to configured destinations (139.9772ms)
+(node:15896) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P13.1 and P13.3 wrong account resume denied, voice requires consent and changes no story, album restore is atomic (853.2636ms)
+✔ P13.3 picture deletion removes bytes and records, trash denies access, hashes stay within a story (139.2241ms)
+✔ P13.3 variants, labels and restoration check the expected version and keep originals (136.7217ms)
+✔ P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished (268.6754ms)
+✔ 9.5A: that the mug is Sam’s and that Robin has it stand side by side; neither is a contradiction (367.4097ms)
+✔ 9.5B: months narrowed to one person, in stretches; the place of one entry is found again, whatever is read after it (1162.2339ms)
+✔ several days in one change: each entry says who was there then, not who is there at the end (126.154ms)
+✔ a private note reaches no prompt, no other member and no file but its writer’s, until the narrator is told; then it can be taken back (524.6856ms)
+✔ notes: saved over the version they were written from, once however often it is asked; a line can be marked (255.9345ms)
+✔ goals: set, put off, taken up again and settled, each step kept; what is due is in what is coming (354.3267ms)
+✔ coming: what was asked, agreed, dated on their page and lent; a thread and a plan only when the story said them (269.1005ms)
+✔ left out: what others know, how another’s body is right now, what was taken out or put right by hand, and a text that has not come yet (206.8293ms)
+✔ a record is versioned: each change is the next one, none is rewritten, and saving twice is saving once (192.1057ms)
+✔ another account's records are not there (193.5515ms)
+✔ a card becomes someone in the story, in one change that can be undone, on this branch only (359.8056ms)
+✔ a later version changes nothing by itself; what the story made of someone is named, not told, and only what is chosen is written (235.453ms)
+✔ people the character does not know of cannot be found out through a card (146.2211ms)
+✔ a persona is whom one plays: into a story that is there, and as the start of a new one (280.8873ms)
+✔ settings in layers: the standard, a preset at one version, the story's own; and new stories start with the standard preset (293.5288ms)
+✔ what a reply was written from: what the character may know in words, the rest as a number (346.9203ms)
+✔ 9.6A: straight into the hall; then a free walk of 12 minutes or a $4 ride of 5, and there at 9:52 or 9:45 (673.8785ms)
+✔ 9.6B: the walk stops after four minutes, is there when the app is opened again at 9:44, and has eight minutes left; asked twice it goes on once (438.2162ms)
+✔ a message on the way stops the trip at its minute, and says so; then on, standing still, and back (441.4947ms)
+✔ who comes along is who was named: the others stay, and it is said before leaving; what is due on the way is said too (540.2099ms)
+✔ terms that changed since they were shown need another yes; what cannot be paid, or is closed, cannot be taken (317.1563ms)
+✔ a hidden place is nowhere: not in the list, a path, a plan, a line's name or an answer; nor is who is out of sight (275.762ms)
+✔ no map of the world: nothing is made up; a place with hours says when it is closed on arrival (198.6778ms)
+(node:42744) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing (1057.5525ms)
+(node:42744) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P08.1 a key is kept in its own file and appears in no answer, log or database (641.8018ms)
+(node:42744) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P08.1 what a connection may be (645.5297ms)
+(node:42744) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P08.1 a story's calls are shown to its members only (707.4855ms)
+(node:42744) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P10 administration: successful actions only, with no connection details and no nested credentials (593.1413ms)
+✔ P05.5 gate: install, update, disable and roll back a dependency chain atomically, in two tabs, through a restart and a kill (10613.1651ms)
+✔ P09.5 two campaigns share a public closure while its private cause stays private (815.3987ms)
+✔ P09.5 a plan made, asked, agreed and moved is followed through a restart: nothing is sent, done or paid twice (492.7667ms)
+✔ P09.5 rollback: pause the world, and start it again from its last consistent watermark (413.5482ms)
+✔ 9.3B and 11-T07: set for 10 PM, up once whoever asks again; held, then in the bank at 10:15 with one line, and nothing left to cash out (504.0554ms)
+✔ Early-T12: comments, messages and paid requests stay apart; an answer is the character’s and counts once; what is agreed and not done is expected, not earned (342.5069ms)
+✔ sponsors: an offer says its terms and dates; asking for more works once; a yes sets the date, a no is recorded once (316.7079ms)
+✔ someone in it says no: it cannot be posted or set by hand, and what was set does not go up (447.8406ms)
+✔ left out: someone else’s page, account and video, how good a video is, and how a post spreads; another member gets nothing (361.5846ms)
+✔ P15.2 APP-301 APP-302 APP-409 APP-501 stale deletion and edit after replacement, append and hand correction (577.0415ms)
+✔ P15.2 APP-308 APP-309 APP-404 APP-406 APP-407 APP-603 a review belongs to its original revision (402.9202ms)
+✔ P15.2 ENG-301 ENG-303 ENG-410 a frozen fork never sees later edits, even after 22 reversals (1357.2921ms)
+✔ P15.2 APP-502 APP-602 malformed entries cannot vanish from a batch (458.3632ms)
+✔ P15.2 ENG-307 tray removal counts items both in and on it at the capacity boundary (302.1147ms)
+✔ P15.2 ENG-308 ENG-405 ENG-406 ENG-503 ENG-602 repeated arrival never discharges unrelated plans (241.1728ms)
+P11 pilot {"worlds":2,"seats":5,"rounds":100,"awards":100,"prompts":100,"playerDeliveries":500,"gmDeliveries":100,"retries":300}
+✔ P11.5 Early-T23: 50 five-player rounds per world, two worlds, no crossed audiences or repeated awards (15610.2384ms)
+✔ P11.1: only a seat can revise its words. A retry cannot replace a newer draft or disclose a GM note (284.9224ms)
+✔ P11.1: competing GM locks, a late arrival and revocation preserve the snapshot and invalidate old authority (181.6066ms)
+✔ P11.1: pause, return to identical words, head change and account closure fence old input (229.2603ms)
+✔ P11.1: five separate submissions survive restart, no sixth seat, award or extra lock (236.2666ms)
+✔ P11.2: same frozen item, tie in reverse request order, one award, old head and replay (235.2324ms)
+✔ P11.2: ordered seats, deadline, authored standing action, leave, join and ban (172.5411ms)
+✔ P11.3 PARTY-201/301/302/401: pending call is unique, pause survives, edits invalidate approval and no unrelated reply is sent (175.3076ms)
+✔ P11.4 PARTY-202/402/501/601/602: interrupted and length-limited alternatives cannot be approved, complete retry can (207.6283ms)
+✔ P11.3: revoke during generation cancels staging and removes transcript access (191.0194ms)
+✔ P11.3: no private version or GM-only note can be copied into the shared reply (163.8835ms)
+✔ P11.4: server restart mid-generation needs explicit recovery, stale completion cannot replace the alternate (235.9137ms)
+✔ P11.4 PARTY-204: newer unrelated parties cannot hide a member-owned party (567.0222ms)
+✔ P11.2: cycles block only dependent actions and stay fixed for authorized retries (169.1368ms)
+✔ P13.4 public and seat destinations cannot cross, check lost receipts without redelivery and deny revoked seats (160.5527ms)
+✔ 9.3A: a text whose answer was lost is sent once however often it is asked again; each thread is its own; a branch keeps its own texts (388.3482ms)
+✔ unread, waiting and read: theirs are unread until opened; whether they read ours is never told (288.0115ms)
+✔ Early-T12, 11-T06: no answer is not no signal; what became of a call at the other end is not told; it ends once and makes no time pass (599.8072ms)
+✔ ringing for the character: said in the strip; only they answer; a stranger and a reader along do nothing (185.8093ms)
+(node:13908) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ with no AI set up the practice story answers, says that no AI wrote it, and holds what the guide needs (988.3323ms)
+(node:13908) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ Sam knows the secret, and nothing Robin is known to know has it (422.7185ms)
+(node:13908) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ with an AI set up and everything asked for, the practice story still asks it nothing; another story does (637.415ms)
+✔ a skip goes in steps of a day at most, ends on the minute, and a page from before it is out of date (557.5327ms)
+✔ what is refused: no clock, nowhere to go, too far, viewers, strangers (189.5388ms)
+✔ a server that stops in the middle goes on from where the clock stands: no step twice, and the story ends as it would have (1635.9966ms)
+✔ a skip stopped by hand takes no further step; a person's change ends it; a reply being written goes first (526.8208ms)
+✔ a fork made meanwhile and made the current one is left alone (207.5294ms)
+✔ what another story published arrives on its own day, not at the end of the skip (567.5679ms)
+(node:45724) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ over HTTP: ask, watch, stop; only who is in the story (1004.4194ms)
+(node:39972) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39972) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P08.3 capabilities name no connection; without one a turn is refused with what to do (1462.6605ms)
+(node:39972) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P08.3 a turn, its account, a draft that broke off and is kept, and reading it again (720.4334ms)
+(node:39972) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P08.3 a story's AI does not exist for anyone else, and settings are checked (607.5442ms)
+(node:39972) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ P10.2-6 the library, a card into a story and what the storyteller is given, over the wire (669.9297ms)
+✔ a copy plays exactly as the original: lines, revisions, branches, state, notes, reviews and settings (694.1995ms)
+✔ the copy and the original go their own ways, and the copy can be played on (515.1525ms)
+✔ another installation takes the file; whoever brings it back owns it, and the old owner is nobody there (477.1788ms)
+✔ the same file with the same key is one copy; the key with another file is a conflict (422.0889ms)
+✔ text that looks like an id stays as it was written (179.7181ms)
+✔ a file that is not whole or not true is refused with a reason, and nothing is written (560.1291ms)
+(node:26068) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ over HTTP: owners only, the name of the file, large bodies here and nowhere else, administrators for backups (1380.6435ms)
+✔ P14.3 story export and each restored table can be interrupted and retried (911.9943ms)
+✔ P12.1 standalone world validation rejects broken references, calendar, travel, duplicate identities and foreign fields (8.16ms)
+✔ P12.1 no story needed, private editions survive restart, stale drafts and retries never replace a newer edition (84.3409ms)
+✔ 9.4A: a meeting asked for is proposed; after a yes it is agreed, with its date, and names the reply it came with (521.9816ms)
+✔ 9.4B: stepping out of an agreement on one branch leaves the other as it was; every step stays in its history (307.7413ms)
+✔ left out: numbers, reasons, how others feel, their limits, what is between others, and anyone the character never met (247.7418ms)
+✔ someone who is not here: what the character has in mind about them and when they last met, the same to the letter whatever happens to them (237.5712ms)
+(node:53812) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a turn streams provisional words, then commits the player line and the reply together, once (1046.0217ms)
+(node:53812) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ reconnecting from the last event seen shows the rest of the reply exactly once; after the commit, only the commit (602.1165ms)
+(node:53812) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ a repeated command returns the same attempt; a second command while a reply runs is busy; a stale head is refused (625.2825ms)
+(node:53812) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ another account can neither follow nor write to the story; a viewer can follow but not write (739.607ms)
+(node:53812) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(node:53812) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ a server stopped mid-reply discards the attempt on its next start and hands the player's text back (751.3428ms)
+(node:53812) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+✔ a clean stop records a running reply as interrupted before storage closes (536.0803ms)
+✔ the view leaves out whoever and whatever the character cannot know of, for the owner too, and follows a reply (458.645ms)
+✔ with nobody chosen, the owner sees the whole story and a member only the time (162.5899ms)
+✔ what waits is counted for the owner alone; open pages are told to look again when it changes and the story does not (307.3984ms)
+✔ a long story in pages: every line once and in order, both ways; around one line; a line that is gone gives the newest (618.8704ms)
+✔ one thing by its id: only what the character may know, the line it came from, and what they can do, checked again when they do it (449.6034ms)
+✔ 9.2A, Early-T11: asking for the mug changes nothing until the story hands it over, once; both pages follow, and a retry is the same change (439.6073ms)
+✔ looking where it was: what was put away can be looked for, and only then is it found to be gone; undone changes are no history (396.562ms)
+✔ a result is one event of its own that names the work, is no part of the turn, and never makes the player's next message stale (490.7045ms)
+✔ LLM-303, LLM-304: results that come back out of order are each planned on the story as it is then; none is lost or written twice (349.7938ms)
+✔ a result whose reply was undone, edited or taken out while it ran expires: no event, no Review, only its account (619.4108ms)
+✔ nothing is written while a reply is being written: the reply commits first, and the result follows it (437.416ms)
+✔ work belongs to the branch its reply is on: a fork made meanwhile is not written to (193.3209ms)
+✔ the owner's limit or pause makes work wait and costs no tries; it goes on when it may (266.3863ms)
+✔ a failure that is safe to repeat is tried three times in all; one that may have been billed, once; neither changes anything (357.1124ms)
+✔ work left half done by a stopped server is not run again (152.493ms)
+✔ turned off, no work is asked for, and what was waiting is let go (218.5525ms)
+✔ work waits until its reply has been read (193.2132ms)
+✔ what each kind of work may do by itself is a short fixed list; anything else is held for the owner, and what no longer fits is dropped with a reason (174.8567ms)
+✔ every kind of work has its entry, and one that only advises may change nothing (0.2679ms)
+✔ a chapter's summary is a note beside the story, read by the narrator, and stands only while its lines do (746.5612ms)
+✔ the fan page's autopilot runs with the turn: listed, done after its wait, paid for, reported once, and undone with the turn (564.3281ms)
+(node:43000) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P09.3 routes: a world is its owner's alone, the story joins, is shown, and leaves; plans are the owner's (1115.8578ms)
+✔ APP-303, APP-401: a story that takes the name another wrote under has no hold on what that one published (563.762ms)
+✔ ENG-310, ENG-411: who published first holds it, whatever the stories' clocks say and though every row was written at one instant (771.5026ms)
+✔ ENG-310: two stories claim one thing before the world hears of either: who did it first has it, not who joined first (486.4596ms)
+✔ ENG-408: a losing claim taken back, and put again, changes nothing for a fork that had read the world before (408.3827ms)
+✔ ENG-409: letting go counts in the order it was done, not by the story's clock; what was let go does not come back (477.8726ms)
+✔ P09.3 a closure reaches another story when its clock does, without its reason; a fork from before stays open; an unrelated world hears nothing (830.8851ms)
+✔ P09.3 two stories claim one thing: one holds it, both agree at every revision, and the other is told (594.3554ms)
+✔ P09.3 what a story takes back, others take back; what it corrects, they correct; a person's own undo is respected (601.6693ms)
+✔ P09.3 nothing private leaves: only the allowlist, only public places, nothing from before it joined (342.3813ms)
+✔ P09.3 stopping anywhere is safe: a paused world stands still, and starting over publishes and takes nothing twice (416.7842ms)
+✔ P09.3 merging a timeline back: shown first, every conflict settled by a person, nothing if the world has moved (491.3955ms)
+✔ P09.3 services: found from another story, used there, answered back, and told to nobody else (402.5467ms)
+✔ P09.3 authorization, modes, and a player whose turn is not lost to the world (1156.5901ms)
+✔ P09.3 readers and writers racing: every order of publishing gives one log, and every story reads the same world from it (1048.1829ms)
+✔ P09.3 a write at an old head of the world is refused whole (131.544ms)
+✔ INT-02: what is typed while a turn is on its way stays, whichever answer comes first (84.141ms)
+✔ a turn is sent exactly as typed, and refused text comes back exactly (30.9897ms)
+✔ refused text never replaces what was typed since: both are kept (45.5761ms)
+✔ INT-03: the answer is lost after the server took the turn: asked about, never sent twice (34.2561ms)
+✔ a turn the server never got comes back, and the same words go out under the same id (38.3351ms)
+✔ changed words are a new turn with a new id (25.0002ms)
+✔ while it is not known what became of a turn, no second one goes out (25.9777ms)
+✔ an out of date page reads the story again before the text may go (21.4985ms)
+✔ INT-01: a draft and a sent turn belong to one account (78.8071ms)
+✔ INT-01: a page that was closed stays silent whatever still arrives (51.2635ms)
+✔ a draft stays with its branch, and is offered when the story moves to another (45.5107ms)
+✔ 11-T10: a full device is said, the text stays on the page, and the turn still goes (21.2248ms)
+✔ INT-05: a repeated event is applied once, and an older view never replaces a newer one (87.387ms)
+✔ a stream the browser gave up on is opened again (1039.4709ms)
+✔ an ended session keeps the draft and says so, not "story not found" (31.0964ms)
+✔ after a reply, time, place and people are read again, without a new stream or a change to the lines (35.0265ms)
+✔ told that something else changed, the page looks again; an answer that comes too late does not win; a closed page takes none (133.4537ms)
+✔ a long story opens at its end and is paged both ways; what is far away is let go; the counts always add up (55.4035ms)
+✔ the story changed while someone reads further back: they keep the same part; two pages at once are one (39.6191ms)
+✔ the reading place is kept for the next visit, for this account alone, and forgotten at the end of the story (105.1461ms)
+✔ another reply that does not come: the page is back on the branch it was asked from, with its draft, and says so once (46.1796ms)
+✔ a turn taken back: its words are in the new branch's box and never replace a draft; if it is refused nothing moves (32.2255ms)
+✔ new words on a new branch name the head of that branch; a lost answer is asked again with the same id (19.5737ms)
+✔ Early-T06: a stopped reply is offered with what was written, after a reload too, until the story goes on; kept, its words leave the box (105.0949ms)
+✔ 11-T15: becoming a viewer leaves the local draft intact and cannot post it (33.8511ms)
+✔ 11-T15: a full device cannot discard either draft on a failed merge (61.1423ms)
+✔ a missing source preserves distant pages, the anchor and the draft, even offline (29.2605ms)
+✔ a superseded or dismissed source answer cannot interrupt the current visit (14.1515ms)
+✔ a changed draft on disk blocks send and a stale merge before the storage event arrives (13.8649ms)
+✔ an unavailable stopped reply never exposes refused text or replays the turn (30.2658ms)
+✔ a role downgrade closes owner tools even if the next full read fails (29.7698ms)
+✔ a lost response recovered as withheld exposes neither fragment nor explanation (15.9217ms)
+✔ a withheld fragment is never requested or offered for keeping (17.3872ms)
+✔ P13.2 duplicate tokens and commits apply once and a missing token reloads the snapshot (33.8441ms)
+✔ a press is named the same way on every keyboard (3.0659ms)
+✔ what the browser or writing needs is refused, and so is a key that is taken (1.2214ms)
+✔ kept keys are checked again when read: nothing reserved, nothing twice, none stays none (0.3982ms)
+✔ contain and cover: where the picture lies, and the bars beside it are not part of it (2.6118ms)
+✔ whatever the box, crop, zoom, move and turn: a mark drawn at a point is found at that point (4.6171ms)
+✔ nothing to lay out gives nothing; moving stops at the edge of the picture (0.8103ms)
+✔ the design's example is accepted, without its picture too; what is not a plain description is refused with a reason (33.2839ms)
+✔ a picture is shown only while everything in it may be known of; else another one, else none, and no mark of what is hidden (2.2603ms)
+✔ a refused update changes nothing; an accepted one keeps the version before; one that stops is off until asked for (14.6064ms)
+✔ a page that went down while drawing starts without it; a safe start reads none; one changed on the device is refused (1.6992ms)
+✔ prose: "She nods. \"Five minutes.\" *She leaves.*" (3.0628ms)
+✔ prose: "“Stay,” Robin says." (0.308ms)
+✔ prose: "\"I said *now*,\" she says." (0.2298ms)
+✔ prose: "*He mouths \"run\" at her.*" (0.1706ms)
+✔ prose: "A **very** old *mug*." (1.8739ms)
+✔ prose: "*all of **it** at once*" (0.1618ms)
+✔ prose: "\"An open quote" (0.7947ms)
+✔ prose: "*an open action" (0.2458ms)
+✔ prose: "2 * 3 * 4" (0.1508ms)
+✔ prose: "a 5\" pipe and a 6\" pipe" (0.7269ms)
+✔ prose: "\"One paragraph\n\nand another\"" (0.6667ms)
+✔ prose: "\\*not an action\\*" (0.0831ms)
+✔ prose: "Type `*this*` or \"that\"" (0.3583ms)
+✔ prose: "https://example.test/a*b*c \"yes\"" (0.1704ms)
+✔ prose: "<b onclick=\"x()\">hi</b> &amp;" (0.0975ms)
+✔ prose: "" (0.0626ms)
+✔ prose: "***" (0.0623ms)
+✔ prose: "\"\"" (0.0407ms)
+✔ whatever is written comes back character for character, and quickly (59.6306ms)
+✔ only what was chosen for a voice sets anything, and only for that voice (2.4426ms)
+✔ anything odd is as if it had not been chosen, and the rest stays (0.8936ms)
+✔ contrast is WCAG's (0.4327ms)
+✔ the account's word counts over this device's, what was not sent yet over both, and what is this device's stays (1.19ms)
+✔ narrow fixes a branch and revision, keeps the principal and trace, and returns a frozen copy (0.9438ms)
+✔ semver ranges: caret, tilde, comparators and wildcards (1.8329ms)
+✔ P06.4 semver alternatives: any one may hold, and every one must be well formed (0.3171ms)
+✔ P05.1 a bundle is refused whole: missing, mismatched, conflicting, cyclic, unknown or duplicated modules (18.9902ms)
+✔ P05.1 the catalog refuses badly declared modules: writes outside the namespace, undeclared hooks, no migration, viewer writes, no example, wrong engine (6.711ms)
+✔ P05.1 a module that writes another module's state is refused, and the world is untouched (8.9346ms)
+✔ P05.1 reads and proposals are limited to declared dependencies (1.8842ms)
+✔ P05.1 hooks run in dependency order and their proposals go through the same checks; runaway chains are refused as cycles (3.4186ms)
+✔ P05.2 a malformed batch is refused with every failing index, before anything is planned (5.0477ms)
+✔ P05.2 permissions and invariants refuse the whole batch; a later failure undoes nothing because nothing was written (5.163ms)
+✔ P05.1 bundle changes: disabling keeps records, enabling restores them, versions migrate up and down (12.0777ms)
+✔ P05.1 legacy pack controls (PACK-104, 202, 301, 302, 304): order never decides, nested gaps and one-sided conflicts are refused, inputs stay untouched (2.7331ms)
+✔ P07.4 a summary keeps its citations, and is for those who may see everything it cites (37.8016ms)
+✔ P07.4 a summary that does not cite, cites what it was not given, or says more, is refused whole (7.1603ms)
+✔ P07.4 forgetting, correcting or undoing what a summary cites revokes it, and what was built on it, before the next read (46.3547ms)
+✔ P07.4 branch-aware: a summary from before a fork holds in the fork; one from after it, or resting on what the fork changed, does not (12.5282ms)
+✔ P07.5 gate: a six-month callback for Robin, and for nobody else (518.2405ms)
+✔ P07.1 a record carries its scope, source event, who knows it, how, and who may be shown it (79.1492ms)
+✔ P07.1 a fact taken out by hand cannot come back from the model or the engine, and what cited it is stale (52.8425ms)
+✔ P07.1 corrected words do not return; a change in the story keeps the old version as history (27.6183ms)
+✔ P07.1 an undone or corrected event leaves no record, and what cited it is stale (26.9701ms)
+✔ P07.1 a memory forgotten or corrected by hand cannot be remembered again by the model (12.676ms)
+✔ P07.1 a fork sees only its own history: what was learned after the fork point is not in it (7.6171ms)
+✔ P07.1 a new version of knowledge and memory carries old stories up and back down (0.5232ms)
+✔ P08.5 every responsibility in the specification has its cases, and nothing else does (2.4478ms)
+✔ P08.5 Narrative Director: input (140.0944ms)
+✔ P08.5 Narrative Director: output (52.9511ms)
+✔ P08.5 Narrative Director: failure (29.4145ms)
+✔ P08.5 Narrative Director: evaluation (63.0398ms)
+✔ P08.5 Intent Interpreter: input (19.3504ms)
+✔ P08.5 Intent Interpreter: output (20.0432ms)
+✔ P08.5 Intent Interpreter: failure (15.9661ms)
+✔ P08.5 Intent Interpreter: evaluation (15.6678ms)
+✔ P08.5 State Extractor: input (109.9292ms)
+✔ P08.5 State Extractor: output (18.9512ms)
+✔ P08.5 State Extractor: failure (38.164ms)
+✔ P08.5 State Extractor: evaluation (13.4675ms)
+✔ P08.5 Continuity Reviewer: input (11.6761ms)
+✔ P08.5 Continuity Reviewer: output (29.5484ms)
+✔ P08.5 Continuity Reviewer: failure (14.6854ms)
+✔ P08.5 Continuity Reviewer: evaluation (123.7872ms)
+✔ P08.5 Character Director: input (16.1582ms)
+✔ P08.5 Character Director: output (12.3425ms)
+✔ P08.5 Character Director: failure (13.3643ms)
+✔ P08.5 Character Director: evaluation (10.812ms)
+✔ P08.5 Memory Manager: input (14.2483ms)
+✔ P08.5 Memory Manager: output (21.1111ms)
+✔ P08.5 Memory Manager: failure (20.9379ms)
+✔ P08.5 Memory Manager: evaluation (53.8858ms)
+✔ P08.5 World Director: input (15.0802ms)
+✔ P08.5 World Director: output (12.0855ms)
+✔ P08.5 World Director: failure (10.4638ms)
+✔ P08.5 World Director: evaluation (21.5309ms)
+✔ P08.5 NPC Director: input (21.6461ms)
+✔ P08.5 NPC Director: output (8.8628ms)
+✔ P08.5 NPC Director: failure (16.9323ms)
+✔ P08.5 NPC Director: evaluation (60.146ms)
+✔ P08.5 Relationship Analyst: input (11.3138ms)
+✔ P08.5 Relationship Analyst: output (13.9007ms)
+✔ P08.5 Relationship Analyst: failure (17.2174ms)
+✔ P08.5 Relationship Analyst: evaluation (8.1661ms)
+✔ P08.5 Narrative Editor: input (10.8533ms)
+✔ P08.5 Narrative Editor: output (13.7585ms)
+✔ P08.5 Narrative Editor: failure (27.8006ms)
+✔ P08.5 Narrative Editor: evaluation (48.909ms)
+✔ P08.5 Scene Director: input (10.6233ms)
+✔ P08.5 Scene Director: output (19.9472ms)
+✔ P08.5 Scene Director: failure (17.6549ms)
+✔ P08.5 Scene Director: evaluation (12.8079ms)
+✔ P08.5 Campaign Director: input (20.6945ms)
+✔ P08.5 Campaign Director: output (10.143ms)
+✔ P08.5 Campaign Director: failure (12.825ms)
+✔ P08.5 Campaign Director: evaluation (50.0523ms)
+✔ P08.5 Simulation Reviewer: input (9.0312ms)
+✔ P08.5 Simulation Reviewer: output (11.1493ms)
+✔ P08.5 Simulation Reviewer: failure (12.1532ms)
+✔ P08.5 Simulation Reviewer: evaluation (16.7606ms)
+✔ P08.5 Summary Manager: input (9.8654ms)
+✔ P08.5 Summary Manager: output (10.6057ms)
+✔ P08.5 Summary Manager: failure (12.7642ms)
+✔ P08.5 Summary Manager: evaluation (33.8934ms)
+✔ LLM-005: a fan's message in new words keeps every amount exactly (20.9077ms)
+✔ P09.2 the NPC Director may have someone ask, never have the other answer; the player's answer counts only in the player's own words (101.7958ms)
+✔ P07.3 private material is excluded before ranking: rankers and embedders see only the viewer's records (824.7367ms)
+✔ P07.3 the corpus: every labelled case, word matching alone and with meaning; held-out questions scored apart (301.415ms)
+✔ P07.3 a hit says why: the words, who told whom and when, how long ago (6.045ms)
+✔ P07.3 a new chat over the same history gives the same answers; a changed record is embedded again (264.7813ms)
+✔ P07.3 G05 (retrieval): 250 optional facts, one settled decision, one private fact; asked under pressure (151.9002ms)
+✔ LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player's own, however long the talk (120.3605ms)
+✔ LLM-105: when what must be there does not fit, nothing is cut: the need is said and nothing is sent (94.2399ms)
+✔ P08.2 whatever the room, what must be given is there in full or nothing is sent, and a prompt that is sent fits (597.85ms)
+✔ P08.4 a secret left out of the second prompt is still looked for in what comes back (36.9978ms)
+✔ LLM-005: text that looks like a macro or an instruction is sent as typed, and stays material for the other roles (151.8592ms)
+✔ LLM-107: a long message or reply keeps its end when it is read for changes (52.6034ms)
+✔ LLM-108, AUTH-101: a fact that has ended is left out of prompts and checks (28.3196ms)
+✔ G05: 250 optional facts, one settled agreement and one private fact in a small room: a coherent answer, an explained choice, no disclosure (220.1258ms)
+✔ private lines stand under the name of who knows them, and another person's view holds none of them (38.9758ms)
+✔ a secret of someone who is not here is not in the prompt at all (37.6946ms)
+✔ intent: what is done, planned, asked, remembered, imagined, refused and only said are told apart (7.1136ms)
+✔ an act that cannot be undone, on a word two things fit, is asked about before anything is written; a reversible one is not (5.6174ms)
+✔ a model's reading may not turn a plan into a deed, name what is not there, or quote what was not typed (41.4713ms)
+✔ LLM-101: every operation a model is offered is one it may ask for, with the schema the story runs (1.369ms)
+✔ P07.2 something said in the kitchen: the one there saw it, the one behind the door overheard it, the one away knows nothing (144.2573ms)
+✔ P07.2 beliefs stay separate: a false belief is the believer's, the truth is not shown with it, and an untold change leaves the old version (65.6245ms)
+✔ P07.2 a hand learns what it touches; a contact through the touch module records it as felt (32.2812ms)
+✔ A06 a model cannot put a thing in the hands of someone in another building, even with no plan to suggest (73.8336ms)
+✔ A06 controls: a handoff in the same room, an unknown position, and a correction by hand are all accepted (23.4327ms)
+✔ A07 G07 a Kitchen in North and a Kitchen in South are two places; a retried add makes no third; a bare name asks which (40.2998ms)
+✔ A07 G07 an unresolved fact cannot be removed and says so; place 1.2.0 histories replay unchanged (9.2604ms)
+✔ A12 six coins in a box that holds six split into four and two in the same box; a split into another full box is refused (15.9197ms)
+✔ someone acts on a goal with their own time, money and things, and only when the place is open (115.1902ms)
+✔ nobody acts on what they do not know, and why is not told to them (48.9775ms)
+✔ nobody acts while they are with the player, nor on a goal the engine was not let act on, nor in their sleep, nor in their usual hours (74.8528ms)
+✔ someone asked says yes, or no, or another time, from their own calendar and feelings (87.2686ms)
+✔ a clash is put right by asking, and followed through: the keys, a week later (246.6988ms)
+✔ the same week with no way to the keys: nothing is fetched, nothing is paid (177.4472ms)
+✔ the player is asked, by text when apart, once; only the player answers; no answer is not a yes (237.9582ms)
+✔ the player says no, or another time; a player answers only for themselves (22.9456ms)
+✔ the player asks someone, and they answer for themselves (7.0188ms)
+✔ someone put away does nothing until something concerns them; being asked does (11.8047ms)
+✔ money is what it was at that moment: a bill later in a long move does not stop an earlier purchase, nor pay for one (173.6141ms)
+✔ the prompt says who is waiting for an answer and what was agreed, only to those it concerns (63.0658ms)
+✔ what someone spends in the morning is not there in the same morning again, whichever account it came from (27.9479ms)
+✔ someone who was told no does not ask again the same day (17.3587ms)
+✔ P15.1 only harness time and object insertion order are incidental (6.6443ms)
+✔ P15.3 all 263 command permissions on the pinned and current catalogs (5.1871ms)
+✔ P15.3 pack lifecycle adult-narration (30.6266ms)
+✔ P15.3 pack lifecycle adult-studio-chat (20.5463ms)
+✔ P15.3 pack lifecycle adult-studio (21.6118ms)
+✔ P15.3 pack lifecycle car-workshop-chat (43.9161ms)
+✔ P15.3 pack lifecycle car-workshop (15.9299ms)
+✔ P15.3 pack lifecycle complete-people (21.7596ms)
+✔ P15.3 pack lifecycle computers-electronics-chat (14.6473ms)
+✔ P15.3 pack lifecycle computers-electronics (27.6635ms)
+✔ P15.3 pack lifecycle creator-platforms (18.5372ms)
+✔ P15.3 pack lifecycle fitness-outdoors-chat (44.3235ms)
+✔ P15.3 pack lifecycle fitness-outdoors (29.3424ms)
+✔ P15.3 pack lifecycle in-bed (11.326ms)
+✔ P15.3 pack lifecycle kitchen-garden-chat (29.7953ms)
+✔ P15.3 pack lifecycle kitchen-garden (11.7377ms)
+✔ P15.3 pack lifecycle lore-adult (10.1633ms)
+✔ P15.3 pack lifecycle lore-cannabis (10.2706ms)
+✔ P15.3 pack lifecycle lore-lingerie (9.1391ms)
+✔ P15.3 pack lifecycle love-languages (9.8256ms)
+✔ P15.3 pack lifecycle npcs (11.5205ms)
+✔ P15.3 pack lifecycle outfits (9.4346ms)
+✔ P15.3 pack lifecycle own-choices (9.2905ms)
+✔ P15.3 pack lifecycle personalities (9.3021ms)
+✔ P15.3 pack lifecycle photo-video-chat (15.5909ms)
+✔ P15.3 pack lifecycle photo-video (11.4ms)
+✔ P15.3 pack lifecycle vices (10.3968ms)
+✔ P15.3 denied command batches cannot change state on the current bundle (1701.6936ms)
+✔ P15.2 ENG-305 cancelling a plan cannot make a premature model completion valid (14.3772ms)
+✔ P05.4 the committed operations reference is exactly what the definitions generate (339.1073ms)
+✔ P05.4 the committed fixtures are exactly what the definitions generate, one file per module version, none extra (1534.8501ms)
+✔ P05.4 every example ends as it says, and recorded events replay into the recorded world (346.9285ms)
+✔ P05.4 every operation refuses unknown fields, explicit nulls, a wrong schema version and extra top-level fields (1174.5768ms)
+✔ P06.3 ledger balances and ownership invariants survive a long run of transfers (6745.3305ms)
+ℹ 662 operations accepted, 338 refused; 365 ledger lines, 7 split transfers, 100 charges from other modules
+✔ P05.3 golden handoff: Robin gives Sam the mug in the kitchen; one event; the owner stays Robin (20.2507ms)
+✔ P05.3 ambiguous-item control: two mugs; "the mug" is refused with both as candidates and nothing changes; an id works (19.4487ms)
+✔ P05.3 no handoff through a wall; walk over and it works (2.2481ms)
+✔ P05.3 a rename keeps every reference; the old name no longer finds anyone (2.7838ms)
+✔ P05.3 containers: a box in a bag; the bag can never go inside the box, even by two steps (2.8241ms)
+✔ P05.3 a hook driven by a setting: with arrivalPlace, a new actor starts in that place, in the same event (2.7324ms)
+✔ P05.3 the model sees only declared fields: an item's owner is not among them (1.8912ms)
+✔ P05.3 bundle changes in history: update with migration, record under the new version, roll back, disable and re-enable; replay agrees (25.0696ms)
+✔ the template, a transfer and time reduce to one state (6.9959ms)
+✔ undo reverses an event without rewriting it; undoing the undo redoes it (1.0681ms)
+✔ a correction replaces an earlier world event in place; time after it still applies (0.5472ms)
+✔ invalid events are refused: unknown item or actor, time backwards, undo of nothing, correcting a turn (3.1612ms)
+✔ a checkpoint continuation equals a full replay at every boundary, unless an undo reaches behind it (15.3181ms)
+✔ turn lines: an edit selects a new revision; a deletion removes only that line (0.4608ms)
+✔ canonical JSON ignores key order; state is frozen (0.3864ms)
+✔ 9.2B: a key in a bag in a locker is found by its path; the locker does not go in the bag; looking takes it out again (117.4796ms)
+✔ out of sight: where they last knew it to be, never where it went, how it is now or that anything happened (55.1661ms)
+✔ in the dark nothing is learned by being there, and a pocket is not seen into (27.3882ms)
+✔ dressing: from the skin out, what is covered, and what has to come off first (29.429ms)
+✔ lending: the owner stays the owner; the loan shows on both sides and ends when it comes back (28.5955ms)
+✔ 9.1B: another's page has what shows and what the character has in mind, and nothing of their mood, states, skills or what is under their clothes (128.0873ms)
+✔ their own page: states in words, a number only with a meaning; sensitive things folded; skills with when they were last used (20.8384ms)
+✔ a story whose things and clock are in their first versions has the same pages, with what those can say (19.5299ms)
+✔ 9.3B: a post set for 10 PM goes up once, then, and what it sells reaches the bank only once it has cleared (129.7032ms)
+✔ a long jump goes through it in order: up at ten, though the clock stops at midnight; what it brings comes after it (55.9839ms)
+✔ what would refuse it is said when it is set; what comes between then and its time makes it fail, with the reason, and nothing goes up (69.5348ms)
+✔ one place at a time: not banked and set at once; posted by hand it no longer waits; up and down between versions (41.0196ms)
+✔ a sponsor who says the same thing again months later does not stop the clock (43.2136ms)
+✔ P06 parity: audience matches the legacy engine step by step (208.127ms)
+ℹ P15 audience 0 39 a15d73b58aeb5a79c20b517af39c89d4a4bb7d53bfc5b4545dbb52905ffbc0bc a15d73b58aeb5a79c20b517af39c89d4a4bb7d53bfc5b4545dbb52905ffbc0bc
+✔ P06 parity: autopilot matches the legacy engine step by step (52.703ms)
+ℹ P15 autopilot 0 18 d5bcf48d4d3eb96af843d8abcdd9efc9d5944815574896b8c7c842a9b793a5c0 d5bcf48d4d3eb96af843d8abcdd9efc9d5944815574896b8c7c842a9b793a5c0
+✔ P06 parity: body matches the legacy engine step by step (119.8584ms)
+ℹ P15 body 0 29 830760d48ece74d2cf71c12a4cb313ea8256a3ad307867442e768b264db2e7f9 830760d48ece74d2cf71c12a4cb313ea8256a3ad307867442e768b264db2e7f9
+ℹ P15 body 1 20 fa5be657fb9f800ee8c2e95a5aee1eac0c554dda8ccac651bfa3f054e101953b fa5be657fb9f800ee8c2e95a5aee1eac0c554dda8ccac651bfa3f054e101953b
+ℹ P15 body 2 23 138f78f298f3be258bf644dab3e5804d2aa853595ddc21dc11d59c234115f8d7 138f78f298f3be258bf644dab3e5804d2aa853595ddc21dc11d59c234115f8d7
+ℹ P15 body 3 15 4ed2c741f5f536c856de90b277ba7eb27a82a65ebe76a94064265aa5377b37de 4ed2c741f5f536c856de90b277ba7eb27a82a65ebe76a94064265aa5377b37de
+✔ P06 parity: businesses matches the legacy engine step by step (80.9535ms)
+ℹ P15 businesses 0 32 765a9955cc27558ed5f434fed5909f2f11769f00833d48e84898a0cba2e7bb1f 765a9955cc27558ed5f434fed5909f2f11769f00833d48e84898a0cba2e7bb1f
+✔ P06 parity: calendar matches the legacy engine step by step (79.9934ms)
+ℹ P15 calendar 0 23 80febd718d0876e8630cba6b315e379de49a8c798819b9d2bf5f6d3f754b5046 80febd718d0876e8630cba6b315e379de49a8c798819b9d2bf5f6d3f754b5046
+ℹ P15 calendar 1 4 efece2497abf97560715d3e636e82f86bc407064978fac104ae9c0712a3f35ba efece2497abf97560715d3e636e82f86bc407064978fac104ae9c0712a3f35ba
+ℹ P15 calendar 2 2 6ba1ac7b8ec81120701ca51ee964edef2153a0a2e5987653f4b294f1cd82634d 6ba1ac7b8ec81120701ca51ee964edef2153a0a2e5987653f4b294f1cd82634d
+✔ P06 parity: cameras matches the legacy engine step by step (85.1916ms)
+ℹ P15 cameras 0 44 815ffa36ed23d5d95de526a13e2fdcfecbb9810ed13bcf2f1f398281c09114f5 815ffa36ed23d5d95de526a13e2fdcfecbb9810ed13bcf2f1f398281c09114f5
+✔ P06 parity: characters matches the legacy engine step by step (72.7683ms)
+ℹ P15 characters 0 40 d02940f45cf35ccb6a5847c220751c8cbae9420f5b5fd5d183c4976a595b6b16 d02940f45cf35ccb6a5847c220751c8cbae9420f5b5fd5d183c4976a595b6b16
+ℹ P15 characters 1 3 a2b4f03b8bc12d20c4a527568e8448d46d4cfae1d0ff717199c1b3f03c93e3e3 a2b4f03b8bc12d20c4a527568e8448d46d4cfae1d0ff717199c1b3f03c93e3e3
+ℹ P15 characters 2 3 986c5611e7d5fd054288b948321f743f9aa2439ad693130ba457a9d3135919d0 986c5611e7d5fd054288b948321f743f9aa2439ad693130ba457a9d3135919d0
+✔ P06 parity: citylife matches the legacy engine step by step (185.9287ms)
+ℹ P15 citylife 0 36 de1462ada35d05440607bca5738aa4c3e355fb13e375ec6bcfa59733e618cfb8 de1462ada35d05440607bca5738aa4c3e355fb13e375ec6bcfa59733e618cfb8
+ℹ P15 citylife 1 29 c04494d536b5ac58573614d8b9196bc84f4b6fc3c1d0cff3894a319df7631b37 c04494d536b5ac58573614d8b9196bc84f4b6fc3c1d0cff3894a319df7631b37
+ℹ P15 citylife 2 34 fbc98cdc7427501b709ed00becca9e236a5fccd6e34b8232aa0b6db450114991 fbc98cdc7427501b709ed00becca9e236a5fccd6e34b8232aa0b6db450114991
+✔ P06 parity: clothing matches the legacy engine step by step (76.6323ms)
+ℹ P15 clothing 0 19 f991c53276374e7301973b2eb0617db769b3688bc8de249d6669b542f8e07f91 f991c53276374e7301973b2eb0617db769b3688bc8de249d6669b542f8e07f91
+ℹ P15 clothing 1 9 e74055d41494fb13cb3964aadbc6cc497421c1092159033b18048b696a2be3f2 e74055d41494fb13cb3964aadbc6cc497421c1092159033b18048b696a2be3f2
+ℹ P15 clothing 2 8 1b7634b4a70f1e3478ee25bbba1ec2e60cac03358f30a35e1813f389d6678bba 1b7634b4a70f1e3478ee25bbba1ec2e60cac03358f30a35e1813f389d6678bba
+ℹ P15 clothing 3 24 699b4fa83791cefeb973d4f71a3b1074d8fe906a0a44ea5d52dc23779c3335e3 699b4fa83791cefeb973d4f71a3b1074d8fe906a0a44ea5d52dc23779c3335e3
+✔ P06 parity: consent matches the legacy engine step by step (127.3478ms)
+ℹ P15 consent 0 36 2114b23b80607a390687363245cd5a192e4a9bc7e38af4d1ab631d1350f6ce6b 2114b23b80607a390687363245cd5a192e4a9bc7e38af4d1ab631d1350f6ce6b
+ℹ P15 consent 1 36 98d1f694ff2cf27b36b5a88fac9a8af6413c4dd02d3441eaaa4c874ee9b7f6d6 98d1f694ff2cf27b36b5a88fac9a8af6413c4dd02d3441eaaa4c874ee9b7f6d6
+ℹ P15 consent 2 15 f1810cc193f7172f383828da138bf7d4bacf3c3995c362ed5e5e4f0fa368ae5b f1810cc193f7172f383828da138bf7d4bacf3c3995c362ed5e5e4f0fa368ae5b
+✔ P06 parity: encounters matches the legacy engine step by step (87.6304ms)
+ℹ P15 encounters 0 41 6f736d4802cf7deff9956b0a3c11bedd5fe51c47405a2ff894e05fa3d7b137ec 6f736d4802cf7deff9956b0a3c11bedd5fe51c47405a2ff894e05fa3d7b137ec
+✔ P06 parity: environment matches the legacy engine step by step (82.6578ms)
+ℹ P15 environment 0 4 1b7a457871c7694bb6e60551096eb101215f6aca209fed2d28aa62393c278ed1 1b7a457871c7694bb6e60551096eb101215f6aca209fed2d28aa62393c278ed1
+ℹ P15 environment 1 18 15c4fc0890b8ba3f4002bc59d32e00ca17cb2d49ec7e2fad192fc522b6277152 15c4fc0890b8ba3f4002bc59d32e00ca17cb2d49ec7e2fad192fc522b6277152
+✔ P06 parity: fans matches the legacy engine step by step (223.7573ms)
+ℹ P15 fans 0 74 b98fe6f112366b8ce5f76c56578ccbc1714afcbfdf9998270b81de0a0443a437 b98fe6f112366b8ce5f76c56578ccbc1714afcbfdf9998270b81de0a0443a437
+✔ P06 parity: fluids matches the legacy engine step by step (51.2624ms)
+ℹ P15 fluids 0 27 e9771cb4e0edeb59dd121456a63810de36d97ba454ac87b7383d00b9aa9d963d e9771cb4e0edeb59dd121456a63810de36d97ba454ac87b7383d00b9aa9d963d
+✔ P06 parity: gallery matches the legacy engine step by step (71.3176ms)
+ℹ P15 gallery 0 41 f5895233437a1bdf8ae6bed401a925184e65f155b52fbf204c0e84efdbf2db29 f5895233437a1bdf8ae6bed401a925184e65f155b52fbf204c0e84efdbf2db29
+✔ P06 parity: gear matches the legacy engine step by step (109.7823ms)
+ℹ P15 gear 0 44 b1a3ee12eaadf91cc98e757b9848c6ed3eb7329d6b514440515ef62aaf7d9e9b b1a3ee12eaadf91cc98e757b9848c6ed3eb7329d6b514440515ef62aaf7d9e9b
+ℹ P15 gear 1 14 e6a484afdeb2ccc28126a884971eeb931bd0c0734d416ac21348a68f70934d66 e6a484afdeb2ccc28126a884971eeb931bd0c0734d416ac21348a68f70934d66
+✔ P06 parity: geography matches the legacy engine step by step (74.9867ms)
+ℹ P15 geography 0 17 6f5df5cee770daf5a5b9bfa1e850f4e1d5be7ec52510d2cbb84fd290c89bc38b 6f5df5cee770daf5a5b9bfa1e850f4e1d5be7ec52510d2cbb84fd290c89bc38b
+ℹ P15 geography 1 12 c4dc4d2146b20b9ff138beaa30a227c428350fef64a79bc6cf5aa4aa6146f61c c4dc4d2146b20b9ff138beaa30a227c428350fef64a79bc6cf5aa4aa6146f61c
+ℹ P15 geography 2 18 9a4781e7464b00e97efea5c98a06df8acbbcc5300d4cccf8c6c6c5d9a7c5d58a 9a4781e7464b00e97efea5c98a06df8acbbcc5300d4cccf8c6c6c5d9a7c5d58a
+ℹ P15 geography 3 9 08e4065041cd29e5cafe36b73e0a23b8340afb91c633a52a0336534f2c65cfb3 08e4065041cd29e5cafe36b73e0a23b8340afb91c633a52a0336534f2c65cfb3
+✔ P06 parity: goalplans matches the legacy engine step by step (71.474ms)
+ℹ P15 goalplans 0 36 db5f09930a7b81e4491abf90d13294399bb9496cb36ea8286e49061cbda934c7 db5f09930a7b81e4491abf90d13294399bb9496cb36ea8286e49061cbda934c7
+ℹ P15 goalplans 1 13 153d2d21305ca64a03e75962eb90fa0147918a99064446f86def5b4c615b4035 153d2d21305ca64a03e75962eb90fa0147918a99064446f86def5b4c615b4035
+✔ P06 parity: goals matches the legacy engine step by step (85.7378ms)
+ℹ P15 goals 0 35 286bcdc321f76ce9f616c19a3993bdac1d66e265384c2c185162593efeb1b818 286bcdc321f76ce9f616c19a3993bdac1d66e265384c2c185162593efeb1b818
+✔ P06 parity: hours matches the legacy engine step by step (84.9403ms)
+ℹ P15 hours 0 22 58247a373f5cb91d53bc2b0c2a7c4bdd4a463f424305313cf1f867fbc550d975 58247a373f5cb91d53bc2b0c2a7c4bdd4a463f424305313cf1f867fbc550d975
+✔ P06 parity: intimacy matches the legacy engine step by step (113.2779ms)
+ℹ P15 intimacy 0 18 2e68d5c4bd51621519765e47825069a10a1f5f6e5c1e97c02aee2f29798a4f93 2e68d5c4bd51621519765e47825069a10a1f5f6e5c1e97c02aee2f29798a4f93
+ℹ P15 intimacy 1 41 edee9def9cba612af4c7a5b57444064d5fd1ec46beea0823990a0d291e2eeed4 edee9def9cba612af4c7a5b57444064d5fd1ec46beea0823990a0d291e2eeed4
+ℹ P15 intimacy 2 43 d6d45b3fae9e13355d33b7afaa1ca8693afe32f61fe297da33f916f216396cd8 d6d45b3fae9e13355d33b7afaa1ca8693afe32f61fe297da33f916f216396cd8
+✔ P06 parity: inventory matches the legacy engine step by step (61.9909ms)
+ℹ P15 inventory 0 23 baeb42f67694f04d8b1b2e0d0669c956253f85f4cf74ef7c28c8dce652b75bc7 baeb42f67694f04d8b1b2e0d0669c956253f85f4cf74ef7c28c8dce652b75bc7
+ℹ P15 inventory 1 11 6376fea7be3f85c6777eee67150db8b1fb83e424d30bf56ede71a92593412b12 6376fea7be3f85c6777eee67150db8b1fb83e424d30bf56ede71a92593412b12
+ℹ P15 inventory 2 24 c90375226a2b14498b20285b2b2cf3967961fc0135a84f89aedcd70867ab525e c90375226a2b14498b20285b2b2cf3967961fc0135a84f89aedcd70867ab525e
+ℹ P15 inventory 3 30 14ad31168fac1d3e98468924b4c08c9fe19d687f93bce668b2ace4b2c1e4a579 14ad31168fac1d3e98468924b4c08c9fe19d687f93bce668b2ace4b2c1e4a579
+ℹ P15 inventory 4 8 d036c9868d026d492f9659d508a4183fe8fb77ec4618f017cf6b99a6333ef4dc d036c9868d026d492f9659d508a4183fe8fb77ec4618f017cf6b99a6333ef4dc
+✔ P06 parity: knowledge matches the legacy engine step by step (110.9242ms)
+ℹ P15 knowledge 0 36 ce43d5e966ea23de7083e160fa39482dcd1f4ba0a7a6ecd72591582d6f96f71b ce43d5e966ea23de7083e160fa39482dcd1f4ba0a7a6ecd72591582d6f96f71b
+ℹ P15 knowledge 1 31 ed743fbd28ce62d8e198ef497c8161760e288fada9a081571683653083f78251 ed743fbd28ce62d8e198ef497c8161760e288fada9a081571683653083f78251
+ℹ P15 knowledge 2 13 e91f19432f46af3bb2018b4628b3e349e2efd274b6c60152d49a95805ae2cb2e e91f19432f46af3bb2018b4628b3e349e2efd274b6c60152d49a95805ae2cb2e
+ℹ P15 knowledge 3 7 4098d15d3be638b8fcba619b01f3e3d7f9cd7229dec055dff9c7da3fa0f98363 4098d15d3be638b8fcba619b01f3e3d7f9cd7229dec055dff9c7da3fa0f98363
+✔ P06 parity: marketing matches the legacy engine step by step (98.9458ms)
+ℹ P15 marketing 0 56 bbf8cdb3ac1333ec3ff5271edd9b7c18e0d49a34e67714eeb6c736883116408f bbf8cdb3ac1333ec3ff5271edd9b7c18e0d49a34e67714eeb6c736883116408f
+✔ P06 parity: memory matches the legacy engine step by step (31.136ms)
+ℹ P15 memory 0 32 4c6413256f7eab0a0d988b5ca7717639d328d25279b8c71cbc26e5294ec76776 4c6413256f7eab0a0d988b5ca7717639d328d25279b8c71cbc26e5294ec76776
+✔ P06 parity: money matches the legacy engine step by step (119.1722ms)
+ℹ P15 money 0 23 30863fe62b2c36c7bfed9116d71fbae6dab9ab4010c6098422cecc4e3f51862e 30863fe62b2c36c7bfed9116d71fbae6dab9ab4010c6098422cecc4e3f51862e
+ℹ P15 money 1 14 87062c6bb8fc0dbcdc95de0cbb70271da6eb41d59fed71539c6624521d5425a1 87062c6bb8fc0dbcdc95de0cbb70271da6eb41d59fed71539c6624521d5425a1
+ℹ P15 money 2 22 2ca06a132f038c76ac4b4886f2f2725a759169e1ec4d983ae6847f8b2327691d 2ca06a132f038c76ac4b4886f2f2725a759169e1ec4d983ae6847f8b2327691d
+ℹ P15 money 3 22 7006c75abeaf680a88ac87c8c2c39b0c7b4c1c77b9a5ee8f1ee5cb55838395ca 7006c75abeaf680a88ac87c8c2c39b0c7b4c1c77b9a5ee8f1ee5cb55838395ca
+ℹ P15 money 4 18 e4140db73b3c3c12e6eb5979a2504b9f3a6b2e1830e717a442bf8bd0b5a0bb6b e4140db73b3c3c12e6eb5979a2504b9f3a6b2e1830e717a442bf8bd0b5a0bb6b
+✔ P06 parity: orders matches the legacy engine step by step (44.393ms)
+ℹ P15 orders 0 21 7769cb3f7f1a9120e17e90425a7c0b913338f0608ebf6415acc5c7d7d85a961c 7769cb3f7f1a9120e17e90425a7c0b913338f0608ebf6415acc5c7d7d85a961c
+✔ P06 parity: outlets matches the legacy engine step by step (57.5472ms)
+ℹ P15 outlets 0 59 df2e6d05f9123f9fd618452622d9f2c7fd754957b38777e9c0eba1ed921b8e1d df2e6d05f9123f9fd618452622d9f2c7fd754957b38777e9c0eba1ed921b8e1d
+✔ P06 parity: personality matches the legacy engine step by step (67.3881ms)
+ℹ P15 personality 0 34 f0d86f46a7af654f49f6afa232850c96b2a8cce1bd2f041e3fde5f9f55fc7ea1 f0d86f46a7af654f49f6afa232850c96b2a8cce1bd2f041e3fde5f9f55fc7ea1
+✔ P06 parity: plans matches the legacy engine step by step (65.3418ms)
+ℹ P15 plans 0 23 f091a6959415284f34276411af383061c0f448a1e4d02ce4c0eb83de1a156b6b f091a6959415284f34276411af383061c0f448a1e4d02ce4c0eb83de1a156b6b
+✔ P06 parity: platforms matches the legacy engine step by step (136.2172ms)
+ℹ P15 platforms 0 62 219e93f015a3a2ca907192a47bc8aa3cfd52bddca86611edea8a5e6d84e91f0a 219e93f015a3a2ca907192a47bc8aa3cfd52bddca86611edea8a5e6d84e91f0a
+✔ P06 parity: postplan matches the legacy engine step by step (27.2997ms)
+ℹ P15 postplan 0 33 b1ff24fb29c21f5f04ff6e63ef5b5b1f585fa8d1af4c64cefb08a4d2fd566030 b1ff24fb29c21f5f04ff6e63ef5b5b1f585fa8d1af4c64cefb08a4d2fd566030
+✔ P06 parity: prices matches the legacy engine step by step (24.3435ms)
+ℹ P15 prices 0 24 f338abbd4ab378f55183e39db517bab36e2afbc30e8b4626542fed07fd32f605 f338abbd4ab378f55183e39db517bab36e2afbc30e8b4626542fed07fd32f605
+✔ P06 parity: profiles matches the legacy engine step by step (51.2709ms)
+ℹ P15 profiles 0 42 f506a7af552fc3c714f8a5dbd26172bb10deeb642b8c1eb81d235001e3937f7b f506a7af552fc3c714f8a5dbd26172bb10deeb642b8c1eb81d235001e3937f7b
+✔ P06 parity: relationships matches the legacy engine step by step (48.9397ms)
+ℹ P15 relationships 0 41 12076ba74ada02fce43f18e5bbdefc0d31d0ebde0c7443a5c262e83094b32089 12076ba74ada02fce43f18e5bbdefc0d31d0ebde0c7443a5c262e83094b32089
+ℹ P15 relationships 1 9 d868c6d59db72b3c6329325b4336b1af13520b1eed18bdd6a362b7337d23fc6c d868c6d59db72b3c6329325b4336b1af13520b1eed18bdd6a362b7337d23fc6c
+✔ P06 parity: residents matches the legacy engine step by step (31.4929ms)
+ℹ P15 residents 0 31 28142c90e2b072c877fcbfa8e70aed5a20f86f405e7ace644e76b81dcba920d2 28142c90e2b072c877fcbfa8e70aed5a20f86f405e7ace644e76b81dcba920d2
+✔ P06 parity: rules matches the legacy engine step by step (50.2537ms)
+ℹ P15 rules 0 25 bf7bdb45f9151caff1375d32499185675ae1d0b27039cd7ad897b9d6970ca154 bf7bdb45f9151caff1375d32499185675ae1d0b27039cd7ad897b9d6970ca154
+ℹ P15 rules 1 10 346c168451767e6a503a0bd4dfac11a00de463c79155d70cfcafb2b6ff87d3e2 346c168451767e6a503a0bd4dfac11a00de463c79155d70cfcafb2b6ff87d3e2
+ℹ P15 rules 2 18 91c4f0525034a81d08b46a66ad5e17a7593b2d1e440dbf1a1112d0eb3e1468f4 91c4f0525034a81d08b46a66ad5e17a7593b2d1e440dbf1a1112d0eb3e1468f4
+✔ P06 parity: senses matches the legacy engine step by step (30.491ms)
+ℹ P15 senses 0 22 3173fd34ddfc58460522dc33abdab64234a4a61841c6823b1d909a0cf1dfd6d3 3173fd34ddfc58460522dc33abdab64234a4a61841c6823b1d909a0cf1dfd6d3
+ℹ P15 senses 1 16 8e3990bbca92ddf90b5bf883dc4e3ddfe17829d98b2b90fa72634cf2a7b81dc7 8e3990bbca92ddf90b5bf883dc4e3ddfe17829d98b2b90fa72634cf2a7b81dc7
+✔ P06 parity: services matches the legacy engine step by step (95.678ms)
+ℹ P15 services 0 69 8e6d6d0e04febb69860e649f6060f356a90ebd31733244c542f566684d5d4df3 8e6d6d0e04febb69860e649f6060f356a90ebd31733244c542f566684d5d4df3
+✔ P06 parity: shoot matches the legacy engine step by step (57.7069ms)
+ℹ P15 shoot 0 84 c06fbfb25f3b23da6bcd198da3eab5f5a2d96d88dbc8bdc06b1feb86cd40efd6 c06fbfb25f3b23da6bcd198da3eab5f5a2d96d88dbc8bdc06b1feb86cd40efd6
+✔ P06 parity: skills matches the legacy engine step by step (57.9163ms)
+ℹ P15 skills 0 33 d4c6422942f83ee6b61dee5ec7b2ba9fc02fd861d489f6a40dc291453d05adc5 d4c6422942f83ee6b61dee5ec7b2ba9fc02fd861d489f6a40dc291453d05adc5
+✔ P06 parity: spatial matches the legacy engine step by step (54.1286ms)
+ℹ P15 spatial 0 19 14ffab9adf0a46dfdfbb9bfcba3a769192802f2f99cc2a9c70be8ad0fafd1c4e 14ffab9adf0a46dfdfbb9bfcba3a769192802f2f99cc2a9c70be8ad0fafd1c4e
+ℹ P15 spatial 1 7 ad915fa8fc3232f3d24396c2c678df0fb514112e899ec6796c6358d6d742d4d9 ad915fa8fc3232f3d24396c2c678df0fb514112e899ec6796c6358d6d742d4d9
+ℹ P15 spatial 2 23 84472c7196021a9867f304ae2d2f154f2a96760694675594448bfa8216fd6930 84472c7196021a9867f304ae2d2f154f2a96760694675594448bfa8216fd6930
+ℹ P15 spatial 3 23 dec21321ffb2985da5fda9429a4ef75b3f737f331c69965f45a77a41f9e2606b dec21321ffb2985da5fda9429a4ef75b3f737f331c69965f45a77a41f9e2606b
+ℹ P15 spatial 4 11 9ef57a65ab4e8ba1836633d51b54ecadbe784db9444d02f23a4c514a96122778 9ef57a65ab4e8ba1836633d51b54ecadbe784db9444d02f23a4c514a96122778
+✔ P06 parity: sponsors matches the legacy engine step by step (92.4003ms)
+ℹ P15 sponsors 0 61 7173d3879a953ea9d81faa73f16f6f75cb37c4da0031295a8a78777d69344b2f 7173d3879a953ea9d81faa73f16f6f75cb37c4da0031295a8a78777d69344b2f
+✔ P06 parity: stories matches the legacy engine step by step (42.7774ms)
+ℹ P15 stories 0 18 65c3cc44abedb3f433f99d1b7392ca1d5cd81184f8449315433005c9fb4cfeec 65c3cc44abedb3f433f99d1b7392ca1d5cd81184f8449315433005c9fb4cfeec
+ℹ P15 stories 1 23 3c34fa855e2e816042bb2578c0ed572ef1293dd7620beb07191b0b7a3654b2ed 3c34fa855e2e816042bb2578c0ed572ef1293dd7620beb07191b0b7a3654b2ed
+✔ P06 parity: substances matches the legacy engine step by step (94.6627ms)
+ℹ P15 substances 0 46 6eaccb384ae347c12511cfc9f28a37200cf4230324667b198628796be83a41de 6eaccb384ae347c12511cfc9f28a37200cf4230324667b198628796be83a41de
+ℹ P15 substances 1 21 81ce99c1c70488bf4e7c35281e3d36d6114662748c5b1c689fdc2fe3ab6070ac 81ce99c1c70488bf4e7c35281e3d36d6114662748c5b1c689fdc2fe3ab6070ac
+✔ P06 parity: texting matches the legacy engine step by step (39.1783ms)
+ℹ P15 texting 0 19 51c04c42011d66dd712796b122b1649ac942ada57f28fd5088976512745d22d2 51c04c42011d66dd712796b122b1649ac942ada57f28fd5088976512745d22d2
+✔ P06 parity: time matches the legacy engine step by step (33.9428ms)
+ℹ P15 time 0 18 d8832ed33eb5b8cf708ac7e9c250980f80d89df155163cef2bd1a9b45c321de0 d8832ed33eb5b8cf708ac7e9c250980f80d89df155163cef2bd1a9b45c321de0
+ℹ P15 time 1 25 2d315dea1103e4ba5d65dd66a424c893af51e33a73f818f6858ab2f6e38f7523 2d315dea1103e4ba5d65dd66a424c893af51e33a73f818f6858ab2f6e38f7523
+ℹ P15 time 2 25 c6282932a02952411a979e09ac6444f5437fb17f0340eb0f09ad4f0d6e0c94cd c6282932a02952411a979e09ac6444f5437fb17f0340eb0f09ad4f0d6e0c94cd
+ℹ P15 time 3 1 24034ddf761f5690df8e866f82f3afdf0dfc3e71b92c61a0c5bb7e565a470949 24034ddf761f5690df8e866f82f3afdf0dfc3e71b92c61a0c5bb7e565a470949
+✔ P06 parity: timepass matches the legacy engine step by step (36.829ms)
+ℹ P15 timepass 0 26 529b1a435ebc528d4f2208e213813511eba68e30641b6b9260976537c5178b37 529b1a435ebc528d4f2208e213813511eba68e30641b6b9260976537c5178b37
+ℹ P15 timepass 1 5 f3de423dad38e3c3d3d3509d6da2efe8708923d703ef18f41ca8fef198fbd08e f3de423dad38e3c3d3d3509d6da2efe8708923d703ef18f41ca8fef198fbd08e
+ℹ P15 timepass 2 11 dc7fd63c3644949ff8c59535ebb61d00992229eb3a1d33003f0fbf3b9cf059e1 dc7fd63c3644949ff8c59535ebb61d00992229eb3a1d33003f0fbf3b9cf059e1
+✔ P06 parity: travel matches the legacy engine step by step (40.9393ms)
+ℹ P15 travel 0 26 f9570f8d26c4dbf2ba7073c76a7f0ac43377af337aa648a7a584d9e87027c547 f9570f8d26c4dbf2ba7073c76a7f0ac43377af337aa648a7a584d9e87027c547
+ℹ P15 travel 1 21 c9abea7e713a2f50f7ad098414cf49a4b385938e1c42f29a5383d8e14f3a4d78 c9abea7e713a2f50f7ad098414cf49a4b385938e1c42f29a5383d8e14f3a4d78
+✔ P06 parity: waiting matches the legacy engine step by step (23.8855ms)
+ℹ P15 waiting 0 26 0432d7d9f61dab2aaf71a4e5ea349de3fc45570051d369b049d843119fbfe051 0432d7d9f61dab2aaf71a4e5ea349de3fc45570051d369b049d843119fbfe051
+ℹ P15 waiting 1 6 9d4de7f381f7b8cea803ed5bc1991647b467be6b374884c9c0ef5260feb546c5 9d4de7f381f7b8cea803ed5bc1991647b467be6b374884c9c0ef5260feb546c5
+✔ P06 parity: words matches the legacy engine step by step (31.9325ms)
+ℹ P15 words 0 31 17b4b802b440cfaacd4d539d28b67df829438fd7902171951d41b7318ed11014 17b4b802b440cfaacd4d539d28b67df829438fd7902171951d41b7318ed11014
+✔ P06 parity: work matches the legacy engine step by step (35.5112ms)
+ℹ P15 work 0 29 f591aa8221972d3f94ca4fc8eef831b6a400dcfe616cd8e5960bd1a7d67a7a80 f591aa8221972d3f94ca4fc8eef831b6a400dcfe616cd8e5960bd1a7d67a7a80
+ℹ P15 work 1 12 e823d87e4239549563754306054f4f59752c6e2f0a70d677585bb2d2ede200c5 e823d87e4239549563754306054f4f59752c6e2f0a70d677585bb2d2ede200c5
+✔ P06 parity: world matches the legacy engine step by step (31.2141ms)
+ℹ P15 world 0 17 5438a3ee2359fbea9c29db5d57ecfc97768fb9376b4e97a99e3f3de00492a934 5438a3ee2359fbea9c29db5d57ecfc97768fb9376b4e97a99e3f3de00492a934
+ℹ P15 world 1 12 4643db56dd5cce1641f8bf381f357c91cb18b94d34610309d059b7c86fd0f4ab 4643db56dd5cce1641f8bf381f357c91cb18b94d34610309d059b7c86fd0f4ab
+✔ 11-T06: a call lasts what the clock says between answering and ending, and ends once (69.6401ms)
+✔ nobody answers: missed after a minute, once; a phone that is off or without reception never rang, and only the engine knows (18.5082ms)
+✔ no reception: nothing goes out, and an answered call drops on the way in (58.8401ms)
+✔ a player uses only their own character's phone; answering ends the wait for a reply; the story may say later that a call was taken (15.7378ms)
+✔ people: those in the room; not behind a shut door, not across town; through an open door they are seen but not here (51.8673ms)
+✔ the dark hides people and things, except whoever touches them and what they have on them (58.6529ms)
+✔ things: in sight, held or worn on the outside; not put away, shut in, under clothes, or a pick the story has not shown (34.9891ms)
+✔ their own bag: what is theirs, and not what someone slipped into it (9.0092ms)
+✔ places: not one they have not found, nor what is inside it; the way there shows without its name (11.2895ms)
+✔ the date is given only when the story said when it begins; what was seen long ago is not said to be so now (48.1832ms)
+✔ nobody chosen: the owner sees all of it, another member only the time; once chosen, both see what the character does (30.1631ms)
+✔ an older story: things of the first version are shown by the same rules, without what is inside others (17.7085ms)
+✔ every section names its lines once, and every line says who may know it (86.144ms)
+✔ a loan with a time to it: due back, then overdue, as a date (it is kept as a minute of the story) (36.1681ms)
+✔ the same world gives the same sections (15.82ms)
+✔ consent 1.1.0: a yes given while impaired waits for a sober one; nobody but a person can settle it meanwhile (37.5638ms)
+✔ a stranger's lines: who they have warmed to by now, what they like and their limits are the writer's to know (20.1264ms)
+✔ P09.4 every module: what its examples leave behind is the same after twelve days, in one jump or in steps (7809.5436ms)
+✔ P09.4 a full story: people with lives, money, plans, the city and things coming due are the same after three months (211.6088ms)
+✔ P09.4 a life of the city nobody dated begins on the same day however far the first jump goes (5.9437ms)
+✔ P06.2 a reply comes in waking hours from a person and in office hours from a business, at least 40 minutes on (225.7766ms)
+✔ P06.2 times: real dates only, times of day mean the next time the clock reaches them, and recurring dates parse as v1 read them (3.1347ms)
+✔ 9.6A: the walk takes 12 minutes and is free, the ride 5 and $4: 9:52 or 9:45 (77.2156ms)
+✔ 9.6B: stopped after four minutes, the other eight are left; companions arrive together, once; who stayed did not come (46.1655ms)
+✔ held, time does not bring them closer; turned back, it takes as long as it took to get there and costs nothing more (37.3856ms)
+✔ someone who goes elsewhere leaves the trip; the story may say they have arrived; one place on the way serves every trip (50.2818ms)
+✔ who can set out: the player's character, with people who are here, one trip at a time, and not to where they are (9.7031ms)
+✔ a closed line takes nobody, on the way or at once, until its time; closing it again corrects the time; a place that goes takes its line along (31.782ms)
+✔ a car goes with them and is parked where they arrive (34.3032ms)
+✔ up from 1.0.0 with nothing lost; down only when nobody is on the way (10.7669ms)
+✔ what is due comes up once, by time, then by what it concerns, then by when it was asked for (52.1651ms)
+✔ exactly at the end of a move counts, one minute short does not, and nothing comes up twice (23.5322ms)
+✔ many short moves of the clock and one long one bring up the same things (92.731ms)
+✔ a very long move stops at a checkpoint, and carrying on repeats nothing (290.7482ms)
+✔ something that comes up while the clock moves takes its own place in the order; something that only causes itself is stopped (62.6114ms)
+✔ something whose cause was called off is refused, with why; each reader sees what is meant for them (7.2661ms)
+✔ promotion and demotion preserve identity and debts (68.3168ms)
+✔ a resident who walks in is one person, linked for good, whatever either is called later (13.0294ms)
+✔ going down is dated from when they left, however the clock is moved; a short step out changes nothing (64.1751ms)
+✔ someone put away wakes before they are dealt with: they enter, a text, something of theirs comes due (54.8579ms)
+✔ someone from the crowd who is met is counted once (5.9583ms)
+✔ the city lives the same weeks however the clock is moved, and in every story of the same world (148.7323ms)
+✔ a scene is told how someone it mentions is doing, by how closely they are followed (46.5897ms)
+✔ a closure shuts a place whatever its hours say, ends by itself or when it opens again, and says only what the door says (11.8363ms)
+✔ P09.4 a town moves in at once: as if each came alone, whoever lives here stays as they are, and nobody else may bring them (10.4695ms)
+✔ a report that shuts something shuts it; a correction moves the time, a retraction opens it, and every version is kept (29.2515ms)
+✔ what one is told in the story: today's dates by every sort of "when", and the newest word on each matter (87.5027ms)
+✔ happensOn: weekly, the nth weekday of every month or of one, the last one, a stretch over new year (1.2475ms)
+✔ A01 a page that saw the parent cannot write into a new branch at the same sequence; the child's own version can (102.0284ms)
+✔ A01 a retry of a command committed on the parent answers with its first result after a fork, and writes nothing (73.521ms)
+✔ A01 a turn and a preview are bound to the branch they were drawn on (56.7482ms)
+✔ A02 a retried fork returns the branch it made; a deliberately separate fork makes another (62.471ms)
+✔ A03 a delivery fault after the commit leaves one terminal status: committed, also after a restart (85.2186ms)
+✔ A03 control: a failure before the commit discards the turn once (53.0042ms)
+✔ A04 retrying an interrupted turn reports it interrupted, starts nothing, and hands the text back; a new id starts again (64.7983ms)
+✔ A04 a duplicate of a running or committed turn says so (55.1183ms)
+✔ A05 the same source imported into another story is imported there; a reimport there is then a no-op (73.5942ms)
+✔ A05 the destination and the caller are checked before anything is deduplicated (58.7427ms)
+✔ A13 a source id twice in one batch: the same text is one line; different texts refuse the batch with a reason per row (96.2855ms)
+✔ A14 a changed text at a known source id is held back for review and never replaces the selected revision (87.676ms)
+✔ A08 the same creation key with another title or template is a conflict and leaves the first story as it was (72.03ms)
+✔ A08 a story and its starting world are written together or not at all (96.5762ms)
+✔ A09 a retried edit of a line deleted since answers with its first result and does not bring the line back (89.2862ms)
+✔ A10 a child's edit does not change the parent's revision count or list; restoring another branch's revision is refused (95.2557ms)
+✔ A11 a note written after an edit uses the active revision; an older note is marked out of date, and current again after an undo (123.6307ms)
+✔ G06 two identical player messages, an edit, a discarded generation and a late completion from the old branch (182.4927ms)
+✔ P04.1 equal text survives an edit, a restore, a deletion and its undo, as distinct revisions of one line (154.2105ms)
+✔ P04.1 a reimport matches lines by source id, never by text: equal lines stay distinct, nothing doubles (79.8865ms)
+✔ P04.1 events and revisions cannot be changed or deleted, and rows cannot cross stories (101.3666ms)
+✔ P04.1 a schema-3 database moves to history with its lines, ids, head and receipts intact, after a checked backup (124.2025ms)
+✔ P04.2 two matching requests yield one committed result; the same key with a different body is a conflict (102.9217ms)
+✔ P04.2 two connections racing on one head: exactly one commits, the other is told the new head (83.4046ms)
+✔ P04.2 a turn and its background job commit together, or neither does (the outbox) (126.9275ms)
+✔ P04.3 cold replay, checkpoint rebuild and branch replay agree at every boundary of a random history (9385.1545ms)
+✔ P04.3 a damaged checkpoint is ignored, and an undo that reaches behind a checkpoint is rebuilt from earlier (62.0359ms)
+✔ P04.4 an expired lease is fenced: the old worker cannot finish, the new one writes the result once (46.8561ms)
+✔ P04.4 work that may have been billed is never run again by itself: an expired lease makes it unknown until the owner decides (40.248ms)
+✔ P04.4 cancelling a running job stops its heartbeat and refuses its result; an undone turn gets no note (49.077ms)
+✔ P04.4 a crash at any write of a turn commit leaves no trace of it, and the turn can still be saved (625.2418ms)
+✔ P04.4 a crash at any write of a world command leaves no trace, and its retry commits once (322.3884ms)
+✔ P04.4 a writer killed at random points never loses an acknowledged command, and history stays whole (4813.4152ms)
+✔ P04.4 a worker killed mid-job: the job is recovered after its lease and its result is written exactly once (739.6433ms)
+✔ P05.2 malformed and stale requests write nothing, through run, preview and apply alike (156.0374ms)
+✔ P05.2 a preview commits exactly what it showed, once, by its author, at its head; otherwise preview again (224.3132ms)
+✔ P05.2 two connections apply the same preview at once: one event, never two (104.0575ms)
+✔ P05.2 viewers cannot preview or apply; strangers are told the story does not exist (90.1212ms)
+✔ P05.5 a dependency chain is installed, updated, disabled and rolled back atomically; every broken step changes nothing (227.5707ms)
+✔ P05.5 a schema-4 database (P04) upgrades in place and replays its stories exactly; old checkpoints are ignored (113.7686ms)
+✔ migrations apply once, in order (70.9234ms)
+✔ a failing migration rolls back entirely: no partial tables, version unchanged, not ready (88.4894ms)
+✔ the database file is left in WAL mode (52.2933ms)
+✔ the fake clock only moves when told (2.7756ms)
+✔ sequential ids are valid uuids and distinct (0.8789ms)
+✔ A15 two adjacent deletions undo to the original text (2.0002ms)
+✔ A15 any set of non-overlapping edits round-trips: adjacent, empty, longer, shorter, and outside the basic plane (8.7861ms)
+✔ A16 an edit needs a visible audience and evidence that resolves at the beat's time (0.6953ms)
+✔ G01: consistent and unknown verdicts cannot delete a line; contradicted needs a citation and the exact span (1.8135ms)
+✔ G02: arrival and greeting survive a jump to Tuesday 11:00; a plan alone leaves the clock (75.6295ms)
+✔ G03: 09:45 to 10:20 across a 10:00 call keeps the dialing, completes once and advances 35 minutes (80.7977ms)
+✔ G03: a crash afterGenerate and a retry of the same command give one commit (87.8612ms)
+✔ G03: a crash beforeCommit and a retry of the same command give one commit (138.7141ms)
+✔ G03: a crash afterCommit and a retry of the same command give one commit (91.4182ms)
+✔ G04: 15:01 plus 40 minutes: the current reference becomes 15:41, the historical one stays, undo restores state and prose (78.1452ms)
+✔ a send that names an old head is refused and leaves the branch as it was (66.8824ms)
+✔ the workspace as it is passes (3900.5433ms)
+✔ core cannot import persistence (2417.6401ms)
+✔ core cannot use node built-ins (2105.3512ms)
+✔ core cannot read the clock (2081.7959ms)
+✔ intelligence cannot import persistence (2163.1501ms)
+✔ persistence cannot import intelligence (2250.059ms)
+✔ web cannot import application (2209.6382ms)
+✔ production code cannot import testkit (1979.7267ms)
+✔ no relative imports across packages (1995.1366ms)
+✔ packages cannot import apps (1982.0092ms)
+✔ workspace imports must be declared (1963.5824ms)
+✔ a dev dependency is for tests only (1978.239ms)
+✔ no import cycles (1991.7748ms)
+✔ P15.4 missing, duplicated, changed or unverified evidence blocks release (527.0178ms)
+✔ P14.1 UTC daily and six calendar months, leap day, no pruning manual or upgrade files (712.3577ms)
+✔ P14.3 backup interruptions never expose partial data or expire the last good copy (936.7704ms)
+✔ P14.4 staged restore never replaces an occupied installation and rollback preserves subsequent play (434.8314ms)
+✔ the web app's colours and sizes are the design's (else: node tools/gen-tokens.ts --write) (22.1048ms)
+ℹ tests 668
+ℹ suites 0
+ℹ pass 668
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61530.2605
+== browser (chromium)
+== browser tests: fake turns
+
+> @cn2/web@0.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:37440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:42264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ../../node_modules/zod/v4/core/util.js (400:0): A comment
+[WebServer]
+[WebServer] "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+[WebServer]
+[WebServer] in "../../node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[WebServer] ../../node_modules/zod/v4/core/regexes.js (74:0): A comment
+[WebServer]
+[WebServer] "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+[WebServer]  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+[WebServer]  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+[WebServer]
+[WebServer] in "../../node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[WebServer]
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] (node:40780) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 190 tests using 4 workers
+
+(node:42452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:54600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47268) [FSTDEP023] FastifyDeprecation: disableRequestLogging option is deprecated. Use the logController option with disableRequestLogging or isLogDisabled override instead. The disableRequestLogging top-level option will be removed in `fastify@6`.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   3 [workspace] › test\admin.spec.ts:24:1 › INT-12: whoever is no administrator is offered nothing, and a typed address shows nothing and keeps nothing (644ms)
+  ok   5 [workspace] › test\admin.spec.ts:30:1 › an account is made, made an administrator while it is signed in, and loses it with the page open: the next step closes it (1.8s)
+  ok   6 [workspace] › test\admin.spec.ts:42:1 › one's own password: what is wrong is said, the other device is signed out and this one is not (1.9s)
+  ok   7 [workspace] › test\admin.spec.ts:51:1 › Early-T25: a connection is made without its key ever coming back; limits are there only when set; backup and state (2.1s)
+  ok   2 [workspace] › test\branches.spec.ts:37:5 › another reply, open fold 824x618: both stay, arrows go between them, the branches can be named, compared and put away (11.1s)
+  ok   4 [workspace] › test\branches.spec.ts:37:5 › another reply, phone 390x844: both stay, arrows go between them, the branches can be named, compared and put away (11.1s)
+  ok   1 [workspace] › test\branches.spec.ts:37:5 › another reply, desk 1440x900: both stay, arrows go between them, the branches can be named, compared and put away (11.4s)
+  ok  11 [workspace] › test\branches.spec.ts:62:1 › INT-06, Early-T07: an earlier line in new words, here and on a new branch; the first branch, its lines, older words and the draft are all still there (9.7s)
+  ok   8 [workspace] › test\admin.spec.ts:70:1 › every part at five sizes: nothing sticks out, targets are big enough, no axe finding (11.0s)
+  ok  10 [workspace] › test\branches.spec.ts:37:5 › another reply, narrowest 320x640: both stay, arrows go between them, the branches can be named, compared and put away (10.7s)
+  ok   9 [workspace] › test\branches.spec.ts:37:5 › another reply, cover 390x560: both stay, arrows go between them, the branches can be named, compared and put away (10.8s)
+  ok  13 [workspace] › test\admin.spec.ts:81:1 › 11-T15 operator: configure nested options and inspect bounded administrator activity (1.5s)
+  ok  12 [workspace] › test\branches.spec.ts:84:1 › Early-T06, INT-07: a reply is stopped; what was written is offered as it is, once, and the next words are not lost; nothing offers to continue it (2.2s)
+  ok  15 [workspace] › test\branches.spec.ts:121:1 › 11-T15 unfinished reply: failed lookup retries the receipt without replaying the turn (1.8s)
+  ok  18 [workspace] › test\character.spec.ts:46:1 › 9.1B: another's page shows the smile and not the jealousy, nowhere: not on the page, in a search or in anything the page was sent (1.4s)
+  ok  17 [workspace] › test\character.spec.ts:31:1 › 9.1A: a jacket changed in Inventory is the one Character shows, which opens that very item; Back comes to the same place (1.9s)
+  ok  16 [workspace] › test\campaign.spec.ts:12:1 › P12.2-4 Early-T24 branching campaign, Early-T30 keyboard room, review and import (3.1s)
+  ok  20 [workspace] › test\character.spec.ts:73:1 › 9.2B: a key in a bag in a locker is found by its path and can be taken out again; the chosen view stays; a loan is not a hand-over (1.9s)
+  ok  22 [workspace] › test\character.spec.ts:107:1 › the two buttons between Story and More are the player's choice, and kept (952ms)
+  ok  23 [workspace] › test\character.spec.ts:116:1 › something of the player's that leaves with someone stays in mind as last seen, with nothing about where it is now (1.2s)
+  ok  19 [workspace] › test\character.spec.ts:60:1 › 9.2A, Early-T11: asking for the mug writes words and changes nothing; when the story hands it over both pages follow; the source leads to the reply (5.3s)
+  ok  24 [workspace] › test\corrections.spec.ts:19:1 › INT-10: a wrong holder is put right in words and undone; whose it is stays, and cancelling changes nothing (1.9s)
+  ok  25 [workspace] › test\corrections.spec.ts:29:1 › INT-09, Early-T08: once the mug has moved elsewhere the old approval does nothing; the proposal stays, shows how things are now, and is approved again (1.7s)
+  ok  26 [workspace] › test\corrections.spec.ts:40:1 › a proposal that took too long is shown again, and an answer that got lost is asked for again without a second change (1.3s)
+  ok  27 [workspace] › test\corrections.spec.ts:51:1 › a fact on a page is put right by keyboard; what cannot be put right there does not offer it; a reader is offered nothing (1.9s)
+  ok  28 [workspace] › test\corrections.spec.ts:83:1 › what waits is counted, says why, shows what it would do, and is applied, dismissed or read again; playing on needs none of it (1.7s)
+  ok  14 [workspace] › test\branches.spec.ts:106:1 › a turn taken back, a line taken out and put back; the options are one stop for Tab, the arrow keys go between them (13.2s)
+  ok  30 [workspace] › test\corrections.spec.ts:114:1 › 11-T15 confirmation: an expired preview cannot post, denial removes the comparison (1.3s)
+  ok  21 [workspace] › test\character.spec.ts:87:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe; states in words, private things folded; all of it by keyboard (10.3s)
+  ok  31 [workspace] › test\corrections.spec.ts:136:1 › 11-T15 approval uncertainty: a saved change with three lost answers is checked once (1.4s)
+  ok  32 [workspace] › test\corrections.spec.ts:160:1 › 11-T15 review offline: compare the open change, hold approval and cancel without writing (1.4s)
+  ok  33 [workspace] › test\corrections.spec.ts:179:1 › 11-T15 empty confirmation: close without applying, hold a missing choice (1.5s)
+  ok  36 [workspace] › test\integrations.spec.ts:66:1 › P13.3 Assets at phone width, consent, missing picture, relink and text fallback, P14.2 picture restore (1.9s)
+  ok  37 [workspace] › test\journal.spec.ts:28:1 › 9.5A: whose the mug is and who has it stand side by side, and nothing asks to be settled (1.2s)
+  ok  38 [workspace] › test\journal.spec.ts:36:67 › 9.5B, 1440x900: months narrowed to Jo, a source looked up in the story, and back to the same filter, entry and place (6.4s)
+  ok  29 [workspace] › test\corrections.spec.ts:97:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe (13.6s)
+  ok  40 [workspace] › test\journal.spec.ts:54:1 › older and newer entries come in as asked for; what is read stays where it is; one can look for words and days (1.8s)
+  ok  35 [workspace] › test\integrations.spec.ts:11:1 › P13.1-2 G10 two native clients resume a pending branch, reject a stale edit and continue a restored copy without integrations (14.1s)
+  ok  41 [workspace] › test\journal.spec.ts:62:1 › a private note: kept while it is written, saved, told, changed, forgotten and deleted; another device’s change is not lost (1.9s)
+  ok  43 [workspace] › test\journal.spec.ts:83:1 › goals and what is coming: set one, put it off, take it up again, done; an answer is given where it belongs; nothing of others’ goals (1.5s)
+  ok  39 [workspace] › test\journal.spec.ts:36:67 › 9.5B, 390x844: months narrowed to Jo, a source looked up in the story, and back to the same filter, entry and place (6.6s)
+  ok  45 [workspace] › test\library.spec.ts:15:1 › a card is written, kept while it is not saved, versioned, and a change from elsewhere takes nothing away (1.3s)
+  ok  42 [workspace] › test\journal.spec.ts:76:1 › a line is marked and written about from its options (5.2s)
+  ok  46 [workspace] › test\library.spec.ts:29:1 › a card into the story: someone new, then a newer version, which leaves alone what the story made of them (1.4s)
+  ok  47 [workspace] › test\library.spec.ts:40:1 › one’s own character is kept as a persona, and a new story starts with them (1.4s)
+  ok  48 [workspace] › test\library.spec.ts:47:1 › how it is told: a preset under the story’s own settings, where each comes from, and the way back (1.5s)
+  ok  50 [workspace] › test\library.spec.ts:64:1 › Early-T34: find or do has keys one can change, the browser keeps its own, and no key works while writing (1.4s)
+  ok  34 [workspace] › test\home.spec.ts:15:1 › 9.9A: closed in the middle of a turn on a small screen and opened again on a larger one: the same passage, words and branch, and nothing written (25.4s)
+  ok  49 [workspace] › test\library.spec.ts:56:1 › what a reply was given shows only what the character may know, and counts the rest (5.2s)
+  ok  52 [workspace] › test\home.spec.ts:25:1 › 9.9B: a file of a story one has says so before anything is done; cancelled, nothing changes; restored, the first stays as it was (1.5s)
+  ok  51 [workspace] › test\library.spec.ts:75:1 › Early-T34: what Enter does is chosen on this device, and pressed twice it sends once (4.8s)
+  ok  54 [workspace] › test\home.spec.ts:35:1 › Early-T02: Quick Play has everything and somebody to be; a second story can share a world, which is said before it is made (1.3s)
+  ok  55 [workspace] › test\library.spec.ts:87:1 › someone who does not own the library sees none of it (991ms)
+  ok  56 [workspace] › test\home.spec.ts:43:1 › pinned, renamed, archived and back; the trash, put back, and deleting for good only with the title (2.0s)
+  ok  53 [workspace] › test\library.spec.ts:81:1 › on a touch screen Enter starts a new line until it is told to send (5.0s)
+(node:54020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  58 [workspace] › test\home.spec.ts:53:1 › every size: Home with all of it open fits, its targets are big enough and it passes the accessibility check (5.9s)
+  ok  44 [workspace] › test\journal.spec.ts:91:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe (19.9s)
+(node:24564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   61 [workspace] › test\long.spec.ts:121:41 › measured: 20 turns
+  -   62 [workspace] › test\long.spec.ts:121:41 › measured: 1000 turns
+(node:52384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -   63 [workspace] › test\long.spec.ts:121:41 › measured: 10000 turns
+  ok  60 [workspace] › test\long.spec.ts:76:1 › folding ten times keeps the words, the selection, the passage and the open panel (2.9s)
+  ok  64 [workspace] › test\map.spec.ts:28:1 › 9.6A: straight into the hall; then the walk and the ride are compared, and the ride is there at 9:45 for $4 (1.9s)
+keyboard, story px, whole lines: [[0,396,14],[220,176,6],[260,136,4],[300,96,3],[340,56,2]]
+  ok  65 [workspace] › test\long.spec.ts:102:1 › a short cover with a keyboard over it: the story keeps room, Send and the box stay in reach (1.6s)
+  ok  66 [workspace] › test\map.spec.ts:38:1 › 9.6B: the walk stops after four minutes; opened again it is 9:44 and eight are left, and they are walked once (2.3s)
+  ok  59 [workspace] › test\long.spec.ts:28:1 › 1,000 turns: opens at the end with a part of it; pages back without a jump; a reply and a reload leave the reader where they are (10.9s)
+  ok  67 [workspace] › test\map.spec.ts:46:1 › who comes along is ticked, never assumed; asking them is a line for the story; terms that changed are refused and read again (2.0s)
+  ok  68 [workspace] › test\map.spec.ts:55:1 › the list and the drawing hold the same places, by keyboard too; a place nobody has found is nowhere in the page (1.8s)
+  ok  69 [workspace] › test\long.spec.ts:68:1 › the top edge between two lines: another width, and back, and the line below it is still the first (3.0s)
+  ok  71 [workspace] › test\pages.spec.ts:32:1 › 9.3B, 11-T07: a post is set for 10 PM and read back before it is; up once across 10 PM and a reload; $140 in the bank at 10:15, one line, nothing left to cash out (2.4s)
+  ok  57 [workspace] › test\library.spec.ts:91:1 › every size: the library, the cards, the storyteller and find or do fit, with big enough targets and no accessibility faults (20.5s)
+  ok  72 [workspace] › test\pages.spec.ts:47:1 › Early-T12: requests, sponsors, private messages and comments are apart; each is answered once, and the marks go with it (2.7s)
+  ok  73 [workspace] › test\pages.spec.ts:63:1 › a post whose agreement is taken back does not go up, says why, and cannot be posted by hand; the marks can be turned off (2.0s)
+  ok  76 [workspace] › test\phone.spec.ts:26:1 › 9.3A: a message whose answer is lost is kept, asked again and there once, at one time; the story's draft and the other thread are untouched (2.2s)
+  ok  77 [workspace] › test\phone.spec.ts:43:1 › refused: the words are back in that thread with the reason; no reception is not the app being offline (1.8s)
+  ok  75 [workspace] › test\party.spec.ts:16:1 › P11.1-4: membership, private notes, late join, revocation, review, publish, reconnect and next round (4.8s)
+  ok  70 [workspace] › test\map.spec.ts:65:1 › every size: the map, a place and a trip fit, read well and pass the accessibility check (11.9s)
+  ok  78 [workspace] › test\phone.spec.ts:58:1 › Early-T12, 11-T06: a call rings, is not answered, or lasts its minutes once; words for the story wait in the box (2.4s)
+  ok  79 [workspace] › test\phone.spec.ts:70:1 › 11-T08: marks for news can be off, one kind or all; the inbox stays, and so does the warning that text cannot be kept (1.9s)
+  ok  81 [workspace] › test\picture.spec.ts:38:1 › Back puts the focus where one came from, but never takes it from where the player has put it since (1.4s)
+  ok  82 [workspace] › test\picture.spec.ts:48:1 › Early-T26, INT-08: the list, the picture and the keyboard open one record; a handed-over mug changes all of them; looking asks for nothing but the record (1.9s)
+  ok  84 [workspace] › test\picture.spec.ts:105:1 › Early-T28: without its picture everything can still be reached; a thing that leaves takes its name, mark, row, picture and open page with it (3.2s)
+  ok  83 [workspace] › test\picture.spec.ts:72:1 › Early-T27: the right thing at every size and crop, beside the picture nothing, closer and moved; two marks on one spot ask which (5.1s)
+  ok  85 [workspace] › test\picture.spec.ts:124:1 › Early-T29: a look that cannot be used or stops working is off, the draft and the story are not touched, and the version before works; ?safe reads none (2.1s)
+  ok  86 [workspace] › test\picture.spec.ts:143:1 › INT-13: a safe start from the page itself: the standard look, the same branch and draft, the picture’s version taken back, no reply asked for and nothing written; ended, all is as it was (2.7s)
+  ok  87 [workspace] › test\picture.spec.ts:158:1 › 9.10B: no picture, high contrast, large text, keyboard only: the mug is given back, its line is found, and the list returns (2.4s)
+  ok  80 [workspace] › test\phone.spec.ts:80:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe; opened, written and left by keyboard (10.6s)
+  ok  74 [workspace] › test\pages.spec.ts:73:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe (22.6s)
+  ok  88 [workspace] › test\picture.spec.ts:173:161 › things and one thing, desk 1440x900: nothing sticks out, targets are big enough, no axe finding; the line it came from (7.0s)
+  ok  89 [workspace] › test\picture.spec.ts:173:161 › things and one thing, open fold 824x618: nothing sticks out, targets are big enough, no axe finding; the line it came from (6.8s)
+  ok  90 [workspace] › test\picture.spec.ts:173:161 › things and one thing, phone 390x844: nothing sticks out, targets are big enough, no axe finding; the line it came from (6.7s)
+  ok  93 [workspace] › test\picture.spec.ts:195:1 › a broken page offers reload and safe start without losing the draft or replaying a turn (1.8s)
+  ok  95 [workspace] › test\practice.spec.ts:13:88 › every step with the ordinary screens, closed phone; it says throughout that no AI is used (2.1s)
+  ok  94 [workspace] › test\picture.spec.ts:219:1 › INT-14: switch to classic during a pending turn and return without replay (5.1s)
+  ok  91 [workspace] › test\picture.spec.ts:173:161 › things and one thing, cover 390x560: nothing sticks out, targets are big enough, no axe finding; the line it came from (6.6s)
+  ok  96 [workspace] › test\practice.spec.ts:13:88 › every step with the ordinary screens, desk; it says throughout that no AI is used (2.1s)
+  ok  92 [workspace] › test\picture.spec.ts:173:161 › things and one thing, narrowest 320x640: nothing sticks out, targets are big enough, no axe finding; the line it came from (6.7s)
+  ok  99 [workspace] › test\practice.spec.ts:30:1 › it can be left at once: steps passed over, the guide closed, a story of one’s own has none of it (1.3s)
+  ok  98 [workspace] › test\reading.spec.ts:37:1 › a colour that is hard to read says so and can be taken back; the choice is made by keyboard; the look is on Home too and goes at signing out (1.7s)
+  ok 102 [workspace] › test\reading.spec.ts:60:1 › a layout that makes no sense is the standard one, with the draft kept; a choice made without the server is sent later, over what came meanwhile (1.7s)
+  ok 101 [workspace] › test\practice.spec.ts:37:1 › every size: the guide fits, leaves room for the story, its buttons are big enough and it passes the accessibility check (4.7s)
+  ok  97 [workspace] › test\reading.spec.ts:17:1 › Early-T19: only the voice that is chosen changes, the words do not; it is so after a reload and on another device (6.8s)
+  ok 104 [workspace] › test\reading.spec.ts:83:1 › 11-T15 layout: save progress, a failed patch and explicit retry on one account (1.1s)
+  ok 105 [workspace] › test\relations.spec.ts:29:1 › 9.4A: a proposed meeting shows as proposed; a yes makes it a date, which is on the list; the conversation is one step away and Back returns (1.7s)
+  ok 100 [workspace] › test\reading.spec.ts:49:1 › Early-T20: marks are drawn right while a reply comes in and after; what is escaped or unfinished stays as it is written (8.7s)
+  ok 107 [workspace] › test\relations.spec.ts:46:1 › another time is an answer too: it says no to the first and is there with the new one (1.6s)
+  ok 108 [workspace] › test\relations.spec.ts:51:1 › 9.4B: stepping out of an agreement on a new branch; the first branch still has it, and its history keeps every step (1.9s)
+  ok 109 [workspace] › test\relations.spec.ts:60:1 › in words, not scores; nothing of how Robin feels; a go-ahead is taken back; pinned and filtered; Talk writes and does not send (2.2s)
+  ok 106 [workspace] › test\relations.spec.ts:39:1 › Back finds its place on a slow line too: the heading has the focus until the page is there, then the button does (5.0s)
+  ok 110 [workspace] › test\relations.spec.ts:71:1 › someone who is not here has a page with what is in mind about them, and nothing of how they look now (1.6s)
+  ok 103 [workspace] › test\reading.spec.ts:71:1 › the voices at five sizes: nothing sticks out, targets are big enough, no axe finding (11.2s)
+  ok 112 [workspace] › test\shared.spec.ts:14:1 › one owner’s two stories: joined, heard, on its own way and back, paused, left with what went out taken back (2.9s)
+  ok 113 [workspace] › test\shared.spec.ts:29:1 › what does not go together is settled first; what is told is what is sent; every size fits (4.2s)
+  ok 114 [workspace] › test\shared.spec.ts:39:1 › Home as one arranges it follows the account; the last story opens by itself only on opening the app; the trash asks before it deletes by itself (4.6s)
+  ok 115 [workspace] › test\source.spec.ts:35:1 › 11-T15 source lookup: keyboard, pending, cancel, retry and selected line (6.3s)
+  ok 116 [workspace] › test\source.spec.ts:65:1 › 11-T15 source absent: no invented link and partial history explains the gap (5.3s)
+  ok 111 [workspace] › test\relations.spec.ts:77:1 › at every size: nothing cut off sideways, every target big enough, nothing for axe (10.5s)
+  ok 117 [workspace] › test\source.spec.ts:75:1 › 11-T15 source missing: preserve the draft and remove prose on denied retry (5.3s)
+  ok 118 [workspace] › test\source.spec.ts:92:1 › 11-T15 source revised: recheck before comparing the changed line (5.4s)
+  ok 120 [workspace] › test\source.spec.ts:135:1 › 11-T15 source reader: permitted trace has no edit controls (5.4s)
+  ok 119 [workspace] › test\source.spec.ts:108:1 › 11-T15 line comparison: an edit survives a competing revision and reopening (6.2s)
+  ok 122 [workspace] › test\states.spec.ts:17:1 › 11-T15 refusal: pending locks Send, both drafts return, recover after reload (1.4s)
+  ok 121 [workspace] › test\source.spec.ts:150:1 › 11-T15 source offline: trace only the saved copy (5.1s)
+  ok 125 [workspace] › test\states.spec.ts:99:1 › 11-T15 storage: failed writes and a failed copy leave the text selectable (1.3s)
+  ok 124 [workspace] › test\states.spec.ts:72:1 › 11-T15 reader: loading and read-only access preserve a draft in both shells (1.5s)
+  ok 126 [workspace] › test\states.spec.ts:132:1 › 11-T15 diagnostics: loading, failed read, retry and administration denial (1.5s)
+  ok 128 [workspace] › test\states.spec.ts:178:1 › 11-T15 person: keyboard selection, pending, failure, retry and missing record (1.3s)
+  ok 127 [workspace] › test\states.spec.ts:153:1 › Early-T36 gallery: keyboard, folded, large type, forced colours, reduced motion and RTL (1.7s)
+  ok 129 [workspace] › test\states.spec.ts:199:1 › 11-T15 correction: preview and approval each wait once and expose the pending state (1.8s)
+  ok 123 [workspace] › test\states.spec.ts:48:1 › 11-T15 receipt: a lost answer is checked by ID before sending is enabled (5.1s)
+  ok 131 [workspace] › test\states.spec.ts:271:1 › 11-T15 server snapshot: inspect work, refresh once, keep the last check offline and remove it on denial (1.9s)
+  ok 132 [workspace] › test\states.spec.ts:313:1 › 11-T15 presence mismatch: hide conflicting details, refresh and show only a permitted name (1.4s)
+  ok 133 [workspace] › test\states.spec.ts:336:1 › 11-T15 character offline: inspect the last check without current clothing or live actions (1.3s)
+  ok 134 [workspace] › test\states.spec.ts:356:1 › 11-T15 character reader: no one in sight and no correction controls (1.4s)
+  ok 137 [workspace] › test\states.spec.ts:422:1 › 11-T15 session refresh: hide the old story until the new identity is verified (1.1s)
+  ok 136 [workspace] › test\states.spec.ts:401:1 › 11-T15 shell: disabled routes explain loading, then navigation and draft hover respond (1.6s)
+  ok 130 [workspace] › test\states.spec.ts:243:1 › 11-T15 permission: a pending ID and private prose disappear when the story becomes inaccessible (5.0s)
+  ok 138 [workspace] › test\states.spec.ts:441:1 › 11-T15 failed reply: review without retry, withhold private text and explain a missing fragment (1.5s)
+  ok 135 [workspace] › test\states.spec.ts:372:1 › 11-T15 tools: keep the saved story during a delayed refresh and retry a stale view (5.1s)
+  ok 139 [workspace] › test\story.spec.ts:77:1 › a turn streams as unsaved text, then is saved once; the draft clears (4.8s)
+  ok 141 [workspace] › test\story.spec.ts:151:1 › axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming (3.5s)
+  ok 140 [workspace] › test\story.spec.ts:112:1 › a second browser opened mid-reply follows the same reply, and both show it once (5.3s)
+  ok 144 [workspace] › test\story.spec.ts:164:1 › P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload (2.2s)
+  ok 145 [workspace] › test\story.spec.ts:127:1 › another account opening the story's address sees only "not found" (1.7s)
+  ok 142 [workspace] › test\story.spec.ts:248:1 › A04: a turn this page sent but never saw finish gives its text back on the next load (5.1s)
+  ok 143 [workspace] › test\story.spec.ts:89:1 › a dropped network mid-reply: the panel says offline, reconnects, and shows the reply exactly once (4.7s)
+  ok 146 [workspace] › test\story.spec.ts:199:1 › P05: two tabs update, disable and roll back the story's modules; a refused change is explained and changes nothing (2.7s)
+  ok 150 [workspace] › test\studio.spec.ts:4:1 › P12.1 author a world without a campaign, recover the draft and restore a prior edition (1.9s)
+  ok 147 [workspace] › test\story.spec.ts:136:1 › a draft written offline survives a reload and is sent once back online (5.0s)
+  ok 148 [workspace] › test\story.spec.ts:269:1 › A01: a fork at the same point is a change an open tab notices: its next turn names the new branch (5.2s)
+  ok 149 [workspace] › test\story.spec.ts:102:1 › a reload mid-reply resumes the same reply and saves it once (4.8s)
+  ok 151 [workspace] › test\workspace.spec.ts:37:5 › desk 1440x900: a turn, every panel, no sideways scrolling, no axe finding (7.3s)
+  ok 152 [workspace] › test\workspace.spec.ts:37:5 › open fold 824x618: a turn, every panel, no sideways scrolling, no axe finding (7.1s)
+  ok 156 [workspace] › test\workspace.spec.ts:58:1 › Back closes the panel before it leaves the story, a reload keeps it, and focus goes back to what opened it (1.1s)
+  ok 153 [workspace] › test\workspace.spec.ts:37:5 › phone 390x844: a turn, every panel, no sideways scrolling, no axe finding (7.2s)
+  ok 154 [workspace] › test\workspace.spec.ts:37:5 › cover 390x560: a turn, every panel, no sideways scrolling, no axe finding (7.4s)
+  ok 157 [workspace] › test\workspace.spec.ts:75:1 › keyboard: Enter sends, Shift+Enter does not, and choosing a word does not; the full page keeps the same box and caret (5.1s)
+  ok 158 [workspace] › test\workspace.spec.ts:95:1 › touch: Enter starts a new line and Send sends (5.0s)
+  ok 155 [workspace] › test\workspace.spec.ts:37:5 › narrowest 320x640: a turn, every panel, no sideways scrolling, no axe finding (7.3s)
+  ok 161 [workspace] › test\workspace.spec.ts:151:1 › a session that ended: back to signing in, and then to the same story with the draft (1.2s)
+  ok 160 [workspace] › test\workspace.spec.ts:132:1 › another account in this browser sees nothing of the first, in any tab; each finds its own draft again (2.0s)
+  ok 164 [workspace] › test\workspace.spec.ts:204:1 › Home: someone who is not an administrator is not shown backups (417ms)
+  ok 165 [workspace] › test\workspace.spec.ts:235:5 › the status strip, desk 1440x900: when, where, who, what waits; each opens its detail; nobody else is named (2.9s)
+  ok 166 [workspace] › test\workspace.spec.ts:235:5 › the status strip, open fold 824x618: when, where, who, what waits; each opens its detail; nobody else is named (3.1s)
+  ok 163 [workspace] › test\workspace.spec.ts:181:1 › Home: a story saved to this device comes back as a new one; a damaged file is refused; a backup of everything (8.4s)
+  ok 162 [workspace] › test\workspace.spec.ts:163:1 › every colour theme passes axe with the story, a panel and the voices on screen; the choice stays (9.5s)
+  ok 167 [workspace] › test\workspace.spec.ts:235:5 › the status strip, phone 390x844: when, where, who, what waits; each opens its detail; nobody else is named (3.3s)
+  ok 170 [workspace] › test\workspace.spec.ts:266:1 › the strip follows the story, says when it is too dark to see, and keeps the order one chose (1.4s)
+  ok 168 [workspace] › test\workspace.spec.ts:235:5 › the status strip, cover 390x560: when, where, who, what waits; each opens its detail; nobody else is named (3.3s)
+  ok 169 [workspace] › test\workspace.spec.ts:235:5 › the status strip, narrowest 320x640: when, where, who, what waits; each opens its detail; nobody else is named (3.3s)
+  ok 173 [workspace] › test\workspace.spec.ts:308:1 › 11-T15 session race: a late account read cannot reopen the story after sign-out (1.0s)
+  ok 171 [workspace] › test\workspace.spec.ts:282:47 › 11-T15 draft conflict: caret movement, further typing and reload preserve both tabs with workspace (1.6s)
+  ok 172 [workspace] › test\workspace.spec.ts:282:47 › 11-T15 draft conflict: caret movement, further typing and reload preserve both tabs with classic (1.8s)
+  ok 175 [workspace] › test\world.spec.ts:40:1 › marks for news can be turned off: the news is there all the same, and no mark comes, also after a reload (1.7s)
+  ok 174 [workspace] › test\world.spec.ts:29:1 › 9.7A: a ferry closure marks the app once, and changes the line that is followed, the dinner and the way there (2.2s)
+  ok 176 [workspace] › test\world.spec.ts:45:1 › 9.7B: the correction stands first and the first report is kept below it; what is private is nowhere in the page (2.1s)
+  ok 159 [workspace] › test\workspace.spec.ts:106:1 › someone reading further up stays there while a reply is written, a panel opens and the window changes (21.7s)
+(node:46216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 177 [workspace] › test\world.spec.ts:53:1 › a public date: a reminder lands in the calendar once, a line for the story in the box; and when nothing answers, the last known stays with a word on it (2.1s)
+  ok 178 [workspace] › test\world.spec.ts:62:1 › skipping: what goes by is said first; it arrives, the closure is over, and one can go back to before it (2.1s)
+(node:37620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 182 [classic] › test\story.spec.ts:151:1 › axe finds no accessibility violations on sign-in, the story list, and the panel idle and streaming (3.5s)
+  ok 180 [classic] › test\story.spec.ts:77:1 › a turn streams as unsaved text, then is saved once; the draft clears (5.1s)
+  ok 183 [classic] › test\story.spec.ts:164:1 › P04: two tabs of one browser pass the mug and move the clock, and both show one state, live and after a reload (1.8s)
+  ok 181 [classic] › test\story.spec.ts:112:1 › a second browser opened mid-reply follows the same reply, and both show it once (5.7s)
+  ok 186 [classic] › test\story.spec.ts:127:1 › another account opening the story's address sees only "not found" (1.2s)
+  ok 185 [classic] › test\story.spec.ts:199:1 › P05: two tabs update, disable and roll back the story's modules; a refused change is explained and changes nothing (2.0s)
+  ok 184 [classic] › test\story.spec.ts:89:1 › a dropped network mid-reply: the panel says offline, reconnects, and shows the reply exactly once (4.4s)
+  ok 179 [workspace] › test\world.spec.ts:68:1 › every size: each part, a matter and the skip fit, read well and pass the accessibility check (13.6s)
+  ok 187 [classic] › test\story.spec.ts:136:1 › a draft written offline survives a reload and is sent once back online (4.8s)
+  ok 188 [classic] › test\story.spec.ts:248:1 › A04: a turn this page sent but never saw finish gives its text back on the next load (4.9s)
+  ok 189 [classic] › test\story.spec.ts:102:1 › a reload mid-reply resumes the same reply and saves it once (4.5s)
+  ok 190 [classic] › test\story.spec.ts:269:1 › A01: a fork at the same point is a change an open tab notices: its next turn names the new branch (4.8s)
+
+  3 skipped
+  187 passed (4.1m)
+== kit structure
+Structure OK. Verified tickets 68/95, gates 10/19.
+ci: PASS 676c8e4ffac7ccdca8e1d2ba9dbeab2b3ed5c531
