@@ -84,3 +84,49 @@ test('plural matching checks all upcoming plans before choosing a deadline',asyn
         assert.equal((await e.turn('I check the timetable.')).reply.text,draft);
     } finally {e.store.close();}
 });
+
+test('a missing elapsed beat survives other tracked actions and precedes the new location',async()=>{
+    const move={kind:'place.move',payload:{actor:'Robin Vale',to:'Gallery'},quote:'Robin walks into the Gallery.'};
+    const e=setup({narrate:{text:'Three minutes later, the doors open. '+move.quote},extract:read(move)});
+    try {
+        await e.turn('I watch.');
+        assert.equal(e.now().slice(11,16),'15:04');
+        const last=e.p.history.events(e.view().branch.id).at(-1)!.body;
+        assert.ok(last.type==='turn.committed');
+        assert.deepEqual(last.ops?.slice(0,2).map(o=>o.kind),['clock.advance','place.move']);
+    } finally {e.store.close();}
+});
+
+test('an explicit wait cannot override a disputed duration or become a second advance',async()=>{
+    const draft='Three minutes later, the doors open.';
+    for (const n of [3,8]) {
+        const e=setup({narrate:{text:draft},extract:read(wait(n,draft))});
+        try {
+            await e.turn('I watch.');
+            assert.equal(e.now().slice(11,16),n===3?'15:04':'15:01');
+        } finally {e.store.close();}
+    }
+});
+
+test('an isolated fused word is flagged without rewriting prose or charging for another draft',async()=>{
+    for (const [draft,flag] of [['The flag turns\u7eff green.',true],['The flag reads "\u7eff".',false],['The sign reads \u7eff.',false]] as const) {
+        const e=setup({narrate:{text:draft},extract:NOTHING});
+        try {
+            const t=await e.turn('I look up.');
+            assert.equal(t.reply.text,draft);
+            assert.equal(e.reviews().some(r=>r.finding.why.includes('language switch')),flag);
+            assert.equal(e.models.calls.filter(c=>c.purpose==='narrate').length,1);
+        } finally {e.store.close();}
+    }
+});
+
+test('a prior generated insertion does not establish a player language preference',async()=>{
+    const e=setup({narrate:{text:'The sky turns\u84dd blue.'},extract:NOTHING});
+    try {
+        await e.turn('I look up.');
+        await e.turn('I look again.');
+        assert.equal(e.reviews().filter(r=>r.finding.why.includes('language switch')).length,2);
+        await e.turn('I read the word \u84dd.');
+        assert.equal(e.reviews().filter(r=>r.finding.why.includes('language switch')).length,2);
+    } finally {e.store.close();}
+});

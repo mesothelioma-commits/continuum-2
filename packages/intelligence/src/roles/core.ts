@@ -26,7 +26,8 @@ export function narratorRules(s: AiSettings, player: string | null, now?: string
         'The state below is what is true now. It outranks anything earlier in the talk. Do not contradict it, and do not state as fact what it does not say; where it says a thing is not known or does not exist, keep it so.',
         'What only one person knows stays with that person: others do not act on it, and the narration does not tell it.',
         'A plan, a request, a memory or a wish is not something that happened. A proposal nobody agreed to is not agreed. A limit or a no is respected without being argued with.',
-        ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. For a scheduled event subtract the current story time from its start, including in dialogue. Never invent a countdown. Make any elapsed minutes explicit in the action.`] : []),
+        ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. For a scheduled event subtract the current story time from its start, including in dialogue. Never invent a countdown. When a completed activity takes whole minutes, show that passage in the narration at the point it ends, for example "Three minutes later, the doors open." Keep estimates and deadlines distinct. Do not add time for brief gestures or each line of dialogue.`] : []),
+        'Match the established language of the story and the player. Keep intentional names, quotations and language switches. Check for stray words from another language fused to the prose before returning it.',
         'Take things in the order they happen, and let time pass only as much as what happens takes, unless the newest message moves it.',
         `Write ${s.words[0]} to ${s.words[1]} words of story: no headings, no lists, no notes about the state or these rules. End where the player can act; do not end every reply with a question.`,
         ...(s.style.trim() ? [`How the story's owner wants it told (it changes the telling, never what is true or who knows what): ${s.style.trim().replace(/\s*\n+\s*/g, ' ')}`] : []),
@@ -124,7 +125,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + 'quote: copy the words exactly from the message or the reply. No quote, no operation.\n'
                 + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
-                + (i.now ? `Story clock before this turn: ${i.now}. A clock display alone does not advance time. Cite the action or duration that makes time pass.\n` : '')
+                + (i.now ? `Story clock before this turn: ${i.now}. A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
                 + 'Give one clock operation per distinct elapsed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
         }, { role: 'user', content: `Names: ${i.names}\n${material('state', state)}\n${material('message', player)}\n${material('reply', reply)}` }];
@@ -160,9 +161,21 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             if (why) { findings.push(heldFinding(c, why)); continue; }
             list.push(c);
         }
-        if (a.nothing && !a.ops.length && guide.has('clock.advance')) {
+        // A successful read may have noticed movement but missed a narrated time skip.
+        // Never bypass a disputed clock or combine a fallback with a scheduled catch-up.
+        if (guide.has('clock.advance') && read === a.ops.length && (a.nothing || a.ops.length) &&
+            !a.ops.some(o => /^(clock|schedule)\./.test(o.kind))) {
             const action = elapsedAction(i.reply);
-            if (action && !quotes(i.player,action.quote)) list.push(action);
+            if (action && placesOf(both,action.quote).length === 1 && !notShown(action.op,action.quote,both,i.things,i.people,i.player,i.playerName)) {
+                const at = placesOf(both,action.quote)[0]!.start;
+                const positions = list.map(c => placesOf(both,c.quote));
+                const first = positions.findIndex(h => h[0]!.start >= at);
+                const index = first < 0 ? list.length : first;
+                if (positions.every((h,j) => h.length === 1 && (j < index ? h[0]!.end <= at : h[0]!.start >= at))) {
+                    list.splice(index,0,action);
+                    list.forEach((c,beat) => { list[beat] = { ...c,beat }; });
+                }
+            }
         }
         const once = onceOnly(list,both);
         findings.push(...once.held);

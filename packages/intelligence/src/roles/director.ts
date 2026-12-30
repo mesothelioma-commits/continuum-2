@@ -15,7 +15,7 @@ import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
 import { countdowns, timeClaim } from './timing.ts';
-import { placesOf } from './text.ts';
+import { outsideSpeech, placesOf } from './text.ts';
 import { ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
 
@@ -218,6 +218,14 @@ export function director(d: DirectorDeps): Director {
             made.push(...done.applied);
         }
         const findings: Finding[] = [...divergence, ...(seen?.value.findings ?? []), ...(seen?.value.edits ?? []).map((e): Finding => ({ kind: 'conflict', why: `The story says otherwise, and two corrections did not settle it. Suggested: "${e.after}"`, quote: e.before, ops: [], cites: [e.cite] })), ...(read?.value.findings ?? [])];
+        // Script changes can be intentional. Flag only an isolated run joined to a Latin word.
+        const han = /\p{Script=Han}/u;
+        const fused = outsideSpeech(text).match(/[a-z]{2,40}\p{Script=Han}{1,6}(?!\p{Script=Han})/iu);
+        if (fused && scene.settings.review && !han.test(scene.player) && !han.test(scene.settings.style) &&
+            !han.test(text.replace(fused[0],'')) && !scene.lines.slice(-6).some(l => l.role === 'player' && han.test(l.text))) {
+            findings.push({ kind:'suggestion', quote:fused[0], why:'Possible language switch inside a word. Check the narration for an unintended insertion.', ops:[], cites:[] });
+            notes.push('Possible mixed-script word in narration');
+        }
         // What rests on words in dispute waits with them.
         const disputed = findings.filter(f => f.kind === 'conflict').map(f => f.quote);
         const candidates = (read?.value.candidates ?? []).filter(c => {
