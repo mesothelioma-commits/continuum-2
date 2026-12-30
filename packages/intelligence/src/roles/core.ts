@@ -20,6 +20,7 @@ const JSON_ONLY = 'Answer with one JSON object and nothing else.';
 const Str = (n: number) => z.string().max(n);
 
 // ---- Narrative Director ----
+const CLEAR_PROSE = 'Before returning prose, picture the action. Check that each modifier makes sense for what it describes. If a coined compound or metaphor obscures the action, state it plainly. Leave out unrelated callbacks to nearby objects. Keep deliberate wordplay and character voice.';
 export function narratorRules(s: AiSettings, player: string | null, now?: string): string {
     return [
         `You write the next part of an interactive story. ${player ? `The player plays ${player}` : 'The player plays their own character'}; you write everyone and everything else.`,
@@ -28,7 +29,8 @@ export function narratorRules(s: AiSettings, player: string | null, now?: string
         'What only one person knows stays with that person: others do not act on it, and the narration does not tell it.',
         'A plan, a request, a memory or a wish is not something that happened. A proposal nobody agreed to is not agreed. A limit or a no is respected without being argued with.',
         ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. For a scheduled event subtract the current story time from its start, including in dialogue. Never invent a countdown. When a completed activity takes whole minutes, show that passage in the narration at the point it ends, for example "Three minutes later, the doors open." Keep estimates and deadlines distinct. Do not add time for brief gestures or each line of dialogue.`] : []),
-        'Match the established language of the story and the player. Keep intentional names, quotations and language switches. Check for stray words from another language fused to the prose before returning it.',
+        'Use the established story language throughout narration and dialogue, including nicknames, greetings and terms of address. A stray word in an earlier reply is not permission to switch languages. Preserve established names, direct quotations and intentional language switches. Before returning the story, express any accidental foreign words or mixed-script fragments naturally in the surrounding language.',
+        CLEAR_PROSE,
         'Use only established items and quantities, including in dialogue. Equipment readings describe the same inventory, never additional units. A location listing, sales offer, wish or past claim does not establish ownership. Do not invent spare equipment or assume a device feature is a separate device.',
         'Use the current wearing list for each person. Keep the same clothes, layers and fastenings until a change happens on the page. A description or an older outfit does not override the current one. Do not invent what is underneath. Keep each piercing at its established site with its own jewelry. Never confuse the navel (waist) with the pubic mound (hips). A bare waist does not expose the hips. Ignore earlier narration that contradicts the current outfit or placement. Do not describe details through covering layers or assume stored jewelry is worn.',
         'Take things in the order they happen, and let time pass only as much as what happens takes, unless the newest message moves it.',
@@ -288,7 +290,7 @@ const DONE_WORDS = /\b(?:give|gave|hand(?:s|ed)?|take|took|open(?:s|ed)?|close[s
 export const EDIT: Role<EditInput, z.infer<typeof EditAnswer>, readonly Edit[]> = {
     id: 'edit', title: 'Narrative Editor', lane: 'core', view: 'story', timeoutMs: 60_000, maxOutput: 1500,
     prompt: i => [{
-        role: 'system', content: `Reword a few sentences of a story that repeat themselves. ${RULE} Keep what happens, who does it, every name, every number and all speech exactly; change only the wording. For a question at the end that nobody needed, end on what is there instead.\n${JSON_ONLY}\n{"edits":[{"quote":"the exact sentence","replace":"the sentence reworded"}]}`,
+        role: 'system', content: `Reword a few sentences of a story that repeat themselves. ${RULE} Keep what happens, who does it, every name, every number and all speech exactly; change only the wording. ${CLEAR_PROSE} For a question at the end that nobody needed, end on what is there instead.\n${JSON_ONLY}\n{"edits":[{"quote":"the exact sentence","replace":"the sentence reworded"}]}`,
     }, { role: 'user', content: `${i.tics.map(t => `- "${t.quote}": ${t.why}`).join('\n')}\n${material('reply', i.reply)}` }],
     answer: EditAnswer,
     check: (a, i) => {

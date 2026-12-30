@@ -5,10 +5,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actorView, buildRecords, composeNarration, director, estimateTokens, mustAsk, needsModel, newestStands, operationGuide, readMessage, scripted, thingsOf, INTENT, runRole } from '@cn2/intelligence';
 import type { Scene } from '@cn2/application';
-import { given } from '@cn2/intelligence';
+import { EDIT, given } from '@cn2/intelligence';
+import { isolatedWord } from '../src/roles/prose.ts';
 import { CATALOG, NEWEST, household, id, op, sceneOf } from './scene.ts';
 
 const ROOM = { contextTokens: 32_000, maxOutput: 4_000 };
+test('Language review distinguishes stray words from quotations, names and multilingual scenes', () => {
+    const s = household(), scene = sceneOf(s, 'I wave.');
+    assert.equal(isolatedWord('She whispers, “Welcome, φίλε.”', scene), 'φίλε');
+    assert.equal(isolatedWord('She whispers, “Welcome, 친구.”', scene), '친구');
+    for (const line of ['She calls to Иван.', 'The label reads “мост”.', 'She says, “Доброе утро, my friend.”', 'She orders a café au lait.'])
+        assert.equal(isolatedWord(line, scene), null);
+    const draft = 'She calls him друг.';
+    assert.equal(isolatedWord(draft, sceneOf(s, 'I say друг.')), null);
+    assert.equal(isolatedWord(draft, sceneOf(s, 'I wave.', { settings: { style: 'Use Russian greetings.' } })), null);
+});
 test('AUD-11 a small extractor sees the relevant handoff and stays within its actual budget', async () => {
     for (const contextTokens of [2048,4096,8192]) {
         const room = {contextTokens,maxOutput:Math.min(2000,contextTokens/2)};
@@ -29,6 +40,48 @@ test('AUD-13 a refused manifest is neither a fitting prompt nor evidence of disp
 });
 const compose = (sc: Scene, room = ROOM) => composeNarration(sc, buildRecords(CATALOG, { story: 'story', branch: 'main' }, sc.events), readMessage(sc.player, thingsOf(sc), []), room);
 const sent = (c: ReturnType<typeof compose>) => { assert.ok(c.ok); return c.messages.map(m => m.content).join('\n'); };
+
+test('A 350-word target has output headroom even with long history, within provider limits', () => {
+    const lines = Array.from({ length: 80 }, (_, i) => ['reply', `Line ${i}. ${'The rain falls. '.repeat(24)}`] as const);
+    const scene = sceneOf(household(), 'I wait.', { lines, settings: { words: [150, 350] } });
+    for (const maxOutput of [4000, 900, 500]) {
+        const c = compose(scene, { contextTokens: 8000, maxOutput });
+        assert.ok(c.ok);
+        assert.equal(c.maxOutput, Math.min(maxOutput, 1400));
+        assert.equal(c.manifest.reply, c.maxOutput);
+        assert.ok(c.manifest.used <= (8000 - c.maxOutput) * 0.94);
+        assert.match(c.messages[0]!.content, /Write 150 to 350 words/);
+        assert.deepEqual(c.messages.slice(-5, -1).map(m => m.content), lines.slice(-4).map(l => l[1]));
+    }
+});
+
+test('Token cutoffs keep the exact draft without retrying and are distinguished from interrupted streams', async () => {
+    const text = 'The bell rings.\n\n*';
+    for (const finish of ['length', 'incomplete'] as const) {
+        const models = scripted({ narrate: { text, finish } }, ROOM);
+        const d = await director({ models, catalog: CATALOG }).turn(sceneOf(household(), 'I wait.'), new AbortController().signal, () => {});
+        assert.ok(d.kind === 'stopped' && d.reason === 'incomplete');
+        assert.equal(d.text, text);
+        assert.equal(d.message.includes('token limit'), finish === 'length');
+        assert.deepEqual(models.calls.map(c => c.purpose), ['narrate']);
+    }
+});
+
+test('Narrator and editor check unclear imagery while preserving the chosen voice and player wording', () => {
+    const style = 'Use dry humor.', player = 'I say, "A perfectly cloudless day."';
+    const c = compose(sceneOf(household(), player, { settings: { style } }));
+    assert.ok(c.ok);
+    const editor = EDIT.prompt({ reply: 'The bell rings.', tics: [{ kind: 'opening', quote: 'The bell rings.', why: 'repeated opening' }] });
+    for (const rules of [c.messages[0]!, editor[0]!]) {
+        assert.equal(rules.role, 'system');
+        assert.match(rules.content, /modifier makes sense/);
+        assert.match(rules.content, /coined compound or metaphor obscures the action, state it plainly/);
+        assert.match(rules.content, /Keep deliberate wordplay and character voice/);
+    }
+    assert.ok(c.messages[0]!.content.includes(style));
+    assert.deepEqual(c.messages.at(-1), { role: 'user', content: player });
+    assert.match(editor[0]!.content, /all speech exactly/);
+});
 
 test('LLM-105, LLM-109, LLM-206, LLM-307: the newest message goes out whole, last, as the player\'s own, however long the talk', () => {
     const s = household(), long = `${'I look around the room and think. '.repeat(120)}Then I hand Robin the brass key.`;

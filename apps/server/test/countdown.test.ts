@@ -120,6 +120,22 @@ test('an isolated fused word is flagged without rewriting prose or charging for 
     }
 });
 
+test('isolated dialogue words go to review without changing speech or learning a switch from generated replies',async()=>{
+    const draft = '"Good morning, друг."';
+    const e = setup({narrate:{text:draft},extract:NOTHING});
+    try {
+        for (const player of ['I wave.', 'I smile.', 'I ask for a greeting in Russian.']) {
+            const t = await e.turn(player);
+            assert.equal(t.reply.text,draft);
+        }
+        const reviews = e.reviews().filter(r=>r.finding.why.includes('language switch'));
+        assert.deepEqual(reviews.map(r=>r.finding.quote),['друг','друг']);
+        const calls = e.models.calls.filter(c=>c.purpose==='narrate');
+        assert.equal(calls.length,3);
+        assert.match(calls[0]!.messages[0]!.content,/narration and dialogue, including nicknames/);
+    } finally { e.store.close(); }
+});
+
 test('a prior generated insertion does not establish a player language preference',async()=>{
     const e=setup({narrate:{text:'The sky turns\u84dd blue.'},extract:NOTHING});
     try {

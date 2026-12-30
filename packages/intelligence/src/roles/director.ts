@@ -17,7 +17,7 @@ import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
 import { activityTime } from './activities.ts';
 import { countdowns, elapsedAction, timeClaim } from './timing.ts';
 import { outsideSpeech, placesOf } from './text.ts';
-import { ticsIn } from './prose.ts';
+import { isolatedWord, ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
 
 const SMALL = { contextTokens: 8000, maxOutput: 2000 };
@@ -217,7 +217,11 @@ export function director(d: DirectorDeps): Director {
                 return stop('withheld', 'The interrupted draft contained private information. Send the message again.', '', r.finish);
             if (signal.aborted) return stop('interrupted', 'Stopped. What was written so far is kept as a draft.', a.text, r.finish);
             if (r.error?.kind === 'limit' || r.error?.kind === 'paused') return stop('limit', r.error.message, a.text, r.finish);
-            if (!isComplete(a)) return stop(a.text.trim() ? 'incomplete' : 'failed', a.text.trim() ? 'The reply broke off. It is kept as a draft: keep it as it is, or send the message again.' : r.error?.message ?? 'The model gave no reply.', a.text, r.finish);
+            if (!isComplete(a)) {
+                if (!a.text.trim()) return stop('failed', r.error?.message ?? 'The model gave no reply.', a.text, r.finish);
+                const why = r.finish === 'length' ? 'The model reached its token limit.' : 'The reply broke off.';
+                return stop('incomplete', `${why} The partial reply is kept as a draft. Keep it or send your message again.`, a.text, r.finish);
+            }
             if (!a.text.trim()) return stop('failed', 'The model gave an empty reply.', '', r.finish);
             text = a.text.trim();
             const told = secretsTold(text, c.secrets, scene.frame);
@@ -340,7 +344,9 @@ export function director(d: DirectorDeps): Director {
             made.push(...done.applied);
         }
         const findings: Finding[] = [...divergence, ...(seen?.value.findings ?? []), ...(seen?.value.edits ?? []).map((e): Finding => ({ kind: 'conflict', why: `The story says otherwise, and two corrections did not settle it. Suggested: "${e.after}"`, quote: e.before, ops: [], cites: [e.cite] })), ...(read?.value.findings ?? [])];
-        // Script changes can be intentional. Flag only an isolated run joined to a Latin word.
+        // Check standalone words in speech too. Never rewrite a suspected language switch.
+        const stray = scene.settings.review && isolatedWord(text, scene);
+        if (stray) findings.push({ kind: 'suggestion', quote: stray, why: 'Possible language switch. Check whether this word belongs in the surrounding sentence.', ops: [], cites: [] });
         const han = /\p{Script=Han}/u;
         const fused = outsideSpeech(text).match(/[a-z]{2,40}\p{Script=Han}{1,6}(?!\p{Script=Han})/iu);
         if (fused && scene.settings.review && !han.test(scene.player) && !han.test(scene.settings.style) &&

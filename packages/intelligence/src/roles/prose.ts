@@ -2,6 +2,29 @@
 // the end, words the story's narration avoids. The Narrative Editor is asked only when this finds something, and only
 // about what it found. Style never outranks what happened: an edit that touches a name, a number or speech is refused.
 import { contentWords, outsideSpeech, placesOf, plain, sentences } from './text.ts';
+import type { Scene } from '@cn2/application';
+
+/** Advisory only. A script change can be a name or an intentional quotation. */
+export function isolatedWord(text: string, scene: Scene): string | null {
+    const words = text.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
+    const other = words.filter(w => !/\p{Script=Latin}/u.test(w));
+    if (other.length !== 1 || words.length < 3) return null;
+    const word = other[0]!;
+    if (!/^[\p{Ll}\p{Lo}]\p{M}*\p{L}/u.test(word)) return null;
+    if (['"' + word + '"', '“' + word + '”', '‘' + word + '’', "'" + word + "'"].some(q => text.includes(q))) return null;
+    const scripts = [
+        [/\p{Script=Cyrillic}/u, /\b(?:cyrillic|russian|ukrainian|bulgarian|serbian)\b/i],
+        [/\p{Script=Greek}/u, /\bgreek\b/i], [/\p{Script=Han}/u, /\b(?:chinese|mandarin|japanese)\b/i],
+        [/\p{Script=Hangul}/u, /\bkorean\b/i], [/\p{Script=Arabic}/u, /\b(?:arabic|persian|urdu)\b/i],
+        [/\p{Script=Hebrew}/u, /\bhebrew\b/i], [/\p{Script=Devanagari}/u, /\b(?:hindi|nepali|marathi)\b/i],
+    ] as const;
+    const script = scripts.find(([re]) => re.test(word));
+    if (!script || !/\p{Script=Latin}/u.test(scene.player)) return null;
+    const authored = [scene.player, scene.settings.style, scene.campaignGuidance ?? '',
+        ...scene.lines.slice(-6).filter(l => l.role === 'player').map(l => l.text)];
+    if (authored.some(s => script.some(re => re.test(s))) || Object.values(scene.frame.names).some(name => name.includes(word))) return null;
+    return word;
+}
 
 export type Tic = Readonly<{ kind: 'opening' | 'phrase' | 'ending' | 'avoid' | 'recap'; quote: string; why: string }>;
 const grams = (t: string, n: number) => { const w = plain(t).toLowerCase().match(/[\p{L}']+/gu) ?? []; return w.slice(0, Math.max(0, w.length - n + 1)).map((_, i) => w.slice(i, i + n).join(' ')); };

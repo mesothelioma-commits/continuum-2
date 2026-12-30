@@ -42,7 +42,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     const guidance = narrationPacks(scene);
     const [lo, hi] = scene.settings.words;
     const words = [Math.max(lo,guidance.words), Math.max(hi,guidance.words)] as const;
-    const { reply, prompt } = budgetOf(room, words);
+    let { reply, prompt } = budgetOf(room, words);
     const entries: ContextEntry[] = [], items: Item[] = [], titles = new Map<string, string>(), order: string[] = [];
     const secrets: Array<{ id: string; text: string }> = [], why = new Map<string, string>();
     const add = (group: string, title: string, id: string, text: string, rank: number, must: boolean) => {
@@ -132,6 +132,12 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     older(Infinity, 4);
     const rest = items.filter(it => !taken.has(it)).sort((a, b) => a.rank - b.rank);
     for (const it of rest) if (it.rank < 2) take(it);
+    // A word target is not a token ceiling. Leave room for dialogue, formatting and
+    // provider reasoning before filling the remaining space with older history.
+    // Never displace the required state, recent exchange or priority context above.
+    const available = room.contextTokens - Math.ceil(used / MARGIN);
+    reply = Math.max(reply, Math.min(words[1] * 4, room.maxOutput, Math.floor(room.contextTokens / 2), available));
+    prompt = Math.floor((room.contextTokens - reply) * MARGIN);
     older((prompt - used) / 2);
     for (const it of rest) if (it.rank >= 2) take(it);
     older(Infinity);
