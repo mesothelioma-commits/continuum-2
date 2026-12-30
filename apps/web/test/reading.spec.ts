@@ -50,7 +50,11 @@ async function playerLayout(container: ReturnType<Page['locator']>) {
     const player = container.locator('.line.player').last();
     await expect(player).toHaveCSS('border-right-width', '3px');
     await expect(player).toHaveCSS('border-left-width', '0px');
-    await expect(player).toHaveCSS('margin-bottom', '32px');
+    for (const edge of ['top', 'bottom']) {
+        await expect(player).toHaveCSS(`margin-${edge}`, '48px');
+        await expect(player).toHaveCSS(`border-${edge}-width`, '1px');
+        await expect(player).toHaveCSS(`padding-${edge}`, '16px');
+    }
 }
 
 test('Early-T20: marks are drawn right while a reply comes in and after; what is escaped or unfinished stays as it is written', async ({ page }) => {
@@ -60,10 +64,16 @@ test('Early-T20: marks are drawn right while a reply comes in and after; what is
     await expect(mine).toContainText('\\*nothing\\*'); await expect(mine).toContainText('*An open end');
     await playerLayout(page.locator('.read-area'));
     const gap = await mine.evaluate(el => el.nextElementSibling!.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
-    expect(gap).toBeGreaterThanOrEqual(32);
+    expect(gap).toBeGreaterThanOrEqual(48);
     // A quotation that is still open is plain; closed, it is speech. The words before it stay.
     await box(page).fill('Go on.'); await page.getByRole('button', { name: 'Send' }).click(); const p = page.getByTestId('pending');
     await expect(p).toContainText('"Five', { timeout: 10_000 }); await playerLayout(p); expect(await p.locator('.quote').count()).toBeLessThanOrEqual(1); await expect(page.getByTestId('message')).toHaveCount(4, { timeout: 15_000 });
+    const separation = await page.getByTestId('message').nth(2).evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return [rect.top - el.previousElementSibling!.getBoundingClientRect().bottom,
+            el.nextElementSibling!.getBoundingClientRect().top - rect.bottom];
+    });
+    expect(Math.min(...separation)).toBeGreaterThanOrEqual(48);
     await expect(page.getByTestId('message').last().locator('.quote')).toHaveText('"Five minutes, then we go,"');
 });
 

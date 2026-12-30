@@ -103,7 +103,7 @@ Keep the positions of Reading controls stable during normal preference saves. Ap
 
 ## Transcript boundaries
 
-Player lines use a right-hand accent with the same left text alignment as narration. The gap after a player message is 32 CSS pixels. Pending and saved turns share these rules.
+Player lines use a right-hand accent with the same left text alignment as narration. Both edges have 48 CSS pixels of outside space, a thin horizontal divider and 16 pixels of inside padding. Sent, streaming and saved player messages share these boundaries.
 
 ## Story diagnostics
 
