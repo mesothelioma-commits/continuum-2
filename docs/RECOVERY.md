@@ -25,3 +25,5 @@ Before resuming, check an isolated instance with outbound work disabled, compare
 ## One story
 
 Use Home for a private file. The owner can pin one campaign edition through Assets. A file contains the edition's public content, the owner's picture records and available bytes by default. Relink missing images with matching PNGs. Imported branches with world links start in separate paused worlds. The original world and other players remain untouched. Keep private files protected. Use a full database snapshot when restoring an installation.
+
+Schema 22 includes context manifest runs in the traces table. Back up the entire database and retain the pre-upgrade snapshot. On isolated restore verify old and new trace reads before accepting writes. A schema 21 binary must refuse a 22 database.

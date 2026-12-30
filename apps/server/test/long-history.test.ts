@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { editLine, forkStory, headOf, openReviews, sceneAt, stateAt, undoEvent, viewStory } from '@cn2/application';
 import { openStore, portsOf } from '@cn2/persistence';
-import { BLAIR, id } from './play.ts';
+import { BLAIR, id, setup } from './play.ts';
 import { longStory } from './long.ts';
 
 test('P16 long reads preserve edits, undo, fork isolation and external purge across warm and cold paths', async () => {
@@ -45,4 +45,29 @@ test('P16 long reads preserve edits, undo, fork isolation and external purge acr
         assert.deepEqual(p.history.revisions(ids), []);
         assert.deepEqual(p.history.events(parent.id), []);
     } finally { other.close(); store.close(); }
+});
+
+test('P16 schema 22 preserves old traces and round trips long context decisions across reopen and replacement', () => {
+    const e = setup({});
+    const createdAt = e.clock.now().toISOString();
+    const key = id();
+    const trace = { manifest: null, steps: [], edits: [], notes: ['Earlier trace'] };
+    const row = { storyId: e.story, key, createdAt, trace };
+    e.p.direction.record([], row);
+    assert.deepEqual(e.p.direction.trace(e.story, key), row);
+    const entries = Array.from({ length: 25000 }, (_, i) => ({
+        id: 'line/' + (i % 20000), section: 'talk', tokens: 1 + (i % 10),
+        status: i < 24000 ? 'omitted' as const : 'included' as const,
+        why: i < 24000 ? 'earlier' : 'recent',
+    }));
+    const next = { ...row, trace: { ...trace, manifest: { contextTokens: 8000, reply: 500, used: 6500, entries } } };
+    e.p.direction.record([], next);
+    e.store.close();
+    const other = openStore(e.file);
+    try {
+        assert.deepEqual(other.direction.trace(e.story, key), next);
+        assert.equal(other.direction.trace(id(), key), null);
+        other.direction.record([], row);
+        assert.deepEqual(other.direction.trace(e.story, key), row);
+    } finally { other.close(); }
 });

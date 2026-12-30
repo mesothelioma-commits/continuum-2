@@ -334,4 +334,8 @@ CREATE TABLE story_packages (
  FOREIGN KEY(account_id,campaign_id,edition) REFERENCES campaign_editions(account_id,id,version)) STRICT;
 CREATE TRIGGER story_packages_fixed BEFORE UPDATE ON story_packages BEGIN SELECT RAISE(ABORT, 'a package pin is immutable'); END;
 ` },
+    {
+        id: 22, name: 'lossless context manifest runs for long stories', sql: `
+ALTER TABLE traces ADD COLUMN entry_runs TEXT CHECK(entry_runs IS NULL OR json_valid(entry_runs));
+` },
 ];

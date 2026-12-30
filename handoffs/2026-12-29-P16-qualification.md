@@ -9,3 +9,5 @@ Implementation e557c980307c06b5a5c7feccd44dcdba3ae1c529 passed clean CI with 686
 All three optional Chromium measurements passed separately. At 25k messages the scripted append p95 was 6.51 seconds and RSS peaked at 698 MiB. Reproduce and profile this locally before a prolonged device trial. The gate reader now accepts Playwright padding for two-digit result numbers. It still checks the workload against the recorded build.
 
 Long-history follow-up replaces repeated transcript freezing and redundant full reads. The prior measurements remain the baseline. Repeat the qualification packet before relying on the optimized build. No data migration is needed to revert.
+
+The first optimization missed two timing budgets and clean CI failed during browser startup. The second pass introduces schema 22. Preserve an isolated pre-upgrade backup for rollback. See the repeated measurements and P17 acceptance packet before making any readiness claim.

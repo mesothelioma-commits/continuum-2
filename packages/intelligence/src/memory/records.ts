@@ -147,7 +147,7 @@ function memoryRecord(scope: Scope, m: Memory, src: { event: string; seq: number
  * Build a branch's memory records from its whole history (in order). The same history always gives the same records,
  * ids and fingerprints.
  */
-export function buildRecords(cat: Catalog, scope: Scope, events: readonly HistoryEvent[]): RecordStore {
+export function buildRecords(cat: Catalog, scope: Scope, events: readonly HistoryEvent[], head?: State): RecordStore {
     const clean = asItStands(events);
     const records = new Map<string, MemoryRecord>();
     const revoked: Revocation[] = [];
@@ -158,9 +158,12 @@ export function buildRecords(cat: Catalog, scope: Scope, events: readonly Histor
     let start = 0;
     for (const [i, e] of clean.entries()) {
         const body = e.body;
-        if (i + 1 < clean.length && body.type !== 'modules.changed' && body.type !== 'world' &&
+        if (body.type !== 'modules.changed' && body.type !== 'world' &&
             !((body.type === 'turn.committed' || body.type === 'module') &&
-                body.events?.some(x => ['knowledge', 'memory'].includes(moduleOf(x.type))))) continue;
+                body.events?.some(x => ['knowledge', 'memory'].includes(moduleOf(x.type))))) {
+            if (i + 1 < clean.length) continue;
+            if (head && head.seq === e.seq) { s = head; break; }
+        }
         const before = s;
         s = replay(cat, clean.slice(start, i + 1), before);
         start = i + 1;

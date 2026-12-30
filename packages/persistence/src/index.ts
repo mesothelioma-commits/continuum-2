@@ -2,6 +2,7 @@
 // Migrations run once at startup inside a write transaction; a database written by a newer build is refused, so an
 // older executable never runs against an incompatible schema (docs/DEPLOYMENT.md). Every repository method is one
 // transaction; history events and revisions are immutable (enforced by triggers as well as by the code).
+import { encodeTrace, decodeTrace } from './trace.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
@@ -272,7 +273,8 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     const addReview = (x: ReviewRecord) => { run('INSERT INTO reviews (id, story_id, branch_id, occurrence, revision, kind, status, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', x.id, x.storyId, x.branchId, x.occurrence, x.revision, x.finding.kind, x.status, JSON.stringify(x), x.createdAt); };
     const closeReview = (id: string, status: string, now: string) => run("UPDATE reviews SET status = ?, closed_at = ? WHERE id = ? AND status = 'open'", status, now, id).changes === 1;
     const addTrace = (t: TraceRecord) => {
-        run('INSERT INTO traces (key, story_id, body, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(story_id, key) DO UPDATE SET body = excluded.body, created_at = excluded.created_at', t.key, t.storyId, JSON.stringify(t.trace), t.createdAt);
+        const { body, runs } = encodeTrace(t.trace);
+        run('INSERT INTO traces (key, story_id, body, created_at, entry_runs) VALUES (?, ?, ?, ?, ?) ON CONFLICT(story_id, key) DO UPDATE SET body = excluded.body, created_at = excluded.created_at, entry_runs = excluded.entry_runs', t.key, t.storyId, body, t.createdAt, runs);
         run('DELETE FROM traces WHERE created_at < ?', new Date(Date.parse(t.createdAt) - TRACE_DAYS * 86_400_000).toISOString());
     };
     const addNote = (d: Derivation) => { run('INSERT INTO derivations (work_key, kind, branch_id, of_seq, text, source_revision, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(work_key) DO NOTHING', d.workKey, d.kind, d.branchId, d.ofSeq, d.text, d.sourceRevision, new Date().toISOString()); };
@@ -584,7 +586,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
         reviews: (id, status) => all('SELECT * FROM reviews WHERE story_id = ? AND (? IS NULL OR status = ?) ORDER BY created_at, rowid', id, status, status).map(reviewOf),
         record: (list, trace) => tx(() => { for (const x of list) addReview(x); if (trace) addTrace(trace); }),
         close: (id, status, now) => tx(() => closeReview(id, status, now)),
-        trace: (id, key) => { const r = one('SELECT * FROM traces WHERE story_id = ? AND key = ?', id, key); return r ? { key, storyId: id, createdAt: String(r['created_at']), trace: JSON.parse(String(r['body'])) as TraceRecord['trace'] } : null; },
+        trace: (id, key) => { const r = one('SELECT * FROM traces WHERE story_id = ? AND key = ?', id, key); return r ? { key, storyId: id, createdAt: String(r['created_at']), trace: decodeTrace(String(r['body']), r['entry_runs']) } : null; },
     };
 
     // ---- private notes (P10.2-4) ----

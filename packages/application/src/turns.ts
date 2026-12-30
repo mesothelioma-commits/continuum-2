@@ -2,7 +2,7 @@
 // and checks; the draft's changes are staged on a copy; then text, changes, what a person should look at, the turn's
 // account of itself and the work that follows go into history in one transaction, only if the branch is still where the
 // turn began. Anything that stops the turn before that commits nothing and keeps the draft.
-import { validate, InvalidEvent, type Context, type Role } from '@cn2/core';
+import { invariants, replay, runtime, InvalidEvent, type Context, type Role } from '@cn2/core';
 import { CATALOG } from '@cn2/modules';
 import { commitChange, maybeCheckpoint, parseHead, type ChangeResult, type Publish } from './change.ts';
 import type { Background, Director, Draft, Finding, Scene, StoryLine } from './director.ts';
@@ -58,7 +58,10 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
         const a = p.turns.attempt(attemptId);
         if (!a) throw new Error('unknown attempt');
         const base = sceneAt(p, { storyId, branchId: a.branchId, seq: a.baseHead, player: playerText, attemptId });
-        const pending = !director.open && base.settings.track && firstUnread(p,storyId,a.branchId,readTurns(base.events,base.state),base.head);
+        // An untouched, already tracked transcript cannot have a stale read.
+        const pending = !director.open && base.settings.track && base.events.some(({ body }) =>
+            body.type === 'revision.added' || body.type === 'event.corrected' ||
+            (body.type === 'turn.committed' && body.tracked === false)) && firstUnread(p,storyId,a.branchId,readTurns(base.events,base.state),base.head);
         const scene = pending ? { ...base,deferTracking:true } : base;
         // A draft is shown as it is written only where nobody else reads along: what it holds is not checked yet.
         const shown = director.open || p.stories.members(storyId) === 1;
@@ -98,7 +101,14 @@ function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft
     const newId = () => p.ids.next(), staged = stage(scene.state, draft.candidates, newId), after = afterTurn(scene.state.bundle, staged.world, newId, scene.state.world);
     let ops = [...staged.ops, ...after.ops], events = [...staged.events, ...after.events], world = after.world;
     const held: Finding[] = [...draft.findings, ...staged.refused];
-    try { validate(CATALOG, scene.events, { type: 'module', ops, events }); }
+    try {
+        // The immutable scene is already replayed to the attempt's base. A module
+        // event neither consults nor edits transcript lines. Recheck all invariants.
+        const state = replay(CATALOG, [{ seq: scene.state.seq + 1, id: 'check', body: { type: 'module', ops, events } }],
+            { ...scene.state, lines: [] });
+        const broken = invariants(runtime(CATALOG, state.bundle), state.world);
+        if (broken.length) throw new InvalidEvent(broken.join('; '));
+    }
     catch (e) {
         // Planned one by one they were fine; together they are not. The text stands, and a person decides the rest.
         if (!(e instanceof InvalidEvent)) throw e;

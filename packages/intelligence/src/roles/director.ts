@@ -19,7 +19,7 @@ import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
 const SMALL = { contextTokens: 8000, maxOutput: 2000 };
 const NARRATE_MS = 300_000;
 
-export const storeOf = (cat: Catalog, scene: Scene): RecordStore => buildRecords(cat, { story: scene.storyId, branch: scene.branchId }, scene.events);
+export const storeOf = (cat: Catalog, scene: Scene): RecordStore => buildRecords(cat, { story: scene.storyId, branch: scene.branchId }, scene.events, scene.state);
 /** Things within reach of the talk: here, or carried by someone here; everything else after them. */
 export function thingsOf(scene: Scene): Known[] {
     const items = Object.values((scene.state.world['item'] as { items?: Record<string, { id: string; name: string; holder: { id: string } | null }> } | undefined)?.items ?? {});

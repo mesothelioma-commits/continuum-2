@@ -39,3 +39,21 @@ test('the database file is left in WAL mode', () => {
     assert.equal((db.prepare('PRAGMA journal_mode').get() as { journal_mode: string }).journal_mode, 'wal');
     db.close();
 });
+
+test('P16 migration 22 reads schema 21 trace JSON without rewriting the original', () => {
+    const f = file(), old = openStore(f, MIGRATIONS.slice(0, 21));
+    old.migrate(now);
+    const ownerId = crypto.randomUUID(), id = crypto.randomUUID(), createdAt = now.toISOString();
+    old.accounts.create({ id: ownerId, name: 'Test', passwordHash: 'unused', authEpoch: 1, disabled: false, createdAt });
+    old.stories.create({ id, ownerId, title: 'Test', createdAt }, null, crypto.randomUUID());
+    old.close();
+    const db = new DatabaseSync(f);
+    const trace = { manifest: null, steps: [], edits: [], notes: ['Earlier'] };
+    db.prepare('INSERT INTO traces (key, story_id, body, created_at) VALUES (?, ?, ?, ?)').run('test', id, JSON.stringify(trace), createdAt);
+    db.close();
+    const upgraded = openStore(f);
+    try {
+        assert.equal(upgraded.migrate(now)[0], 22);
+        assert.deepEqual(upgraded.direction.trace(id, 'test')?.trace, trace);
+    } finally { upgraded.close(); }
+});

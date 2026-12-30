@@ -18,7 +18,7 @@ const KINDS = new Set(['summary', 'campaign', 'scene', 'fan-words']);
 export type NoteBody = Readonly<{ text: string; for: StoryNote['for']; /** Every revision it was written from. */ covers: readonly string[] }>;
 /** The notes that still hold on this branch at `state`: every line they were written from is there as it was. */
 export function notesOf(p: Ports, branchId: string, state: State): StoryNote[] {
-    const active = new Set(state.lines.map(l => l.revision)), found: Derivation[] = [];
+    const found: Derivation[] = [];
     let b = p.history.branch(branchId), limit = state.seq;
     while (b) {
         for (const d of p.jobs.derivations(b.id)) if (KINDS.has(d.kind) && d.ofSeq <= limit) found.push(d);
@@ -26,6 +26,8 @@ export function notesOf(p: Ports, branchId: string, state: State): StoryNote[] {
         limit = Math.min(limit, b.forkSeq);
         b = p.history.branch(b.parentId);
     }
+    if (!found.length) return [];
+    const active = new Set(state.lines.map(l => l.revision));
     const out: StoryNote[] = [];
     for (const d of found.sort((x, y) => x.ofSeq - y.ofSeq)) {
         const n = JSON.parse(d.text) as NoteBody;
@@ -52,20 +54,30 @@ export function sceneOf(ctx: Context, p: Ports, storyId: string, line: string | 
 
 export type SceneOf = Readonly<{ storyId: string; branchId: string; seq: number; player: string; attemptId: string | null }>;
 // Cache only a frozen line list, by storage connection and exact replay lines.
-const talks = new WeakMap<Ports['history'], WeakMap<State['lines'], readonly StoryLine[]>>();
+const talks = new WeakMap<Ports['history'], WeakMap<State['lines'][number], StoryLine>>();
 export function dialogue(p: Ports, source: State['lines']): readonly StoryLine[] {
-    const known = talks.get(p.history)?.get(source);
-    if (known) return known;
-    const texts = new Map<string, string>();
-    for (const r of p.history.revisions(source.map(l => l.revision))) texts.set(r.id, r.text);
-    const lines = source.map(l => ({ occurrence: l.occurrence, revision: l.revision, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq }));
-    if (Object.isFrozen(source) && lines.length >= 500 && lines.length <= 32000) {
-        const cache = talks.get(p.history) ?? new WeakMap();
-        for (const line of lines) Object.freeze(line);
-        cache.set(source, Object.freeze(lines));
-        talks.set(p.history, cache);
+    // Incremental replay shares frozen line objects only where occurrence and revision
+    // are unchanged. Replacement, deletion, undo or a new store cannot reuse stale text.
+    const cache = talks.get(p.history) ?? new WeakMap<State['lines'][number], StoryLine>();
+    talks.set(p.history, cache);
+    const missing: string[] = [];
+    const lines = source.map(l => {
+        const hit = cache.get(l);
+        if (!hit) missing.push(l.revision);
+        return hit;
+    });
+    if (missing.length) {
+        const texts = new Map<string, string>();
+        for (const r of p.history.revisions(missing)) texts.set(r.id, r.text);
+        for (let i = 0; i < lines.length; i++) {
+            if (lines[i]) continue;
+            const l = source[i]!;
+            const line = { occurrence: l.occurrence, revision: l.revision, role: l.role, text: texts.get(l.revision) ?? '', seq: l.seq };
+            if (Object.isFrozen(l) && texts.has(l.revision)) cache.set(l, Object.freeze(line));
+            lines[i] = line;
+        }
     }
-    return lines;
+    return lines as StoryLine[];
 }
 
 /** `talk`: lines to give instead of the state's own (a turn read again sees the talk before it). */

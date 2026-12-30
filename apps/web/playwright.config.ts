@@ -15,5 +15,5 @@ export default defineConfig({
         { name: 'classic', testMatch: 'story.spec.ts' },
     ],
     use: { baseURL: 'http://127.0.0.1:5290', browserName: 'chromium' },
-    webServer: { command: 'npx vite build && node test/serve.mjs 5290', url: 'http://127.0.0.1:5290/health/ready', reuseExistingServer: false, timeout: 60_000 },
+    webServer: { command: 'npx vite build && node test/serve.mjs 5290', url: 'http://127.0.0.1:5290/health/ready', reuseExistingServer: false, timeout: 180_000 },
 });
