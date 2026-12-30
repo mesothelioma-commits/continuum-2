@@ -1,0 +1,5 @@
+ce5e5376876c9506b4b6f1d2d4ee945836e025e2
+Previous build 84ef70fcad38bfca8674325b290ad041542374df schema 20 and story format 1 verified
+Recovery 1 {"story":"4a2d2ea5c9c948f918970a777a5bbc0cf02be8753e446e329b3ff65eccd4ba54","state":"022848c4070d7efa0e54d69e8ca94ae4521b4b4474921200ca809d0aeeb11277","totals":"fe9c858cd1047f43e701a0b211b955e90816f7724707f5695e0363d26a0acb59","tables":47,"lines":6}
+Recovery 2 {"story":"4a2d2ea5c9c948f918970a777a5bbc0cf02be8753e446e329b3ff65eccd4ba54","state":"022848c4070d7efa0e54d69e8ca94ae4521b4b4474921200ca809d0aeeb11277","totals":"fe9c858cd1047f43e701a0b211b955e90816f7724707f5695e0363d26a0acb59","tables":47,"lines":6}
+PASS old build opened separate rollback, newer play and all totals preserved

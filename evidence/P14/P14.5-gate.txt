@@ -1,0 +1,4 @@
+P14 gate: 3 problems
+ - P11 prerequisite gate is open
+ - P12 prerequisite gate is open
+ - P13 prerequisite gate is open

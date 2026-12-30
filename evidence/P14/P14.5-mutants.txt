@@ -1,0 +1,13 @@
+commit ce5e5376876c9506b4b6f1d2d4ee945836e025e2, node v24.24.0
+
+CAUGHT  p14a expire daily files early
+    by: P14.1 UTC daily and six calendar months, leap day, no pruning manual or upgrade files
+CAUGHT  p14b trust mismatched picture content
+    by: P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished
+CAUGHT  p14c preserve the wrong snapshot
+    by: P14.4 staged restore never replaces an occupied installation and rollback preserves subsequent play
+CAUGHT  p14d reinstall dependencies on retry
+    by: P14.2 pictures and isolated world links round trip, missing and corrupt bytes are distinguished
+    by: P14.2 the pinned public package installs once in an empty library without private author data
+
+4/4 caught (of 95, chosen by: p14)

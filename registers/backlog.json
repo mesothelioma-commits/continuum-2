@@ -1249,46 +1249,68 @@
           "id": "P14.1",
           "action": "Make backups by the clock, daily and monthly, and let them expire as the owner decided (R01)",
           "accept": "daily copies last 14 days and monthly ones 6 months, each is checked, and a backup made by hand is never removed",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P14/P14.5.md",
+            "evidence/P14/P14.5-ci.txt",
+            "evidence/P14/P14.5-rehearsal.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "ce5e5376876c9506b4b6f1d2d4ee945836e025e2"
         },
         {
           "id": "P14.2",
           "action": "Keep story files whole as the engine grows: pictures, worlds and packages they depend on",
           "accept": "a file from every released version comes back, and what is missing is named",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P14/P14.5.md",
+            "evidence/P14/P14.5-ci.txt",
+            "evidence/P14/P14.5-rehearsal.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "ce5e5376876c9506b4b6f1d2d4ee945836e025e2"
         },
         {
           "id": "P14.3",
           "action": "Interrupt backups, exports and restores at every step",
           "accept": "nothing half done is ever listed or opened, and a retry makes nothing twice",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P14/P14.5.md",
+            "evidence/P14/P14.5-ci.txt",
+            "evidence/P14/P14.5-rehearsal.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "ce5e5376876c9506b4b6f1d2d4ee945836e025e2"
         },
         {
           "id": "P14.4",
           "action": "Rehearse putting a backup back, and going back to the build before",
           "accept": "no rollback silently discards new play",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P14/P14.5.md",
+            "evidence/P14/P14.5-ci.txt",
+            "evidence/P14/P14.5-rehearsal.txt"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "ce5e5376876c9506b4b6f1d2d4ee945836e025e2"
         },
         {
           "id": "P14.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Two independent recovery rehearsals end with the same story, state and totals",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P14/P14.5.md",
+            "evidence/P14/P14.5-ci.txt",
+            "evidence/P14/P14.5-rehearsal.txt",
+            "evidence/P14/P14.5-mutants.txt",
+            "evidence/P14/P14.5-gate.txt"
+          ],
+          "blockers": ["P11.5 remains open.", "P12.5 remains open.", "P13.5 remains open."],
+          "commit": "ce5e5376876c9506b4b6f1d2d4ee945836e025e2"
         }
       ],
       "rollback": "Switch back to untouched legacy and preserve a v2 recovery bundle"
