@@ -20,6 +20,37 @@ test('Language review distinguishes stray words from quotations, names and multi
     assert.equal(isolatedWord(draft, sceneOf(s, 'I say друг.')), null);
     assert.equal(isolatedWord(draft, sceneOf(s, 'I wave.', { settings: { style: 'Use Russian greetings.' } })), null);
 });
+test('Mixed scripts inside dialogue are detected in either order and inform the next prompt', () => {
+    const s = household(), scene = sceneOf(s, 'I listen.');
+    const line = '“Expect a major全面 delay.”';
+    assert.equal(isolatedWord(line, scene), 'major全面');
+    assert.equal(isolatedWord('"Watch the 蓝sky."', scene), '蓝sky');
+    assert.equal(isolatedWord('"The trainпоезд is here."', scene), 'trainпоезд');
+    assert.equal(isolatedWord('“The café reopens.”', scene), null);
+    assert.equal(isolatedWord(line, sceneOf(s, 'I ask for Chinese dialogue.')), null);
+    const c = compose(sceneOf(s, 'I listen.', { lines: [['reply', line]] }));
+    assert.ok(c.ok);
+    assert.match(c.messages[0]!.content, /Latin alphabet/);
+    assert.equal(c.messages.at(-2)!.content, line);
+    assert.doesNotMatch(sent(compose(scene)), /Latin alphabet/);
+});
+
+test('a suspected insertion pauses the preview and only one replacement can reach the story', async () => {
+    const mixed = 'The train is at the platform. "Good morning, друг."';
+    const clean = 'The train arrives. "Hello, friend."';
+    for (const review of [true, false]) {
+        const models = scripted({narrate:[{text:mixed}, {text:clean}]}, ROOM);
+        const scene = sceneOf(household(), 'I wave.', {settings:{review}});
+        let preview = '';
+        const result = await director({models,catalog:CATALOG}).turn(scene,new AbortController().signal,piece=>{preview+=piece;});
+        assert.ok(result.kind==='reply');
+        assert.equal(result.text,review ? clean : mixed);
+        assert.equal(models.count('narrate'),review ? 2 : 1);
+        assert.ok(mixed.startsWith(preview));
+        if (review) assert.doesNotMatch(preview,/друг|friend/);
+    }
+});
+
 test('AUD-11 a small extractor sees the relevant handoff and stays within its actual budget', async () => {
     for (const contextTokens of [2048,4096,8192]) {
         const room = {contextTokens,maxOutput:Math.min(2000,contextTokens/2)};

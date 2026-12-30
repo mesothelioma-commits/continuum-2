@@ -7,10 +7,12 @@ import type { Scene } from '@cn2/application';
 /** Advisory only. A script change can be a name or an intentional quotation. */
 export function isolatedWord(text: string, scene: Scene): string | null {
     const words = text.match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
-    const other = words.filter(w => !/\p{Script=Latin}/u.test(w));
-    if (other.length !== 1 || words.length < 3) return null;
-    const word = other[0]!;
-    if (!/^[\p{Ll}\p{Lo}]\p{M}*\p{L}/u.test(word)) return null;
+    const other = words.filter(w => /[^\p{Script=Latin}\p{M}]/u.test(w));
+    if (!other.length) return null;
+    // A token containing both scripts is still suspect inside dialogue, in either order.
+    const fused = other.find(w => /\p{Script=Latin}\p{M}*\p{Script=Latin}/u.test(w));
+    const word = fused ?? other[0]!;
+    if (!fused && (other.length !== 1 || words.length < 3 || !/^[\p{Ll}\p{Lo}]\p{M}*\p{L}/u.test(word))) return null;
     if (['"' + word + '"', '“' + word + '”', '‘' + word + '’', "'" + word + "'"].some(q => text.includes(q))) return null;
     const scripts = [
         [/\p{Script=Cyrillic}/u, /\b(?:cyrillic|russian|ukrainian|bulgarian|serbian)\b/i],

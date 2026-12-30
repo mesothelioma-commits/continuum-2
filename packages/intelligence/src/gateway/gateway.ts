@@ -145,7 +145,7 @@ export function gateway(d: GatewayDeps): Models {
                         error = httpError(res.status, (await res.text().catch(() => '')).slice(0, 2000));
                         sending = false;
                         clearTimeout(timer);
-                        if (!BUSY.has(res.status) || attempts > MAX_RETRIES) break;
+                        if (req.singleAttempt || !BUSY.has(res.status) || attempts > MAX_RETRIES) break;
                         await wait(retryAfter(res.headers.get('retry-after'), now()) ?? backoff(attempts), signal);
                         continue;
                     }
@@ -175,7 +175,7 @@ export function gateway(d: GatewayDeps): Models {
                     const code = String((e as { cause?: { code?: unknown } }).cause?.code ?? (e as { code?: unknown }).code ?? '');
                     if (taken || !NEVER_REACHED.has(code)) { error = callError('provider', { ambiguous: true }); break; }
                     error = callError('unreachable', { retryable: true });
-                    if (attempts > MAX_RETRIES) break;
+                    if (req.singleAttempt || attempts > MAX_RETRIES) break;
                     clearTimeout(timer);
                     try { await wait(backoff(attempts), signal); } catch { error = callError('cancelled'); finish = 'cancelled'; break; }
                 } finally { clearTimeout(timer); }

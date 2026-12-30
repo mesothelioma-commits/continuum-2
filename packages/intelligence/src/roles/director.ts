@@ -16,7 +16,7 @@ import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
 import { activityTime } from './activities.ts';
 import { countdowns, elapsedAction, timeClaim } from './timing.ts';
-import { outsideSpeech, placesOf } from './text.ts';
+import { placesOf } from './text.ts';
 import { isolatedWord, ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
 
@@ -198,21 +198,41 @@ export function director(d: DirectorDeps): Director {
             for (const o of await Promise.all(others.map(who => runRole(d.models, CHARACTER, { who, name: scene.frame.names[who] ?? who, view: actorView(scene, store, who), talk, message: scene.player }, meta, signal)))) { const n = did(o); if (n) characters.push(n); }
         }
 
-        // 3. The draft. A secret told in the narration is written once more without it.
+        // 3. Privacy and language share one regeneration. Only the selected draft proceeds to tracking.
         if (!d.models.ready('narrate')) return stop('failed', 'No model is set up to write the story. The owner adds one under AI connections.');
         const room = d.models.room('narrate') ?? SMALL;
         let packAvoid:string[] = [];
         let text = '', without = new Set<string>();
+        let original: { text: string; manifest: Manifest } | undefined;
+        let hold = false;
+        const preview = (piece: string) => {
+            // Once a possible switch begins, wait for the final reply instead of streaming two drafts.
+            if (scene.settings.review && /\p{Script=Latin}/u.test(scene.player) && /(?=\p{L})\P{Script=Latin}/u.test(piece)) hold = true;
+            if (!hold) onText(piece);
+        };
         for (let pass = 0; ; pass++) {
-            const c = composeNarration(scene, store, reading, room, { characters: pass ? [] : characters, without, notes: pass ? ['Do not tell what only one person knows, nor hint that there is something untold.'] : [] });
+            const instructions = pass ? [original
+                ? 'Write the reply afresh in the surrounding language. Use the Latin alphabet throughout ordinary dialogue and narration. Avoid accidental foreign words and mixed alphabets. Preserve intentional names and quotations.'
+                : 'Do not tell what only one person knows, nor hint that there is something untold.'] : [];
+            const c = composeNarration(scene, store, reading, room, { characters: without.size ? [] : characters, without, notes: instructions });
+            if (!c.ok && original) { notes.push('Language retry did not fit. Kept the first reply for review.'); break; }
             manifest = c.manifest;
             if (!c.ok) return stop('too-long', `This scene needs about ${c.need} tokens and the model holds ${c.have}. Nothing was left out and nothing was sent: use a model that holds more, or shorten the message or the story's standing rules.`);
             packAvoid = c.avoid;
-            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, storyId: scene.storyId, attemptId: scene.attemptId }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass || c.secrets.length || characters.length || scene.campaignGuidance ? undefined : onText);
+            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, ...meta, singleAttempt: !!pass }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass || c.secrets.length || characters.length || scene.campaignGuidance ? undefined : preview);
             const r = a.receipt;
             steps.push({ role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
             attempts: r.attempts, firstTextMs: r.firstTextMs,
             ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), usage: r.usage, costMicros: r.costMicros } });
+            if (original) {
+                if (signal.aborted) return stop('interrupted', 'Stopped during language review.', original.text, r.finish);
+                if (r.error?.kind === 'limit' || r.error?.kind === 'paused') return stop('limit', r.error.message, original.text, r.finish);
+                if (!isComplete(a) || !a.text.trim() || secretsTold(a.text,c.secrets,scene.frame).length || isolatedWord(a.text, scene)) {
+                    manifest = original.manifest;
+                    notes.push('Language retry did not produce a usable replacement. Kept the first reply for review.');
+                    break;
+                }
+            }
             if ((signal.aborted || !isComplete(a)) && (pass || secretsTold(a.text,c.secrets,scene.frame).length))
                 return stop('withheld', 'The interrupted draft contained private information. Send the message again.', '', r.finish);
             if (signal.aborted) return stop('interrupted', 'Stopped. What was written so far is kept as a draft.', a.text, r.finish);
@@ -225,7 +245,12 @@ export function director(d: DirectorDeps): Director {
             if (!a.text.trim()) return stop('failed', 'The model gave an empty reply.', '', r.finish);
             text = a.text.trim();
             const told = secretsTold(text, c.secrets, scene.frame);
-            if (!told.length) break;
+            if (!told.length) {
+                if (pass || !scene.settings.review || !isolatedWord(text, scene)) break;
+                original = { text, manifest: c.manifest };
+                notes.push('Regenerating once for a possible language switch.');
+                continue;
+            }
             if (pass) return stop('withheld', 'The reply told something the player\'s character does not know, twice. It is held back: send the message again.', '', r.finish);
             without = new Set(told.map(t => t.id));
             notes.push('written again: the first draft told something private');
@@ -344,16 +369,9 @@ export function director(d: DirectorDeps): Director {
             made.push(...done.applied);
         }
         const findings: Finding[] = [...divergence, ...(seen?.value.findings ?? []), ...(seen?.value.edits ?? []).map((e): Finding => ({ kind: 'conflict', why: `The story says otherwise, and two corrections did not settle it. Suggested: "${e.after}"`, quote: e.before, ops: [], cites: [e.cite] })), ...(read?.value.findings ?? [])];
-        // Check standalone words in speech too. Never rewrite a suspected language switch.
+        // Check speech and narration together. Never rewrite a suspected language switch.
         const stray = scene.settings.review && isolatedWord(text, scene);
         if (stray) findings.push({ kind: 'suggestion', quote: stray, why: 'Possible language switch. Check whether this word belongs in the surrounding sentence.', ops: [], cites: [] });
-        const han = /\p{Script=Han}/u;
-        const fused = outsideSpeech(text).match(/[a-z]{2,40}\p{Script=Han}{1,6}(?!\p{Script=Han})/iu);
-        if (fused && scene.settings.review && !han.test(scene.player) && !han.test(scene.settings.style) &&
-            !han.test(text.replace(fused[0],'')) && !scene.lines.slice(-6).some(l => l.role === 'player' && han.test(l.text))) {
-            findings.push({ kind:'suggestion', quote:fused[0], why:'Possible language switch inside a word. Check the narration for an unintended insertion.', ops:[], cites:[] });
-            notes.push('Possible mixed-script word in narration');
-        }
         // What rests on words in dispute waits with them.
         const disputed = findings.filter(f => f.kind === 'conflict').map(f => f.quote);
         const candidates = (read?.value.candidates ?? []).filter(c => {

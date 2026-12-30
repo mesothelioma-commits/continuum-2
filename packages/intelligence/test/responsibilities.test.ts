@@ -28,6 +28,20 @@ async function work(kind: Background, answer: Answers, sc: Scene, role: string =
     return { p, m, ops: p.kind === 'proposed' ? p.ops.map(o => o.kind) : [], dropped: p.trace.steps.flatMap(s => [...s.dropped]) };
 }
 const told = (d: Draft) => { assert.ok(d.kind === 'reply', JSON.stringify(d)); return d; };
+test('language and privacy share one retry and never publish an unsafe or incomplete replacement', async () => {
+    const mixed = { text: '"Good morning, друг."' }, leak = { text: SECRET + '.' };
+    for (const next of [leak, { text: 'Cut short', finish: 'length' as const }, {text:'Still mixed混合 here.'}, {error:callError('busy')}]) {
+        const {d,m} = await turn({narrate:[mixed,next]},scene('I wave.'));
+        assert.equal(m.count('narrate'),2);
+        assert.equal(told(d).text,mixed.text);
+        assert.ok(told(d).findings.some(f=>f.quote==='друг'));
+    }
+    const privacy = await turn({narrate:[leak,mixed]},scene('I wave.'));
+    assert.equal(privacy.m.count('narrate'),2);
+    assert.equal(told(privacy.d).text,mixed.text);
+    const limited = await turn({narrate:[mixed,{error:callError('limit')}]},scene('I wave.'));
+    assert.ok(limited.d.kind==='stopped' && limited.d.reason==='limit');
+});
 /** A failed piece of background work proposes nothing and may be tried again. */
 async function stands(kind: Background, sc: Scene, role: string = kind) {
     const { p } = await work(kind, DOWN, sc, role);

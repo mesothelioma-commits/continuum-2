@@ -140,6 +140,8 @@ test('P08.1 only a request certainly not taken is sent again, at most twice (LLM
     assert.equal(w.store.models.spent(r.receipt.startedAt.slice(0, 10), null).all.calls, 1, 'one call, whatever its attempts');
 
     const always = await service((_r, res) => { res.writeHead(529); res.end(); });
+    const once = await world({ baseUrl: always.base }).gw.ask({...ASK, singleAttempt:true}, never());
+    assert.deepEqual([once.receipt.attempts, always.seen.length], [1,1]);
     const x = await world({ baseUrl: always.base }).gw.ask(ASK, never());
     assert.deepEqual(shape(x.receipt), { finish: 'error', native: null, attempts: 3, usage: { input: 0, output: 0, cached: null, measured: false }, cost: 0, error: 'busy' });
 

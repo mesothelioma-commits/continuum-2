@@ -11,6 +11,7 @@ import type { RecordStore } from '../memory/records.ts';
 import { mayShow, type Viewer } from '../memory/view.ts';
 import { narratorRules, type CharacterNote } from './core.ts';
 import { narrationPacks } from './packs.ts';
+import { isolatedWord } from './prose.ts';
 import { readingLines, type Reading } from './intent.ts';
 
 export type Room = Readonly<{ contextTokens: number; maxOutput: number }>;
@@ -72,6 +73,10 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     readingLines(reading).forEach((t, i) => add('intent', 'The newest message, read closely', `intent/${i}`, t, 0.1, true));
     for (const c of opts.characters ?? []) { const g = `${PRIVATE}:${c.who}`; add(g, onlyTitle(g), `character/${c.who}`, c.text, 0.5, false); }
     for (const [i, t] of (opts.notes ?? []).entries()) add('put-right', 'For this reply', `put-right/${i}`, t, 0, true);
+    if (scene.lines.slice(-6).some(l => l.role === 'reply' && isolatedWord(l.text, scene))) {
+        add('put-right', 'For this reply', 'put-right/language',
+            'A recent reply may have mixed writing systems by accident. Use the Latin alphabet for ordinary words in speech and narration. Check both ends of each word. Preserve names, quotations and requested languages.', 0, false);
+    }
     // 3. Memory: what the player's character knows, then what each other person here knows, then the story's own.
     const talk = `${scene.lines.slice(-4).map(l => l.text).join('\n')}\n${scene.player}`;
     const given = new Set<string>();

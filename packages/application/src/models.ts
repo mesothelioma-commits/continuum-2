@@ -13,6 +13,8 @@ export type ModelRequest = Readonly<{
     lane: Lane;
     messages: readonly ChatMessage[];
     maxOutput?: number;
+    /** A bounded regeneration must never fan out into additional transport attempts. */
+    singleAttempt?: boolean;
     /** The answer is JSON: asked of the provider where it supports that; always validated by the caller. */
     json?: boolean;
     storyId?: string | null;

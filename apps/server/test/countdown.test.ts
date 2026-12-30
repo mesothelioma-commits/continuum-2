@@ -108,16 +108,27 @@ test('an explicit wait cannot override a disputed duration or become a second ad
     }
 });
 
-test('an isolated fused word is flagged without rewriting prose or charging for another draft',async()=>{
+test('only an unexpected fused word spends the one regeneration before review',async()=>{
     for (const [draft,flag] of [['The flag turns\u7eff green.',true],['The flag reads "\u7eff".',false],['The sign reads \u7eff.',false]] as const) {
         const e=setup({narrate:{text:draft},extract:NOTHING});
         try {
             const t=await e.turn('I look up.');
             assert.equal(t.reply.text,draft);
             assert.equal(e.reviews().some(r=>r.finding.why.includes('language switch')),flag);
-            assert.equal(e.models.calls.filter(c=>c.purpose==='narrate').length,1);
+            assert.equal(e.models.calls.filter(c=>c.purpose==='narrate').length,flag ? 2 : 1);
         } finally {e.store.close();}
     }
+});
+
+test('mixed-script dialogue reaches review with the exact fused word', async () => {
+    const draft = '"There was a sudden突然 change."';
+    const e = setup({narrate:{text:draft},extract:NOTHING});
+    try {
+        const t = await e.turn('I listen.');
+        assert.equal(t.reply.text, draft);
+        assert.deepEqual(e.reviews().filter(r=>r.finding.why.includes('language switch')).map(r=>r.finding.quote), ['sudden突然']);
+        assert.equal(e.models.calls.filter(c=>c.purpose==='narrate').length, 2);
+    } finally { e.store.close(); }
 });
 
 test('isolated dialogue words go to review without changing speech or learning a switch from generated replies',async()=>{
@@ -131,8 +142,26 @@ test('isolated dialogue words go to review without changing speech or learning a
         const reviews = e.reviews().filter(r=>r.finding.why.includes('language switch'));
         assert.deepEqual(reviews.map(r=>r.finding.quote),['друг','друг']);
         const calls = e.models.calls.filter(c=>c.purpose==='narrate');
-        assert.equal(calls.length,3);
+        assert.equal(calls.length,5);
         assert.match(calls[0]!.messages[0]!.content,/narration and dialogue, including nicknames/);
+    } finally { e.store.close(); }
+});
+
+test('only the clean replacement is tracked and committed', async () => {
+    const clean = '"Expect a long delay."';
+    const e = setup({narrate:[{text:'"Expect a long漫长 delay."'}, {text:clean}],extract:NOTHING});
+    try {
+        const t = await e.turn('I wait.');
+        assert.equal(t.reply.text,clean);
+        const calls = e.models.calls.filter(c=>c.purpose==='narrate');
+        assert.equal(calls.length,2);
+        assert.equal(calls[1]!.singleAttempt,true);
+        assert.match(calls[1]!.messages[0]!.content,/Write the reply afresh/);
+        assert.deepEqual(calls[1]!.messages.at(-1),calls[0]!.messages.at(-1));
+        const reads = e.models.calls.filter(c=>c.purpose==='extract');
+        assert.equal(reads.length,1);
+        assert.doesNotMatch(JSON.stringify(reads),/漫长/);
+        assert.ok(!e.reviews().some(r=>r.finding.why.includes('language switch')));
     } finally { e.store.close(); }
 });
 
