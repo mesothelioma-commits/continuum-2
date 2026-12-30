@@ -36,7 +36,14 @@ export function elapsedAction(reply:string): Candidate | null {
     return { op:{kind:'clock.advance',schema:1,payload:{minutes}}, beat:0, quote };
 }
 
-const tokens = (s:string) => plain(s).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['the','and','for','with','from','her','his','our','their','this','that','your','into','have','time','today','tomorrow'].includes(w)) ?? [];
+// Generate regular English forms on both sides instead of stripping a final
+// letter from names. Count all matching plans, even when one is an exact match.
+function forms(word:string): string[] {
+    if (/[^aeiou]y$/.test(word)) return [word,word.slice(0,-1)+'ies'];
+    if (/(?:ss|sh|ch|x|z)$/.test(word)) return [word,word+'es'];
+    return word.endsWith('s') ? [word] : [word,word+'s'];
+}
+const tokens = (s:string) => plain(s).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['the','and','for','with','from','her','his','our','their','this','that','your','into','have','time','today','tomorrow'].includes(w)).flatMap(forms) ?? [];
 type Plan = {id:string;name:string;status:string;at:string};
 export function countdowns(scene:Scene, reply:string, beats:readonly Candidate[]):Edit[] {
     const schedule = scene.state.world['schedule'] as {plans:Record<string,Plan>} | undefined;

@@ -59,3 +59,28 @@ test('delayed tracking flags the saved countdown without rewriting it',async()=>
         assert.ok(e.reviews().some(r=>r.finding.why.includes('Forty-nine minutes')));
     } finally { e.store.close(); }
 });
+
+test('a singular deadline matches a plural plan in a reply, with a held jump',async()=>{
+    const draft='The lights blink. "Eight minutes till the train. That gives me five minutes to pack."';
+    const e=setup({narrate:{text:draft},extract:[read(wait(2,'The lights blink.')),NOTHING]});
+    try {
+        e.run(op('schedule.add',{title:'Evening trains',at:'2026-03-02T15:30'}));
+        const t=await e.turn('I open my bag.');
+        assert.equal(t.reply.text,draft.replace('Eight minutes','Twenty-nine minutes'));
+        assert.equal(e.now().slice(11,16),'15:01');
+        assert.ok(e.reviews().some(r=>r.finding.ops.some(o=>o.kind==='clock.advance')));
+        const trace=readTrace(e.ctx(),e.p,e.story,t.attemptId)!.trace;
+        assert.equal(undoEdits(t.reply.text,trace.edits),draft);
+    } finally {e.store.close();}
+});
+
+test('plural matching checks all upcoming plans before choosing a deadline',async()=>{
+    const draft='"Eight minutes until the trains."';
+    const e=setup({narrate:{text:draft},extract:NOTHING});
+    try {
+        e.run(op('schedule.add',{title:'Local train',at:'2026-03-02T15:16'}));
+        assert.equal((await e.turn('I listen.')).reply.text,'"Fifteen minutes until the trains."');
+        e.run(op('schedule.add',{title:'Express trains',at:'2026-03-02T15:32'}));
+        assert.equal((await e.turn('I check the timetable.')).reply.text,draft);
+    } finally {e.store.close();}
+});
