@@ -1,49 +1,31 @@
-# Continuum 2.0 • Claude Code rebuild kit
+# Continuum 2.0
 
-27 December 2026 · Design and implementation plan · Reference 0.99.160
+Continuum 2.0 is a self-hosted web app for solo and group roleplay. Write what your character says or does, see how the scene unfolds, and return later to a world that remembers what happened. You can connect an AI narrator or run a party as the game master (GM) and write the replies yourself.
 
-**[Start here](START-HERE.md)** for setup and a first-session prompt. [Claude instructions](CLAUDE.md) govern implementation. The existing application stays available throughout development. This package contains specifications, work records and validation tooling. It does not contain the application or any personal save.
+> **Continuum 2.0 is an AI-generated app. AI wrote all of the application code. No human did any of the coding.**
 
-## What to build first
+## How a turn works
 
-Prove one turn from a player's command through a validated change, durable history, audience-specific response and reload. Demonstrate that replaying the command cannot repeat its effects. Expand the simulation after that pathway is reliable. The standalone web application and SillyTavern use the same engine.
+Imagine your character gives a key to a friend while a guard is outside. Continuum tracks who holds the key and who witnessed the handoff. The friend can remember receiving it, while the guard needs a way to learn about it. When you resume the story, those details still matter.
 
-## Architecture and delivery documents
+The narrator writes the scene. The game engine checks proposed changes against the story’s rules and saved facts. If a change needs your judgment, open **To review** to see what it would do before you decide.
 
-- [Continuum 2.0 development roadmap](docs/DEVELOPMENT-ROADMAP.md)
-- [Product requirements and scope](docs/PRODUCT-REQUIREMENTS.md)
-- [Architecture and dependency rules](docs/ARCHITECTURE.md)
-- [Commands, events and invariants](docs/ENGINE-CONTRACTS.md)
-- [Entity identity and ownership](docs/ENTITY-IDENTITY.md)
-- [State management, history and recovery](docs/STATE-MANAGEMENT.md)
-- [Logical database schema and constraints](docs/DATABASE-SCHEMA.md)
-- [Quality-first AI orchestration](docs/AI-ORCHESTRATION.md)
-- [Narrative intelligence and acceptance](docs/NARRATIVE-INTELLIGENCE.md)
-- [Memory, knowledge and retrieval](docs/MEMORY-ARCHITECTURE.md)
-- [Persistent worlds and time](docs/WORLD-SIMULATION.md)
-- [Independent character behavior](docs/CHARACTER-AUTONOMY.md)
-- [Module implementation and migration order](docs/MODULE-DEVELOPMENT-GUIDE.md)
-- [Five-player and GM play](docs/MULTIPLAYER-SPECIFICATION.md)
-- [Typed API and external adapters](docs/API-SPECIFICATION.md)
-- [Flagship application and design system](docs/UI-DESIGN-SYSTEM.md)
-- [Building the interface design: slices, conflicts and gaps](docs/UX-INTEGRATION.md)
-- [World and campaign authoring](docs/CAMPAIGN-SPECIFICATION.md)
-- [Behavior inventory and parity decisions](docs/FEATURE-PARITY-MATRIX.md)
-- [Local parity results and outstanding reviews](evidence/P15/P15.5.md)
-- [Gameplay qualification and remaining device checks](evidence/P16/P16.5.md)
-- [Local candidate and independent acceptance requirements](evidence/P17/P17.5.md)
-- [Verification plan and release gates](docs/TESTING-REQUIREMENTS.md)
-- [Performance, responsiveness and capacity](docs/PERFORMANCE-REQUIREMENTS.md)
-- [Trust boundaries and privacy acceptance](docs/SECURITY-AND-PRIVACY.md)
-- [Migration and feature-preserving cutover](docs/MIGRATION-STRATEGY.md)
-- [Self-hosting, release and recovery](docs/DEPLOYMENT.md)
+## What you can do
 
-## Working records
+- **Play a continuing story.** Track locations, possessions, relationships, money, travel and time. Check a memory against the original scene and correct a mistaken fact.
+- **Build a world.** Use [World Studio](#world-studio) to define places, residents, calendars and travel routes. In [Campaign Studio](#campaign-studio), write branching paths, play through them and review what others will see before sharing.
+- **Run a party for up to five players.** Collect actions in order or all at once. Players can send private notes to the GM, who can resolve competing actions and publish both shared and individual replies.
+- **Customize each story.** Reuse character cards, personas and storytelling presets. Choose from 25 bundled [story packs](#story-packs) and manage gameplay modules for each story.
+- **Choose a narrator.** Connect an OpenAI-compatible service, Anthropic or a local Ollama instance. Administrators can set optional spending limits.
+- **Keep your stories.** Save a story to a file, restore it as a separate copy or back up the whole installation.
 
-- [Ticket ledger](registers/backlog.json) and [inventory guide](docs/FEATURE-PARITY-MATRIX.md)
-- [Features](registers/features.csv), [operations](registers/operations.csv), [packs](registers/packs.csv), [test files](registers/tests.csv), [historical scenarios](registers/historical-scenarios.csv) and [source inventory](registers/source-index.csv)
-- [Decision record](templates/ADR.md), [evidence record](templates/EVIDENCE.md) and [session handoff](templates/SESSION-HANDOFF.md)
-- [Structural verifier](tools/verify-kit.py) and [first cross-system test](acceptance/one-turn.md)
+## Try it first
+
+Follow the [local setup instructions](#running-continuum-20-locally), sign in and choose **Try a practice story** on Home. The seven-step guide uses scripted replies and makes no AI calls. You can start without an API key or SillyTavern.
+
+For a first experiment, create a story with **Start with the test world** selected. Open **Scene**, pass the mug from Robin to Sam and advance the clock. Reload the story to check who has the mug and what time it is.
+
+[Party guide](#playing-with-a-party) · [Self-hosting and recovery](docs/DEPLOYMENT.md) · [Development documents](#architecture-and-delivery-documents) · [MIT licence](LICENSE)
 
 ## Playing with a party
 
@@ -106,3 +88,42 @@ Choose **Library** then **Assets** and select a story you own. Add a picture, ma
 ## Story packs
 
 Open Modules inside a story and choose Story packs. The [pack guide](docs/STORY-PACKS.md) covers the 25 bundled editions, settings and actions.
+
+## Architecture and delivery documents
+
+- [Continuum 2.0 development roadmap](docs/DEVELOPMENT-ROADMAP.md)
+- [Product requirements and scope](docs/PRODUCT-REQUIREMENTS.md)
+- [Architecture and dependency rules](docs/ARCHITECTURE.md)
+- [Commands, events and invariants](docs/ENGINE-CONTRACTS.md)
+- [Entity identity and ownership](docs/ENTITY-IDENTITY.md)
+- [State management, history and recovery](docs/STATE-MANAGEMENT.md)
+- [Logical database schema and constraints](docs/DATABASE-SCHEMA.md)
+- [Quality-first AI orchestration](docs/AI-ORCHESTRATION.md)
+- [Narrative intelligence and acceptance](docs/NARRATIVE-INTELLIGENCE.md)
+- [Memory, knowledge and retrieval](docs/MEMORY-ARCHITECTURE.md)
+- [Persistent worlds and time](docs/WORLD-SIMULATION.md)
+- [Independent character behavior](docs/CHARACTER-AUTONOMY.md)
+- [Module implementation and migration order](docs/MODULE-DEVELOPMENT-GUIDE.md)
+- [Five-player and GM play](docs/MULTIPLAYER-SPECIFICATION.md)
+- [Typed API and external adapters](docs/API-SPECIFICATION.md)
+- [Flagship application and design system](docs/UI-DESIGN-SYSTEM.md)
+- [Building the interface design: slices, conflicts and gaps](docs/UX-INTEGRATION.md)
+- [World and campaign authoring](docs/CAMPAIGN-SPECIFICATION.md)
+- [Behavior inventory and parity decisions](docs/FEATURE-PARITY-MATRIX.md)
+- [Local parity results and outstanding reviews](evidence/P15/P15.5.md)
+- [Gameplay qualification and remaining device checks](evidence/P16/P16.5.md)
+- [Local candidate and independent acceptance requirements](evidence/P17/P17.5.md)
+- [Verification plan and release gates](docs/TESTING-REQUIREMENTS.md)
+- [Performance, responsiveness and capacity](docs/PERFORMANCE-REQUIREMENTS.md)
+- [Trust boundaries and privacy acceptance](docs/SECURITY-AND-PRIVACY.md)
+- [Migration and feature-preserving cutover](docs/MIGRATION-STRATEGY.md)
+- [Self-hosting, release and recovery](docs/DEPLOYMENT.md)
+
+## Working records
+
+- [Ticket ledger](registers/backlog.json) and [inventory guide](docs/FEATURE-PARITY-MATRIX.md)
+- [Features](registers/features.csv), [operations](registers/operations.csv), [packs](registers/packs.csv), [test files](registers/tests.csv), [historical scenarios](registers/historical-scenarios.csv) and [source inventory](registers/source-index.csv)
+- [Decision record](templates/ADR.md), [evidence record](templates/EVIDENCE.md) and [session handoff](templates/SESSION-HANDOFF.md)
+- [Structural verifier](tools/verify-kit.py) and [first cross-system test](acceptance/one-turn.md)
+
+See [the implementation rules](CLAUDE.md) before contributing. The [original rebuild guide](START-HERE.md) provides historical context.
