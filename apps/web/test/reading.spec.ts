@@ -39,11 +39,45 @@ test('a colour that is hard to read says so and can be taken back; the choice is
     const s = voice(page, 'action'); await s.locator('summary').focus(); await page.keyboard.press('Enter'); await expect(s.getByLabel('Colour')).toBeVisible();
     await s.getByLabel('Colour').fill('#dddddd'); await expect(s.getByRole('status')).toContainText('Hard to read on this background');
     await s.getByRole('button', { name: 'Colour of the theme' }).click(); await expect(s.getByRole('status')).toHaveCount(0);
-    await expect.poll(async () => (await chosen(page)).theme).toBe('Light');
+    expect((await chosen(page)).theme).toBeUndefined();
     await page.goto('/library'); await expect.poll(() => theme(page)).toBe('Light'); await page.goto('/'); await expect.poll(() => theme(page)).toBe('Light');
-    // On a device that never had it, Home asks for it.
-    await page.evaluate(() => localStorage.clear()); await page.reload(); await expect.poll(() => theme(page)).toBe('Light');
+    await page.reload(); await expect.poll(() => theme(page)).toBe('Light');
     await page.getByRole('button', { name: 'Sign out' }).click(); await expect(page.getByRole('heading', { name: 'Sign in to Continuum' })).toBeVisible(); expect(await theme(page)).not.toBe('Light');
+});
+
+test('the same account can use AMOLED on a phone and Graphite on desktop, with separate choices for another account', async ({ page, browser }) => {
+    const k = await kitchen(page, 'Colours', [], 'PhoneReader');
+    const colours = (p: Page) => panel(p).getByLabel('Colours, this device');
+    await open(page);
+    await colours(page).selectOption('Graphite');
+    const mobile = await browser.newContext({ baseURL: 'http://127.0.0.1:5290', viewport: { width: 390, height: 844 }, hasTouch: true });
+    try {
+        const phone = await mobile.newPage();
+        await signIn(phone, 'PhoneReader');
+        await phone.goto(`/stories/${k.story}`); await open(phone);
+        await expect(colours(phone)).toHaveValue('system');
+        await colours(phone).selectOption('AMOLED');
+        await panel(phone).getByLabel('Line spacing').selectOption('1.75');
+        await expect.poll(async () => (await chosen(phone)).leading).toBe(1.75);
+        await page.reload(); await open(page);
+        await expect(colours(page)).toHaveValue('Graphite');
+        await expect(panel(page).getByLabel('Line spacing')).toHaveValue('1.75');
+        await phone.reload(); await open(phone);
+        await expect(colours(phone)).toHaveValue('AMOLED');
+        expect((await chosen(phone)).theme).toBeUndefined();
+    } finally { await mobile.close(); }
+    const signOut = async () => {
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Sign out' }).click();
+        await expect(page.getByRole('heading', { name: 'Sign in to Continuum' })).toBeVisible();
+    };
+    await signOut();
+    await kitchen(page, 'Second account', [], 'DeskReader'); await open(page);
+    await expect(colours(page)).toHaveValue('system');
+    await colours(page).selectOption('Light');
+    await signOut();
+    await signIn(page, 'PhoneReader');
+    await expect.poll(() => theme(page)).toBe('Graphite');
 });
 
 async function playerLayout(container: ReturnType<Page['locator']>) {
@@ -81,11 +115,12 @@ test('a layout that makes no sense is the standard one, with the draft kept; a c
     await kitchen(page, 'Odd', [], 'Noel'); await box(page).fill('A draft that stays.');
     await ask(page, 'PATCH', '/me/preferences', { theme: 'Plaid', strip: ['nowhere'], pins: ['x', 'x'], leading: 2 });
     await page.reload(); await expect(box(page)).toHaveValue('A draft that stays.'); await expect(page.locator('.strip button')).toHaveCount(4); await open(page); await expect(panel(page).getByLabel('Colours')).toHaveValue('system'); await expect(panel(page).getByLabel('Line spacing')).toHaveValue('2');
-    await page.route('**/me/preferences', r => (r.request().postData()?.includes('Contrast') ? r.abort() : r.continue()));
+    await page.route('**/me/preferences', r => (r.request().postData()?.includes('1.75') ? r.abort() : r.continue()));
+    await panel(page).getByLabel('Line spacing').selectOption('1.75');
     await panel(page).getByLabel('Colours').selectOption('Contrast'); expect(await theme(page)).toBe('Contrast'); await page.reload(); await expect.poll(() => theme(page)).toBe('Contrast');
     expect((await chosen(page)).theme).toBe('Plaid'); await ask(page, 'PATCH', '/me/preferences', { marks: true }); await page.unroute('**/me/preferences');
-    await page.reload(); await expect.poll(async () => (await chosen(page)).theme).toBe('Contrast'); await open(page); await expect(panel(page).getByLabel('Show the asterisks round actions')).toBeChecked(); await expect(box(page)).toHaveValue('A draft that stays.');
-    await panel(page).getByRole('button', { name: 'Back to the standard look' }).click(); await expect.poll(async () => Object.keys(await chosen(page))).toEqual([]);
+    await page.reload(); await expect.poll(async () => (await chosen(page)).leading).toBe(1.75); expect((await chosen(page)).theme).toBe('Plaid'); await open(page); await expect(panel(page).getByLabel('Show the asterisks round actions')).toBeChecked(); await expect(box(page)).toHaveValue('A draft that stays.');
+    await panel(page).getByRole('button', { name: 'Back to the standard look' }).click(); await expect.poll(async () => await chosen(page)).toEqual({ theme: 'Plaid' }); await expect(panel(page).getByLabel('Colours')).toHaveValue('system');
 });
 
 test('the voices at five sizes: nothing sticks out, targets are big enough, no axe finding', async ({ page }) => {

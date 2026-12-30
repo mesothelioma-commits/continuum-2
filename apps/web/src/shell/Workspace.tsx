@@ -84,7 +84,7 @@ function Reading({ prefs, change, saving }: { saving: ReturnType<typeof usePrefs
                 {saving.sync === 'waiting' && <button type="button" onClick={() => void saving.retry()}>Retry saving</button>}
             </div>
             <p className="muted small">These follow you to your other devices. What is marked “this device” stays here.</p>
-            <label className="field">Colours<select value={prefs.theme} onChange={e => change({ theme: e.target.value as Prefs['theme'] })}>{(['system', ...THEMES] as const).map(t => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}</select></label>
+            <label className="field">Colours, this device<select value={prefs.theme} onChange={e => change({ theme: e.target.value as Prefs['theme'] })}>{(['system', ...THEMES] as const).map(t => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}</select></label>
             <label className="field">Text size, this device<select value={prefs.size} onChange={e => change({ size: Number(e.target.value) })}>{SIZES.map(z => <option key={z} value={z}>{z ? `${z} px` : 'Fits the screen'}</option>)}</select></label>
             <label className="field">Line spacing<select value={prefs.leading} onChange={e => change({ leading: Number(e.target.value) })}>{[1.35, 1.55, 1.75, 2].map((z, i) => <option key={z} value={z}>{['Tight', 'Standard', 'Open', 'Wide'][i]}</option>)}</select></label>
             <p className="sample prose">The lamp hums. <span className="quote">“Stay a while,”</span> says Robin. <span className="action"><span className="mark">*</span>Robin moves the chair closer.<span className="mark">*</span></span></p>

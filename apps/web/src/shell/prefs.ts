@@ -23,8 +23,8 @@ export type Prefs = Readonly<{ home: HomePrefs; /** What Enter does where one wr
 export const DEFAULTS: Prefs = { home: HOME_STD, enter: 'auto', keys: KEYS_STD, voices: VOICES_STD, marks: false, theme: 'system', size: 0, leading: 1.55, playerAbove: 48, playerBelow: 48, hideNav: false, left: false, mini: false, strip: ['time', 'place', 'people'], pins: ['character', 'scene'], news: { all: true, messages: true, calls: true, pages: true, world: true } };
 export const PLAYER_GAPS = [16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96];
 export const SIZES = [0, 16, 18, 20, 22, 26, 32];
-/** These follow the account; the rest (text size, what Enter does, where Send is, the bars) is this device's. */
-const FOLLOWS = ['theme', 'leading', 'strip', 'pins', 'news', 'keys', 'voices', 'marks', 'home'] as const satisfies ReadonlyArray<keyof Prefs>;
+/** These follow the account; the rest (theme, text size, what Enter does, where Send is, the bars) is this device's. */
+const FOLLOWS = ['leading', 'strip', 'pins', 'news', 'keys', 'voices', 'marks', 'home'] as const satisfies ReadonlyArray<keyof Prefs>;
 type Follows = Partial<Pick<Prefs, (typeof FOLLOWS)[number]>>;
 const keyOf = (account: string) => `cn2.10:prefs:${account}`, unsentOf = (account: string) => `cn2.10:prefs-unsent:${account}`;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -95,7 +95,8 @@ export function usePrefs(account: string) {
         try {
             for (let x = kept(unsentOf(account)); Object.keys(x).length; x = kept(unsentOf(account))) {
                 const right = checked(x), own = Object.fromEntries(FOLLOWS.filter(k => k in x).map(k => [k, right[k]]));
-                await savePreferences(patchOf(own)); moves.current++;
+                // Older tabs may have queued a theme. Retire it locally without sending an empty patch.
+                if (Object.keys(own).length) { await savePreferences(patchOf(own)); moves.current++; }
                 // What was changed again meanwhile is still to be sent.
                 const left = Object.fromEntries(Object.entries(kept(unsentOf(account))).filter(([k, v]) => !same(v, x[k])));
                 if (!keep(unsentOf(account), Object.keys(left).length ? left : null)) {

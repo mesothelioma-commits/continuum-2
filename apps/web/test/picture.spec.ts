@@ -142,7 +142,7 @@ test('Early-T29: a look that cannot be used or stops working is off, the draft a
 
 test('INT-13: a safe start from the page itself: the standard look, the same branch and draft, the picture’s version taken back, no reply asked for and nothing written; ended, all is as it was', async ({ page }) => {
     const k = await kitchen(page, 'Safe start', [], 'Tatum'); await put(page, k, { name: 'before' }); await put(page, k, { version: '2.0.0', api: '9.0' });
-    await page.getByRole('button', { name: 'Reading', exact: true }).click(); await page.getByRole('combobox', { name: 'Colours', exact: true }).selectOption('AMOLED'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'AMOLED');
+    await page.getByRole('button', { name: 'Reading', exact: true }).click(); await page.getByRole('combobox', { name: 'Colours, this device', exact: true }).selectOption('AMOLED'); await expect(page.locator('html')).toHaveAttribute('data-theme', 'AMOLED');
     await box(page).fill('A draft that stays.'); const was = await k.view(), sent: string[] = []; page.on('request', r => { if (r.method() !== 'GET') sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });
     await page.getByRole('button', { name: /^Connection/ }).click(); await page.getByRole('button', { name: 'Safe start' }).click(); await expect(page.getByText('Safe start: the standard look')).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme'); await expect(box(page)).toHaveValue('A draft that stays.'); if (!await page.locator('.things').count()) await openScene(page);
