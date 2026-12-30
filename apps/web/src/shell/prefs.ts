@@ -58,12 +58,20 @@ export function checked(raw: Partial<Record<keyof Prefs, unknown>>): Prefs {
 export const enterSends = () => { const e = document.documentElement.dataset['enter']; return e === 'send' || (e !== 'line' && !matchMedia('(pointer: coarse)').matches); };
 export function applyPrefs(p: Prefs): void {
     const root = document.documentElement;
-    root.dataset['enter'] = p.enter;
-    if (p.theme === 'system') delete root.dataset['theme']; else root.dataset['theme'] = p.theme;
-    if (p.size) root.style.setProperty('--prose-size', `${p.size / 16}rem`); else root.style.removeProperty('--prose-size');
-    root.style.setProperty('--prose-leading', String(p.leading));
+    // Avoid invalidating styles across the story when a panel-only choice changes.
+    if (root.dataset['enter'] !== p.enter) root.dataset['enter'] = p.enter;
+    const theme = p.theme === 'system' ? undefined : p.theme;
+    if (root.dataset['theme'] !== theme) {
+        if (theme === undefined) delete root.dataset['theme']; else root.dataset['theme'] = theme;
+    }
+    const property = (key: string, value: string | null) => {
+        if (root.style.getPropertyValue(key) === (value ?? '')) return;
+        if (value === null) root.style.removeProperty(key); else root.style.setProperty(key, value);
+    };
+    property('--prose-size', p.size ? `${p.size / 16}rem` : null);
+    property('--prose-leading', String(p.leading));
     root.toggleAttribute('data-marks', p.marks);
-    for (const [k, v] of varsOf(p.voices)) if (v === null) root.style.removeProperty(k); else root.style.setProperty(k, v);
+    for (const [k, v] of varsOf(p.voices)) property(k, v);
 }
 /** The account's choices as the server has them, over this device's own; what it has not heard of yet comes last. */
 export const joined = (here: Prefs, chosen: Record<string, unknown>, unsent: Record<string, unknown>): Prefs => checked({ ...here, ...Object.fromEntries(FOLLOWS.map(k => [k, DEFAULTS[k]])), ...part(chosen as Partial<Prefs>), ...part(unsent as Partial<Prefs>) });

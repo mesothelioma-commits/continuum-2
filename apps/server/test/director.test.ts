@@ -75,6 +75,40 @@ test('G04: 15:01 and forty minutes: the time given as now becomes 15:41, the rem
     assert.deepEqual([e.now().slice(0, 16), e.view().messages.length], ['2026-03-02T15:01', before]);
 });
 
+test('A current device reading agrees with the story without advancing it, with a reversible correction', async () => {
+    const draft = 'The time glowing on the watch \u2014 6:42 AM \u2014 catches the light.';
+    const e = setup({ narrate: { text: draft }, extract: NOTHING, review: { text: '{"claims":[]}' } });
+    const t = await e.turn('I check the watch.');
+    assert.equal(t.reply.text, draft.replace('6:42 AM', '3:01 PM'));
+    assert.equal(e.now().slice(0,16), '2026-03-02T15:01');
+    const trace = readTrace(e.ctx(), e.p, e.story, t.attemptId)!.trace;
+    assert.equal(undoEdits(t.reply.text, trace.edits), draft);
+    assert.equal(trace.edits[0]!.cite, 'now/time');
+    assert.ok(JSON.stringify(e.models.calls).includes('15:01'));
+});
+
+test('A display is not proof that time passed', async () => {
+    const text = 'The phone reads 18:00.';
+    const e = setup({ narrate: {text}, extract: read(wait(179, 'The phone reads 18:00')), review:{text:'{"claims":[]}'} });
+    await e.turn('I glance down.');
+    assert.equal(e.now().slice(0,16), '2026-03-02T15:01');
+});
+
+test('Device time follows elapsed beats, including midnight, without rewriting other references', () => {
+    const at = '2026-03-02T23:58';
+    const move = { op: op('clock.advance', { minutes: 5 }), quote: 'They wait.', beat: 0 };
+    const reply = 'The clock reads 23:58. They wait. The time on her phone: 11:58 PM.';
+    const changes = timeEdits(reply, at, [move]);
+    assert.equal(changes.length, 1);
+    assert.equal(changes[0]!.after, '12:03 AM.');
+    assert.equal(reply.slice(changes[0]!.start, changes[0]!.end), changes[0]!.before);
+    for (const text of ['Earlier the watch reads 09:00.', 'The phone shows 17:30 for the appointment.',
+        'The broken clock reads 04:25.', '"The clock reads 16:40," he jokes.', 'The alarm is set for 05:30.',
+        'The watch reads 11:58 PM.', 'The phone reads 42:98.', 'The phone shows 22:10 on a photo.']) {
+        assert.deepEqual(timeEdits(text, at, []), [], text);
+    }
+});
+
 test('LLM-203: a countdown is no statement of the time, and is never corrected by itself', () => {
     const c = [{ op: op('clock.advance', { minutes: 10 }), quote: 'They wait.', beat: 0 }];
     assert.deepEqual(timeEdits('They wait. "I need to call the garage in ten minutes," she says. "In 15 minutes, then."', '2026-03-02T15:01', c), []);

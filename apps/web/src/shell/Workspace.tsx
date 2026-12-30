@@ -1,12 +1,12 @@
 import { InstanceTools } from '../Campaigns.tsx';
 // The story workspace (UX03, UX09.10): rail, status, story and composer, and one panel for everything else. Beside the
 // story when there is room, over it when there is not. The story and the box are the same elements at every size.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
 import { capabilities, listStories, readAround, readMap, readThings, readTies } from '../protocol/api.ts';
-import { Composer } from '../story/Composer.tsx';
+import { Composer as ComposerView } from '../story/Composer.tsx';
 import { SourceStatus } from '../present/Source.tsx';
-import { Transcript } from '../story/Transcript.tsx';
+import { Transcript as TranscriptView } from '../story/Transcript.tsx';
 import { Here } from '../story/Here.tsx';
 import { Thing, Things } from '../present/Things.tsx';
 import { Character, isPart, type Part } from '../present/Character.tsx';
@@ -22,7 +22,7 @@ import { LineOptions } from '../story/LineOptions.tsx';
 import { Reviews } from '../story/Reviews.tsx';
 import { Icon } from './icons.tsx';
 import { PLACES, TO_COME, isPanel, nameOf, type PanelId } from './places.ts';
-import { Voices } from './Voices.tsx';
+import { Voices as VoicesView } from './Voices.tsx';
 import { DEFAULTS, SIZES, THEMES, THEME_NAMES, usePrefs, type Prefs, type StripPart } from './prefs.ts';
 import { Strip } from './Strip.tsx';
 import { Shared } from '../story/Shared.tsx';
@@ -31,7 +31,7 @@ import { SAFE, startSafe } from './safe.ts';
 import { Guide, StepHere, usePractice } from '../story/Guide.tsx';
 import { Cards } from '../story/Cards.tsx';
 import { Given, Teller } from '../story/Teller.tsx';
-import { Keyboard } from './Keyboard.tsx';
+import { Keyboard as KeyboardView } from './Keyboard.tsx';
 import { Palette, type Entry } from './Palette.tsx';
 import { KEYS, askedBy, labelOf, type KeyId } from './keys.ts';
 
@@ -68,14 +68,21 @@ function usePanel() {
 }
 
 const PART: Record<StripPart, string> = { time: 'Time', place: 'Place', people: 'People' };
+// Opening a desktop tool or saving a preference leaves the story props unchanged.
+// Keep the actual story and control subtrees mounted and skip that reconciliation.
+const Transcript = memo(TranscriptView);
+const Composer = memo(ComposerView);
+const Keyboard = memo(KeyboardView, (a, b) => a.change === b.change && a.prefs.keys === b.prefs.keys && a.prefs.enter === b.prefs.enter);
+const Voices = memo(VoicesView, (a, b) => a.change === b.change && a.prefs.voices === b.prefs.voices && a.prefs.theme === b.prefs.theme && a.prefs.marks === b.prefs.marks);
+
 function Reading({ prefs, change, saving }: { saving: ReturnType<typeof usePrefs>[2]; prefs: Prefs; change: (p: Partial<Prefs>) => void }) {
     return (
         <div className="stack">
             {saving.temporary && <p role="alert">This device could not keep every choice. Some settings may be lost when you leave.</p>}
-            {saving.sync !== 'idle' && <div className="row">
-                <span className="small" role="status">{saving.sync === 'saving' ? 'Saving reading settings…' : saving.sync === 'saved' ? 'Reading settings saved to your account.' : 'Waiting to save reading settings to your account.'}</span>
+            <div className="row small" style={{ minHeight: '2lh' }}>
+                <span role="status">{saving.sync === 'idle' ? '' : saving.sync === 'saving' ? 'Saving reading settings…' : saving.sync === 'saved' ? 'Reading settings saved to your account.' : 'Waiting to save reading settings to your account.'}</span>
                 {saving.sync === 'waiting' && <button type="button" onClick={() => void saving.retry()}>Retry saving</button>}
-            </div>}
+            </div>
             <p className="muted small">These follow you to your other devices. What is marked “this device” stays here.</p>
             <label className="field">Colours<select value={prefs.theme} onChange={e => change({ theme: e.target.value as Prefs['theme'] })}>{(['system', ...THEMES] as const).map(t => <option key={t} value={t}>{THEME_NAMES[t]}</option>)}</select></label>
             <label className="field">Text size, this device<select value={prefs.size} onChange={e => change({ size: Number(e.target.value) })}>{SIZES.map(z => <option key={z} value={z}>{z ? `${z} px` : 'Fits the screen'}</option>)}</select></label>

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { AiSettings, Candidate, Edit, Finding, SceneFrame } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
 import type { GuideEntry } from './guide.ts';
-import { heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
+import { displayOnly, heldFinding, notShown, onceOnly, openTo, type Evidence } from './evidence.ts';
 import { MODES, type IntentPart, type Known, type Reading, type Unclear } from './intent.ts';
 import type { Tic } from './prose.ts';
 import type { Role } from './run.ts';
@@ -18,13 +18,14 @@ const JSON_ONLY = 'Answer with one JSON object and nothing else.';
 const Str = (n: number) => z.string().max(n);
 
 // ---- Narrative Director ----
-export function narratorRules(s: AiSettings, player: string | null): string {
+export function narratorRules(s: AiSettings, player: string | null, now?: string): string {
     return [
         `You write the next part of an interactive story. ${player ? `The player plays ${player}` : 'The player plays their own character'}; you write everyone and everything else.`,
         `Never decide what ${player ?? 'the player\'s character'} says, thinks, feels or chooses, beyond what the newest message says. Leave them room to act.`,
         'The state below is what is true now. It outranks anything earlier in the talk. Do not contradict it, and do not state as fact what it does not say; where it says a thing is not known or does not exist, keep it so.',
         'What only one person knows stays with that person: others do not act on it, and the narration does not tell it.',
         'A plan, a request, a memory or a wish is not something that happened. A proposal nobody agreed to is not agreed. A limit or a no is respected without being argued with.',
+        ...(now ? [`Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. Avoid exact readings unless needed.`] : []),
         'Take things in the order they happen, and let time pass only as much as what happens takes, unless the newest message moves it.',
         `Write ${s.words[0]} to ${s.words[1]} words of story: no headings, no lists, no notes about the state or these rules. End where the player can act; do not end every reply with a question.`,
         ...(s.style.trim() ? [`How the story's owner wants it told (it changes the telling, never what is true or who knows what): ${s.style.trim().replace(/\s*\n+\s*/g, ' ')}`] : []),
@@ -81,6 +82,7 @@ export const CHARACTER: Role<CharacterInput, z.infer<typeof CharacterAnswer>, Ch
 
 // ---- State Extractor ----
 export type ExtractInput = Readonly<{
+    now?: string;
     expandAct?: (payload:Record<string,unknown>) => Record<string,unknown>;
     reply: string; player: string; state: string; guide: readonly GuideEntry[]; names: string; things: readonly Known[]; people: readonly Known[];
     playerName: string | null; settings: AiSettings; room: number;
@@ -116,6 +118,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + 'quote: copy the words exactly from the message or the reply. No quote, no operation.\n'
                 + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
+                + (i.now ? `Story clock before this turn: ${i.now}. A clock display alone does not advance time. Cite the action or duration that makes time pass.\n` : '')
                 + 'If time passes, give one clock operation, at the point where it passes. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
         }, { role: 'user', content: `Names: ${i.names}\n${material('state', state)}\n${material('message', player)}\n${material('reply', reply)}` }];
@@ -138,6 +141,10 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             const why = notShown(c.op, o.quote, both, i.things, i.people);
             if (why) { findings.push(heldFinding(c, why)); continue; }
             const minutes = o.kind === 'clock.advance' ? Number(o.payload['minutes']) : 0;
+            if (minutes > 0 && displayOnly(o.quote) && !quotes(i.player, o.quote)) {
+                findings.push(heldFinding(c, 'A displayed time alone does not establish elapsed time. Check the clock change.'));
+                continue;
+            }
             if (minutes > i.settings.maxAdvanceMinutes) { findings.push(heldFinding(c, `This moves the clock ${minutes} minutes, more than the ${i.settings.maxAdvanceMinutes} a reply may.`)); continue; }
             list.push(c);
         }

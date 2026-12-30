@@ -96,3 +96,11 @@ Both shells use the owner Modules panel. [Story packs](STORY-PACKS.md) lists con
 ## Start Campaign
 
 Home, Library and approval in Studio lead to the same [campaign setup](START-CAMPAIGN.md). Default to isolation and show the role, pairing, module pins, permitted changes and validation summary before launch. The Modules panel offers live campaign actions and playtest controls. Start Again keeps the current story.
+
+## Reading panel responsiveness
+
+Keep the positions of Reading controls stable during normal preference saves. Apply choices locally while the account request is pending. Opening a desktop panel or changing unrelated preferences should reuse the transcript and composer when their inputs are unchanged. The long-story browser regression holds the save request open while toggling device options and checks both control position and document-level style changes. Set CN2_READING_TIMINGS=1 to log synchronous click and layout times for diagnosis.
+
+## Transcript boundaries
+
+Player lines use a right-hand accent with the same left text alignment as narration. The gap after a player message is 32 CSS pixels. Pending and saved turns share these rules.

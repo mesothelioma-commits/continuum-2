@@ -10,9 +10,9 @@ const LONG = join(import.meta.dirname, '..', '..', 'server', 'test', 'long.ts');
 let file: string;
 test.beforeAll(() => { file = join(mkdtempSync(join(tmpdir(), 'cn2-long-')), 'long.json'); execFileSync(process.execPath, [LONG, '1000', file]); });
 
-async function openLong(page: Page, story = file, turns = 1000) {
+async function openLong(page: Page, story = file, turns = 1000, account = 'Alex') {
     await page.goto('/');
-    await page.getByLabel('Name').fill('Alex'); await page.getByLabel('Password').fill('Alex long password');
+    await page.getByLabel('Name').fill(account); await page.getByLabel('Password').fill(account + ' long password');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.getByLabel('Story file').setInputFiles({ name: 'long.json', mimeType: 'application/json', buffer: readFileSync(story) });
     await page.getByRole('button', { name: 'Restore as a new story' }).click();
@@ -142,4 +142,46 @@ for (const turns of [20, 1000, 10_000]) test(`measured: ${turns} turns`, async (
     const at = (l: number[], q: number) => Math.round([...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(l.length * q))]!);
     const bytes = await page.evaluate(async u => (await (await fetch(`/api/v2/stories/${u}/view?lines=60`)).text()).length, url.split('/').at(-1));
     console.log(`MEASURED ${turns} turns: ${Object.entries(took).filter(([, l]) => l.length).map(([k, l]) => `${k} median ${at(l, 0.5)} ms, 95% ${at(l, 0.95)} ms`).join('; ')}; view ${Math.round(bytes / 1024)} KB`);
+});
+
+test('Reading controls stay in place and respond while a save is pending', async ({page}) => {
+    await page.setViewportSize({width:1905,height:995});
+    await openLong(page,file,1000,'ReaderPanel');
+    await page.getByRole('button',{name:'Reading',exact:true}).filter({visible:true}).click();
+    const panel=page.locator('.panel'), spacing=panel.getByLabel('Line spacing');
+    const top=()=>spacing.evaluate(e=>e.getBoundingClientRect().top);
+    const position=await top();
+    const gate=Promise.withResolvers<void>();
+    await page.route('**/me/preferences',async route=>{
+        if(route.request().method()==='PATCH') await gate.promise;
+        await route.continue();
+    });
+    try {
+        await spacing.selectOption('1.75');
+        await expect(panel).toContainText('Saving reading settings');
+        const shift=await top()-position;
+        const timings=await panel.getByLabel('Send button on the left').evaluate(async el=>{
+            const results:number[]=[];
+            const observer=new MutationObserver(entries=>{ mutations+=entries.length; });
+            let mutations=0;
+            observer.observe(document.documentElement,{attributes:true});
+            for(let i=0;i<12;i++){
+                await new Promise(requestAnimationFrame);
+                const start=performance.now();
+                (el as HTMLInputElement).click();
+                el.getBoundingClientRect();
+                results.push(performance.now()-start);
+            }
+            await Promise.resolve();
+            observer.disconnect();
+            return {mutations,results};
+        });
+        if (process.env['CN2_READING_TIMINGS']) console.log(JSON.stringify({shift,...timings}));
+        await spacing.selectOption('2');
+        await expect(spacing).toHaveValue('2');
+        expect(shift).toBe(0);
+        expect(timings.mutations).toBe(0);
+    } finally { gate.resolve(); }
+    await expect(panel).toContainText('Reading settings saved');
+    expect(await top()).toBe(position);
 });

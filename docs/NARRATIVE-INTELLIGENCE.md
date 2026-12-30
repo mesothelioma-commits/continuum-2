@@ -41,3 +41,9 @@ Label expectations independently of model output. Match effect, actor, target, t
 ## Window review
 
 Use the [P16 anonymous review procedure](../evidence/P16/P16.5.md) for sampling, independent labels and per-window confidence intervals. Prompt presence and repeated openings in scripted traces are diagnostic only.
+
+## Current clock readings
+
+The narrator and extractor receive the scene clock explicitly, including when the extractor trims its state context. A displayed clock time on its own in a reply is insufficient evidence for advancing the simulation. The extractor holds such proposed advances for review. Explicit player instructions and supported elapsed actions still use the normal planner.
+
+When continuity review and synchronous tracking succeed, the deterministic time check compares supported present-tense device readings against the starting story time plus preceding tracked advances. A mismatch records a reversible edit of the time span citing now/time, and the revised text passes through tracking again. The check skips quoted device claims and recognized memory, schedule and non-current contexts. It is a narrow English-language check. Live drafts may still display uncorrected text until the turn finishes. Existing turns are unchanged.

@@ -37,7 +37,7 @@ export function given(cat: Catalog, scene: Scene, trace: Trace | null, model: (R
     return {
         at: scene.frame.now, sent, model: sent ? wrote ?? null : model?.model ?? null, fits: made ? made.ok : true,
         room: sent || model ? { holds: manifest.contextTokens, used: manifest.used, reply: manifest.reply } : null,
-        rules: narratorRules(scene.settings, you ? scene.frame.names[you] ?? null : null).split('\n'),
+        rules: narratorRules(scene.settings, you ? scene.frame.names[you] ?? null : null, scene.frame.now).split('\n'),
         groups: [...groups, { title: 'What your character knows', lines: minds }, { title: 'Earlier in the story', lines: before }].filter(g => g.lines.length),
         unseen: manifest.entries.filter(e => story(e) && e.status !== 'omitted' && !shown.has(e.id)).length, left: manifest.entries.filter(e => story(e) && e.status === 'omitted').length,
         talk: { given: talk.filter(e => e.status === 'included').length, of: talk.length, tokens: talk.filter(e => e.status === 'included').reduce((n, e) => n + e.tokens, 0) },

@@ -46,14 +46,24 @@ test('a colour that is hard to read says so and can be taken back; the choice is
     await page.getByRole('button', { name: 'Sign out' }).click(); await expect(page.getByRole('heading', { name: 'Sign in to Continuum' })).toBeVisible(); expect(await theme(page)).not.toBe('Light');
 });
 
+async function playerLayout(container: ReturnType<Page['locator']>) {
+    const player = container.locator('.line.player').last();
+    await expect(player).toHaveCSS('border-right-width', '3px');
+    await expect(player).toHaveCSS('border-left-width', '0px');
+    await expect(player).toHaveCSS('margin-bottom', '32px');
+}
+
 test('Early-T20: marks are drawn right while a reply comes in and after; what is escaped or unfinished stays as it is written', async ({ page }) => {
     await kitchen(page, 'Marks', [], 'Marlo');
     await say(page, '**Listen**, "she *really* left," and \\*nothing\\* about `*code*` or 2 * 3. *An open end');
     const mine = page.getByTestId('message').first(); await expect(mine.locator('.strong')).toHaveText('**Listen**'); await expect(mine.locator('.quote .action')).toHaveText('*really*'); await expect(mine.locator('.action')).toHaveCount(1); await expect(mine.locator('.code')).toHaveText('`*code*`');
     await expect(mine).toContainText('\\*nothing\\*'); await expect(mine).toContainText('*An open end');
+    await playerLayout(page.locator('.read-area'));
+    const gap = await mine.evaluate(el => el.nextElementSibling!.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(32);
     // A quotation that is still open is plain; closed, it is speech. The words before it stay.
     await box(page).fill('Go on.'); await page.getByRole('button', { name: 'Send' }).click(); const p = page.getByTestId('pending');
-    await expect(p).toContainText('"Five', { timeout: 10_000 }); expect(await p.locator('.quote').count()).toBeLessThanOrEqual(1); await expect(page.getByTestId('message')).toHaveCount(4, { timeout: 15_000 });
+    await expect(p).toContainText('"Five', { timeout: 10_000 }); await playerLayout(p); expect(await p.locator('.quote').count()).toBeLessThanOrEqual(1); await expect(page.getByTestId('message')).toHaveCount(4, { timeout: 15_000 });
     await expect(page.getByTestId('message').last().locator('.quote')).toHaveText('"Five minutes, then we go,"');
 });
 

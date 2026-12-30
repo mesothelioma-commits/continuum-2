@@ -75,28 +75,51 @@ export function onceOnly(list: readonly Candidate[]): { keep: Candidate[]; dropp
     for (const c of list) { const k = same(c); if (seen.has(k)) dropped.push(`${c.op.kind}: the same change twice`); else { seen.add(k); keep.push(c); } }
     return { keep, dropped };
 }
-const CLOCK = /\b(?:(?:it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:reads?|says?|said|shows?|showed))\s+(?:now |almost |already |just |exactly )?)(\d{1,2}):(\d{2})(\s*(?:[ap]\.?m\.?))?/gi;
+// A present clock reading is evidence about the displayed time, not elapsed time.
+// Keep offsets in the original string (plain and outsideSpeech preserve length).
+const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:reads?|says?|said|shows?|showed)|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
 const PAST = /\b(?:remember\w*|recall\w*|earlier|yesterday|last (?:night|week)|had been|back then|when it was)\b/i;
-/**
- * The time a reply gives as the time now, where it is still the time the reply began though time has passed in it
- * since: the words are put right by the clock itself, without a model. A time named as past, or any other time, is
- * left alone.
- */
+const OTHER = /\b(?:alarm|appointment|meeting|tomorrow|scheduled|timer|countdown|message|timestamp|photo|recording|broken|stopped|wrong|slow|fast|ahead|behind|zone|local time|if|would|could|will|later|ago|minutes? (?:pass|elapse)|hours? (?:pass|elapse))\b/i;
+const device = (phrase: string) => /\b(?:phone|clock|watch|display|screen)\b/i.test(phrase) && !/\b(?:showed|said)\b/i.test(phrase);
+
+export function displayOnly(quote: string): boolean {
+    const text = plain(quote).trim();
+    return !/\b(?:pass\w*|elaps\w*|wait\w*|later|minutes?|hours?|until|skip\w*)\b/i.test(text)
+        && (/^\d{1,2}:\d\d(?:\s*[ap]\.?m\.?)?$/i.test(text) || [...text.matchAll(CLOCK)].some(m => device(m[1]!)));
+}
+
+/** Correct only a contradicted current reading, using elapsed beats before its exact span. */
 export function timeEdits(reply: string, began: string, candidates: readonly Candidate[]): Edit[] {
-    const moves = candidates.filter(c => c.op.kind === 'clock.advance').map(c => ({ at: placesOf(reply, c.quote)[0]?.start ?? -1, minutes: Number((c.op.payload as { minutes?: number }).minutes ?? 0) }));
-    const out: Edit[] = [], start = Date.parse(`${began.slice(0, 16)}:00Z`), text = plain(reply);
+    const moves = candidates.filter(c => c.op.kind === 'clock.advance').map(c => ({ at: placesOf(reply, c.quote)[0]?.start ?? -1, minutes: Number((c.op.payload as { minutes?: number }).minutes) }));
+    const start = Date.parse(began.slice(0, 16) + ':00Z');
+    if (!Number.isFinite(start) || moves.some(x => !Number.isSafeInteger(x.minutes) || x.minutes < 0)) return [];
+    const out: Edit[] = [], text = plain(reply), narration = outsideSpeech(reply), parts = sentences(reply);
+    let index = 0;
     for (const m of text.matchAll(CLOCK)) {
-        const s = sentences(reply).filter(x => x.at <= m.index).at(-1);
-        if (s && PAST.test(plain(s.text))) continue;
+        while (parts[index + 1] && parts[index + 1]!.at <= m.index) index++;
+        const sentence = plain(parts[index]?.text ?? '');
+        if (PAST.test(sentence)) continue;
         const passed = moves.filter(x => x.at < m.index).reduce((n, x) => n + x.minutes, 0);
-        if (passed <= 0) continue;
-        const then = new Date(start), now = new Date(start + passed * 60000), h = Number(m[1]), half = m[3] !== undefined || h > 12 ? null : h;
-        const is = (d: Date) => Number(m[2]) === d.getUTCMinutes() && (m[3] === undefined && half === null ? h === d.getUTCHours() : h % 12 === d.getUTCHours() % 12);
-        if (!is(then)) continue;
-        const clock = `${m[1]}:${m[2]}${m[3] ?? ''}`, at = m.index + m[0].length - clock.length;
-        const twelve = m[3] !== undefined || (h <= 12 && then.getUTCHours() > 12), hour = twelve ? now.getUTCHours() % 12 || 12 : now.getUTCHours();
-        const half2 = m[3] ? m[3].replace(/[ap]/i, c => (now.getUTCHours() >= 12 ? (c === c.toUpperCase() ? 'P' : 'p') : c === c.toUpperCase() ? 'A' : 'a')) : '';
-        out.push({ start: at, end: at + clock.length, before: reply.slice(at, at + clock.length), after: `${m[1]!.length === 2 && !twelve ? String(hour).padStart(2, '0') : hour}:${String(now.getUTCMinutes()).padStart(2, '0')}${half2}`, cite: 'now/time' });
+        const now = new Date(start + passed * 60000);
+        const h = Number(m[2]), minute = Number(m[3]), suffix = m[4] ?? '';
+        if (h > 23 || minute > 59 || (suffix && (h < 1 || h > 12)) || !Number.isFinite(now.getTime())) continue;
+        const matches = (d: Date) => minute === d.getUTCMinutes() && (suffix
+            ? h % 12 + (/p/i.test(suffix) ? 12 : 0) === d.getUTCHours()
+            : h === d.getUTCHours() || (h >= 1 && h <= 12 && h % 12 === d.getUTCHours() % 12));
+        if (matches(now)) continue;
+        if (device(m[1]!)) {
+            if (!narration.slice(m.index, m.index + m[0].length).trim() || OTHER.test(sentence) || /\balmost\b/i.test(m[0])) continue;
+        } else if (!passed || !matches(new Date(start))) continue;
+        const at = m.index + m[0].indexOf(':', m[1]!.length) - m[2]!.length;
+        const end = m.index + m[0].length;
+        const twelve = !!suffix || (h <= 12 && !m[2]!.startsWith('0') && new Date(start).getUTCHours() > 12);
+        const hour = twelve ? now.getUTCHours() % 12 || 12 : now.getUTCHours();
+        const half = reply.slice(at + m[2]!.length + 3, end).replace(/[ap]/i, c => {
+            const letter = now.getUTCHours() >= 12 ? 'p' : 'a';
+            return c === c.toUpperCase() ? letter.toUpperCase() : letter;
+        });
+        const after = String(hour).padStart(!twelve && m[2]!.length === 2 ? 2 : 1, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0') + half;
+        out.push({ start: at, end, before: reply.slice(at, end), after, cite: 'now/time' });
     }
     return out;
 }
