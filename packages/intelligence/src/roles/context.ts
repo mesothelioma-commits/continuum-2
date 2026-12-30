@@ -86,8 +86,13 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
             const priv = g.startsWith(PRIVATE), text = r.kind === 'belief' ? `${name(r.knower ?? '')} ${r.status === 'inferred' ? 'suspects' : 'believes'}: ${r.text}${r.wrong ? ' (it is not so)' : ''}` : r.text;
             if (priv && !(frame.player && g.slice(5).split(',').includes(frame.player))) secrets.push({ id, text: r.text });
             if (opts.without?.has(id)) { entries.push({ id, section: 'memory', tokens: 0, status: 'withheld', why: 'it was told where it may not be' }); continue; }
+            const sites=scene.piercingSight?.get(id);
+            if (sites===null) {
+                entries.push({id,section:'memory',tokens:0,status:'withheld',why:'the detail is not established in view'});
+                continue;
+            }
             why.set(id, x.why);
-            add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, text, x.near ? rank : 2.5, r.mandatory);
+            add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, sites ? '[Body site: '+sites+'] '+text : text, x.near ? rank : 2.5, r.mandatory);
         }
     };
     if (frame.player) remember({ kind: 'actor', id: frame.player }, 1.2);
@@ -160,6 +165,6 @@ export function actorView(scene: Scene, store: RecordStore, who: string, tokens 
     for (const s of [...scene.sections].sort((a, b) => a.tier - b.tier)) if (SHOWN.has(s.id)) for (const l of s.lines) if (may(l) && about(s, l)) add(l.text);
     // Limits everyone must respect are told to the narrator; their owner knows their own.
     for (const l of scene.sections.find(s => s.id === 'limits')?.lines ?? []) if (l.for === 'narrator' && l.text.startsWith(scene.frame.names[who] ?? '\0')) add(l.text);
-    for (const x of recall(store, { kind: 'actor', id: who }, `${scene.lines.at(-1)?.text ?? ''} ${scene.player}`, { now: scene.frame.now, present: scene.frame.present }).slice(0, 24)) add(x.record.kind === 'belief' ? `Believes: ${x.record.text}` : x.record.text);
+    for (const x of recall(store, { kind: 'actor', id: who }, `${scene.lines.at(-1)?.text ?? ''} ${scene.player}`, { now: scene.frame.now, present: scene.frame.present }).slice(0, 24)) add(scene.piercingSight?.get(x.record.id)===null ? 'Known privately or out of view. Do not imply visibility: '+x.record.text : x.record.kind === 'belief' ? `Believes: ${x.record.text}` : x.record.text);
     return lines.join('\n');
 }

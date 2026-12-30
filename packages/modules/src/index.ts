@@ -90,7 +90,7 @@ export type { MapKnown, PlaceKnown, RouteKnown, RoutesKnown, TripKnown } from '.
 export type { DateKnown, LineKnown, MatterKnown, SaidAs, ShutKnown, VersionKnown, WorldKnown } from './world.ts';
 export type { Coming, GoalKnown, JournalKnown, Lived, ThreadKnown } from './journal.ts';
 export type { Change, Entry, HeldThing, PersonFact, PersonKnown, Source, ThingAct, ThingKnown } from './known.ts';
-export { askOf, clockText, dateText, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
+export { askOf, clockText, dateText, piercingSight, promptSections, sceneFrame, spanText, type Audience, type PromptLine, type PromptOptions, type PromptSection, type SceneFrame } from './prompt.ts';
 export { renderOperationsDoc, renderFixtures, runExample, exampleBundle, FixtureFile } from './reference.ts';
 
 /** What every history ran before modules could be chosen, and what new stories start with. */

@@ -226,7 +226,8 @@ export function director(d: DirectorDeps): Director {
         const written = text;
 
         // 4. Read, check and edit the same text at once; a changed text is read and checked again.
-        const evidence = evidenceOf(scene.sections, store, scene.frame.player, scene.frame.present);
+        const evidence = evidenceOf(scene.sections, store, scene.frame.player, scene.frame.present)
+            .filter(e=>scene.piercingSight?.get(e.id)!==null);
         const reviewRoom = (d.models.room('review') ?? SMALL).contextTokens;
         const review = (reply: string) => (scene.settings.review && d.models.ready('review') ? runRole(d.models, REVIEW, { reply, player: scene.player, evidence, frame: scene.frame, room: reviewRoom }, meta, signal) : null);
         const extract = (reply: string) => (scene.settings.track && !scene.deferTracking && d.models.ready('extract') ? runRole(d.models, EXTRACT, extractInput(d, scene, reply), meta, signal) : null);

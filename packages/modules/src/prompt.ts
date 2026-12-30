@@ -7,6 +7,7 @@
 // 3 background, 4 far away. `keep` lines of a section never give way. Pure: reads the state, decides nothing, and
 // says nothing the state does not. Follows Continuum Next 0.99.160 (src/render.js) in what it covers.
 import { runtime, type Bundle, type Catalog, type Reader, type World } from '@cn2/core';
+import { bodyOwner, exposureOf, seesZone } from './sight.ts';
 import { ruleClosing, ruleNotes } from './rules.ts';
 import { canHear, canSee, type Ask } from './space.ts';
 import { dealStatus, recentPushes } from './willing.ts';
@@ -60,6 +61,35 @@ export function askOf(cat: Catalog, bundle: Bundle, world: World): Ask & Reader 
             return f(world[m], ...args) as T;
         },
     } as Ask & Reader;
+}
+
+/** A known piercing is not necessarily in sight. Keep the original fact and
+ * audience intact. A combined profile line needs all its sites in view. */
+export function piercingSight(cat:Catalog,bundle:Bundle,world:World,viewer:string|null):ReadonlyMap<string,string|null> {
+    const out=new Map<string,string|null>();
+    const r=askOf(cat,bundle,world);
+    if (!r.has('knowledge') || !r.has('actor')) return out;
+    type Fact={id:string;name:string;tags:string[];about?:string;zone?:string;knownBy:'all'|string[]};
+    const facts=(world['knowledge'] as {facts?:Record<string,Fact>}).facts;
+    for (const f of Object.values(facts ?? {})) {
+        if (!f.zone && !f.tags.includes('body')) continue;
+        if (!/\b(?:piercings?|pierced|jewel(?:ry|lery)|barbells?|navel ring|belly ring)\b/i.test(f.name)) continue;
+        const id='fact:'+f.id, owner=bodyOwner(r,f);
+        const text=f.name.replace(/^.{1,60}?\s+\u2014\s/,'').replace(/\bnot (?:her |his |their |the )?navel\b/ig,'');
+        const sites=new Set<string>();
+        if (f.zone && f.zone!=='any') sites.add(f.zone);
+        if (/\b(?:navel|belly[ -]?(?:button|ring))\b/i.test(text)) sites.add('waist');
+        if (/\b(?:christina|intimate|genital|pubic|vch|hch)\b/i.test(text)) sites.add('hips');
+        if (/\bnipples?\b/i.test(text)) sites.add('chest');
+        if (!sites.size) continue;
+        out.set(id,null);
+        if (!viewer || !owner || (f.knownBy!=='all' && !f.knownBy.includes(viewer))) continue;
+        const exposure=exposureOf(r,owner);
+        if (!exposure || ![...sites].every(z=>exposure[z]==='bare' && (owner===viewer || seesZone(r,viewer,owner,z)))) continue;
+        const labels=[...sites].map(z=>z==='hips' && /\bchristina\b/i.test(text) ? 'hips (Christina piercing at the pubic mound)' : z);
+        out.set(id,labels.join(', '));
+    }
+    return out;
 }
 
 export type SceneFrame = Readonly<{ now: string; player: string | null; place: string | null; present: readonly string[]; names: Readonly<Record<string, string>> }>;
@@ -158,6 +188,7 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             if (d?.mood) bits.push(`mood: ${d.mood}${home ? ` (usually ${home})` : ''}`); else if (home) bits.push(`mood: ${home}, as usual`);
             if (d?.appearance && !(d.appearanceAt && ago(d.appearanceAt) > 120)) bits.push(`looks: ${d.appearance}`);
             if (worn.length) bits.push(`wearing: ${worn.map(i => thing(i) + (i.open === true ? ' [open]' : i.open === false ? ' [closed]' : '')).join(', ')}`); else if (ex) bits.push('wearing nothing');
+            if (ex && worn.length) bits.push(`coverage: waist ${ex['waist']}, hips ${ex['hips']}`);
             if (held.length) bits.push(`holding or carrying: ${held.map(i => `${thing(i)}${i.inHand ? ' [in hand]' : ''}`).join(', ')}`);
             line(`present:${id}`, `${name(id)}${id === player ? ' (the player\'s character)' : ''}: ${bits.filter(Boolean).join('; ') || 'here'}.`);
         }

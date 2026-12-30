@@ -59,3 +59,9 @@ Present characters' wearing lists show explicitly known open or closed states. A
 Equipment readings describe items already in the inventory. For worn or carried items on a present person, give the quantity and holder. For items in the current location, give quantity and location scope without assuming ownership. A remote equipment reference does not establish local availability. The narrator distinguishes device features, plans and shop listings from possessions. The tracker should only record actual acquisitions.
 
 The extractor may include up to 12 optional activities alongside ops. Each has a verbatim quote and integer minutes from 1 to 60. Invalid estimates are optional and cannot invalidate otherwise usable operations. See [hybrid activity timing](TURN-CONTRACT.md#hybrid-activity-timing) for precedence, validation and fallback. No additional provider request is required.
+
+### Piercing placement and visibility
+
+A piercing fact is not a present sighting. For body-tagged or zoned jewelry facts, the prompt checks the subject, player knowledge, location, line of sight and clothing at each site. The waist and hips are separate. The narrator and reviewer receive a fact only when every identified site is bare and accessible. A mixed profile line is withheld as a whole while any relevant site is covered. Unknown coverage does not establish visibility. A character can retain a known detail as private background without treating it as visible. Story knowledge, historical lines and campaign files remain unchanged.
+
+Author separate facts per site with an explicit subject, zone and audience. Distinguish worn pieces from stored alternatives. Free-form historical prose and untagged descriptions can still contain earlier mistakes.
