@@ -1,0 +1,12 @@
+commit e557c980307c06b5a5c7feccd44dcdba3ae1c529, node v24.24.0
+
+CAUGHT  p16a ignore privacy
+    by: P16.5 reject partial play, privacy leaks, duplicated testers and incomplete recovery
+CAUGHT  p16b count repeated people
+    by: P16.5 reject partial play, privacy leaks, duplicated testers and incomplete recovery
+CAUGHT  p16c allow missing review
+    by: P16.5 reject partial play, privacy leaks, duplicated testers and incomplete recovery
+CAUGHT  p16d skip the long interruption
+    by: P16.5 reject partial play, privacy leaks, duplicated testers and incomplete recovery
+
+4/4 caught (of 107, chosen by: p16)

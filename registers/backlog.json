@@ -1423,46 +1423,68 @@
           "id": "P16.1",
           "action": "Run 100, 500 and 1,000-turn profiles and fault matrix",
           "accept": "independent replay and recovery agree",
-          "status": "active",
-          "evidence": [],
+          "status": "verified-offline",
+          "evidence": [
+            "evidence/P16/P16.5.md",
+            "evidence/P16/P16.5-ci.txt",
+            "evidence/P16/runs.json"
+          ],
           "blockers": [],
-          "commit": null
+          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
         },
         {
           "id": "P16.2",
           "action": "Measure authorized live narration and score 100-turn windows",
           "accept": "quality metrics include sample sizes and human review",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P16/P16.5.md",
+            "evidence/P16/P16.5-ci.txt",
+            "evidence/P16/runs.json"
+          ],
+          "blockers": ["No authorized live model run or independent human-scored windows."],
+          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
         },
         {
           "id": "P16.3",
           "action": "Run target-machine concurrency, load, mobile and network tests",
           "accept": "tail latency and memory reports include failures",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P16/P16.5.md",
+            "evidence/P16/P16.5-ci.txt",
+            "evidence/P16/runs.json"
+          ],
+          "blockers": ["Missing target hardware, network, physical devices and full service telemetry."],
+          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
         },
         {
           "id": "P16.4",
           "action": "Complete five-user onboarding and 20 human party rounds on an approved staging copy",
           "accept": "private projections and recovery meet criteria",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P16/P16.5.md",
+            "evidence/P16/P16.5-ci.txt",
+            "evidence/P16/runs.json"
+          ],
+          "blockers": ["No approved staging copy, five human onboarding observations or 20 human rounds."],
+          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
         },
         {
           "id": "P16.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Attach evidence per client and device for every mandatory outcome including blocked checks",
-          "status": "active",
-          "evidence": [],
-          "blockers": [],
-          "commit": null
+          "status": "blocked",
+          "evidence": [
+            "evidence/P16/P16.5.md",
+            "evidence/P16/P16.5-ci.txt",
+            "evidence/P16/runs.json",
+            "evidence/P16/P16.5-mutants.txt",
+            "evidence/P16/P16.5-gate.txt"
+          ],
+          "blockers": ["P15.5 and P16.2 through P16.4 remain open. Historical differences are unresolved."],
+          "commit": "e557c980307c06b5a5c7feccd44dcdba3ae1c529"
         }
       ],
       "rollback": "Reduce rollout scope, retain failed seeds and rerun affected profiles"

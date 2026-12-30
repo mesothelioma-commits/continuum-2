@@ -1,0 +1,8 @@
+PASS e557c980307c06b5a5c7feccd44dcdba3ae1c529 3600 scripted turns, 144 comparisons, 36 transfers, 8 forks, 7 restores, 100 party rounds
+PASS 13 fault and recovery controls, Chromium 360x800 390x844 768x1024 1280x800
+100 p95 ms {'cold': 17.53, 'warm': 10.23, 'scene': 7.6, 'appendWithDouble': 29.64, 'independent': 9.84} peak MiB 186 investigate []
+1000 p95 ms {'cold': 26.82, 'warm': 24.14, 'scene': 13.95, 'appendWithDouble': 47.22, 'independent': 22.93} peak MiB 277 investigate []
+5000 p95 ms {'cold': 108.03, 'warm': 120.49, 'scene': 83.06, 'appendWithDouble': 408.27, 'independent': 104.3} peak MiB 388 investigate []
+10000 p95 ms {'cold': 224.18, 'warm': 207.76, 'scene': 176.3, 'appendWithDouble': 1340.26, 'independent': 221.34} peak MiB 444 investigate []
+25000 p95 ms {'cold': 390.9, 'warm': 382.8, 'scene': 274.18, 'appendWithDouble': 6509.13, 'independent': 382.05} peak MiB 698 investigate ['independent', 'scene', 'appendWithDouble', 'RSS']
+BLOCKED P15.5 P16.2 P16.3 P16.4

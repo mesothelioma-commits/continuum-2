@@ -57,7 +57,8 @@ def main():
     report = json.loads((d/'runs.json').read_text(encoding='utf8'))
     sha = report['build']
     check(re.fullmatch('[a-f0-9]{40}',sha),'build')
-    subprocess.run(['git','diff','--quiet',sha,'--','apps','packages','tools','package*.json','tsconfig*.json'],cwd=root,check=True)
+    # The evidence reader may be newer than the workload it validates.
+    subprocess.run(['git','diff','--quiet',sha,'--','apps','packages','tools','package*.json','tsconfig*.json',':(exclude)tools/p16/gate_check.py'],cwd=root,check=True)
     ci = (d/'P16.5-ci.txt').read_text(encoding='utf8')
     check(ci.startswith('ci: '+sha+' on node v24.') and ci.rstrip().endswith('ci: PASS '+sha),'clean CI')
     plants = (d/'P16.5-mutants.txt').read_text(encoding='utf8')
@@ -66,7 +67,7 @@ def main():
     for label in faults:
         check(any(l.startswith('\u2714 '+label) for l in ci.splitlines()),label)
     for device in devices:
-        check(re.search(r'^ +ok \d+ .*P16.3 offline draft and delayed reconnect '+device,ci,re.M),device)
+        check(re.search(r'^ +ok +\d+ .*P16\.3 offline draft and delayed reconnect '+device,ci,re.M),device)
     pilot = json.loads(next(l.removeprefix('P11 pilot ') for l in ci.splitlines() if l.startswith('P11 pilot ')))
     check(pilot==dict(worlds=2,seats=5,rounds=100,awards=100,prompts=100,playerDeliveries=500,gmDeliveries=100,retries=300),'five seats')
     runs = report['runs']

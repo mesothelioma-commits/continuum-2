@@ -30,6 +30,7 @@ Prove one turn from a player's command through a validated change, durable histo
 - [World and campaign authoring](docs/CAMPAIGN-SPECIFICATION.md)
 - [Behavior inventory and parity decisions](docs/FEATURE-PARITY-MATRIX.md)
 - [Local parity results and outstanding reviews](evidence/P15/P15.5.md)
+- [Gameplay qualification and remaining device checks](evidence/P16/P16.5.md)
 - [Verification plan and release gates](docs/TESTING-REQUIREMENTS.md)
 - [Performance, responsiveness and capacity](docs/PERFORMANCE-REQUIREMENTS.md)
 - [Trust boundaries and privacy acceptance](docs/SECURITY-AND-PRIVACY.md)
@@ -100,5 +101,3 @@ In **Library**, open **Campaign Studio** and start in a saved world. Edit the ex
 ### Assets and optional services
 
 Choose **Library** then **Assets** and select a story you own. Add a picture, mark a spot, save a version or restore a private picture file. The list and story text remain available without a picture. Image generation, local voice and group delivery are off by default. See [optional integrations](docs/OPTIONAL-INTEGRATIONS.md).
-
-- [Gameplay qualification and remaining device checks](evidence/P16/P16.5.md)
