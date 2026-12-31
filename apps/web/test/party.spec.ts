@@ -88,3 +88,20 @@ test('P11.1-4: membership, private notes, late join, revocation, review, publish
         await expect(player.locator('main')).not.toContainText('We reach the bank.');
     } finally { await guide.close(); await scout.close(); }
 });
+
+test('Administrator finds both dedicated chat endpoints and the default human GM', async ({page})=>{
+    await kitchen(page,'Channel rehearsal');
+    await page.goto('/parties');
+    await page.getByRole('combobox',{name:'Story',exact:true}).selectOption({label:'Channel rehearsal'});
+    await page.getByLabel('Party name').fill('Channel preview');
+    await button(page,'Start party').click();
+    await page.getByText('Discord and Slack',{exact:true}).click();
+    for(const name of ['Slack','Discord']){
+        await page.getByText('Connect '+name,{exact:true}).click();
+        const box=page.locator('section').filter({has:page.getByRole('heading',{name,exact:true})}).last();
+        await expect(box.getByLabel(/Endpoint URL|Request URL/)).toHaveValue(new URL('/hooks/chat/'+name.toLowerCase(),page.url()).href);
+        await expect(box.getByLabel('GM mode')).toHaveValue('manual');
+        await expect(box.getByLabel('Bot token')).toHaveAttribute('type','password');
+        await expect(box.getByLabel(/Send future/)).not.toBeChecked();
+    }
+});

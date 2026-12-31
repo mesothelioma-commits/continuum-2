@@ -882,3 +882,26 @@ export const CampaignMove=z.strictObject({...change,mode:z.enum(['choice','actio
 export type CampaignScript=Pick<CampaignBody,'actions'|'narrative'>;
 
 export * from './diagnostics.ts';
+
+// Channel secrets are write-only. Readbacks contain only this viewer's bindings.
+export const ChatPlatform = z.enum(['slack','discord']);
+export type ChatPlatform = z.infer<typeof ChatPlatform>;
+const ExternalId = z.string().trim().regex(/^[A-Za-z0-9]{2,40}$/);
+export const ChatSetup = z.strictObject({
+    platform: ChatPlatform, app:ExternalId, space:ExternalId, channel:ExternalId,
+    verify:z.string().trim().min(16).max(256), token:z.string().trim().min(16).max(512),
+    sheets:z.boolean(), gm:z.enum(['manual','assisted','automatic']),
+});
+export type ChatSetup = z.infer<typeof ChatSetup>;
+export const ChatCommand = z.discriminatedUnion('action',[
+    ChatSetup.extend({action:z.literal('connect')}),
+    z.strictObject({action:z.enum(['disconnect','register','unlink']),platform:ChatPlatform}),
+    z.strictObject({action:z.literal('pair'),platform:ChatPlatform, direct:z.boolean(),
+        portrait:z.string().max(512).refine(s=>!s || /^https:\/\/[a-z0-9.-]+\/[a-z0-9_./%-]+$/i.test(s))}),
+]);
+export const ChatStatus = z.strictObject({
+    manage:z.boolean(), code:z.string().optional(),
+    channels:z.array(z.strictObject({platform:ChatPlatform, channel:ExternalId, space:ExternalId, active:z.boolean(), linked:z.boolean(),
+        direct:z.boolean(), sheets:z.boolean(), gm:ChatSetup.shape.gm, problem:z.string().optional()})),
+});
+export type ChatStatus = z.infer<typeof ChatStatus>;

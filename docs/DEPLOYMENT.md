@@ -62,3 +62,7 @@ An enabled administrator owner can initialize the active tracker connection once
 ### Installing a subsequent campaign version locally
 
 The opt-in owner socket accepts a single compact JSON line up to 2 Mi characters. For campaign-update send action, story (owned story UUID) and file (the complete campaign file object). Only the configured administrator who owns a normal full campaign instance can install the same campaign ID at its pinned version plus one. The base edition must be in the account library. Preview returns the version and an approval digest. Resubmit the identical request with approve set to that digest after checking the preview. The application performs normal checksum, content and initialization validation and refuses replacement of an existing version. The command never launches, upgrades or edits a story. Use the authenticated Library for larger files. Keep private packages and command input outside the repository and logs.
+
+## Optional party hooks
+
+Forward the two [signed party POST endpoints](OPTIONAL-INTEGRATIONS.md#discord-and-slack-parties) unchanged over HTTPS. Maintain clock synchronization. No incoming message subscription or additional port is needed. Keep a single server writer for party-channels.json in the data directory. Restrict backups and rotate credentials after exposure. Before restoring older data stop the service and set aside the channel file to prevent publishing to stale links. Reconnect explicitly after checking membership.

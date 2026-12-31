@@ -58,3 +58,7 @@ Use Ctrl+K or Cmd+K to find a page, person, item or action. **Reading** lists sh
 4. To reopen with standard settings and picture views disabled, append `?safe` to a page address without an existing query. For interface comparisons see [the two story shells](UX-INTEGRATION.md).
 
 Administrators can refresh server status with **Administration → Server → Check again**.
+
+## Play in Discord or Slack
+
+Start a party for an owned story. Open Discord and Slack in the party room. Follow the [connection guide](OPTIONAL-INTEGRATIONS.md#discord-and-slack-parties) for private channels, account links, optional AI drafts and turn commands. You can still play entirely in Parties.

@@ -117,7 +117,7 @@ tests/outfits.test.js,58d333db565bea1be9bf0cbc8bb38d439a82ff10bf7ace2ddd4905cf68
 tests/own-choices-firm.test.js,2b731def9557f4e512d65274b0497a13877f057545fe51f9ff0f8090ce890f2d,indexed,tools/p15/checks.json suites / tests/own-choices-firm.test.js,unverified,tools/p15/origins.json
 tests/packs.test.js,b9f3f96cfa7d61848e6c132afa71d3c687e872ee379fa96e0ff94a608c483f16,reviewed,apps/server/test/campaign.test.ts,partial,evidence/P12/P12.5.md (native packages only)
 tests/panel-parity.test.js,9ef9b6eae22225196ca867fa267dbef2472892640b05588ee1c3abe1b7c32668,indexed,tools/p15/checks.json suites / tests/panel-parity.test.js,unverified,tools/p15/origins.json
-tests/party.test.js,9c2bf3168dc34ab2830e068bec000fc9c0bad89629a385d1ff06a67c34c3b666,reviewed,apps/server/test/party.test.ts and party-pilot.test.ts,partial,evidence/P11/P11.5.md (mock relay evidence/P13/P13.5.md and Slack-specific behavior unverified)
+tests/party.test.js,9c2bf3168dc34ab2830e068bec000fc9c0bad89629a385d1ff06a67c34c3b666,reviewed,apps/server/test/party.test.ts and party-pilot.test.ts,partial,evidence/P11/P11.5.md (mock relay evidence/P13/P13.5.md and apps/server/test/chat-bridge.test.ts for signed commands offline. Live workspaces unverified)
 tests/past-days.test.js,c10f3277cb730a614856e63c50356b1850be26db1f999213b40bda8e43700117,indexed,tools/p15/checks.json suites / tests/past-days.test.js,unverified,tools/p15/origins.json
 tests/people.test.js,1c9c886a2d2b7a99db6919cd16f0bb75580cd7d1ca0a40da3c1092c2be38b6ca,indexed,tools/p15/checks.json suites / tests/people.test.js,unverified,tools/p15/origins.json
 tests/permits.test.js,f0af4ae830f907170f89f2e887560757763d38e8d72a8724b4cfc91371dfd35e,indexed,tools/p15/checks.json suites / tests/permits.test.js,unverified,tools/p15/origins.json

@@ -91,3 +91,7 @@ Only an active owner may view pictures in the selected branch, download bytes or
 ## Independent review packet
 
 Use the [draft request](../evidence/P17/review.md) and [findings](../evidence/P17/findings.json) for permission boundaries, repros, limitations and ownership. The packet stays local until explicitly authorized. Verify a trusted commit separately from checksums.
+
+## Channel trust
+
+Optional external chat uses Slack v0 HMAC or Discord Ed25519 over the original bytes with a five-minute timestamp window. Reserve event digests for 610 seconds before side effects, up to 1024 per destination. Server-generated 128-bit single-use codes bind a signed external identity to a local account in a particular party. Treat codes as credentials. Recheck administrator, ownership, account epoch and seat. Delivery uses fixed API origins without redirects. Keep party-channels.json and its temporary file as sensitive as model-keys.json. It contains credentials, IDs, replay digests and delivery positions outside story exports. Protect filesystem copies. Remote messages, portraits, private commands and channel membership remain under the external service and operator. Never log signed bodies or response URLs.

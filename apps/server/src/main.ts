@@ -99,6 +99,7 @@ try { integrations = configured(config.integrations); }
 catch { console.error('Optional integrations disabled. Check the settings file.'); }
 const app = buildApp({
     integrations,
+    chatSecrets:fileSecrets(join(config.dataDir,'party-channels.json')),
     partyModels: models,
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
     disk: () => { try { const f = statfsSync(config.dataDir); return { bytes: statSync(join(config.dataDir, 'continuum.sqlite')).size, free: f.bavail * f.bsize }; } catch { return { bytes: null, free: null }; } },

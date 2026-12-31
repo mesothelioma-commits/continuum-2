@@ -11,6 +11,8 @@ import { CampaignMove, Correction, type CorrectionPreview, AnotherReply, SwitchB
 import { campaignMove, anotherReply, compareBranches, listBranches, switchBranch, updateBranch, createStory, readHome, changeStory, deleteStory, CreateRefused, readLines, readStory, readPerson, readPhone, readTies, readPages, readJournal, readMap, readRoutes, readLived, saveNote, deleteNote, readThing, readThings, isPractice, practiceWriter, resolveSession, runAttempt, sendTurn, viewStory, worldCommand, editLine, restoreRevision, deleteLine, undoEvent, forkStory, headText, lineRevisions, turnStatus, CreateConflict, runCommand, previewCommand, previewCorrection, readChoices, applyPreview, changePacks, packAction, changeModules, moduleCatalog, type WireProblem, type Director, type ChangeResult, type Context, type Ports, type Provider, type Secrets, type StorageProbe, type StoredEvent } from '@cn2/application';
 import { existsSync } from 'node:fs';
 import fastifyStatic from '@fastify/static';
+import { chatBridge } from './chat-bridge.ts';
+import { chatRoutes } from './chat-routes.ts';
 import { memorySecrets } from './secrets.ts';
 import { modelRoutes } from './model-routes.ts';
 import { storyAiRoutes } from './story-ai-routes.ts';
@@ -38,6 +40,7 @@ export type AppDeps = Readonly<{
     hub?: Hub;
     /** Where provider keys are kept (main.ts: a file beside the database). */
     secrets?: Secrets;
+    chatSecrets?: Secrets;
     logLevel?: string;
     trustProxy?: boolean;
     publicOrigin?: string | null;
@@ -573,6 +576,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     fileRoutes(app, { ports: p, backups: deps.backups ?? null, contextFor, fail });
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });
     accountRoutes(app, { ports: p, contextFor, fail, limiter, session: req => req.signed!.tokenHash, server: async account => ({ activity: recent.map(({ action, at, by }) => ({ action, at, you: by === account })), build: deps.build, storage: { detail: '', ...await deps.storage.check() }, ...(deps.disk?.() ?? { bytes: null, free: null }) }) });
+    chatRoutes(app,chatBridge({p,secrets:deps.chatSecrets ?? memorySecrets(),models:deps.partyModels,publish}),contextFor);
     partyRoutes(app, { ports: p, contextFor, fail, publish, models: deps.partyModels });
     assetRoutes(app, { ports: p, contextFor, fail }, deps.integrations);
     libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });

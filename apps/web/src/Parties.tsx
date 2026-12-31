@@ -1,3 +1,4 @@
+import { PartyChat } from './PartyChat.tsx';
 import { Round, Transcript } from './Round.tsx';
 // P11. The party page never loads the GM's transcript for a seat.
 import { useEffect, useRef, useState } from 'react';
@@ -123,6 +124,7 @@ export function Parties({ id, go, onEnded }: Props) {
     return <main className="page party">
         <div className="row">{back}{check}</div>
         <h1>{room.name}</h1>
+        <PartyChat key={room.id} story={room.id}/>
         <p role="status">{room.paused && 'Paused. '}Round {room.number} / {({ collecting: 'Collecting actions', locked: 'Round locked', review: 'GM review', recovery: 'Recovering reply', published: 'Published', cancelled: 'Publication cancelled' })[room.state]} · {room.seats.filter(s => s.status === 'ready').length} ready</p>
         {room.briefing && <section><h2>From the GM</h2><p>{room.briefing}</p></section>}
         {room.turn && <p>Waiting for {room.seats.find(s => s.id === room.turn)?.label} to submit.</p>}

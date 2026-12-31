@@ -270,3 +270,7 @@ Authenticated GET /api/v2/campaigns lists account editions. POST /api/v2/campaig
 ## Story diagnostics
 
 Owner-only GET /api/v2/stories/:id/diagnostics?page=0 returns Diagnostics from packages/contracts/src/diagnostics.ts. See [scope, pagination and download policy](STORY-DIAGNOSTICS.md). Only the report object is downloadable. Model labels are separate.
+
+## Party channels
+
+GET and POST /api/v2/parties/:id/chat use session, protocol and normal write CSRF checks. ChatStatus lists channel IDs, activation, mode and viewer link state. ChatCommand accepts connect, register (Discord), disconnect, pair or unlink. Only pair returns a short-lived code. Secrets are write-only. POST /hooks/chat/slack accepts signed form bytes. POST /hooks/chat/discord accepts signed JSON bytes including PING. Both cap bodies at 64 KiB, reject cookies, require fresh signatures and scope commands to application, workspace or guild, channel and linked sender. See [command details](OPTIONAL-INTEGRATIONS.md#discord-and-slack-parties).
