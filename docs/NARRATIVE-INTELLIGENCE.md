@@ -95,3 +95,9 @@ Dropped proposals leave reasons in role steps or work trace notes. No additional
 ## Walking and shopping
 
 The hybrid clock estimates one narrated walk and one shopping session per turn. A supported destination walk defaults to five minutes. A stated block count uses two minutes per block up to twenty. A street cue followed by arrival can establish the walk. Grocery shopping defaults to twelve minutes, including when cart pickup and aisle browsing lead to checkout. Approaching a register alone proves neither shopping nor payment. The estimator changes time only. Consecutive activities can add while repeated mentions count once. Explicit elapsed time, pause, tracking settings, bounded tracker estimates and the turn limit still apply. These are English prose heuristics and cannot infer every route or trip.
+
+## Contextual elapsed time
+
+The existing extraction call can supply one top-level `elapsed` object with `minutes` (integer 1 through 60), `status` set to `done` and `quote` copied from the final completed action. This is the total across the player message and reply. The tracker considers pace, implied transitions and concurrent work. The estimate replaces individual activity defaults for an untimed turn. It needs no recognized activity name. Dialogue shares the interval and only excess speech contributes additional time at the existing rate.
+
+Explicit timing, clock conflicts, scheduled operations, pauses and configured limits retain their existing safeguards. A contextual estimate needs a unique passage of narration in a single sentence. Dialogue, speculative wording, ambiguous citations and invalid estimates fall back to existing checks. The tracker judges completion and scale, so semantic mistakes remain possible. A provider that omits the estimate still gets the existing local activity and dialogue fallbacks. No extra model request or automatic historical correction.

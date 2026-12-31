@@ -114,7 +114,7 @@ function independentDuration(reply: string, moves: readonly Candidate[], held: r
 function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
     if (read.ok && !read.value.partial && read.value.candidates.length<EXTRACT_CAP &&
         !read.value.candidates.some(c=>/^(clock|schedule)\./.test(c.op.kind))) {
-        const activity=activityTime(scene,reply,read.value.activities);
+        const activity=activityTime(scene,reply,read.value.activities,read.value.elapsed);
         const held=read.value.findings.filter(f=>f.ops.some(o=>o.kind.startsWith('clock.')));
         const f=held[0], op=f?.ops[0];
         // An extractor sometimes puts an estimate in clock.advance instead of activities.

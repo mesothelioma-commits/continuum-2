@@ -100,10 +100,11 @@ export type ExtractInput = Readonly<{
 const STATUS = ['done', 'planned', 'asked', 'remembered', 'imagined', 'refused', 'said', 'tried'] as const;
 const ExtractAnswer = z.object({
     ops: z.array(z.object({ kind: Str(80), payload: z.record(z.string(), z.unknown()), quote: Str(4000), status: z.enum(STATUS).default('done') })).max(400),
+    elapsed:z.strictObject({quote:Str(400),minutes:z.number().int().min(1).max(60),status:z.literal('done')}).optional().catch(undefined),
     activities:z.array(z.object({quote:Str(400),minutes:z.number().int().min(1).max(60)})).max(12).catch([]).optional(),
     nothing: z.boolean().default(false),
 });
-export type Extracted = Readonly<{ activities?: readonly Estimate[]; partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
+export type Extracted = Readonly<{ elapsed?: Estimate; activities?: readonly Estimate[]; partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
 export const EXTRACT_CAP = 200;
 /** The operations a prompt offers, cut to fit: first those whose words are in the text, then the everyday ones. */
 export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: number): GuideEntry[] {
@@ -130,11 +131,11 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + '{"ops":[{"kind":"<exact operation name>","payload":{},"quote":"<verbatim source span>","status":"done"}],"nothing":false}\n'
                 + `Give an operation only for something the text shows happening or being said, in the order it happens. status is one of ${STATUS.join(', ')}: use done only for what happens now in the text.\n`
                 + 'Copy kind from the start of a line in <operations>. Supply its required fields in payload. For quote copy a short continuous passage from <message> or <reply> including the action and its context. Preserve spelling and punctuation. No paraphrase, ellipsis, or text from <state>.\n'
-                + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give.\n'
+                + 'The state is as it was before this message: do not repeat what it already says. Name people and things as the state names them; do not make up ids, amounts or times the text does not give in operation payloads.\n'
                 + (i.room >= 8192 ? 'For explicit shared movement, record a place.move for each participant. Keep bystanders in place. Update posture after moving. Give a seat only for a known place. Refresh the scene summary after a room change.\n' : '')
                 + `${i.playerName ?? 'The player\'s character'} is the player's: record what they did, never what they decided or felt unless the message says so.\n`
-                + (i.now ? `For completed everyday tasks with no stated duration, estimate realistic whole minutes in an optional top-level "activities" array of {"quote":"exact action words","minutes":4}. One per task. Use context such as a quick versus leisurely shower. Never put estimates in ops. Exclude plans, gestures, dialogue, repeated descriptions and explicitly timed actions. A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
-                + 'Follow physical order. Move an actor to a named room before a handoff. Furniture goes in posture, never a room. Use existing item references for dressing, undressing, putting down, consumption and transfers. Record completed appointments and explicit reschedules separately from plans. Never promote jokes or alleged shared history into facts. References to existing items, device features, possible purchases or dialogue about possessions are not acquisitions. A garment already being worn, mentioned or touched does not change its fastening, coverage or transparency. Only track an actual change. Do not estimate time for dialogue: the engine counts it. Give one clock operation per distinct elapsed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
+                + (i.now ? `Estimate the total in-story time for ANY completed, untimed activity across message and reply. Include one top-level "elapsed":{"minutes":N,"quote":"exact final action clause","status":"done"} even with empty ops. Use 1-60 whole minutes based on the starting state, distance, pace, effort, changes of location and implied transitions. Add consecutive tasks, overlap simultaneous ones, count retellings once. Cite one unique unquoted clause including subject and action from one sentence. Omit elapsed for dialogue alone, gestures, plans, memories, speculation, explicit durations and uncertain completion. Never put estimates in ops. A clock display alone does not advance time. Quote the full elapsed duration, including words such as "minutes later", even when other changes happened. Do not assign minutes to a gesture or a vague estimate.\n` : '')
+                + 'Follow physical order. Move an actor to a named room before a handoff. Furniture goes in posture, never a room. Use existing item references for dressing, undressing, putting down, consumption and transfers. Record completed appointments and explicit reschedules separately from plans. Never promote jokes or alleged shared history into facts. References to existing items, device features, possible purchases or dialogue about possessions are not acquisitions. A garment already being worn, mentioned or touched does not change its fastening, coverage or transparency. Only track an actual change. Do not estimate time for dialogue: the engine counts it. Give one clock operation per distinct explicitly timed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
         }, { role: 'user', content: `Names: ${i.names}\n${material('state', state + (i.now ? '\nStory clock before this turn: ' + i.now : ''))}\n${material('message', player)}\n${material('reply', reply)}\nReturn only the JSON object. Verify each kind against the operation list and each quote against the two passages above. Omit commentary and unchanged state.` }] as const;
         const available = i.room - Math.min(6000,i.output ?? 6000) -
@@ -175,7 +176,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
         }
         // A successful read may have noticed movement but missed a narrated time skip.
         // Never bypass a disputed clock or combine a fallback with a scheduled catch-up.
-        if (guide.has('clock.advance') && read === a.ops.length && (a.nothing || a.ops.length) &&
+        if (guide.has('clock.advance') && read === a.ops.length && (a.nothing || a.ops.length || a.elapsed || a.activities?.length) &&
             !a.ops.some(o => /^(clock|schedule)\./.test(o.kind))) {
             const action = elapsedAction(i.reply);
             if (action && placesOf(both,action.quote).length === 1 && !notShown(action.op,action.quote,both,i.things,i.people,i.player,i.playerName)) {
@@ -194,7 +195,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
         dropped.push(...once.dropped);
         // Past the cap nothing is quietly lost: the rest goes to Review.
         for (const c of once.keep.slice(EXTRACT_CAP)) findings.push(heldFinding(c, `More than ${EXTRACT_CAP} changes in one reply: this one waits for you.`));
-        return { value: { ...(a.activities?.length ? {activities:a.activities} : {}), candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
+        return { value: { ...(a.elapsed ? {elapsed:a.elapsed} : {}), ...(a.activities?.length ? {activities:a.activities} : {}), candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
     },
     fallback: () => ({ candidates: [], findings: [], nothing: false }),
 };

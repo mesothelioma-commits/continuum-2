@@ -53,7 +53,27 @@ function currentReading(scene:Scene,reply:string) {
     if (minutes>0 && minutes<=scene.settings.maxAdvanceMinutes) return {...line,minutes};
 }
 
-export function activityTime(scene:Scene, reply:string, hints:readonly Estimate[]=[]):(Candidate & {reading?:string}) | undefined {
+// A single estimate for the entire exchange, anchored at the final completed
+// action. A tracker supplies the semantic judgment. No activity vocabulary is
+// required. Never use a model estimate to establish an absolute time.
+function contextual(scene: Scene, both: string, bare: string, estimate: Estimate): Candidate | undefined {
+    const { minutes, quote } = estimate;
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > Math.min(60,scene.settings.maxAdvanceMinutes)) return;
+    const start = both.indexOf(quote);
+    if (start < 0 || !quote.trim() || both.lastIndexOf(quote) !== start || quote.includes('\n')) return;
+    const end = start + quote.length;
+    const part = sentences(bare).find(s=>s.at<=start && s.at+s.text.length>=end);
+    if (!part || uncertain.test(part.text) || bare.slice(start,end).trim() !== outsideSpeech(quote).trim()) return;
+    if (/\b(?:minutes?|hours?|seconds?|days?|tomorrow|yesterday|later|last week|used to|would|until|intend\w*|expect\w*|hop(?:e|es|ing)|about to|going to|gonna|decid\w* to|will)\b|\d:\d\d/i.test(part.text)) return;
+    const action = bare.slice(start,end);
+    if (/\b(?:used to|could have|last night|in the past|the next day|back then|flashback|recall\w*|hope[sd]?|intends?|needs? to|supposed to|meant to|prepar(?:e|es|ed) to)\b/i.test(part.text)) return;
+    if (/^\W*(?:i|he|she|it|we|you|they|\p{L}+)\s+(?:is|are|was|were|am|nods?|smiles?|shrugs?|blinks?|glances?|grins?|sighs?)\b/iu.test(action)) return;
+    if ((action.match(/\p{L}+/gu)?.length ?? 0) < 3 || /["\u201c\u201d]/.test(quote)) return;
+    return { op:{kind:'clock.advance',schema:1,payload:{minutes}}, quote, beat:0,
+        activity:[{end:Math.max(0,end-scene.player.length-1),minutes}] };
+}
+
+export function activityTime(scene:Scene, reply:string, hints:readonly Estimate[]=[], elapsed?:Estimate):(Candidate & {reading?:string}) | undefined {
     const clock = scene.state.world['clock'] as {paused?:boolean} | undefined;
     if (!scene.settings.track || !clock || clock.paused || !scene.state.bundle.some(m=>m.id==='clock' && m.version==='2.0.0')) return;
     const reading=currentReading(scene,reply);
@@ -63,6 +83,10 @@ export function activityTime(scene:Scene, reply:string, hints:readonly Estimate[
     const interval=/\bin\s+\w+(?:[- ]\w+){0,2}\s+minutes?\b/i;
     if (!reading && interval.test(bare)) return;
     if (/\bin\s+\w+(?:[- ]\w+){0,2}\s+(?:hours?|days?|seconds?)\b/i.test(bare)) return;
+    if (elapsed && !reading && !/\b\d{1,2}:\d\d\b|\b(?:minutes?|hours?|days?|seconds?)\b/i.test(bare)) {
+        const estimate = contextual(scene,both,bare,elapsed);
+        if (estimate) return estimate;
+    }
     const cited = hints.flatMap(h=>{
         if (!h.quote.trim()) return [];
         const spans=placesOf(both,h.quote);
