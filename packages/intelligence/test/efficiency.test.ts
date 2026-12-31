@@ -44,7 +44,7 @@ test('large place tables and inventory retain remote locations and quantities',(
     assert.deepEqual(packed.at,v.at);
     const items=places.map((p,i)=>({id:'i'+i,name:'Tool '+i,holder:{id:i===1?'p0':'p1'},qty:2}));
     const s={frame:{present:[],place:'p0'},player:'Tool 67'} as unknown as Scene;
-    const text=catalogue(items,s,'');
+    const text=catalogue(items,s,'A new task');
     assert.ok(text.includes('Tool 66') && text.includes('Tool 67'));
     assert.ok(text.indexOf('"Tool 1"')>text.indexOf('"Tool 66"'));
     assert.equal(requiresClockRead('Just a minute!'),false);

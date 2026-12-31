@@ -19,11 +19,18 @@ export function coveredHistory(scene: Pick<Scene,'lines'|'player'|'notes'>, kept
     const words = kept.map(i=>terms(lines[i]!.text));
     for (const row of words) for (const w of row) freq.set(w,(freq.get(w)??0)+1);
     const linked = new Set<number>();
-    // Retrieve the full exchange and its neighbours for distinctive references.
+    // A long recent reply can share one incidental word with almost every
+    // previous passage. Prefer the player's distinctive terms, then clusters
+    // of uncommon terms across the last two exchanges.
     for (const [n,row] of words.entries()) {
         const i=kept[n]!;
-        if ([...row].some(w=> (query.has(w) && freq.get(w)!<=kept.length/5) ||
-            (recent.has(w) && freq.get(w)!<=4 && w.length>=6))) {
+        let direct=0, related=0;
+        for(const w of row) {
+            const hits=freq.get(w)!;
+            if (query.has(w) && hits<=kept.length/5) direct+=hits<=Math.max(4,kept.length/20) ? 2 : 1;
+            if (recent.has(w) && hits<=6 && w.length>=5) related++;
+        }
+        if (direct>=2 || related>=3 || (direct && related>=2)) {
             for(let j=i-2;j<=i+2;j++) if(lines[j]) linked.add(lines[j]!.seq);
         }
     }

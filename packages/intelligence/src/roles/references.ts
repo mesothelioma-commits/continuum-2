@@ -1,7 +1,7 @@
 import type { ChatMessage } from '@cn2/application';
 
 // This dictionary lives for one request only. Never translate quotes, prose,
-// evidence, or object keys. The usual schema, authority and citation checks follow.
+// evidence, or returned object keys. The usual schema, authority and citation checks follow.
 export function compactReferences(role: string, messages: readonly ChatMessage[]) {
     const original = { messages, decode: (value: unknown) => value };
     const review = role === 'review';

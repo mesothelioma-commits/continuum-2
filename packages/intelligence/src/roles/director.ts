@@ -54,13 +54,12 @@ export function inventoryText(view: unknown): string {
     return compact.length < original.length ? compact : original;
 }
 
-/** What an extractor is given: the state's lines, then each module's own model view. */
 // Keep every field. Nearby holdings and objects named in the exchange go last
 // so the tracker's tail budget favours accessible items on smaller models.
 export function catalogue(view: unknown, scene: Scene, reply:string): string {
     if (!Array.isArray(view) || view.length<48) return inventoryText(view);
     const nearby = new Set([...scene.frame.present,scene.frame.player,scene.frame.place]);
-    const talk = (scene.player+'\n'+reply).toLowerCase();
+    const talk = reply ? (scene.player+'\n'+reply).toLowerCase() : '';
     const wanted = new Set<string>();
     for(const row of view) {
         if (!row || typeof row.name!=='string' || typeof row.id!=='string') return inventoryText(view);
@@ -73,7 +72,7 @@ export function catalogue(view: unknown, scene: Scene, reply:string): string {
     }
     const distant=view.filter(row=>!wanted.has(row.id)), close=view.filter(row=>wanted.has(row.id));
     if (!distant.length || !close.length) return inventoryText(view);
-    return inventoryText(distant)+'\nActive inventory references (check holder): '+inventoryText(close);
+    return inventoryText([...distant,...close]);
 }
 
 export function locationIndex(view: unknown) {
@@ -94,6 +93,7 @@ export function requiresClockRead(text:string) {
     // Casual idioms alone cannot give the clock checker a reading or deadline.
     return /:\d\d|minutes?\b/i.test(text.replace(/(?:^|["\u201c])(?:hang on|hold on|just) a minute[!?](?=$|["\u201d])/gim,''));
 }
+/** Stable module catalogues precede changing scene lines. */
 export function stateText(cat: Catalog, scene: Scene, reply = ""): string {
     const here = new Set([...scene.frame.present, scene.frame.player]);
     const lines = scene.sections.filter(s => s.id !== 'slips').flatMap(s => s.lines.filter(l => l.for === 'all' || (Array.isArray(l.for) && l.for.some(id => here.has(id)))).map(l => l.text));
@@ -115,7 +115,7 @@ const extractInput = (d: DirectorDeps, scene: Scene, reply: string) => ({
         const money = scene.state.world['money'] as {accounts?: Record<string,{id:string;name:string;owner:string|null}>} | undefined;
         return Object.values(money?.accounts ?? {}).find(a => [a.id,a.name].some(k => k.toLowerCase() === String(account).trim().toLowerCase()))?.owner ?? null;
     },
-    reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene, reply) + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
+    reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene, (d.models.room('extract') ?? SMALL).contextTokens<96000 ? reply : '') + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
     things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens, output: trackerBudget(d.models.room('extract') ?? SMALL,scene.trackerRetry),
 });
 

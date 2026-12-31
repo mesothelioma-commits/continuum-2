@@ -12,7 +12,7 @@ import { timeClaim } from './timing.ts';
 import { recall } from '../memory/recall.ts';
 import type { RecordStore } from '../memory/records.ts';
 import { mayShow, type Viewer } from '../memory/view.ts';
-import { narratorRules, type CharacterNote } from './core.ts';
+import { clockInstruction, narratorRules, type CharacterNote } from './core.ts';
 import { narrationPacks } from './packs.ts';
 import { isolatedWord } from './prose.ts';
 import { readingLines, type Reading } from './intent.ts';
@@ -115,9 +115,10 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
-    let rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
+    const fixed = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null);
+    let rules = clockInstruction(frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
-    let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
+    let used = estimateTokens(fixed+'\n'+rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();
     const take = (it: Item, force = false) => {
         const cost = it.tokens + (open.has(it.group) ? 0 : head(it.group));
@@ -175,7 +176,9 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     const stable = ['note-summary', 'voices', 'traits', 'rules'];
     const groups = [...stable.filter(g=>titles.has(g)), ...order.filter(g=>!stable.includes(g) && !LAST.includes(g)), ...LAST.filter(g => titles.has(g))];
     const body = groups.map(g => { const ls = items.filter(it => it.group === g && taken.has(it)); return ls.length ? `## ${titles.get(g)}\n${ls.map(l => `- ${l.text}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n');
-    const messages: ChatMessage[] = [{ role: 'system', content: `${rules}\n\n# The state now\n\n${body}` }, ...kept.map((i): ChatMessage => ({ role: lines[i]!.role === 'player' ? 'user' : 'assistant', content: lines[i]!.text })), { role: 'user', content: scene.player }];
+    // Put the stable instructions and prior chapter notes first. Clock,
+    // live scene and current writing hints stay adjacent to the conversation.
+    const messages: ChatMessage[] = [{ role: 'system', content: `${fixed}\n\n# The state now\n\n${body}\n${rules}` }, ...kept.map((i): ChatMessage => ({ role: lines[i]!.role === 'player' ? 'user' : 'assistant', content: lines[i]!.text })), { role: 'user', content: scene.player }];
     if (!newestStands(messages, scene.player)) throw new Error('the newest message is not the last one sent');
     return { ok: true, avoid:guidance.avoid, maxOutput:reply, messages, manifest: manifest(), secrets };
 }
