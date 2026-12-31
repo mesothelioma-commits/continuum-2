@@ -65,7 +65,7 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
         const scene = pending ? { ...base,deferTracking:true } : base;
         // A draft is shown as it is written only where nobody else reads along: what it holds is not checked yet.
         const shown = () => director.open || p.stories.members(storyId) === 1;
-        const draft = await director.turn(scene, signal, piece => { if (shown()) deliver(p.turns.token(storyId, attemptId, piece)); });
+        const draft = await director.turn({ ...scene, allowTrackingHandoff: true }, signal, piece => { if (shown()) deliver(p.turns.token(storyId, attemptId, piece)); });
         const trace = director.open ? undefined : { key: attemptId, storyId, createdAt: now(), trace: draft.trace };
         if (draft.kind === 'stopped') {
             deliver(p.turns.discard(storyId, attemptId, draft.reason, { message: draft.message, text: draft.reason === 'withheld' ? '' : draft.text, ...(trace ? { trace } : {}) }));
@@ -111,8 +111,9 @@ function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft
         valid = false; ops = []; events = []; world = scene.state.world;
     }
     if (pending) {
-        const retry = scene.deferTracking || draft.retry;
-        const jobs = retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: scene.deferTracking ? 1 : 2 })] : [];
+        const firstRead = scene.deferTracking || draft.trackingPending;
+        const retry = firstRead || draft.retry;
+        const jobs = retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: firstRead ? 1 : 2, ...(draft.trackingPending ? { handoff:true } : {}) })] : [];
         return { jobs, extras: { text:draft.text, tracked:false, ...(events.length ? { ops, events } : {}),
             ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}),
             reviews:review(held.filter(f => !(retry && f.kind === 'untracked'))) } };

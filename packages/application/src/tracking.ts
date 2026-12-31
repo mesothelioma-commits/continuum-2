@@ -103,7 +103,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         const known = x.again ? null : sameWords(p, at.events, turn, player, reply);
         if (known) ({ ops, events, speechCarry } = known);
         else {
-            const got = await director.track({ ...scene, retryFormat: x.n > 1 }, reply, signal);
+            const got = await director.track({ ...scene, retryFormat: x.n > 1, requireTrackingHandoff: !!x.handoff && x.n === 1 }, reply, signal);
             signal.throwIfAborted();
             p.direction.record([], { key: job.workKey, storyId, createdAt: now(), trace: got.trace });
             // A failed or partially refused extraction can also enqueue retries or

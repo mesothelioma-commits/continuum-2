@@ -180,6 +180,25 @@ function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
 
 export function director(d: DirectorDeps): Director {
     const cycles = d.correctionCycles ?? 2;
+    // The durable track job owns recovery. This bounded, single-use handoff
+    // avoids paying twice for a read already in progress when the reply saves.
+    type Flight = { story: string; branch: string; head: number; player: string; reply: string;
+        result: Promise<Outcome<Extracted>>; expiry: ReturnType<typeof setTimeout> };
+    const flights = new Map<string,Flight>();
+    async function finishRead(scene: Scene, reply: string, result: Promise<Outcome<Extracted>>, notes: string[]) {
+        const key = scene.attemptId;
+        if (!key || flights.size >= 64 || flights.has(key)) return result;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const grace = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 250); });
+        const inline = await Promise.race([result,grace]).finally(() => clearTimeout(timer));
+        if (inline || flights.size >= 64 || flights.has(key)) return result;
+        const expiry = setTimeout(() => flights.delete(key), 300_000);
+        expiry.unref();
+        flights.set(key,{ story:scene.storyId, branch:scene.branchId, head:scene.head, player:scene.player, reply, result, expiry });
+        notes.push('Tracking continued after review. The saved reply has a queued read.');
+        return null;
+    }
+
 
     async function turn(scene: Scene, signal: AbortSignal, onText: (piece: string) => void): Promise<Draft> {
         const meta: Meta = { storyId: scene.storyId, attemptId: scene.attemptId }, steps: Step[] = [], notes: string[] = [], made: Edit[] = [];
@@ -287,6 +306,7 @@ export function director(d: DirectorDeps): Director {
         const recheck = (reply:string) => Promise.all([extract(reply),review(reply)]).then(
             pair => ({pair}), (error:unknown) => ({error}));
         let pending: ReturnType<typeof recheck> | undefined;
+        let trackingPending = false;
         for (let cycle = 0; ; cycle++) {
             let x: Outcome<Extracted> | null, v: Outcome<Reviewed> | null, styleEdits: readonly Edit[] = [];
             let editStep: Step | undefined;
@@ -304,7 +324,17 @@ export function director(d: DirectorDeps): Director {
                     }
                     return {reviewed,edited};
                 });
-                const [result,{reviewed,edited}] = await Promise.all([first,checked]);
+                // Never hand off a draft needing repair or a read that can
+                // affect a displayed clock, countdown or correction comparison.
+                const fast = first && scene.allowTrackingHandoff && cycle === 0 && !/:\d\d|minutes?\b/i.test(text);
+                const joined = fast ? checked.then(({reviewed,edited}) => {
+                    if (signal.aborted || pending || wording(reviewed,edited?.value ?? [],[]).length) return first;
+                    return finishRead(scene,text,first,notes);
+                }) : first;
+                // Observe both promises immediately even if extraction throws before review.
+                if (fast) void first.catch(() => {});
+                const [result,{reviewed,edited}] = await Promise.all([joined,checked]);
+                trackingPending = !!first && result === null;
                 x = result;
                 v = reviewed;
                 styleEdits = edited?.value ?? [];
@@ -392,7 +422,7 @@ export function director(d: DirectorDeps): Director {
         });
         const tracked = !scene.settings.track || !!read?.ok;
         if (seen && !seen.ok) notes.push(`not checked: ${seen.step.why}`);
-        if (!tracked && !scene.deferTracking) findings.push({ kind: 'untracked', why: read ? `The reply was saved, but reading it for changes failed: ${read.step.why}.` : 'No model is set up to read replies for changes.', quote: '', ops: [], cites: [] });
+        if (!tracked && !scene.deferTracking && !trackingPending) findings.push({ kind: 'untracked', why: read ? `The reply was saved, but reading it for changes failed: ${read.step.why}.` : 'No model is set up to read replies for changes.', quote: '', ops: [], cites: [] });
         // The final prose survives a missing extraction. Never reuse a failed model's proposals.
         const skip = !tracked && scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0') ? elapsedAction(text) : null;
         const both = scene.player + '\n' + text;
@@ -401,13 +431,22 @@ export function director(d: DirectorDeps): Director {
             placesOf(both,skip.quote).length === 1 && !notShown(skip.op,skip.quote,both,things,people,scene.player,null) &&
             !disputed.some(q => skip.quote.includes(q) || q.includes(skip.quote)) &&
             !findings.some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ? skip : estimate;
-        return { kind: 'reply', text, draft: written, candidates, ...(independentTime ? { independentTime } : {}), tracked, retry: !!read && read.retry && !read.ambiguous, findings, trace: trace() };
+        return { kind: 'reply', text, draft: written, candidates, ...(independentTime ? { independentTime } : {}), tracked, ...(trackingPending ? {trackingPending:true} : {}), retry: !!read && read.retry && !read.ambiguous, findings, trace: trace() };
     }
 
     async function track(scene: Scene, reply: string, signal: AbortSignal): Promise<Tracking> {
-        const result = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat }, signal);
+        const key = scene.attemptId;
+        const flight = key && scene.requireTrackingHandoff ? flights.get(key) : undefined;
+        const reuse = flight && flight.story === scene.storyId && flight.branch === scene.branchId &&
+            flight.head === scene.head && flight.player === scene.player && flight.reply === reply;
+        if (key && flight) { clearTimeout(flight.expiry); flights.delete(key); }
+        if (scene.requireTrackingHandoff && !reuse) {
+            const why = 'The original tracker request is no longer available. Check the reply before requesting another read.';
+            return { kind:'unread', why, retry:false, trace:{ manifest:null, steps:[], edits:[], notes:[why] } };
+        }
+        const result = reuse ? await flight.result : await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat }, signal);
         const {read:o, beats, independent, speech} = clockRead(scene,result,reply);
-        const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: [] };
+        const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: reuse ? ['Used the original in-flight tracker request.'] : [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
         const stale: Finding[] = (beats && !independent ? timeEdits(reply,scene.frame.now,beats.filter(b=>!b.activity),undefined,speech) : []).map(e => ({
             kind: 'conflict', quote: e.before, why: 'After delayed tracking, the clock at this point reads ' + e.after + '. Check the original reply.', ops: [], cites: [e.cite],

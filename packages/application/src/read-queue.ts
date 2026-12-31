@@ -5,7 +5,7 @@ import { aiSettings, readKey } from './scene.ts';
 
 /** Reading a saved reply for what it changed. `at` is the head that asked for it, `n` which of the three tries this is. */
 export const TRIES = 3;
-export type TrackPayload = Readonly<{ occurrence: string; revision: string; at: number; n: number }>;
+export type TrackPayload = Readonly<{ occurrence: string; revision: string; at: number; n: number; handoff?: boolean }>;
 export const trackJob = (branchId: string, x: TrackPayload): JobSpec => ({ workKey: `track:${branchId}:${x.occurrence}:${x.at}:${x.n}`, kind: 'track', payload: x });
 type TurnBody = Extract<EventBody, { type: 'turn.committed' }>;
 export type ReadTurn = Readonly<{
