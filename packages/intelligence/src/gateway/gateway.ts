@@ -6,7 +6,7 @@
 // most twice, after the wait it asked for or a short random one (LLM-003). Any other failure is ambiguous: the work
 // may have been done and billed, so it is reported, never repeated. A connection that keeps failing rests for a while.
 import type { CallError, CallErrorKind, CallReceipt, Connection, Finish, ModelAnswer, ModelRequest, ModelStore, Models, Secrets, Usage } from '@cn2/application';
-import { dayOf } from '@cn2/application';
+import { dayOf, trackerBudget } from '@cn2/application';
 import { ADAPTERS, frames } from './adapters.ts';
 import { costMicros, estimateTokens, mergeUsage, verdict } from './signals.ts';
 
@@ -107,7 +107,8 @@ export function gateway(d: GatewayDeps): Models {
         if (signal.aborted) return refuse(callError('cancelled'));
         if ((failing.get(c.id)?.until ?? 0) > now().getTime()) return refuse(callError('busy', { retryable: true, message: 'The AI connection failed several times and is resting. It is tried again shortly.' }));
         const sent = req.messages.reduce((n, m) => n + estimateTokens(m.content) + 4, 0);
-        const maxOutput = Math.min(req.maxOutput ?? c.maxOutput, c.maxOutput);
+        const ceiling = req.purpose === 'extract' ? trackerBudget(c,req.trackerRetry) : c.maxOutput;
+        const maxOutput = Math.min(req.maxOutput ?? ceiling, ceiling);
         if (sent + maxOutput > c.contextTokens) return refuse(callError('too-long'));
 
         // The most this call can cost is reserved before it is sent; its receipt replaces that (LLM-303, LLM-304, LLM-403).
@@ -198,6 +199,6 @@ export function gateway(d: GatewayDeps): Models {
     return {
         ask,
         ready: purpose => pick(d.store, purpose) !== null,
-        room: purpose => { const x = pick(d.store, purpose); return x && { contextTokens: x.connection.contextTokens, maxOutput: x.connection.maxOutput }; },
+        room: purpose => { const x = pick(d.store, purpose); return x && { contextTokens: x.connection.contextTokens, maxOutput: x.connection.maxOutput, ...(purpose === 'extract' ? { trackerOutput:x.connection.trackerOutput, trackerRetryOutput:x.connection.trackerRetryOutput } : {}) }; },
     };
 }

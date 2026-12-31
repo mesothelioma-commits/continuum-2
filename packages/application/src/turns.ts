@@ -113,7 +113,8 @@ function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft
     if (pending) {
         const firstRead = scene.deferTracking || draft.trackingPending;
         const retry = firstRead || draft.retry;
-        const jobs = retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: firstRead ? 1 : 2, ...(draft.trackingPending ? { handoff:true } : {}) })] : [];
+        const cutoff = !firstRead && draft.trace.steps.findLast(s=>s.role==='extract')?.receipt?.finish === 'length';
+        const jobs = retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: firstRead ? 1 : 2, ...(draft.trackingPending ? { handoff:true } : {}), ...(cutoff ? {trackerRetry:true} : {}) })] : [];
         return { jobs, extras: { text:draft.text, tracked:false, ...(events.length ? { ops, events } : {}),
             ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}),
             reviews:review(held.filter(f => !(retry && f.kind === 'untracked'))) } };

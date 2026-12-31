@@ -83,6 +83,8 @@ function Report({ data }: { data: Diagnostics }) {
                     {s.firstTextMs!==null && ' | first text '+s.firstTextMs+' ms'}
                     {s.input!==null && ' | '+(s.measured?'':'estimated ')+s.input+' input tokens'}
                     {s.output!==null && ' | '+s.output+' output tokens'}
+                    {s.reasoning!==undefined && ' | '+s.reasoning+' reasoning tokens'}
+                    {s.finish==='length' && s.firstTextMs===null && ' | Limit reached before any visible text'}
                     {s.signals.map(x=><span key={x.cause}> | {advice[x.cause][0]} ({x.count})</span>)}</p>)}
             </details>)}
         </details>

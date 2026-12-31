@@ -566,6 +566,8 @@ export const ModelConnection = z.strictObject({
     model: z.string().trim().min(1).max(200),
     contextTokens: z.number().int().min(1000).max(10_000_000),
     maxOutput: z.number().int().min(100).max(1_000_000),
+    trackerOutput: z.number().int().min(100).max(1_000_000).optional(),
+    trackerRetryOutput: z.number().int().min(100).max(1_000_000).optional(),
     /** Millionths of a dollar per million tokens; null when not known. */
     prices: z.strictObject({ input: z.number().int().min(0).max(1e12), output: z.number().int().min(0).max(1e12) }).nullable(),
     extra: z.record(z.string().max(80), Setting).default({}),

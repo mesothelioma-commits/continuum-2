@@ -103,7 +103,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         const known = x.again ? null : sameWords(p, at.events, turn, player, reply);
         if (known) ({ ops, events, speechCarry } = known);
         else {
-            const got = await director.track({ ...scene, retryFormat: x.n > 1, requireTrackingHandoff: !!x.handoff && x.n === 1 }, reply, signal);
+            const got = await director.track({ ...scene, retryFormat: x.n > 1, trackerRetry: !!x.trackerRetry, requireTrackingHandoff: !!x.handoff && x.n === 1 }, reply, signal);
             signal.throwIfAborted();
             p.direction.record([], { key: job.workKey, storyId, createdAt: now(), trace: got.trace });
             // A failed or partially refused extraction can also enqueue retries or
@@ -111,8 +111,8 @@ export function trackHandler(director: Director, publish: Publish): Handler {
             const current = look().turn;
             if (!current || current.from !== turn.from) return { reason:'superseded during extraction' };
             if (got.kind === 'unread') {
-                if (!got.retry || x.n >= TRIES) return giveUp(`Reading this reply for changes failed${x.n > 1 ? ` ${x.n} times` : ''}: ${got.why}.`);
-                const next = trackJob(branchId, { ...x, n: x.n + 1 });
+                if (x.trackerRetry || !got.retry || x.n >= TRIES) return giveUp(`Reading this reply for changes failed${x.n > 1 ? ` ${x.n} times` : ''}: ${got.why}.`);
+                const next = trackJob(branchId, { ...x, n: x.n + 1, trackerRetry:got.trace.steps.findLast(s=>s.role==='extract')?.receipt?.finish==='length' });
                 p.jobs.add([x.again ? { ...next, workKey: `${next.workKey}:${job.workKey}` } : next], branchId, now(), later(p, x.n * 20));
                 return { failed: `${got.why}; tried again shortly` };
             }

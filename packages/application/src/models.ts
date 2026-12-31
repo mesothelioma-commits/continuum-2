@@ -13,6 +13,7 @@ export type ModelRequest = Readonly<{
     lane: Lane;
     messages: readonly ChatMessage[];
     maxOutput?: number;
+    trackerRetry?: boolean;
     /** A bounded regeneration must never fan out into additional transport attempts. */
     singleAttempt?: boolean;
     /** The answer is JSON: asked of the provider where it supports that; always validated by the caller. */
@@ -36,6 +37,8 @@ export type Usage = Readonly<{
     input: number | null;
     output: number | null;
     cached: number | null;
+    /** A reported subset of output tokens. Never add it to cost twice. */
+    reasoning?: number;
     /** false: our own estimate. */
     measured: boolean;
 }>;
@@ -71,7 +74,7 @@ export interface Models {
     /** Is there a connection for this purpose? */
     ready(purpose: string): boolean;
     /** What the model for this purpose can hold and write, in tokens; null when none is set up. */
-    room(purpose: string): { contextTokens: number; maxOutput: number } | null;
+    room(purpose: string): TokenRoom | null;
 }
 export const isComplete = (a: ModelAnswer) => a.receipt.finish === 'stop' && a.receipt.error === null;
 
@@ -91,6 +94,8 @@ export type Connection = Readonly<{
     /** What the model can hold and write, in tokens. */
     contextTokens: number;
     maxOutput: number;
+    trackerOutput?: number | undefined;
+    trackerRetryOutput?: number | undefined;
     prices: Prices | null;
     /** Fields added to the request body (the provider's own settings). */
     extra: Readonly<Record<string, unknown>>;
@@ -161,6 +166,12 @@ export type ConnectionView = Connection & { hasKey: boolean };
 export type ModelSettings = { connections: ConnectionView[]; assignments: Assignment[]; limits: Limit[]; paused: Pause; today: { all: Spending; background: Spending } };
 
 /** What is wrong with a connection, or null. */
+export type TokenRoom = { contextTokens: number; maxOutput: number; trackerOutput?: number | undefined; trackerRetryOutput?: number | undefined };
+export function trackerBudget(room: TokenRoom, retry = false): number {
+    const normal = room.trackerOutput ?? Math.min(6000,room.maxOutput);
+    return retry ? room.trackerRetryOutput ?? Math.max(normal,Math.min(10000,room.maxOutput)) : normal;
+}
+
 export function connectionProblem(c: Connection): string | null {
     let u: URL;
     try { u = new URL(c.baseUrl); } catch { return 'The address is not a web address.'; }
@@ -169,6 +180,9 @@ export function connectionProblem(c: Connection): string | null {
     if (u.search || u.hash) return 'The address must not carry a query.';
     if (c.kind === 'api' && u.protocol !== 'https:') return 'A provider\'s address must use https. For an address without it, choose a local service.';
     if (c.maxOutput >= c.contextTokens) return 'The model must be able to hold more than it writes.';
+    const normal = trackerBudget(c), retry = trackerBudget(c,true);
+    if (![normal,retry].every(n=>Number.isInteger(n) && n>=100 && n<c.contextTokens && n<=1_000_000) ||
+        normal > c.maxOutput || retry < normal) return 'Check tracker limits. The first must fit the usual output limit and the retry must fit the context and be at least the first.';
     if (privateOption(c.extra)) return 'Extra settings must not hold credentials. Use the separate key field.';
     return null;
 }

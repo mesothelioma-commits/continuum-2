@@ -109,7 +109,7 @@ const app = buildApp({
     webRoot: config.webRoot ?? join(import.meta.dirname, '..', '..', 'web', 'dist'),
 });
 const localOwner = config.localOwner;
-const stopOwner = localOwner ? await startOwnerTool(ports, hub.publish, localOwner, wake) : undefined;
+const stopOwner = localOwner ? await startOwnerTool(ports, hub.publish, localOwner, wake, secrets) : undefined;
 let stopping = false;
 async function stop(signal: string) {
     if (stopping) return;

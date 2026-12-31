@@ -74,7 +74,8 @@ export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='l
                 ? {planned:timing.planned,held:timing.held,heldMinutes:timing.heldMinutes} : undefined;
             return {...(clock ? {clock} : {}),role:group(s.role),model:receipt?.model ? number(models,receipt.model) : null,ok:s.ok,ms,
                 failure, attempts:receipt?.attempts ?? null, firstTextMs:receipt?.firstTextMs == null ? null : Math.max(0,Math.round(receipt.firstTextMs)),
-                input:receipt?.usage?.input ?? null,output:receipt?.usage?.output ?? null,measured:receipt?.usage?.measured ?? false,
+                input:receipt?.usage?.input ?? null,output:receipt?.usage?.output ?? null,
+                ...(receipt?.usage?.reasoning === undefined ? {} : {reasoning:receipt.usage.reasoning}),measured:receipt?.usage?.measured ?? false,
                 finish:receipt && finishes.has(receipt.finish) ? receipt.finish : null,dropped:s.dropped.length,signals:counts(issues)};
         });
         signals.push(...local);

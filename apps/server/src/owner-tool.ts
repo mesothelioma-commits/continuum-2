@@ -6,10 +6,13 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { Head, Id } from '@cn2/contracts';
-import { applyPreview, previewCommand, viewStory, recentClock, type Context, type Ports, type Publish } from '@cn2/application';
+import { pick } from '@cn2/intelligence';
+import { saveConnection, type Secrets, applyPreview, previewCommand, viewStory, recentClock, type Context, type Ports, type Publish } from '@cn2/application';
 
 const clock = z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
 const request = z.union([
+    z.strictObject({action:z.literal('tracker-limits'),story:Id, expectedOutput:z.number().int(),
+        normal:z.number().int().min(100).max(1_000_000),retry:z.number().int().min(100).max(1_000_000)}),
     z.strictObject({ action: z.literal('audit'), story: Id }),
     z.strictObject({ action: z.enum(['preview','apply']), story: Id, branch: Id, head: Head, at: clock,
         change: z.union([z.strictObject({ advance: z.number().int().min(1).max(60) }),
@@ -18,7 +21,7 @@ const request = z.union([
             z.strictObject({ summary: z.string().trim().min(1).max(1000) })]) }),
 ]);
 
-export function ownerCommand(p: Ports, publish: Publish, owner: string, raw: unknown) {
+export function ownerCommand(p: Ports, publish: Publish, owner: string, raw: unknown, secrets?: Secrets) {
     const parsed = request.safeParse(raw);
     if (!parsed.success) return { status: 'invalid' };
     const q = parsed.data, a = p.accounts.byName(owner);
@@ -26,6 +29,16 @@ export function ownerCommand(p: Ports, publish: Publish, owner: string, raw: unk
     const ctx: Context = { accountId: a.id, authEpoch: a.authEpoch, principal: { kind: 'account', id: a.id },
         worldId: null, campaignId: null, branchId: null, actorId: null, baseRevision: null,
         now: p.clock.now(), traceId: randomUUID(), signal: new AbortController().signal };
+    // Initialize only unset limits on the active tracker. Further changes use
+    // the administrator form. Never accept an address, model or credential here.
+    if (q.action === 'tracker-limits') {
+        const c = pick(p.models,'extract')?.connection;
+        if (!c || !secrets || c.maxOutput!==q.expectedOutput || c.trackerOutput!==undefined || c.trackerRetryOutput!==undefined)
+            return {status:'unavailable'};
+        const saved = saveConnection(ctx,{admins:p.admins,models:p.models,secrets,clock:p.clock},
+            {...c,trackerOutput:q.normal,trackerRetryOutput:q.retry});
+        return saved.kind==='ok' ? {status:'configured',normal:saved.value.trackerOutput,retry:saved.value.trackerRetryOutput} : {status:saved.kind};
+    }
     const v = viewStory(ctx,p,q.story,{ lines: 1 });
     if (!v?.scene) return { status: 'unavailable' };
     if (q.action === 'audit') return { status: 'audit', branch: v.branch.id, head: v.head, at: v.scene.at,
@@ -43,7 +56,7 @@ export function ownerCommand(p: Ports, publish: Publish, owner: string, raw: unk
     return { status: result.kind, events };
 }
 
-export async function startOwnerTool(p: Ports, publish: Publish, owner: string, wake: () => void) {
+export async function startOwnerTool(p: Ports, publish: Publish, owner: string, wake: () => void, secrets: Secrets) {
     if (process.platform !== 'linux') throw Error('Local owner tool requires Linux');
     const dir = mkdtempSync(join(tmpdir(),'cn2-owner-'));
     chmodSync(dir,0o700);
@@ -58,7 +71,7 @@ export async function startOwnerTool(p: Ports, publish: Publish, owner: string, 
             if (input.length > 8192) return void s.destroy();
             if (!input.includes('\n') || s.writableEnded) return;
             try {
-                const result = ownerCommand(p,publish,owner,JSON.parse(input));
+                const result = ownerCommand(p,publish,owner,JSON.parse(input),secrets);
                 s.end(JSON.stringify(result) + '\n');
                 if (result.status === 'committed') wake();
             } catch { if (!s.writableEnded) s.end('{"status":"error"}\n'); }

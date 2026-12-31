@@ -120,7 +120,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
     id: 'extract', title: 'State Extractor', lane: 'core', view: 'story', timeoutMs: 120_000, maxOutput: 6000,
     prompt: (i, report) => {
         const fixed = 560 + estimateTokens(i.names) + estimateTokens(i.playerName ?? '');
-        const room = Math.max(0, i.room - Math.min(6000, i.output ?? 6000) - fixed);
+        const room = Math.max(0, i.room - (i.output ?? 6000) - fixed);
         const guide = fitGuide(i.guide, `${i.player}\n${i.reply}`, Math.floor(room * 0.4)), used = guide.reduce((n, g) => n + estimateTokens(g.text) + 1, 0);
         report?.(i.guide.length-guide.length);
         // What happened last is what stands: a text too long for the room keeps its end.
@@ -138,7 +138,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 + 'Follow physical order. Move an actor to a named room before a handoff. Furniture goes in posture, never a room. Use existing item references for dressing, undressing, putting down, consumption and transfers. Record completed appointments and explicit reschedules separately from plans. Never promote jokes or alleged shared history into facts. References to existing items, device features, possible purchases or dialogue about possessions are not acquisitions. A garment already being worn, mentioned or touched does not change its fastening, coverage or transparency. Only track an actual change. Do not estimate time for dialogue: the engine counts it. Give one clock operation per distinct explicitly timed action, in order. Never count one action twice. Cite the completed activity, never infer time from a countdown or propose a time correction as story.slip. If nothing changed, answer {"ops":[],"nothing":true}.\n\n'
                 + `${material('operations', guide.map(g => g.text).join('\n'))}`,
         }, { role: 'user', content: `Names: ${i.names}\n${material('state', state + (i.now ? '\nStory clock before this turn: ' + i.now : ''))}\n${material('message', player)}\n${material('reply', reply)}\nReturn only the JSON object. Verify each kind against the operation list and each quote against the two passages above. Omit commentary and unchanged state.` }] as const;
-        const available = i.room - Math.min(6000,i.output ?? 6000) -
+        const available = i.room - (i.output ?? 6000) -
             render('').reduce((n,m) => n + estimateTokens(m.content) + 4,0);
         return render(tail(i.state, Math.min(stateBudget, available - 2)));
     },

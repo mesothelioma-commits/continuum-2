@@ -56,12 +56,17 @@ export function usageOf(raw: unknown): Usage | null {
     const input = count(u['prompt_tokens']) ?? count(u['input_tokens']) ?? count(j['prompt_eval_count']);
     const output = count(u['completion_tokens']) ?? count(u['output_tokens']) ?? count(j['eval_count']);
     const cached = count(obj(u['prompt_tokens_details'])['cached_tokens']) ?? count(u['cache_read_input_tokens']);
-    return input === null && output === null ? null : { input, output, cached, measured: true };
+    const reasoning = count(obj(u['completion_tokens_details'])['reasoning_tokens']) ??
+        count(obj(u['output_tokens_details'])['reasoning_tokens']) ?? count(u['reasoning_tokens']);
+    return input === null && output === null && reasoning === null ? null :
+        { input, output, cached, measured: true, ...(reasoning === null ? {} : {reasoning}) };
 }
 /** Later figures win, field by field (some providers send input first and output last). */
 export function mergeUsage(a: Usage | null, b: Usage | null): Usage | null {
     if (!a || !b) return b ?? a;
-    return { input: b.input ?? a.input, output: b.output ?? a.output, cached: b.cached ?? a.cached, measured: true };
+    const reasoning = b.reasoning ?? a.reasoning;
+    return { input: b.input ?? a.input, output: b.output ?? a.output, cached: b.cached ?? a.cached, measured: true,
+        ...(reasoning === undefined ? {} : {reasoning}) };
 }
 
 /** A rough size: about 4.2 characters to a token in English prose. Used to fit and to reserve, never reported as measured. */

@@ -5,7 +5,7 @@
 import type { Catalog, Operation } from '@cn2/core';
 import { modelView, runtime } from '@cn2/core';
 import type { Candidate, Background, Director, Draft, Edit, Finding, Manifest, Proposal, Scene, Step, StopReason, Trace, Tracking } from '@cn2/application';
-import { dialoguePlan, isComplete, stage } from '@cn2/application';
+import { trackerBudget, dialoguePlan, isComplete, stage } from '@cn2/application';
 import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
@@ -77,7 +77,7 @@ const extractInput = (d: DirectorDeps, scene: Scene, reply: string) => ({
         return Object.values(money?.accounts ?? {}).find(a => [a.id,a.name].some(k => k.toLowerCase() === String(account).trim().toLowerCase()))?.owner ?? null;
     },
     reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene) + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
-    things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens, output: (d.models.room('extract') ?? SMALL).maxOutput,
+    things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens, output: trackerBudget(d.models.room('extract') ?? SMALL,scene.trackerRetry),
 });
 
 function clockStep(read:Outcome<Extracted>, beats:readonly Candidate[] | null): Step {
@@ -444,7 +444,7 @@ export function director(d: DirectorDeps): Director {
             const why = 'The original tracker request is no longer available. Check the reply before requesting another read.';
             return { kind:'unread', why, retry:false, trace:{ manifest:null, steps:[], edits:[], notes:[why] } };
         }
-        const result = reuse ? await flight.result : await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat }, signal);
+        const result = reuse ? await flight.result : await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat, trackerRetry: !!scene.trackerRetry }, signal);
         const {read:o, beats, independent, speech} = clockRead(scene,result,reply);
         const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: reuse ? ['Used the original in-flight tracker request.'] : [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };

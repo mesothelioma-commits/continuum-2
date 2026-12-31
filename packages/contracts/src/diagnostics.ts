@@ -16,7 +16,7 @@ const step = z.strictObject({
     clock:z.strictObject({planned:count,held:count,heldMinutes:count}).optional(),
     role:label, model:ref.nullable(), ok:z.boolean(), ms:count.nullable(), finish:label.nullable(),
     firstTextMs:count.nullable(), attempts:count.nullable(), failure:label.nullable(),
-    input:count.nullable(), output:count.nullable(), measured:z.boolean(),
+    input:count.nullable(), output:count.nullable(), reasoning:count.optional(), measured:z.boolean(),
     dropped:count, signals:z.array(signal),
 });
 const run = z.strictObject({

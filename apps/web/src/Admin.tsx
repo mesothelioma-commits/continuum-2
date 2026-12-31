@@ -99,7 +99,7 @@ function Models({ tab, act, busy, failed }: Ways & { tab: 'ai' | 'limits' }) {
 
 function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; taken: readonly string[]; busy: boolean; save: (what: () => Promise<unknown>, done: string) => Promise<void>; close: () => void; remove?: () => Promise<void> }) {
     const price = (x: number | undefined) => (x === undefined ? '' : String(x / 1e6));
-    const [f, set] = useState(() => ({ sort: c ? sortOf(c).id as string : 'openai', name: c?.name ?? '', url: c?.baseUrl ?? 'https://', model: c?.model ?? '', key: '', drop: false, holds: String(c?.contextTokens ?? 128000), writes: String(c?.maxOutput ?? 8000), input: price(c?.prices?.input), output: price(c?.prices?.output), options: c && Object.keys(c.extra).length ? JSON.stringify(c.extra, null, 2) : '', on: c?.enabled ?? true }));
+    const [f, set] = useState(() => ({ sort: c ? sortOf(c).id as string : 'openai', name: c?.name ?? '', url: c?.baseUrl ?? 'https://', model: c?.model ?? '', key: '', drop: false, holds: String(c?.contextTokens ?? 128000), writes: String(c?.maxOutput ?? 8000), tracker: String(c?.trackerOutput ?? ''), retry: String(c?.trackerRetryOutput ?? ''), input: price(c?.prices?.input), output: price(c?.prices?.output), options: c && Object.keys(c.extra).length ? JSON.stringify(c.extra, null, 2) : '', on: c?.enabled ?? true }));
     const [wrong, setWrong] = useState<string | null>(null), [sure, setSure] = useState(false), top = useRef<HTMLHeadingElement>(null), id = c?.id ?? 'new', sort = SORTS.find(s => s.id === f.sort)!;
     useLayoutEffect(() => top.current?.focus(), []);
     const put = (x: Partial<typeof f>) => { set({ ...f, ...x }); setWrong(null); };
@@ -108,6 +108,10 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
         const [input, output] = [micros(f.input), micros(f.output)], [holds, writes] = [Number(f.holds), Number(f.writes)];
         if (Number.isNaN(input) || Number.isNaN(output) || (input === null) !== (output === null)) return setWrong('Give both prices in dollars, like 0.25, or neither.');
         if (!(Number.isInteger(holds) && holds >= 1000 && holds <= 10_000_000 && Number.isInteger(writes) && writes >= 100 && writes <= 1_000_000)) return setWrong('The model holds at least 1,000 tokens and writes at least 100.');
+        const normal = f.tracker.trim() ? Number(f.tracker) : Math.min(writes,6000);
+        const retry = f.retry.trim() ? Number(f.retry) : Math.max(normal,Math.min(writes,10000));
+        if (![normal,retry].every(n=>Number.isInteger(n) && n>=100 && n<holds && n<=1_000_000) || normal>writes || retry<normal)
+            return setWrong('Use whole tracker limits of at least 100 below the context size. The first must fit the usual output limit. The retry must be at least the first.');
         let slug = f.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '') || 'connection'; for (let n = 2, base = slug; taken.includes(slug); n++) slug = `${base}-${n}`;
         let extra: Connection['extra'];
         try {
@@ -115,10 +119,11 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
             if (privateOption(value)) return setWrong('Use the separate key field for credentials.');
             extra = ModelConnection.shape.extra.parse(value);
         } catch { return setWrong('Provider options need a JSON object. Check the names, quotes and values.'); }
-        const connection: Connection = { id: c?.id ?? slug, name: f.name.trim(), adapter: sort.adapter, kind: sort.kind, baseUrl: f.url.trim(), model: f.model.trim(), contextTokens: holds, maxOutput: writes, prices: input === null || output === null ? null : { input, output }, extra, enabled: f.on };
+        const connection: Connection = { id: c?.id ?? slug, name: f.name.trim(), adapter: sort.adapter, kind: sort.kind, baseUrl: f.url.trim(), model: f.model.trim(), contextTokens: holds, maxOutput: writes,
+            ...(f.tracker.trim() ? {trackerOutput:normal} : {}), ...(f.retry.trim() ? {trackerRetryOutput:retry} : {}), prices: input === null || output === null ? null : { input, output }, extra, enabled: f.on };
         void save(() => saveConnection(connection, f.drop ? '' : f.key.trim() || undefined), `${connection.name} is saved.`);
     };
-    const text = (k: 'name' | 'url' | 'model' | 'holds' | 'writes' | 'input' | 'output', label: string, help?: string, more: object = {}) => <Part id={`${id}-${k}`} label={label} {...(help ? { help } : {})}><input id={`${id}-${k}`} value={f[k]} onChange={e => put({ [k]: e.target.value })} autoComplete="off" spellCheck={false} {...(help ? { 'aria-describedby': `${id}-${k}-h` } : {})} {...more} /></Part>;
+    const text = (k: 'name' | 'url' | 'model' | 'holds' | 'writes' | 'tracker' | 'retry' | 'input' | 'output', label: string, help?: string, more: object = {}) => <Part id={`${id}-${k}`} label={label} {...(help ? { help } : {})}><input id={`${id}-${k}`} value={f[k]} onChange={e => put({ [k]: e.target.value })} autoComplete="off" spellCheck={false} {...(help ? { 'aria-describedby': `${id}-${k}-h` } : {})} {...more} /></Part>;
     return (
         <form className="stack notice" onSubmit={submit} aria-labelledby={`${id}-top`}>
             <h3 id={`${id}-top`} ref={top} tabIndex={-1}>{c ? `Change ${c.name}` : 'A new connection'}</h3>
@@ -127,6 +132,8 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
             <Part id={`${id}-key`} label="Key" help={c?.hasKey ? 'One is kept and never shown. Empty leaves it as it is.' : 'Kept on the server in its own file, never shown again. A program of your own often needs none.'}><input id={`${id}-key`} type="password" value={f.key} autoComplete="off" disabled={f.drop} aria-describedby={`${id}-key-h`} onChange={e => put({ key: e.target.value })} /></Part>
             {c?.hasKey && <label className="check"><input type="checkbox" checked={f.drop} onChange={e => put({ drop: e.target.checked })} /> Forget the key that is kept</label>}
             <details><summary>What it holds and costs</summary><div className="stack">{text('holds', 'Tokens it can hold', undefined, { inputMode: 'numeric' })}{text('writes', 'Tokens it may write in one answer', undefined, { inputMode: 'numeric' })}
+                {text('tracker', 'Tracker output tokens', 'Leave blank for 6,000 or the usual output limit, whichever is lower.', {inputMode:'numeric'})}
+                {text('retry', 'Tracker retry tokens', 'One retry after a cutoff. Blank uses up to 10,000 within the usual limit. Set a higher value to override that limit for this retry only. Match the first limit to disable the retry.', {inputMode:'numeric'})}
                 {text('input', 'Dollars for a million tokens read', 'Empty: not known. Then its cost is not counted, and a limit in dollars stops it.', { inputMode: 'decimal' })}{text('output', 'Dollars for a million tokens written', undefined, { inputMode: 'decimal' })}</div></details>
             <details><summary>Provider options</summary>
                 <p className="muted small" id={id + '-options-help'}>Optional JSON object sent to this model service. Leave blank for defaults. Other administrators can read these options. Keep credentials in the key field.</p>

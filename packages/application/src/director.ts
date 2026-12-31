@@ -36,6 +36,7 @@ export type StoryNote = Readonly<{ kind: string; text: string; ofSeq: number; fo
 export type Scene = Readonly<{
     /** A queued retry can request a more constrained answer without replaying failed output. */
     retryFormat?: boolean;
+    trackerRetry?: boolean;
     piercingSight?:ReadonlyMap<string,string|null>;
     campaignGuidance?:string;
     /** Earlier unread changes must be planned first. This reply starts at attempt one in the queue. */

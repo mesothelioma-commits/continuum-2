@@ -54,3 +54,7 @@ Run `node apps/server/src/owner-cli.ts` as the service user in the container wit
 Preview with `{"action":"preview","story":"<story UUID>","branch":"<branch UUID>","head":"<current head>","at":"YYYY-MM-DDTHH:mm","change":{"advance":5}}`. Review the event types and requested change. With the owner's authorization repeat with action `apply`. The server rechecks the same branch, head and time and plans again before committing through the normal preview service. Audit afterward. On interruption or stale state audit again before considering any new request.
 
 One change per request. Advance accepts 1 to 60 minutes. Use `{"playerPlace":"Gallery"}` to relocate the player alone, `{"place":"Gallery"}` to change scene location without carrying people, or `{"summary":"The doors open."}` to correct the scene summary. Normal module validation applies. A clock advance can bring scheduled work due. No direct file edits or arbitrary operations are available.
+
+### Initial tracker limits from the local tool
+
+An enabled administrator owner can initialize the active tracker connection once with `{"action":"tracker-limits","story":"<owned story UUID>","expectedOutput":8000,"normal":6000,"retry":10000}` on the private command described above. This setting affects every story using that connection for extraction. It requires the expected usual output limit and both tracker overrides to be unset. It changes no story, key, provider address or assignment. Subsequent edits use the administrator model connection form. A higher retry maximum can increase token charges.

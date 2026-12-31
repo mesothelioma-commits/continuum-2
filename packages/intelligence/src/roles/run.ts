@@ -2,7 +2,7 @@
 // answer may be used, and what stands when it fails. A role never commits anything: its value is a proposal, and a
 // failure, a cut answer or an unreadable one gives its fallback, with the reason kept.
 import type { ChatMessage, Lane, ModelRequest, Models, Step } from '@cn2/application';
-import { isComplete } from '@cn2/application';
+import { isComplete, trackerBudget } from '@cn2/application';
 import type { Catalog } from '@cn2/core';
 import type { z } from 'zod';
 import { estimateTokens } from '../gateway/signals.ts';
@@ -30,7 +30,7 @@ export type Role<I, A, O> = Readonly<{
 export type Outcome<O> = Readonly<{ ok: boolean; value: O; step: Step; ambiguous: boolean; retry: boolean; /** The owner's limit or pause refused it before anything was sent. */ waits: boolean }>;
 /** What every role needs: the models, the installed modules, and how often a draft may be corrected (two unless said). */
 export type DirectorDeps = Readonly<{ models: Models; catalog: Catalog; correctionCycles?: number }>;
-export type Meta = Readonly<{ storyId: string; attemptId: string | null; retryFormat?: boolean }>;
+export type Meta = Readonly<{ storyId: string; attemptId: string | null; retryFormat?: boolean; trackerRetry?: boolean }>;
 const retryShape: Partial<Record<RoleId,string>> = {
     extract: 'Use an ops array. Each entry needs a kind string, a payload object and a short exact quote. Only set nothing to true when nothing changed.',
     relate: 'Use arrays for changes (up to 10) and traits (up to 4). Use numbers for delta and dir. Each why is at most 300 characters. Use short exact quotes.',
@@ -48,19 +48,29 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const hint = meta.retryFormat && retryShape[role.id];
     const messages = hint ? prompt.map((m,i)=> i === 0 && m.role === 'system'
         ? {...m,content:m.content + '\nReturn compact valid JSON. Escape embedded double quotes. ' + hint} : m) : prompt;
+    let maxOutput = role.maxOutput;
+    const expanded = role.id === 'extract' && !!meta.trackerRetry;
+    let canExpand = false;
     if (role.id === 'extract') {
         const room = models.room(role.id);
+        if (room) {
+            maxOutput = trackerBudget(room,expanded);
+            canExpand = !expanded && trackerBudget(room,true) > maxOutput;
+        }
         const used = messages.reduce((n,m) => n + estimateTokens(m.content) + 4,0);
-        if (room && used + Math.min(room.maxOutput,role.maxOutput) > room.contextTokens)
+        if (room && used + maxOutput > room.contextTokens)
             return fail('The tracker context cannot fit the instructions and output reservation. Nothing was sent.',null);
     }
-    const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput: role.maxOutput, storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
+    const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput, ...(expanded ? {trackerRetry:true,singleAttempt:true} : {}), storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
     const limit = AbortSignal.timeout(role.timeoutMs);
     const a = await models.ask(req, AbortSignal.any([signal, limit]), onText);
     const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
             attempts: r.attempts, firstTextMs: r.firstTextMs,
             ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), usage: r.usage, costMicros: r.costMicros };
     if (!isComplete(a)) {
+        if (role.id === 'extract' && r.finish === 'length' && !r.error)
+            return fail(r.firstTextMs === null ? 'The tracker reached its output limit before returning text.' : 'The tracker answer was cut off.',
+                receipt,{ retry: canExpand && !signal.aborted && !limit.aborted });
         const late = limit.aborted && !signal.aborted;
         return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: r.error?.ambiguous ?? late, retry: !signal.aborted && (r.error ? r.error.retryable : true), waits: r.error?.kind === 'limit' || r.error?.kind === 'paused' });
     }
