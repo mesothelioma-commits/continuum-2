@@ -113,7 +113,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
-    const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-8).map(l=>l.text),scene.player) : '');
+    const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();

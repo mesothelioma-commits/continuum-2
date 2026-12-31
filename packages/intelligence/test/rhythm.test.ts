@@ -17,3 +17,22 @@ test('claims, typos and conflicting day parts remain distinct from actions and f
     assert.equal(periodMismatch('"It is evening."','2026-01-01T09:20'),undefined);
     assert.equal(copyWarnings('One,Two').length,1);
 });
+
+test('recurring registers get independent guidance across speech and narration',()=>{
+    const lines=['"Objection!"','She offers a salute.','"The jury agrees."','They prepare a tactical response.'];
+    const hint=rhythm(lines,'Pass the jam.');
+    assert.match(hint,/courtroom/);
+    assert.match(hint,/military/);
+    assert.doesNotMatch(hint,/jam|salute|jury|Objection/);
+    const player=rhythm(lines,'I salute.');
+    assert.match(player,/courtroom/);
+    assert.doesNotMatch(player,/military/);
+    assert.doesNotMatch(rhythm(['A soldier salutes the sergeant.','The windows open.','The room empties.'],'Hello.'),/military/);
+    assert.doesNotMatch(rhythm(['A navy shirt.','A navy coat.','A navy scarf.'],'Hello.'),/military/);
+});
+test('spaced catchphrases fade from the longer window',()=>{
+    const plain=Array<string>(7).fill('A quiet moment.');
+    const lines=['For the record.','The verdict stands.','Objection.','The jury rests.',...plain, 'Counsel agrees.'];
+    assert.match(rhythm(lines,'Hello.'),/courtroom/);
+    assert.doesNotMatch(rhythm([...lines,...plain,...plain],'Hello.'),/courtroom/);
+});

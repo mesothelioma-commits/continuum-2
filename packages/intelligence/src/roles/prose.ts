@@ -80,13 +80,21 @@ export function rhythm(history: readonly string[], player: string): string {
     const recent = history.slice(-8);
     if (recent.length < 3) return '';
     const notes: string[] = [], frequent = (re: RegExp, n=3) => recent.filter(x=>re.test(x)).length >= n;
+    // Count replies rather than hits. One literal scene can use many terms.
+    // Allow a player to keep a bit going without turning it into a default voice.
+    const recurring = (pattern: RegExp) => !pattern.test(player) &&
+        (frequent(pattern,2) || history.slice(-16).filter(x=>pattern.test(x)).length >= 4);
+    const legal = /\b(?:for the record|on the record|objection|overruled|counsel|testimony|verdict|courtroom|jury|lawsuit|binding agreement|legally binding|contractually|affidavit|deposition|statute|precedent|jurisdiction|litigation|plaintiff|defendant|file[sd]? (?:a|an) (?:motion|appeal|complaint)|exhibit [a-z])\b/i;
+    const military = /\b(?:soldiers?|sergeant|batt(?:lefield|alion)|platoon|warfare|chain of command|combat|salut(?:e[sd]?|ing)|tactical(?:ly)?|debrief(?:ing)?|briefing|doctrine|flanking|reconnaissance|mission accomplished|marching orders|rules of engagement|commanding officer|at ease|copy that|roger that)\b/i;
+    if (recurring(legal)) notes.push('Give courtroom banter and mock legal declarations a rest, including in dialogue. Let the character say what they mean. Keep real legal matters and established facts accurate.');
+    if (recurring(military)) notes.push('Rest military metaphors and mock orders in dialogue and narration. Show the immediate action or feeling in everyday language. Preserve literal service history and genuine military situations.');
     const openings = recent.map(x=>x.trim().match(/^[*_]*([\p{L}]+)\b/u)?.[1]?.toLowerCase());
     if (openings.some(w=>w && openings.filter(v=>v===w).length >= Math.max(3,recent.length*.6)))
         notes.push('Vary the name-first reaction opening. Try direct dialogue or a consequence.');
     if (frequent(/["\u201d]\s*$/,Math.ceil(recent.length*.75))) notes.push('Let an action or silence close this beat instead of another quip.');
     if (frequent(/(?:\u2014[^\u2014]*){3}/)) notes.push('Use fewer dashes and asides.');
     if (frequent(/\blike (?:an?|the|someone|he|she|it)\b/i)) notes.push('Prefer a concrete detail over a simile.');
-    if (frequent(/\b(?:negotiat\w*|agenda|verdict|briefing|protocol|audit|professional|for the record|logistics|spreadsheet|committee|hypothesis|report)\b/i))
+    if (frequent(/\b(?:negotiat\w*|agenda|protocol|audit|professional|logistics|spreadsheet|committee|hypothesis|report)\b/i))
         notes.push('Rest the business and procedural jokes unless the work itself matters.');
     if (frequent(/\b(?:grin|snort|chok|giggl|smirk|bites? (?:her|his) lip|eyebrow)\w*/i)) notes.push('Avoid reflex grins, eyebrow and lip gestures. Let feelings stand without deflection.');
     if (frequent(/\b(?:rain|drizzle|thunder|wind|sunlight)\b/i)) notes.push('Skip unchanged weather.');
