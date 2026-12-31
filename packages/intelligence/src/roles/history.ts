@@ -19,21 +19,30 @@ export function coveredHistory(scene: Pick<Scene,'lines'|'player'|'notes'>, kept
     const words = kept.map(i=>terms(lines[i]!.text));
     for (const row of words) for (const w of row) freq.set(w,(freq.get(w)??0)+1);
     const linked = new Set<number>();
-    // A long recent reply can share one incidental word with almost every
-    // previous passage. Prefer the player's distinctive terms, then clusters
-    // of uncommon terms across the last two exchanges.
+    // Long replies share incidental terms with many chapters. Retain every
+    // rare direct hit and rank less precise clusters by inverse frequency.
+    const ranked: {index:number; score:number}[]=[];
+    const preserve=(i:number)=>{
+        for(let j=i-2;j<=i+2;j++) if(lines[j]) linked.add(lines[j]!.seq);
+    };
     for (const [n,row] of words.entries()) {
         const i=kept[n]!;
-        let direct=0, related=0;
+        if(i>=lines.length-32) continue;
+        let direct=0, related=0, score=0;
         for(const w of row) {
             const hits=freq.get(w)!;
-            if (query.has(w) && hits<=kept.length/5) direct+=hits<=Math.max(4,kept.length/20) ? 2 : 1;
-            if (recent.has(w) && hits<=6 && w.length>=5) related++;
+            const weight=Math.log(kept.length/hits);
+            if (query.has(w) && hits<=kept.length/5) {
+                if(hits<=4) preserve(i);
+                direct++; score+=weight*3;
+            }
+            if (recent.has(w) && hits<=6 && w.length>=5) {
+                related++; score+=weight;
+            }
         }
-        if (direct>=2 || related>=3 || (direct && related>=2)) {
-            for(let j=i-2;j<=i+2;j++) if(lines[j]) linked.add(lines[j]!.seq);
-        }
+        if (direct>=2 || related>=3 || (direct && related>=2)) ranked.push({index:i,score});
     }
+    for(const hit of ranked.sort((a,b)=>b.score-a.score || b.index-a.index).slice(0,8)) preserve(hit.index);
     for(const note of chapters){
         const ids = note.covers!.map(r=>byRevision.get(r));
         if(ids.some((i,n)=>i===undefined || !indexes.has(i) || i!==ids[0]!+n) ||

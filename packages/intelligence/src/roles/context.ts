@@ -164,7 +164,9 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     }
     const covered = coveredHistory({...scene,lines},kept,new Set([...taken].map(it=>it.id)));
     if (covered.size) {
+        const gaps='\nOlder exchanges are excerpts with gaps. Use the chapter summaries for sequence and the current state for what is true now.';
         for (const i of covered) used -= estimateTokens(lines[i]!.text)+6;
+        if(used+estimateTokens(gaps)<=prompt) { rules+=gaps; used+=estimateTokens(gaps); }
         const retained = kept.filter(i=>!covered.has(i));
         kept.splice(0,kept.length,...retained);
     }

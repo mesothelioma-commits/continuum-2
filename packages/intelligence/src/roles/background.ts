@@ -411,6 +411,10 @@ export async function runBackground(d: DirectorDeps, work: Background, scene: Sc
     steps.push(...done.map(o => o.step));
     const ops = done.flatMap(o => o.value.ops), review = done.flatMap(o => o.value.review), note = done.find(o => o.value.note)?.value.note ?? null;
     const failed = done.find(o => !o.ok);
+    // Do not commit the profile fallback marker in place of an available
+    // expanded retry. These jobs each address exactly one person.
+    if ((work==='people'||work==='persona') && failed?.retry && failed.step.receipt?.finish==='length')
+        return {kind:'nothing',why:failed.step.why ?? 'Output limit reached',retry:true,waits:false,ambiguous:failed.ambiguous,trace:trace()};
     if (!ops.length && !review.length && !note) return { kind: 'nothing', why: failed?.step.why ?? 'nothing worth proposing', retry: failed?.retry ?? false, waits: failed?.waits ?? false, ambiguous: failed?.ambiguous ?? false, trace: trace() };
     return { kind: 'proposed', ops, review, note, trace: trace() };
 }

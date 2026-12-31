@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scripted, runRole } from '@cn2/intelligence';
+import { household, sceneOf, CATALOG } from './scene.ts';
+import { director, scripted, runRole } from '@cn2/intelligence';
 import type { Connection, Scene } from '@cn2/application';
 import { compactReferences } from '../src/roles/references.ts';
 import { coveredHistory } from '../src/roles/history.ts';
@@ -32,6 +33,12 @@ test('only summarized active revisions yield to recent talk and related original
     for(const i of [0,1,8,9,10,11,12,13,32,79]) assert.ok(!skip.has(i));
     assert.equal(coveredHistory(s,all,new Set()).size,0);
     assert.equal(coveredHistory({...s,player:'Do you remember?'},all,inc).size,0);
+    // Recurring incidental vocabulary must not bring every chapter back.
+    const long=Array.from({length:160},(_,i)=>({revision:String(i),occurrence:String(i),seq:i+1,role:'reply' as const,text:'Bright harbour. Token'+(i%40)}));
+    const notes=[{...note,covers:long.slice(0,120).map(l=>l.revision),ofSeq:120}];
+    const selected=coveredHistory({player:'Find Token22 and Token23',lines:long,notes},long.map((_,i)=>i),new Set(['note/summary/120']));
+    assert.ok(selected.size>50);
+    assert.ok(!selected.has(22)&&!selected.has(62)&&!selected.has(102));
     lines[3]!.revision='new';
     assert.equal(coveredHistory(s,all,inc).size,0);
 });
@@ -73,4 +80,17 @@ test('background cutoffs expand within limits and stop at capacity',async()=>{
         assert.equal(result.retry,n<3);
     }
     assert.deepEqual(models.calls.map(x=>x.maxOutput),[1200,3600,4800]);
+});
+
+test('a truncated profile gets its expanded retry before any fallback marker',async()=>{
+    const s=sceneOf(household(),'Look around');
+    const profile={npc:{on:true},npcs:{}};
+    const scene={...s,state:{...s.state,world:{...s.state.world,profile}}};
+    const models=scripted({npc:[{finish:'length',text:'{'},{text:'{"age":35}'}]});
+    const engine=director({catalog:CATALOG,models});
+    const first=await engine.background('people',scene,new AbortController().signal);
+    assert.ok(first.kind==='nothing' && first.retry);
+    const again=await engine.background('people',{...scene,backgroundAttempt:2,retryFormat:true},new AbortController().signal);
+    assert.ok(again.kind==='proposed' && again.ops[0]?.kind==='profile.npc');
+    assert.deepEqual(models.calls.map(c=>c.maxOutput),[600,1800]);
 });
