@@ -58,3 +58,7 @@ One change per request. Advance accepts 1 to 60 minutes. Use `{"playerPlace":"Ga
 ### Initial tracker limits from the local tool
 
 An enabled administrator owner can initialize the active tracker connection once with `{"action":"tracker-limits","story":"<owned story UUID>","expectedOutput":8000,"normal":6000,"retry":10000}` on the private command described above. This setting affects every story using that connection for extraction. It requires the expected usual output limit and both tracker overrides to be unset. It changes no story, key, provider address or assignment. Subsequent edits use the administrator model connection form. A higher retry maximum can increase token charges.
+
+### Installing a subsequent campaign version locally
+
+The opt-in owner socket accepts a single compact JSON line up to 2 Mi characters. For campaign-update send action, story (owned story UUID) and file (the complete campaign file object). Only the configured administrator who owns a normal full campaign instance can install the same campaign ID at its pinned version plus one. The base edition must be in the account library. Preview returns the version and an approval digest. Resubmit the identical request with approve set to that digest after checking the preview. The application performs normal checksum, content and initialization validation and refuses replacement of an existing version. The command never launches, upgrades or edits a story. Use the authenticated Library for larger files. Keep private packages and command input outside the repository and logs.

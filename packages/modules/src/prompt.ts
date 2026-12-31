@@ -21,6 +21,12 @@ import { ON_THE_WAY, wayText, type Line as TravelLine, type Way } from './travel
 import { sigWords } from './words.ts';
 import { autopilotDid, bookedSoon, crewNote } from './media/plan.ts';
 
+// Topics are literal words or phrases, never patterns supplied by a card.
+export function mentionsTopic(text: string, topic: string): boolean {
+    const literal = topic.normalize().trim().replace(/[.*+?^{}$()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    return !!literal && new RegExp('(?<![\\p{L}\\p{M}\\p{N}_])' + literal + '(?![\\p{L}\\p{M}\\p{N}_])', 'iu').test(text);
+}
+
 export type Audience = 'all' | 'narrator' | readonly string[];
 export type PromptLine = Readonly<{ id: string; text: string; for: Audience }>;
 export type PromptSection = Readonly<{ id: string; title: string; tier: 0 | 1 | 2 | 3 | 4; keep: number; lines: readonly PromptLine[] }>;
@@ -342,12 +348,13 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
 
     // ---- who people are ----
     section('voices', 'How they talk and who they are (each their own person)', 1, () => {
+        const recent = (opts.recent ?? '').normalize();
         const sheet = (id: string) => {
             const v = has('voice') ? w['voice'].voices[id] : null;
             if (!v) return;
             const bits = [v.dialect, v.manner, v.rhythm && `rhythm: ${v.rhythm}`, v.humor && `humor: ${v.humor}`, v.names && `calls people: ${v.names}`, v.upset && `upset: ${v.upset}`, v.argues && `argues: ${v.argues}`, v.affection && `affection: ${v.affection}`, v.notices && `notices first: ${v.notices}`, v.phrases?.length && `sounds like: ${v.phrases.join(' / ')}`, v.never?.length && `never says: ${v.never.join(' / ')}`, v.unlike && `unlike: ${v.unlike}`].filter(Boolean);
             line(`voice:${id}`, `${name(id)}: ${bits.join('; ')}.`);
-            for (const h of v.habits ?? []) if (h.when.some((x: string) => (opts.recent ?? '').toLowerCase().includes(x))) line(`habit-of:${id}:${h.when[0]}`, `When ${h.when.join(' or ')} comes up, ${first(id)} ${h.does}.`);
+            for (const h of v.habits ?? []) if (h.when.some((x: string) => mentionsTopic(recent, x))) line(`habit-of:${id}:${h.when[0]}`, `When ${h.when.join(' or ')} comes up, ${first(id)} ${h.does}.`);
         };
         // Who the player plays, for the narrator to answer to; how they talk and what they do is the player's.
         const own: Any = player && has('person') ? r.select('person', 'get', player) : null;

@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { openStore,portsOf } from '@cn2/persistence';
 import { createStory,campaignMove,campaignShelf,campaignRequest,stateAt,viewStory,sendTurn,runAttempt,saveItem,exportStory,runCommand } from '@cn2/application';
 import { CampaignFile, PersonaBody } from '@cn2/contracts';
-import { setup,id,NOTHING,BLAIR,op } from './play.ts';
+import { ownerCommand } from '../src/owner-tool.ts';
+import { ALEX,setup,id,NOTHING,BLAIR,op } from './play.ts';
 
 const file=CampaignFile.parse(JSON.parse(readFileSync(new URL('../../../fixtures/clock-shop.campaign.json',import.meta.url),'utf8')));
 const b=file.payload;
@@ -171,5 +172,31 @@ test('launch defaults, bounded author fields, locks, restarts, and distribution 
         const two=e.launch({version:7,key:id()});
         assert.ok(e.req({action:'launch',setup:{...e.config,version:7,test:true,restart:two,key:id()}}).error);
         assert.ok(e.p.stories.get(two));
+    } finally {e.store.close();}
+});
+
+test('local campaign update is approved, additive and restricted to the owned pin',()=>{
+    const e=fixture();
+    try {
+        const story=e.launch(), before=e.p.history.currentBranch(story);
+        const next=e.req({action:'author',payload:{...b,version:2}});
+        assert.ok(next.file);
+        const q={action:'campaign-update',story,file:next.file};
+        const run=(x:object)=>ownerCommand(e.p,e.publish,'Alex',{...q,...x});
+        e.store.admins.set(ALEX,false);
+        assert.equal(run({}).status,'denied');
+        e.store.admins.set(ALEX,true);
+        assert.equal(run({story:e.story}).status,'denied');
+        assert.equal(run({file}).status,'denied');
+        assert.equal(run({file:{...q.file,checksum:'0'.repeat(64)}}).status,'invalid');
+        const plan=run({});
+        assert.ok('approval' in plan && plan.approval);
+        assert.equal(run({approve:'0'.repeat(64)}).status,'invalid');
+        assert.equal(campaignShelf(e.ctx(),e.p).length,1);
+        assert.equal(run({approve:plan.approval}).status,'installed');
+        assert.equal(run({approve:plan.approval}).status,'installed');
+        assert.equal(campaignShelf(e.ctx(),e.p).length,2);
+        assert.equal(e.p.library.instance(story)?.version,1);
+        assert.deepEqual(e.p.history.currentBranch(story),before);
     } finally {e.store.close();}
 });

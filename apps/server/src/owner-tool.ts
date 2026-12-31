@@ -7,10 +7,12 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { Head, Id } from '@cn2/contracts';
 import { pick } from '@cn2/intelligence';
-import { saveConnection, type Secrets, applyPreview, previewCommand, viewStory, recentClock, type Context, type Ports, type Publish } from '@cn2/application';
+import { campaignRequest, saveConnection, type Secrets, applyPreview, previewCommand, viewStory, recentClock, type Context, type Ports, type Publish } from '@cn2/application';
 
 const clock = z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
 const request = z.union([
+    z.strictObject({ action:z.literal('campaign-update'), story:Id, approve:z.string().length(64).optional(),
+        file:z.strictObject({payload:z.looseObject({id:Id,version:z.int().positive()}),checksum:z.string().length(64)}) }),
     z.strictObject({action:z.literal('tracker-limits'),story:Id, expectedOutput:z.number().int(),
         normal:z.number().int().min(100).max(1_000_000),retry:z.number().int().min(100).max(1_000_000)}),
     z.strictObject({ action: z.literal('audit'), story: Id }),
@@ -29,6 +31,15 @@ export function ownerCommand(p: Ports, publish: Publish, owner: string, raw: unk
     const ctx: Context = { accountId: a.id, authEpoch: a.authEpoch, principal: { kind: 'account', id: a.id },
         worldId: null, campaignId: null, branchId: null, actorId: null, baseRevision: null,
         now: p.clock.now(), traceId: randomUUID(), signal: new AbortController().signal };
+    // The story identifies an existing private library pin. Never launch or repin here.
+    if (q.action === 'campaign-update') {
+        const pin = p.library.instance(q.story);
+        if (!pin || pin.legacy || pin.test || pin.id !== q.file.payload.id || pin.version + 1 !== q.file.payload.version ||
+            !p.library.campaign(a.id,pin.id,pin.version)) return {status:'denied'};
+        const result = campaignRequest(ctx,p,{action:'install',file:q.file,approve:q.approve});
+        if (result.approval) return {status:'preview', approval:result.approval, version:q.file.payload.version};
+        return {status:result.campaign ? 'installed' : 'invalid'};
+    }
     // Initialize only unset limits on the active tracker. Further changes use
     // the administrator form. Never accept an address, model or credential here.
     if (q.action === 'tracker-limits') {
@@ -68,7 +79,7 @@ export async function startOwnerTool(p: Ports, publish: Publish, owner: string, 
         s.setEncoding('utf8');
         s.on('data', chunk => {
             input += chunk;
-            if (input.length > 8192) return void s.destroy();
+            if (input.length > 2 * 1024 * 1024) return void s.destroy();
             if (!input.includes('\n') || s.writableEnded) return;
             try {
                 const result = ownerCommand(p,publish,owner,JSON.parse(input),secrets);

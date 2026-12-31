@@ -82,6 +82,9 @@ test('A 350-word target has output headroom even with long history, within provi
         assert.equal(c.manifest.reply, c.maxOutput);
         assert.ok(c.manifest.used <= (8000 - c.maxOutput) * 0.94);
         assert.match(c.messages[0]!.content, /Write 150 to 350 words/);
+        assert.match(c.messages[0]!.content, /low end for a quick exchange/);
+        assert.match(c.messages[0]!.content, /hypothetical setups/);
+        assert.match(c.messages[0]!.content, /does not make it visible/);
         assert.deepEqual(c.messages.slice(-5, -1).map(m => m.content), lines.slice(-4).map(l => l[1]));
     }
 });
