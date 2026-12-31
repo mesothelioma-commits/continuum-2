@@ -65,7 +65,11 @@ test('the list and the drawing hold the same places, by keyboard too; a place no
 test('every size: the map, a place and a trip fit, read well and pass the accessibility check', async ({ page }) => {
     await town(page, 'Sizes'); const shots = process.env['CN2_SHOTS'];
     const fits = async (what: string, w: number, h: number) => { expect(await panel(page).evaluate(e => { const b = e.querySelector('.panel-body')!; return b.scrollWidth - b.clientWidth; }), `${what} ${w}`).toBeLessThanOrEqual(0); expect(await axe(page), `${what} ${w}`).toEqual([]); if (shots) await page.screenshot({ path: `${shots}/map-${what}-${w}x${h}.png` }); };
-    for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await page.reload(); if (!await panel(page).isVisible()) await go(page); await expect(place(page, 'Harbour')).toBeVisible(); await fits('list', w, h); await place(page, 'Harbour').click(); await expect(panel(page).getByTestId('route')).toHaveCount(2); await press(page, /^Go: /); await fits('place', w, h); await press(page, 'Back to the map'); }
+    for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await page.reload();
+        // Reload restores the current panel from history. Wait for the workspace
+        // before deciding whether to click its toggle, which could close it.
+        await live(page);
+        if (!await panel(page).isVisible()) await go(page); await expect(place(page, 'Harbour')).toBeVisible(); await fits('list', w, h); await place(page, 'Harbour').click(); await expect(panel(page).getByTestId('route')).toHaveCount(2); await press(page, /^Go: /); await fits('place', w, h); await press(page, 'Back to the map'); }
     await place(page, 'Harbour').click(); await panel(page).getByRole('radio', { name: /Walk/ }).check(); await panel(page).getByLabel('Stop after (minutes)').fill('4'); await press(page, /^Go: Walk/); await press(page, 'Leave now'); await expect(panel(page).getByTestId('trip')).toBeVisible();
     for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await fits('trip', w, h); }
 });

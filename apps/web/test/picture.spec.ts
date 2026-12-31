@@ -69,6 +69,27 @@ test('Early-T26, INT-08: the list, the picture and the keyboard open one record;
     await page.getByRole('button', { name: 'List', exact: true }).click(); await expect(page.getByTestId('frame')).toHaveCount(0); await expect(row(page, 'blue mug')).toContainText('with Robin');
 });
 
+// The frame can remount after Back. Wait for image decoding, ResizeObserver
+// and focus restoration before sampling coordinates for a real pointer click.
+async function centerPicture(page: Page) {
+    await expect(art(page)).toBeVisible();
+    await art(page).evaluate(image => (image as HTMLImageElement).decode());
+    await expect(async () => {
+        const stable = await page.getByTestId('frame').evaluate(async frame => {
+            const draw = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+            await draw();
+            frame.scrollIntoView({ block: 'center', behavior: 'instant' });
+            const image = frame.querySelector('img')!;
+            const before = image.getBoundingClientRect();
+            await draw(); await draw();
+            const after = image.getBoundingClientRect();
+            return image.isConnected && before.x === after.x && before.y === after.y &&
+                before.width === after.width && before.height === after.height;
+        });
+        expect(stable).toBe(true);
+    }).toPass({ timeout: 5000 });
+}
+
 test('Early-T27: the right thing at every size and crop, beside the picture nothing, closer and moved; two marks on one spot ask which', async ({ page }) => {
     const k = await kitchen(page, 'Geometry');
     for (const [fit, focal] of [['contain', [0.5, 0.5]], ['cover', [0.3, 0.5]]] as const) {
@@ -77,17 +98,14 @@ test('Early-T27: the right thing at every size and crop, beside the picture noth
         // Any other shape of box, as a layout may give it: bars beside a contained picture, a cut one when it covers.
         await page.addStyleTag({ content: '.frame { aspect-ratio: auto !important; height: 300px; }' });
         for (const [width, height] of [[1440, 900], [824, 618], [390, 844], [320, 640]] as const) {
-            await page.setViewportSize({ width, height }); await expect(art(page)).toBeVisible();
-            await page.getByTestId('frame').evaluate(e => e.scrollIntoView({ block: 'center' }));
-            await page.waitForTimeout(50);
+            await page.setViewportSize({ width, height }); await centerPicture(page);
             await page.mouse.click(...await at(page, 0.05, 0.05, fit, [...focal])); await expect(title(page)).toHaveCount(0);
             if (fit === 'contain') { const [x, y] = await at(page, 0.5, 0); await page.mouse.click(x, y - 4); await expect(title(page)).toHaveCount(0); }
             for (const [u, v, name] of [[MIDDLE[0], MIDDLE[1], 'blue mug'], [MUG[0] + 0.005, MUG[1] + 0.005, 'blue mug'], [0.75, 0.55, 'brass key']] as const) {
                 const p = await at(page, u, v, fit, [...focal]), f = (await page.getByTestId('frame').boundingBox())!;
                 if (p[0] < f.x + 2 || p[0] > f.x + f.width - 2) { await expect(row(page, name)).toBeVisible(); continue; } // cut away: the list still has it
                 await page.mouse.click(...p); await expect(title(page), `${fit} ${width} ${name}`).toHaveText(name);
-                await page.getByRole('button', { name: 'Back to the scene' }).click(); await expect(art(page)).toBeVisible();
-                await page.getByTestId('frame').evaluate(e => e.scrollIntoView({ block: 'center' }));
+                await page.getByRole('button', { name: 'Back to the scene' }).click(); await centerPicture(page);
             }
         }
     }
