@@ -103,7 +103,7 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         const known = x.again ? null : sameWords(p, at.events, turn, player, reply);
         if (known) ({ ops, events, speechCarry } = known);
         else {
-            const got = await director.track(scene, reply, signal);
+            const got = await director.track({ ...scene, retryFormat: x.n > 1 }, reply, signal);
             signal.throwIfAborted();
             p.direction.record([], { key: job.workKey, storyId, createdAt: now(), trace: got.trace });
             // A failed or partially refused extraction can also enqueue retries or
@@ -165,7 +165,8 @@ export function trackHandler(director: Director, publish: Publish): Handler {
         // The work that follows a turn follows its first reading, if it is still the newest.
         const lines = { player: turn.body.player.occurrence, playerRevision: turn.player, reply: x.occurrence, replyRevision: turn.reply };
         const due = !had && then.turns.at(-1)?.seq === turn.seq && scene.settings.background ? director.due(sceneAfter(scene, world, reply, lines, p), reply, body.operations ?? []) : [];
-        const settled = p.direction.reviews(storyId, 'open').filter(r => r.occurrence === x.occurrence && r.finding.kind !== 'conflict').map(r => r.id);
+        const settled = p.direction.reviews(storyId, 'open').filter(r => r.occurrence === x.occurrence &&
+            r.finding.kind !== 'conflict' && (r.finding.kind !== 'untracked' || r.branchId === branchId)).map(r => r.id);
         const done = commitWork(p, publish, storyId, branchId, job, body, { reviews: reviewsOf(p, of, findings, now()), closeReviews: { ids: settled, status: 'settled' }, jobs: workJobs(due, turn.body.attemptId, turn.now) });
         return done ? {} : { failed: 'the story changed as it was written' };
     }

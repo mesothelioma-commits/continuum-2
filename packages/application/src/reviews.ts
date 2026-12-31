@@ -13,9 +13,19 @@ import type { ChangeWords } from '@cn2/contracts';
 
 /** Which items still stand on a branch: the reply each came from is there, in the same words. */
 function standing(p: Ports, branchId: string, history = p.history.events(branchId)): (r: ReviewRecord) => boolean {
-    const rev = new Map(stateAt(p, branchId).lines.map(l => [l.occurrence, l.revision])), keys = new Map<string, string>();
+    const state = stateAt(p, branchId);
+    const rev = new Map(state.lines.map(l => [l.occurrence, l.revision])), keys = new Map<string, string>();
     for (const e of history) if (e.body.type === 'turn.committed') keys.set(e.body.reply.occurrence, readKey(rev.get(e.body.player.occurrence) ?? '', rev.get(e.body.reply.occurrence) ?? ''));
-    return r => (r.occurrence === null ? r.branchId === branchId : keys.get(r.occurrence) === r.revision);
+    const ancestors = new Set<string>();
+    for (let b = p.history.branch(branchId); b && !ancestors.has(b.id); b = b.parentId ? p.history.branch(b.parentId) : null)
+        ancestors.add(b.id);
+    const unread = new Set(readTurns(history,state).filter(t=>t.from!==t.now).map(t=>t.body.reply.occurrence));
+    return r => {
+        if (r.occurrence === null) return r.branchId === branchId;
+        if (r.finding.kind === 'untracked' && r.branchId !== branchId &&
+            (!ancestors.has(r.branchId) || !unread.has(r.occurrence))) return false;
+        return keys.get(r.occurrence) === r.revision;
+    };
 }
 /** Only the owner: an item quotes what others in the story may not know. */
 const mayDecide = (role: string | null) => role === 'owner';
@@ -58,6 +68,9 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
     const relevant = new Set(open.map(r => r.occurrence));
     const recorded = new Map<string, Set<string>>();
     const timed = new Set<string>();
+    // A separate manual catch-up can follow the reply before another turn starts.
+    // Never offer the identical advance twice. Recompute after an undo or correction.
+    let lastReply: string | undefined;
     const last = new Map<string, number>(), turns = new Map<string, number>();
     // Only a later write to the very same field supersedes an old posture/activity suggestion.
     function field(o: Operation) {
@@ -70,6 +83,10 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
     for (const e of history) {
         if (undone.has(e.seq) || (e.body.type !== 'turn.committed' && e.body.type !== 'module')) continue;
         const ops = corrected.get(e.seq)?.operations ?? e.body.ops ?? [];
+        if (e.body.type === 'turn.committed') lastReply = e.body.reply.occurrence;
+        else if (lastReply && ops.length === 1 && ops[0]!.kind === 'clock.advance') {
+            recorded.get(lastReply)?.add(canonical(ops[0]));
+        }
         if (e.body.type === 'turn.committed' && relevant.has(e.body.reply.occurrence)) {
             const id = e.body.reply.occurrence;
             turns.set(id,e.seq);
@@ -89,7 +106,7 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
         if (kind === 'untracked' || kind === 'conflict') return {record,level:'important',reason:'The reply needs attention.'};
         if (id && ops.length === 1) {
             const op = ops[0]!, target = field(op);
-            if (recorded.get(id)?.has(canonical(op))) return {record,level:'routine',reason:'Already recorded on this turn.'};
+            if (recorded.get(id)?.has(canonical(op))) return {record,level:'routine',reason:'Already recorded on or immediately after this turn.'};
             if (timed.has(id) && op.kind === 'clock.advance' && minor(op) && kind === 'suggestion')
                 return {record,level:'routine',reason:'Time already recorded. Do not add an estimated interval twice.'};
             if (target && (last.get(target) ?? -1) > (turns.get(id) ?? Infinity))
@@ -154,6 +171,8 @@ export function dismissReview(ctx: Context, p: Ports, storyId: string, id: strin
         if (!standing(p,b.id)(r)) return { kind:'refused', reason:'That review no longer belongs to this version of the story.' };
     }
     const turn = r.finding.kind === 'untracked' && r.status === 'open' ? readTurns(p.history.events(b.id), stateAt(p, b.id)).find(t => t.body.reply.occurrence === r.occurrence && t.now === r.revision && t.from === null) : undefined;
+    const inherited = r.finding.kind === 'untracked' && r.branchId !== b.id;
+    if (inherited && !turn) return { kind:'refused', reason:'Read this changed reply again on this branch.' };
     if (!turn) {
         if (r.status === 'applied') return { kind: 'refused', reason: 'That was decided already.' };
         const closed = p.direction.close(id, 'dismissed', ctx.now.toISOString());
@@ -162,7 +181,7 @@ export function dismissReview(ctx: Context, p: Ports, storyId: string, id: strin
     }
     return commitChange(ctx, p, storyId, {
         commandId: c.commandId, expectedHead: c.expectedHead, digestOf: { review: id, apply: false },
-        build: () => ({ body: { type: 'event.corrected', seq: turn.seq, operations: turn.body.ops ?? [], events: turn.body.events ?? [], revision: turn.now }, extra: { closeReviews: { ids: [id], status: 'dismissed' } } }),
+        build: () => ({ body: { type: 'event.corrected', seq: turn.seq, operations: turn.body.ops ?? [], events: turn.body.events ?? [], revision: turn.now }, extra: inherited ? {} : { closeReviews: { ids: [id], status: 'dismissed' } } }),
     }, publish);
 }
 

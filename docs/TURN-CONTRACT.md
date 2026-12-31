@@ -101,6 +101,14 @@ A single completed interval described as spending, burning, killing, passing or 
 
 A single standalone current phone, watch, display or clock reading after recognized activities can refine their total within the combined activity bounds and story limit. Concurrent bounds overlap just like the estimates. The reading cannot create a new interval or imply a change of day. A held advance must agree with the same reading and interval. Multiple clock proposals, an implausible jump, a stated duration for the activity or an unresolved conflict still prevent automatic reconciliation. Entering a shower needs a follow-up completion cue such as getting out or drying off.
 
+When the tracker estimates a single completed task using a held clock advance, an independent activity estimate can confirm it. Both durations must agree and the unique citation must cover the same action. A bare gesture or a disputed duration stays unresolved. Review checks for an identical standalone clock advance after the reply and before the next turn to prevent counting a manual correction twice. Undo reopens the decision.
+
+### Movement and posture
+
+Leaving a room ends activity and posture descriptions tied to that room. On a room change only standing and walking can carry over as poses. The scene follows the player's move without carrying bystanders and drops a previous room's summary unless a replacement was supplied. A single tracked move can cover both people when the player's whole action explicitly moves the pair to that destination, only those two are present and there are no competing movement proposals.
+
+When an unknown seat prevents recording a valid pose, the tracker retries the pose without the seat through the same permissions and validation. The unresolved seat stays in review. A full or misplaced seat still blocks the combined proposal. Character views and narration use the structured pose when it contradicts descriptive text. Matching descriptions keep their own timestamp.
+
 ## Review after wording changes
 
 When both extractions contain exactly one posture.set or exactly one item.move with the same payload and nested, uniquely located quotations in the same source, the final extraction proceeds through normal validation. A different payload or ambiguous evidence retains the prior guard. See NARRATIVE-INTELLIGENCE.md for owner review levels and the distinction between historical flags and pending decisions.

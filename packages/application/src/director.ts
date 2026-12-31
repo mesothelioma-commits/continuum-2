@@ -34,6 +34,8 @@ export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true
 export type StoryNote = Readonly<{ kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
 
 export type Scene = Readonly<{
+    /** A queued retry can request a more constrained answer without replaying failed output. */
+    retryFormat?: boolean;
     piercingSight?:ReadonlyMap<string,string|null>;
     campaignGuidance?:string;
     /** Earlier unread changes must be planned first. This reply starts at attempt one in the queue. */

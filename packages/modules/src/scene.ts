@@ -41,7 +41,7 @@ export const scene: ModuleDef<State> = {
                         proposals.push(op('place.move', { actor: a, to }));
                     }
                 }
-                return { events: [{ type: 'scene.changed', data: { place: to, summary: p.summary ?? c.state.summary } }], proposals };
+                return { events: [{ type: 'scene.changed', data: { place: to, summary: p.summary ?? (to === was ? c.state.summary : '') } }], proposals };
             },
         },
         'scene.player': {
@@ -90,9 +90,13 @@ export const scene: ModuleDef<State> = {
         {
             on: 'place.entered',
             summary: 'Someone other than the player turning up somewhere for the first time is from there; the player finds the place they go to and the places it is in.',
-            react: (c, d: { actor: string; place: string }): Operation[] => {
+            react: (c, d: { actor: string; place: string; from: string | null }): Operation[] => {
                 if (c.read.select<boolean>('scene', 'isPlayer', d.actor)) {
-                    return c.read.select<string[]>('place', 'up', d.place).filter(x => c.read.select<{ hidden?: true }>('place', 'get', x).hidden).map(x => op('place.update', { place: x, hidden: false }));
+                    const reveal = c.read.select<string[]>('place', 'up', d.place).filter(x => c.read.select<{ hidden?: true }>('place', 'get', x).hidden).map(x => op('place.update', { place: x, hidden: false }));
+                    // scene.set has already installed its new summary before carrying the party.
+                    if (d.from && c.read.select('scene', 'place') !== d.place)
+                        reveal.push(op('scene.set', { place: d.place, carry: false }));
+                    return reveal;
                 }
                 return c.read.select<string | null>('scene', 'origin', d.actor) ? [] : [op('scene.origin', { actor: d.actor, place: d.place })];
             },

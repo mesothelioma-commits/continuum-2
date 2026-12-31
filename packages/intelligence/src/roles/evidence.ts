@@ -149,14 +149,14 @@ export function onceOnly(list: readonly Candidate[], text: string) {
 }
 // A present clock reading is evidence about the displayed time, not elapsed time.
 // Keep offsets in the original string (plain and outsideSpeech preserve length).
-const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:displays?|reads?|says?|said|shows?|showed)|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
+const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:displays?|reads?|says?|said|shows?|showed)|(?:glances? at|checks?) (?:her |his |their |my |your |the )?(?:phone|watch|clock)(?: screen)?\s*[:-]|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
 const PAST = /\b(?:remember\w*|recall\w*|earlier|yesterday|last (?:night|week)|had been|back then|when it was)\b/i;
 const OTHER = /\b(?:alarm|appointment|meeting|tomorrow|scheduled|timer|countdown|message|timestamp|photo|recording|broken|stopped|wrong|slow|fast|ahead|behind|zone|local time|if|would|could|will|later|ago|minutes? (?:pass|elapse)|hours? (?:pass|elapse))\b/i;
 const device = (phrase: string) => /\b(?:phone|clock|watch|display|screen)\b/i.test(phrase) && !/\b(?:showed|said)\b/i.test(phrase);
 
 /** Correct only a contradicted current reading, using elapsed beats before its exact span. */
 export function timeEdits(reply: string, began: string, candidates: readonly Candidate[], source?: { revision: string; audience: string }, speech?:(at:number)=>number): Edit[] {
-    const moves = [];
+    const moves: { at: number; minutes: number; beat: number }[] = [];
     for (const c of candidates) {
         if (!clock(c.op.kind)) continue;
         const spans = placesOf(reply,c.quote);
@@ -180,7 +180,12 @@ export function timeEdits(reply: string, began: string, candidates: readonly Can
             : h === d.getUTCHours() || (h >= 1 && h <= 12 && h % 12 === d.getUTCHours() % 12));
         if (matches(now)) continue;
         if (device(m[1]!)) {
-            if (!narration.slice(m.index, m.index + m[0].length).trim() || OTHER.test(sentence) || /\balmost\b/i.test(m[0])) continue;
+            // "Later" in a validated preceding beat is elapsed time, not a future reading.
+            const context = sentence.replace(/\bminutes? later\b/gi, (phrase:string, offset:number) => {
+                const end = parts[index]!.at + offset + phrase.length;
+                return moves.some(x=>x.at >= end && x.at < m.index && x.minutes > 0) ? '' : phrase;
+            });
+            if (!narration.slice(m.index, m.index + m[0].length).trim() || OTHER.test(context) || /\balmost\b/i.test(m[0])) continue;
         } else if (!passed || !matches(new Date(start))) continue;
         const at = m.index + m[0].indexOf(':', m[1]!.length) - m[2]!.length;
         const end = m.index + m[0].length;

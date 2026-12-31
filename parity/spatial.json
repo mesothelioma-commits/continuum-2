@@ -329,6 +329,14 @@
           "role": "owner",
           "note": "Jo works at the studio and stays",
           "expect": "ok",
+          "differs": "V2 clears a summary on a change of place.",
+          "v2expect": "ok",
+          "v2seen": {
+            "scene": {
+              "place": "Lounge",
+              "summary": ""
+            }
+          },
           "observe": [
             "people",
             "scene"
@@ -372,6 +380,14 @@
           ],
           "role": "owner",
           "expect": "ok",
+          "differs": "V2 clears a summary on a change of place.",
+          "v2expect": "ok",
+          "v2seen": {
+            "scene": {
+              "place": null,
+              "summary": ""
+            }
+          },
           "observe": [
             "scene"
           ]
@@ -394,6 +410,14 @@
           ],
           "role": "system",
           "expect": "ok",
+          "differs": "V2 clears a summary on a change of place.",
+          "v2expect": "ok",
+          "v2seen": {
+            "scene": {
+              "place": "Bedroom",
+              "summary": ""
+            }
+          },
           "observe": [
             "people",
             "scene"
@@ -1067,6 +1091,30 @@
           ],
           "role": "owner",
           "expect": "ok",
+          "differs": "V2 drops a stationary pose when leaving the room.",
+          "v2expect": "ok",
+          "v2seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa",
+                "facing": "toward",
+                "distance": "close",
+                "to": "Robin"
+              }
+            }
+          },
           "observe": [
             "people"
           ]
@@ -1090,6 +1138,27 @@
           ],
           "role": "owner",
           "expect": "ok",
+          "differs": "V2 drops a stationary pose when leaving the room.",
+          "v2expect": "ok",
+          "v2seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa"
+              }
+            }
+          },
           "observe": [
             "people"
           ]
@@ -1135,6 +1204,29 @@
           ],
           "role": "owner",
           "expect": "ok",
+          "differs": "V2 drops a stationary pose when leaving the room.",
+          "v2expect": "ok",
+          "v2seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden"
+              },
+              "Lee": {
+                "place": "Garden",
+                "pose": "lying down",
+                "legs": "tucked"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa"
+              }
+            }
+          },
           "observe": [
             "people"
           ]
@@ -1160,6 +1252,27 @@
           ],
           "role": "owner",
           "expect": "ok",
+          "differs": "V2 drops a stationary pose when leaving the room.",
+          "v2expect": "ok",
+          "v2seen": {
+            "people": {
+              "Kim": {
+                "place": "Garden"
+              },
+              "Lee": {
+                "place": "Garden"
+              },
+              "Robin": {
+                "place": "Lounge",
+                "pose": "standing"
+              },
+              "Sam": {
+                "place": "Lounge",
+                "pose": "seated",
+                "seat": "Sofa"
+              }
+            }
+          },
           "observe": [
             "people"
           ]

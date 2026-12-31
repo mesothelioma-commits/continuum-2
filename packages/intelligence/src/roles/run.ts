@@ -30,7 +30,12 @@ export type Role<I, A, O> = Readonly<{
 export type Outcome<O> = Readonly<{ ok: boolean; value: O; step: Step; ambiguous: boolean; retry: boolean; /** The owner's limit or pause refused it before anything was sent. */ waits: boolean }>;
 /** What every role needs: the models, the installed modules, and how often a draft may be corrected (two unless said). */
 export type DirectorDeps = Readonly<{ models: Models; catalog: Catalog; correctionCycles?: number }>;
-export type Meta = Readonly<{ storyId: string; attemptId: string | null }>;
+export type Meta = Readonly<{ storyId: string; attemptId: string | null; retryFormat?: boolean }>;
+const retryShape: Partial<Record<RoleId,string>> = {
+    extract: 'Use an ops array. Each entry needs a kind string, a payload object and a short exact quote. Only set nothing to true when nothing changed.',
+    relate: 'Use arrays for changes (up to 10) and traits (up to 4). Use numbers for delta and dir. Each why is at most 300 characters. Use short exact quotes.',
+    scene: 'Use a people array of up to 8 objects with who, where and doing strings. Keep where, doing, light and camera under 200 characters each, mood under 120. Use empty strings for unknown details.',
+};
 
 const WHY: Readonly<Record<string, string>> = { length: 'the answer was cut off', filter: 'the provider withheld the answer', incomplete: 'the answer stopped early', cancelled: 'stopped', error: 'the call failed' };
 
@@ -39,7 +44,10 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const fail = (why: string, receipt: Step['receipt'], more: { ambiguous?: boolean; retry?: boolean; waits?: boolean } = {}): Outcome<O> =>
         ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { ...guide, role: role.id, ok: false, why, dropped: [], receipt } });
     if (!models.ready(role.id)) return fail('no model is set up for this', null);
-    const messages = role.prompt(input, omittedOperations => { guide = { omittedOperations }; });
+    const prompt = role.prompt(input, omittedOperations => { guide = { omittedOperations }; });
+    const hint = meta.retryFormat && retryShape[role.id];
+    const messages = hint ? prompt.map((m,i)=> i === 0 && m.role === 'system'
+        ? {...m,content:m.content + '\nReturn compact valid JSON. Escape embedded double quotes. ' + hint} : m) : prompt;
     if (role.id === 'extract') {
         const room = models.room(role.id);
         const used = messages.reduce((n,m) => n + estimateTokens(m.content) + 4,0);
@@ -61,7 +69,12 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
         return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
     }
     const obj = readObject(a.text), parsed = obj === null ? null : role.answer.safeParse(obj);
-    if (!parsed?.success) return fail('the answer could not be read', receipt, { retry: true });
+    if (!parsed) return fail('the answer did not contain a readable JSON object', receipt, { retry: true });
+    if (!parsed.success) {
+        // Report only schema codes, never provider text, keys or values.
+        const code = parsed.error.issues[0]?.code ?? 'invalid';
+        return fail(`the JSON object did not match the expected fields (${code})`, receipt, { retry: true });
+    }
     const c = role.check(parsed.data, input);
     if (c.unreadable) {
         const failed = fail('nothing in the answer could be used', receipt, { retry: true });

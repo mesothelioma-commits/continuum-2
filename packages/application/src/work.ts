@@ -42,7 +42,7 @@ export function workHandler(director: Director, publish: Publish): Handler {
         const whole = sceneAt(p, { storyId, branchId, seq: at.state.seq, player: p.history.revision(source.player)?.text ?? '', attemptId: x.attemptId });
         if (!whole.settings.background) return { reason: 'expired: background work is turned off' };
         // The story as it is now, and the talk up to the reply this follows.
-        const out = await director.background(x.work, { ...whole, lines: whole.lines.filter(l => l.seq <= source.seq) }, signal);
+        const out = await director.background(x.work, { ...whole, retryFormat: job.attempts > 1, lines: whole.lines.filter(l => l.seq <= source.seq) }, signal);
         signal.throwIfAborted();
         const now = p.clock.now().toISOString(), notes = [...out.trace.notes], account = () => ({ key: job.workKey, storyId, createdAt: now, trace: { ...out.trace, notes } });
         if (out.kind === 'nothing') {

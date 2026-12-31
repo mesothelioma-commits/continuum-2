@@ -15,6 +15,7 @@ import { STORY_START } from './clock200.ts';
 import { STAYS_ON, nameOf, sameParty, type Party } from './shared.ts';
 import { bodyOwner, seesZone, showsNow, zoneOf } from './sight.ts';
 import { skillBand } from './skill.ts';
+import { currentPosture } from './person.ts';
 import type { Ask } from './space.ts';
 import { addMinutes } from './when.ts';
 import { depth, type Details, type Eyes, type Holder, type Item, type Named, type SceneView, type WorldView } from './pov.ts';
@@ -470,7 +471,11 @@ export function knownPerson({ e, trail }: Hand, v: View, id: string, /** Their n
                 else if (!m.hidden) add(key, 'overview', 'Now', m.name, bandText(m, n) ?? (m.unit ? `${Math.round(n * 10) / 10} ${m.unit}` : `${Math.round(n)} of ${m.max}`), { private: m.private, since: trail.source(key)?.at ?? null });
             }
         }
-        for (const k of ['activity', 'posture', 'appearance'] as const) field(k);
+        field('activity');
+        const pose = has('posture') ? r.select<{pose?:string} | null>('posture', 'get', id)?.pose : undefined;
+        const posture = currentPosture(d, pose);
+        add(`person:${id}:posture`, 'overview', 'Now', FIELD.posture, posture.text, { since: posture.since ?? null });
+        field('appearance');
         const about = has('profile') ? r.select<{ age?: number; gender?: string; pronouns?: string; looks?: string } | null>('profile', 'person', id) : null, key = `about:${id}`;
         add(key, 'overview', 'About', 'Age', about?.age ? String(about.age) : null); add(key, 'overview', 'About', 'Gender', about?.gender); add(key, 'overview', 'About', 'Pronouns', about?.pronouns);
         add(`person:${id}:description`, 'body', 'Looks', 'Description', d?.description); add(key, 'body', 'Looks', 'Lasting looks', about?.looks);

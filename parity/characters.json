@@ -471,6 +471,42 @@
           "role": "model",
           "note": "a new place, and what they do there",
           "expect": "ok",
+          "differs": "V2 clears the previous room posture on movement.",
+          "v2expect": "ok",
+          "v2seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "reading",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              }
+            }
+          },
           "observe": [
             "details",
             "people"
@@ -589,6 +625,42 @@
           ],
           "role": "owner",
           "expect": "ok",
+          "differs": "V2 clears the previous room posture on movement.",
+          "v2expect": "ok",
+          "v2seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "reading",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              }
+            }
+          },
           "observe": [
             "details",
             "people"
@@ -614,6 +686,42 @@
           "role": "model",
           "note": "what she was doing stays in the bedroom",
           "expect": "ok",
+          "differs": "V2 clears the previous room posture on movement.",
+          "v2expect": "ok",
+          "v2seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              }
+            }
+          },
           "observe": [
             "details",
             "people"
@@ -677,6 +785,42 @@
           ],
           "role": "owner",
           "expect": "ok",
+          "differs": "V2 clears the previous room posture on movement.",
+          "v2expect": "ok",
+          "v2seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": "Soft-spoken, dry humour; grew up by the sea."
+              }
+            }
+          },
           "observe": [
             "details"
           ]
@@ -721,6 +865,42 @@
           "role": "owner",
           "note": "an empty profile clears it",
           "expect": "ok",
+          "differs": "V2 clears the previous room posture on movement.",
+          "v2expect": "ok",
+          "v2seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "standing at the counter",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "ordering",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Robin": {
+                "posture": "",
+                "appearance": "",
+                "mood": "amused",
+                "activity": "",
+                "notes": "",
+                "description": "a neighbour",
+                "visual": "",
+                "profile": null
+              }
+            }
+          },
           "observe": [
             "details"
           ]
@@ -950,6 +1130,28 @@
           "differs": "v1 leaves Samuel facing the Robin who left (a dangling reference); v2 ends positions relative to someone who leaves",
           "v2expect": "ok",
           "v2seen": {
+            "details": {
+              "Mara": {
+                "posture": "",
+                "appearance": "",
+                "mood": "",
+                "activity": "",
+                "notes": "works nights",
+                "description": "",
+                "visual": "",
+                "profile": null
+              },
+              "Samuel": {
+                "posture": "",
+                "appearance": "tall, grey hoodie",
+                "mood": "calm",
+                "activity": "",
+                "notes": "likes the window seat",
+                "description": "",
+                "visual": "",
+                "profile": null
+              }
+            },
             "people": {
               "Mara": {
                 "place": null

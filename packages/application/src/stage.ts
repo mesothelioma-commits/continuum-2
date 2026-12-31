@@ -15,12 +15,30 @@ export function tryOps(bundle: State['bundle'], world: World, ops: readonly Oper
     return r.ok ? { ops: [...r.ops], events: [...r.events], world: r.world } : { code: r.errors[0]?.code ?? 'invalid', why: r.errors.map(e => e.message).join('; ') };
 }
 
-export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readonly Candidate[], newId: NewId): Staged & { refused: Finding[] } {
+export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readonly Candidate[], newId: NewId, pair?: ReturnType<typeof jointMove>): Staged & { refused: Finding[] } {
     const ops: Operation[] = [], events: ModuleEvent[] = [], refused: Finding[] = [];
     let world = state.world;
     for (const c of candidates) {
-        const r = tryOps(state.bundle, world, [c.op], 'model', newId);
-        if ('why' in r) { refused.push({ kind: 'held', validationCode: r.code, why: `The story refused this: ${r.why}`, quote: c.quote, ops: [c.op], cites: [] }); continue; }
+        const batch = pair?.move === c ? pair.ops : [c.op];
+        const r = tryOps(state.bundle, world, batch, 'model', newId);
+        if ('why' in r) {
+            // An unknown seat need not invalidate a separately stated pose. Revalidate every
+            // other field, including the actor, and clear any previous seat. Never bypass capacity.
+            if (c.op.kind === 'posture.set' && r.code === 'not_found') {
+                const p = c.op.payload as Record<string, unknown>;
+                if (p['seat'] && p['pose']) {
+                    const pose = tryOps(state.bundle, world, [{ ...c.op, payload: { ...p, seat: '' } }], 'model', newId);
+                    if (!('why' in pose)) {
+                        ops.push(...pose.ops); events.push(...pose.events); world = pose.world;
+                        refused.push({ kind: 'held', validationCode: r.code, why: `The pose is recorded. Check the seat. ${r.why}`,
+                            quote: c.quote, ops: [{ ...c.op, payload: { who: p['who'], seat: p['seat'] } }], cites: [] });
+                        continue;
+                    }
+                }
+            }
+            refused.push({ kind: 'held', validationCode: r.code, why: `The story refused this: ${r.why}`, quote: c.quote, ops: batch, cites: [] });
+            continue;
+        }
         ops.push(...r.ops); events.push(...r.events); world = r.world;
     }
     return { ops, events, world, refused };
@@ -140,9 +158,35 @@ export function dialoguePlan(scene: Scene, reply: string, candidates: readonly C
     return { minutes, carry:total % 150, before:(at:number) => Math.floor((base + spoken(reply.slice(0,Math.min(at,end)))) / 150) };
 }
 
+// A tracker can return just one half of an explicit two-person move. Resolve the
+// destination from the player's complete action, never from a pronoun in generated text.
+function jointMove(scene: Scene, candidates: readonly Candidate[], findings: readonly Finding[]) {
+    const { player, present, names, place } = scene.frame;
+    if (!player || !place || present.length !== 2 || !present.includes(player)) return;
+    const other = present.find(id => id !== player)!;
+    const moves = candidates.filter(c => c.op.kind.startsWith('place.') || c.op.kind === 'scene.set');
+    if (moves.length !== 1 || moves[0]!.op.kind !== 'place.move' ||
+        findings.some(f => f.ops.some(o => /^(place|scene)\./.test(o.kind)))) return;
+    const move = moves[0]!, action = scene.player.trim().replace(/^\*+|[.*!]+$/g, '').trim();
+    if (!scene.player.includes(move.quote) || !move.quote.trim()) return;
+    const p = move.op.payload as {actor?:string; to?:string} | null;
+    const places = (scene.state.world['place'] as {places:Record<string,{id:string;name:string}>}).places;
+    const targets = Object.values(places).filter(x => x.id === p?.to || x.name === p?.to);
+    const dest = targets[0];
+    if (!dest || targets.length !== 1 || ![player,other].some(id => id === p?.actor || names[id] === p?.actor)) return;
+    const pair = /^(?:(we(?: both)?|.+? and i|i and .+?) (?:walk|go|move|step|head)(?: together)?|i carry (.+?)) (?:into|to) (?:the )?(.+?)(?: together)?$/i.exec(action);
+    if (!pair || pair[3]!.toLowerCase() !== dest.name.toLowerCase()) return;
+    const name = names[other]?.toLowerCase();
+    if (!name || (pair[2] ? pair[2].toLowerCase() !== name :
+        !['we','we both',name+' and i','i and '+name].includes(pair[1]!.toLowerCase()))) return;
+    const actor = p?.actor === player || p?.actor === names[player] ? other : player;
+    return { move, ops: [move.op, {...move.op,payload:{actor,to:dest.id}}] };
+}
+
 /** Apply dialogue once, before due work. */
 export function stageTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
-    const staged = stage(scene.state, candidates, newId);
+    const pair = jointMove(scene,candidates,findings);
+    const staged = stage(scene.state, candidates, newId, pair);
     if ([...findings,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ||
         (staged.events.some(e => e.type.startsWith('clock.')) && !candidates.some(c => c.op.kind === 'clock.advance'))) return staged;
     const pace = dialoguePlan(scene,reply,candidates);

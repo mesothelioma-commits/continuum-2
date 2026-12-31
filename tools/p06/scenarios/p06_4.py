@@ -52,6 +52,15 @@ def pos(who, src='user', **kw):
     return S(L('pos.set', who=who, **kw), [V('posture.set', {'who': who, **kw})], src=src, **ex)
 
 PD, PL, IT, PP, DR = ['details'], ['people'], ['items'], ['player'], ['dress']
+def after_move(reading=False, ordering=False, profile=None, removed=False):
+    blank = dict(posture='', appearance='', mood='', activity='', notes='', description='', visual='', profile=None)
+    details = {'Mara': dict(blank, notes='works nights'),
+               'Samuel': dict(blank, appearance='tall, grey hoodie', mood='calm', notes='likes the window seat',
+                              activity='ordering' if ordering else '', posture='standing at the counter' if ordering else '')}
+    if not removed:
+        details['Robin'] = dict(blank, mood='amused', description='a neighbour', activity='reading' if reading else '', profile=profile)
+    return dict(differs='V2 clears the previous room posture on movement.', v2expect='ok', v2seen={'details': details})
+
 characters = [
     {'name': 'people come, change, move and leave', 'steps': [
         place('Flat', kind='apartment'), place('Kitchen', parent='Flat', kind='room'), place('Bedroom', parent='Flat', kind='room'), place('Cafe'),
@@ -65,18 +74,18 @@ characters = [
         cset2('Robin', src='model', activity='making tea', posture='leaning on the counter; mood: amused', expect='ok', observe=PD),
         cset2('Robin', src='model', posture='stretched out naked on the counter', expect='ok', observe=PD + IT + DR, note='the dress comes off; the ring stays'),
         cset2('Sam', name='Samuel', notes='likes the window seat', expect='ok', observe=PD + PL),
-        cset2('Robin', src='model', location='Bedroom', activity='reading', expect='ok', observe=PD + PL, note='a new place, and what they do there'),
+        cset2('Robin', src='model', location='Bedroom', activity='reading', expect='ok', observe=PD + PL, note='a new place, and what they do there', **after_move(reading=True)),
         cset2('Robin', src='model', location='', expect='refused', note='a model says where to'),
         cset2('Mara', location='', expect='ok', observe=PL, note='by hand: nowhere for now'),
         cset2('Nobody', mood='sad', expect='refused'),
         cset2('Robin', src='model', visual='tall', expect='refused'),
-        cmove('Samuel', 'Cafe', activity='ordering', posture='standing at the counter', expect='ok', observe=PD + PL),
-        cmove('Robin', 'Kitchen', src='model', expect='ok', observe=PD + PL, note='what she was doing stays in the bedroom'),
+        cmove('Samuel', 'Cafe', activity='ordering', posture='standing at the counter', expect='ok', observe=PD + PL, **after_move(reading=True, ordering=True)),
+        cmove('Robin', 'Kitchen', src='model', expect='ok', observe=PD + PL, note='what she was doing stays in the bedroom', **after_move(ordering=True)),
         cmove('Robin', src='model', expect='refused', note='a move says where to'),
         cmove('Nobody', 'Cafe', expect='refused'),
-        profile('Robin', 'Soft-spoken, dry humour; grew up by the sea.', expect='ok', observe=PD),
+        profile('Robin', 'Soft-spoken, dry humour; grew up by the sea.', expect='ok', observe=PD, **after_move(ordering=True, profile='Soft-spoken, dry humour; grew up by the sea.')),
         profile('Robin', 'x', src='model', expect='refused'),
-        profile('Robin', '', expect='ok', observe=PD, note='an empty profile clears it'),
+        profile('Robin', '', expect='ok', observe=PD, note='an empty profile clears it', **after_move(ordering=True)),
         profile('Nobody', 'x', expect='refused'),
         cmove('Samuel', 'Kitchen', expect='ok'),
         pos('Robin', pose='seated'),
@@ -87,7 +96,7 @@ characters = [
         cremove('Nobody', expect='refused'),
         cremove('Robin', expect='ok', observe=PD + PL + IT + ['meters'], note='what she carried and wore stays in the kitchen, ownerless',
                 differs='v1 leaves Samuel facing the Robin who left (a dangling reference); v2 ends positions relative to someone who leaves', v2expect='ok',
-                v2seen={'people': {'Mara': {'place': None}, 'Samuel': {'place': 'Kitchen'}}}),
+                v2seen={**after_move(removed=True)['v2seen'], 'people': {'Mara': {'place': None}, 'Samuel': {'place': 'Kitchen'}}}),
         cremove('Samuel', expect='ok', observe=PD + PL + PP, note='the player can leave too'),
     ]},
     {'name': 'by hand, a second person with a name already taken', 'steps': [

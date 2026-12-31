@@ -61,6 +61,13 @@ export function poseFrom(text: string): string | null {
     return null;
 }
 
+/** Prefer a recorded pose to incompatible prose. Keep matching details and their own timestamp. */
+export function currentPosture(d: { posture?: string; postureAt?: string } | null, pose?: string) {
+    const detail = d?.posture;
+    if (detail && (!pose || poseFrom(detail) === pose)) return { text: detail, since: d.postureAt };
+    return { text: pose || null, since: undefined };
+}
+
 // ---------- naked or washing (legacy physical.js) ----------
 const NAKED = /\b(naked|nude|bare-naked|undressed|wearing nothing)\b/;
 const NOT_QUITE = /\b(half|almost|nearly|partly|partially|semi|mostly|not|isn't|wasn't|never)[\s-]*$/;
@@ -147,7 +154,12 @@ export const person: ModuleDef<State> = {
         'person.moved': {
             summary: 'Someone who changed places left what they were doing behind (the engine, when someone moves).',
             schema: 1, payload: z.strictObject({ who: z.string().min(1) }), permissions: ['system'],
-            plan: (c: Ctx, p: { who: string }) => (c.state.people[p.who]?.activity ? { events: [{ type: 'person.changed', data: { who: p.who, details: { ...c.state.people[p.who]!, activity: '' } } }] } : {}),
+            plan: (c: Ctx, p: { who: string }) => {
+                const was = c.state.people[p.who];
+                if (!was?.activity && !was?.posture) return {};
+                const { activityAt, postureAt, doingAt, ...rest } = was;
+                return { events: [{ type: 'person.changed', data: { who: p.who, details: { ...rest, activity: '', posture: '' } } }] };
+            },
         },
         'person.remove': {
             summary: 'Someone leaves the story: what they carry and wear is left where they were, they own nothing any more, their lendings end, and their place, posture, meters and clothing records go with them. By hand or the campaign.',
@@ -206,7 +218,10 @@ export const person: ModuleDef<State> = {
     },
     hooks: [{
         on: 'place.entered', summary: 'What someone was doing stays in the place they left.',
-        react: (c, d: { actor: string }) => (c.read.select<State>('person', 'state').people[d.actor]?.activity ? [op('person.moved', { who: d.actor })] : []),
+        react: (c, d: { actor: string; from: string | null }) => d.from ? [op('person.moved', { who: d.actor })] : [],
+    }, {
+        on: 'place.left', summary: 'Leaving a location ends its posture description and activity.',
+        react: (_c, d: { actor: string }) => [op('person.moved', { who: d.actor })],
     }],
     invariants: (s, read) => Object.keys(s.people).filter(k => !read.select<boolean>('actor', 'exists', k)).map(k => `details for unknown actor ${k}`),
     modelView: s => Object.fromEntries(Object.entries(s.people).map(([k, d]) => [k, { posture: d.posture, appearance: d.appearance, mood: d.mood, activity: d.activity, description: d.description }])),

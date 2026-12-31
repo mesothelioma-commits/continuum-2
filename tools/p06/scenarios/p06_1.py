@@ -65,6 +65,17 @@ geo = [
 family('geography', ['place.add', 'place.set', 'place.remove', 'door.set', 'map.set'], geo)
 
 PE, SC = ['people'], ['scene']
+def after_armchair(facing=False, lying=False):
+    people = {'Kim': dict(place='Garden'), 'Lee': dict(place='Garden'),
+              'Robin': dict(place='Lounge', pose='standing'),
+              'Sam': dict(place='Lounge', pose='seated', seat='Sofa')}
+    if facing:
+        people['Sam'].update(facing='toward', distance='close', to='Robin')
+    if lying:
+        people['Lee'].update(pose='lying down', legs='tucked')
+    return dict(differs='V2 drops a stationary pose when leaving the room.', v2expect='ok', v2seen={'people': people})
+
+
 spatial = [
     {'name': 'the scene moves on and brings along whoever was there with the player; staff stay at their work', 'steps': [
         place('Town', kind='city'), place('Flat 4', 'Town', 'apartment'), place('Lounge', 'Flat 4', 'room'), place('Bedroom', 'Flat 4', 'room'), place('Ink Studio', 'Town', 'studio'),
@@ -73,10 +84,13 @@ spatial = [
         scene(location='Bedroom', summary='Getting ready to go out', expect='ok', observe=PE + SC),
         move('Sam', 'Ink Studio', expect='ok'), move('Robin', 'Ink Studio', expect='ok'),
         scene(location='Ink Studio', expect='ok', observe=PE),
-        scene(location='Lounge', expect='ok', observe=PE + SC, note='Jo works at the studio and stays'),
+        scene(location='Lounge', expect='ok', observe=PE + SC, note='Jo works at the studio and stays',
+              differs='V2 clears a summary on a change of place.', v2expect='ok', v2seen={'scene': {'place': 'Lounge', 'summary': ''}}),
         scene(summary='Back home', expect='ok', observe=SC),
-        scene(location='', expect='ok', observe=SC),
-        scene(location='Bedroom', src='campaign', carry=False, expect='ok', observe=PE + SC),
+        scene(location='', expect='ok', observe=SC,
+              differs='V2 clears a summary on a change of place.', v2expect='ok', v2seen={'scene': {'place': None, 'summary': ''}}),
+        scene(location='Bedroom', src='campaign', carry=False, expect='ok', observe=PE + SC,
+              differs='V2 clears a summary on a change of place.', v2expect='ok', v2seen={'scene': {'place': 'Bedroom', 'summary': ''}}),
         scene(summary=['a', 'list'], expect='refused', note='a summary is text'),
         scene(location='Nowhere Land', expect='ok', differs='v1 made up a place for an unknown name (and moved everyone into it); v2 refuses it: create the place first, in the same batch', v2expect='refused'),
     ]},
@@ -98,11 +112,11 @@ spatial = [
         pos('Robin', pose='standing', expect='ok', observe=PE, ask=[{'q': 'seats', 'place': 'Sofa'}]),
         pos('Kim', pose='kneeling', seat='Armchair', expect='refused'),
         pos('Kim', seat='Armchair', legs='crossed', expect='ok', observe=PE, ask=[{'q': 'seats', 'place': 'Armchair'}, {'q': 'seats', 'place': 'Coffee table'}]),
-        move('Kim', 'Garden', expect='ok', observe=PE),
-        pos('Sam', to='', expect='ok', observe=PE),
+        move('Kim', 'Garden', expect='ok', observe=PE, **after_armchair(facing=True)),
+        pos('Sam', to='', expect='ok', observe=PE, **after_armchair()),
         pos('Lee', seat='Sofa', expect='refused'),
-        pos('Lee', pose='lying down', legs='tucked', expect='ok', observe=PE),
-        pos('Lee', pose='', legs='', expect='ok', observe=PE),
+        pos('Lee', pose='lying down', legs='tucked', expect='ok', observe=PE, **after_armchair(lying=True)),
+        pos('Lee', pose='', legs='', expect='ok', observe=PE, **after_armchair()),
     ]},
     {'name': 'reach, sight, hearing and the way through doors', 'steps': [
         place('Bayside', kind='city'), place('Harbor View 804', 'Bayside', 'apartment'), place('Kitchen', 'Harbor View 804'), place('Bedroom', 'Harbor View 804'),

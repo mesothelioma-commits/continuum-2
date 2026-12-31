@@ -116,9 +116,14 @@ function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
         const activity=activityTime(scene,reply,read.value.activities);
         const held=read.value.findings.filter(f=>f.ops.some(o=>o.kind.startsWith('clock.')));
         const f=held[0], op=f?.ops[0];
-        const confirms=activity?.reading && held.length===1 && f?.kind==='held' && !f.validationCode &&
-            f.ops.length===1 && op?.kind==='clock.advance' && placesOf(activity.reading,f.quote).length===1 &&
-            /\d+:\d\d/.test(f.quote) && (op.payload as {minutes?:number} | null)?.minutes===(activity.op.payload as {minutes:number}).minutes;
+        // An extractor sometimes puts an estimate in clock.advance instead of activities.
+        // Accept only an independently supported completed task with the exact same duration.
+        const confirms=activity && held.length===1 && f?.kind==='held' && !f.validationCode &&
+            f.ops.length===1 && op?.kind==='clock.advance' &&
+            (op.payload as {minutes?:number} | null)?.minutes===(activity.op.payload as {minutes:number}).minutes &&
+            (activity.reading ? placesOf(activity.reading,f.quote).length===1 && /\d+:\d\d/.test(f.quote)
+                : activity.activity?.length===1 && placesOf(f.quote,activity.quote).length===1 &&
+                    placesOf(scene.player+'\n'+reply,f.quote).length===1 && !/\d+:\d\d|\b(minutes?|hours?|seconds?)\b/i.test(f.quote));
         if (activity && (!held.length || confirms)) read={...read,value:{...read.value,nothing:false,
             findings:read.value.findings.filter(x=>x!==f),candidates:[...read.value.candidates,activity]}};
     }
@@ -394,7 +399,7 @@ export function director(d: DirectorDeps): Director {
     }
 
     async function track(scene: Scene, reply: string, signal: AbortSignal): Promise<Tracking> {
-        const result = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId }, signal);
+        const result = await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat }, signal);
         const {read:o, beats, independent, speech} = clockRead(scene,result,reply);
         const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };

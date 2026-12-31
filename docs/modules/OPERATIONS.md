@@ -3257,6 +3257,7 @@ What the story knows about someone besides who and where they are: posture in wo
 - `person.removed` data: `{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false}`
 
 - Hook on `place.entered`: What someone was doing stays in the place they left.
+- Hook on `place.left`: Leaving a location ends its posture description and activity.
 
 Examples (each is a golden fixture in `fixtures/modules`):
 
@@ -3742,7 +3743,7 @@ Pose, legs, facing and distance relative to someone in the same place, and the s
 
 - `posture.changed` data: `{"type":"object","properties":{"who":{"type":"string"},"pos":{"type":"object","properties":{"pose":{"type":"string","enum":["standing","walking","seated","seated upright","reclining","lying down","kneeling","crouching","leaning forward","on all fours","straddling"]},"legs":{"type":"string","enum":["crossed","uncrossed","tucked","spread"]},"facing":{"type":"string","enum":["toward","away","side-on"]},"distance":{"type":"string","enum":["touching","close","near","apart","across the room"]},"to":{"type":"string"},"seat":{"type":"string"}},"additionalProperties":false}},"required":["who","pos"],"additionalProperties":false}`
 
-- Hook on `place.entered`: Only the pose survives a change of place: the seat, the legs and positions relative to others do not.
+- Hook on `place.entered`: Changing rooms clears stationary poses, seats, legs and relative positions.
 
 Examples (each is a golden fixture in `fixtures/modules`):
 
@@ -3776,7 +3777,7 @@ Pose, legs, facing and distance relative to someone in the same place, and the s
 
 - `posture.changed` data: `{"type":"object","properties":{"who":{"type":"string"},"pos":{"type":"object","properties":{"pose":{"type":"string","enum":["standing","walking","seated","seated upright","reclining","lying down","kneeling","crouching","leaning forward","on all fours","straddling"]},"legs":{"type":"string","enum":["crossed","uncrossed","tucked","spread"]},"facing":{"type":"string","enum":["toward","away","side-on"]},"distance":{"type":"string","enum":["touching","close","near","apart","across the room"]},"to":{"type":"string"},"seat":{"type":"string"}},"additionalProperties":false}},"required":["who","pos"],"additionalProperties":false}`
 
-- Hook on `place.entered`: Only the pose survives a change of place: the seat, the legs and positions relative to others do not.
+- Hook on `place.entered`: Changing rooms clears stationary poses, seats, legs and relative positions.
 - Hook on `place.entered`: Whoever was positioned relative to the one who left is no longer.
 - Hook on `place.left`: Whoever was positioned relative to the one who left is no longer.
 

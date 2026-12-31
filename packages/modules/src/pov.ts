@@ -11,6 +11,7 @@
 // people remembered) comes with the screens about them.
 import type { Bundle, Reader } from '@cn2/core';
 import { layerOf } from './clothing.ts';
+import { currentPosture } from './person.ts';
 import { STORY_START } from './clock200.ts';
 import { canSee, lightAt, type Ask } from './space.ts';
 import { ON_THE_WAY, wayText } from './travel.ts';
@@ -110,7 +111,8 @@ export function characterView(r: Ask & Reader, bundle: Bundle, you: string, eyes
         const d = light !== 'dark' && r.has('person') ? r.select<Details | null>('person', 'get', a.id) : null;
         // What they were doing before they last moved may be over.
         const doing = d?.activity && !(d.activityAt && d.postureAt && d.activityAt < d.postureAt) ? d.activity : null;
-        return { id: a.id, name: a.name, posture: d?.posture || null, activity: doing, looks: d?.appearance && fresh(d.appearanceAt, 120) ? d.appearance : null };
+        const pose = light !== 'dark' && r.has('posture') ? r.select<{pose?:string} | null>('posture', 'get', a.id)?.pose : undefined;
+        return { id: a.id, name: a.name, posture: currentPosture(d, pose).text, activity: doing, looks: d?.appearance && fresh(d.appearanceAt, 120) ? d.appearance : null };
     };
     return {
         world,

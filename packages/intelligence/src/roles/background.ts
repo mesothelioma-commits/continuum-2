@@ -137,7 +137,7 @@ const RelateAnswer = z.object({
 });
 export const RELATE: Role<BackInput, z.infer<typeof RelateAnswer>, Value> = {
     ...base, id: 'relate', title: 'Relationship Analyst', view: 'story', maxOutput: 900,
-    prompt: i => ask('Say how this moment moved what one person feels toward another, if it did. Each line is one direction and needs its own evidence: never assume the feeling is returned, and a kindness is not permission for anything. Leave out what the player\'s character feels.', '{"changes":[{"from":"name","to":"name","key":"trust|affection|respect|resentment|...","delta":-10..10,"why":"...","quote":"exact words"}],"traits":[{"who":"name","trait":"confident","dir":1,"why":"...","quote":"exact words"}]}', i),
+    prompt: i => ask('Say how this moment moved what one person feels toward another, if it did. Each line is one direction and needs its own evidence: never assume the feeling is returned, and a kindness is not permission for anything. Leave out what the player\'s character feels. Use one relationship key per change and a number from -10 to 10 for delta. Return empty arrays for no change.', '{"changes":[{"from":"name","to":"name","key":"trust","delta":1,"why":"...","quote":"exact words"}],"traits":[{"who":"name","trait":"confident","dir":1,"why":"...","quote":"exact words"}]}', i),
     answer: RelateAnswer,
     check: (a, i) => {
         const dropped: string[] = [], ops: Operation[] = [], used = new Map<string, string>();
@@ -360,7 +360,7 @@ const WORK: Readonly<Record<Background, Role<BackInput, Any, Value>>> = {
 
 /** One piece of background work: on the scene as it is now, one call per person where each has their own view. */
 export async function runBackground(d: DirectorDeps, work: Background, scene: Scene, store: RecordStore, signal: AbortSignal): Promise<Proposal> {
-    const role = WORK[work], meta: Meta = { storyId: scene.storyId, attemptId: scene.attemptId }, steps: Step[] = [];
+    const role = WORK[work], meta: Meta = { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat }, steps: Step[] = [];
     const trace = (): Trace => ({ manifest: null, steps, edits: [], notes: [] });
     const people: Array<string | null> = PERSONAL[work]?.(scene) ?? [null];
     if (!people.length) return { kind: 'nothing', why: 'nobody needs it now', retry: false, waits: false, ambiguous: false, trace: trace() };

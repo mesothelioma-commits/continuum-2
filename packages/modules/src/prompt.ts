@@ -9,6 +9,7 @@
 import { runtime, type Bundle, type Catalog, type Reader, type World } from '@cn2/core';
 import { bodyOwner, exposureOf, seesZone } from './sight.ts';
 import { ruleClosing, ruleNotes } from './rules.ts';
+import { currentPosture } from './person.ts';
 import { canHear, canSee, type Ask } from './space.ts';
 import { dealStatus, recentPushes } from './willing.ts';
 import { feltLevel } from './substance.ts';
@@ -180,9 +181,9 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             const who = has('profile') ? w['profile'].persons[id] ?? w['profile'].npcs[id] : null;
             if (who) bits.push([who.age && `${who.age}`, who.gender, who.pronouns, who.job].filter(Boolean).join(', '));
             if (d?.description) bits.push(d.description);
-            const moved = d?.doingAt && ago(d.doingAt) >= 6 ? ` (as of ${clockText(d.doingAt)})` : '';
-            if (d?.posture) bits.push(`${d.posture}${moved}`);
-            else if (pose?.pose) bits.push([pose.pose, pose.to && `close to ${first(pose.to)}`].filter(Boolean).join(', '));
+            const posture = currentPosture(d, pose?.pose);
+            const moved = posture.since && ago(posture.since) >= 6 ? ` (as of ${clockText(posture.since)})` : '';
+            if (posture.text) bits.push([posture.text + moved, pose?.to && `close to ${first(pose.to)}`].filter(Boolean).join(', '));
             if (d?.activity) bits.push(`doing: ${d.activity}${d.activityAt && d.postureAt && d.activityAt < d.postureAt ? ' (before moving; may be over)' : ''}`);
             const home = has('voice') ? w['voice'].voices[id]?.home : null;
             if (d?.mood) bits.push(`mood: ${d.mood}${home ? ` (usually ${home})` : ''}`); else if (home) bits.push(`mood: ${home}, as usual`);

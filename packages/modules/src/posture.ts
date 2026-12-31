@@ -1,6 +1,6 @@
 // Posture 1.0.0 (P06.1, legacy pos.set): how someone is positioned (standing, seated, lying down…), their legs, and,
 // relative to someone else in the same place, which way they face and how close they are; and the seat they are on,
-// checked against how many it seats. Positions relative to others do not survive a change of place; the pose does.
+// checked against how many it seats. Only mobile poses survive a change of place.
 // Follows Continuum Next 0.99.160 (src/state/physical.js pos.set, topology.js setSeat), except that a model placing two
 // people together while one is elsewhere is refused with the reason instead of the engine moving the player.
 import { z } from 'zod';
@@ -88,11 +88,13 @@ export const posture: ModuleDef<State> = {
     },
     hooks: [{
         on: 'place.entered',
-        summary: 'Only the pose survives a change of place: the seat, the legs and positions relative to others do not.',
+        summary: 'Changing rooms clears stationary poses, seats, legs and relative positions.',
         react: (c, d: { actor: string; place: string; from: string | null }): Operation[] => {
             const pos = c.read.select<Pos | null>('posture', 'get', d.actor);
-            if (!pos || Object.keys(pos).every(k => k === 'pose')) return [];
-            return [op('posture.set', { who: d.actor, ...(pos.to ? { to: '' } : {}), ...(pos.seat ? { seat: '' } : {}), ...(pos.legs ? { legs: '' } : {}) })];
+            if (!pos) return [];
+            const stationary = d.from && pos.pose && !['standing','walking'].includes(pos.pose);
+            if (!stationary && Object.keys(pos).every(k => k === 'pose')) return [];
+            return [op('posture.set', { who: d.actor, ...(stationary ? {pose:''} : {}), ...(pos.to ? { to: '' } : {}), ...(pos.seat ? { seat: '' } : {}), ...(pos.legs ? { legs: '' } : {}) })];
         },
     }],
     invariants: (s, read) => {
