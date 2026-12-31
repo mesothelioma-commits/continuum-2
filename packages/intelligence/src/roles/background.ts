@@ -1,3 +1,4 @@
+import { completedDuration, timeClaim } from './timing.ts';
 import { reportedOnly } from './prose.ts';
 // The roles that work after a turn (P08.4): the Memory Manager, World Director, NPC Director, Relationship Analyst,
 // Scene Director, Campaign Director, Simulation Reviewer and Summary Manager. Which of them a turn calls for is decided
@@ -9,10 +10,10 @@ import { z } from 'zod';
 import { hash64, type RecordStore } from '../memory/records.ts';
 import { actorView } from './context.ts';
 import { material } from './core.ts';
-import { secretsTold } from './evidence.ts';
+import { notShown, secretsTold, uncertain } from './evidence.ts';
 import { operationGuide, type GuideEntry } from './guide.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome, type Role } from './run.ts';
-import { contentWords, numbersIn, properNames, quotes, tail } from './text.ts';
+import { outsideSpeech, placesOf, plain, sentences, contentWords, numbersIn, properNames, quotes, tail } from './text.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -235,17 +236,54 @@ export const CAMPAIGN: Role<BackInput, z.infer<typeof CampaignAnswer>, Value> = 
     },
 };
 
+// The reviewer can point out missed actions, not author inventory or adjust
+// balances from plausible costs. Keep contextual timing estimates reviewable.
+function supported(i: BackInput, candidate: Operation, quote: string): boolean {
+    const text = source(i), hits = placesOf(text, quote);
+    if (hits.length !== 1) return false;
+    const { start, end } = hits[0]!;
+    const action = outsideSpeech(text).slice(start, end).trim();
+    const sentence = sentences(text).find(s => s.at <= start && s.at + s.text.length > start);
+    if (!/[\p{L}\p{N}]/u.test(action) || uncertain.test(plain(sentence?.text ?? action))) return false;
+    const { kind, payload } = candidate;
+    if (kind.startsWith('money.') && kind !== 'money.pay') return false;
+    // Structural edits and quantity guesses belong to explicit tracking.
+    if (kind.startsWith('item.') && !['item.give','item.take','item.lend','item.move','item.drop','item.put','item.return'].includes(kind)) return false;
+    if (kind.startsWith('clock.')) {
+        if (kind !== 'clock.advance') return false;
+        const elapsed = completedDuration(action);
+        if (elapsed !== null) return elapsed === (payload as { minutes: number }).minutes;
+        return !timeClaim(action) || !notShown(candidate, quote, text, [], [], i.scene.player, null);
+    }
+    const p = payload as Record<string, unknown>, { frame } = i.scene;
+    const things = Object.values(world(i.scene, 'item')?.items ?? {}) as { id: string; name: string }[];
+    const people = Object.entries(frame.names).map(([id, name]) => ({ id, name }));
+    const accounts = Object.values(world(i.scene, 'money')?.accounts ?? {}) as { id: string; name: string; owner: string | null }[];
+    const matches = (key: unknown) => (x: { id: string; name: string }) =>
+        [x.id, x.name].some(n => n.toLowerCase() === String(key).trim().toLowerCase());
+    if (kind === 'item.put' || kind === 'item.drop' || kind === 'item.return') {
+        const item = things.find(matches(p['item']));
+        const verb = kind === 'item.return' ? /\b(?:returns?|returned|gives? back)\b/i :
+            kind === 'item.drop' ? /\b(?:drops?|dropped|sets? down|puts? down)\b/i : /\b(?:puts?|places?|placed|stows?|stowed)\b/i;
+        if (!item || !placesOf(action, item.name).length || !verb.test(action)) return false;
+    }
+    const owner = kind === 'money.pay' ? accounts.find(matches(p['account']))?.owner : null;
+    return !notShown(candidate, quote, text, things, people, i.scene.player, frame.player ? frame.names[frame.player] ?? null : null, owner);
+}
+
 const SimulateAnswer = z.object({ missing: z.array(z.object({ kind: Str(80), payload: z.record(z.string(), z.unknown()), why: Str(400), quote: Str(2000) })).max(8) });
 export const SIMULATE: Role<BackInput, z.infer<typeof SimulateAnswer>, Value> = {
     ...base, id: 'simulate', title: 'Simulation Reviewer', view: 'story', maxOutput: 1200,
-    prompt: i => ask('Several parts of a story\'s state changed at once. Name consequences the text shows that were not recorded: something paid for, used up, moved along, arrived late. You only point them out; a person decides.', '{"missing":[{"kind":"operation","payload":{...},"why":"...","quote":"exact words"}]}', { ...i, extra: `${i.extra}\n${material('operations', i.guide.map(g => g.text).join('\n').slice(0, 24_000))}` }),
+    prompt: i => ask('Several parts of a story\'s state changed at once. Name consequences the text shows that were not recorded: something paid for, used up, moved along, arrived late. Only completed actions in narration. Never infer purchases from plans or prices, invent items or change quantities. A person decides.', '{"missing":[{"kind":"operation","payload":{...},"why":"...","quote":"exact words"}]}', { ...i, extra: `${i.extra}\n${material('operations', i.guide.map(g => g.text).join('\n').slice(0, 24_000))}` }),
     answer: SimulateAnswer,
     check: (a, i) => {
         const dropped: string[] = [], review: Finding[] = [];
         for (const m of a.missing) {
             const g = i.guide.find(x => x.kind === m.kind);
-            if (!g || !quotes(source(i), m.quote)) { dropped.push(`${m.kind}: ${g ? 'its quote is not in the text' : 'not an operation'}`); continue; }
-            review.push({ kind: 'suggestion', why: m.why, quote: m.quote, ops: [op(m.kind, m.payload, g.schema)], cites: [] });
+            if (!g || (g.payload && !g.payload.safeParse(m.payload).success)) { dropped.push('invalid simulation operation'); continue; }
+            const candidate = op(m.kind, m.payload, g.schema);
+            if (!supported(i, candidate, m.quote)) { dropped.push(g.kind + ': insufficient action evidence'); continue; }
+            review.push({ kind: 'suggestion', why: m.why, quote: m.quote, ops: [candidate], cites: [] });
         }
         return { value: { ...NOTHING, review }, dropped };
     },

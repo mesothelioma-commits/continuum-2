@@ -44,7 +44,7 @@ export function secretsTold(reply: string, secrets: ReadonlyArray<{ id: string; 
 }
 
 const HANDOVER = new Set(['item.give', 'item.move', 'item.take', 'item.lend']);
-const uncertain = /\b(?:not|never|no|without|might|would|could|should|will|if|maybe|plans?|going to|wants? to|tries|remember\w*|imagin\w*|tomorrow|yesterday)\b|n't\b|\?/i;
+export const uncertain = /\b(?:not|never|no|without|might|would|could|should|will|if|maybe|plans?|going to|wants? to|tries|remember\w*|imagin\w*|tomorrow|yesterday)\b|n't\b|\?/i;
 const clock = (k: string) => k === 'clock.advance' || k === 'clock.set';
 const normalized = (q: string) => plain(q).toLowerCase().trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
 
