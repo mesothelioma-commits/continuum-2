@@ -44,3 +44,13 @@ A normal install needs no media or transport service. [Optional integration sett
 Serve the production build at the root of the configured HTTPS origin. Keep the manifest, icons and service worker accessible before sign-in. Forward /manifest.webmanifest, /continuum-192.png, /continuum-512.png, /continuum-maskable.png and /sw.js to the application without rewriting them to the sign-in page. Allow same-origin manifests and workers if the proxy adds a content security policy. Avoid pinning the worker or HTML in a proxy cache.
 
 The worker requests pages from the network and only supplies a static reconnect page on network failure. API and health traffic bypass it. It writes nothing to Cache Storage. Normal server responses, session checks and existing device-local draft storage remain in effect.
+
+## Local story maintenance (opt-in, Linux only)
+
+Set CN2_LOCAL_OWNER to the account name of an active administrator who owns the target story. Restart to enable or remove the setting and restart to disable. Only enable in a private service container with a private writable temporary filesystem. Access to the service UID or root grants access to this tool without an app password. It listens on a Unix socket in a private directory, never on TCP. Do not share the temporary directory, expose the socket or grant untrusted users container access.
+
+Run `node apps/server/src/owner-cli.ts` as the service user in the container with one JSON object on stdin. Audit with `{"action":"audit","story":"<story UUID>"}`. Output includes the current branch, head, story time, player location, visible people and up to twelve effective clock events. Keep this private. The tool does not return story messages, provider settings or hidden state.
+
+Preview with `{"action":"preview","story":"<story UUID>","branch":"<branch UUID>","head":"<current head>","at":"YYYY-MM-DDTHH:mm","change":{"advance":5}}`. Review the event types and requested change. With the owner's authorization repeat with action `apply`. The server rechecks the same branch, head and time and plans again before committing through the normal preview service. Audit afterward. On interruption or stale state audit again before considering any new request.
+
+One change per request. Advance accepts 1 to 60 minutes. Use `{"playerPlace":"Gallery"}` to relocate the player alone, `{"place":"Gallery"}` to change scene location without carrying people, or `{"summary":"The doors open."}` to correct the scene summary. Normal module validation applies. A clock advance can bring scheduled work due. No direct file edits or arbitrary operations are available.

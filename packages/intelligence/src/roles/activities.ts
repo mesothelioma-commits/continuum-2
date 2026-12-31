@@ -22,6 +22,17 @@ const activities: readonly [RegExp,number,number,number][] = [
     // For less predictable tasks require a supported verb AND a cited model estimate.
     [/\b(?:assembl(?:e|es|ed)|built|builds?|repair(?:s|ed)?|decorat(?:e|es|ed)|organiz(?:e|es|ed)|writ(?:e|es)|wrote|edit(?:s|ed)?|paint(?:s|ed)?|polish(?:es|ed)?|install(?:s|ed)?|bake[sd]?|roast(?:s|ed)?|rehears(?:e|es|ed)|finish(?:es|ed)?|complete[sd]?) (?:the |a |an |my |his |her |their |our )[\w-]+/i,0,1,45],
 ];
+// Recognize one trip and one shopping session across player and reply. A
+// street cue needs a subsequent arrival. A checkout cue needs earlier shopping.
+// Estimate through the approach to checkout, never assume payment or a return.
+const walk = /\b(?:walk(?:s|ed)?|stroll(?:s|ed)?|hik(?:e|es|ed)) (?:over |back |together )?(?:(?:one|two|three|four|five|six|\d{1,2}) blocks?\b|home\b|to (?:the |a |our |their )?(?:market|supermarket|store|shop|mall|park|station|office|school|cafe|library|beach|restaurant|bakery|pharmacy|hotel|apartment|bus stop)\b)/i;
+const street = /\b(?:halfway (?:down|along) (?:the |a )?(?:block|street)|(?:walk(?:s|ed)?|stroll(?:s|ed)?) (?:down|along) (?:the |a )?(?:block|street|sidewalk))\b/i;
+const cart = /\b(?:grabs?|grabbed|takes?|took|gets?|got|pulls?|pulled|picks? up) (?:a |the )?(?:shopping )?(?:cart|basket|trolley)\b/i;
+const arrival = /\b(?:arriv(?:e|es|ed) at|enter(?:s|ed)?|reach(?:es|ed)?|step(?:s|ped)? (?:inside|into)) (?:the |a )?(?:market|supermarket|store|shop|mall|park|station|office|school|cafe|library|bakery|pharmacy)\b/i;
+const aisles = /\b(?:aisles?|produce section|dairy case|grocery shelves)\b/i;
+const checkout = /\b(?:heads?|headed|makes?|made|steers?|steered|walk(?:s|ed)?|go(?:es)?|went|reach(?:es|ed)?|join(?:s|ed)?) (?:straight )?(?:(?:for|to|towards?) )?(?:the )?(?:checkout|register|cashier)\b/i;
+const shopping = /\b(?:shop(?:s|ped)? for (?:groceries|food|clothes|supplies)|(?:do|does|did|finish(?:es|ed)?|complete[sd]?) (?:the |our |their |her |his |my )?(?:grocery )?shopping|(?:browse[sd]?|search(?:es|ed)?|work(?:s|ed)? (?:their|her|his|our) way through) (?:the |several |multiple )?aisles)\b/i;
+
 const uncertain = /\b(?:if|unless|would|should|could|might|may|can|will|shall|must|never|not|no|without|instead|almost|before|about to|going to|let's|remember\w*|plan\w*|suggest\w*|want\w*|promis\w*|imagin\w*|pretend\w*|try|tries|tried|start\w*|begin\w*|began|stop\w*|usually|always|sometimes|yesterday|tomorrow|earlier|ago|already|had been|used to|wish\w*|dream\w*|told|said|asks?|asked|says?)\b|n't\b|'ll\b|[?]/i;
 const parallel = /\b(?:while|meanwhile|simultaneously|at the same time|as)\b/i;
 const next = /\b(?:then|afterwards?|next|finally|once done)\b/i;
@@ -60,9 +71,24 @@ export function activityTime(scene:Scene, reply:string, hints:readonly Estimate[
     const seen = new Set<number>(), timeline:{end:number;minutes:number}[] = [];
     let total=0, group=0, previous=0, low=0, high=0, groupLow=0, groupHigh=0;
     let first=-1;
+    let onFoot = false, hasCart = false, browsing = false;
     for(const part of sentences(bare)) {
-        if (part.text.length>600 || uncertain.test(part.text)) continue;
-        const hits = activities.flatMap(([re,base,min,max],id)=>{
+        if (part.text.length>600) continue;
+        // A later clause can negate something unrelated to taking the cart.
+        const pickup = cart.exec(part.text);
+        const clearPickup = pickup && !uncertain.test(part.text.slice(0,pickup.index + pickup[0].length)) &&
+            !part.text.includes('?') && !/\b(?:if|unless)\b/i.test(part.text);
+        const ambiguous = uncertain.test(part.text);
+        if (ambiguous && !clearPickup) continue;
+        const entered = clearPickup ? cart : arrival;
+        const trip = onFoot && entered.test(part.text) ? entered : walk;
+        const shop = hasCart && browsing && checkout.test(part.text) ? checkout : shopping;
+        const options: typeof activities = [...activities, [trip,5,2,20], [shop,12,4,40]];
+        if (!ambiguous && street.test(part.text)) onFoot = true;
+        if (clearPickup) hasCart = true;
+        if (!ambiguous && aisles.test(part.text)) browsing = true;
+        const hits = options.flatMap(([re,base,min,max],id)=>{
+            if (ambiguous && re !== cart) return [];
             const hit=re.exec(part.text);
             if (!hit || seen.has(id)) return [];
             const at=part.at+hit.index, end=at+hit[0].length;
@@ -78,14 +104,18 @@ export function activityTime(scene:Scene, reply:string, hints:readonly Estimate[
             }
             const confirmed=cited.filter(h=>h.minutes>=min && h.minutes<=max && h.start>=part.at &&
                 h.start<=at && h.end>=end && h.end<=part.at+part.text.length);
-            const minutes = confirmed.length===1 ? confirmed[0]!.minutes : base;
+            const blocks = re === walk && /\b(one|two|three|four|five|six|\d{1,2}) blocks?\b/i.exec(hit[0]);
+            const count = blocks ? Number(blocks[1]) || ['','one','two','three','four','five','six'].indexOf(blocks[1]!.toLowerCase()) : 0;
+            const fallback = count ? Math.min(max, count * 2) : base;
+            const minutes = confirmed.length===1 ? confirmed[0]!.minutes : fallback;
             return minutes ? [{id,at,end,minutes,base,min,max}] : [];
         }).sort((a,b)=>a.at-b.at);
         for(const hit of hits) {
             if (!hit.base && hits.some(other=>other.base && other.at<hit.end && other.end>hit.at)) continue;
             if (hit.at<previous) continue;
             const gap=bare.slice(previous,hit.at);
-            const together=timeline.length && !next.test(gap) && (parallel.test(gap) || (previous>=part.at && parallel.test(part.text.slice(0,hit.at-part.at))));
+            const separateTrip = hit.id === activities.length+1 && seen.has(activities.length) && shop === checkout;
+            const together=!separateTrip && timeline.length && !next.test(gap) && (parallel.test(gap) || (previous>=part.at && parallel.test(part.text.slice(0,hit.at-part.at))));
             if (interval.test(part.text)) return;
             if (!together) group=groupLow=groupHigh=0;
             low+=Math.max(0,hit.min-groupLow);

@@ -9,6 +9,7 @@ import { CATALOG, directorHandlers, emptyTrash, handlers, isPractice, settleUnkn
 import { director, gateway, mockProvider, pick } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
 import { configured, type Integrations } from './optional.ts';
+import { startOwnerTool } from './owner-tool.ts';
 import { buildApp } from './app.ts';
 import { createHub } from './hub.ts';
 import { fileSecrets } from './secrets.ts';
@@ -107,6 +108,8 @@ const app = buildApp({
     providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],
     webRoot: config.webRoot ?? join(import.meta.dirname, '..', '..', 'web', 'dist'),
 });
+const localOwner = config.localOwner;
+const stopOwner = localOwner ? await startOwnerTool(ports, hub.publish, localOwner, wake) : undefined;
 let stopping = false;
 async function stop(signal: string) {
     if (stopping) return;
@@ -114,6 +117,7 @@ async function stop(signal: string) {
     app.log.info({ signal }, 'stopping');
     workerStop.abort();
     clearInterval(tick); clearInterval(sweeps); clearInterval(backupTimer);
+    stopOwner?.();
     await app.close();
     store.close();
     process.exit(0);

@@ -9,6 +9,7 @@ const bool = z.enum(['true', 'false']).transform(v => v === 'true');
 export const ConfigSchema = z.object({
     CN2_DATA_DIR: z.string().min(1).refine(isAbsolute, 'must be an absolute path'),
     CN2_LISTEN_HOST: z.string().min(1).default('127.0.0.1'),
+    CN2_LOCAL_OWNER: z.string().trim().min(1).max(100).optional(),
     CN2_PORT: z.coerce.number().int().min(0).max(65535).default(5280),
     CN2_LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     CN2_TRUST_PROXY: bool.default(false),
@@ -21,7 +22,7 @@ export const ConfigSchema = z.object({
 });
 export type Config = Readonly<{
     dataDir: string; host: string; port: number; logLevel: z.infer<typeof ConfigSchema>['CN2_LOG_LEVEL']; trustProxy: boolean; publicOrigin: string | null;
-    sessionDays: number; mockProvider: boolean; mockTokenMs: number; webRoot: string | null; integrations?: string;
+    sessionDays: number; mockProvider: boolean; mockTokenMs: number; webRoot: string | null; integrations?: string; localOwner?: string;
 }>;
 
 export type ConfigResult = { ok: true; config: Config } | { ok: false; problems: string[] };
@@ -34,5 +35,5 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
     const problems = [...unknown, ...(r.success ? [] : r.error.issues.map(i => `${i.path.join('.')}: ${i.message}`))];
     if (!r.success || problems.length) return { ok: false, problems };
     const c = r.data;
-    return { ok: true, config: Object.freeze({ dataDir: c.CN2_DATA_DIR, host: c.CN2_LISTEN_HOST, port: c.CN2_PORT, logLevel: c.CN2_LOG_LEVEL, trustProxy: c.CN2_TRUST_PROXY, publicOrigin: c.CN2_PUBLIC_ORIGIN ?? null, sessionDays: c.CN2_SESSION_DAYS, mockProvider: c.CN2_MOCK_PROVIDER, mockTokenMs: c.CN2_MOCK_TOKEN_MS, webRoot: c.CN2_WEB_ROOT ?? null, ...(c.CN2_INTEGRATIONS_FILE ? { integrations: c.CN2_INTEGRATIONS_FILE } : {}) }) };
+    return { ok: true, config: Object.freeze({ ...(c.CN2_LOCAL_OWNER ? {localOwner:c.CN2_LOCAL_OWNER} : {}), dataDir: c.CN2_DATA_DIR, host: c.CN2_LISTEN_HOST, port: c.CN2_PORT, logLevel: c.CN2_LOG_LEVEL, trustProxy: c.CN2_TRUST_PROXY, publicOrigin: c.CN2_PUBLIC_ORIGIN ?? null, sessionDays: c.CN2_SESSION_DAYS, mockProvider: c.CN2_MOCK_PROVIDER, mockTokenMs: c.CN2_MOCK_TOKEN_MS, webRoot: c.CN2_WEB_ROOT ?? null, ...(c.CN2_INTEGRATIONS_FILE ? { integrations: c.CN2_INTEGRATIONS_FILE } : {}) }) };
 }

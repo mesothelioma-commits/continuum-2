@@ -153,6 +153,20 @@ export function readLines(ctx: Context, p: Ports, storyId: string, w: { lines: n
     return { head: headOf(b), messages: shown(p, b, lines, start, end), earlier: start, later: lines.length - end };
 }
 
+export function recentClock(ctx: Context, p: Ports, storyId: string) {
+    if (p.stories.role(storyId,ctx.accountId) !== 'owner') return null;
+    const history = p.history.events(p.history.currentBranch(storyId).id);
+    const { undone, corrected } = effective(history);
+    return history.flatMap(e => {
+        if (undone.has(e.seq) || (e.body.type !== 'module' && e.body.type !== 'turn.committed')) return [];
+        const events = corrected.get(e.seq)?.events ?? e.body.events ?? [];
+        return events.filter(x => x.type.startsWith('clock.')).map(x => ({
+            seq: e.seq, source: e.body.type, event: x.type,
+            minutes: x.type === 'clock.advanced' ? (x.data as { minutes: number }).minutes : null,
+        }));
+    }).slice(-12);
+}
+
 export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow = {}): StoryView | null {
     const story = readStory(ctx, p, storyId);
     if (!story) return null;
