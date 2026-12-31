@@ -74,3 +74,52 @@ export function qualityTrend(replies: readonly string[], words: readonly [number
     if (recent.openings - wider.openings >= 1) worse.push('repeated openings');
     return { recent, wider, worse };
 }
+
+// No story text leaves the detector. Only fixed instructions enter the system prompt.
+export function rhythm(history: readonly string[], player: string): string {
+    const recent = history.slice(-8);
+    if (recent.length < 3) return '';
+    const notes: string[] = [], frequent = (re: RegExp, n=3) => recent.filter(x=>re.test(x)).length >= n;
+    const openings = recent.map(x=>x.trim().match(/^[*_]*([\p{L}]+)\b/u)?.[1]?.toLowerCase());
+    if (openings.some(w=>w && openings.filter(v=>v===w).length >= Math.max(3,recent.length*.6)))
+        notes.push('Vary the name-first reaction opening. Try direct dialogue or a consequence.');
+    if (frequent(/["\u201d]\s*$/,Math.ceil(recent.length*.75))) notes.push('Let an action or silence close this beat instead of another quip.');
+    if (frequent(/(?:\u2014[^\u2014]*){3}/)) notes.push('Use fewer dashes and asides.');
+    if (frequent(/\blike (?:an?|the|someone|he|she|it)\b/i)) notes.push('Prefer a concrete detail over a simile.');
+    if (frequent(/\b(?:negotiat\w*|agenda|verdict|briefing|protocol|audit|professional|for the record|logistics|spreadsheet|committee|hypothesis|report)\b/i))
+        notes.push('Rest the business and procedural jokes unless the work itself matters.');
+    if (frequent(/\b(?:grin|snort|chok|giggl|smirk|bites? (?:her|his) lip|eyebrow)\w*/i)) notes.push('Avoid reflex grins, eyebrow and lip gestures. Let feelings stand without deflection.');
+    if (frequent(/\b(?:rain|drizzle|thunder|wind|sunlight)\b/i)) notes.push('Skip unchanged weather.');
+    const seen = new Map<string,number>();
+    for (const x of recent) for (const g of new Set(grams(x,3))) if (contentWords(g).length >= 2 || g === 'for the record') seen.set(g,(seen.get(g)??0)+1);
+    if ([...seen.values()].some(n=>n>=3)) notes.push('Check recent dialogue for repeated three-word catchphrases. Vary them without changing character voice.');
+    if (player.trim().split(/\s+/).length <= 18) notes.push('For a small exchange aim at the low end of the requested length. Leave room to respond.');
+    return notes.length ? '\nRecent patterns to vary where natural: '+notes.join(' ') : '';
+}
+
+// Distinguish hearing a claim from witnessing an event. Never turn a joke into a possession.
+export function reportedOnly(quote:string, source:string): boolean {
+    const q = quote.trim();
+    if (!q) return false;
+    const lines = source.split('\n').filter(x=>x.includes(q));
+    if (!lines.length) return false;
+    // Check the surrounding sentence too. Extractors often quote just the noun.
+    return lines.every(line => {
+        if (line.replace(/["\u201c][^"\u201d\n]*["\u201d]/g,' ').includes(q)) return false;
+        return /\b(?:own|owned|equipment|gear|we have|we['\u2019]ve got|i have|remember when|you (?:confessed|told|promised|always|never)|used to|we once|jok\w*|kidding)\b/i.test(line);
+    });
+}
+
+export function copyWarnings(text:string) {
+    const hits = text.match(/\b[A-Za-z]+,[A-Z][a-z]+|\b[a-z]+[.!?] (?:she|he|they|it|that|we|you)\b|\byou (?:wanders|says|goes|thinks|walks)\b|\b(?:a|the)(?:fraction|instant|moment|second|minute)\b/gu) ?? [];
+    return [...new Set(hits)].slice(0,3);
+}
+
+/** Advisory only. Never rewrite a character's intended future or recollection. */
+export function periodMismatch(reply:string,now:string) {
+    const hour=Number(now.slice(11,13));
+    if (!Number.isInteger(hour) || hour<5 || hour>23) return;
+    const period=hour<12?'morning':hour<17?'afternoon':'evening';
+    const line=outsideSpeech(reply).match(/\b(?:it(?:'s| is)|the time is|right now it is)\s+(?:still |already |now )?(morning|afternoon|evening|night)\b/i);
+    if (line && line[1]!.toLowerCase()!==period && !(hour>=17 && line[1]!.toLowerCase()==='night')) return line[0];
+}

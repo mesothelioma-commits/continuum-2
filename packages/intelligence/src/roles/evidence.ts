@@ -87,6 +87,10 @@ export function notShown(op: Operation, quote: string, text: string, things: rea
     if (HANDOVER.has(op.kind)) {
         const thing = things.find(t => [t.id,t.name].some(n => n.toLowerCase() === String(p['item']).toLowerCase()));
         if (!thing) return null; // The engine reports an unresolved reference with its precise validation error.
+        if (op.kind === 'item.move' && thing && (p['to'] as {kind?:string}|undefined)?.kind === 'worn') {
+            // A worn destination requires evidence of dressing, not a static description.
+            return placesOf(action,thing.name).length && /\b(?:put[s]? on|pull[s]? on|slip[s]? (?:on|into)|change[sd]? into|don[s]?|dress(?:es|ed)? in)\b/i.test(action) ? null : reason;
+        }
         const part = readMessage(action, things, people).parts.find(x => x.object === thing.name && x.mode === 'does');
         const to = names(p['to'] ?? p['actor']);
         if (op.kind === 'item.move') return part && /\b(?:put|puts|move[sd]?|place[sd]?|drop(?:s|ped)?|take[s]?|pick[s]? up|hand[s]?)\b/i.test(action) ? null : reason;
@@ -149,7 +153,7 @@ export function onceOnly(list: readonly Candidate[], text: string) {
 }
 // A present clock reading is evidence about the displayed time, not elapsed time.
 // Keep offsets in the original string (plain and outsideSpeech preserve length).
-const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:displays?|reads?|says?|said|shows?|showed)|(?:glances? at|checks?) (?:her |his |their |my |your |the )?(?:phone|watch|clock)(?: screen)?\s*[:-]|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
+const CLOCK = /\b(it(?:'s| is| was)|the time (?:is|was)|(?:clock|watch|phone|display)\s+(?:displays?|reads?|says?|said|shows?|showed)|(?:glances? at|checks?) (?:her |his |their |my |your |the )?(?:phone|watch|clock)(?: screen)?\s*[:\u2014\u2013-]|(?:the )?time(?: (?:glowing|shown|displayed|lit up))? on (?:[a-z]+ )?(?:phone|watch|clock|display|screen)(?: screen)?\s*[-:,])\s*(?:now |almost |already |just |exactly )?(\d{1,2}):(\d{2})(?![\d:])([ \t]*[ap]\.?m\b\.?)?/gi;
 const PAST = /\b(?:remember\w*|recall\w*|earlier|yesterday|last (?:night|week)|had been|back then|when it was)\b/i;
 const OTHER = /\b(?:alarm|appointment|meeting|tomorrow|scheduled|timer|countdown|message|timestamp|photo|recording|broken|stopped|wrong|slow|fast|ahead|behind|zone|local time|if|would|could|will|later|ago|minutes? (?:pass|elapse)|hours? (?:pass|elapse))\b/i;
 const device = (phrase: string) => /\b(?:phone|clock|watch|display|screen)\b/i.test(phrase) && !/\b(?:showed|said)\b/i.test(phrase);

@@ -5,6 +5,7 @@
 // never the newest message, is cut to make room. Every line given, left out or kept back is accounted for.
 import type { ChatMessage, ContextEntry, Manifest, PromptSection, Scene } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
+import { rhythm } from './prose.ts';
 import { timeClaim } from './timing.ts';
 import { recall } from '../memory/recall.ts';
 import type { RecordStore } from '../memory/records.ts';
@@ -80,6 +81,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     // 3. Memory: what the player's character knows, then what each other person here knows, then the story's own.
     const talk = `${scene.lines.slice(-4).map(l => l.text).join('\n')}\n${scene.player}`;
     const given = new Set<string>();
+    const narrated = new Set(scene.lines.filter(l=>l.role==='reply').map(l=>l.seq));
     const remember = (viewer: Viewer, rank: number) => {
         for (const x of recall(store, viewer, talk, { now: frame.now, present: frame.present })) {
             const r = x.record, id = r.id;
@@ -97,7 +99,8 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
                 continue;
             }
             why.set(id, x.why);
-            add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, sites ? '[Body site: '+sites+'] '+text : text, x.near ? rank : 2.5, r.mandatory);
+            const origin = r.kind==='belief' ? '[Belief only] ' : r.kind==='memory' ? '[Recollection, check against current state] ' : narrated.has(r.source.seq) ? '[Turn record, speech proves only what was said] ' : '';
+            add(g, g === 'happened' ? 'What has happened before (yours as the writer; each person knows only what they saw or were told)' : priv ? onlyTitle(g) : 'Known facts', id, origin+(sites ? '[Body site: '+sites+'] '+text : text), x.near ? rank : 2.5, r.mandatory);
         }
     };
     if (frame.player) remember({ kind: 'actor', id: frame.player }, 1.2);
@@ -110,7 +113,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
-    const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now);
+    const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-8).map(l=>l.text),scene.player) : '');
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();

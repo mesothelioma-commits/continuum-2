@@ -1,3 +1,4 @@
+import { reportedOnly } from './prose.ts';
 // The roles that work after a turn (P08.4): the Memory Manager, World Director, NPC Director, Relationship Analyst,
 // Scene Director, Campaign Director, Simulation Reviewer and Summary Manager. Which of them a turn calls for is decided
 // from the state, without a model. Each is given only what it may know, answers in a fixed shape, and only proposes:
@@ -121,7 +122,7 @@ export const MEMORY: Role<BackInput, z.infer<typeof MemoryAnswer>, Value> = {
         const dropped: string[] = [], ops: Operation[] = [], known = [...i.store.records.values()].map(r => new Set(contentWords(r.text)));
         for (const m of a.memories) {
             const w = [...new Set(contentWords(m.text))];
-            const bad = !quotes(source(i), m.quote) ? 'its quote is not in the text' : inventions(m.text, `${source(i)}\n${Object.values(i.scene.frame.names).join(' ')}`)
+            const bad = reportedOnly(m.quote,source(i)) ? 'quoted claim only' : !quotes(source(i), m.quote) ? 'its quote is not in the text' : inventions(m.text, `${source(i)}\n${Object.values(i.scene.frame.names).join(' ')}`)
                 ?? (known.some(k => w.length > 2 && w.filter(x => k.has(x)).length / w.length >= 0.85) ? 'it is remembered already' : null);
             if (bad) { dropped.push(`"${m.text.slice(0, 60)}": ${bad}`); continue; }
             const about = m.about.map(n => person(i.scene, n)).filter((x): x is string => x !== null);

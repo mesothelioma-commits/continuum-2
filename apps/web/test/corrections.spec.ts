@@ -215,3 +215,23 @@ test('quiet review log stays accessible without a warning count', async ({page})
     await expect(page.getByText('Already recorded.')).toBeVisible();
     await expect(page.getByRole('button',{name:'Apply it'})).toHaveCount(0);
 });
+
+test('owner can preview and apply a state repair without changing story lines',async({page})=>{
+    const k=await kitchen(page,'State repair');
+    const before=await k.view();
+    await page.getByRole('button',{name:'Review log',exact:true}).click();
+    await page.getByText('Correct several details',{exact:true}).click();
+    const field=page.getByLabel('State changes (JSON)');
+    await field.fill('[]');
+    await press(page,'Preview state corrections');
+    await expect(page.getByText(/Enter a JSON list/)).toBeVisible();
+    await field.fill(JSON.stringify([k.op('item.move',{item:k.mug,to:{kind:'carried',ref:'Sam'}})]));
+    await press(page,'Preview state corrections');
+    await expect(change(page)).toContainText('blue mug');
+    expect((await k.view()).head).toBe(before.head);
+    await press(page,'Apply state corrections');
+    await expect(page.getByTestId('decided')).toContainText('State corrected');
+    const after=await k.view();
+    expect(after.messages).toEqual(before.messages);
+    expect(after.head).not.toBe(before.head);
+});

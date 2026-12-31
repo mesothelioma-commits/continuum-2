@@ -127,7 +127,7 @@ export function dialoguePlan(scene: Scene, reply: string, candidates: readonly C
     const clock = scene.state.world['clock'] as {paused?:boolean} | undefined;
     if (!scene.settings.track || !clock || clock.paused || !scene.state.bundle.some(m => m.id === 'clock' && m.version === '2.0.0')) return;
     const moves = candidates.filter(c => c.op.kind.startsWith('clock.'));
-    let end = reply.length, explicit = 0;
+    let explicit = 0;
     const activity = moves.length === 1 ? moves[0]!.activity : undefined;
     if (activity?.length) {
         // The exchange shares elapsed time with the activity. Only speech beyond
@@ -142,20 +142,35 @@ export function dialoguePlan(scene: Scene, reply: string, candidates: readonly C
             return Math.max(elapsed,Math.floor((prior+player+spoken(reply.slice(0,at)))/150));
         }};
     }
+    const prior = priorSpeech(scene), player = spoken(scene.player), base = prior + player;
     if (moves.length) {
-        const move = moves[0]!;
-        if (moves.length !== 1 || move.op.kind !== 'clock.advance' ||
-            !/^[*_\s]*(?:\d+|[a-z-]+(?: [a-z]+)?) minutes? later\b/i.test(move.quote)) return;
-        end = reply.indexOf(move.quote);
-        if (end < 0 || reply.lastIndexOf(move.quote) !== end) return;
-        explicit = Number((move.op.payload as {minutes?:number} | null)?.minutes);
-        if (!Number.isSafeInteger(explicit) || explicit < 1) return;
+        // Standalone transitions are sequential. Dialogue continues on the other side
+        // of the transition. Waiting while speaking may overlap, so leave other
+        // durations to the explicit action unless speech alone exceeds the interval.
+        let sequential = true;
+        for (const move of moves) {
+            if (move.op.kind !== 'clock.advance') return;
+            const amount = Number((move.op.payload as {minutes?:number} | null)?.minutes);
+            if (!Number.isSafeInteger(amount) || amount<1) return;
+            explicit += amount;
+            const at = reply.indexOf(move.quote);
+            if (at<0 || reply.lastIndexOf(move.quote)!==at ||
+                !/^[*_\s]*(?:\d+|[a-z-]+(?: [a-z]+)?) minutes? later\b/i.test(move.quote)) sequential=false;
+        }
+        if (!sequential) {
+            const extra = prior+Math.max(0,player+spoken(reply)-150*explicit);
+            if (extra===prior) return;
+            const minutes = Math.floor(extra/150);
+            if (minutes+explicit>scene.settings.maxAdvanceMinutes) return;
+            return {minutes,carry:extra%150,before:(at:number)=>Math.floor((prior+
+                Math.max(0,player+spoken(reply.slice(0,at))-150*explicit))/150)};
+        }
     }
-    const player = spoken(scene.player), dialogue = spoken(reply.slice(0,end));
+    const dialogue = spoken(reply);
     if (!player && !dialogue) return;
-    const base = priorSpeech(scene) + player, total = base + dialogue, minutes = Math.floor(total / 150);
+    const total = base + dialogue, minutes = Math.floor(total / 150);
     if (minutes + explicit > scene.settings.maxAdvanceMinutes) return;
-    return { minutes, carry:total % 150, before:(at:number) => Math.floor((base + spoken(reply.slice(0,Math.min(at,end)))) / 150) };
+    return { minutes, carry:total % 150, before:(at:number) => Math.floor((base + spoken(reply.slice(0,at))) / 150) };
 }
 
 // A tracker can return just one half of an explicit two-person move. Resolve the

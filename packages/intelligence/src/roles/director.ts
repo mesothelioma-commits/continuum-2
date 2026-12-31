@@ -10,13 +10,14 @@ import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
 import { CHARACTER, EDIT, EXTRACT, EXTRACT_CAP, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
+import { copyWarnings, periodMismatch } from './prose.ts';
 import { identity, notShown, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
 import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
 import { activityTime } from './activities.ts';
 import { countdowns, elapsedAction, timeClaim } from './timing.ts';
-import { placesOf } from './text.ts';
+import { outsideSpeech, placesOf } from './text.ts';
 import { isolatedWord, ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
 
@@ -163,6 +164,7 @@ function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
         const after = minute();
         if (before === undefined || after === undefined) { uncertain = true; continue; }
         const minutes = after - before;
+        if (minutes < 0) uncertain = true;
         total += minutes;
         beats.push({ ...c, op: { kind: 'clock.advance', schema: 1, payload: { minutes } } });
     }
@@ -377,6 +379,10 @@ export function director(d: DirectorDeps): Director {
         // Check speech and narration together. Never rewrite a suspected language switch.
         const stray = scene.settings.review && isolatedWord(text, scene);
         if (stray) findings.push({ kind: 'suggestion', quote: stray, why: 'Possible language switch. Check whether this word belongs in the surrounding sentence.', ops: [], cites: [] });
+        if (scene.settings.review) for (const quote of copyWarnings(outsideSpeech(text)))
+            findings.push({kind:'suggestion',quote,why:'Possible spacing or agreement error in narration.',ops:[],cites:[]});
+        const period = scene.settings.review && !scene.deferTracking && !read?.value.candidates.some(c=>c.op.kind.startsWith('clock.')) && periodMismatch(text,scene.frame.now);
+        if (period) findings.push({kind:'suggestion',quote:period,why:'Time of day may conflict with the current clock.',ops:[],cites:[]});
         // What rests on words in dispute waits with them.
         const disputed = findings.filter(f => f.kind === 'conflict').map(f => f.quote);
         const candidates = (read?.value.candidates ?? []).filter(c => {

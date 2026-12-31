@@ -75,3 +75,11 @@ Home and the story flag count Important entries only. When the count is zero, Re
 - Routine preserves repeated decisions on the same evidence and revision, operations already recorded on that turn, small suggested advances where the turn already moved time and single posture or activity fields replaced by later writes. These entries cannot be applied from the log or by direct approval.
 
 Classification uses current branch history including corrections and undo. Reading the queue never closes a record or executes an old proposal. The historical diagnostic report retains original statuses across branches. Its open count can exceed the flag. Background simulation remains advisory. Ordinary validated tracking continues through the turn planner.
+
+## Continuity checks and recovery
+
+With editing enabled, the narrator receives local guidance from up to eight recent replies. The detector counts opening and closing patterns, similes, punctuation, gestures, repeated short phrases, environmental references and clusters of procedural language. Only fixed guidance passes into the instruction layer. The text itself stays in the existing audience-scoped context. Short inputs can bias pacing toward the lower end of the chosen range. This adds no provider call or automatic edit to saved text.
+
+Beliefs, memories and facts derived from turns are labeled during retrieval. Quoted possession or backstory claims detected in extraction and memory work do not by themselves establish a new world fact. A piercing site does not establish installed jewelry. Existing sight and coverage rules still apply. These are conservative checks, not a guarantee of semantic correctness. Small copy and time-of-day anomalies produce advisory diagnostics.
+
+Owners can open Review log or the review flag and select Correct several details. Enter a JSON array of 1 to 20 installed operations with kind, schema and payload. Supported groups include posture, location, items, facts, memories and schedule updates. Review the plan before applying. Keep the original prose. A stale, invalid or expired preview cannot silently overwrite later work. Historical flags remain in the diagnostic record.

@@ -2,9 +2,9 @@
 // Each says why it waits and the words it rests on; deciding shows first, in words, what it would change now.
 import { StoryDiagnostics } from './Diagnostics.tsx';
 import { useEffect, useRef, useState } from 'react';
-import type { ReviewItem } from '@cn2/contracts';
+import { CorrectionPreview, type ReviewItem } from '@cn2/contracts';
 import type { StoryClient, StoryState } from '../protocol/story.ts';
-import { ApiError, previewReview, readAgain, reviewsOf } from '../protocol/api.ts';
+import { call, ApiError, previewReview, readAgain, reviewsOf } from '../protocol/api.ts';
 import { Proposal, Undo } from '../present/Correct.tsx';
 
 const KIND: Record<ReviewItem['kind'], string> = { held: 'A change was held back', conflict: 'Something does not fit', untracked: 'A reply was not read for changes', suggestion: 'A suggestion' };
@@ -19,6 +19,7 @@ export function Reviews({ s, client, blocked, notice, line, source }: { s: Story
         <div className="here">
             <p ref={told} tabIndex={-1} role="status" className={said ? 'good' : 'muted small'} data-testid="decided">{said || 'Only important decisions count on the flag. Diagnostics and routine entries can wait.'}</p>
             <StoryDiagnostics story={story} />
+            <Repair {...{s,client,blocked,done}} />
             <Undo {...{ s, client, blocked }} />
             {blocked && <p className="muted small">{s.status !== 'live' ? 'Offline. Only already loaded changes can be reviewed.' : 'Wait for the current turn to finish before deciding.'}</p>}
             {items === null && <p className="muted">Loading…</p>}
@@ -43,6 +44,29 @@ export function Reviews({ s, client, blocked, notice, line, source }: { s: Story
             {notice && s.notice && <p role="status" className="warn">{s.notice}</p>}
         </div>
     );
+}
+
+
+function Repair({s,client,blocked,done}:{s:StoryState;client:StoryClient;blocked:boolean;done:(message:string)=>void}) {
+    const [raw,write] = useState(''), [preview,set] = useState<unknown[]|null>(null), [error,fail] = useState('');
+    const check = () => {
+        try {
+            const ops: unknown = JSON.parse(raw);
+            if (!Array.isArray(ops) || !ops.length || ops.length>20 || !ops.every(o=>o && typeof o.kind==='string' &&
+                /^(?:person\.set|posture\.set|place\.move|item\.(?:move|create)|knowledge\.(?:add|update)|memory\.(?:add|update)|schedule\.update)$/.test(o.kind))) throw Error();
+            fail(''); set(ops);
+        } catch { fail('Enter a JSON list of 1 to 20 supported state changes.'); }
+    };
+    return <details>
+        <summary>Correct several details</summary>
+        <p className="small">Advanced owner tool for posture, location, belongings, facts, memories and appointments. Use only changes you understand. No story lines are edited.</p>
+        <label>State changes (JSON)<textarea rows={5} maxLength={16000} value={raw} disabled={!!preview} onChange={e=>write(e.target.value)} /></label>
+        {error && <p role="alert">{error}</p>}
+        {preview ? <Proposal {...{s,client,blocked}} look={head=>call('POST','/stories/'+s.story!.id+'/commands/preview',CorrectionPreview,{expectedHead:head,ops:preview})}
+            make={x=>client.approve(x.head,{token:x.token!})} label="Apply state corrections" cancel={()=>set(null)}
+            done={()=>{set(null);write('');done('State corrected. Story words preserved.');}} />
+            : <button type="button" disabled={blocked || !raw.trim()} onClick={check}>Preview state corrections</button>}
+    </details>;
 }
 
 function Item({ s, client, blocked, x, line, source, done }: { s: StoryState; client: StoryClient; blocked: boolean; x: ReviewItem; line: (id: string) => void; source: (line: string) => void; done: (words: string) => void }) {

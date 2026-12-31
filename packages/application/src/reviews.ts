@@ -40,7 +40,7 @@ export function openReviews(ctx: Context, p: Ports, storyId: string): ReviewReco
 
 type Ranked = { record: ReviewRecord; level: 'routine' | 'diagnostic' | 'important'; reason: string };
 const quiet = new Set(['posture.set', 'person.set', 'item.move', 'item.put', 'item.drop', 'place.move', 'place.leave',
-    'scene.set', 'place.door', 'environment.light', 'clothing.shown', 'gear.use', 'touch.set', 'touch.end',
+    'scene.set', 'environment.weather', 'place.door', 'environment.light', 'clothing.shown', 'gear.use', 'touch.set', 'touch.end',
     'fluid.release', 'mark.add', 'clothing.wear', 'clothing.mark', 'item.changeClothes', 'weather.set', 'meter.add', 'meter.set', 'substance.use', 'trait.evidence']);
 
 function minor(op: Operation): boolean {
@@ -67,6 +67,8 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
     const { corrected, undone } = effective(history);
     const relevant = new Set(open.map(r => r.occurrence));
     const recorded = new Map<string, Set<string>>();
+    const before = new Map<string,number>();
+    let elapsed = 0, lastSet = -1, lastTick = -1;
     const timed = new Set<string>();
     // A separate manual catch-up can follow the reply before another turn starts.
     // Never offer the identical advance twice. Recompute after an undo or correction.
@@ -82,6 +84,11 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
     }
     for (const e of history) {
         if (undone.has(e.seq) || (e.body.type !== 'turn.committed' && e.body.type !== 'module')) continue;
+        if (e.body.type === 'turn.committed') before.set(e.body.reply.occurrence,elapsed);
+        for (const ev of corrected.get(e.seq)?.events ?? e.body.events ?? []) {
+            if (ev.type === 'clock.advanced') { elapsed += (ev.data as {minutes:number}).minutes; lastTick=e.seq; }
+            if (ev.type === 'clock.set' || ev.type === 'clock.began') { lastSet=e.seq; elapsed=0; }
+        }
         const ops = corrected.get(e.seq)?.operations ?? e.body.ops ?? [];
         if (e.body.type === 'turn.committed') lastReply = e.body.reply.occurrence;
         else if (lastReply && ops.length === 1 && ops[0]!.kind === 'clock.advance') {
@@ -107,6 +114,14 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
         if (id && ops.length === 1) {
             const op = ops[0]!, target = field(op);
             if (recorded.get(id)?.has(canonical(op))) return {record,level:'routine',reason:'Already recorded on or immediately after this turn.'};
+            // A background estimate belongs to its source turn. A later explicit
+            // correction or enough elapsed time makes replaying that estimate unsafe.
+            if (kind === 'suggestion' && record.source === 'simulate' && turns.has(id) && op.kind.startsWith('clock.')) {
+                const n = (op.payload as {minutes?:number}|null)?.minutes;
+                const passed = elapsed - (before.get(id) ?? elapsed);
+                if (lastSet > turns.get(id)! || (op.kind === 'clock.advance' && n && n>0 && passed>=n && turns.get(id)!<lastTick))
+                    return {record,level:'routine',reason:'Historical time estimate overtaken by the recorded clock. Do not replay it.'};
+            }
             if (timed.has(id) && op.kind === 'clock.advance' && minor(op) && kind === 'suggestion')
                 return {record,level:'routine',reason:'Time already recorded. Do not add an estimated interval twice.'};
             if (target && (last.get(target) ?? -1) > (turns.get(id) ?? Infinity))

@@ -112,3 +112,9 @@ When an unknown seat prevents recording a valid pose, the tracker retries the po
 ## Review after wording changes
 
 When both extractions contain exactly one posture.set or exactly one item.move with the same payload and nested, uniquely located quotations in the same source, the final extraction proceeds through normal validation. A different payload or ambiguous evidence retains the prior guard. See NARRATIVE-INTELLIGENCE.md for owner review levels and the distinction between historical flags and pending decisions.
+
+## Continuity of changing state
+
+During tracking, a room transition clears stale free-text posture using the installed person command. The resulting event belongs to that turn and follows its undo and correction. A proposed move to a worn slot needs evidence of dressing. The extractor should place an actor in a room before a dependent exchange and keep furniture in posture fields.
+
+Count dialogue on both sides of separate minute transitions, carrying the remainder at 150 words per minute. Speech concurrent with an activity contributes only time beyond its duration. Respect pauses and owner limits. Reject backwards movement in the director preview. An open background time estimate overtaken by sufficient subsequent progress or an explicit clock reset is retained as routine history, without replay. No retroactive retiming or prose edits.
