@@ -274,7 +274,7 @@ function supported(i: BackInput, candidate: Operation, quote: string): boolean {
 const SimulateAnswer = z.object({ missing: z.array(z.object({ kind: Str(80), payload: z.record(z.string(), z.unknown()), why: Str(400), quote: Str(2000) })).max(8) });
 export const SIMULATE: Role<BackInput, z.infer<typeof SimulateAnswer>, Value> = {
     ...base, id: 'simulate', title: 'Simulation Reviewer', view: 'story', maxOutput: 1200,
-    prompt: i => ask('Several parts of a story\'s state changed at once. Name consequences the text shows that were not recorded: something paid for, used up, moved along, arrived late. Only completed actions in narration. Never infer purchases from plans or prices, invent items or change quantities. A person decides.', '{"missing":[{"kind":"operation","payload":{...},"why":"...","quote":"exact words"}]}', { ...i, extra: `${i.extra}\n${material('operations', i.guide.map(g => g.text).join('\n').slice(0, 24_000))}` }),
+    prompt: i => ask('Several parts of a story\'s state changed at once. Name consequences the text shows that were not recorded: something paid for, used up, moved along, arrived late. Only completed actions in narration. Never infer purchases from plans or prices, invent items or change quantities. A person decides.', '{"missing":[{"kind":"operation","payload":{...},"why":"...","quote":"exact words"}]}', { ...i, extra: `${material('operations', i.guide.map(g => g.text).join('\n').slice(0, 24_000))}\n${i.extra}` }),
     answer: SimulateAnswer,
     check: (a, i) => {
         const dropped: string[] = [], review: Finding[] = [];
@@ -399,7 +399,7 @@ const WORK: Readonly<Record<Background, Role<BackInput, Any, Value>>> = {
 
 /** One piece of background work: on the scene as it is now, one call per person where each has their own view. */
 export async function runBackground(d: DirectorDeps, work: Background, scene: Scene, store: RecordStore, signal: AbortSignal): Promise<Proposal> {
-    const role = WORK[work], meta: Meta = { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat }, steps: Step[] = [];
+    const role = WORK[work], meta: Meta = { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat, backgroundAttempt:scene.backgroundAttempt ?? 1 }, steps: Step[] = [];
     const trace = (): Trace => ({ manifest: null, steps, edits: [], notes: [] });
     const people: Array<string | null> = PERSONAL[work]?.(scene) ?? [null];
     if (!people.length) return { kind: 'nothing', why: 'nobody needs it now', retry: false, waits: false, ambiguous: false, trace: trace() };

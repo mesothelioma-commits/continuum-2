@@ -30,7 +30,9 @@ export type Role<I, A, O> = Readonly<{
 export type Outcome<O> = Readonly<{ ok: boolean; value: O; step: Step; ambiguous: boolean; retry: boolean; /** The owner's limit or pause refused it before anything was sent. */ waits: boolean }>;
 /** What every role needs: the models, the installed modules, and how often a draft may be corrected (two unless said). */
 export type DirectorDeps = Readonly<{ models: Models; catalog: Catalog; correctionCycles?: number }>;
-export type Meta = Readonly<{ storyId: string; attemptId: string | null; retryFormat?: boolean; trackerRetry?: boolean }>;
+import { compactReferences } from './references.ts';
+
+export type Meta = Readonly<{ storyId: string; attemptId: string | null; retryFormat?: boolean; trackerRetry?: boolean; backgroundAttempt?: number }>;
 const retryShape: Partial<Record<RoleId,string>> = {
     extract: 'Use an ops array. Each entry needs a kind string, a payload object and a short exact quote. Only set nothing to true when nothing changed.',
     relate: 'Use arrays for changes (up to 10) and traits (up to 4). Use numbers for delta and dir. Each why is at most 300 characters. Use short exact quotes.',
@@ -44,8 +46,9 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const fail = (why: string, receipt: Step['receipt'], more: { ambiguous?: boolean; retry?: boolean; waits?: boolean } = {}): Outcome<O> =>
         ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { ...guide, role: role.id, ok: false, why, dropped: [], receipt } });
     if (!models.ready(role.id)) return fail('no model is set up for this', null);
-    const prompt = role.prompt(input, omittedOperations => { guide = { omittedOperations }; });
-    const hint = meta.retryFormat && retryShape[role.id];
+    const compact = compactReferences(role.id,role.prompt(input, omittedOperations => { guide = { omittedOperations }; }));
+    const prompt = compact.messages;
+    const hint = meta.retryFormat && (retryShape[role.id] ?? (role.lane==='background' ? 'Use only the requested fields. Keep exact evidence and return the complete object.' : undefined));
     const messages = hint ? prompt.map((m,i)=> i === 0 && m.role === 'system'
         ? {...m,content:m.content + '\nReturn compact valid JSON. Escape embedded double quotes. ' + hint} : m) : prompt;
     let maxOutput = role.maxOutput;
@@ -61,16 +64,26 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
         if (room && used + maxOutput > room.contextTokens)
             return fail('The tracker context cannot fit the instructions and output reservation. Nothing was sent.',null);
     }
-    const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput, ...(expanded ? {trackerRetry:true,singleAttempt:true} : {}), storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
+    const background = role.lane === 'background';
+    const attempt = meta.backgroundAttempt ?? 1;
+    const room = background ? models.room(role.id) : null;
+    const capacity = room ? Math.min(room.maxOutput,room.contextTokens-messages.reduce((n,m)=>n+estimateTokens(m.content)+4,0)) : maxOutput;
+    if (background && attempt>1) maxOutput = Math.max(maxOutput,Math.min(capacity,maxOutput * (attempt===2 ? 3 : 6)));
+    const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput, ...(background && attempt>1 ? {backgroundRetry:true} : {}), ...(expanded ? {trackerRetry:true,singleAttempt:true} : {}), storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
     const limit = AbortSignal.timeout(role.timeoutMs);
     const a = await models.ask(req, AbortSignal.any([signal, limit]), onText);
     const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
             attempts: r.attempts, firstTextMs: r.firstTextMs,
-            ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), usage: r.usage, costMicros: r.costMicros };
+            ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), ...(r.inputEstimate!==undefined ? {inputEstimate:r.inputEstimate} : {}), ...(r.outputLimit!==undefined ? {outputLimit:r.outputLimit} : {}), usage: r.usage, costMicros: r.costMicros };
     if (!isComplete(a)) {
         if (role.id === 'extract' && r.finish === 'length' && !r.error)
             return fail(r.firstTextMs === null ? 'The tracker reached its output limit before returning text.' : 'The tracker answer was cut off.',
                 receipt,{ retry: canExpand && !signal.aborted && !limit.aborted });
+        if (background && r.finish==='length' && !r.error) {
+            const retry = capacity>maxOutput && attempt<3 && !signal.aborted && !limit.aborted;
+            return fail('Background output limit reached at '+Math.min(capacity,maxOutput)+' tokens'+
+                (retry ? '. Retry with more output room.' : '. Check the model output limit.'),receipt,{retry});
+        }
         const late = limit.aborted && !signal.aborted;
         return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: r.error?.ambiguous ?? late, retry: !signal.aborted && (r.error ? r.error.retryable : true), waits: r.error?.kind === 'limit' || r.error?.kind === 'paused' });
     }
@@ -78,7 +91,7 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
         const c = role.check(a.text as A, input);
         return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
     }
-    const obj = readObject(a.text), parsed = obj === null ? null : role.answer.safeParse(obj);
+    const obj = readObject(a.text), parsed = obj === null ? null : role.answer.safeParse(compact.decode(obj));
     if (!parsed) return fail('the answer did not contain a readable JSON object', receipt, { retry: true });
     if (!parsed.success) {
         // Report only schema codes, never provider text, keys or values.

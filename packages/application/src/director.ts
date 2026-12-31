@@ -31,11 +31,12 @@ export type StorySettings = Partial<AiSettings> & Readonly<{ /** No AI for this 
 export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true, edit: true, background: true, words: [150, 400] as const, maxAdvanceMinutes: 1440, style: '' });
 
 /** A note background work left for the narrator: a chapter's summary, a possible hook. */
-export type StoryNote = Readonly<{ kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
+export type StoryNote = Readonly<{ covers?: readonly string[]; kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
 
 export type Scene = Readonly<{
     /** A queued retry can request a more constrained answer without replaying failed output. */
     retryFormat?: boolean;
+    backgroundAttempt?: number;
     trackerRetry?: boolean;
     piercingSight?:ReadonlyMap<string,string|null>;
     campaignGuidance?:string;
@@ -76,7 +77,7 @@ export type Finding = Readonly<{
 /** One line of a prompt's account of itself: what was given, left out or kept back, and why. Kept-back text is never copied here. */
 export type ContextEntry = Readonly<{ id: string; section: string; tokens: number; status: 'included' | 'omitted' | 'withheld'; why: string }>;
 export type Manifest = Readonly<{ fits?: boolean; contextTokens: number; reply: number; used: number; entries: readonly ContextEntry[] }>;
-export type Step = Readonly<{ clock?: { planned:number; held:number; heldMinutes:number }; omittedOperations?: number; role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'attempts'|'firstTextMs'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
+export type Step = Readonly<{ clock?: { planned:number; held:number; heldMinutes:number }; omittedOperations?: number; role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'attempts'|'firstTextMs'|'inputEstimate'|'outputLimit'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
 export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string; clock?: { verdict: "contradicted"; at: string; audience: string; revision: string; beat: number } }>;
 export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
 

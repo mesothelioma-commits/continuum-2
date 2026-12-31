@@ -217,6 +217,9 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
         const reply = tail(i.reply, Math.floor(i.room * 0.35));
         let left = i.room - 2500 - 600 - estimateTokens(reply) - estimateTokens(i.player);
         const facts = i.evidence.filter(e => { const n = estimateTokens(e.text) + 12; if (n > left) return false; left -= n; return true; });
+        // After budgeting, stable evidence first for prefix caches. Never
+        // change which facts fit, or reorder the actions in the reply.
+        if (facts.length>80) facts.sort((a,b)=>Number(a.id.includes('/'))-Number(b.id.includes('/')) || a.id.localeCompare(b.id));
         return [{
             role: 'system', content: `Check a story reply against what is true. ${RULE}\n${JSON_ONLY}\n`
                 + '{"claims":[{"quote":"exact words of the reply","verdict":"consistent|unknown|contradicted","cite":"id of the fact","why":"...","replace":"the same words made right","serious":false}]}\n'

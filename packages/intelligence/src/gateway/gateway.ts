@@ -7,6 +7,7 @@
 // may have been done and billed, so it is reported, never repeated. A connection that keeps failing rests for a while.
 import type { CallError, CallErrorKind, CallReceipt, Connection, Finish, ModelAnswer, ModelRequest, ModelStore, Models, Secrets, Usage } from '@cn2/application';
 import { dayOf, trackerBudget } from '@cn2/application';
+import { InputMeter, roleConnection } from './efficiency.ts';
 import { ADAPTERS, frames } from './adapters.ts';
 import { costMicros, estimateTokens, mergeUsage, verdict } from './signals.ts';
 
@@ -80,6 +81,7 @@ export function pick(store: Pick<ModelStore, 'connections' | 'assignments'>, pur
 
 export function gateway(d: GatewayDeps): Models {
     const now = d.now ?? (() => new Date()), wait = d.wait ?? sleep, random = d.random ?? Math.random, send = d.fetch ?? fetch;
+    const meter = new InputMeter();
     const failing = new Map<string, { failures: number; until: number }>();
     const mark = (id: string, ok: boolean) => {
         if (ok) { failing.delete(id); return; }
@@ -106,7 +108,9 @@ export function gateway(d: GatewayDeps): Models {
         if (paused === 'all' || (paused === 'background' && req.lane === 'background')) return refuse(callError('paused', { retryable: true }));
         if (signal.aborted) return refuse(callError('cancelled'));
         if ((failing.get(c.id)?.until ?? 0) > now().getTime()) return refuse(callError('busy', { retryable: true, message: 'The AI connection failed several times and is resting. It is tried again shortly.' }));
-        const sent = req.messages.reduce((n, m) => n + estimateTokens(m.content) + 4, 0);
+        const chars = req.messages.reduce((n,m)=>n+m.content.length,0);
+        const meterKey = meter.key(c,chosen.model,req.purpose,chars);
+        const sent = meter.estimate(meterKey,chars,req.messages.reduce((n, m) => n + estimateTokens(m.content) + 4, 0));
         const ceiling = req.purpose === 'extract' ? trackerBudget(c,req.trackerRetry) : c.maxOutput;
         const maxOutput = Math.min(req.maxOutput ?? ceiling, ceiling);
         if (sent + maxOutput > c.contextTokens) return refuse(callError('too-long'));
@@ -128,7 +132,7 @@ export function gateway(d: GatewayDeps): Models {
         let attempts = 0, text = '', first: number | null = null, usage: Usage | null = null, providerId: string | null = null;
         let error: CallError | null = null, finish: Finish = 'error', native: string | null = null;
         try {
-            const wire = adapter.build(c, chosen.model, d.secrets.get(c.id), { messages: req.messages, maxOutput, json: req.json ?? false });
+            const wire = adapter.build(roleConnection(c,req.purpose,!!req.trackerRetry || !!req.backgroundRetry), chosen.model, d.secrets.get(c.id), { messages: req.messages, maxOutput, json: req.json ?? false });
             const body = JSON.stringify(wire.body);
             for (;;) {
                 attempts++;
@@ -190,9 +194,11 @@ export function gateway(d: GatewayDeps): Models {
         const untaken = error !== null && !error.ambiguous && text === '' && usage === null;
         const receipt: CallReceipt = {
             ...base, connection: c.id, adapter: c.adapter, model: chosen.model, firstTextMs: first, totalMs: since(), attempts, finish, native, providerId,
+            inputEstimate:sent, outputLimit:maxOutput,
             usage: usage ?? { input: untaken ? 0 : sent, output: untaken ? 0 : estimateTokens(text), cached: null, measured: false },
             costMicros: untaken || local ? 0 : usage ? costMicros(usage, c.prices, false) : null, error,
         };
+        if (usage?.measured && !error) meter.observe(meterKey,chars,usage.input);
         d.store.settle(receipt);
         return { text, receipt };
     }

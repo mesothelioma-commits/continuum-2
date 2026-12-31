@@ -16,6 +16,7 @@ export type ModelRequest = Readonly<{
     trackerRetry?: boolean;
     /** A bounded regeneration must never fan out into additional transport attempts. */
     singleAttempt?: boolean;
+    backgroundRetry?: boolean;
     /** The answer is JSON: asked of the provider where it supports that; always validated by the caller. */
     json?: boolean;
     storyId?: string | null;
@@ -61,6 +62,8 @@ export type CallReceipt = Readonly<{
     native: string | null;
     /** The provider's id for the request, if it gave one. */
     providerId: string | null;
+    inputEstimate?: number;
+    outputLimit?: number;
     usage: Usage;
     /** Millionths of a dollar; null when unknown. */
     costMicros: number | null;
@@ -183,6 +186,12 @@ export function connectionProblem(c: Connection): string | null {
     const normal = trackerBudget(c), retry = trackerBudget(c,true);
     if (![normal,retry].every(n=>Number.isInteger(n) && n>=100 && n<c.contextTokens && n<=1_000_000) ||
         normal > c.maxOutput || retry < normal) return 'Check tracker limits. The first must fit the usual output limit and the retry must fit the context and be at least the first.';
+    const roles=c.extra['cn2Roles'];
+    if (roles!==undefined && (!roles || Array.isArray(roles) || typeof roles!=='object' ||
+        Object.entries(roles).some(([key,value])=> !/^(?:narrate|intent|extract|review|character|memory|world|npc|relate|edit|scene|campaign|simulate|summary)(?:-retry)?$/.test(key) ||
+            !value || typeof value!=='object' || Array.isArray(value) ||
+            Object.keys(value).some(k=>!['reasoning_effort','reasoning','thinking','enable_thinking'].includes(k)))))
+        return 'Check cn2Roles. Use a role name and only reasoning settings supported by the service.';
     if (privateOption(c.extra)) return 'Extra settings must not hold credentials. Use the separate key field.';
     return null;
 }

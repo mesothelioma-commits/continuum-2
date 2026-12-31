@@ -6,6 +6,7 @@
 import type { ChatMessage, ContextEntry, Manifest, PromptSection, Scene } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
 import { contextPatterns } from './patterns.ts';
+import { coveredHistory } from './history.ts';
 import { rhythm } from './prose.ts';
 import { timeClaim } from './timing.ts';
 import { recall } from '../memory/recall.ts';
@@ -160,12 +161,19 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         const cost = estimateTokens(hint);
         if (hint && used+cost<=prompt) { rules+=hint; used+=cost; }
     }
+    const covered = coveredHistory({...scene,lines},kept,new Set([...taken].map(it=>it.id)));
+    if (covered.size) {
+        for (const i of covered) used -= estimateTokens(lines[i]!.text)+6;
+        const retained = kept.filter(i=>!covered.has(i));
+        kept.splice(0,kept.length,...retained);
+    }
     const included = new Set(kept);
-    lines.forEach((l, i) => entries.push({ id: `line/${l.occurrence}`, section: 'talk', tokens: estimateTokens(l.text) + 6, status: included.has(i) ? 'included' : 'omitted', why: included.has(i) ? 'recent talk' : scene.notes.some(n => n.kind === 'summary' && n.ofSeq >= l.seq) ? 'its chapter\'s summary stands for it' : 'older than the room allows' }));
+    lines.forEach((l, i) => entries.push({ id: `line/${l.occurrence}`, section: 'talk', tokens: estimateTokens(l.text) + 6, status: included.has(i) ? 'included' : 'omitted', why: included.has(i) ? 'recent talk' : covered.has(i) ? 'its chapter\'s summary stands for it' : 'older than the room allows' }));
     entries.push({ id: 'newest', section: 'talk', tokens: estimateTokens(scene.player), status: 'included', why: 'always given, whole' });
 
     const LAST = ['put-right', 'intent', 'closing'];
-    const groups = [...order.filter(g => !LAST.includes(g)), ...LAST.filter(g => titles.has(g))];
+    const stable = ['note-summary', 'voices', 'traits', 'rules'];
+    const groups = [...stable.filter(g=>titles.has(g)), ...order.filter(g=>!stable.includes(g) && !LAST.includes(g)), ...LAST.filter(g => titles.has(g))];
     const body = groups.map(g => { const ls = items.filter(it => it.group === g && taken.has(it)); return ls.length ? `## ${titles.get(g)}\n${ls.map(l => `- ${l.text}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n');
     const messages: ChatMessage[] = [{ role: 'system', content: `${rules}\n\n# The state now\n\n${body}` }, ...kept.map((i): ChatMessage => ({ role: lines[i]!.role === 'player' ? 'user' : 'assistant', content: lines[i]!.text })), { role: 'user', content: scene.player }];
     if (!newestStands(messages, scene.player)) throw new Error('the newest message is not the last one sent');

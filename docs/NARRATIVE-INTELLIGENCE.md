@@ -129,3 +129,21 @@ The detector screens matches against the newest input, two recent player message
 The narrator chooses a length within the effective word range according to the size of the exchange. Use a wider preset range for stories that alternate between brief dialogue and developed scenes. This is prompt guidance. No extra model call, truncation, profile rewrite or change to the output budget is involved. Inventory and immediate access take precedence over proposed setups. Prior knowledge does not grant visibility.
 
 Voice habits match complete literal words or phrases in recent context, ignoring case and normalizing Unicode. Whitespace may vary between terms. List plural and other inflected forms explicitly. A match makes a habit eligible for inclusion, subject to prompt space.
+
+## Context size, role settings and retry limits
+
+The narrative prompt budgets the newest conversation and required state first. When at least 48 nonempty messages fit, earlier exchanges can be represented by a chapter summary that actually made the prompt. It must belong to the narrator and cover contiguous, active revisions. Opening lines, the last 32 messages, unsummarized passages, distinctive term matches and their neighbours stay verbatim within that budget. Retrospective requests and insufficient query terms keep the original window. This lexical test can miss an indirect reference. All lines remain stored. The manifest explains which lines a summary represented. Stable groups precede changing material within the state block. Neither prompt caching nor model compliance is assumed.
+
+Only the tracker and continuity reviewer use short references. With sufficiently large inputs a request-local dictionary maps quoted state UUIDs to ref numbers or evidence labels to ev numbers. Alias collisions and ambiguous delimiters keep the original form. On return only exact payload values or citation identifiers are expanded before schema checks. The engine still checks the original quote, audience, fact, revision and operation. Keys, prose and evidence quotes are never rewritten on return. Place rows share column labels. The tracker keeps complete inventory groups, places nearby and named holdings near the end, and follows the existing tail budget for small contexts. The simulation guide precedes changing scene metadata for prefix reuse.
+
+Provider options may include a reserved cn2Roles object. For example, on a compatible service:
+
+```json
+{"cn2Roles":{"extract":{"reasoning_effort":"medium"},"extract-retry":{"reasoning_effort":"high"},"simulate":{"reasoning_effort":"medium"}}}
+```
+
+Omit it to keep existing settings. Choose only fields your service accepts. Supported override names are reasoning_effort, reasoning, thinking and enable_thinking. Keys are role IDs. The -retry suffix applies to the expanded tracker call and subsequent background attempts. A retry override replaces the role override on top of connection defaults. Provider options cannot change the model or request messages through this map.
+
+Background attempts two and three request up to three and six times the initial output respectively, bounded by connection and remaining context. A length failure at capacity stops expansion. Existing limits, pauses, timeouts and ambiguity rules still apply. A standalone conversational interjection such as "Just a minute!" can use the existing tracking handoff. Actual durations, displayed times and corrections still wait.
+
+The gateway tracks bounded, process-local input ratios by connection, model, purpose and size bucket using measured receipts. For large prompts the reservation estimate can increase, never decrease, relative to the standard character estimate. Diagnostics expose input estimate, cached input when known and output limit separately from measured usage. Cached input and reasoning are subsets. The ratios do not store prompts or replace the provider tokenizer.

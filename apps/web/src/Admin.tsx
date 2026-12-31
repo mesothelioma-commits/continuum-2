@@ -136,7 +136,7 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
                 {text('retry', 'Tracker retry tokens', 'One retry after a cutoff. Blank uses up to 10,000 within the usual limit. Set a higher value to override that limit for this retry only. Match the first limit to disable the retry.', {inputMode:'numeric'})}
                 {text('input', 'Dollars for a million tokens read', 'Empty: not known. Then its cost is not counted, and a limit in dollars stops it.', { inputMode: 'decimal' })}{text('output', 'Dollars for a million tokens written', undefined, { inputMode: 'decimal' })}</div></details>
             <details><summary>Provider options</summary>
-                <p className="muted small" id={id + '-options-help'}>Optional JSON object sent to this model service. Leave blank for defaults. Other administrators can read these options. Keep credentials in the key field.</p>
+                <p className="muted small" id={id + '-options-help'}>Optional JSON object sent to this model service. Leave blank for defaults. For per-role reasoning, use cn2Roles with keys such as extract, review, simulate or simulate-retry. Each accepts provider-supported reasoning_effort, reasoning, thinking or enable_thinking settings. Other administrators can read these options. Keep credentials in the key field.</p>
                 <label className="field">Request options<textarea rows={5} spellCheck={false} autoComplete="off" aria-describedby={id + '-options-help'} value={f.options} onChange={e => put({ options: e.target.value })} /></label>
             </details>
             <label className="check"><input type="checkbox" checked={f.on} onChange={e => put({ on: e.target.checked })} /> It may be used</label>

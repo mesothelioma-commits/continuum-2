@@ -31,7 +31,7 @@ export function notesOf(p: Ports, branchId: string, state: State): StoryNote[] {
     const out: StoryNote[] = [];
     for (const d of found.sort((x, y) => x.ofSeq - y.ofSeq)) {
         const n = JSON.parse(d.text) as NoteBody;
-        if (n.covers.every(r => active.has(r))) out.push({ kind: d.kind, text: n.text, ofSeq: d.ofSeq, for: n.for });
+        if (n.covers.every(r => active.has(r))) out.push({ ...(d.kind === 'summary' ? {covers:n.covers} : {}), kind: d.kind, text: n.text, ofSeq: d.ofSeq, for: n.for });
     }
     // Only the newest hook and picture stand, and a hook for six turns.
     const newest = (kind: string) => out.filter(n => n.kind === kind).at(-1);

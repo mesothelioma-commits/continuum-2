@@ -55,13 +55,52 @@ export function inventoryText(view: unknown): string {
 }
 
 /** What an extractor is given: the state's lines, then each module's own model view. */
-export function stateText(cat: Catalog, scene: Scene): string {
+// Keep every field. Nearby holdings and objects named in the exchange go last
+// so the tracker's tail budget favours accessible items on smaller models.
+export function catalogue(view: unknown, scene: Scene, reply:string): string {
+    if (!Array.isArray(view) || view.length<48) return inventoryText(view);
+    const nearby = new Set([...scene.frame.present,scene.frame.player,scene.frame.place]);
+    const talk = (scene.player+'\n'+reply).toLowerCase();
+    const wanted = new Set<string>();
+    for(const row of view) {
+        if (!row || typeof row.name!=='string' || typeof row.id!=='string') return inventoryText(view);
+        if (row.name && talk.includes(row.name.toLowerCase())) wanted.add(row.id);
+    }
+    for(let i=0;i<6;i++) {
+        const n=wanted.size;
+        for(const row of view) if(row.holder?.id && (nearby.has(row.holder.id)||wanted.has(row.holder.id))) wanted.add(row.id);
+        if(wanted.size===n) break;
+    }
+    const distant=view.filter(row=>!wanted.has(row.id)), close=view.filter(row=>wanted.has(row.id));
+    if (!distant.length || !close.length) return inventoryText(view);
+    return inventoryText(distant)+'\nActive inventory references (check holder): '+inventoryText(close);
+}
+
+export function locationIndex(view: unknown) {
+    const raw=JSON.stringify(view);
+    const v=view as {places?:unknown[]}|null;
+    if(!Array.isArray(v?.places)||v.places.length<16) return raw;
+    const rows=[];
+    for(const p of v.places) {
+        if(!p || typeof p!=='object' || !('name' in p) || !('id' in p) || Object.keys(p).some(k=>!['name','id','kind'].includes(k))) return raw;
+        rows.push('kind' in p ? [p.id,p.name,p.kind] : [p.id,p.name]);
+    }
+    const {places,...rest}=v;
+    const packed=JSON.stringify({'places [id,name,kind?]':rows,...rest});
+    return packed.length<raw.length ? packed : raw;
+}
+
+export function requiresClockRead(text:string) {
+    // Casual idioms alone cannot give the clock checker a reading or deadline.
+    return /:\d\d|minutes?\b/i.test(text.replace(/(?:^|["\u201c])(?:hang on|hold on|just) a minute[!?](?=$|["\u201d])/gim,''));
+}
+export function stateText(cat: Catalog, scene: Scene, reply = ""): string {
     const here = new Set([...scene.frame.present, scene.frame.player]);
     const lines = scene.sections.filter(s => s.id !== 'slips').flatMap(s => s.lines.filter(l => l.for === 'all' || (Array.isArray(l.for) && l.for.some(id => here.has(id)))).map(l => l.text));
     const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).filter(([m]) => !['knowledge', 'memory'].includes(m)).map(([m, v]) => {
         const scoped = Array.isArray(v) ? v.filter(row => !row || typeof row !== 'object' || !('knownBy' in row) ||
             row.knownBy === 'all' || (Array.isArray(row.knownBy) && row.knownBy.some((id: string) => here.has(id)))) : v;
-        return [m, m === 'item' ? inventoryText(scoped) : JSON.stringify(scoped)] as const;
+        return [m, m === 'item' ? catalogue(scoped,scene,reply) : m === 'place' ? locationIndex(scoped) : JSON.stringify(scoped)] as const;
     }).filter(([, v]) => v !== '{}' && v !== 'null');
     // Keep stable catalogue data ahead of the changing scene for provider prefix caches.
     views.sort(([a],[b]) => Number(b === 'item') - Number(a === 'item'));
@@ -76,7 +115,7 @@ const extractInput = (d: DirectorDeps, scene: Scene, reply: string) => ({
         const money = scene.state.world['money'] as {accounts?: Record<string,{id:string;name:string;owner:string|null}>} | undefined;
         return Object.values(money?.accounts ?? {}).find(a => [a.id,a.name].some(k => k.toLowerCase() === String(account).trim().toLowerCase()))?.owner ?? null;
     },
-    reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene) + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
+    reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene, reply) + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
     things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens, output: trackerBudget(d.models.room('extract') ?? SMALL,scene.trackerRetry),
 });
 
@@ -249,7 +288,7 @@ export function director(d: DirectorDeps): Director {
             const r = a.receipt;
             steps.push({ role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
             attempts: r.attempts, firstTextMs: r.firstTextMs,
-            ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), usage: r.usage, costMicros: r.costMicros } });
+            ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), ...(r.inputEstimate!==undefined ? {inputEstimate:r.inputEstimate} : {}), ...(r.outputLimit!==undefined ? {outputLimit:r.outputLimit} : {}), usage: r.usage, costMicros: r.costMicros } });
             if (original) {
                 if (signal.aborted) return stop('interrupted', 'Stopped during language review.', original.text, r.finish);
                 if (r.error?.kind === 'limit' || r.error?.kind === 'paused') return stop('limit', r.error.message, original.text, r.finish);
@@ -318,7 +357,7 @@ export function director(d: DirectorDeps): Director {
             } else {
                 const first = extract(text);
                 const checked = Promise.all([review(text), cycle === 0 && tics.length && d.models.ready('edit') ? runRole(d.models, EDIT, { reply: text, tics }, meta, signal) : null]).then(([reviewed,edited]) => {
-                    if (first && cycle === 0 && cycles > 0 && !signal.aborted && !/:\d\d|minutes?\b/i.test(text)) {
+                    if (first && cycle === 0 && cycles > 0 && !signal.aborted && !requiresClockRead(text)) {
                         const edits = wording(reviewed, edited?.value ?? [], []);
                         if (edits.length) pending = recheck(applyEdits(text, edits).text);
                     }
@@ -326,7 +365,7 @@ export function director(d: DirectorDeps): Director {
                 });
                 // Never hand off a draft needing repair or a read that can
                 // affect a displayed clock, countdown or correction comparison.
-                const fast = first && scene.allowTrackingHandoff && cycle === 0 && !/:\d\d|minutes?\b/i.test(text);
+                const fast = first && scene.allowTrackingHandoff && cycle === 0 && !requiresClockRead(text);
                 const joined = fast ? checked.then(({reviewed,edited}) => {
                     if (signal.aborted || pending || wording(reviewed,edited?.value ?? [],[]).length) return first;
                     return finishRead(scene,text,first,notes);
