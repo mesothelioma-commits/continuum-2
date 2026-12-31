@@ -5,6 +5,7 @@
 // never the newest message, is cut to make room. Every line given, left out or kept back is accounted for.
 import type { ChatMessage, ContextEntry, Manifest, PromptSection, Scene } from '@cn2/application';
 import { estimateTokens } from '../gateway/signals.ts';
+import { contextPatterns } from './patterns.ts';
 import { rhythm } from './prose.ts';
 import { timeClaim } from './timing.ts';
 import { recall } from '../memory/recall.ts';
@@ -113,7 +114,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
-    const rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
+    let rules = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null, frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();
@@ -149,6 +150,16 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     older((prompt - used) / 2);
     for (const it of rest) if (it.rank >= 2) take(it);
     older(Infinity);
+    // Spend only spare room. Never bump an exchange or state out for style.
+    if (scene.settings.edit) {
+        const shown = kept.map(i=>lines[i]!);
+        const voice = scene.state.world['voice'] as {voices?:Record<string,{phrases?:string[];ticsOk?:string[]}>} | undefined;
+        const protectedText = [...shown.filter(l=>l.role==='player').slice(-2).map(l=>l.text),
+            ...Object.values(scene.frame.names), ...Object.values(voice?.voices ?? {}).flatMap(v=>[...v.phrases ?? [],...v.ticsOk ?? []])];
+        const hint = contextPatterns(shown.filter(l=>l.role==='reply').map(l=>l.text),scene.player,protectedText);
+        const cost = estimateTokens(hint);
+        if (hint && used+cost<=prompt) { rules+=hint; used+=cost; }
+    }
     const included = new Set(kept);
     lines.forEach((l, i) => entries.push({ id: `line/${l.occurrence}`, section: 'talk', tokens: estimateTokens(l.text) + 6, status: included.has(i) ? 'included' : 'omitted', why: included.has(i) ? 'recent talk' : scene.notes.some(n => n.kind === 'summary' && n.ofSeq >= l.seq) ? 'its chapter\'s summary stands for it' : 'older than the room allows' }));
     entries.push({ id: 'newest', section: 'talk', tokens: estimateTokens(scene.player), status: 'included', why: 'always given, whole' });

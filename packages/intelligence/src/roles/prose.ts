@@ -98,9 +98,6 @@ export function rhythm(history: readonly string[], player: string): string {
         notes.push('Rest the business and procedural jokes unless the work itself matters.');
     if (frequent(/\b(?:grin|snort|chok|giggl|smirk|bites? (?:her|his) lip|eyebrow)\w*/i)) notes.push('Avoid reflex grins, eyebrow and lip gestures. Let feelings stand without deflection.');
     if (frequent(/\b(?:rain|drizzle|thunder|wind|sunlight)\b/i)) notes.push('Skip unchanged weather.');
-    const seen = new Map<string,number>();
-    for (const x of recent) for (const g of new Set(grams(x,3))) if (contentWords(g).length >= 2 || g === 'for the record') seen.set(g,(seen.get(g)??0)+1);
-    if ([...seen.values()].some(n=>n>=3)) notes.push('Check recent dialogue for repeated three-word catchphrases. Vary them without changing character voice.');
     if (player.trim().split(/\s+/).length <= 18) notes.push('For a small exchange aim at the low end of the requested length. Leave room to respond.');
     return notes.length ? '\nRecent patterns to vary where natural: '+notes.join(' ') : '';
 }
