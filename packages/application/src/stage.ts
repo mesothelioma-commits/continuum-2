@@ -291,11 +291,15 @@ export function stageTurn(scene: Scene, reply: string, candidates: readonly Cand
     candidates=timeline(scene,reply,candidates);
     // A phone interrupt after a completed stretch of dialogue must not time
     // out before the player sees it. Only spend speech already spoken.
+    // A held estimate is not elapsed time. Keep the independent spoken
+    // fraction unless a real movement or a clock correction is in dispute.
+    const blockedTime=findings.some(f=>f.ops.some(o=>o.kind.startsWith('clock.') &&
+        (o.kind!=='clock.advance'||f.kind!=='held'||timed.some(c=>/^(clock|travel|schedule)\./.test(c.op.kind)))));
     const ring=candidates.find(c=>c.op.kind==='phone.call');
     let speechSpent=0;
     if(ring && ring.quote && !scene.player.includes(ring.quote) && reply.indexOf(ring.quote)>=0 &&
         reply.indexOf(ring.quote)===reply.lastIndexOf(ring.quote) && !candidates.some(c=>/^(clock|travel|schedule)\./.test(c.op.kind)) &&
-        !findings.some(f=>f.ops.some(o=>o.kind.startsWith('clock.')))){
+        !blockedTime){
         const plan=dialoguePlan(scene,reply,candidates);
         if(plan) speechSpent=Math.min(plan.minutes,plan.before(reply.indexOf(ring.quote)));
         if(speechSpent>0){
@@ -306,7 +310,7 @@ export function stageTurn(scene: Scene, reply: string, candidates: readonly Cand
     const pair = jointMove(scene,candidates,findings);
     const staged = reconcile(scene,stage(scene.state, candidates, newId, pair),newId);
     if(!scene.deferTracking)staged.refused.push(...wardrobeGap(scene,staged.world));
-    if ([...findings,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ||
+    if (blockedTime || staged.refused.some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ||
         (staged.events.some(e => e.type.startsWith('clock.')) && !candidates.some(c => c.op.kind === 'clock.advance'))) return staged;
     const pace = dialoguePlan(scene,reply,timed);
     if (!pace) return staged;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {op,setup,read} from './play.ts';
-import {sceneAt,stateAt} from '@cn2/application';
+import {sceneAt,stateAt,reviewQueue,previewReview} from '@cn2/application';
 
 const robin='Robin Vale', sam='Sam Reed';
 const ring={kind:'phone.call',payload:{from:'Jo Park',to:sam},quote:'The phone rings.'};
@@ -129,5 +129,32 @@ test('a new distance ends contact on both sides, without choosing a player pose'
         assert.deepEqual((world['touch'] as {contacts:object}).contacts,{});
         assert.doesNotMatch(JSON.stringify(world['posture']),/touching/);
         assert.match(JSON.stringify(world['posture']),/seated/);
+    }finally{e.store.close();}
+});
+
+test('a held estimate does not discard confirmed dialogue carry',async()=>{
+    const speech=(n:number)=>'"'+Array(n).fill('hello').join(' ')+'"';
+    const unsupported={kind:'clock.advance',payload:{minutes:2},quote:'A door clicks.'};
+    const e=setup({narrate:[{text:speech(10)},{text:'A door clicks. '+speech(94)},{text:speech(46)}],
+        extract:[read(),read(unsupported),read()]});
+    try{
+        await e.turn('I listen.');
+        await e.turn('I listen.');
+        assert.equal(e.now().slice(11,16),'15:01');
+        assert.ok(e.reviews().some(r=>r.finding.ops.some(o=>o.kind==='clock.advance')));
+        await e.turn('I listen.');
+        assert.equal(e.now().slice(11,16),'15:02');
+    }finally{e.store.close();}
+});
+
+test('a held estimate cannot be applied a second time over a spoken minute',async()=>{
+    const e=setup({narrate:{text:'A door clicks. "'+Array(155).fill('hello').join(' ')+'."'},
+        extract:read({kind:'clock.advance',payload:{minutes:2},quote:'A door clicks.'})});
+    try{
+        await e.turn('I listen.');
+        assert.equal(e.now().slice(11,16),'15:02');
+        const row=reviewQueue(e.ctx(),e.p,e.story)!.find(r=>r.record.finding.ops.some(o=>o.kind==='clock.advance'))!;
+        assert.equal(row.level,'routine');
+        assert.equal(previewReview(e.ctx(),e.p,e.story,row.record.id,e.view().head).kind,'refused');
     }finally{e.store.close();}
 });

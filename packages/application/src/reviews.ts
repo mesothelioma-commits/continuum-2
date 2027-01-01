@@ -124,6 +124,9 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
                 if (lastSet > turns.get(id)! || (op.kind === 'clock.advance' && n && n>0 && passed>=n && turns.get(id)!<lastTick))
                     return {record,level:'routine',reason:'Historical time estimate overtaken by the recorded clock. Do not replay it.'};
             }
+            if (timed.has(id) && op.kind==='clock.advance' && kind==='held' &&
+                (record.source==='turn'||record.source==='tracking'))
+                return {record,level:'routine',reason:'Time was recorded. Check the interval before making a separate clock correction.'};
             if (timed.has(id) && op.kind === 'clock.advance' && minor(op) && kind === 'suggestion')
                 return {record,level:'routine',reason:'Time already recorded. Do not add an estimated interval twice.'};
             if (target && (last.get(target) ?? -1) > (turns.get(id) ?? Infinity))

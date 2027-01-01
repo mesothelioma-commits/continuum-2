@@ -92,3 +92,5 @@ Resolve unique installed platform, form and typographic place references before 
 Campaign guidance emphasizes holder and location continuity, elapsed activity, public versus private captures and active physical definitions. Rhythm advice detects repeated direct address, formulaic reactions and procedural metaphors without quoting history. Single stray Han characters use the existing language guard. Copy warnings are advisory. Repeated recent unscoped memory text can be skipped, while distinct details and speaker scopes are retained.
 
 Use effective scene history for prompt freshness, preserve the timing of interruptions, and isolate disputed memory evidence. See [continuity recovery](../handoffs/2026-12-31-continuity-recovery.md).
+
+A held duration alone no longer suppresses confirmed dialogue carry. If the turn already recorded time, inspect a held estimate as a routine entry and preview any independent adjustment separately. Paused clocks and disputed actual movements remain protected.
