@@ -1,6 +1,8 @@
-# Original story packs
+# Story packs
 
 [Documentation](README.md) · [Play](PLAY.md) · [Local setup](LOCAL-SETUP.md)
+
+The picker lists 25 original packs and nine [technical lore packs](#technical-lore-packs).
 
 Open **Modules** in a story, expand **Story packs**, choose an edition and check **Enable this pack**. Set the options, then choose **Save pack** before selecting another entry. Uncheck and save to turn it off. Restore defaults fills in the original option values for review. Original pack data shows the complete definition including notes, rules, catalogs and actions.
 
