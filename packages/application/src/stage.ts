@@ -217,25 +217,30 @@ export function timeline(scene:Scene, reply:string, input:readonly Candidate[]):
     const clocks=input.filter(c=>c.op.kind==='clock.advance');
     if(clocks.length!==1 || input.length===1 || input.some(c=>c.op.kind.startsWith('travel.')))return input;
     const clock=clocks[0]!;
-    const at=(q:string)=>{
+    const offsetOf=(q:string)=>{
         if(!q)return;
         const i=reply.indexOf(q);
         if(i>=0 && reply.lastIndexOf(q)===i && !scene.player.includes(q))return i;
         if(i<0 && scene.player.includes(q))return -1;
         return;
     };
-    const start=at(clock.quote);
+    const start=offsetOf(clock.quote);
     const total=(clock.op.payload as {minutes?:number}|null)?.minutes;
     if(!total || !Number.isSafeInteger(total)||total<1||total>scene.settings.maxAdvanceMinutes)return input;
     const steps=clock.activity?.length ? clock.activity : start===undefined ? [] :
         [{end:start<0?0:start+clock.quote.length,minutes:total}];
     if(steps.at(-1)?.minutes!==total)return input;
-    const rest=input.filter(c=>c!==clock), offsets=rest.map(c=>at(c.quote));
+    const rest=input.filter(c=>c!==clock), offsets=rest.map(c=>offsetOf(c.quote));
+    // An indeterminate or overlapping citation cannot justify reordering
+    // a validated payment, move or phone operation across a clock boundary.
+    if(offsets.some(t=>t===undefined))return input;
+    if(!clock.activity && start!==undefined && start>=0 &&
+        offsets.some((t,i)=>t!==undefined && t>=0 && t<start+clock.quote.length && t+rest[i]!.quote.length>start))return input;
     const result:Candidate[]=[];
     let spent=0, j=0;
     for(const step of steps){
         if(step.minutes<spent || step.end<0 || step.end>reply.length)return input;
-        while(j<rest.length && (offsets[j]===undefined ? j<input.indexOf(clock) : offsets[j]!<step.end))result.push(rest[j++]!);
+        while(j<rest.length && offsets[j]!<step.end)result.push(rest[j++]!);
         if(step.minutes>spent)result.push({...clock,op:{...clock.op,payload:{minutes:step.minutes-spent}}});
         spent=step.minutes;
     }
