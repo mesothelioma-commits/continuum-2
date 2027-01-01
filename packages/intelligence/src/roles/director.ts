@@ -9,6 +9,7 @@ import { trackerBudget, dialoguePlan, isComplete, stage } from '@cn2/application
 import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
+import { addressEdits, beyondStep, enRoute } from './boundaries.ts';
 import { CHOICE, CHARACTER, EDIT, EXTRACT, EXTRACT_CAP, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
 import { copyWarnings, echoes, periodMismatch } from './prose.ts';
 import { identity, notShown, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
@@ -289,10 +290,11 @@ export function director(d: DirectorDeps): Director {
             if (scene.settings.review && /\p{Script=Latin}/u.test(scene.player) && /(?=\p{L})\P{Script=Latin}/u.test(piece)) hold = true;
             if (!hold) onText(piece);
         };
+        let boundary:string|undefined;
         for (let pass = 0; ; pass++) {
-            const instructions = pass ? [original
+            const instructions = pass ? [boundary ?? (original
                 ? 'Write the reply afresh in the surrounding language. Use the Latin alphabet throughout ordinary dialogue and narration. Avoid accidental foreign words and mixed alphabets. Preserve intentional names and quotations.'
-                : 'Do not tell what only one person knows, nor hint that there is something untold.'] : [];
+                : 'Do not tell what only one person knows, nor hint that there is something untold.')] : [];
             const c = composeNarration(scene, store, reading, room, { characters: without.size ? [] : characters, without, notes: instructions });
             if (!c.ok && original) { notes.push('Language retry did not fit. Kept the first reply for review.'); break; }
             manifest = c.manifest;
@@ -326,6 +328,12 @@ export function director(d: DirectorDeps): Director {
             text = a.text.trim();
             const told = secretsTold(text, c.secrets, scene.frame);
             if (!told.length) {
+                boundary=beyondStep(scene,text);
+                if(boundary){
+                    if(pass)return stop('failed',boundary+' No campaign changes were saved.',text,r.finish);
+                    notes.push('Regenerating once to respect the confirmed campaign endpoint.');
+                    continue;
+                }
                 if (pass || !scene.settings.review || !isolatedWord(text, scene)) break;
                 original = { text, manifest: c.manifest };
                 notes.push('Regenerating once for a possible language switch.');
@@ -342,7 +350,7 @@ export function director(d: DirectorDeps): Director {
         const evidence = evidenceOf(scene.sections, store, scene.frame.player, scene.frame.present)
             .filter(e=>scene.piercingSight?.get(e.id)!==null);
         const reviewRoom = (d.models.room('review') ?? SMALL).contextTokens;
-        const review = (reply: string) => (scene.settings.review && d.models.ready('review') ? runRole(d.models, REVIEW, { reply, player: scene.player, evidence, frame: scene.frame, room: reviewRoom }, meta, signal) : null);
+        const review = (reply: string) => (scene.settings.review && d.models.ready('review') ? runRole(d.models, REVIEW, { reply, player: scene.player, evidence, frame: scene.frame, room: reviewRoom, projected:!!scene.campaignStart }, meta, signal) : null);
         const extract = (reply: string) => (scene.settings.track && !scene.deferTracking && d.models.ready('extract') ? runRole(d.models, EXTRACT, extractInput(d, scene, reply), meta, signal) : null);
         const voice = (scene.state.world['voice'] as { narration?: { avoid?: string[] } | null; voices?: Record<string, { bits?: string[]; phrases?: string[]; ticsOk?: string[] }> } | undefined);
         const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: [...voice?.narration?.avoid ?? [], ...packAvoid], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
@@ -350,6 +358,7 @@ export function director(d: DirectorDeps): Director {
         let priorText=text,changes:Edit[]=[];
         const divergence: Finding[] = [];
         const wording = (v:Outcome<Reviewed>|null, styleEdits:readonly Edit[], times:Edit[]) => {
+            if(scene.settings.review) times=[...times,...addressEdits(scene,text)];
             const facts = [...times, ...(v?.value.edits ?? []).filter(f => !timeClaim(f.before) && !timeClaim(f.after) && !times.some(t => t.start < f.end && f.start < t.end))];
             const style = styleEdits.filter(s => !facts.some(f => s.start < f.end && f.start < s.end) && !(v?.value.findings ?? []).some(f => s.before.includes(f.quote)));
             return [...facts,...style].filter(e => e.before !== e.after &&
@@ -479,6 +488,8 @@ export function director(d: DirectorDeps): Director {
             made.push(...done.applied);
         }
         const findings: Finding[] = [...divergence, ...(seen?.value.findings ?? []), ...(seen?.value.edits ?? []).map((e): Finding => ({ kind: 'conflict', why: `The story says otherwise, and two corrections did not settle it. Suggested: "${e.after}"`, quote: e.before, ops: [], cites: [e.cite] })), ...(read?.value.findings ?? [])];
+        if(scene.campaignStart && (beyondStep(scene,text) || (enRoute(scene) && findings.some(f=>f.kind==='conflict' && f.cites.includes('now/way')))))
+            return stop('failed','The reply went beyond the confirmed campaign step. No campaign changes were saved.',text);
         // Check speech and narration together. Never rewrite a suspected language switch.
         const stray = scene.settings.review && isolatedWord(text, scene);
         if (stray) findings.push({ kind: 'suggestion', quote: stray, why: 'Possible language switch. Check whether this word belongs in the surrounding sentence.', ops: [], cites: [] });

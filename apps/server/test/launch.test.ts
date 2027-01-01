@@ -181,7 +181,9 @@ test('local campaign update is approved, additive and restricted to the owned pi
         const story=e.launch(), before=e.p.history.currentBranch(story);
         const next=e.req({action:'author',payload:{...b,version:2}});
         assert.ok(next.file);
-        const q={action:'campaign-update',story,file:next.file};
+        const pins=[{id:'lore-vehicles',version:'1.0.0'}];
+        setCampaignLore(e.ctx(),e.p,b.id,1,pins);
+        const q={action:'campaign-update',story,file:next.file,retainReferences:true};
         const run=(x:object)=>ownerCommand(e.p,e.publish,'Alex',{...q,...x});
         e.store.admins.set(ALEX,false);
         assert.equal(run({}).status,'denied');
@@ -194,6 +196,7 @@ test('local campaign update is approved, additive and restricted to the owned pi
         assert.equal(run({approve:'0'.repeat(64)}).status,'invalid');
         assert.equal(campaignShelf(e.ctx(),e.p).length,1);
         assert.equal(run({approve:plan.approval}).status,'installed');
+        assert.deepEqual(e.p.preferences.get(ALEX)?.chosen['campaignLore:'+b.id+':2'],pins);
         assert.equal(run({approve:plan.approval}).status,'installed');
         assert.equal(campaignShelf(e.ctx(),e.p).length,2);
         assert.equal(e.p.library.instance(story)?.version,1);
@@ -356,6 +359,8 @@ test('a compound message rechecks availability and retains both grants on one ge
         assert.deepEqual(campaignMenu(e.p,story).choices,['Compare']);
         const prose=JSON.stringify(e.models.calls.filter(c=>c.purpose==='narrate'));
         assert.match(prose,/first spring catches/);
+        assert.match(prose,/Confirmed interval from .*FINAL state/);
+        assert.doesNotMatch(prose,/Story clock at the start of this turn/);
         assert.match(prose,/drawer closes/);
         assert.doesNotMatch(prose,/Not reached yet|clock.advance/);
         assert.equal(view().messages.at(-1)?.text,'A clock strikes.');

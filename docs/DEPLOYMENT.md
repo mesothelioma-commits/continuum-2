@@ -74,3 +74,9 @@ Forward the two [signed party POST endpoints](OPTIONAL-INTEGRATIONS.md#discord-a
 ## Owner continuity maintenance
 
 The local owner socket accepts a bounded change.ops array through preview and apply. It allows selected scene, clock, wardrobe, memory, private media, definition and story operations. Use the exact branch, head and current minute. A running turn or stale head blocks the change. Preview first and compare resulting events on a checked copy. The owner command applies the validated batch through normal history. It cannot edit transcript lines. A separate dismiss-reviewed request takes explicit review IDs for the current story and revision, excluding untracked work. Check the count returned. This step closes reviewed proposals without applying them. Never automatically accept old time or physical proposals.
+
+## Targeted corrections on a checked copy
+
+The private owner tool accepts a nonempty person.profile replacement of up to 4,000 characters for an exact actor ID. A batch can also contain one optional change.purchase alongside change.ops. Supply account (the player character's in-story account ID), expectedCents (its current balance), cents (a positive cost up to 10,000) and memo. Confirm estimates with the owner and mark them in the memo. The tool rejects other owners, credits, stale balances and overdrafts. It submits the debit with the rest of the validated command batch. It has no external payment capability.
+
+For an additive campaign-update, retainReferences set to true copies the previous edition's account-selected narration references on first installation. Installation and preference copy share a transaction. Replaying the installation leaves existing preferences alone. The active story keeps its original pin.

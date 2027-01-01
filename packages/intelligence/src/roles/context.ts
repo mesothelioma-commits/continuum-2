@@ -9,6 +9,7 @@ import { contextPatterns } from './patterns.ts';
 import { coveredHistory } from './history.ts';
 import { repeatedCadence, rhythm } from './prose.ts';
 import { timeClaim } from './timing.ts';
+import { enRoute } from './boundaries.ts';
 import { recall } from '../memory/recall.ts';
 import type { RecordStore } from '../memory/records.ts';
 import { mayShow, type Viewer } from '../memory/view.ts';
@@ -118,8 +119,12 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     // Keep the owner's full generation budget. Do not ask the writer to pad a pause
     // to the usual scene minimum when the player is explicitly withholding a choice.
     const fixed = narratorRules({...scene.settings,words:scene.deliberating ? [1,words[1]] : words}, frame.player ? name(frame.player) : null);
-    let rules = clockInstruction(frame.now) +
+    let rules = (scene.campaignStart
+        ? 'Confirmed interval from '+scene.campaignStart.slice(0,16)+' to '+frame.now.slice(0,16)+'. The world and clock shown are the FINAL state. Do not add time, invent further actions, or repeat costs.'+
+            (enRoute(scene)?' Stop while still en route. No arrival or destination interaction.':'')
+        : clockInstruction(frame.now)) +
         (scene.deferTracking ? ' Recent tracking is pending. Do not repeat recent actions or treat prior positions as settled.' : '') + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
+    if(frame.player && frame.present.length>1) rules+='\nAddress the listener by their own name. Keep nicknames attached to the person they name, never the person using them.';
     if(scene.campaignGuidance || scene.resolvedCampaign) rules+='\nStay inside the scene. Respond to what just changed with concrete details the player can perceive, without repeating the previous description. Never describe a decision point, label a choice, address the reader as a player, announce a decision is pending, or end with a menu or a question from the narrator.';
     if(scene.deliberating) rules+='\nThis turn is private deliberation only. Keep the present moment open. The contemplated act has NOT occurred. Do not choose either path, pass the opportunity, move the player, supply thoughts or dialogue, or let others hear the thought. Give just one short paragraph of sensory detail from the current position. No new actions, arrivals, departures, time jumps, or changes to the scene. End on something perceptible rather than an explanation of the hesitation. This overrides pacing and length preferences.';
     else if(scene.resolvedCampaign || scene.campaignGuidance) rules+='\nRespect the exact endpoint of the newest player input. Describe immediate consequences and others’ reactions only. Leave all further voluntary player actions, movement, speech and internal reactions unwritten. A request to look or listen changes only what is noticed.';

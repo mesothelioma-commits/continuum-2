@@ -3,6 +3,17 @@
 import type { Candidate, Edit, Scene } from '@cn2/application';
 import { outsideSpeech, placesOf, plain, sentences } from './text.ts';
 
+/** Possible elapsed minutes to a device display within one story day.
+ * A leading zero fixes 24-hour notation. The caller must bound the interval. */
+export function displayOffsets(start:string,match:RegExpExecArray):number[] {
+    const hour=Number(match[1]), minute=Number(match[2]), suffix=match[3];
+    if(hour>23 || minute>59 || (suffix && (hour<1 || hour>12)))return [];
+    const hours=suffix ? [hour%12+(/^p/i.test(suffix)?12:0)] :
+        hour>=1 && hour<=12 && !match[1]!.startsWith('0') ? [hour%12,hour%12+12] : [hour];
+    const from=new Date(Date.parse(start.slice(0,16)+'Z'));
+    return hours.map(h=>((h-from.getUTCHours())*60+minute-from.getUTCMinutes()+1440)%1440);
+}
+
 const small = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
 const tens = 'zero ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
 const words = (n: number): string => n < 20 ? small[n]! : tens[Math.floor(n/10)]! + (n%10 ? '-' + small[n%10] : '');

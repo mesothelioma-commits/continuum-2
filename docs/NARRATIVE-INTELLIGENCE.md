@@ -147,3 +147,9 @@ Omit it to keep existing settings. Choose only fields your service accepts. Supp
 Background attempts two and three request up to three and six times the initial output respectively, bounded by connection and remaining context. A length failure at capacity stops expansion. Existing limits, pauses, timeouts and ambiguity rules still apply. A standalone conversational interjection such as "Just a minute!" can use the existing tracking handoff. Actual durations, displayed times and corrections still wait.
 
 The gateway tracks bounded, process-local input ratios by connection, model, purpose and size bucket using measured receipts. For large prompts the reservation estimate can increase, never decrease, relative to the standard character estimate. Diagnostics expose input estimate, cached input when known and output limit separately from measured usage. Cached input and reasoning are subsets. The ratios do not store prompts or replace the provider tokenizer.
+
+## Speaker identity and physical evidence
+
+In a two-person scene, review can correct a direct second-person address using the other speaker's own first name or an explicit directional nickname from that speaker's public profile. Corrections use the player's first name, retain the draft and citation, and follow the usual recheck and protected-span rules. The check skips shared names, extra speakers and indications of imitation, reporting or remote speech. It is a narrow English-language check. It does not change existing messages.
+
+A literal placement can support an item move when the unique item and actual container are both named. A statement about fit or an unnamed compartment alone is insufficient. Keep uncertain transfers in Review.

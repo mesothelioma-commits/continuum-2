@@ -1,7 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ownerCommand } from '../src/owner-tool.ts';
-import { setup, ALEX } from './play.ts';
+import { setup, ALEX, op } from './play.ts';
+
+test('a priced story purchase requires the player account, balance and exact head',()=>{
+    const e=setup({});
+    try {
+        e.store.admins.set(ALEX,true);
+        e.run(op('money.account',{name:'Wallet',owner:'Sam Reed',cents:2000}),op('money.account',{name:'Cash',owner:'Robin Vale',cents:2000}));
+        const accounts=()=>Object.values((e.state().world['money'] as {accounts:Record<string,{name:string;id:string;cents:number}>}).accounts);
+        const wallet=()=>accounts().find(a=>a.name==='Wallet')!;
+        const q={story:e.story,branch:e.view().branch.id,head:e.view().head,at:e.now().slice(0,16)};
+        const run=(action:string,extra={})=>ownerCommand(e.p,e.publish,'Alex',{...q,action,change:{
+            ops:[op('clock.advance',{minutes:1})],purchase:{account:wallet().id,expectedCents:2000,cents:325,memo:'Lunch',...extra}}});
+        assert.equal(run('apply',{expectedCents:12}).status,'stale');
+        assert.equal(run('apply',{cents:-2}).status,'invalid');
+        assert.equal(run('apply',{account:accounts().find(a=>a.name==='Cash')!.id}).status,'denied');
+        assert.equal(run('preview').status,'preview');
+        assert.equal(wallet().cents,2000);
+        assert.equal(run('apply').status,'committed');
+        assert.equal(run('apply').status,'stale');
+        assert.equal(wallet().cents,1675);
+    } finally {e.store.close();}
+});
 
 test('local tool requires the named admin owner and exact scene, previews and commits once',()=>{
     const e=setup({});
@@ -37,6 +58,9 @@ test('repair validates the whole batch, fences stale writes and only accepts pri
         const q={story:e.story,branch:e.view().branch.id,head:e.view().head,at:e.now().slice(0,16)};
         const run=(action:string,ops:object[])=>ownerCommand(e.p,e.publish,'Alex',{...q,action,change:{ops}});
         const tick={kind:'clock.advance',schema:1,payload:{minutes:11}};
+        const profile={kind:'person.profile',schema:1,payload:{who:e.view().scene!.you.id,text:'Likes jazz.'}};
+        assert.equal(run('preview',[profile]).status,'preview');
+        assert.equal(run('apply',[{...profile,payload:{...profile.payload,text:' '}}]).status,'invalid');
         assert.equal(run('apply',[tick,tick]).status,'invalid');
         assert.equal(run('apply',[{kind:'media.add',schema:1,payload:{purpose:'channel'}}]).status,'invalid');
         assert.notEqual(run('apply',[tick,{kind:'item.move',schema:1,payload:{}}]).status,'committed');

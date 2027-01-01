@@ -83,8 +83,13 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
             const revision=readKey(ids.playerRevision,ids.replyRevision);
             const reviews=reviewsOf(p,{storyId,branchId:scene.branchId,occurrence:ids.reply,revision,source:'turn',traceKey:attemptId},draft.findings,now());
             const due=writing.settings.background ? director.due(sceneAfter(writing,writing.state.world,draft.text,ids,p),draft.text,action.changes.ops??[]) : [];
+            const audit=trace && {...trace,trace:{...trace.trace,decision:{
+                branch:scene.branchId,occurrence:ids.reply,revision,mode:'inline' as const,result:'applied' as const,
+                ...atCommit(scene,action.changes.events??[],undefined,draft.findings.filter(f=>f.kind==='held'||f.kind==='conflict').length,
+                    action.changes.ops?.length??0),
+            }}};
             done=p.turns.commit(storyId,attemptId,ids,now(),[...turnJobs(attemptId),...workJobs(due,attemptId,revision)],
-                {...action.changes,text:draft.text,draft:draft.draft,reviews,...(trace?{trace}:{})});
+                {...action.changes,text:draft.text,draft:draft.draft,reviews,...(audit?{trace:audit}:{})});
         } else {
             const { jobs, extras } = director.open ? { jobs: [], extras: { text: draft.text } } : settle(p, director, scene, draft, ids, now());
             done = p.turns.commit(storyId, attemptId, ids, now(), [...turnJobs(attemptId), ...jobs], { ...extras, draft: draft.draft });

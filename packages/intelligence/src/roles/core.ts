@@ -259,7 +259,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
 };
 
 // ---- Continuity Reviewer ----
-export type ReviewInput = Readonly<{ reply: string; player: string; evidence: readonly Evidence[]; frame: SceneFrame; room: number }>;
+export type ReviewInput = Readonly<{ projected?:boolean; reply: string; player: string; evidence: readonly Evidence[]; frame: SceneFrame; room: number }>;
 // A separate, bounded advisory channel. Do not let malformed style advice
 // invalidate factual claims, create edits, or expose the model's explanations.
 const reasons = {
@@ -305,7 +305,7 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
         return [{
             role: 'system', content: `Check a story reply against what is true. ${RULE}\n${JSON_ONLY}\n`
                 + '{"claims":[{"quote":"exact words of the reply","verdict":"consistent|unknown|contradicted","cite":"id of the fact","why":"...","replace":"the same words made right","serious":false}]}\n'
-                + 'Check the entire reply in one pass and list all distinct contradictions together. Omit consistent or unknown claims. The facts are as they were when the reply began: what the reply itself changes, in order (time passing, a door opened, a thing handed over), is not a contradiction. A character may lie, guess, joke, remember an earlier time or be wrong in speech; that is not one either. What the facts do not mention is unknown, not wrong. A wearing list identifies garments, not every fold, sleeve or fastening. Do not rewrite a compatible description to repeat outfit details. Never add a layer or change a fastening without explicit evidence. Check piercing locations separately. A bare waist cannot expose a piercing covered by underwear. Never move a piercing or its jewelry to another site.\n'
+                + 'Check the entire reply in one pass and list all distinct contradictions together. Omit consistent or unknown claims. ' + (i.projected ? 'The facts describe the FINAL state after confirmed actions. Check the endpoint. Allow earlier intermediate states, but cite now/way for premature arrival during active travel. Do not extend time again.' : 'The facts are as they were when the reply began: what the reply itself changes, in order (time passing, a door opened, a thing handed over), is not a contradiction.') + ' A character may lie, guess, joke, remember an earlier time or be wrong in speech; that is not one either. What the facts do not mention is unknown, not wrong. A wearing list identifies garments, not every fold, sleeve or fastening. Do not rewrite a compatible description to repeat outfit details. Never add a layer or change a fastening without explicit evidence. Check piercing locations separately. A bare waist cannot expose a piercing covered by underwear. Never move a piercing or its jewelry to another site.\n'
                 + 'contradicted needs the id of the one fact that shows it. replace: as few words as possible, with nothing the fact does not say; never delete a line. serious: true if it breaks a limit, an answer to a proposal, who knows a secret, or something that cannot be undone.'
                 + (left >= estimateTokens(wordingInstruction) ? wordingInstruction : ''),
         }, { role: 'user', content: `${material('facts', facts.map(e => `[${e.id}] ${e.text}`).join('\n'))}\n${material('message', tail(i.player, 1500))}\n${material('reply', reply)}` }];

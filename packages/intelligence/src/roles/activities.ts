@@ -2,6 +2,7 @@
 // Defaults are whole minutes, with conservative bounds on the tracker's estimate.
 import type { Candidate, Scene } from '@cn2/application';
 import { outsideSpeech, placesOf, sentences } from './text.ts';
+import { displayOffsets } from './timing.ts';
 
 export type Estimate = {quote:string; minutes:number};
 const activities: readonly [RegExp,number,number,number][] = [
@@ -43,14 +44,11 @@ function currentReading(scene:Scene,reply:string) {
     if (reply.match(/\b\d{1,2}:\d\d\b/g)?.length!==1) return;
     const line=sentences(reply).find(s=>/\d:\d\d/.test(s.text));
     if (!line) return;
-    const match=/^[*_]*(?:(?:my|his|her|their|your|the) )?(?:phone|watch|clock|display) (?:reads|shows|displays) (?:now )?(\d{1,2}):(\d\d)(?:\s*([ap])m)?[.*_]*$/i.exec(line.text);
+    const match=/^[*_]*(?:(?:my|his|her|their|your|the) )?(?:phone|watch|(?:dash(?:board)? )?(?:clock|display)(?: on the dash(?:board)?)?) (?:reads|shows|displays) (?:now )?(\d{1,2}):(\d\d)(?:\s*([ap])m)?[.*_]*$/i.exec(line.text);
     if (!match || !outsideSpeech(reply).slice(line.at,line.at+line.text.length).includes(':')) return;
-    const hour=Number(match[1]),minute=Number(match[2]),suffix=match[3];
-    if (hour>23 || minute>59 || (suffix && (hour<1 || hour>12))) return;
-    const start=new Date(Date.parse(scene.frame.now.slice(0,16)+'Z'));
-    const h=suffix ? hour%12+(/^p/i.test(suffix)?12:0) : hour;
-    const minutes=(h-start.getUTCHours())*60+minute-start.getUTCMinutes();
-    if (minutes>0 && minutes<=scene.settings.maxAdvanceMinutes) return {...line,minutes};
+    const valid=displayOffsets(scene.frame.now,match)
+        .filter(n=>n>0 && n<=Math.min(60,scene.settings.maxAdvanceMinutes));
+    if(valid.length===1) return {...line,minutes:valid[0]!};
 }
 
 // A single estimate for the entire exchange, anchored at the final completed
@@ -83,6 +81,11 @@ export function activityTime(scene:Scene, reply:string, hints:readonly Estimate[
     const interval=/\bin\s+\w+(?:[- ]\w+){0,2}\s+minutes?\b/i;
     if (!reading && interval.test(bare)) return;
     if (/\bin\s+\w+(?:[- ]\w+){0,2}\s+(?:hours?|days?|seconds?)\b/i.test(bare)) return;
+    if (elapsed && reading) {
+        const task=contextual(scene,both,bare,elapsed);
+        if(task && elapsed.minutes===reading.minutes && task.activity![0]!.end<=reading.at)
+            return {...task,reading:reading.text};
+    }
     if (elapsed && !reading && !/\b\d{1,2}:\d\d\b|\b(?:minutes?|hours?|days?|seconds?)\b/i.test(bare)) {
         const estimate = contextual(scene,both,bare,elapsed);
         if (estimate) return estimate;
@@ -107,7 +110,12 @@ export function activityTime(scene:Scene, reply:string, hints:readonly Estimate[
         const entered = clearPickup ? cart : arrival;
         const trip = onFoot && entered.test(part.text) ? entered : walk;
         const shop = hasCart && browsing && checkout.test(part.text) ? checkout : shopping;
-        const options: typeof activities = [...activities, [trip,5,2,20], [shop,12,4,40]];
+        // A completed checkout can anchor a short interval independently
+        // of a narrated clock. It does not establish an amount or account.
+        const options: (typeof activities[number])[] = [...activities, [trip,5,2,20], [shop,12,4,40]];
+        if(!hasCart && !browsing && /\b(?:receipt|register|card reader|cashier|checkout)\b/i.test(bare) &&
+            !/\b(?:later|someday|usually|tomorrow|yesterday|intend|plan|going to|will)\b/i.test(part.text))
+            options.push([/(?<=\b(?:i|we|he|she|they) )p(?:ay[s]?|aid) (?:for|at)\b/i,2,1,8]);
         if (!ambiguous && street.test(part.text)) onFoot = true;
         if (clearPickup) hasCart = true;
         if (!ambiguous && aisles.test(part.text)) browsing = true;

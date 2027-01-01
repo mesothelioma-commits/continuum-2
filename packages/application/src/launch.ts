@@ -488,6 +488,7 @@ export async function campaignChat(p:Ports,scene:Scene,director:Director,signal:
         clarify ? 'An intended action is ambiguous or unavailable. Leave that part unresolved. Ask one short, natural in-scene question about the missing detail without suggesting hidden options or inventing a speaker.' : 'Leave the next decision with the player.',
     ].filter(Boolean).join('\n');
     return {scene:{...projected,campaignGuidance:guidance,resolvedCampaign:true,
+        ...(outcomes.length ? {campaignStart:scene.frame.now} : {}),
         settings:{...projected.settings,track:false}},changes,outcomes};
 }
 

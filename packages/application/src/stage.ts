@@ -312,9 +312,23 @@ function planTurn(scene: Scene, reply: string, candidates: readonly Candidate[],
     if(!scene.deferTracking)staged.refused.push(...wardrobeGap(scene,staged.world));
     if (blockedTime || staged.refused.some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ||
         (staged.events.some(e => e.type.startsWith('clock.')) && !candidates.some(c => c.op.kind === 'clock.advance'))) return staged;
-    const pace = dialoguePlan(scene,reply,timed);
+    // A completed one-step trip records its duration, but travel.go does
+    // not spend it. Count one validated player trip only, never a journey
+    // in progress, a disputed interval or a second charge beside a clock op.
+    const trips=staged.events.filter(e=>e.type==='travel.went');
+    const trip=trips[0]?.data as {who:string[];minutes:number|null}|undefined;
+    const journey=trips.length===1 && scene.frame.player && trip?.who.includes(scene.frame.player) &&
+        !(scene.state.world['travel'] as {way?:unknown}|undefined)?.way &&
+        timed.filter(c=>c.op.kind.startsWith('travel.')).length===1 &&
+        timed.some(c=>c.op.kind==='travel.go') && !timed.some(c=>c.op.kind.startsWith('clock.')) &&
+        ![...findings,...staged.refused].some(f=>f.ops.some(o=>/^(travel|clock)\./.test(o.kind))) &&
+        trip.minutes && Number.isSafeInteger(trip.minutes) && trip.minutes>0 ? trip.minutes : 0;
+    const pace = dialoguePlan(scene,reply,journey ? [{
+        op:{kind:'clock.advance',schema:1,payload:{minutes:journey}},quote:reply,beat:0,
+        activity:[{end:reply.length,minutes:journey}]
+    }] : timed);
     if (!pace) return staged;
-    const {carry} = pace, minutes=pace.minutes-speechSpent;
+    const {carry} = pace, minutes=journey+pace.minutes-speechSpent;
     if (!minutes) return { ...staged, speechCarry:carry };
     const tick = tryOps(scene.state.bundle, staged.world, [{ kind:'clock.advance', schema:1, payload:{ minutes } }], 'model', newId);
     if ('why' in tick) return staged;

@@ -42,6 +42,8 @@ export type Scene = Readonly<{
     trackerRetry?: boolean;
     piercingSight?:ReadonlyMap<string,string|null>;
     campaignGuidance?:string;
+    /** On a resolved campaign step the frame already contains its final state. */
+    campaignStart?:string;
     references?:readonly string[];
     inheritedLore?:ReturnType<typeof import('@cn2/modules').activePacks>;
     resolvedCampaign?:boolean;

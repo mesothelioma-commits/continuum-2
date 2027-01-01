@@ -136,3 +136,7 @@ The [tracking batch](../evidence/P15/tracking.md) adds named controls for the 27
 [Native campaign launches](START-CAMPAIGN.md) support cast versions, pairings, role fields and simulation playtests. The limited scenario adapter preserves rehearsal. Native files do not import legacy executable setup scripts or promise binary compatibility with old pack bundles.
 
 Continuity coverage now includes inventory.transfer, space.queries, memory.records, quality.trends and memory.review. See [continuity recovery](../handoffs/2026-12-31-continuity-recovery.md).
+
+## Travel and dialogue continuity
+
+The tracked travel path now uses a completed player trip's recorded duration when timing is otherwise absent. Projected campaign steps preserve their own clock boundary. Direct forms of address and explicit container placements have synthetic coverage in [turn boundaries](../apps/server/test/turn-boundaries.test.ts). The travel and clock module contracts remain unchanged.

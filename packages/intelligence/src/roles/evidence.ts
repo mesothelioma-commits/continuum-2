@@ -92,6 +92,17 @@ export function notShown(op: Operation, quote: string, text: string, things: rea
             // A worn destination requires evidence of dressing, not a static description.
             return placesOf(action,thing.name).length && /\b(?:put[s]? on|pull[s]? on|slip[s]? (?:on|into)|change[sd]? into|don[s]?|dress(?:es|ed)? in)\b/i.test(action) ? null : reason;
         }
+        // A result can show a placement without the verb "put". Require
+        // both ends of a literal transfer. Capacity alone proves nothing.
+        if(op.kind==='item.move' && (p['to'] as {kind?:string}|undefined)?.kind==='in'){
+            const ref=String((p['to'] as {ref:unknown}).ref).toLowerCase();
+            const target=things.find(t=>t.id===ref || t.name.toLowerCase()===ref);
+            const parts=plain(action).toLowerCase().replace(/^[*_ ]+|[.*_ ]+$/g,'').split(/\s+(?:land(?:s|ed)?|slid(?:e|es)?|settle[sd]?|fall[s]?|fell)\s+(?:in|into|inside)\s+/);
+            const noun=(s:string)=>s.replace(/^(?:a|an|the) /,'');
+            if(target && parts.length===2 && noun(parts[0]!)===thing.name.toLowerCase() &&
+                noun(parts[1]!)===target.name.toLowerCase() && [thing,target].every(obj=>
+                    things.filter(t=>t.name.toLowerCase()===obj.name.toLowerCase()).length===1))return null;
+        }
         const part = readMessage(action, things, people).parts.find(x => x.object === thing.name && x.mode === 'does');
         const to = names(p['to'] ?? p['actor']);
         if (op.kind === 'item.move') return part && /\b(?:put|puts|move[sd]?|place[sd]?|drop(?:s|ped)?|take[s]?|pick[s]? up|hand[s]?)\b/i.test(action) ? null : reason;
